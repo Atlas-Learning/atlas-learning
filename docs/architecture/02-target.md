@@ -2,6 +2,8 @@
 
 Monolithe modulaire Python (FastAPI + SQLAlchemy + Alembic), Postgres en prod, SQLite en dev/CI. Pas de microservices. Un seul dépôt, un seul déploiement, des frontières vérifiées par un test d'imports.
 
+Point de départ : la branche de refonte (01 §2). Les 10 invariants de `CLAUDE.md` restent valables et sont repris ci-dessous là où le brief les complète. La boucle hebdomadaire (check-in, plan, leçon, preuve) est un module de plein droit de la cible, pas une couche à refaire.
+
 ---
 
 ## 1. Les principes du brief traduits en règles vérifiables
@@ -11,9 +13,9 @@ Monolithe modulaire Python (FastAPI + SQLAlchemy + Alembic), Postgres en prod, S
 | 1. Aucun LLM à l'évaluation | Le package `core/` n'importe ni `llm`, ni `httpx`, ni `requests`. | Test d'imports (import-linter) en CI. |
 | 2. Moteur séparé des interfaces | `core/` n'importe ni FastAPI, ni SQLAlchemy, ni Next. Il expose des fonctions pures et des *ports* (Protocols). | Test d'imports. |
 | 3. Journal d'événements | Table `assessment_event` append-only avec séquence totale. Projections reconstruites par `replay()`. | Test « rejeu == vécu » sur la base de démo. |
-| 4. Items versionnés | `item_version` immuable après `published_at`. Elo attaché à la version. L'événement référence la version. | Contrainte DB + test : UPDATE sur version publiée refusé. |
-| 5. IA en coulisses | Tout appel LLM vit dans `workshop/`, produit un `item_draft`, jamais un `item_version` publié. Publication = action humaine auditée. | Test d'imports + test de machine à états. |
-| 6. Curriculums comme données | Tables `curriculum_framework`, `competency_set`, import JSON validé. Plus aucun enum de framework ou de matière dans le code. | Test : importer un framework inconnu sans migration. |
+| 4. Items versionnés | Modèle existant conservé : **une version = une ligne `item`**, lignée par `template_key` et `supersedes_id`, Elo porté par la ligne. À ajouter : `published_at` figé, refus de toute modification de contenu après publication (ORM + trigger DB), l'événement référence la ligne servie. | Test : `review.edit` sur un item publié lève `InvalidTransition` ; UPDATE direct refusé en DB. |
+| 5. IA en coulisses | Tout appel LLM vit dans `workshop/`, produit un item `ai_generated`, jamais un item publié. Publication = action humaine auditée. | Test d'imports + test de machine à états. |
+| 6. Curriculums comme données | `curriculum_framework` existe (0030). À ajouter : `competency_set` versionné, historisation des arêtes, import du graphe (nœuds, arêtes) par l'API, `subject` en donnée. | Test : importer un framework **et** un jeu de compétences inconnus sans migration. |
 | 7. Multi-tenant et conformité | `school_id` sur toute donnée élève ; RBAC serveur ; `audit_log` ; export complet et suppression par élève. | Tests existants + test d'export complet. |
 | 8. Rester simple | Un processus FastAPI, un worker de tâches (même image, autre commande), un serveur MCP (même image). | Compose : 3 commandes, 1 image. |
 
@@ -48,6 +50,8 @@ Règle unique : **une flèche ne remonte jamais.** `core/` ne dépend de rien du
 | Module | Contenu cible | Ce qui y migre depuis l'existant |
 |---|---|---|
 | `core/graph` | DAG de compétences, prérequis typés, clôture amont, validation | `graph/validator.py`, parties pures de `diagnosis.py` |
+| `core/plan` | générateur de plan (groupes par cause racine, phrase « parce que ») | `restitution/plan.py` tel quel |
+| `core/templates` | générateurs EN et gabarits AR déterministes | `items/deterministic.py`, `items/arabic_deterministic.py` tels quels |
 | `core/elo` | update, confiance, propagation, constantes **versionnées** (`EngineParams`) | `engine/elo.py` tel quel |
 | `core/selection`, `core/stopping` | sélection adaptative, règles d'arrêt | tels quels |
 | `core/diagnosis` | cause racine, chaînes | `restitution/diagnosis.py` |
@@ -56,10 +60,11 @@ Règle unique : **une flèche ne remonte jamais.** `core/` ne dépend de rien du
 | `core/scale`, `core/aggregate` | restitution lisible, agrégats | tels quels |
 | `store/` | modèles SQLAlchemy, repositories, Alembic | `models/`, `db.py`, `alembic/` |
 | `services/assessment` | démarrer une session, item suivant, soumettre (transaction, verrous, idempotence, écriture événement + projection) | `api/session_service.py`, `engine/service.py` |
-| `services/mastery` | lecture des projections : élève, classe, école, trajectoire, preuve | `api/views_service.py`, `restitution/proof.py` |
-| `services/catalog` | curriculums, compétences, crosswalk, items et versions, import/export de référentiels | `models/curriculum.py`, `scripts/seed_*`, `items/review.py` (publication) |
+| `services/mastery` | lecture des projections : élève, classe, école, trajectoire, preuve école | `api/views_service.py`, `restitution/proof.py` |
+| `services/loop` | boucle hebdomadaire : check-ins, plans, actions, membres, preuves par élève, leçons, message hebdomadaire | `api/checkin_service.py`, `plan_service.py`, `proof_service.py`, `lesson_service.py`, `notify/weekly_plan.py` |
+| `services/catalog` | curriculums, compétences, crosswalk, items et lignées, import/export de référentiels | `api/curricula_service.py`, `models/curriculum.py`, `scripts/seed_*`, `items/review.py`, `items/templates.py` |
 | `services/tenancy` | organisations, écoles, classes, utilisateurs, rôles, rostering, licences, abonnements, conformité | `rbac/`, `rostering/`, `compliance/`, `licensing/`, `onboarding/` |
-| `services/workshop` | brouillons d'items (déterministe ou LLM), traduction AR, calibration suggérée, file de revue super admin et école | `items/generation.py`, `items/arabic.py`, `items/deterministic.py`, `llm/` |
+| `services/workshop` | file de revue (existante), gabarits et régénération (existants), brouillons LLM hors gabarit, traduction AR hors gabarit, calibration suggérée | `items/review_queue.py`, `items/templates.py`, `items/generation.py`, `items/arabic.py`, `llm/` |
 | `api/` | routers FastAPI par domaine, schémas Pydantic de sortie, `/v1` | `api/app.py` découpé |
 | `mcp/` | serveur MCP lecture seule | nouveau |
 | `reports/` | rapport parent, rapport direction (HTML → PDF) | nouveau, s'appuie sur `services/mastery` |
@@ -75,10 +80,10 @@ Règle unique : **une flèche ne remonte jamais.** `core/` ne dépend de rien du
 |---|---|---|
 | `seq` | bigint identity, PK | **ordre total** de rejeu. Jamais réutilisé. |
 | `id` | uuid unique | idempotence (uuid5 déterministe pour une soumission) |
-| `type` | text | `session.started`, `item.served`, `response.submitted`, `session.ended`, `ability.adjusted` (correction manuelle, auditée) |
+| `type` | text | `session.started`, `item.served`, `response.submitted`, `session.ended`, `checkin.opened`, `checkin.closed`, `calibration.reset` (remplace la perte d'information de `calibration_reset_at`), `ability.adjusted` (correction manuelle, auditée) |
 | `occurred_at` | timestamptz | horodatage métier |
 | `school_id`, `student_id`, `session_id` | uuid | isolation tenant, index |
-| `item_version_id` | uuid null | version exacte servie |
+| `item_id` | uuid null | ligne `item` exacte servie (= la version, cf. §4) |
 | `competency_id` | uuid null | dénormalisé |
 | `payload` | jsonb | réponse choisie, `is_correct`, `response_time_ms`, `language`, client (user-agent court), locale |
 | `engine_params_version` | text | version des constantes du moteur utilisées |
@@ -92,7 +97,7 @@ Interdits : UPDATE et DELETE applicatifs. En Postgres : `REVOKE UPDATE, DELETE` 
 | Projection | Table | Reconstruction |
 |---|---|---|
 | Maîtrise élève × compétence | `student_competency_ability` (existante, devient dérivée) | `replay(events where student_id)` ne suffit pas : la difficulté item dépend de tous les élèves. Rejeu **global** ordonné par `seq`. |
-| Difficulté par version d'item | `item_version.difficulty_elo`, `n_responses` | idem |
+| Difficulté par version d'item | `item.difficulty_elo`, `n_responses` (une ligne par version) | idem |
 | Session | `assessment_session` | depuis `session.*` + `response.submitted` |
 
 `core/projection.replay(events, params, graph) → (abilities, item_difficulties)` est pur. Le service `mastery.rebuild_projection(school_id?)` l'exécute et écrit le résultat. Un test compare `rebuild` à l'état vécu sur la base de démo après chaque session.
@@ -101,7 +106,7 @@ Interdits : UPDATE et DELETE applicatifs. En Postgres : `REVOKE UPDATE, DELETE` 
 
 ```
 submit_response:
-  verrous (inchangés : item_version, abilities triées)
+  verrous (inchangés : item, abilities triées)
   state_before → apply(response.submitted) → state_after
   INSERT assessment_event (seq auto)
   UPDATE projections avec state_after
@@ -115,57 +120,39 @@ La table `response` actuelle devient une **vue** ou reste alimentée en double p
 
 ## 4. Items versionnés
 
-```
-item                      item_version                         item_draft (workshop)
-----                      ------------                         ----------
-id                        id                                   id
-competency_id             item_id, version_no                  item_id null | competency_id
-tenant_id null (global)   content_en, content_ar (jsonb, figés) content_en, content_ar
-status (live|retired)     answer_format, context_tags           source (deterministic|llm|school)
-created_at                difficulty_prior                     provenance (modèle, prompt_id, auteur)
-                          difficulty_elo, n_responses (mutables : projection)
-                          ar_validated_by, reviewed_by
-                          published_at (NOT NULL = immuable)
-                          retired_at
-```
+Le modèle de la refonte est conservé : **une ligne `item` par version**, reliée par `template_key` (lignée) et `supersedes_id` (chaîne), `origin` (gabarit Atlas ou école), `calibration_reset_at`, `owner_school_id`. `review.supersede` crée la version suivante en `ai_generated`, retire l'ancienne (`quarantined` ou rejet). L'Elo est porté par la ligne, donc par la version.
 
-Règles :
-- Servir en session = choisir une `item_version` avec `published_at IS NOT NULL AND retired_at IS NULL`.
-- Corriger un item publié = créer `version_no + 1` depuis un brouillon, publier, retirer l'ancienne. L'ancienne garde son Elo et reste référencée par les événements passés.
-- La nouvelle version démarre avec `difficulty_prior` de l'ancienne et `n_responses = 0` (burn-in : difficulté gelée 20 réponses, règle existante). Option : hériter de l'Elo si la correction est purement linguistique (décision 04 Q7).
-- Le signalement linguiste (`flag`) retire la version du pool (`retired_at` ou `status=quarantined`), jamais un simple booléen.
-- Les contenus EN et AR figent ensemble : une version est bilingue ou n'est pas publiable (règle actuelle `ar_validated` conservée).
-
----
+Ce qui manque et s'ajoute sans nouvelle table :
+- `item.published_at` (posé par `promote_to_active`, jamais modifié).
+- Immuabilité du contenu publié : `review.edit`, `set_arabic` et tout `UPDATE` de `content_en`, `content_ar`, `answer_format` refusés dès que `published_at IS NOT NULL` (garde ORM + trigger Postgres / SQLite). Corriger = `supersede`.
+- Événement `calibration.reset` dans le journal quand `reset_calibration` est appelé, pour que le rejeu reproduise la remise à zéro.
+- Réhabilitation d'une version publiée puis signalée (D16) : `validate_arabic` accepte un item `quarantined` (il pose `ar_validated=True` sans transition), puis `promote(ACTIVE)` par le relecteur.
+- Le signalement (`item_flag`, `linguist_flag`) retire la version du pool par la machine à états (fait, Q10).
 
 ## 5. Curriculums comme données
 
+Existant (refonte C1-C3) : `curriculum_framework` en table (brouillon → publié), `curriculum_standard`, `competency_curriculum_map` (type, confiance, `suggested`, revue), import CSV/JSON des standards, suggestion déterministe, publication gardée, wording fermé par type d'alignement, `organization.curriculum_framework_id`.
+
+À ajouter :
+
 ```
-curriculum_framework (code, name_en, name_ar, country, grade_labels jsonb, source_url, version)
-curriculum_standard  (framework_id, code, display_code null, label_en, label_ar, grade_hint)   -- existe
-competency_set       (code, subject, name_en/ar, version, status)                               -- nouveau : « référentiel fractions v1 »
-competency           (+ competency_set_id)                                                       -- existe
-competency_prerequisite (+ graph_version, valid_from, valid_to)                                  -- historisé
-competency_curriculum_map (alignment_type, confidence, enrich_kind, note, weight_version)       -- existe
-organization.curriculum_framework_id (remplace l'enum curriculum_view)
+competency_set        (code, subject, name_en/ar, version, status)          -- « fractions v1 », « décimaux v1 »
+competency            (+ competency_set_id)
+competency_prerequisite (+ graph_version, valid_from, valid_to)              -- historisé, plus jamais écrasé
+subject               (code, name_en/ar)  ou simple colonne texte            -- remplace l'enum à une valeur
 ```
 
-Import/export :
-- Format JSON unique `referentiel.v2.json` : `{framework?, competency_set, nodes[], edges[], standards[], mappings[]}`. Les fichiers existants (`referentiel_fractions.json`, `crosswalk_fractions_draft.json`) sont convertibles sans perte.
-- CLI `atlas catalog import <fichier> --dry-run` : validation (DAG, codes uniques, cibles existantes, types fermés) puis upsert versionné (CRIT-2 déjà corrigé en esprit : l'upsert met à jour).
-- Endpoints super admin : `POST /v1/catalog/imports` (fichier), `GET /v1/catalog/frameworks`, `GET /v1/catalog/competency-sets/{id}/graph`.
-- Les enums `Subject`, `CurriculumFramework`, `CurriculumView` disparaissent au profit de lignes.
-
-Le graphe reste **neutre** : une compétence Atlas, des correspondances par framework. On n'a pas un graphe par curriculum (04 Q3).
-
----
+- Import du **graphe** (nœuds, arêtes) par `POST /v1/catalog/competency-sets/imports` avec le même format que `data/referentiel_fractions.json`, validé (DAG, codes, cibles) : aujourd'hui seul `scripts/seed_referentiel.py` le fait.
+- Les tables de wording (`_ALIGNMENT_WORDING_*`) restent fermées dans le code (décision de la refonte) : elles ne deviennent des données que si un framework exige un vocabulaire différent.
+- Le graphe reste neutre : une compétence Atlas, des correspondances par framework (04 Q3).
 
 ## 6. Multi-tenant, rôles, conformité
 
-- Rôles conservés : `super_admin`, `it_admin`, `ped_admin` (direction), `teacher`, `parent`, `student`, `linguist`. Le brief en nomme 5 ; les 2 de plus sont des spécialisations utiles (SSO et banque AR). Décision 04 Q9.
+- Rôles conservés : les 10 de la refonte (`super_admin`, `content_reviewer`, `linguist`, `it_admin`, `ped_admin`, `dept_lead`, `group_admin`, `teacher`, `parent`, `student`). Le brief en nomme 5 ; les 5 de plus sont des spécialisations déjà codées et testées (matrice d'accès dans `docs/refonte/02`).
 - Toute lecture passe par `services/tenancy.authorize(ctx, resource)` (existant, à conserver).
 - `audit_log` existant, inchangé. Chaque publication d'item, import de curriculum, export et suppression y écrit.
-- Export d'un élève : `GET /v1/students/{id}/export` → JSON complet (profil, événements, projections, rapports générés) + CSV. Export tenant étendu de même.
+- Export d'un élève : `GET /v1/students/{id}/export` → JSON complet (profil, événements, projections, plans et preuves le concernant, rapports générés) + CSV. Export tenant étendu de même (D6 : aujourd'hui structure et comptes seulement).
+- Invariant 4 de `CLAUDE.md` (aucun résultat agrégé par enseignant pour `ped_admin` / `group_admin`) : à couvrir par un test explicite sur chaque endpoint d'agrégat.
 - Suppression d'un élève : conserve la logique existante, plus la décision sur les événements (04 Q11).
 - Abonnement (modèle de données seulement) :
 
@@ -186,8 +173,8 @@ Schémas Pydantic de **sortie** obligatoires (aujourd'hui dicts libres). Les pay
 | Méthode | Route | Entrée | Sortie |
 |---|---|---|---|
 | POST | `/v1/sessions` | `{student_id, locale, target_competency_ids?}` | `{session_id, status, locale}` |
-| GET | `/v1/sessions/{id}/next-item` | | `{done:false, item_version_id, competency_id, answer_format, content_en, content_ar}` (sans `answer`) ou `{done:true, reason}` |
-| POST | `/v1/sessions/{id}/responses` | `{item_version_id, selected, response_time_ms?}` | `{was_correct, mastery_delta: {competency_id, ability_before, ability_after, confidence}, next: <next-item>}` |
+| GET | `/v1/sessions/{id}/next-item` | | `{done:false, item_id, template_key, version, competency_id, answer_format, content_en, content_ar}` (sans `answer`) ou `{done:true, reason}` |
+| POST | `/v1/sessions/{id}/responses` | `{item_id, selected, response_time_ms?}` | `{was_correct, mastery_delta: {competency_id, ability_before, ability_after, confidence}, next: <next-item>}` |
 | GET | `/v1/sessions/{id}` | | état, compteurs, raison d'arrêt |
 
 `mastery_delta` est l'ajout qui permet l'écran « maîtrise qui évolue en direct » sans second appel.
@@ -207,18 +194,21 @@ Schémas Pydantic de **sortie** obligatoires (aujourd'hui dicts libres). Les pay
 
 Toute réponse de lecture porte `{"source": "measured|estimated", "as_of": ..., "engine_params_version": ..., "claims_tier": 0}` pour respecter la politique de claims.
 
-### 7.3 Catalogue et atelier
+### 7.3 Boucle hebdomadaire (existante, à exposer sous `/v1` telle quelle)
+
+`/classrooms/{id}/checkins`, `/checkins/{id}` (+ `progress`, `start`, `close`, `join`), `/classrooms/{id}/plan`, `/plan-actions/{id}` (+ `members`, `done`, `dismiss`, `proof`), `/classrooms/{id}/proofs`, `/lessons`, `/students/{id}/unlocks`. Contrats figés par les tests de contrat de l'étape 0. `progress` reste sans identifiant d'élève (invariant 5).
+
+### 7.4 Catalogue et atelier
 
 | Méthode | Route | Rôle |
 |---|---|---|
-| POST | `/v1/catalog/imports` | super admin : import d'un référentiel/framework (dry-run par défaut) |
-| GET/POST | `/v1/workshop/drafts` | file de brouillons (filtre : source, compétence, tenant) |
-| POST | `/v1/workshop/drafts/{id}/review` | approuver / corriger / rejeter (audité) |
-| POST | `/v1/workshop/drafts/{id}/publish` | crée une `item_version` publiée (gate AR inchangé) |
+| POST | `/v1/catalog/competency-sets/imports` | super admin : import d'un jeu de compétences (nœuds, arêtes), dry-run par défaut |
+| … | `/ops/curricula/*` | existant (frameworks, standards, mappings, couverture, publication), exposé sous `/v1/catalog/frameworks/*` |
+| … | `/ops/review*`, `/items/*`, `/ops/templates/*` | existant (file unique, signalements, transitions, quarantaine et régénération par gabarit), exposé sous `/v1/workshop/*` |
 | POST | `/v1/workshop/generate` | **enfile** une tâche de génération (LLM ou déterministe) ; retourne un `job_id` |
 | GET | `/v1/workshop/jobs/{id}` | état de la tâche |
 
-### 7.4 Exports et rapports
+### 7.5 Exports et rapports
 
 | Méthode | Route | Rôle |
 |---|---|---|
@@ -243,6 +233,8 @@ Toute réponse de lecture porte `{"source": "measured|estimated", "as_of": ..., 
 | `student_trajectory` | `student_id` | niveau, acquis, prochaine étape |
 | `competency_graph` | `set`, `framework?` | nœuds, arêtes, correspondances |
 | `explain_diagnosis` | `student_id`, `competency_code` | texte déterministe du tuteur causal existant |
+| `weekly_plan` | `classroom_id`, `week?` | actions du plan : cause racine, compétence bloquée, effectif, statut (sans nom d'élève) |
+| `action_proof` | `action_id` | « X sur Y ont débloqué », intervalle, outcomes |
 
 - Aucun outil d'écriture. Les chiffres renvoyés sont ceux des projections, jamais recalculés par le modèle appelant. Chaque sortie porte `claims_tier` et `source`.
 
@@ -270,11 +262,12 @@ Toute réponse de lecture porte `{"source": "measured|estimated", "as_of": ..., 
 
 | Groupe | Tables |
 |---|---|
-| Tenants | organization, school, classroom, student, app_user, membership, teacher_classroom, student_classroom, parent_student, tenant_integration, roster_run, subscription, subscription_seat_assignment |
+| Tenants | organization, school, classroom, student, app_user, membership, dept_lead_scope, teacher_classroom, student_classroom, parent_student, tenant_integration, roster_run, subscription, subscription_seat_assignment |
 | Curriculums | curriculum_framework, curriculum_standard, competency_set, competency, competency_prerequisite (historisé), competency_curriculum_map |
-| Items | item, item_version, item_draft |
+| Items | item (une ligne par version, lignée par template_key), item_flag |
+| Boucle | checkin, weekly_plan, plan_action, plan_action_member, proof, mini_lesson, department_decision (D1 refonte) |
 | Événements | assessment_event (append-only), audit_log (append-only) |
-| Projections | student_competency_ability, assessment_session, item_version.difficulty_elo/n_responses |
+| Projections | student_competency_ability, assessment_session, item.difficulty_elo / n_responses |
 | Rapports | report |
 | Technique | consumed_token, alembic_version |
 

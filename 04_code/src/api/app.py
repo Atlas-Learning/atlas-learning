@@ -1680,8 +1680,19 @@ def linguist_flag(item_id: uuid.UUID, body: LinguistFlagIn,
     prov["flagged_by"] = str(ctx.user_id)
     it.provenance = prov
     it.ar_validated = False                # un item signalé n'est plus « bon à servir »
+    # Correctif Q10 (docs/architecture/04-open-questions.md) : `active_pool` ne filtre que le
+    # statut — sans quarantaine, un item signalé restait SERVI aux élèves, y compris en arabe.
+    # Sortie du pool par la machine à états (invariant 6 : active → quarantined seulement),
+    # réversible par review.promote(..., ACTIVE) une fois l'arabe corrigé et revalidé.
+    quarantined = False
+    if it.status == ItemStatus.ACTIVE:
+        review.promote(s, it, ItemStatus.QUARANTINED, reviewer=str(ctx.user_id))
+        review._stamp_reviewer(it, str(ctx.user_id), quarantined=True,
+                               quarantine_reason=f"signalement linguiste : {reason[:200]}")
+        quarantined = True
     log_action(s, action="linguist.flag_ar", user_id=ctx.user_id,
-               resource_type="item", resource_id=it.id, details={"reason": reason[:200]})
+               resource_type="item", resource_id=it.id,
+               details={"reason": reason[:200], "quarantined": quarantined})
     s.commit()
     return _linguist_queue_payload(it)
 

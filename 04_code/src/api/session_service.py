@@ -87,6 +87,11 @@ def _seen_item_ids(s: Session, session_id) -> set:
 def _build(s: Session, session: AssessmentSession):
     """Construit candidats, états, items, prérequis HARD pour la sélection."""
     items_db = active_pool(s)
+    # Défense en profondeur (Q10) : en session ARABE, seuls les items dont l'arabe est VALIDÉ
+    # par le linguiste sont servables. `promote_to_active` l'exige déjà, mais un signalement
+    # ultérieur repose ar_validated=False : l'item ne doit plus sortir en arabe.
+    if ResponseLanguage(session.locale) == ResponseLanguage.AR:
+        items_db = [it for it in items_db if it.content_ar and it.ar_validated]
     by_comp = {}
     for it in items_db:
         by_comp.setdefault(it.competency_id, []).append(it)

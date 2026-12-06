@@ -48,7 +48,7 @@ def _client():
     seed.add(comp); seed.flush()
     it = Item(competency_id=comp.id, content_en=dict(CONTENT), content_ar=dict(CONTENT_AR),
               answer_format=AnswerFormat.MCQ, difficulty_prior=1500.0, difficulty_elo=1500.0,
-              status=ItemStatus.ACTIVE)
+              status=ItemStatus.ACTIVE, ar_validated=True)   # un item actif a son AR validé (gate)
     seed.add(it); seed.commit()
     ids = dict(school=school.id, student=student.id, item=it.id, token=make_token(str(su.id)))
     seed.close()

@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AppShell } from "@/components/AppShell";
+import { AppShell, useMe } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
-import { Button, Card, Chip, Loading, SectionTitle } from "@/components/ui";
+import { Button, Card, Chip, Loading, SectionTitle, cx } from "@/components/ui";
 import { EthicsStance } from "@/components/EthicsStance";
 import { api, type AuditEntry, type Integration, type RosterRun, type SetupState } from "@/lib/api";
-import type { CurriculumSettings } from "@/lib/types";
+import type { CurriculumSettings, SchoolMailSettings } from "@/lib/types";
 import type { DictKey } from "@/lib/i18n";
 
 const STEP_LABEL: Record<string, DictKey> = {
@@ -44,7 +44,8 @@ const STATUS_KEY: Record<string, DictKey> = {
   blocked: "it.status.blocked",
 };
 
-// Libellés des frameworks (B3) — les valeurs viennent de l'enum serveur CurriculumView.
+// Libellés des frameworks : noms servis par la table (refonte C1), repli sur les clés
+// historiques traduites pour les anciens payloads.
 const FRAMEWORK_KEY: Record<string, DictKey> = {
   ATLAS: "curriculum.fw.atlas",
   CCSS_M: "curriculum.fw.ccssm",
@@ -52,8 +53,17 @@ const FRAMEWORK_KEY: Record<string, DictKey> = {
   MOE_UAE: "curriculum.fw.moe",
 };
 
+function frameworkName(cur: CurriculumSettings, key: string, lang: string, t: (k: DictKey) => string): string {
+  const fw = cur.frameworks?.find((f) => f.key === key);
+  if (fw) return lang === "ar" ? fw.name_ar : fw.name_en;
+  return FRAMEWORK_KEY[key] ? t(FRAMEWORK_KEY[key]) : key;
+}
+
 function ITView() {
   const { t, lang } = useLang();
+  const me = useMe();
+  // Q14 : le framework affiché se règle côté Atlas ; l'école le lit sans le modifier.
+  const canSetCurriculum = me?.roles.includes("super_admin") ?? false;
   const [data, setData] = useState<Integration | null>(null);
   const [runs, setRuns] = useState<RosterRun[]>([]);
   const [audit, setAudit] = useState<AuditEntry[]>([]);
@@ -244,11 +254,18 @@ function ITView() {
           <div className="mb-1 flex items-center justify-between gap-4">
             <SectionTitle title={t("curriculum.title")} />
             <Chip className="shrink-0 bg-brand-50 text-brand-700 ring-brand-200">
-              {t("curriculum.current")} ·{" "}
-              {t(FRAMEWORK_KEY[curriculum.curriculum_view] ?? "curriculum.fw.atlas")}
+              {t("curriculum.current")} · {frameworkName(curriculum, curriculum.curriculum_view, lang, t)}
             </Chip>
           </div>
-          <p className="mb-3 text-xs text-sand-500">{t("curriculum.hint")}</p>
+          <p className="mb-3 text-xs text-sand-500">
+            {canSetCurriculum ? t("curriculum.hint") : t("curriculum.readonly")}
+          </p>
+          {/* Refonte C3 : un framework choisi mais encore en brouillon chez Atlas n'est pas servi. */}
+          {curriculum.configured_view && curriculum.configured_view !== curriculum.curriculum_view && (
+            <p className="mb-3 rounded-lg bg-gold-50 px-3 py-2 text-xs text-gold-700">
+              {t("curriculum.configured.draft")} <span className="font-medium" data-ltr>({curriculum.configured_view})</span>
+            </p>
+          )}
           <label className="block text-xs text-sand-400" htmlFor="curriculum-view">
             {t("curriculum.select")}
           </label>
@@ -256,18 +273,21 @@ function ITView() {
             id="curriculum-view"
             value={curriculum.curriculum_view}
             onChange={(e) => setCurriculumView(e.target.value)}
-            disabled={busy}
+            disabled={busy || !canSetCurriculum}
             className="mt-1 w-full max-w-xs rounded-lg border border-sand-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand-400 disabled:opacity-50 sm:w-auto"
           >
             {curriculum.available_frameworks.map((fw) => (
               <option key={fw} value={fw}>
-                {t(FRAMEWORK_KEY[fw] ?? "curriculum.fw.atlas")}
+                {frameworkName(curriculum, fw, lang, t)}
               </option>
             ))}
           </select>
           {curError && <p className="mt-3 text-sm text-danger">{curError}</p>}
         </Card>
       )}
+
+      {/* B6 / I1 : message hebdomadaire « votre plan est prêt », réglé par école. */}
+      <WeeklyMailSettings />
 
       {/* Historique des synchronisations */}
       <Card className="p-5">
@@ -344,5 +364,86 @@ function Info({ label, value }: { label: string; value: string }) {
       <dt className="text-xs text-sand-400">{label}</dt>
       <dd className="mt-0.5 font-medium text-sand-800" data-ltr>{value}</dd>
     </div>
+  );
+}
+
+
+function WeeklyMailSettings() {
+  const { t } = useLang();
+  const [schools, setSchools] = useState<SchoolMailSettings[] | null>(null);
+  const [drafts, setDrafts] = useState<Record<string, Partial<SchoolMailSettings>>>({});
+  const [state, setState] = useState<Record<string, "saving" | "saved" | "error" | undefined>>({});
+
+  useEffect(() => {
+    api.adminSchools().then((r) => setSchools(r.schools)).catch(() => setSchools([]));
+  }, []);
+
+  if (!schools || schools.length === 0) return null;
+
+  const get = (s: SchoolMailSettings, k: "country" | "plan_mail_weekday" | "plan_mail_hour" | "timezone") =>
+    k in (drafts[s.id] ?? {}) ? (drafts[s.id] as Record<string, unknown>)[k] : s[k];
+  const set = (id: string, k: string, v: unknown) => setDrafts((d) => ({ ...d, [id]: { ...(d[id] ?? {}), [k]: v } }));
+
+  async function save(s: SchoolMailSettings) {
+    const d = drafts[s.id];
+    if (!d) return;
+    setState((x) => ({ ...x, [s.id]: "saving" }));
+    try {
+      const r = await api.schoolSettingsPatch(s.id, d as Record<string, never>);
+      setSchools((all) => (all ?? []).map((x) => (x.id === s.id ? { ...x, ...r, id: s.id, name: s.name } : x)));
+      setDrafts((x) => { const n = { ...x }; delete n[s.id]; return n; });
+      setState((x) => ({ ...x, [s.id]: "saved" }));
+    } catch {
+      setState((x) => ({ ...x, [s.id]: "error" }));
+    }
+  }
+
+  const SELECT = "mt-1 w-full rounded-lg border border-sand-300 bg-white px-2 py-1.5 text-sm outline-none focus:border-brand-400";
+  return (
+    <Card className="p-5">
+      <SectionTitle title={t("mail.title")} />
+      <p className="mb-3 text-xs text-sand-500">{t("mail.subtitle")}</p>
+      <ul className="space-y-4">
+        {schools.map((s) => (
+          <li key={s.id} className="rounded-xl border border-sand-200 p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm font-medium text-sand-800">{s.name}</p>
+              <p className="num text-xs text-sand-500">
+                {t("mail.effective")}: {t(`mail.day.${s.effective.weekday}` as DictKey)} · {String(s.effective.hour).padStart(2, "0")}:00 · {s.effective.timezone}
+              </p>
+            </div>
+            <div className="mt-2 grid gap-2 sm:grid-cols-4">
+              <label className="text-xs text-sand-500">{t("mail.country")}
+                <input value={(get(s, "country") as string | null) ?? ""} maxLength={2} placeholder="AE"
+                  onChange={(e) => set(s.id, "country", e.target.value.toUpperCase() || null)} className={cx(SELECT, "num uppercase")} data-ltr />
+              </label>
+              <label className="text-xs text-sand-500">{t("mail.weekday")}
+                <select value={(get(s, "plan_mail_weekday") as number | null) ?? ""} className={SELECT}
+                  onChange={(e) => set(s.id, "plan_mail_weekday", e.target.value === "" ? null : Number(e.target.value))}>
+                  <option value="">{t("mail.default")}</option>
+                  {[0, 1, 2, 3, 4, 5, 6].map((d) => <option key={d} value={d}>{t(`mail.day.${d}` as DictKey)}</option>)}
+                </select>
+              </label>
+              <label className="text-xs text-sand-500">{t("mail.hour")}
+                <select value={(get(s, "plan_mail_hour") as number | null) ?? ""} className={cx(SELECT, "num")}
+                  onChange={(e) => set(s.id, "plan_mail_hour", e.target.value === "" ? null : Number(e.target.value))}>
+                  <option value="">{t("mail.default")}</option>
+                  {Array.from({ length: 24 }, (_, h) => <option key={h} value={h}>{String(h).padStart(2, "0")}:00</option>)}
+                </select>
+              </label>
+              <label className="text-xs text-sand-500">{t("mail.timezone")}
+                <input value={(get(s, "timezone") as string | null) ?? ""} placeholder={s.effective.timezone}
+                  onChange={(e) => set(s.id, "timezone", e.target.value || null)} className={SELECT} data-ltr />
+              </label>
+            </div>
+            <div className="mt-2 flex items-center justify-end gap-2 text-xs">
+              {state[s.id] === "saved" && <span className="text-teal-700">{t("mail.saved")}</span>}
+              {state[s.id] === "error" && <span className="text-danger">{t("mail.error")}</span>}
+              <Button variant="outline" disabled={!drafts[s.id] || state[s.id] === "saving"} onClick={() => save(s)}>{t("mail.save")}</Button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </Card>
   );
 }

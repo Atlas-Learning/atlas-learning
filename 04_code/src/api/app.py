@@ -30,6 +30,7 @@ from src.api.session_service import (
     submit_response,
 )
 from src.api.views_service import (
+    class_matrix,
     class_digest,
     class_gaps,
     curriculum_coverage,
@@ -44,6 +45,20 @@ from src.api.views_service import (
 from src.audit import log_action
 from src.db import active, make_engine
 from src.items import review
+from src.items import templates as item_templates
+from src.items import review_queue
+from src.api import checkin_service
+from src.api import plan_service
+from src.api import proof_service
+from src.api import curricula_service
+from src.notify import weekly_plan as weekly_plan_mail
+from zoneinfo import ZoneInfo
+from src.api import lesson_service
+from src.models.lesson import MiniLesson
+from src.models.plan import PlanAction, WeeklyPlan
+from datetime import date
+from src.models.base import CheckInKind, CheckInStatus, ProofOutcome
+from src.models.checkin import CheckIn
 from src.items.arabic import (
     ALLAM_MODEL,
     TranslationError,
@@ -51,8 +66,10 @@ from src.items.arabic import (
     ar_math_preserved,
     translate_to_arabic,
 )
-from src.models.base import CurriculumView, Role
-from src.models.item import Item
+from src.models.base import FrameworkStatus, ItemFlagReason, ItemFlagStatus, ItemStatus, Role
+from src.models.curriculum import CurriculumFrameworkDef
+from src.models.competency import Competency
+from src.models.item import Item, ItemFlag
 from src.models.measurement import School, Student
 from src.models.audit import AuditLog
 from src.models.org import (
@@ -69,7 +86,9 @@ from src.rbac.single_use import (
 from src.compliance import service as compliance
 from src.licensing import service as licensing
 from src.notify.email import build_email_sender
-from src.notify.templates import admin_login_email, linguist_login_email, parent_login_email
+from src.notify.templates import (
+    admin_login_email, linguist_login_email, parent_login_email, staff_login_email,
+)
 from src.onboarding.service import onboard_tenant
 from src.restitution.proof import proof_surfaces
 from src.rbac import oidc
@@ -82,8 +101,17 @@ from src.rbac.authz import (
     can_access_classroom,
     can_access_school,
     can_access_student,
+    can_flag_item,
+    can_grant_dept_lead,
+    can_run_checkin,
+    can_manage_roles,
+    can_manage_school,
+    can_manage_school_settings,
     can_review_arabic,
+    can_review_items,
+    is_super,
 )
+from src.rbac import grants
 
 _engine = make_engine()
 
@@ -430,7 +458,8 @@ def admin_set_integration(body: IntegrationIn,
     return {"provider": integ.provider, "status": integ.status}
 
 
-def _require_curriculum_admin_org(ctx: UserContext, s: Session) -> Organization:
+def _require_curriculum_admin_org(ctx: UserContext, s: Session,
+                                  organization_id: Optional[uuid.UUID] = None) -> Organization:
     """Console curriculum (B3) : réglage d'AFFICHAGE pédagogique — ouvert au ped admin
     en plus de l'IT admin (même résolution de tenant que _require_it_admin_org).
 
@@ -441,6 +470,12 @@ def _require_curriculum_admin_org(ctx: UserContext, s: Session) -> Organization:
     """
     if not ctx.has(Role.IT_ADMIN, Role.PED_ADMIN, Role.SUPER_ADMIN):
         raise HTTPException(status_code=403, detail="rôle admin requis")
+    # Super admin Atlas : il n'a pas de membership d'organisation → il NOMME le tenant visé.
+    if organization_id is not None and is_super(ctx):
+        org = s.get(Organization, organization_id)
+        if org is None or org.deleted_at is not None:
+            raise HTTPException(status_code=404, detail="organisation introuvable")
+        return org
     org_ids = set(ctx.org_ids)
     if not org_ids and ctx.school_ids:
         schools = s.execute(select(School).where(School.id.in_(ctx.school_ids))).scalars().all()
@@ -454,13 +489,27 @@ def _require_curriculum_admin_org(ctx: UserContext, s: Session) -> Organization:
 
 
 @app.get("/admin/curriculum")
-def admin_curriculum(ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
-    """Vue curriculaire du tenant (B3) : framework affiché + frameworks disponibles."""
-    org = _require_curriculum_admin_org(ctx, s)
+def admin_curriculum(organization_id: Optional[uuid.UUID] = None,
+                     ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+    """Vue curriculaire du tenant (B3) : framework affiché + frameworks disponibles.
+    `organization_id` : requis seulement pour un super admin (qui nomme le tenant)."""
+    org = _require_curriculum_admin_org(ctx, s, organization_id)
+    published = s.execute(select(CurriculumFrameworkDef)
+                          .where(CurriculumFrameworkDef.status == FrameworkStatus.PUBLISHED)
+                          .order_by(CurriculumFrameworkDef.imported_at, CurriculumFrameworkDef.key)).scalars().all()
+    current = s.get(CurriculumFrameworkDef, org.curriculum_framework_id) if org.curriculum_framework_id else None
+    # refonte C2 : `curriculum_view` = ce que les écoles VOIENT (un framework dépublié retombe en
+    # ATLAS) ; `configured_view` = le choix enregistré, pour que l'admin comprenne l'écart.
+    effective = current if (current is not None and current.status == FrameworkStatus.PUBLISHED) else None
     return {
         "organization": {"id": str(org.id), "name": org.name},
-        "curriculum_view": org.curriculum_view.value,
-        "available_frameworks": [v.value for v in CurriculumView],
+        "curriculum_view": effective.key if effective else "ATLAS",
+        "configured_view": current.key if current else "ATLAS",
+        "configured_status": current.status.value if current else None,
+        "available_frameworks": ["ATLAS"] + [fw.key for fw in published],
+        # refonte C1 : les frameworks viennent de la table (noms pour l'UI) ; ATLAS = vue neutre
+        "frameworks": [{"key": "ATLAS", "name_en": "Atlas (neutral)", "name_ar": "أطلس (محايد)"}]
+                      + [{"key": fw.key, "name_en": fw.name_en, "name_ar": fw.name_ar, "country": fw.country} for fw in published],
     }
 
 
@@ -469,23 +518,30 @@ class CurriculumViewIn(BaseModel):
 
 
 @app.post("/admin/curriculum")
-def admin_set_curriculum(body: CurriculumViewIn,
+def admin_set_curriculum(body: CurriculumViewIn, organization_id: Optional[uuid.UUID] = None,
                          ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
-    """Bascule la vue curriculaire du tenant (B3) — un seul framework actif en v1 (D-B3)."""
-    org = _require_curriculum_admin_org(ctx, s)
-    try:
-        view = CurriculumView(body.curriculum_view)
-    except ValueError:
-        raise HTTPException(
-            status_code=400,
-            detail=f"curriculum_view non supporté (attendu : {[v.value for v in CurriculumView]})",
-        )
-    org.curriculum_view = view
+    """Bascule la vue curriculaire du tenant (B3) — un seul framework actif en v1 (D-B3).
+
+    Refonte (Q14, décision 2026-10-31) : le choix du curriculum est une opération Atlas —
+    réservée au super admin. Les admins de l'école le LISENT (GET) sans le modifier."""
+    if not is_super(ctx):
+        raise HTTPException(status_code=403, detail="réservé au super admin Atlas")
+    org = _require_curriculum_admin_org(ctx, s, organization_id)
+    key = (body.curriculum_view or "").strip()
+    if key == "ATLAS":
+        org.curriculum_framework_id = None
+    else:
+        fw = s.execute(select(CurriculumFrameworkDef).where(CurriculumFrameworkDef.key == key)).scalar_one_or_none()
+        if fw is None or fw.status != FrameworkStatus.PUBLISHED:
+            published = [x.key for x in s.execute(select(CurriculumFrameworkDef).where(
+                CurriculumFrameworkDef.status == FrameworkStatus.PUBLISHED)).scalars()]
+            raise HTTPException(status_code=400,
+                                detail=f"curriculum_view non supporté (attendu : {['ATLAS'] + published})")
+        org.curriculum_framework_id = fw.id
     log_action(s, action="curriculum.set_view", user_id=ctx.user_id,
-               resource_type="organization", resource_id=org.id,
-               details={"curriculum_view": view.value})
+               resource_type="organization", resource_id=org.id, details={"curriculum_view": key})
     s.commit()
-    return {"curriculum_view": org.curriculum_view.value}
+    return {"curriculum_view": key}
 
 
 @app.post("/admin/rostering/sync")
@@ -700,35 +756,53 @@ def parent_login_confirm(body: MagicLinkConfirmIn, s: Session = Depends(get_db))
     return {"token": make_token(str(user.id))}
 
 
-# ---------- accès super-admin Atlas (équipe éditeur) : lien magique interne ----------
+# ---------- accès par lien magique : super-admin Atlas, et rôles attribués hors roster ----------
 #
 # Les SUPER_ADMIN ne peuvent pas dépendre de l'IdP d'un CLIENT. Plutôt qu'un mot de passe
 # (interdit par la revue DSI), ils se connectent par un lien magique signé envoyé à leur
 # email d'éditeur — court-vécu, à usage unique, cloisonné (purpose=admin_login).
+#
+# Refonte A1 (Q13) : les rôles `dept_lead` et `group_admin` sont attribués hors roster
+# (src/rbac/grants.py). Quand aucun IdP ne les porte (école ou groupe « sans SSO »), ils
+# ouvrent leur session par le même lien magique. Rôles autorisés : grants.MAGIC_LINK_ROLES.
+# Avec SSO, ces mêmes comptes passent par /oauth/{provider} comme tout le monde.
 
-_ADMIN_LINK_TTL = 30 * 60  # 30 min : accès éditeur, fenêtre courte
+_ADMIN_LINK_TTL = 30 * 60  # 30 min : fenêtre courte
+
+
+def _magic_link_role(ctx: UserContext) -> Optional[Role]:
+    """Rôle qui ouvre droit au lien magique (super_admin prioritaire pour le wording), ou None."""
+    if Role.SUPER_ADMIN in ctx.roles:
+        return Role.SUPER_ADMIN
+    for r in (Role.CONTENT_REVIEWER, Role.GROUP_ADMIN, Role.DEPT_LEAD):
+        if r in ctx.roles and r in grants.MAGIC_LINK_ROLES:
+            return r
+    return None
 
 
 @app.post("/admin/request-link")
 def admin_request_link(body: ParentRequestIn, s: Session = Depends(get_db),
                        sender=Depends(get_email_sender)):
-    """Auto-demande d'un lien magique d'accès éditeur. Réservé aux SUPER_ADMIN.
+    """Auto-demande d'un lien magique. Réservé aux rôles de `grants.MAGIC_LINK_ROLES`
+    (super_admin, group_admin, dept_lead).
 
-    Réponse constante (anti-énumération) : on ne révèle jamais si l'email est super-admin.
+    Réponse constante (anti-énumération) : on ne révèle jamais si l'email y a droit.
     """
     user = s.execute(
         select(AppUser).where(AppUser.email == body.email.strip().lower(),
                               AppUser.deleted_at.is_(None))
     ).scalar_one_or_none()
     if user is not None and user.is_active:
-        ctx = build_user_context(s, user.id)
-        if Role.SUPER_ADMIN in ctx.roles:
+        role = _magic_link_role(build_user_context(s, user.id))
+        if role is not None:
             token = make_single_use_token(str(user.id), purpose="admin_login",
                                           ttl_s=_ADMIN_LINK_TTL)
             link = f"{_web_base()}/api/admin/login?token={token}"
-            subject, html, text = admin_login_email(link)
+            template = admin_login_email if role == Role.SUPER_ADMIN else staff_login_email
+            subject, html, text = template(link)
             sender.send(to=user.email, subject=subject, html=html, text=text)
-            log_action(s, action="admin.request_link", user_id=user.id)
+            log_action(s, action="admin.request_link", user_id=user.id,
+                       details={"role": role.value})
             s.commit()
     return {"ok": True}
 
@@ -752,7 +826,7 @@ def admin_login(token: str, s: Session = Depends(get_db)):
     if user is None or not user.is_active or user.deleted_at is not None:
         return RedirectResponse(f"{web}/login?admin_error=invalid", status_code=302)
     # Contrôle du rôle en LECTURE (le POST re-vérifie au moment de la connexion).
-    if Role.SUPER_ADMIN not in build_user_context(s, user.id).roles:
+    if _magic_link_role(build_user_context(s, user.id)) is None:
         return RedirectResponse(f"{web}/login?admin_error=forbidden", status_code=302)
     # Jeton de LIEN dans le fragment (#…) : jamais envoyé aux serveurs ni journalisé.
     return RedirectResponse(f"{web}/login/confirm#token={token}", status_code=302)
@@ -772,9 +846,10 @@ def admin_login_confirm(body: MagicLinkConfirmIn, s: Session = Depends(get_db)):
     if user is None or not user.is_active or user.deleted_at is not None:
         raise HTTPException(status_code=401, detail="invalid")
     # Re-vérifie le rôle au moment de la connexion (révocation possible entre-temps).
-    if Role.SUPER_ADMIN not in build_user_context(s, user.id).roles:
+    role = _magic_link_role(build_user_context(s, user.id))
+    if role is None:
         raise HTTPException(status_code=403, detail="forbidden")
-    log_action(s, action="admin.login", user_id=user.id)
+    log_action(s, action="admin.login", user_id=user.id, details={"role": role.value})
     s.commit()
     return {"token": make_token(str(user.id))}
 
@@ -996,17 +1071,25 @@ def me(ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
     """Identité + périmètre de l'utilisateur courant — pilote la navigation du front."""
     from src.models.measurement import School
 
+    def _cls_payload(cls: Classroom) -> dict:
+        return {"id": str(cls.id), "name": cls.name, "school_id": str(cls.school_id),
+                "grade": cls.grade}
+
     classrooms = []
-    for cid in ctx.classroom_ids:
+    # enseignant : ses classes ; dept_lead : les classes de ses niveaux (refonte A1)
+    own_class_ids = list(ctx.classroom_ids) + [c for c in ctx.dept_classroom_ids
+                                               if c not in ctx.classroom_ids]
+    for cid in own_class_ids:
         cls = s.get(Classroom, cid)
         if cls is not None and cls.deleted_at is None:
-            classrooms.append({"id": str(cls.id), "name": cls.name, "school_id": str(cls.school_id)})
+            classrooms.append(_cls_payload(cls))
 
     schools = []
-    seen = list(ctx.school_ids)
     # admin : écoles de son périmètre (en tête — le front route l'admin sur schools[0]) ;
-    # enseignant : écoles de ses classes
-    for cid in ctx.classroom_ids:
+    # group_admin : toutes les écoles de son organisation ; enseignant/dept_lead : écoles de
+    # ses classes
+    seen = list(ctx.school_ids) + [x for x in ctx.group_school_ids if x not in ctx.school_ids]
+    for cid in own_class_ids:
         cls = s.get(Classroom, cid)
         if cls is not None and cls.deleted_at is None and cls.school_id not in seen:
             seen.append(cls.school_id)
@@ -1015,16 +1098,35 @@ def me(ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
         if sch is not None and sch.deleted_at is None:
             schools.append({"id": str(sch.id), "name": sch.name})
             for cls in s.execute(active(Classroom).where(Classroom.school_id == sch.id)).scalars():
+                # Seules les classes réellement accessibles : un group_admin voit l'école,
+                # pas ses classes (aucune portée élève).
                 if not any(c["id"] == str(cls.id) for c in classrooms) \
-                        and can_access_school(ctx, sch.id):
-                    classrooms.append({"id": str(cls.id), "name": cls.name,
-                                       "school_id": str(cls.school_id)})
+                        and can_access_classroom(ctx, cls.id, sch.id):
+                    classrooms.append(_cls_payload(cls))
+
+    # Organisations : celles qu'un group_admin lit ou qu'un it_admin administre (refonte A1).
+    org_ids = sorted(ctx.admin_org_ids | frozenset(
+        m.organization_id for m in s.execute(
+            select(Membership).where(Membership.user_id == ctx.user_id,
+                                     Membership.role == Role.GROUP_ADMIN,
+                                     Membership.organization_id.is_not(None))
+        ).scalars()), key=str)
+    organizations = []
+    for oid in org_ids:
+        org = s.get(Organization, oid)
+        if org is not None and org.deleted_at is None:
+            organizations.append({"id": str(org.id), "name": org.name})
 
     return {
         "user_id": str(ctx.user_id),
         "roles": sorted(r.value for r in ctx.roles),
         "schools": schools,
         "classrooms": classrooms,
+        "organizations": organizations,
+        # dept_lead : couples (école, niveau) couverts — pilote l'écran de département
+        "department_scopes": sorted(
+            ({"school_id": str(sid), "grade": g} for sid, g in ctx.dept_scopes),
+            key=lambda d: (d["school_id"], d["grade"])),
         "child_student_ids": [str(x) for x in ctx.child_student_ids],
         "own_student_id": str(ctx.own_student_id) if ctx.own_student_id else None,
     }
@@ -1123,7 +1225,7 @@ def post_response(session_id: uuid.UUID, body: ResponseIn,
     is_correct = grade_answer(item, body.selected, body.lang)   # correction serveur
     try:
         result = submit_response(s, sess, item_id=body.item_id, is_correct=is_correct,
-                                 response_time_ms=body.response_time_ms)
+                                 response_time_ms=body.response_time_ms, selected=body.selected)
         # `was_correct` = correction de la réponse qu'on vient de soumettre (feedback élève) ;
         # le reste du payload décrit l'item SUIVANT.
         return {**result, "was_correct": is_correct}
@@ -1170,6 +1272,150 @@ def classroom_students(classroom_id: uuid.UUID, ctx: UserContext = Depends(get_c
         raise HTTPException(status_code=403, detail="accès refusé à cette classe")
     return {"classroom_id": str(classroom_id), "name": cls.name,
             "students": list_students(s, classroom_id)}
+
+
+# ---------- rôles attribués hors roster : dept_lead, group_admin (refonte A1, Q13) ----------
+#
+# Le roster ne connaît pas ces rôles ; un admin IT de l'organisation (ou le super admin) les
+# attribue par email ; le ped_admin nomme le coordinateur (dept_lead) de SON école. Fonctionne
+# avec SSO (l'IdP retrouve le compte par email) ou sans (lien magique, cf. /admin/request-link).
+# Logique dans src/rbac/grants.py.
+
+class RoleGrantIn(BaseModel):
+    email: str
+    role: str                              # "dept_lead" | "group_admin"
+    organization_id: Optional[uuid.UUID] = None
+    school_id: Optional[uuid.UUID] = None
+    grades: Optional[List[int]] = None     # dept_lead uniquement
+
+
+def _live_school_org(s: Session, school_id: uuid.UUID) -> uuid.UUID:
+    sch = s.execute(active(School).where(School.id == school_id)).scalar_one_or_none()
+    if sch is None or sch.organization_id is None:
+        raise HTTPException(status_code=404, detail="école introuvable")
+    return sch.organization_id
+
+
+def _can_act_on_grant(ctx: UserContext, s: Session, role: Role,
+                      organization_id: Optional[uuid.UUID], school_id: Optional[uuid.UUID]) -> bool:
+    """Contrôle d'accès AVANT d'agir : org pour tout rôle ; école (ped_admin) pour un dept_lead."""
+    if school_id is not None:
+        org_id = _live_school_org(s, school_id)
+        if role == Role.DEPT_LEAD:
+            return can_grant_dept_lead(ctx, school_id, org_id)
+        return can_manage_roles(ctx, org_id)
+    if organization_id is None:
+        raise HTTPException(status_code=400, detail="organization_id ou school_id requis")
+    return can_manage_roles(ctx, organization_id)
+
+
+@app.post("/admin/roles")
+def admin_grant_role(body: RoleGrantIn, ctx: UserContext = Depends(get_context),
+                     s: Session = Depends(get_db)):
+    try:
+        role = Role(body.role)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="rôle inconnu")
+    if role not in grants.GRANTABLE_ROLES:
+        raise HTTPException(status_code=400,
+                            detail=f"rôle non attribuable ici (attendu : "
+                                   f"{sorted(r.value for r in grants.GRANTABLE_ROLES)})")
+    if not _can_act_on_grant(ctx, s, role, body.organization_id, body.school_id):
+        raise HTTPException(status_code=403, detail="accès refusé à cette portée")
+    try:
+        res = grants.grant_role(s, email=body.email, role=role,
+                                organization_id=body.organization_id,
+                                school_id=body.school_id, grades=body.grades,
+                                actor_user_id=ctx.user_id)
+    except grants.GrantError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    s.commit()
+    return {**res.grant.as_dict(), "created_user": res.created_user,
+            "created_membership": res.created_membership}
+
+
+@app.get("/admin/roles")
+def admin_list_roles(organization_id: Optional[uuid.UUID] = None,
+                     school_id: Optional[uuid.UUID] = None,
+                     ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+    """Par organisation (gestionnaires de rôles) ou par école (ped_admin : ses dept_lead)."""
+    if school_id is not None:
+        if not can_grant_dept_lead(ctx, school_id, _live_school_org(s, school_id)):
+            raise HTTPException(status_code=403, detail="accès refusé à cette école")
+        return {"school_id": str(school_id),
+                "grants": [g.as_dict() for g in grants.list_grants(s, school_id=school_id)]}
+    if organization_id is None:
+        raise HTTPException(status_code=400, detail="organization_id ou school_id requis")
+    if not can_manage_roles(ctx, organization_id):
+        raise HTTPException(status_code=403, detail="accès refusé à cette organisation")
+    return {"organization_id": str(organization_id),
+            "grants": [g.as_dict() for g in grants.list_grants(s, organization_id=organization_id)]}
+
+
+@app.delete("/admin/roles/{membership_id}")
+def admin_revoke_role(membership_id: uuid.UUID, ctx: UserContext = Depends(get_context),
+                      s: Session = Depends(get_db)):
+    org_id = grants.organization_of_grant(s, membership_id)
+    if org_id is None:
+        raise HTTPException(status_code=404, detail="attribution introuvable")
+    m = s.get(Membership, membership_id)
+    if not _can_act_on_grant(ctx, s, m.role, org_id, m.school_id):
+        raise HTTPException(status_code=403, detail="accès refusé à cette portée")
+    g = grants.revoke_role(s, membership_id=membership_id, actor_user_id=ctx.user_id)
+    s.commit()
+    return {"revoked": g.as_dict()}
+
+
+class ClassroomGradeIn(BaseModel):
+    grade: Optional[int] = None    # None = niveau inconnu (la classe sort de toute portée dept_lead)
+
+
+@app.patch("/classrooms/{classroom_id}/grade")
+def set_classroom_grade(classroom_id: uuid.UUID, body: ClassroomGradeIn,
+                        ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+    """Niveau d'une classe, saisi en admin quand le roster ne le fournit pas (refonte A1).
+
+    Réservé aux admins de l'école (it/ped) et au super admin : il pilote la portée des
+    coordinateurs (dept_lead_scope), un enseignant ou un dept_lead ne le modifie pas."""
+    cls = _get_live_classroom(s, classroom_id)
+    if not can_manage_school(ctx, cls.school_id):
+        raise HTTPException(status_code=403, detail="accès refusé à cette classe")
+    if body.grade is not None and not (0 <= body.grade <= 13):
+        raise HTTPException(status_code=400, detail="grade attendu entre 0 (KG) et 13")
+    cls.grade = body.grade
+    log_action(s, action="classroom.set_grade", school_id=cls.school_id, user_id=ctx.user_id,
+               resource_type="classroom", resource_id=cls.id, details={"grade": body.grade})
+    s.commit()
+    return {"classroom_id": str(cls.id), "grade": cls.grade}
+
+
+@app.get("/classrooms/{classroom_id}/matrix")
+def classroom_matrix_ep(classroom_id: uuid.UUID, ctx: UserContext = Depends(get_context),
+                        s: Session = Depends(get_db)):
+    """E5 · Matrice élèves × compétences (4 états). Lisible par qui lit la classe."""
+    cls = _get_live_classroom(s, classroom_id)
+    if not can_access_classroom(ctx, classroom_id, cls.school_id):
+        raise HTTPException(status_code=403, detail="accès refusé à cette classe")
+    return class_matrix(s, classroom_id)
+
+
+@app.get("/students/{student_id}/unlocks")
+def student_unlocks_ep(student_id: uuid.UUID, ctx: UserContext = Depends(get_context),
+                       s: Session = Depends(get_db)):
+    """E6 / S3 · Historique des déblocages prouvés d'un élève (preuves `unlocked`)."""
+    from src.models.plan import Proof
+    st = _authorize_student(ctx, s, student_id)
+    rows = s.execute(select(Proof).where(Proof.student_id == st.id, Proof.outcome == ProofOutcome.UNLOCKED)
+                     .order_by(Proof.computed_at.desc())).scalars().all()
+    comps = {c.id: c for c in s.execute(select(Competency).where(
+        Competency.id.in_([p.competency_id for p in rows]))).scalars()} if rows else {}
+    return {"student_id": str(st.id), "unlocks": [{
+        "competency_code": comps[p.competency_id].code if p.competency_id in comps else None,
+        "label_en": comps[p.competency_id].label_en if p.competency_id in comps else None,
+        "label_ar": comps[p.competency_id].label_ar if p.competency_id in comps else None,
+        "before_elo": p.before_elo, "after_elo": p.after_elo,
+        "unlocked_at": p.computed_at.isoformat() if p.computed_at else None,
+    } for p in rows]}
 
 
 @app.get("/students/{student_id}/profile")
@@ -1438,6 +1684,899 @@ def linguist_flag(item_id: uuid.UUID, body: LinguistFlagIn,
                resource_type="item", resource_id=it.id, details={"reason": reason[:200]})
     s.commit()
     return _linguist_queue_payload(it)
+
+
+# ---------- signalements d'items (refonte A2) ----------
+#
+# Un enseignant (ou un coordinateur, un linguiste, le super admin) signale un item ; le
+# signalement entre dans la file (super admin aujourd'hui, relecteur au ticket A4). Son
+# acceptation sort l'item du pool par la machine à états (review.resolve_flag → promote).
+
+class ItemFlagIn(BaseModel):
+    reason: str                        # wrong_answer_key | several_correct | unclear_wording | arabic | other
+    comment: Optional[str] = None
+
+
+class ItemFlagResolveIn(BaseModel):
+    accept: bool
+    quarantine: bool = True            # accepté → sortie du pool si l'item est `active`
+
+
+def _actor_school_id(ctx: UserContext, s: Session) -> Optional[uuid.UUID]:
+    """École d'origine d'un signalement : celle de l'acteur si elle est unique, sinon None."""
+    schools = set(ctx.school_ids) | {sid for sid, _ in ctx.dept_scopes}
+    if ctx.classroom_ids:
+        schools |= set(s.execute(
+            select(Classroom.school_id).where(Classroom.id.in_(list(ctx.classroom_ids)))
+        ).scalars())
+    return next(iter(schools)) if len(schools) == 1 else None
+
+
+def _flag_payload(fl: ItemFlag, it: Optional[Item]) -> dict:
+    out = {
+        "id": str(fl.id), "item_id": str(fl.item_id),
+        "school_id": str(fl.school_id) if fl.school_id else None,
+        "raised_by": str(fl.raised_by) if fl.raised_by else None,
+        "reason": fl.reason.value, "comment": fl.comment, "status": fl.status.value,
+        "created_at": fl.created_at.isoformat() if fl.created_at else None,
+        "resolved_by": str(fl.resolved_by) if fl.resolved_by else None,
+        "resolved_at": fl.resolved_at.isoformat() if fl.resolved_at else None,
+    }
+    if it is not None:
+        out["item"] = {
+            "competency_id": str(it.competency_id), "status": it.status.value,
+            "version": it.version, "template_key": it.template_key, "origin": it.origin.value,
+            "stem_en": (it.content_en or {}).get("stem"),
+            "stem_ar": (it.content_ar or {}).get("stem") if it.content_ar else None,
+        }
+    return out
+
+
+@app.post("/items/{item_id}/flags")
+def flag_item_ep(item_id: uuid.UUID, body: ItemFlagIn, ctx: UserContext = Depends(get_context),
+                 s: Session = Depends(get_db)):
+    if not can_flag_item(ctx):
+        raise HTTPException(status_code=403, detail="rôle enseignant, coordinateur ou staff requis")
+    it = s.get(Item, item_id)
+    if it is None or it.deleted_at is not None:
+        raise HTTPException(status_code=404, detail="item introuvable")
+    try:
+        reason = ItemFlagReason(body.reason)
+    except ValueError:
+        raise HTTPException(status_code=400,
+                            detail=f"motif inconnu (attendu : {[r.value for r in ItemFlagReason]})")
+    school_id = _actor_school_id(ctx, s)
+    fl = review.flag_item(s, it, raised_by=ctx.user_id, reason=reason, comment=body.comment,
+                          school_id=school_id)
+    log_action(s, action="item.flag", school_id=school_id, user_id=ctx.user_id,
+               resource_type="item", resource_id=it.id,
+               details={"flag_id": str(fl.id), "reason": reason.value})
+    s.commit()
+    return _flag_payload(fl, it)
+
+
+@app.get("/items/flags")
+def list_item_flags(status: str = "open", limit: int = 200,
+                    ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+    """File des signalements (relecteur de contenu, super admin). `status=all` pour tout."""
+    if not can_review_items(ctx):
+        raise HTTPException(status_code=403, detail="rôle relecteur requis")
+    st: Optional[ItemFlagStatus]
+    if status == "all":
+        st = None
+    else:
+        try:
+            st = ItemFlagStatus(status)
+        except ValueError:
+            raise HTTPException(status_code=400, detail="statut inconnu (open | accepted | rejected | all)")
+    flags = review.list_flags(s, status=st, limit=min(max(limit, 1), 1000))
+    items = {it.id: it for it in s.execute(
+        select(Item).where(Item.id.in_([f.item_id for f in flags]))).scalars()} if flags else {}
+    return {"status": status, "flags": [_flag_payload(f, items.get(f.item_id)) for f in flags]}
+
+
+@app.post("/items/flags/{flag_id}/resolve")
+def resolve_item_flag(flag_id: uuid.UUID, body: ItemFlagResolveIn,
+                      ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+    if not can_review_items(ctx):
+        raise HTTPException(status_code=403, detail="rôle relecteur requis")
+    fl = s.get(ItemFlag, flag_id)
+    if fl is None:
+        raise HTTPException(status_code=404, detail="signalement introuvable")
+    try:
+        review.resolve_flag(s, fl, resolver=ctx.user_id, accept=body.accept, quarantine=body.quarantine)
+    except review.InvalidTransition as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    it = s.get(Item, fl.item_id)
+    log_action(s, action="item.flag_resolve", user_id=ctx.user_id, resource_type="item",
+               resource_id=fl.item_id,
+               details={"flag_id": str(fl.id), "accepted": body.accept,
+                        "item_status": it.status.value if it else None})
+    s.commit()
+    return _flag_payload(fl, it)
+
+
+# ---------- check-ins de classe (refonte B1, écrans E2 et S1) ----------
+#
+# L'enseignant ouvre un check-in sur SA classe (code à 4 chiffres, unique parmi les ouverts),
+# les élèves rejoignent par le code (session liée), l'écran projeté suit une progression
+# ANONYME (invariant 5), la clôture termine les sessions ouvertes. Logique : checkin_service.py.
+
+class CheckInOpenIn(BaseModel):
+    kind: Literal["full", "targeted"] = "full"
+    competency_ids: Optional[List[uuid.UUID]] = None   # targeted : obligatoire ; full : optionnel
+    student_ids: Optional[List[uuid.UUID]] = None      # targeted : membres du groupe
+    action_id: Optional[uuid.UUID] = None              # targeted : action du plan (B2/B4)
+
+
+class CheckInJoinIn(BaseModel):
+    code: str
+    locale: Literal["en", "ar"] = "en"
+
+
+def _get_checkin(s: Session, checkin_id: uuid.UUID) -> CheckIn:
+    ci = s.get(CheckIn, checkin_id)
+    if ci is None:
+        raise HTTPException(status_code=404, detail="check-in introuvable")
+    _get_live_classroom(s, ci.classroom_id)      # classe ou école supprimée → 404
+    return ci
+
+
+@app.post("/classrooms/{classroom_id}/checkins")
+def open_checkin_ep(classroom_id: uuid.UUID, body: CheckInOpenIn,
+                    ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+    cls = _get_live_classroom(s, classroom_id)
+    if not can_run_checkin(ctx, classroom_id):
+        raise HTTPException(status_code=403, detail="réservé à l'enseignant de cette classe")
+    try:
+        ci = checkin_service.open_checkin(
+            s, classroom=cls, created_by=ctx.user_id, kind=CheckInKind(body.kind),
+            competency_ids=body.competency_ids, student_ids=body.student_ids,
+            plan_action_id=body.action_id)
+    except checkin_service.CheckInError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    s.commit()
+    return checkin_service.checkin_payload(ci, with_code=True)
+
+
+@app.get("/classrooms/{classroom_id}/checkins")
+def list_checkins_ep(classroom_id: uuid.UUID, limit: int = 20,
+                     ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+    cls = _get_live_classroom(s, classroom_id)
+    if not can_access_classroom(ctx, classroom_id, cls.school_id):
+        raise HTTPException(status_code=403, detail="accès refusé à cette classe")
+    rows = s.execute(select(CheckIn).where(CheckIn.classroom_id == classroom_id)
+                     .order_by(CheckIn.opened_at.desc()).limit(min(max(limit, 1), 200))).scalars().all()
+    show_code = can_run_checkin(ctx, classroom_id)
+    return {"classroom_id": str(classroom_id),
+            "checkins": [checkin_service.checkin_payload(c, with_code=show_code) for c in rows]}
+
+
+@app.get("/checkins/{checkin_id}")
+def get_checkin_ep(checkin_id: uuid.UUID, ctx: UserContext = Depends(get_context),
+                   s: Session = Depends(get_db)):
+    ci = _get_checkin(s, checkin_id)
+    if not can_access_classroom(ctx, ci.classroom_id, ci.school_id):
+        raise HTTPException(status_code=403, detail="accès refusé à ce check-in")
+    return checkin_service.checkin_payload(ci, with_code=can_run_checkin(ctx, ci.classroom_id))
+
+
+@app.get("/checkins/{checkin_id}/progress")
+def checkin_progress_ep(checkin_id: uuid.UUID, ctx: UserContext = Depends(get_context),
+                        s: Session = Depends(get_db)):
+    """Progression ANONYME (écran projeté) : compteurs + tuiles {state, n_answered}. Jamais de
+    nom ni d'identifiant d'élève (invariant 5)."""
+    ci = _get_checkin(s, checkin_id)
+    if not can_access_classroom(ctx, ci.classroom_id, ci.school_id):
+        raise HTTPException(status_code=403, detail="accès refusé à ce check-in")
+    return checkin_service.progress(s, ci)
+
+
+@app.post("/checkins/{checkin_id}/close")
+def close_checkin_ep(checkin_id: uuid.UUID, ctx: UserContext = Depends(get_context),
+                     s: Session = Depends(get_db)):
+    ci = _get_checkin(s, checkin_id)
+    if not can_run_checkin(ctx, ci.classroom_id):
+        raise HTTPException(status_code=403, detail="réservé à l'enseignant de cette classe")
+    if ci.status == CheckInStatus.SCHEDULED:
+        raise HTTPException(status_code=409, detail="check-in planifié, pas encore démarré")
+    result = checkin_service.close_checkin(s, ci, by=ctx.user_id)
+    plan_id, proof = None, None
+    if not result["already_closed"]:
+        if ci.kind == CheckInKind.FULL:
+            plan_id = str(plan_service.generate_plan_for_checkin(s, ci, by=ctx.user_id).id)   # B2
+        elif ci.plan_action_id is not None:
+            proof = proof_service.compute_proofs(s, ci, by=ctx.user_id)                    # B4
+    s.commit()
+    return {**result, "plan_id": plan_id, "proof": proof, "progress": checkin_service.progress(s, ci)}
+
+
+@app.post("/checkins/{checkin_id}/start")
+def start_checkin_ep(checkin_id: uuid.UUID, ctx: UserContext = Depends(get_context),
+                     s: Session = Depends(get_db)):
+    """Démarre un re-check planifié (B4) : code alloué, les membres peuvent rejoindre."""
+    ci = _get_checkin(s, checkin_id)
+    if not can_run_checkin(ctx, ci.classroom_id):
+        raise HTTPException(status_code=403, detail="réservé à l'enseignant de cette classe")
+    try:
+        proof_service.start_checkin(s, ci, by=ctx.user_id)
+    except proof_service.ProofError as e:
+        raise HTTPException(status_code=409, detail=str(e))
+    s.commit()
+    return checkin_service.checkin_payload(ci, with_code=True)
+
+
+@app.post("/checkins/join")
+def join_checkin_ep(body: CheckInJoinIn, ctx: UserContext = Depends(get_context),
+                    s: Session = Depends(get_db)):
+    """S1 · Rejoindre : compte élève déjà connecté (SSO) + code. Refus clair si le code est
+    inconnu ou clos, ou si l'élève n'est pas dans la classe (ou le groupe) du check-in."""
+    if Role.STUDENT not in ctx.roles or ctx.own_student_id is None:
+        raise HTTPException(status_code=403, detail="compte élève requis")
+    st = s.execute(active(Student).where(Student.id == ctx.own_student_id)).scalar_one_or_none()
+    if st is None:
+        raise HTTPException(status_code=403, detail="compte élève requis")
+    try:
+        sess = checkin_service.join_checkin(s, code=body.code, student=st, locale=body.locale)
+    except checkin_service.JoinRefused as e:
+        if e.reason == "code":
+            raise HTTPException(status_code=404, detail="code inconnu ou check-in clos")
+        raise HTTPException(status_code=403, detail="vous n'êtes pas dans la classe de ce check-in")
+    return {"session_id": str(sess.id), "checkin_id": str(sess.checkin_id), "status": sess.status,
+            "locale": sess.locale.value}
+
+
+# ---------- plan de la semaine (refonte B2, écrans E1 et E3) ----------
+
+def _get_action(s: Session, action_id: uuid.UUID) -> "tuple[PlanAction, WeeklyPlan]":
+    a = s.get(PlanAction, action_id)
+    if a is None:
+        raise HTTPException(status_code=404, detail="action introuvable")
+    plan = s.get(WeeklyPlan, a.plan_id)
+    _get_live_classroom(s, plan.classroom_id)
+    return a, plan
+
+
+@app.get("/classrooms/{classroom_id}/plan")
+def classroom_plan_ep(classroom_id: uuid.UUID, week: Optional[date] = None,
+                      ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+    """E1 · Le plan actif de la classe (semaine donnée, sinon le plus récent). 404 explicite si
+    aucun plan : l'écran propose alors le premier check-in."""
+    cls = _get_live_classroom(s, classroom_id)
+    if not can_access_classroom(ctx, classroom_id, cls.school_id):
+        raise HTTPException(status_code=403, detail="accès refusé à cette classe")
+    plan = plan_service.active_plan(s, classroom_id, week)
+    if plan is None:
+        raise HTTPException(status_code=404, detail="aucun plan pour cette classe")
+    return plan_service.plan_payload(s, plan)
+
+
+@app.get("/plan-actions/{action_id}")
+def plan_action_ep(action_id: uuid.UUID, ctx: UserContext = Depends(get_context),
+                   s: Session = Depends(get_db)):
+    a, plan = _get_action(s, action_id)
+    if not can_access_classroom(ctx, plan.classroom_id, plan.school_id):
+        raise HTTPException(status_code=403, detail="accès refusé à cette action")
+    return plan_service.action_payload(s, a)
+
+
+class MembersPatchIn(BaseModel):
+    add: List[uuid.UUID] = []
+    remove: List[uuid.UUID] = []
+
+
+@app.patch("/plan-actions/{action_id}/members")
+def plan_action_members_ep(action_id: uuid.UUID, body: MembersPatchIn,
+                           ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+    """E3 · L'enseignant ajoute ou retire un élève du groupe ; la correction est enregistrée."""
+    a, plan = _get_action(s, action_id)
+    if not can_run_checkin(ctx, plan.classroom_id):
+        raise HTTPException(status_code=403, detail="réservé à l'enseignant de cette classe")
+    class_ids = {st.id for st in plan_service._class_students(s, plan.classroom_id)}
+    try:
+        plan_service.set_members(s, a, add=body.add, remove=body.remove, class_student_ids=class_ids,
+                                 by=ctx.user_id)
+    except plan_service.PlanError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    s.commit()
+    return plan_service.action_payload(s, a)
+
+
+@app.post("/plan-actions/{action_id}/done")
+def plan_action_done_ep(action_id: uuid.UUID, ctx: UserContext = Depends(get_context),
+                        s: Session = Depends(get_db)):
+    """E3 · « Marquer comme enseignée » : fige les before_* des membres et planifie le re-check
+    ciblé (B4). Renvoie l'action et le check-in planifié (à démarrer : POST /checkins/{id}/start)."""
+    a, plan = _get_action(s, action_id)
+    if not can_run_checkin(ctx, plan.classroom_id):
+        raise HTTPException(status_code=403, detail="réservé à l'enseignant de cette classe")
+    try:
+        _, recheck = proof_service.mark_done(s, a, by=ctx.user_id)
+    except proof_service.ProofError as e:
+        raise HTTPException(status_code=409, detail=str(e))
+    s.commit()
+    return {"action": plan_service.action_payload(s, a),
+            "recheck": checkin_service.checkin_payload(recheck, with_code=True)}
+
+
+@app.get("/plan-actions/{action_id}/proof")
+def plan_action_proof_ep(action_id: uuid.UUID, ctx: UserContext = Depends(get_context),
+                         s: Session = Depends(get_db)):
+    """E4 · Carte de preuve (lisible par qui lit la classe : enseignant, coordinateur, super admin)."""
+    a, plan = _get_action(s, action_id)
+    if not can_access_classroom(ctx, plan.classroom_id, plan.school_id):
+        raise HTTPException(status_code=403, detail="accès refusé à cette action")
+    return proof_service.proof_payload(s, a, with_code=can_run_checkin(ctx, plan.classroom_id))
+
+
+@app.get("/classrooms/{classroom_id}/proofs")
+def classroom_proofs_ep(classroom_id: uuid.UUID, since: Optional[date] = None,
+                        ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+    cls = _get_live_classroom(s, classroom_id)
+    if not can_access_classroom(ctx, classroom_id, cls.school_id):
+        raise HTTPException(status_code=403, detail="accès refusé à cette classe")
+    return proof_service.classroom_proofs(s, classroom_id, since=since,
+                                          with_code=can_run_checkin(ctx, classroom_id))
+
+
+@app.post("/plan-actions/{action_id}/dismiss")
+def plan_action_dismiss_ep(action_id: uuid.UUID, ctx: UserContext = Depends(get_context),
+                           s: Session = Depends(get_db)):
+    a, plan = _get_action(s, action_id)
+    if not can_run_checkin(ctx, plan.classroom_id):
+        raise HTTPException(status_code=403, detail="réservé à l'enseignant de cette classe")
+    try:
+        plan_service.dismiss(s, a, by=ctx.user_id)
+    except plan_service.PlanError as e:
+        raise HTTPException(status_code=409, detail=str(e))
+    s.commit()
+    return plan_service.action_payload(s, a)
+
+
+# ---------- mini-leçons (refonte B3) ----------
+#
+# Lecture : enseignant, coordinateur, staff Atlas (matrice de docs/refonte/02). Arabe : le
+# linguiste pose et valide. Activation : super admin ou relecteur de contenu.
+
+def _get_lesson(s: Session, lesson_id: uuid.UUID) -> MiniLesson:
+    lesson = s.get(MiniLesson, lesson_id)
+    if lesson is None:
+        raise HTTPException(status_code=404, detail="leçon introuvable")
+    return lesson
+
+
+def _can_read_lessons(ctx: UserContext) -> bool:
+    return ctx.has(Role.TEACHER, Role.DEPT_LEAD, Role.SUPER_ADMIN, Role.CONTENT_REVIEWER, Role.LINGUIST)
+
+
+@app.get("/lessons/{lesson_id}")
+def get_lesson_ep(lesson_id: uuid.UUID, ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+    if not _can_read_lessons(ctx):
+        raise HTTPException(status_code=403, detail="accès refusé")
+    lesson = _get_lesson(s, lesson_id)
+    return lesson_service.payload(lesson, s.get(Competency, lesson.competency_id))
+
+
+@app.get("/lessons")
+def list_lessons_ep(competency_id: uuid.UUID, ctx: UserContext = Depends(get_context),
+                    s: Session = Depends(get_db)):
+    if not _can_read_lessons(ctx):
+        raise HTTPException(status_code=403, detail="accès refusé")
+    comp = s.get(Competency, competency_id)
+    return {"competency_id": str(competency_id),
+            "lessons": [lesson_service.payload(l, comp, full=False) for l in lesson_service.lessons_for(s, competency_id)]}
+
+
+class LessonArabicIn(BaseModel):
+    title_ar: Optional[str] = None
+    bodies_ar: List[Optional[str]]       # une entrée par étape, dans l'ordre
+
+
+@app.post("/linguist/lessons/{lesson_id}/arabic")
+def linguist_lesson_arabic(lesson_id: uuid.UUID, body: LessonArabicIn,
+                           ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+    require_linguist(ctx)
+    lesson = _get_lesson(s, lesson_id)
+    try:
+        lesson_service.set_arabic(s, lesson, title_ar=body.title_ar, bodies_ar=body.bodies_ar, by=ctx.user_id)
+    except lesson_service.LessonError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    s.commit()
+    return lesson_service.payload(lesson, s.get(Competency, lesson.competency_id))
+
+
+@app.post("/linguist/lessons/{lesson_id}/validate")
+def linguist_lesson_validate(lesson_id: uuid.UUID, ctx: UserContext = Depends(get_context),
+                             s: Session = Depends(get_db)):
+    require_linguist(ctx)
+    lesson = _get_lesson(s, lesson_id)
+    try:
+        lesson_service.validate_arabic(s, lesson, by=ctx.user_id)
+    except lesson_service.LessonError as e:
+        raise HTTPException(status_code=409, detail=str(e))
+    s.commit()
+    return lesson_service.payload(lesson, s.get(Competency, lesson.competency_id))
+
+
+@app.post("/lessons/{lesson_id}/activate")
+def lesson_activate(lesson_id: uuid.UUID, ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+    if not can_review_items(ctx):
+        raise HTTPException(status_code=403, detail="rôle relecteur requis")
+    lesson = _get_lesson(s, lesson_id)
+    try:
+        lesson_service.activate(s, lesson, by=ctx.user_id)
+    except lesson_service.LessonError as e:
+        raise HTTPException(status_code=409, detail=str(e))
+    s.commit()
+    return lesson_service.payload(lesson, s.get(Competency, lesson.competency_id))
+
+
+# ---------- éditeur de leçons côté Atlas (O5, refonte B3/B5) ----------
+#
+# Même validation que les fichiers data/lessons/*.json (lesson_service.LessonDoc), sans fichier.
+# Relecteur de contenu et super admin. La couverture des racines (Q3) est servie avec.
+
+@app.get("/ops/lessons")
+def ops_lessons_ep(ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+    if not can_review_items(ctx):
+        raise HTTPException(status_code=403, detail="rôle relecteur requis")
+    comps = {c.id: c for c in s.execute(select(Competency)).scalars()}
+    return {"lessons": [lesson_service.payload(l, comps.get(l.competency_id), full=False)
+                        for l in lesson_service.all_lessons(s)],
+            "coverage": lesson_service.coverage(s)}
+
+
+@app.post("/ops/lessons")
+def ops_lesson_create(body: dict, ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+    if not can_review_items(ctx):
+        raise HTTPException(status_code=403, detail="rôle relecteur requis")
+    try:
+        doc = lesson_service.doc_from_payload(body)
+        lesson, created = lesson_service.upsert_lesson(s, doc)
+    except lesson_service.LessonError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    log_action(s, action="lesson.create" if created else "lesson.update", user_id=ctx.user_id,
+               resource_type="mini_lesson", resource_id=lesson.id, details={"key": lesson.key})
+    s.commit()
+    return lesson_service.payload(lesson, s.get(Competency, lesson.competency_id))
+
+
+@app.put("/ops/lessons/{lesson_id}")
+def ops_lesson_update(lesson_id: uuid.UUID, body: dict, ctx: UserContext = Depends(get_context),
+                      s: Session = Depends(get_db)):
+    if not can_review_items(ctx):
+        raise HTTPException(status_code=403, detail="rôle relecteur requis")
+    lesson = _get_lesson(s, lesson_id)
+    try:
+        doc = lesson_service.doc_from_payload(body, key=lesson.key)
+        lesson_service.upsert_lesson(s, doc)
+    except lesson_service.LessonError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    log_action(s, action="lesson.update", user_id=ctx.user_id, resource_type="mini_lesson",
+               resource_id=lesson.id, details={"key": lesson.key})
+    s.commit()
+    return lesson_service.payload(lesson, s.get(Competency, lesson.competency_id))
+
+
+# ---------- curriculums dynamiques (refonte C2, écran O3) : super admin ----------
+
+def _require_super(ctx: UserContext) -> None:
+    if not is_super(ctx):
+        raise HTTPException(status_code=403, detail="réservé au super admin Atlas")
+
+
+def _get_framework(s: Session, framework_id: uuid.UUID) -> CurriculumFrameworkDef:
+    fw = s.get(CurriculumFrameworkDef, framework_id)
+    if fw is None:
+        raise HTTPException(status_code=404, detail="framework introuvable")
+    return fw
+
+
+class CurriculumImportIn(BaseModel):
+    key: str
+    name_en: str
+    name_ar: Optional[str] = None
+    country: Optional[str] = None
+    source_note: Optional[str] = None
+    standards: Optional[List[dict]] = None      # [{code, label_en, label_ar?, grade_hint?}]
+    csv: Optional[str] = None                   # ou le CSV brut (en-tête code,label_en[,label_ar][,grade_hint])
+    suggest: bool = True
+
+
+@app.get("/ops/curricula")
+def ops_curricula_list(ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+    _require_super(ctx)
+    rows = s.execute(select(CurriculumFrameworkDef).order_by(CurriculumFrameworkDef.imported_at)).scalars().all()
+    return {"frameworks": [curricula_service.framework_payload(s, fw) for fw in rows]}
+
+
+@app.post("/ops/curricula")
+def ops_curricula_import(body: CurriculumImportIn, ctx: UserContext = Depends(get_context),
+                         s: Session = Depends(get_db)):
+    _require_super(ctx)
+    try:
+        standards = body.standards or (curricula_service.parse_standards_csv(body.csv) if body.csv else [])
+        fw, rep = curricula_service.import_framework(
+            s, key=body.key, name_en=body.name_en, name_ar=body.name_ar, country=body.country,
+            source_note=body.source_note, standards=standards, by=ctx.user_id, suggest=body.suggest)
+    except curricula_service.CurriculaError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    s.commit()
+    return {**curricula_service.framework_payload(s, fw), "import": rep}
+
+
+@app.get("/ops/curricula/{framework_id}")
+def ops_curricula_detail(framework_id: uuid.UUID, ctx: UserContext = Depends(get_context),
+                         s: Session = Depends(get_db)):
+    _require_super(ctx)
+    fw = _get_framework(s, framework_id)
+    return {**curricula_service.framework_payload(s, fw), "coverage": curricula_service.coverage(s, fw)}
+
+
+@app.get("/ops/curricula/{framework_id}/mappings")
+def ops_curricula_mappings(framework_id: uuid.UUID, ctx: UserContext = Depends(get_context),
+                           s: Session = Depends(get_db)):
+    _require_super(ctx)
+    return curricula_service.coverage(s, _get_framework(s, framework_id))
+
+
+@app.get("/ops/curricula/{framework_id}/coverage")
+def ops_curricula_coverage(framework_id: uuid.UUID, ctx: UserContext = Depends(get_context),
+                           s: Session = Depends(get_db)):
+    _require_super(ctx)
+    cov = curricula_service.coverage(s, _get_framework(s, framework_id))
+    return {k: v for k, v in cov.items() if k != "standards"}
+
+
+class MappingIn(BaseModel):
+    standard_id: uuid.UUID
+    competency_id: uuid.UUID
+    alignment_type: str
+    confidence: str
+    enrich_kind: Optional[str] = None
+    note: Optional[str] = None
+
+
+class MappingDeleteIn(BaseModel):
+    standard_id: uuid.UUID
+    competency_id: uuid.UUID
+
+
+class NoMatchIn(BaseModel):
+    standard_id: uuid.UUID
+    no_match: bool = True
+
+
+@app.put("/ops/curricula/{framework_id}/mappings")
+def ops_curricula_set_mapping(framework_id: uuid.UUID, body: MappingIn, ctx: UserContext = Depends(get_context),
+                              s: Session = Depends(get_db)):
+    """Crée ou valide une ligne (elle sort de `suggested`)."""
+    _require_super(ctx)
+    fw = _get_framework(s, framework_id)
+    try:
+        curricula_service.set_mapping(s, fw, standard_id=body.standard_id, competency_id=body.competency_id,
+                                      alignment_type=body.alignment_type, confidence=body.confidence,
+                                      enrich_kind=body.enrich_kind, note=body.note, by=ctx.user_id)
+    except curricula_service.CurriculaError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    s.commit()
+    return curricula_service.coverage(s, fw)
+
+
+@app.delete("/ops/curricula/{framework_id}/mappings")
+def ops_curricula_delete_mapping(framework_id: uuid.UUID, body: MappingDeleteIn,
+                                 ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+    _require_super(ctx)
+    fw = _get_framework(s, framework_id)
+    try:
+        curricula_service.delete_mapping(s, fw, standard_id=body.standard_id, competency_id=body.competency_id, by=ctx.user_id)
+    except curricula_service.CurriculaError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    s.commit()
+    return curricula_service.coverage(s, fw)
+
+
+@app.post("/ops/curricula/{framework_id}/no-match")
+def ops_curricula_no_match(framework_id: uuid.UUID, body: NoMatchIn, ctx: UserContext = Depends(get_context),
+                           s: Session = Depends(get_db)):
+    """Attendu revu sans correspondance dans le graphe (ou réouvert)."""
+    _require_super(ctx)
+    fw = _get_framework(s, framework_id)
+    try:
+        curricula_service.mark_standard_no_match(s, fw, standard_id=body.standard_id, by=ctx.user_id, no_match=body.no_match)
+    except curricula_service.CurriculaError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    s.commit()
+    return curricula_service.coverage(s, fw)
+
+
+@app.get("/ops/curricula/{framework_id}/preview")
+def ops_curricula_preview(framework_id: uuid.UUID, standard_id: uuid.UUID, alignment_type: str, confidence: str,
+                          enrich_kind: Optional[str] = None, ctx: UserContext = Depends(get_context),
+                          s: Session = Depends(get_db)):
+    """Aperçu du libellé école pour une ligne en cours d'édition (vocabulaire côté serveur)."""
+    _require_super(ctx)
+    fw = _get_framework(s, framework_id)
+    try:
+        return curricula_service.preview(s, fw, standard_id=standard_id, alignment_type=alignment_type,
+                                         confidence=confidence, enrich_kind=enrich_kind)
+    except curricula_service.CurriculaError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.post("/ops/curricula/{framework_id}/suggest")
+def ops_curricula_suggest(framework_id: uuid.UUID, ctx: UserContext = Depends(get_context),
+                          s: Session = Depends(get_db)):
+    """Relance la suggestion déterministe pour les attendus encore sans ligne."""
+    _require_super(ctx)
+    fw = _get_framework(s, framework_id)
+    n = curricula_service.suggest_mappings(s, fw)
+    s.commit()
+    return {"suggested": n, **{k: v for k, v in curricula_service.coverage(s, fw).items() if k != "standards"}}
+
+
+@app.post("/ops/curricula/{framework_id}/publish")
+def ops_curricula_publish(framework_id: uuid.UUID, ctx: UserContext = Depends(get_context),
+                          s: Session = Depends(get_db)):
+    _require_super(ctx)
+    fw = _get_framework(s, framework_id)
+    try:
+        curricula_service.publish(s, fw, by=ctx.user_id)
+    except curricula_service.CurriculaError as e:
+        raise HTTPException(status_code=409, detail=str(e))
+    s.commit()
+    return curricula_service.framework_payload(s, fw)
+
+
+@app.post("/ops/curricula/{framework_id}/unpublish")
+def ops_curricula_unpublish(framework_id: uuid.UUID, ctx: UserContext = Depends(get_context),
+                            s: Session = Depends(get_db)):
+    _require_super(ctx)
+    fw = _get_framework(s, framework_id)
+    curricula_service.unpublish(s, fw, by=ctx.user_id)
+    s.commit()
+    return curricula_service.framework_payload(s, fw)
+
+
+@app.delete("/ops/curricula/{framework_id}")
+def ops_curricula_delete(framework_id: uuid.UUID, ctx: UserContext = Depends(get_context),
+                         s: Session = Depends(get_db)):
+    _require_super(ctx)
+    fw = _get_framework(s, framework_id)
+    try:
+        curricula_service.delete_framework(s, fw, by=ctx.user_id)
+    except curricula_service.CurriculaError as e:
+        raise HTTPException(status_code=409, detail=str(e))
+    s.commit()
+    return {"deleted": str(framework_id)}
+
+
+# ---------- file de revue (refonte A4, écran O2) ----------
+#
+# Une file unique, quatre sources (signalements, échecs de validation, items d'école, arabe à
+# valider), regroupée par gabarit. Relecteur de contenu et super admin ; les actions réservées
+# au super admin (activer, réhabiliter, régénérer) ne sont ni listées ni acceptées pour le
+# relecteur. Toute transition passe par review.promote (invariant 6).
+
+def _review_item_or_404(s: Session, item_id: uuid.UUID) -> Item:
+    it = s.get(Item, item_id)
+    if it is None or it.deleted_at is not None:
+        raise HTTPException(status_code=404, detail="item introuvable")
+    return it
+
+
+@app.get("/ops/review")
+def ops_review_queue(source: Optional[str] = None, limit: int = 500,
+                     ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+    if not can_review_items(ctx):
+        raise HTTPException(status_code=403, detail="rôle relecteur requis")
+    try:
+        return review_queue.build_queue(s, source=source, ctx=ctx, limit=min(max(limit, 1), 2000))
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.get("/ops/review/items/{item_id}")
+def ops_review_item(item_id: uuid.UUID, ctx: UserContext = Depends(get_context),
+                    s: Session = Depends(get_db)):
+    if not can_review_items(ctx):
+        raise HTTPException(status_code=403, detail="rôle relecteur requis")
+    return review_queue.item_detail(s, _review_item_or_404(s, item_id), ctx)
+
+
+class ItemTransitionIn(BaseModel):
+    target: str                      # human_reviewed | quarantined | active
+    reason: Optional[str] = None
+
+
+@app.post("/items/{item_id}/transition")
+def item_transition(item_id: uuid.UUID, body: ItemTransitionIn,
+                    ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+    """Fait avancer un item d'un cran par la machine à états. La validation de l'arabe
+    (→ linguist_validated) reste le geste du linguiste (/linguist/items/{id}/validate)."""
+    if not can_review_items(ctx):
+        raise HTTPException(status_code=403, detail="rôle relecteur requis")
+    it = _review_item_or_404(s, item_id)
+    try:
+        target = ItemStatus(body.target)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="statut cible inconnu")
+    action = review_queue.action_for_transition(it, target)
+    if action is None:
+        raise HTTPException(status_code=400, detail=f"{it.status.value} → {target.value} : pas par cette route")
+    if action in review_queue.SUPER_ONLY_ACTIONS and not is_super(ctx):
+        raise HTTPException(status_code=403, detail="réservé au super admin Atlas")
+    before = it.status.value
+    try:
+        if action == "activate":
+            review.promote_to_active(s, it, reviewer=str(ctx.user_id))
+        else:
+            review.promote(s, it, target, reviewer=str(ctx.user_id))
+    except review.InvalidTransition as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    if body.reason:
+        prov = dict(it.provenance or {}); prov[f"{action}_reason"] = body.reason.strip()[:300]
+        it.provenance = prov
+    log_action(s, action=f"item.{action}", user_id=ctx.user_id, resource_type="item", resource_id=it.id,
+               details={"from": before, "to": target.value, "reason": body.reason})
+    s.commit()
+    return review_queue.item_detail(s, it, ctx)
+
+
+class ItemRejectIn(BaseModel):
+    reason: str
+
+
+@app.post("/items/{item_id}/reject")
+def item_reject(item_id: uuid.UUID, body: ItemRejectIn,
+                ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+    """Rejette un item : soft delete (jamais détruit), raison en provenance."""
+    if not can_review_items(ctx):
+        raise HTTPException(status_code=403, detail="rôle relecteur requis")
+    it = _review_item_or_404(s, item_id)
+    reason = (body.reason or "").strip()
+    if not reason:
+        raise HTTPException(status_code=400, detail="raison requise")
+    review.reject(s, it, reviewer=str(ctx.user_id), reason=reason)
+    log_action(s, action="item.reject", user_id=ctx.user_id, resource_type="item", resource_id=it.id,
+               details={"reason": reason[:200]})
+    s.commit()
+    return {"item_id": str(it.id), "rejected": True, "reason": reason}
+
+
+# ---------- gabarits (refonte A3) : état, quarantaine en masse, régénération ----------
+#
+# Les gabarits vivent dans le code ; l'UI (file de revue, A4) déclenche quarantaine et suivi.
+# La régénération suit une correction du code déployée : elle est exposée pour le relecteur,
+# et reste idempotente (rendu inchangé → rien).
+
+class TemplateActionIn(BaseModel):
+    reason: Optional[str] = None
+
+
+@app.get("/ops/templates/{key}")
+def ops_template_report(key: str, ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+    if not can_review_items(ctx):
+        raise HTTPException(status_code=403, detail="rôle relecteur requis")
+    try:
+        return item_templates.template_report(s, key)
+    except item_templates.TemplateError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+
+
+@app.post("/ops/templates/{key}/quarantine")
+def ops_template_quarantine(key: str, body: Optional[TemplateActionIn] = None,
+                            ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+    if not can_review_items(ctx):
+        raise HTTPException(status_code=403, detail="rôle relecteur requis")
+    try:
+        done = item_templates.quarantine_template(s, key, by=str(ctx.user_id),
+                                                  reason=(body.reason if body else "") or "")
+    except item_templates.TemplateError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    log_action(s, action="item.template_quarantine", user_id=ctx.user_id,
+               details={"key": key, "n": len(done), "reason": (body.reason if body else None)})
+    s.commit()
+    return {"key": key, "quarantined": [str(it.id) for it in done]}
+
+
+@app.post("/ops/templates/{key}/regenerate")
+def ops_template_regenerate(key: str, dry_run: bool = False,
+                            ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+    if not can_review_items(ctx):
+        raise HTTPException(status_code=403, detail="rôle relecteur requis")
+    try:
+        rep = item_templates.regenerate_template(s, key, by=str(ctx.user_id),
+                                                 resolver_id=ctx.user_id, dry_run=dry_run)
+    except item_templates.TemplateError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    if not dry_run:
+        log_action(s, action="item.template_regenerate", user_id=ctx.user_id, details=rep.as_dict())
+        s.commit()
+    return {**rep.as_dict(), "dry_run": dry_run}
+
+
+# ---------- réglages d'école : message hebdomadaire (refonte B6, Q5) ----------
+
+class SchoolSettingsIn(BaseModel):
+    country: Optional[str] = None             # ISO 3166-1 alpha-2
+    plan_mail_weekday: Optional[int] = None   # 0 = lundi … 6 = dimanche ; None = défaut du pays
+    plan_mail_hour: Optional[int] = None      # heure locale ; None = 7 h
+    timezone: Optional[str] = None            # IANA ; None = fuseau du pays
+
+
+@app.get("/schools/{school_id}/settings")
+def school_settings_ep(school_id: uuid.UUID, ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+    sch = _get_live_school(s, school_id)
+    if not (can_access_school(ctx, school_id) or can_manage_school_settings(ctx, school_id, sch.organization_id)):
+        raise HTTPException(status_code=403, detail="accès refusé à cet établissement")
+    return weekly_plan_mail.settings_payload(sch)
+
+
+@app.patch("/schools/{school_id}/settings")
+def school_settings_patch_ep(school_id: uuid.UUID, body: SchoolSettingsIn,
+                             ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+    sch = _get_live_school(s, school_id)
+    if not can_manage_school_settings(ctx, school_id, sch.organization_id):
+        raise HTTPException(status_code=403, detail="réservé aux admins de l'établissement")
+    data = body.model_dump(exclude_unset=True)
+    if "country" in data and data["country"] is not None:
+        c = data["country"].strip().upper()
+        if len(c) != 2 or not c.isalpha():
+            raise HTTPException(status_code=400, detail="country : code ISO à 2 lettres")
+        data["country"] = c
+    if data.get("plan_mail_weekday") is not None and not 0 <= data["plan_mail_weekday"] <= 6:
+        raise HTTPException(status_code=400, detail="plan_mail_weekday : 0 (lundi) à 6 (dimanche)")
+    if data.get("plan_mail_hour") is not None and not 0 <= data["plan_mail_hour"] <= 23:
+        raise HTTPException(status_code=400, detail="plan_mail_hour : 0 à 23")
+    if data.get("timezone") is not None:
+        try:
+            ZoneInfo(data["timezone"])
+        except Exception:
+            raise HTTPException(status_code=400, detail="timezone : identifiant IANA attendu (ex. Asia/Dubai)")
+    for k, v in data.items():
+        setattr(sch, k, v)
+    log_action(s, action="school.settings", school_id=sch.id, user_id=ctx.user_id, resource_type="school",
+               resource_id=sch.id, details=data)
+    s.commit()
+    return weekly_plan_mail.settings_payload(sch)
+
+
+@app.get("/admin/schools")
+def admin_schools_ep(ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+    """I1 · Écoles que l'appelant administre (admin IT : toute son organisation ; ped/it admin
+    d'école : la sienne), avec les réglages du message hebdomadaire (B6)."""
+    if not ctx.has(Role.IT_ADMIN, Role.PED_ADMIN, Role.SUPER_ADMIN):
+        raise HTTPException(status_code=403, detail="rôle admin requis")
+    q = select(School).where(School.deleted_at.is_(None))
+    if not is_super(ctx):
+        conds = []
+        if ctx.admin_org_ids:
+            conds.append(School.organization_id.in_(list(ctx.admin_org_ids)))
+        if ctx.school_ids:
+            conds.append(School.id.in_(list(ctx.school_ids)))
+        if not conds:
+            return {"schools": []}
+        from sqlalchemy import or_ as _or
+        q = q.where(_or(*conds))
+    schools = s.execute(q.order_by(School.name)).scalars().all()
+    return {"schools": [{"id": str(sc.id), "name": sc.name, "organization_id": str(sc.organization_id) if sc.organization_id else None,
+                         **{k: v for k, v in weekly_plan_mail.settings_payload(sc).items() if k != "school_id"}}
+                        for sc in schools]}
+
+
+@app.post("/admin/notify/weekly-plan")
+def admin_notify_weekly_plan(dry_run: bool = True, school_id: Optional[uuid.UUID] = None,
+                             ctx: UserContext = Depends(get_context), s: Session = Depends(get_db),
+                             sender=Depends(get_email_sender)):
+    """Déclenche (ou simule) l'envoi « votre plan est prêt ». Super admin. `school_id` force
+    l'envoi pour une école quelle que soit l'heure (démo, pilote)."""
+    if not is_super(ctx):
+        raise HTTPException(status_code=403, detail="réservé au super admin Atlas")
+    rep = weekly_plan_mail.send_due(s, sender, web_base=_web_base(), dry_run=dry_run, force_school_id=school_id)
+    if not dry_run:
+        s.commit()
+    return {**rep.as_dict(), "dry_run": dry_run, "recipients": rep.sent if dry_run else len(rep.sent)}
 
 
 @app.get("/schools/{school_id}/overview")

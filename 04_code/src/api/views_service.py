@@ -9,7 +9,7 @@ import uuid
 from collections import Counter
 from datetime import datetime, timedelta
 from statistics import mean
-from typing import List, Optional
+from typing import List, Optional, Tuple
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -17,15 +17,14 @@ from sqlalchemy.orm import Session
 from src.items.quarantine import active_pool
 from src.models.base import (
     AlignmentType,
-    CurriculumFramework,
-    CurriculumView,
+    FrameworkStatus,
     EdgeType,
     MappingConfidence,
     ensure_utc,
     utcnow,
 )
 from src.models.competency import Competency, CompetencyPrerequisite
-from src.models.curriculum import CompetencyCurriculumMap, CurriculumStandard
+from src.models.curriculum import CompetencyCurriculumMap, CurriculumFrameworkDef, CurriculumStandard
 from src.models.item import Item
 from src.models.measurement import Response, School, Student, StudentCompetencyAbility
 from src.models.org import Classroom, Organization, StudentClassroom
@@ -57,25 +56,28 @@ def _is_mastered(ability_elo: float, n_direct: int) -> bool:
 # ---------------------------------------------------------------------------
 
 _ALIGNMENT_WORDING_EN = {
-    AlignmentType.EXACT: "aligned to {code}",
+    # Refonte C3 (01-produit § Curriculums) : vocabulaire fermé par type d'alignement.
+    AlignmentType.EXACT: "aligned with {code}",
     AlignmentType.PARTIAL: "covers part of {code}",
-    AlignmentType.BROADER: "one of several skills within {code}",
-    AlignmentType.PREREQ: "building block for {code}",
+    AlignmentType.BROADER: "part of {code}",
+    AlignmentType.PREREQ: "prerequisite of {code}",
+    # ENRICH-d'exigence (enrich_kind='requirement') : conservé de la revue 2026-07-12 (M-4), le
+    # spec ne distingue pas les deux ENRICH. [À CLARIFIER] si une seule formule doit rester.
     AlignmentType.ENRICH: "beyond {code} expectations",
 }
 _ALIGNMENT_WORDING_AR = {
     AlignmentType.EXACT: "متوافق مع {code}",
     AlignmentType.PARTIAL: "يغطي جزءًا من {code}",
-    AlignmentType.BROADER: "إحدى مهارات {code}",
-    AlignmentType.PREREQ: "لبنة أساسية لـ {code}",
+    AlignmentType.BROADER: "ضمن {code}",
+    AlignmentType.PREREQ: "متطلب سابق لـ {code}",
     AlignmentType.ENRICH: "يتجاوز متطلبات {code}",
 }
 # ENRICH-de-grade (M-4) : la compétence est mesurée UN GRADE PLUS TÔT que le standard —
 # c'est un argument (« on mesure dès G4 ce que votre programme demande en G5 »), pas un
 # « hors programme ». Wording distinct de l'ENRICH-d'exigence (ci-dessus) ; sélectionné
-# quand enrich_kind == 'grade'.
-_ENRICH_GRADE_WORDING_EN = "taught earlier than {code}"
-_ENRICH_GRADE_WORDING_AR = "يُدرَّس قبل {code}"
+# quand enrich_kind == 'grade'. Formule du spec 01 : « taught earlier than in your curriculum ».
+_ENRICH_GRADE_WORDING_EN = "taught earlier than in your curriculum ({code})"
+_ENRICH_GRADE_WORDING_AR = "يُدرَّس قبل موعده في منهجكم ({code})"   # à relire (07-tests-beta)
 # Confiance M → mapping indicatif tant que non fiabilisé (B7). Suffixe par langue
 # (revue 2026-07-12, MAJ-2 : un suffixe EN concaténé au wording AR injectait de
 # l'anglais LTR dans une chaîne RTL — visible sur 100 % des badges MoE, tous en M).
@@ -90,6 +92,25 @@ _INDICATIVE_SUFFIX_AR = " (تعيين استرشادي)"  # à confirmer avec la
 _MOE_WORDING_EN = "part of {label}"
 _MOE_WORDING_AR = "ضمن {label}"
 
+
+def alignment_wording(std: CurriculumStandard, alignment_type: AlignmentType, confidence: MappingConfidence,
+                      enrich_kind: Optional[str]) -> Tuple[str, str]:
+    """(wording_en, wording_ar) que verra l'école pour une ligne de mapping — SEULE source du
+    vocabulaire (vues côté école et aperçu de l'éditeur O3)."""
+    if std.framework_key == MOE_KEY:
+        wording_en = _MOE_WORDING_EN.format(label=std.label_en)
+        wording_ar = _MOE_WORDING_AR.format(label=std.label_ar)
+    elif alignment_type == AlignmentType.ENRICH and enrich_kind == "grade":
+        wording_en = _ENRICH_GRADE_WORDING_EN.format(code=std.code)
+        wording_ar = _ENRICH_GRADE_WORDING_AR.format(code=std.code)
+    else:
+        wording_en = _ALIGNMENT_WORDING_EN[alignment_type].format(code=std.code)
+        wording_ar = _ALIGNMENT_WORDING_AR[alignment_type].format(code=std.code)
+    if confidence == MappingConfidence.M:
+        wording_en += _INDICATIVE_SUFFIX_EN
+        wording_ar += _INDICATIVE_SUFFIX_AR
+    return wording_en, wording_ar
+
 # ordre d'affichage quand une compétence mappe plusieurs standards : le plus
 # spécifique d'abord (EXACT), l'enrichissement en dernier
 _ALIGNMENT_SPECIFICITY = {
@@ -103,36 +124,37 @@ _ALIGNMENT_SPECIFICITY = {
 _UNRESOLVED = object()
 
 
-def curriculum_view_of_school(s: Session, school_id) -> CurriculumView:
-    """Framework d'affichage du tenant propriétaire de l'école (B3).
+MOE_KEY = "MOE_UAE"   # framework sans codes officiels : jamais de code affiché
 
-    ATLAS (vue neutre) si l'école est orpheline d'organisation (état legacy des
-    tests/fixtures) : on ne devine jamais un curriculum."""
+
+def school_framework(s: Session, school_id) -> Optional[CurriculumFrameworkDef]:
+    """Framework d'affichage du tenant propriétaire de l'école (B3 ; refonte C1 : table).
+
+    None = vue neutre ATLAS : école orpheline d'organisation (fixtures legacy), organisation
+    sans framework, ou framework non publié — on ne devine jamais un curriculum."""
     school = s.get(School, school_id) if school_id is not None else None
     if school is None or school.organization_id is None:
-        return CurriculumView.ATLAS
+        return None
     org = s.get(Organization, school.organization_id)
-    return org.curriculum_view if org is not None else CurriculumView.ATLAS
+    if org is None or org.curriculum_framework_id is None:
+        return None
+    fw = s.get(CurriculumFrameworkDef, org.curriculum_framework_id)
+    if fw is None or fw.status != FrameworkStatus.PUBLISHED:
+        return None
+    return fw
+
+
+def curriculum_view_of_school(s: Session, school_id) -> str:
+    """Clé du framework affiché, ou "ATLAS" (compatibilité des payloads)."""
+    fw = school_framework(s, school_id)
+    return fw.key if fw is not None else "ATLAS"
 
 
 def _standard_payload(m: CompetencyCurriculumMap, std: CurriculumStandard) -> dict:
-    is_moe = std.framework == CurriculumFramework.MOE_UAE
-    if is_moe:
-        # jamais de code affiché ; wording nomme le domaine, pas la clé technique
-        wording_en = _MOE_WORDING_EN.format(label=std.label_en)
-        wording_ar = _MOE_WORDING_AR.format(label=std.label_ar)
-    elif m.alignment_type == AlignmentType.ENRICH and m.enrich_kind == "grade":
-        # ENRICH-de-grade : « taught earlier than » plutôt que « beyond … expectations »
-        wording_en = _ENRICH_GRADE_WORDING_EN.format(code=std.code)
-        wording_ar = _ENRICH_GRADE_WORDING_AR.format(code=std.code)
-    else:
-        wording_en = _ALIGNMENT_WORDING_EN[m.alignment_type].format(code=std.code)
-        wording_ar = _ALIGNMENT_WORDING_AR[m.alignment_type].format(code=std.code)
-    if m.confidence == MappingConfidence.M:
-        wording_en += _INDICATIVE_SUFFIX_EN
-        wording_ar += _INDICATIVE_SUFFIX_AR
+    is_moe = std.framework_key == MOE_KEY
+    wording_en, wording_ar = alignment_wording(std, m.alignment_type, m.confidence, m.enrich_kind)
     return {
-        "framework": std.framework.value,
+        "framework": std.framework_key,
         "code": std.code,               # clé technique (identité), jamais garantie affichable
         "display_code": None if is_moe else std.code,  # ce que l'UI a le droit d'afficher en code
         "label_en": std.label_en,
@@ -143,7 +165,7 @@ def _standard_payload(m: CompetencyCurriculumMap, std: CurriculumStandard) -> di
     }
 
 
-def _crosswalk_by_code(s: Session, framework: CurriculumFramework) -> dict:
+def _crosswalk_by_code(s: Session, framework: CurriculumFrameworkDef) -> dict:
     """competency_code -> [payloads standard], du plus spécifique au moins spécifique.
 
     UN chargement par appel de vue (volumes triviaux : 32 compétences) — les vues
@@ -152,7 +174,8 @@ def _crosswalk_by_code(s: Session, framework: CurriculumFramework) -> dict:
         select(Competency.code, CompetencyCurriculumMap, CurriculumStandard)
         .join(CompetencyCurriculumMap, CompetencyCurriculumMap.competency_id == Competency.id)
         .join(CurriculumStandard, CurriculumStandard.id == CompetencyCurriculumMap.standard_id)
-        .where(CurriculumStandard.framework == framework)
+        .where(CurriculumStandard.framework_id == framework.id,
+               CompetencyCurriculumMap.suggested.is_(False))      # C1 : une ligne suggérée n'est jamais servie
     ).all()
     grouped: dict = {}
     for code, m, std in rows:
@@ -166,10 +189,10 @@ def _crosswalk_by_code(s: Session, framework: CurriculumFramework) -> dict:
 
 def _curriculum_context(s: Session, school_id) -> Optional[dict]:
     """None = vue ATLAS (payloads strictement inchangés) ; sinon crosswalk du framework."""
-    view = curriculum_view_of_school(s, school_id)
-    if view == CurriculumView.ATLAS:
+    fw = school_framework(s, school_id)
+    if fw is None:
         return None
-    return _crosswalk_by_code(s, CurriculumFramework(view.value))
+    return _crosswalk_by_code(s, fw)
 
 
 def _classroom_curriculum(s: Session, classroom_id) -> Optional[dict]:
@@ -421,10 +444,9 @@ def curriculum_coverage(s: Session, school_id: uuid.UUID) -> Optional[dict]:
     au niveau élève individuel en v1 : le standard-setting appartient au Lot C.
     Agrégation en lecture (volumes triviaux, 32 compétences).
     """
-    view = curriculum_view_of_school(s, school_id)
-    if view == CurriculumView.ATLAS:
+    framework = school_framework(s, school_id)
+    if framework is None:
         return None
-    framework = CurriculumFramework(view.value)
 
     # taux de maîtrise PAR ÉLÈVE et par compétence — mêmes filtres que school_overview
     rows = [r for r in s.execute(
@@ -447,13 +469,14 @@ def curriculum_coverage(s: Session, school_id: uuid.UUID) -> Optional[dict]:
     maps = s.execute(
         select(CompetencyCurriculumMap, CurriculumStandard)
         .join(CurriculumStandard, CurriculumStandard.id == CompetencyCurriculumMap.standard_id)
-        .where(CurriculumStandard.framework == framework)
+        .where(CurriculumStandard.framework_id == framework.id,
+               CompetencyCurriculumMap.suggested.is_(False))
     ).all()
     by_std: dict = {}
     for m, std in maps:
         by_std.setdefault(std.id, (std, []))[1].append(m)
 
-    has_exact = framework != CurriculumFramework.MOE_UAE
+    has_exact = framework.key != MOE_KEY
     standards = []
     for std, ms in by_std.values():
         mastered = [bool(comp_mastered.get(m.competency_id, False)) for m in ms]
@@ -461,7 +484,7 @@ def curriculum_coverage(s: Session, school_id: uuid.UUID) -> Optional[dict]:
                           if m.alignment_type == AlignmentType.EXACT]
         standards.append({
             "code": std.code,
-            "display_code": None if std.framework == CurriculumFramework.MOE_UAE else std.code,
+            "display_code": None if std.framework_key == MOE_KEY else std.code,
             "label": std.label_en,
             "label_ar": std.label_ar,
             "mastered_count": sum(mastered),
@@ -471,7 +494,7 @@ def curriculum_coverage(s: Session, school_id: uuid.UUID) -> Optional[dict]:
         })
     standards.sort(key=lambda x: x["code"])
     return {
-        "framework": framework.value,
+        "framework": framework.key,
         "shows_covered": has_exact,
         "coverage_threshold": COHORT_MASTERY_THRESHOLD,
         "standards": standards,
@@ -688,7 +711,7 @@ def referentiel_graph(s: Session) -> dict:
     """Graphe de compétences (nœuds + arêtes typées) — pour la viz du diagnostic causal."""
     nodes, edges = [], []
     for c in s.execute(select(Competency)).scalars():
-        nodes.append({"code": c.code, "label_en": c.label_en, "label_ar": c.label_ar,
+        nodes.append({"id": str(c.id), "code": c.code, "label_en": c.label_en, "label_ar": c.label_ar,
                       "grade": c.grade, "strand": ".".join(c.code.split(".")[:3])})
     code_of = {c.id: c.code for c in s.execute(select(Competency)).scalars()}
     for e in s.execute(select(CompetencyPrerequisite)).scalars():
@@ -718,4 +741,50 @@ def remediation_preview(s: Session, competency_code: str, lang: str = "en") -> d
         "competency_label_en": comp.label_en, "competency_label_ar": comp.label_ar,
         "item_id": str(it.id), "answer_format": it.answer_format.value,
         "content": public,
+    }
+
+
+def class_matrix(s: Session, classroom_id: uuid.UUID) -> dict:
+    """E5 · Matrice élèves × compétences (refonte B5) avec 4 états : mastered (mesuré et
+    maîtrisé), progress (mesuré, prochaine étape), estimated (propagé ou confiance < 0,5),
+    unmeasured (aucune ligne). Colonnes = compétences estimées pour au moins un élève de la classe,
+    par niveau puis code. Ni rouge ni classement : des états, pas des scores."""
+    student_ids = sorted(_class_student_ids(s, classroom_id), key=str)
+    if not student_ids:
+        return {"classroom_id": str(classroom_id), "competencies": [], "students": []}
+    students = {st.id: st for st in s.execute(select(Student).where(Student.id.in_(student_ids))).scalars()}
+    rows = s.execute(select(StudentCompetencyAbility)
+                     .where(StudentCompetencyAbility.student_id.in_(student_ids))).scalars().all()
+    code_of, label_of, _, label_ar_of = _code_maps(s)
+    meta = _competency_meta(s)
+    comp_ids = sorted({r.competency_id for r in rows if r.competency_id in code_of},
+                      key=lambda c: (meta.get(code_of[c], {}).get("grade") or 0, code_of[c]))
+    by_student: dict = {}
+    for r in rows:
+        by_student.setdefault(r.student_id, {})[r.competency_id] = r
+
+    def state(r: Optional[StudentCompetencyAbility]) -> str:
+        if r is None:
+            return "unmeasured"
+        if r.n_direct == 0 or r.confidence < 0.5:
+            return "estimated"
+        return "mastered" if r.ability_elo >= MASTERY_ELO else "progress"
+
+    out_students = []
+    for sid in student_ids:
+        cells = {}
+        for cid in comp_ids:
+            r = by_student.get(sid, {}).get(cid)
+            cells[code_of[cid]] = {"state": state(r), "elo": round(r.ability_elo, 1) if r else None,
+                                   "confidence": round(r.confidence, 3) if r else None}
+        st = students.get(sid)
+        out_students.append({"student_id": str(sid), "external_ref": (st.external_ref if st else None) or "—",
+                             "cells": cells,
+                             "n_mastered": sum(1 for c in cells.values() if c["state"] == "mastered")})
+    return {
+        "classroom_id": str(classroom_id),
+        "competencies": [{"code": code_of[c], "label_en": label_of.get(code_of[c], code_of[c]),
+                          "label_ar": label_ar_of.get(code_of[c], code_of[c]),
+                          "grade": meta.get(code_of[c], {}).get("grade")} for c in comp_ids],
+        "students": out_students,
     }

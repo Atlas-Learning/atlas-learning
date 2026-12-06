@@ -30,7 +30,9 @@ from src.models.base import (
     utcnow,
 )
 from src.models.competency import Competency, CompetencyPrerequisite
-from src.models.curriculum import CompetencyCurriculumMap, CurriculumStandard
+from src.models.curriculum import (
+    CompetencyCurriculumMap, CurriculumStandard, ensure_legacy_frameworks, legacy_framework_id,
+)
 from src.models.measurement import School, Student, StudentCompetencyAbility
 from src.models.org import AppUser, Classroom, Membership, Organization, ParentStudent, TeacherClassroom
 from src.rbac.auth import make_token
@@ -48,7 +50,7 @@ def _ability(student_id, comp_id, school_id, elo):
 
 
 def _std(framework, code):
-    return CurriculumStandard(framework=framework, code=code,
+    return CurriculumStandard(framework_id=legacy_framework_id(framework.value), code=code,
                               label_en=f"label {code}", label_ar=f"ar {code}", grade_hint="G4")
 
 
@@ -65,7 +67,8 @@ def _setup():
     Base.metadata.create_all(engine)
     s = Session(bind=engine)
 
-    o = Organization(name="Org")  # curriculum_view = ATLAS (défaut)
+    ensure_legacy_frameworks(s)   # refonte C1 : frameworks en table (publiés)
+    o = Organization(name="Org")  # curriculum_framework_id = NULL → vue ATLAS (défaut)
     s.add(o); s.flush()
     sa_ = School(name="A", organization_id=o.id); s.add(sa_); s.flush()
     c1 = Classroom(school_id=sa_.id, name="4A"); s.add(c1); s.flush()
@@ -106,7 +109,8 @@ def _setup():
 
     teacher = AppUser(email="t@x.io"); parent = AppUser(email="p@x.io")
     it_admin = AppUser(email="it@x.io"); ped_admin = AppUser(email="ped@x.io")
-    s.add_all([teacher, parent, it_admin, ped_admin]); s.flush()
+    super_admin = AppUser(email="ops@atlas.io")
+    s.add_all([teacher, parent, it_admin, ped_admin, super_admin]); s.flush()
     s.add_all([
         Membership(user_id=teacher.id, role=Role.TEACHER, school_id=sa_.id),
         TeacherClassroom(user_id=teacher.id, classroom_id=c1.id),
@@ -114,11 +118,13 @@ def _setup():
         ParentStudent(user_id=parent.id, student_id=students[0].id),
         Membership(user_id=it_admin.id, role=Role.IT_ADMIN, organization_id=o.id, school_id=sa_.id),
         Membership(user_id=ped_admin.id, role=Role.PED_ADMIN, organization_id=o.id, school_id=sa_.id),
+        Membership(user_id=super_admin.id, role=Role.SUPER_ADMIN),
     ])
     s.commit()
 
     ids = dict(org=o.id, school=sa_.id, c1=c1.id, student=students[0].id,
-               teacher=teacher.id, parent=parent.id, it_admin=it_admin.id, ped_admin=ped_admin.id)
+               teacher=teacher.id, parent=parent.id, it_admin=it_admin.id, ped_admin=ped_admin.id,
+               super_admin=super_admin.id)
     app.dependency_overrides[get_db] = lambda: s
     return TestClient(app), ids, s
 
@@ -128,7 +134,8 @@ def _auth(uid):
 
 
 def _set_view(s, org_id, view):
-    s.get(Organization, org_id).curriculum_view = view
+    s.get(Organization, org_id).curriculum_framework_id = (
+        None if view == CurriculumView.ATLAS else legacy_framework_id(view.value))
     s.commit()
 
 
@@ -158,25 +165,38 @@ def test_admin_curriculum_get_current_view_and_frameworks():
     _teardown()
 
 
+def test_admin_curriculum_set_view_is_super_admin_only():
+    # Refonte (Q14, 2026-10-31) : le choix du curriculum est une opération Atlas. Les admins de
+    # l'école le lisent (GET, test ci-dessus) mais ne le changent pas.
+    client, ids, s = _setup()
+    for uid in (ids["it_admin"], ids["ped_admin"]):
+        r = client.post("/admin/curriculum", json={"curriculum_view": "CCSS_M"}, headers=_auth(uid))
+        assert r.status_code == 403
+    assert s.get(Organization, ids["org"]).curriculum_framework_id is None  # inchangé
+
+
 def test_admin_curriculum_set_view_persists_and_audits():
     client, ids, s = _setup()
-    r = client.post("/admin/curriculum", json={"curriculum_view": "CCSS_M"},
-                    headers=_auth(ids["it_admin"]))
+    # Le super admin n'a pas de membership d'organisation : il nomme le tenant visé.
+    assert client.post("/admin/curriculum", json={"curriculum_view": "CCSS_M"},
+                       headers=_auth(ids["super_admin"])).status_code == 400
+    r = client.post(f"/admin/curriculum?organization_id={ids['org']}",
+                    json={"curriculum_view": "CCSS_M"}, headers=_auth(ids["super_admin"]))
     assert r.status_code == 200 and r.json()["curriculum_view"] == "CCSS_M"
-    assert s.get(Organization, ids["org"]).curriculum_view == CurriculumView.CCSS_M
+    assert s.get(Organization, ids["org"]).curriculum_framework_id == legacy_framework_id("CCSS_M")
     entries = s.execute(select(AuditLog).where(AuditLog.action == "curriculum.set_view")).scalars().all()
     assert len(entries) == 1
-    assert entries[0].user_id == ids["it_admin"]
+    assert entries[0].user_id == ids["super_admin"]
     assert entries[0].details["curriculum_view"] == "CCSS_M"
     _teardown()
 
 
 def test_admin_curriculum_rejects_unknown_framework():
     client, ids, s = _setup()
-    r = client.post("/admin/curriculum", json={"curriculum_view": "IB_PYP"},
-                    headers=_auth(ids["it_admin"]))
+    r = client.post(f"/admin/curriculum?organization_id={ids['org']}",
+                    json={"curriculum_view": "IB_PYP"}, headers=_auth(ids["super_admin"]))
     assert r.status_code == 400
-    assert s.get(Organization, ids["org"]).curriculum_view == CurriculumView.ATLAS  # inchangé
+    assert s.get(Organization, ids["org"]).curriculum_framework_id is None  # inchangé
     _teardown()
 
 
@@ -232,7 +252,7 @@ def test_ccss_view_profile_badges_wording_and_specific_first():
     assert a["standard"]["code"] == "4.NF.A.1"
     assert a["standard"]["framework"] == "CCSS_M"
     assert a["standard"]["alignment_type"] == "EXACT"
-    assert a["standard"]["wording_en"] == "aligned to 4.NF.A.1"
+    assert a["standard"]["wording_en"] == "aligned with 4.NF.A.1"
     assert a["standard"]["wording_ar"] == "متوافق مع 4.NF.A.1"
     assert [x["code"] for x in a["standards"]] == ["4.NF.A.1", "4.NF.B.3"]
     assert a["standards"][1]["wording_en"] == "covers part of 4.NF.B.3"
@@ -241,7 +261,7 @@ def test_ccss_view_profile_badges_wording_and_specific_first():
     assert all(x["framework"] == "CCSS_M" for x in a["standards"])
 
     b = by_code["M.B"]
-    assert b["standard"]["wording_en"] == "aligned to 4.NF.B.3"
+    assert b["standard"]["wording_en"] == "aligned with 4.NF.B.3"
     d = by_code["M.D"]
     assert [x["code"] for x in d["standards"]] == ["4.NF.A.1", "4.NF.B.4"]
     _teardown()
@@ -252,7 +272,7 @@ def test_confidence_m_adds_indicative_suffix():
     _set_view(s, ids["org"], CurriculumView.CCSS_M)
     profile = client.get(f"/students/{ids['student']}/profile", headers=_auth(ids["teacher"])).json()
     c = next(x for x in profile["competencies"] if x["code"] == "M.C")
-    assert c["standard"]["wording_en"] == "aligned to 4.NF.C.5 (indicative mapping)"
+    assert c["standard"]["wording_en"] == "aligned with 4.NF.C.5 (indicative mapping)"
     # MAJ-2 : le suffixe AR est en arabe, pas d'anglais LTR injecté dans une chaîne RTL
     assert c["standard"]["wording_ar"].endswith(" (تعيين استرشادي)")
     assert "indicative mapping" not in c["standard"]["wording_ar"]
@@ -265,7 +285,7 @@ def test_ccss_view_class_gaps_and_digest_root_cause_badged():
     gaps = client.get(f"/classrooms/{ids['c1']}/gaps", headers=_auth(ids["teacher"])).json()["gaps"]
     assert gaps[0]["root_cause"] == "M.B"
     assert gaps[0]["standard"]["code"] == "4.NF.B.3"
-    assert gaps[0]["standard"]["wording_en"] == "aligned to 4.NF.B.3"
+    assert gaps[0]["standard"]["wording_en"] == "aligned with 4.NF.B.3"
 
     digest = client.get(f"/classrooms/{ids['c1']}/digest", headers=_auth(ids["teacher"])).json()
     assert digest["top_priority"]["standard"]["code"] == "4.NF.B.3"
@@ -314,8 +334,8 @@ def test_coverage_covered_only_if_all_exact_mastered():
 
 
 def test_enrich_grade_vs_requirement_wording():
-    # M-4 (décision 2026-07-12) : un ENRICH-de-grade dit « taught earlier than »
-    # (un argument), un ENRICH-d'exigence dit « beyond … expectations ».
+    # M-4 (décision 2026-07-12) : un ENRICH-de-grade dit « taught earlier than in your curriculum »
+    # (formule du spec 01, refonte C3 — un argument), un ENRICH-d'exigence dit « beyond … expectations ».
     from src.models.competency import Competency
     from src.models.curriculum import CurriculumStandard
     client, ids, s = _setup()
@@ -333,8 +353,8 @@ def test_enrich_grade_vs_requirement_wording():
     profile = client.get(f"/students/{ids['student']}/profile", headers=_auth(ids["teacher"])).json()
     a_comp = next(x for x in profile["competencies"] if x["code"] == "M.A")
     wordings = {std["code"]: std for std in a_comp["standards"]}
-    assert wordings["5.NF.A.1"]["wording_en"] == "taught earlier than 5.NF.A.1"
-    assert wordings["5.NF.A.1"]["wording_ar"] == "يُدرَّس قبل 5.NF.A.1"
+    assert wordings["5.NF.A.1"]["wording_en"] == "taught earlier than in your curriculum (5.NF.A.1)"
+    assert wordings["5.NF.A.1"]["wording_ar"] == "يُدرَّس قبل موعده في منهجكم (5.NF.A.1)"
     assert wordings["6.NS.B.4"]["wording_en"] == "beyond 6.NS.B.4 expectations"
     _teardown()
 
@@ -344,9 +364,11 @@ def test_coverage_moe_view_has_no_covered_verdict():
     # colonne toujours fausse). display_code null (jamais de pseudo-code affiché).
     client, ids, s = _setup()
     # mappe une compétence maîtrisée (A) sur un standard MoE composé, type BROADER
-    from src.models.curriculum import CompetencyCurriculumMap, CurriculumStandard
+    from src.models.curriculum import (
+    CompetencyCurriculumMap, CurriculumStandard, ensure_legacy_frameworks, legacy_framework_id,
+)
     from src.models.competency import Competency
-    moe = CurriculumStandard(framework=CurriculumFramework.MOE_UAE, code="NUM_OPS.G4",
+    moe = CurriculumStandard(framework_id=legacy_framework_id("MOE_UAE"), code="NUM_OPS.G4",
                              label_en="Numbers & Operations — Cycle 1 (G4)",
                              label_ar="الأعداد والعمليات", grade_hint="G4")
     s.add(moe); s.flush()

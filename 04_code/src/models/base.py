@@ -104,6 +104,84 @@ class ItemStatus(str, enum.Enum):
     QUARANTINED = "quarantined"
 
 
+class ItemOrigin(str, enum.Enum):
+    """Source d'un item (refonte A2) : gabarit déterministe Atlas, ou item d'école (phase E)."""
+    ATLAS_TEMPLATE = "atlas_template"
+    SCHOOL = "school"
+
+
+class ItemFlagReason(str, enum.Enum):
+    """Motif d'un signalement d'item par un enseignant, un coordinateur ou le staff (A2)."""
+    WRONG_ANSWER_KEY = "wrong_answer_key"
+    SEVERAL_CORRECT = "several_correct"
+    UNCLEAR_WORDING = "unclear_wording"
+    ARABIC = "arabic"
+    OTHER = "other"
+
+
+class ItemFlagStatus(str, enum.Enum):
+    OPEN = "open"
+    ACCEPTED = "accepted"
+    REJECTED = "rejected"
+
+
+class CheckInKind(str, enum.Enum):
+    """Check-in de classe (refonte B1) : diagnostic complet ou re-mesure ciblée d'un groupe."""
+    FULL = "full"
+    TARGETED = "targeted"
+
+
+class CheckInStatus(str, enum.Enum):
+    SCHEDULED = "scheduled"
+    OPEN = "open"
+    CLOSED = "closed"
+
+
+class PlanStatus(str, enum.Enum):
+    """Plan hebdomadaire d'une classe (refonte B2) : un seul actif par (classe, semaine)."""
+    ACTIVE = "active"
+    SUPERSEDED = "superseded"
+
+
+class PlanActionKind(str, enum.Enum):
+    RETEACH = "reteach"
+    RECHECK = "recheck"
+
+
+class PlanConfidence(str, enum.Enum):
+    MEASURED = "measured"
+    PARTLY_ESTIMATED = "partly_estimated"
+
+
+class PlanActionStatus(str, enum.Enum):
+    PROPOSED = "proposed"
+    DONE = "done"
+    DISMISSED = "dismissed"
+
+
+class MemberSource(str, enum.Enum):
+    ATLAS = "atlas"
+    TEACHER_ADDED = "teacher_added"
+
+
+class ProofOutcome(str, enum.Enum):
+    UNLOCKED = "unlocked"
+    UNCHANGED = "unchanged"
+    NOT_RECHECKED = "not_rechecked"
+
+
+class LessonStatus(str, enum.Enum):
+    """Mini-leçon (refonte B3) : rédigée (EN), arabe validé par le linguiste, puis servie."""
+    DRAFT = "draft"
+    LINGUIST_VALIDATED = "linguist_validated"
+    ACTIVE = "active"
+
+
+class LessonOrigin(str, enum.Enum):
+    ATLAS = "atlas"
+    SCHOOL = "school"
+
+
 class AnswerFormat(str, enum.Enum):
     MCQ = "MCQ"
     NUMERIC = "NUMERIC"
@@ -128,11 +206,24 @@ class Role(str, enum.Enum):
     PARENT = "parent"             # lecture seule sur son enfant
     STUDENT = "student"           # ses propres activités
     LINGUIST = "linguist"         # staff Atlas GLOBAL : relit/valide l'arabe de la banque (pas tenant-scopé)
+    # Refonte, phase A (docs/refonte/02) :
+    DEPT_LEAD = "dept_lead"       # coordinateur maths : UNE école + une liste de niveaux (dept_lead_scope)
+    GROUP_ADMIN = "group_admin"   # admin de groupe scolaire : organisation entière (toutes ses écoles), lecture
+    CONTENT_REVIEWER = "content_reviewer"  # staff Atlas GLOBAL : relit la banque d'items (file de revue, pas tenant-scopé)
 
 
 # --- Enums curriculum (Lot B, B2/B3 — DataModel §7 amendé D-B4) ---
 
+class FrameworkStatus(str, enum.Enum):
+    """Framework de curriculum (refonte C1) : importé (brouillon) → publié (visible des écoles)."""
+    DRAFT = "draft"
+    PUBLISHED = "published"
+
+
 class CurriculumFramework(str, enum.Enum):
+    """CLÉS HISTORIQUES des trois frameworks livrés avec le crosswalk (refonte C1 : les
+    frameworks vivent désormais dans la table `curriculum_framework`, cet enum n'est plus un
+    type de colonne — il sert aux seeds, aux tests et à la migration)."""
     CCSS_M = "CCSS_M"     # Common Core State Standards - Mathematics
     UK_NC = "UK_NC"       # UK National Curriculum
     MOE_UAE = "MOE_UAE"   # MoE UAE — pas de codes officiels : clé composée domaine+band
@@ -154,8 +245,9 @@ class MappingConfidence(str, enum.Enum):
 
 
 class CurriculumView(str, enum.Enum):
-    """Framework d'affichage par tenant (B3). ATLAS = vue neutre actuelle (aucune
-    étiquette de standard) — comportement identique à aujourd'hui, zéro régression."""
+    """Vue curriculaire d'un tenant (B3) : ATLAS = vue neutre (aucune étiquette), sinon la clé
+    d'un framework. Refonte C1 : `Organization.curriculum_framework_id` (FK nullable) remplace la
+    colonne enum ; cet enum reste la liste des clés historiques (tests, migration)."""
     ATLAS = "ATLAS"
     CCSS_M = "CCSS_M"
     UK_NC = "UK_NC"

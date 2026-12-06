@@ -4,15 +4,36 @@
 import type {
   ArCoverage,
   ArItem,
+  CheckInClosed,
+  CheckInInfo,
+  CheckInProgress,
+  ClassMatrix,
+  ClassroomProofs,
+  Lesson,
+  LessonCoverage,
+  LessonSummary,
+  PlanAction,
+  ProofCardData,
+  UnlockHistory,
+  WeeklyPlan,
   ClassDigest,
   ClassGap,
   CurriculumSettings,
+  FrameworkCoverage,
+  CurriculumDetail,
+  CurriculumFrameworkRow,
+  GraphNode,
   LinguistItem,
   LinguistQueue,
   Me,
   NextItem,
   RemediationPreview,
   ProofSurfaces,
+  ReviewDetail,
+  ReviewQueue,
+  ReviewSource,
+  RoleGrant,
+  SchoolMailSettings,
   SchoolOverview,
   TutorExplanation,
   StudentProfile,
@@ -125,6 +146,13 @@ export const api = {
   // — Onboarding guidé + accès parent —
   adminSetup: () => request<SetupState>("/admin/setup"),
   parentsInvite: () => request<{ invited: number }>("/admin/parents/invite", { method: "POST" }),
+  // Lien magique staff « sans SSO » (super_admin, group_admin, dept_lead) — même flux que
+  // l'accès éditeur : /admin/request-link → /admin/login → /admin/login/confirm.
+  staffRequestLink: (email: string) =>
+    request<{ ok: boolean }>("/admin/request-link", {
+      method: "POST",
+      body: JSON.stringify({ email }),
+    }),
   parentRequestLink: (email: string) =>
     request<{ ok: boolean }>("/parent/request-link", {
       method: "POST",
@@ -167,6 +195,22 @@ export const api = {
     request<unknown>(`/students/${studentId}/guardians/${userId}`, { method: "DELETE" }),
 
   me: () => request<Me>("/me"),
+
+  // Rôles attribués hors roster (refonte A1) — admin IT de l'organisation ou super admin.
+  adminRoles: (organizationId: string) =>
+    request<{ organization_id: string; grants: RoleGrant[] }>(`/admin/roles?organization_id=${organizationId}`),
+  adminGrantRole: (body: {
+    email: string;
+    role: "dept_lead" | "group_admin";
+    organization_id?: string;
+    school_id?: string;
+    grades?: number[];
+  }) => request<RoleGrant & { created_user: boolean; created_membership: boolean }>("/admin/roles", {
+    method: "POST",
+    body: JSON.stringify(body),
+  }),
+  adminRevokeRole: (membershipId: string) =>
+    request<{ revoked: RoleGrant }>(`/admin/roles/${membershipId}`, { method: "DELETE" }),
 
   classGaps: (classroomId: string) =>
     request<{ classroom_id: string; gaps: ClassGap[] }>(`/classrooms/${classroomId}/gaps`),
@@ -226,6 +270,107 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ reason }),
     }),
+
+  // — File de revue de la banque (refonte A4) : relecteur de contenu, super admin —
+  // — Curriculums dynamiques (refonte C2/C3, écran O3) : super admin —
+  competencies: () => request<{ nodes: GraphNode[] }>("/competencies"),
+  opsCurricula: () => request<{ frameworks: CurriculumFrameworkRow[] }>("/ops/curricula"),
+  opsCurriculaImport: (body: Record<string, unknown>) =>
+    request<CurriculumFrameworkRow & { import: Record<string, number | boolean> }>("/ops/curricula", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+  opsCurriculum: (id: string) => request<CurriculumDetail>(`/ops/curricula/${id}`),
+  opsCurriculumSetMapping: (id: string, body: Record<string, unknown>) =>
+    request<FrameworkCoverage>(`/ops/curricula/${id}/mappings`, { method: "PUT", body: JSON.stringify(body) }),
+  opsCurriculumDeleteMapping: (id: string, standard_id: string, competency_id: string) =>
+    request<FrameworkCoverage>(`/ops/curricula/${id}/mappings`, {
+      method: "DELETE",
+      body: JSON.stringify({ standard_id, competency_id }),
+    }),
+  opsCurriculumNoMatch: (id: string, standard_id: string, no_match: boolean) =>
+    request<FrameworkCoverage>(`/ops/curricula/${id}/no-match`, {
+      method: "POST",
+      body: JSON.stringify({ standard_id, no_match }),
+    }),
+  opsCurriculumPreview: (id: string, q: { standard_id: string; alignment_type: string; confidence: string; enrich_kind?: string | null }) => {
+    const params = new URLSearchParams({ standard_id: q.standard_id, alignment_type: q.alignment_type, confidence: q.confidence });
+    if (q.enrich_kind) params.set("enrich_kind", q.enrich_kind);
+    return request<{ preview_en: string; preview_ar: string }>(`/ops/curricula/${id}/preview?${params}`);
+  },
+  opsCurriculumSuggest: (id: string) => request<{ suggested: number }>(`/ops/curricula/${id}/suggest`, { method: "POST" }),
+  opsCurriculumPublish: (id: string) => request<CurriculumFrameworkRow>(`/ops/curricula/${id}/publish`, { method: "POST" }),
+  opsCurriculumUnpublish: (id: string) => request<CurriculumFrameworkRow>(`/ops/curricula/${id}/unpublish`, { method: "POST" }),
+  opsCurriculumDelete: (id: string) => request<{ deleted: string }>(`/ops/curricula/${id}`, { method: "DELETE" }),
+
+  opsReview: (source?: ReviewSource) =>
+    request<ReviewQueue>(`/ops/review${source ? `?source=${source}` : ""}`),
+  opsReviewItem: (itemId: string) => request<ReviewDetail>(`/ops/review/items/${itemId}`),
+  itemTransition: (itemId: string, target: "human_reviewed" | "quarantined" | "active", reason?: string) =>
+    request<ReviewDetail>(`/items/${itemId}/transition`, {
+      method: "POST",
+      body: JSON.stringify({ target, reason }),
+    }),
+  itemReject: (itemId: string, reason: string) =>
+    request<{ item_id: string; rejected: boolean }>(`/items/${itemId}/reject`, {
+      method: "POST",
+      body: JSON.stringify({ reason }),
+    }),
+  itemFlagResolve: (flagId: string, accept: boolean) =>
+    request<unknown>(`/items/flags/${flagId}/resolve`, {
+      method: "POST",
+      body: JSON.stringify({ accept }),
+    }),
+  opsTemplateQuarantine: (key: string, reason?: string) =>
+    request<{ key: string; quarantined: string[] }>(`/ops/templates/${encodeURIComponent(key)}/quarantine`, {
+      method: "POST",
+      body: JSON.stringify({ reason }),
+    }),
+  opsTemplateRegenerate: (key: string, dryRun: boolean) =>
+    request<{ regenerated: { template_key: string; from_version: number; to_version: number }[]; created: string[]; unchanged: string[]; dry_run: boolean }>(
+      `/ops/templates/${encodeURIComponent(key)}/regenerate?dry_run=${dryRun ? "true" : "false"}`,
+      { method: "POST" },
+    ),
+
+  // — Refonte phase B : plan, check-ins, preuves, leçons —
+  classroomPlan: (classroomId: string, week?: string) =>
+    request<WeeklyPlan>(`/classrooms/${classroomId}/plan${week ? `?week=${week}` : ""}`),
+  planAction: (actionId: string) => request<PlanAction>(`/plan-actions/${actionId}`),
+  planActionMembers: (actionId: string, add: string[], remove: string[]) =>
+    request<PlanAction>(`/plan-actions/${actionId}/members`, { method: "PATCH", body: JSON.stringify({ add, remove }) }),
+  planActionDismiss: (actionId: string) => request<PlanAction>(`/plan-actions/${actionId}/dismiss`, { method: "POST" }),
+  planActionDone: (actionId: string) =>
+    request<{ action: PlanAction; recheck: CheckInInfo }>(`/plan-actions/${actionId}/done`, { method: "POST" }),
+  planActionProof: (actionId: string) => request<ProofCardData>(`/plan-actions/${actionId}/proof`),
+  classroomProofs: (classroomId: string, since?: string) =>
+    request<ClassroomProofs>(`/classrooms/${classroomId}/proofs${since ? `?since=${since}` : ""}`),
+  classroomMatrix: (classroomId: string) => request<ClassMatrix>(`/classrooms/${classroomId}/matrix`),
+  openCheckin: (classroomId: string, body: { kind: "full" | "targeted"; competency_ids?: string[]; student_ids?: string[]; action_id?: string }) =>
+    request<CheckInInfo>(`/classrooms/${classroomId}/checkins`, { method: "POST", body: JSON.stringify(body) }),
+  classroomCheckins: (classroomId: string) =>
+    request<{ classroom_id: string; checkins: CheckInInfo[] }>(`/classrooms/${classroomId}/checkins`),
+  checkin: (checkinId: string) => request<CheckInInfo>(`/checkins/${checkinId}`),
+  checkinProgress: (checkinId: string) => request<CheckInProgress>(`/checkins/${checkinId}/progress`),
+  closeCheckin: (checkinId: string) => request<CheckInClosed>(`/checkins/${checkinId}/close`, { method: "POST" }),
+  startCheckin: (checkinId: string) => request<CheckInInfo>(`/checkins/${checkinId}/start`, { method: "POST" }),
+  joinCheckin: (code: string, locale: string) =>
+    request<{ session_id: string; checkin_id: string; status: string; locale: string }>("/checkins/join", {
+      method: "POST",
+      body: JSON.stringify({ code, locale }),
+    }),
+  lesson: (lessonId: string) => request<Lesson>(`/lessons/${lessonId}`),
+  studentUnlocks: (studentId: string) => request<UnlockHistory>(`/students/${studentId}/unlocks`),
+  opsLessons: () => request<{ lessons: LessonSummary[]; coverage: LessonCoverage[] }>("/ops/lessons"),
+  opsLessonCreate: (body: Record<string, unknown>) =>
+    request<Lesson>("/ops/lessons", { method: "POST", body: JSON.stringify(body) }),
+  opsLessonUpdate: (lessonId: string, body: Record<string, unknown>) =>
+    request<Lesson>(`/ops/lessons/${lessonId}`, { method: "PUT", body: JSON.stringify(body) }),
+  lessonActivate: (lessonId: string) => request<Lesson>(`/lessons/${lessonId}/activate`, { method: "POST" }),
+
+  // — Réglages d'école : message hebdomadaire (B6 / I1) —
+  adminSchools: () => request<{ schools: SchoolMailSettings[] }>("/admin/schools"),
+  schoolSettingsPatch: (schoolId: string, body: { country?: string | null; plan_mail_weekday?: number | null; plan_mail_hour?: number | null; timezone?: string | null }) =>
+    request<SchoolMailSettings & { school_id: string }>(`/schools/${schoolId}/settings`, { method: "PATCH", body: JSON.stringify(body) }),
 
   // — Session élève —
   startSession: (student_id: string) =>

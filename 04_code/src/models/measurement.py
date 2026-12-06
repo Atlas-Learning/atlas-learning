@@ -29,6 +29,12 @@ class School(Base):
     # la purge de rétention de TOUS ses élèves tant qu'il est posé (cf. purge_retention).
     legal_hold: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), default=None)
     legal_hold_reason: Mapped[Optional[str]] = mapped_column(String, default=None)
+    # Refonte B6 (Q5) : message « votre plan est prêt », réglé PAR ÉCOLE. NULL = défaut dérivé du
+    # pays (dimanche en Arabie saoudite, lundi ailleurs ; 7 h ; fuseau du pays, sinon UTC).
+    country: Mapped[Optional[str]] = mapped_column(String(2), default=None)          # ISO 3166-1 alpha-2
+    plan_mail_weekday: Mapped[Optional[int]] = mapped_column(Integer, default=None)  # 0 = lundi … 6 = dimanche
+    plan_mail_hour: Mapped[Optional[int]] = mapped_column(Integer, default=None)     # heure locale 0–23
+    timezone: Mapped[Optional[str]] = mapped_column(String, default=None)            # IANA, ex. Asia/Dubai
 
 
 class Student(Base):
@@ -76,6 +82,9 @@ class Response(Base):
     )
     competency_id: Mapped[uuid.UUID] = mapped_column(index=True)  # dénormalisé (query rapide)
     is_correct: Mapped[bool] = mapped_column(Boolean)
+    # Option choisie par l'élève (refonte B2/Q16) : permet l'analyse des distracteurs
+    # (« 1/3 + 1/6 = 2/9 on 3 of 4 items »). NULL pour les réponses antérieures.
+    selected: Mapped[Optional[str]] = mapped_column(String, default=None)
     response_time_ms: Mapped[Optional[int]] = mapped_column(Integer, default=None)
     session_id: Mapped[Optional[uuid.UUID]] = mapped_column(default=None)  # FK session = Epic 4
     # Langue SERVIE (C-0) : dérivée de la locale de session, 'en' hors session. Le

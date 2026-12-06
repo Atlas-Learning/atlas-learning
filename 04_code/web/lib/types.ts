@@ -4,9 +4,253 @@ export interface Me {
   user_id: string;
   roles: string[];
   schools: { id: string; name: string }[];
-  classrooms: { id: string; name: string; school_id: string }[];
+  classrooms: { id: string; name: string; school_id: string; grade?: number | null }[];
+  // Refonte A1 : organisations lues (group_admin) ou administrées (it_admin) ;
+  // couples (école, niveau) d'un dept_lead.
+  organizations: { id: string; name: string }[];
+  department_scopes: { school_id: string; grade: number }[];
   child_student_ids: string[];
   own_student_id: string | null;
+}
+
+// Refonte phase B — plan de la semaine, check-ins, preuves, leçons (écrans E1–E6, S1–S3).
+export interface CompRef {
+  competency_id: string;
+  code: string;
+  label_en: string;
+  label_ar: string;
+}
+export type CellState = "mastered" | "progress" | "estimated" | "unmeasured";
+
+export interface LessonStep {
+  kind: "warmup" | "model" | "guided" | "exit";
+  minutes: number;
+  body_en: string;
+  body_ar?: string | null;
+  items?: unknown[];
+}
+export interface LessonSummary {
+  id: string;
+  key: string;
+  competency_id: string;
+  title_en: string;
+  title_ar: string | null;
+  duration_min: number;
+  status: "draft" | "linguist_validated" | "active";
+  origin: "atlas" | "school";
+  version: number;
+  arabic_complete: boolean;
+  competency?: { code: string; label_en: string; label_ar: string };
+}
+export interface Lesson extends LessonSummary {
+  steps: LessonStep[];
+}
+export interface LessonCoverage {
+  competency_id: string;
+  code: string;
+  label_en: string;
+  label_ar: string;
+  grade: number;
+  unlocks: number;
+  lessons: LessonSummary[];
+  best_status: string | null;
+}
+
+export interface PlanMember {
+  student_id: string;
+  external_ref: string | null;
+  source: "atlas" | "teacher_added";
+  removed_by_teacher: boolean;
+  observed_error: string | null;
+  root: { state: CellState; elo: number | null; confidence: number | null };
+}
+export interface PlanAction {
+  id: string;
+  plan_id: string;
+  kind: "reteach" | "recheck";
+  rank: number;
+  status: "proposed" | "done" | "dismissed";
+  confidence: "measured" | "partly_estimated";
+  root_cause: CompRef;
+  blocked: CompRef;
+  because_en: string;
+  because_ar: string;
+  lesson_id: string | null;
+  lesson: LessonSummary | null;
+  n_members: number;
+  done_at: string | null;
+  dismissed_at: string | null;
+  members?: PlanMember[];
+}
+export interface WeeklyPlan {
+  id: string;
+  classroom_id: string;
+  week_start: string;
+  status: "active" | "superseded";
+  generated_at: string | null;
+  source_checkin_id: string | null;
+  actions: PlanAction[];
+}
+
+export interface CheckInInfo {
+  id: string;
+  classroom_id: string;
+  kind: "full" | "targeted";
+  status: "scheduled" | "open" | "closed";
+  n_competencies: number;
+  competency_ids: string[] | null;
+  n_members: number | null;
+  plan_action_id: string | null;
+  opened_at: string | null;
+  closed_at: string | null;
+  code?: string;
+}
+export interface CheckInProgress {
+  checkin_id: string;
+  kind: "full" | "targeted";
+  status: "scheduled" | "open" | "closed";
+  counts: { expected: number; joined: number; in_progress: number; finished: number; absent: number };
+  tiles: { state: "absent" | "in_progress" | "finished"; n_answered: number }[];
+}
+export interface CheckInClosed {
+  checkin_id: string;
+  already_closed: boolean;
+  closed_sessions: number;
+  plan_id: string | null;
+  proof: { action_id: string; unlocked: number; unchanged: number; not_rechecked: number } | null;
+  progress: CheckInProgress;
+}
+
+export interface ProofRow {
+  student_id: string;
+  external_ref: string | null;
+  competency_code: string | null;
+  before: { elo: number; confidence: number; measured: boolean };
+  after: { elo: number; confidence: number; measured: boolean; ci_low: number; ci_high: number } | null;
+  outcome: "unlocked" | "unchanged" | "not_rechecked";
+  suggestion: { kind: "upstream_cause" | "practise_again" | "add_to_next_recheck"; competency?: CompRef | null } | null;
+}
+export interface ProofCardData {
+  action_id: string;
+  status: string;
+  done_at: string | null;
+  root_cause: CompRef | null;
+  recheck: CheckInInfo | null;
+  computed: boolean;
+  header: { unlocked: number; rechecked: number; not_rechecked: number; interval_note: string };
+  students: ProofRow[];
+  loop_closed: boolean;
+}
+export interface ClassroomProofs {
+  classroom_id: string;
+  loops_closed: number;
+  proofs: ProofCardData[];
+}
+export interface ClassMatrix {
+  classroom_id: string;
+  competencies: { code: string; label_en: string; label_ar: string; grade: number | null }[];
+  students: {
+    student_id: string;
+    external_ref: string;
+    cells: Record<string, { state: CellState; elo: number | null; confidence: number | null }>;
+    n_mastered: number;
+  }[];
+}
+export interface UnlockHistory {
+  student_id: string;
+  unlocks: { competency_code: string | null; label_en: string | null; label_ar: string | null; before_elo: number; after_elo: number | null; unlocked_at: string | null }[];
+}
+
+// Réglages du message hebdomadaire par école (B6, écran I1).
+export interface SchoolMailSettings {
+  id: string;
+  name: string;
+  organization_id: string | null;
+  country: string | null;
+  plan_mail_weekday: number | null;
+  plan_mail_hour: number | null;
+  timezone: string | null;
+  effective: { weekday: number; hour: number; timezone: string };
+}
+
+// File de revue de la banque (refonte A4, écran O2) — /ops/review.
+export type ReviewSource = "flag" | "validation" | "school" | "arabic";
+export type ReviewAction =
+  | "approve" | "quarantine" | "reject" | "resolve_flag" | "quarantine_template"
+  | "activate" | "rehabilitate" | "regenerate";
+
+export interface ReviewEntry {
+  item_id: string;
+  competency_id: string;
+  competency_code: string | null;
+  status: string;
+  origin: "atlas_template" | "school";
+  version: number;
+  template_key: string | null;
+  template: string | null;
+  owner_school_id: string | null;
+  stem_en: string | null;
+  stem_ar: string | null;
+  ar_validated: boolean;
+  n_responses: number;
+  sources: ReviewSource[];
+  open_flags: number;
+  flag_reasons: string[];
+  flag_schools: number;
+  validation_errors: string[];
+  created_at: string | null;
+  actions: ReviewAction[];
+}
+
+export interface ReviewGroup {
+  template: string | null;
+  competency_code: string | null;
+  items: ReviewEntry[];
+  n_items: number;
+  n_active: number;
+  open_flags: number;
+  sources: ReviewSource[];
+}
+
+export interface ReviewQueue {
+  source: ReviewSource | "all";
+  counts: Record<ReviewSource | "all", number>;
+  groups: ReviewGroup[];
+  n_items: number;
+}
+
+export interface ReviewFlag {
+  id: string;
+  reason: string;
+  comment: string | null;
+  status: "open" | "accepted" | "rejected";
+  school_id: string | null;
+  created_at: string | null;
+}
+
+export interface ReviewDetail extends ReviewEntry {
+  content_en: { stem?: string; options?: string[]; answer?: string; [k: string]: unknown };
+  content_ar: { stem?: string; options?: string[]; answer?: string; [k: string]: unknown } | null;
+  difficulty_prior: number;
+  difficulty_elo: number;
+  calibration_reset_at: string | null;
+  provenance: Record<string, unknown>;
+  flags: ReviewFlag[];
+  versions: { item_id: string; version: number; status: string; deleted: boolean; n_responses: number }[];
+  lifecycle: string[];
+}
+
+// Attribution d'un rôle hors roster (dept_lead, group_admin) — /admin/roles.
+export interface RoleGrant {
+  membership_id: string;
+  user_id: string;
+  email: string;
+  role: "dept_lead" | "group_admin";
+  organization_id: string | null;
+  school_id: string | null;
+  school_name: string | null;
+  grades: number[];
+  source: "roster" | "manual";
 }
 
 // B4 : payload `standard` ADDITIF — présent UNIQUEMENT si la vue curriculaire du
@@ -276,8 +520,12 @@ export interface CurriculumCoverage {
 
 export interface CurriculumSettings {
   organization: { id: string; name: string };
-  curriculum_view: string;
+  curriculum_view: string;            // ce que les écoles voient (un framework dépublié → "ATLAS")
+  configured_view?: string;           // refonte C2 : le choix enregistré, même non publié
+  configured_status?: string | null;  // draft | published
   available_frameworks: string[];
+  // Refonte C1 : les frameworks viennent de la table (noms EN/AR) ; ATLAS = vue neutre.
+  frameworks?: { key: string; name_en: string; name_ar: string; country?: string | null }[];
 }
 
 export interface RemediationPreview {
@@ -306,4 +554,74 @@ export interface NextItem {
   content_en?: ItemContent | null;
   content_ar?: ItemContent | null;
   was_correct?: boolean; // présent seulement après soumission d'une réponse
+}
+
+// Refonte C2/C3 — curriculums dynamiques (écran O3, super admin).
+export interface CurriculumFrameworkRow {
+  id: string;
+  key: string;
+  name_en: string;
+  name_ar: string;
+  country: string | null;
+  status: "draft" | "published";
+  imported_at: string | null;
+  published_at: string | null;
+  source_note: string | null;
+  n_standards: number;
+  n_organizations: number;
+}
+export type AlignmentType = "EXACT" | "PARTIAL" | "BROADER" | "PREREQ" | "ENRICH";
+export type MappingConfidence = "H" | "M" | "L";
+export interface CurriculumMappingRow {
+  competency_id: string;
+  competency_code: string | null;
+  competency_label_en: string | null;
+  competency_label_ar: string | null;
+  competency_grade: number | null;
+  alignment_type: AlignmentType;
+  confidence: MappingConfidence;
+  enrich_kind: "grade" | "requirement" | null;
+  note: string | null;
+  suggested: boolean;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  weight_version: number;
+  preview_en: string;
+  preview_ar: string;
+}
+export type StandardState = "reviewed" | "suggested" | "unmapped";
+export interface CurriculumStandardRow {
+  id: string;
+  code: string;
+  label_en: string;
+  label_ar: string;
+  grade_hint: string | null;
+  state: StandardState;
+  no_match: boolean;
+  mappings: CurriculumMappingRow[];
+}
+export interface FrameworkCoverageCounts {
+  standards: number;
+  reviewed: number;
+  suggested: number;
+  unmapped: number;
+  competencies_mapped: number;
+  competencies_total: number;
+}
+export interface FrameworkCoverage {
+  framework_id: string;
+  key: string;
+  status: "draft" | "published";
+  counts: FrameworkCoverageCounts;
+  publishable: boolean;
+  standards: CurriculumStandardRow[];
+}
+export type CurriculumDetail = CurriculumFrameworkRow & { coverage: FrameworkCoverage };
+export interface GraphNode {
+  id: string;
+  code: string;
+  label_en: string;
+  label_ar: string;
+  grade: number;
+  strand: string;
 }

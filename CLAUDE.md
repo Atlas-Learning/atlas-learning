@@ -11,6 +11,8 @@ Le dépôt a cinq dossiers de tête : `01_strategie/` à `05_revue/` (docs) et `
 
 Une refonte est en cours. Sa spec complète est dans `docs/refonte/` : commence toujours par `docs/refonte/README.md`, puis `docs/refonte/00-ecarts-depot.md` (ce qui diffère entre le spec et l'état réel du dépôt).
 
+L'architecture cible du brief fondateur (`ATLAS_ARCHITECTURE_BRIEF.md`) et le plan de migration qui s'intercale avec la refonte sont dans `docs/architecture/` (audit, cible, plan, questions ouvertes).
+
 ## Langue
 
 - Docs, commentaires de spec, messages de commit : français.
@@ -49,7 +51,7 @@ make demo-reset    # base de démo SQLite : six semaines de boucle hebdomadaire 
 cd web && npm install && npm run dev
 ```
 
-Contrainte CI : Python 3.9 (`Optional[X]`, pas `X | None`). La CI rejoue aussi upgrade → downgrade 0013 → upgrade sur Postgres.
+CI : Python 3.12 depuis l'étape 0 de `docs/architecture/03-migration-plan.md` ; la syntaxe reste compatible 3.9 (`Optional[X]`, pas `X | None`) jusqu'à l'isolation du core (étape 5). La CI rejoue aussi upgrade → downgrade 0013 → upgrade sur Postgres. Les contrats d'API (`tests/test_api_contracts.py`, snapshots dans `tests/contracts/`) doivent rester verts : un payload consommé par le front ne perd ni clé ni type sans régénération explicite (`UPDATE_CONTRACTS=1`).
 
 `make demo-reset` (B7) : efface `atlas_dev.db`, migre, seede référentiel, crosswalk et leçons, puis `demo/seed_demo_school.py` produit six semaines de boucle (groupe de deux écoles, 26 élèves en 4B, plans, actions enseignées, re-checks, preuves, signalements, un compte par persona). SSO simulé : `OIDC_DEV_LOGIN=1` puis `POST /dev/login {"email"}`.
 

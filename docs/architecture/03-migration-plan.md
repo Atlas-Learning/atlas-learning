@@ -28,17 +28,16 @@ La phase D de la refonte (D1 à D6) peut s'intercaler après l'étape 1 ; la pha
 
 ---
 
-## Étape 0 — Filet de sécurité (1,5 j)
+## Étape 0 — Filet de sécurité (1,5 j) — ✅ livrée le 2026-12-06
 
-- ✅ **Fusion dans `main`** (D15, Q16) : faite le 2026-12-06.
-- Tests de **contrat d'API** : snapshot JSON (clés et types) des payloads de `/me`, `/classrooms/{id}/{gaps,students,digest,matrix,plan,proofs,checkins}`, `/students/{id}/{profile,trajectory,tutor,unlocks}`, `/plan-actions/{id}` (+ `proof`), `/checkins/{id}` (+ `progress`), `/schools/{id}/{overview,proof}`, `/sessions/*`, `/competencies`, `/lessons/{id}`, sur la base de `make demo-reset`. Toute différence fait échouer la CI.
-- Q10 : **fait** (`tests/test_linguist_flag_quarantine.py`).
-- Docs : `web/README.md` (SSO-only, `/dev/login`, comptes de la démo), README racine (compteur de tests, `make demo-reset`), supprimer l'ancien `scripts/provision_demo.py` ou le marquer legacy.
-- Test explicite de l'invariant 4 (aucun agrégat par enseignant pour `ped_admin` / `group_admin`) sur `/schools/{id}/overview` et `/schools/{id}/proof`.
+- ✅ **Fusion dans `main`** (D15, Q16).
+- ✅ Tests de **contrat d'API** : `tests/test_api_contracts.py`, 23 snapshots de forme (clés et types) dans `tests/contracts/`, sur la base de démo réduite (2 semaines, 8 élèves, déterministe). Couvre `/me`, `/classrooms/{id}/{gaps,students,digest,matrix,plan,proofs,checkins}`, `/students/{id}/{profile,trajectory,tutor,unlocks}`, `/plan-actions/{id}` (+ `proof`), `/checkins/{id}` (+ `progress`), `/schools/{id}/{overview,proof}`, `/sessions` (démarrage, item suivant, réponse), `/competencies`, `/lessons/{id}`. Un champ ajouté demande une régénération explicite (`UPDATE_CONTRACTS=1`) visible en revue ; un champ retiré ou retypé fait échouer la CI.
+- ✅ Q10 (`tests/test_linguist_flag_quarantine.py`).
+- ✅ Test explicite de l'**invariant 4** (aucun résultat par enseignant pour `ped_admin` / `group_admin`) sur `/schools/{id}/overview` et `/schools/{id}/proof` (même module).
+- ✅ Docs : `web/README.md` (SSO-only, `/dev/login`, comptes de la démo), README racine (compteur, `make demo-reset`, `docs/`), `scripts/provision_demo.py` marqué legacy, `CLAUDE.md` (CI, contrats, `docs/architecture/`).
+- ✅ CI en Python 3.12 (Q8) ; syntaxe 3.9 conservée jusqu'à l'étape 5.
 
-Tests ajoutés : ≈ 20 contrats, 1 invariant 4. Risque : faible. Démo : inchangée.
-
----
+Résultat : 595 tests verts, 1 skip. Démo : inchangée.
 
 ## Étape 1 — Découpage de l'API (3 j)
 
@@ -59,6 +58,7 @@ Tests ajoutés : contrats de l'étape 0 sur les deux préfixes ; OpenAPI génér
 4. `core/projection.py` : `apply(state, event, params, graph)` et `replay(events, ...)` purs, extraits de `engine/service.py` sans en changer les maths. `reset_calibration` émet `calibration.reset` (aujourd'hui perte d'information).
 5. `services/mastery.rebuild_projection(school_id | all)` + CLI `scripts/rebuild_projection.py --dry-run` (affiche les écarts avant d'écrire).
 6. `EngineParams` figé en dataclass versionnée.
+6 bis. D17 : départage déterministe dans `pick_competency` et `_build` (tri des candidats par code de compétence avant `min`), sans changer les maths. Sans cela le golden replay ne peut pas comparer deux bases.
 7. Q11 (décidé : option C) : `erase_student` pseudonymise les événements par défaut (`student_id` NULL, `pseudonym` salé par tenant, payload purgé) ; `hard=True` les supprime et journalise `student.erased_hard`. Test : après effacement par défaut, `replay` donne les mêmes difficultés d'items ; après effacement dur, l'écart est journalisé.
 
 Tests ajoutés : **golden replay** sur la base de `make demo-reset` (3 014 réponses) : `replay(all) == état vécu` à 1e-9 ; ordre total sous concurrence (test PG existant étendu) ; idempotence ; UPDATE/DELETE refusés ; backfill complet et ordonné ; `calibration.reset` rejoué.

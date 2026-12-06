@@ -1,0 +1,19 @@
+{
+  "checkins": [
+    {
+      "classroom_id": "str",
+      "closed_at": "str",
+      "competency_ids": [
+        "str"
+      ],
+      "id": "str",
+      "kind": "str",
+      "n_competencies": "number",
+      "n_members": "number",
+      "opened_at": "str",
+      "plan_action_id": "str",
+      "status": "str"
+    }
+  ],
+  "classroom_id": "str"
+}

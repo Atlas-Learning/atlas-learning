@@ -12,8 +12,8 @@ Front bilingue **AR / EN avec RTL natif** pour les 4 personas (élève, enseigna
 
 Backend (depuis `04_code/`) :
 ```bash
-export DATABASE_URL="sqlite:///$(pwd)/atlas_bank.db"   # base démo provisionnée
-.venv/bin/python -m uvicorn src.api.app:app --port 8000
+make demo-reset                                # base de démo SQLite : six semaines de boucle hebdomadaire
+OIDC_DEV_LOGIN=1 .venv/bin/python -m uvicorn src.api.app:app --port 8000
 ```
 
 Front (depuis `04_code/web/`) :
@@ -22,14 +22,27 @@ npm install
 npm run dev          # http://localhost:3000
 ```
 
-### Comptes démo (mot de passe `demo1234`)
-| Rôle | Email | MFA |
-|---|---|---|
-| Enseignant | `prof@demo.atlas` | oui — `python ../scripts/mfa.py <teacher_id>` |
-| Admin pédagogique | `admin@demo.atlas` | oui |
-| Élève | `eleve1@demo.atlas` … `eleve12@…` | non |
+### Comptes démo (SSO simulé, sans mot de passe)
+L'authentification est SSO-only (OIDC, MFA portée par l'IdP). En dev, `OIDC_DEV_LOGIN=1` active
+`POST /dev/login {"email"}` ; la page de connexion l'utilise. Comptes créés par `make demo-reset` :
 
-> Les codes MFA tournent toutes les 30 s. Recalcule avec `scripts/mfa.py`.
+| Rôle | Email |
+|---|---|
+| Enseignant (4B, Al Noor Academy) | `prof@demo.atlas` |
+| Enseignant (4A, Riverside School) | `prof2@demo.atlas` |
+| Direction (ped_admin) | `admin@demo.atlas` |
+| Coordinateur maths (dept_lead) | `coord@demo.atlas` |
+| Admin groupe scolaire (group_admin) | `group@demo.atlas` |
+| Admin IT | `it@demo.atlas` |
+| Parent | `parent1@demo.atlas` |
+| Élèves | `eleve01@demo.atlas` … `eleve26@demo.atlas` |
+| Super admin Atlas | `ops@atlas.io` |
+| Relecteur de contenu | `relecteur@atlas.io` |
+| Linguiste | `linguiste@atlas.io` |
+
+Les écrans de la refonte (plan de la semaine, check-in projeté, groupe et mini-leçon, carte de
+preuve, matrice, file de revue, curriculums) sont décrits dans `docs/refonte/02-roles-et-ecrans.md`.
+Le tableau ci-dessous est l'inventaire d'origine (10 écrans), toujours en place.
 
 ## Écrans (10, par persona)
 | # | Écran | Route | Persona | Priorité |

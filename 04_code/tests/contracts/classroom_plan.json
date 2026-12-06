@@ -1,0 +1,62 @@
+{
+  "actions": [
+    {
+      "because_ar": "str",
+      "because_en": "str",
+      "blocked": {
+        "code": "str",
+        "competency_id": "str",
+        "label_ar": "str",
+        "label_en": "str"
+      },
+      "confidence": "str",
+      "dismissed_at": "null",
+      "done_at": "null",
+      "id": "str",
+      "kind": "str",
+      "lesson": {
+        "arabic_complete": "bool",
+        "competency_id": "str",
+        "duration_min": "number",
+        "id": "str",
+        "key": "str",
+        "origin": "str",
+        "status": "str",
+        "title_ar": "str",
+        "title_en": "str",
+        "version": "number"
+      },
+      "lesson_id": "str",
+      "members": [
+        {
+          "external_ref": "str",
+          "observed_error": "str",
+          "removed_by_teacher": "bool",
+          "root": {
+            "confidence": "number",
+            "elo": "number",
+            "state": "str"
+          },
+          "source": "str",
+          "student_id": "str"
+        }
+      ],
+      "n_members": "number",
+      "plan_id": "str",
+      "rank": "number",
+      "root_cause": {
+        "code": "str",
+        "competency_id": "str",
+        "label_ar": "str",
+        "label_en": "str"
+      },
+      "status": "str"
+    }
+  ],
+  "classroom_id": "str",
+  "generated_at": "str",
+  "id": "str",
+  "source_checkin_id": "str",
+  "status": "str",
+  "week_start": "str"
+}

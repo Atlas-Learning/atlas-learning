@@ -1,0 +1,21 @@
+{
+  "cohort": {
+    "after": "number",
+    "before": "null",
+    "delta": "null",
+    "n_after": "number",
+    "n_before": "number",
+    "window_days": "number"
+  },
+  "gains": [],
+  "n_mastered_skills": "number",
+  "n_measured_skills": "number",
+  "n_students_measured": "number",
+  "school_id": "str",
+  "trajectory": [
+    {
+      "level": "str",
+      "n_students": "number"
+    }
+  ]
+}

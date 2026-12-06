@@ -1,0 +1,19 @@
+{
+  "answer_format": "str",
+  "competency_id": "str",
+  "content_ar": {
+    "options": [
+      "str"
+    ],
+    "stem": "str"
+  },
+  "content_en": {
+    "options": [
+      "str"
+    ],
+    "stem": "str"
+  },
+  "done": "bool",
+  "item_id": "str",
+  "session_id": "str"
+}

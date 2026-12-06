@@ -1,0 +1,21 @@
+{
+  "classes": [
+    {
+      "classroom_id": "str",
+      "mean_ability": "number",
+      "n_students": "number",
+      "name": "str"
+    }
+  ],
+  "competencies": [
+    {
+      "code": "str",
+      "label": "str",
+      "mastery_rate": "number",
+      "mean_ability": "number",
+      "n_measured": "number"
+    }
+  ],
+  "n_students": "number",
+  "school_id": "str"
+}

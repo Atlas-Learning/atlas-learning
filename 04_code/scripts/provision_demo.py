@@ -1,4 +1,8 @@
-"""Provisionne un établissement de démo + ACTIVE la banque — prêt pour un test pilote.
+"""[LEGACY] Provisionne un établissement de démo + ACTIVE la banque — prêt pour un test pilote.
+
+Remplacé par `make demo-reset` (demo/seed_demo_school.py : deux écoles, six semaines de boucle
+hebdomadaire, un compte par persona). Conservé pour l'ancien parcours « une classe, pas de
+boucle » et pour provisionner un tenant minimal sans historique.
 
 Crée organisation → école → classe → 12 élèves + comptes admin pédagogique / enseignant /
 élèves, et fait passer les items de la banque à `active` via le workflow légitime

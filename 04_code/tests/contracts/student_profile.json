@@ -1,0 +1,52 @@
+{
+  "competencies": [
+    {
+      "ability_elo": "number",
+      "code": "str",
+      "confidence": "number",
+      "grade": "number",
+      "label_ar": "str",
+      "label_en": "str",
+      "mastered": "bool",
+      "measured": "bool",
+      "n_direct": "number",
+      "strand": "str"
+    }
+  ],
+  "diagnoses": [
+    {
+      "chain": [
+        "str"
+      ],
+      "chain_labels": [
+        "str"
+      ],
+      "chain_labels_ar": [
+        "str"
+      ],
+      "explanation": "str",
+      "gap": "str",
+      "gap_label": "str",
+      "gap_label_ar": "str",
+      "is_self": "bool",
+      "root_cause": "str",
+      "root_cause_label": "str",
+      "root_cause_label_ar": "str"
+    }
+  ],
+  "external_ref": "str",
+  "n_gaps": "number",
+  "n_measured": "number",
+  "restitution": {
+    "ability": "number",
+    "confidence": "number",
+    "is_range": "bool",
+    "level": "str",
+    "measured": "bool",
+    "percentile": "number",
+    "percentile_range": [
+      "number"
+    ]
+  },
+  "student_id": "str"
+}

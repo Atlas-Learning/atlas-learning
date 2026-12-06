@@ -1,0 +1,18 @@
+{
+  "checkin_id": "str",
+  "counts": {
+    "absent": "number",
+    "expected": "number",
+    "finished": "number",
+    "in_progress": "number",
+    "joined": "number"
+  },
+  "kind": "str",
+  "status": "str",
+  "tiles": [
+    {
+      "n_answered": "number",
+      "state": "str"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "classroom_id": "str",
+  "closed_at": "str",
+  "competency_ids": "null",
+  "id": "str",
+  "kind": "str",
+  "n_competencies": "number",
+  "n_members": "null",
+  "opened_at": "str",
+  "plan_action_id": "null",
+  "status": "str"
+}

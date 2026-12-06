@@ -1,0 +1,25 @@
+{
+  "classroom_id": "str",
+  "competencies": [
+    {
+      "code": "str",
+      "grade": "number",
+      "label_ar": "str",
+      "label_en": "str"
+    }
+  ],
+  "students": [
+    {
+      "cells": {
+        "*": {
+          "confidence": "number",
+          "elo": "number",
+          "state": "str"
+        }
+      },
+      "external_ref": "str",
+      "n_mastered": "number",
+      "student_id": "str"
+    }
+  ]
+}

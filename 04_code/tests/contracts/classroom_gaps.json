@@ -1,0 +1,16 @@
+{
+  "classroom_id": "str",
+  "gaps": [
+    {
+      "diagnosis": "str",
+      "gap_label_ar": "str",
+      "gap_label_en": "str",
+      "is_self": "bool",
+      "label": "str",
+      "root_cause": "str",
+      "root_cause_label_ar": "str",
+      "root_cause_label_en": "str",
+      "student_count": "number"
+    }
+  ]
+}

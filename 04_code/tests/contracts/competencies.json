@@ -1,0 +1,20 @@
+{
+  "edges": [
+    {
+      "source": "str",
+      "strength": "number",
+      "target": "str",
+      "type": "str"
+    }
+  ],
+  "nodes": [
+    {
+      "code": "str",
+      "grade": "number",
+      "id": "str",
+      "label_ar": "str",
+      "label_en": "str",
+      "strand": "str"
+    }
+  ]
+}

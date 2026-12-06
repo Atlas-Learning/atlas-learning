@@ -1,0 +1,13 @@
+{
+  "student_id": "str",
+  "unlocks": [
+    {
+      "after_elo": "number",
+      "before_elo": "number",
+      "competency_code": "str",
+      "label_ar": "str",
+      "label_en": "str",
+      "unlocked_at": "str"
+    }
+  ]
+}

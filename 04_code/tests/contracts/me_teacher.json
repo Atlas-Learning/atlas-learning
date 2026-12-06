@@ -1,0 +1,24 @@
+{
+  "child_student_ids": [],
+  "classrooms": [
+    {
+      "grade": "number",
+      "id": "str",
+      "name": "str",
+      "school_id": "str"
+    }
+  ],
+  "department_scopes": [],
+  "organizations": [],
+  "own_student_id": "null",
+  "roles": [
+    "str"
+  ],
+  "schools": [
+    {
+      "id": "str",
+      "name": "str"
+    }
+  ],
+  "user_id": "str"
+}

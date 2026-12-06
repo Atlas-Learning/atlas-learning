@@ -93,9 +93,9 @@ Conséquences pour l'étape 2 (02 §3.1, 03 étape 2) :
 
 ---
 
-## Q8 — Version de Python
+## ✅ Q8 — Version de Python
 
-CI figée en 3.9. FastMCP et WeasyPrint récents demandent 3.10+. Le venv de cet audit tourne en 3.13 et la suite passe. **Recommandation** : CI en 3.12 à l'étape 0 ; syntaxe 3.9 tolérée jusqu'à l'étape 5.
+**Fait (étape 0)** : CI en 3.12 ; syntaxe compatible 3.9 conservée jusqu'à l'étape 5. FastMCP et WeasyPrint récents demandent 3.10+.
 
 ---
 

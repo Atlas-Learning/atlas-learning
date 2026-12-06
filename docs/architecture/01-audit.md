@@ -138,7 +138,8 @@ Ce qui empêche « même historique en entrée, même résultat en sortie » :
 2. **Pas de snapshot des paramètres** par réponse : poids d'arêtes (`weight_version` écrasé), constantes du moteur, version du contenu servi (la lignée existe, mais `response.item_id` pointe la ligne, et `review.edit` peut encore modifier cette ligne en place).
 3. **Pas d'outil de rejeu** : rien ne reconstruit `student_competency_ability` ni `item.difficulty_elo` depuis `response`. La propriété n'est donc pas testée.
 4. `calibration_reset_at` remet les compteurs d'un item à zéro **sans trace de l'état d'avant** : non rejouable.
-5. `erase_student` supprime physiquement ses réponses : la calibration des items a consommé ces réponses, le rejeu global devient impossible (Q11).
+5. `erase_student` supprime physiquement ses réponses : la calibration des items a consommé ces réponses, le rejeu global devient impossible (Q11, décidé : pseudonymisation par défaut).
+6. **Départage non déterministe dans la sélection** (trouvé à l'étape 0 en figeant les contrats d'API) : `session_service._build` construit les candidats depuis `set(by_comp)`, un ensemble d'UUID, et `pick_competency` prend le premier minimum à égalité de (confiance, n_direct). L'ordre d'itération d'un ensemble d'UUID dépend des valeurs des identifiants : deux bases seedées à l'identique servent des items différents à la première égalité. Dans une même base le comportement est stable, mais « même historique en entrée, même résultat en sortie » suppose un départage par une clé métier (code de compétence), pas par l'ordre mémoire.
 
 ---
 
@@ -150,9 +151,9 @@ Ce qui empêche « même historique en entrée, même résultat en sortie » :
 | Boucle enseignant (checkins, plan, proof, lessons, weekly_plan_mail, demo_seed) | bonne, déterminisme du plan testé | |
 | Items (deterministic, arabic_deterministic, templates, flags, review, review_queue, quarantine) | bonne | garde d'édition d'un item publié |
 | Curriculum (curricula, curriculum_views, crosswalk_pipeline) | bonne | import de nœuds/arêtes |
-| Sécurité / tenant (rbac, rbac_a1_api, role_grants, oidc, soft_delete, parent, guardians) | bonne | invariant 4 (pas de résultat par enseignant) sans test explicite |
+| Sécurité / tenant (rbac, rbac_a1_api, role_grants, oidc, soft_delete, parent, guardians) | bonne | invariant 4 testé explicitement depuis l'étape 0 |
 | Conformité (compliance, retention, legal_hold, audit, timezone, migrations) | bonne | export des nouvelles tables (plan, proof, checkin) et des données pédagogiques |
-| Contrats d'API | **aucun** | snapshot des payloads consommés par `web/lib/types.ts` |
+| Contrats d'API | 23 snapshots de forme (`tests/test_api_contracts.py`, étape 0) | — |
 | Frontières de modules | **aucun** | lint d'imports |
 
 ---
@@ -172,12 +173,13 @@ Ce qui empêche « même historique en entrée, même résultat en sortie » :
 | D7 | 🟠 | Appel LLM synchrone dans une requête HTTP | `POST /admin/arabic/{id}/propose` |
 | D8 | 🟠 | Données de démo synthétiques possibles dans un tenant de prod (`PROVISION_ON_BOOT`, seeds) | `demo/`, `scripts/` |
 | D9 | 🟠 | Pas de modèle d'abonnement | `models/org.py` |
-| D10 | 🟡 | `web/README.md` décrit un login mot de passe + MFA (code SSO-only depuis 0013) ; README racine à 451 tests | docs |
+| D10 | ✅ | `web/README.md` et README racine réalignés (étape 0) | docs |
 | D11 | 🟡 | `restitution/remediation.py` orphelin | |
 | D12 | 🟡 | FK manquantes (`response.competency_id`, `response.session_id`), statuts en string libre | `models/measurement.py`, `models/session.py` |
-| D13 | 🟡 | Python 3.9 en CI ; CSP `unsafe-inline` ; `src/api/static/index.html` legacy | CI, Caddyfile |
+| D13 | 🟡 | CSP `unsafe-inline` ; `src/api/static/index.html` legacy (CI passée en 3.12 à l'étape 0) | Caddyfile |
 | D14 | 🟡 | Jetons HMAC maison (non JWT) : frein pour MCP/OAuth | `rbac/auth.py` |
 | D15 | ✅ | La branche de refonte n'était pas fusionnée dans `main` (état déployé par le compose) | fusionnée le 2026-12-06 (Q16) |
+| D17 | 🟠 | Départage à égalité par ordre d'itération d'un `set` d'UUID dans la sélection (§6 point 6) : non reproductible entre bases | `api/session_service.py:_build`, `engine/selection.py:pick_competency` |
 | D16 | 🟡 | Réhabilitation d'un item publié puis signalé : `validate_arabic` refuse un item `quarantined` (409). Le chemin « corriger l'AR → revalider → réactiver » passe donc par `promote` direct, hors écran linguiste | `items/review.py:validate_arabic` |
 
 ---

@@ -1,0 +1,30 @@
+{
+  "classroom_id": "str",
+  "emerging_gaps": [
+    {
+      "gap_label_ar": "str",
+      "gap_label_en": "str",
+      "is_self": "bool",
+      "root_cause": "str",
+      "root_cause_label_ar": "str",
+      "root_cause_label_en": "str",
+      "student_count": "number"
+    }
+  ],
+  "n_active_students": "number",
+  "n_responses": "number",
+  "n_students": "number",
+  "since": "str",
+  "top_priority": {
+    "diagnosis": "str",
+    "gap_label_ar": "str",
+    "gap_label_en": "str",
+    "is_self": "bool",
+    "label": "str",
+    "root_cause": "str",
+    "root_cause_label_ar": "str",
+    "root_cause_label_en": "str",
+    "student_count": "number"
+  },
+  "window_days": "number"
+}

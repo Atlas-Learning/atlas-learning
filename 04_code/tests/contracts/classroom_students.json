@@ -1,0 +1,13 @@
+{
+  "classroom_id": "str",
+  "name": "str",
+  "students": [
+    {
+      "external_ref": "str",
+      "mean_ability": "number",
+      "n_gaps": "number",
+      "n_measured": "number",
+      "student_id": "str"
+    }
+  ]
+}

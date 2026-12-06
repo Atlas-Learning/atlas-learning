@@ -1,0 +1,25 @@
+{
+  "arabic_complete": "bool",
+  "competency": {
+    "code": "str",
+    "label_ar": "str",
+    "label_en": "str"
+  },
+  "competency_id": "str",
+  "duration_min": "number",
+  "id": "str",
+  "key": "str",
+  "origin": "str",
+  "status": "str",
+  "steps": [
+    {
+      "?items": [],
+      "body_en": "str",
+      "kind": "str",
+      "minutes": "number"
+    }
+  ],
+  "title_ar": "null",
+  "title_en": "str",
+  "version": "number"
+}

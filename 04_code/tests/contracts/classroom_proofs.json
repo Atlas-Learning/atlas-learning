@@ -1,0 +1,68 @@
+{
+  "classroom_id": "str",
+  "loops_closed": "number",
+  "proofs": [
+    {
+      "action_id": "str",
+      "computed": "bool",
+      "done_at": "str",
+      "header": {
+        "interval_note": "str",
+        "not_rechecked": "number",
+        "rechecked": "number",
+        "unlocked": "number"
+      },
+      "loop_closed": "bool",
+      "recheck": {
+        "classroom_id": "str",
+        "closed_at": "str",
+        "competency_ids": [
+          "str"
+        ],
+        "id": "str",
+        "kind": "str",
+        "n_competencies": "number",
+        "n_members": "number",
+        "opened_at": "str",
+        "plan_action_id": "str",
+        "status": "str"
+      },
+      "root_cause": {
+        "code": "str",
+        "competency_id": "str",
+        "label_ar": "str",
+        "label_en": "str"
+      },
+      "status": "str",
+      "students": [
+        {
+          "after": {
+            "ci_high": "number",
+            "ci_low": "number",
+            "confidence": "number",
+            "elo": "number",
+            "measured": "bool"
+          },
+          "before": {
+            "confidence": "number",
+            "elo": "number",
+            "measured": "bool"
+          },
+          "competency_code": "str",
+          "external_ref": "str",
+          "outcome": "str",
+          "student_id": "str",
+          "suggestion": {
+            "?competency": {
+              "code": "str",
+              "competency_id": "str",
+              "label_ar": "str",
+              "label_en": "str"
+            },
+            "kind": "str"
+          }
+        }
+      ]
+    }
+  ]
+}

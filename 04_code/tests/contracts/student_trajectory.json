@@ -1,0 +1,45 @@
+{
+  "closing_gaps": [
+    {
+      "ability_elo": "number",
+      "confidence": "number",
+      "label_ar": "str",
+      "label_en": "str",
+      "progress": "number"
+    }
+  ],
+  "mastered": [
+    {
+      "label_ar": "str",
+      "label_en": "str"
+    }
+  ],
+  "n_mastered": "number",
+  "next_step": {
+    "activity": {
+      "answer_format": "str",
+      "example_ar": "str",
+      "example_en": "str",
+      "item_id": "str"
+    },
+    "competency_code": "str",
+    "gap_label_ar": "str",
+    "gap_label_en": "str",
+    "is_self": "bool",
+    "minutes": "number",
+    "skill_label_ar": "str",
+    "skill_label_en": "str"
+  },
+  "restitution": {
+    "ability": "number",
+    "confidence": "number",
+    "is_range": "bool",
+    "level": "str",
+    "measured": "bool",
+    "percentile": "number",
+    "percentile_range": [
+      "number"
+    ]
+  },
+  "student_id": "str"
+}

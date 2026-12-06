@@ -1,0 +1,10 @@
+{
+  "available": "bool",
+  "competency_code": "str",
+  "headline_ar": "str",
+  "headline_en": "str",
+  "is_self": "bool",
+  "steps": [],
+  "why_ar": "str",
+  "why_en": "str"
+}

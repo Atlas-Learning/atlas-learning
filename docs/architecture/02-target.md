@@ -82,7 +82,8 @@ Règle unique : **une flèche ne remonte jamais.** `core/` ne dépend de rien du
 | `id` | uuid unique | idempotence (uuid5 déterministe pour une soumission) |
 | `type` | text | `session.started`, `item.served`, `response.submitted`, `session.ended`, `checkin.opened`, `checkin.closed`, `calibration.reset` (remplace la perte d'information de `calibration_reset_at`), `ability.adjusted` (correction manuelle, auditée) |
 | `occurred_at` | timestamptz | horodatage métier |
-| `school_id`, `student_id`, `session_id` | uuid | isolation tenant, index |
+| `school_id`, `student_id` (nullable), `session_id` | uuid | isolation tenant, index. `student_id` est mis à NULL à l'effacement (Q11) |
+| `pseudonym` | bytea null | posé à l'effacement de l'élève : hash salé par tenant, non réversible (Q11, option C) |
 | `item_id` | uuid null | ligne `item` exacte servie (= la version, cf. §4) |
 | `competency_id` | uuid null | dénormalisé |
 | `payload` | jsonb | réponse choisie, `is_correct`, `response_time_ms`, `language`, client (user-agent court), locale |
@@ -90,7 +91,7 @@ Règle unique : **une flèche ne remonte jamais.** `core/` ne dépend de rien du
 | `graph_version` | text | version du graphe de prérequis utilisée |
 | `prev_hash` / `hash` | bytea null | chaînage optionnel (preuve d'intégrité pour inspection). Décision 04 Q13. |
 
-Interdits : UPDATE et DELETE applicatifs. En Postgres : `REVOKE UPDATE, DELETE` au rôle applicatif, ou trigger. La suppression d'un élève passe par une **pseudonymisation** de ses événements (décision 04 Q11) ou une suppression physique assumée et journalisée.
+Interdits : UPDATE et DELETE applicatifs, à une exception près, la procédure d'effacement (Q11, option C) : par défaut elle **pseudonymise** les événements de l'élève (`student_id` → NULL, `pseudonym` posé, payload purgé) ; sur demande expresse de l'école (`hard=True`) elle les supprime et journalise `student.erased_hard`. En Postgres : `REVOKE UPDATE, DELETE` au rôle applicatif, la procédure d'effacement tournant sous un rôle dédié.
 
 ### 3.2 Projections (recalculables)
 
@@ -153,7 +154,7 @@ subject               (code, name_en/ar)  ou simple colonne texte            -- 
 - `audit_log` existant, inchangé. Chaque publication d'item, import de curriculum, export et suppression y écrit.
 - Export d'un élève : `GET /v1/students/{id}/export` → JSON complet (profil, événements, projections, plans et preuves le concernant, rapports générés) + CSV. Export tenant étendu de même (D6 : aujourd'hui structure et comptes seulement).
 - Invariant 4 de `CLAUDE.md` (aucun résultat agrégé par enseignant pour `ped_admin` / `group_admin`) : à couvrir par un test explicite sur chaque endpoint d'agrégat.
-- Suppression d'un élève : conserve la logique existante, plus la décision sur les événements (04 Q11).
+- Suppression d'un élève : logique existante (compte, profil, plans, preuves supprimés), plus Q11 option C sur les événements : pseudonymisation par défaut, suppression physique sur demande expresse de l'école.
 - Abonnement (modèle de données seulement) :
 
 ```

@@ -28,18 +28,16 @@ Trouvé au passage (D16) : `validate_arabic` refuse un item `quarantined`, donc 
 
 ---
 
-## Q11 — Que faire des réponses d'un élève effacé ? (reformulée)
+## ✅ Q11 — Que faire des réponses d'un élève effacé ?
 
-**Le problème, simplement.** Aujourd'hui, quand une école demande d'effacer un élève (droit à l'effacement), on supprime physiquement ses réponses. Or ces réponses ont servi à calibrer la difficulté des items : l'item « 1/3 + 1/6 » a vu sa difficulté bouger grâce à elles. Si on veut un jour **rejouer tout l'historique** pour prouver qu'une difficulté ou une maîtrise est juste (principe 3 du brief), il manquera des lignes et le rejeu ne retombera pas sur les mêmes chiffres.
+**Décidé (2026-12-06) : option C.** Pseudonymisation par défaut, suppression physique sur demande expresse de l'école (clause de contrat).
 
-**Trois options.**
-- **A. Supprimer (actuel).** Simple, incontestable juridiquement. Le rejeu devient approximatif après chaque effacement ; on le documente.
-- **B. Pseudonymiser.** On garde la ligne « quelqu'un a répondu ceci à cet item à cette date », mais on remplace l'identifiant de l'élève par un code irréversible et on supprime tout ce qui le concerne ailleurs (compte, profil, plans, preuves). Plus personne ne peut remonter à l'élève, mais la calibration des items reste exacte et rejouable.
-- **C. B par défaut, A sur demande expresse de l'école** (clause de contrat).
+Ce que cela veut dire : quand une école fait effacer un élève, on supprime son compte, son profil, ses plans et ses preuves, mais on garde ses réponses sous un code irréversible, pour que la calibration des items reste exacte et rejouable. Si l'école l'exige par écrit, on supprime aussi les réponses, et le journal note la perte.
 
-**Recommandation : B.** C'est ce que font les éditeurs de tests standardisés. À valider avec l'avis juridique déjà obtenu pour la rétention (PDPL EAU et KSA, données de mineurs) : la question à poser au juriste est « une réponse à un item, sans identifiant et sans possibilité de ré-identification, est-elle encore une donnée personnelle ? ».
-
-**Pourquoi c'est à décider avant l'étape 2** : la table d'événements doit prévoir ou non une colonne `pseudonym` et une procédure d'effacement qui réécrit les lignes au lieu de les supprimer. Changer d'avis après le backfill coûte une migration de plus.
+Conséquences pour l'étape 2 (02 §3.1, 03 étape 2) :
+- `assessment_event.student_id` devient nullable ; `assessment_event.pseudonym` (hash salé par tenant, non réversible) est posé à l'effacement ; le payload est purgé de tout champ libre.
+- `erase_student` prend un paramètre `hard: bool` (défaut faux) ; `hard=True` supprime les événements et écrit un événement `student.erased_hard` dans le journal d'audit.
+- L'avis juridique sur la rétention (PDPL EAU / KSA) reste à compléter d'une ligne : une réponse pseudonymisée sans possibilité de ré-identification n'est pas traitée comme donnée personnelle.
 
 ---
 
@@ -79,11 +77,11 @@ Trouvé au passage (D16) : `validate_arabic` refuse un item `quarantined`, donc 
 
 ---
 
-## Q6 — Que garder de la démo ?
+## ✅ Q6 — Que garder de la démo ?
 
 **Tout**, figé par les tests de contrat de l'étape 0 : `make demo-reset`, les 31 écrans, le parcours E1 → E4 et S1 → S3, les comptes par persona, `/dev/login`. Aucune route ne disparaît avant que le front consomme `/v1`.
 
-**À trancher.** La taille du seed (2 classes / 36 élèves) suffit-elle pour les rendez-vous, ou faut-il la pousser aux « 3 classes / 75 élèves » du brief ? `demo/seed_demo_school.py` est paramétrable (`--students`, `--weeks`) ; une troisième classe demande ≈ 0,5 j.
+**Décidé (2026-12-06)** : la taille actuelle du seed (2 classes / 36 élèves) suffit. Pas de troisième classe.
 
 ---
 
@@ -129,6 +127,6 @@ Génération LLM de remédiation, testée, jamais appelée (le plan utilise les 
 
 ---
 
-## Q16 — Fusion dans `main` et branche de travail
+## ✅ Q16 — Fusion dans `main`
 
-Les commits de refonte vivent sur `claude/charming-hopper-vjphv7` ; les livrables de ce dossier et le correctif Q10 sur `claude/intelligent-heisenberg-5f11tq`, qui contient désormais les deux. **Décision** : fusionner cette dernière dans `main` (ou ouvrir une PR), puis repartir de `main` pour l'étape 0.
+**Décidé et fait (2026-12-06)** : la branche de session (refonte + livrables + correctif Q10) est fusionnée dans `main`. L'étape 0 repart de `main`.

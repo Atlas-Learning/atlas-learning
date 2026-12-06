@@ -30,7 +30,7 @@ La phase D de la refonte (D1 à D6) peut s'intercaler après l'étape 1 ; la pha
 
 ## Étape 0 — Filet de sécurité (1,5 j)
 
-- **Fusionner la branche de refonte dans `main`** (D15) : `main` est ce que le compose déploie. Sans cela, tout le reste se construit sur une branche.
+- ✅ **Fusion dans `main`** (D15, Q16) : faite le 2026-12-06.
 - Tests de **contrat d'API** : snapshot JSON (clés et types) des payloads de `/me`, `/classrooms/{id}/{gaps,students,digest,matrix,plan,proofs,checkins}`, `/students/{id}/{profile,trajectory,tutor,unlocks}`, `/plan-actions/{id}` (+ `proof`), `/checkins/{id}` (+ `progress`), `/schools/{id}/{overview,proof}`, `/sessions/*`, `/competencies`, `/lessons/{id}`, sur la base de `make demo-reset`. Toute différence fait échouer la CI.
 - Q10 : **fait** (`tests/test_linguist_flag_quarantine.py`).
 - Docs : `web/README.md` (SSO-only, `/dev/login`, comptes de la démo), README racine (compteur de tests, `make demo-reset`), supprimer l'ancien `scripts/provision_demo.py` ou le marquer legacy.
@@ -59,7 +59,7 @@ Tests ajoutés : contrats de l'étape 0 sur les deux préfixes ; OpenAPI génér
 4. `core/projection.py` : `apply(state, event, params, graph)` et `replay(events, ...)` purs, extraits de `engine/service.py` sans en changer les maths. `reset_calibration` émet `calibration.reset` (aujourd'hui perte d'information).
 5. `services/mastery.rebuild_projection(school_id | all)` + CLI `scripts/rebuild_projection.py --dry-run` (affiche les écarts avant d'écrire).
 6. `EngineParams` figé en dataclass versionnée.
-7. Q11 (décision prise avant l'étape) : pseudonymisation des événements à l'effacement d'un élève, ou suppression physique assumée.
+7. Q11 (décidé : option C) : `erase_student` pseudonymise les événements par défaut (`student_id` NULL, `pseudonym` salé par tenant, payload purgé) ; `hard=True` les supprime et journalise `student.erased_hard`. Test : après effacement par défaut, `replay` donne les mêmes difficultés d'items ; après effacement dur, l'écart est journalisé.
 
 Tests ajoutés : **golden replay** sur la base de `make demo-reset` (3 014 réponses) : `replay(all) == état vécu` à 1e-9 ; ordre total sous concurrence (test PG existant étendu) ; idempotence ; UPDATE/DELETE refusés ; backfill complet et ordonné ; `calibration.reset` rejoué.
 Risques : divergence rejeu/vécu si des poids d'arêtes ont déjà été modifiés (le test le révèle ; on fige `graph_version` au backfill et on documente). Démo : inchangée (double écriture).

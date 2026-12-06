@@ -177,7 +177,7 @@ Ce qui empêche « même historique en entrée, même résultat en sortie » :
 | D12 | 🟡 | FK manquantes (`response.competency_id`, `response.session_id`), statuts en string libre | `models/measurement.py`, `models/session.py` |
 | D13 | 🟡 | Python 3.9 en CI ; CSP `unsafe-inline` ; `src/api/static/index.html` legacy | CI, Caddyfile |
 | D14 | 🟡 | Jetons HMAC maison (non JWT) : frein pour MCP/OAuth | `rbac/auth.py` |
-| D15 | 🟡 | La branche de refonte n'est pas fusionnée dans `main` ; `main` est l'état déployé par le compose | git |
+| D15 | ✅ | La branche de refonte n'était pas fusionnée dans `main` (état déployé par le compose) | fusionnée le 2026-12-06 (Q16) |
 | D16 | 🟡 | Réhabilitation d'un item publié puis signalé : `validate_arabic` refuse un item `quarantined` (409). Le chemin « corriger l'AR → revalider → réactiver » passe donc par `promote` direct, hors écran linguiste | `items/review.py:validate_arabic` |
 
 ---

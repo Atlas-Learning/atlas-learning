@@ -123,9 +123,9 @@ Chaque écran a sa maquette dans `maquettes/`. « Point de départ » = code exi
 
 ### Coordinateur maths
 
-**C1 · Revue de département** — `maquettes/Department.dc.html`
+**C1 · Revue de département** — `maquettes/Department.dc.html` — livré (D1)
 - Route : `/department/[schoolId]?grade=4`
-- API : `GET /schools/{id}/department-review?grade=&month=`, `POST /schools/{id}/department-decisions`
+- API : `GET /schools/{id}/department-review?grade=&month=YYYY-MM` (dept_lead du niveau, super admin), `GET /schools/{id}/department-decisions?grade=` (enseignant du niveau, dept_lead, ped_admin, super admin), `POST /schools/{id}/department-decisions` `{grade, month?, text, root_cause_competency_id?}` (dept_lead) — livrés (D1)
 - Acceptation : causes racines communes × classes avec effectifs, actions menées et effet mesuré par leçon et classe (sans nom d'enseignant), décision consignée, la revue suivante s'ouvre sur l'effet de la décision.
 
 ### Direction

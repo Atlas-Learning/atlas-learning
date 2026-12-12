@@ -625,3 +625,52 @@ export interface GraphNode {
   grade: number;
   strand: string;
 }
+
+// Refonte phase D — C1 revue de département.
+export interface DeptCompRef extends CompRef {
+  grade: number;
+}
+export interface DeptRootCause {
+  root_cause: DeptCompRef;
+  blocked: DeptCompRef;
+  counts: Record<string, number>; // classroom_id → élèves distincts bloqués
+  total: number;
+  pattern: "all_classes" | "concentrated" | "spread" | "single_class";
+  concentrated_in: string | null;
+  earlier_grade: number | null;
+  measured: boolean;
+}
+export interface DeptAction {
+  action_id: string;
+  classroom_id: string;
+  classroom_name: string;
+  lesson: { lesson_id: string; title_en: string; title_ar: string | null } | null;
+  root_cause: DeptCompRef;
+  done_at: string;
+  effect: { state: "measured" | "recheck_scheduled" | "not_rechecked"; unlocked: number; rechecked: number; members: number };
+}
+export interface DeptDecision {
+  id: string;
+  school_id: string;
+  grade: number;
+  month: string;
+  text: string;
+  root_cause: DeptCompRef | null;
+  created_at: string | null;
+}
+export interface DepartmentReview {
+  school_id: string;
+  grade: number;
+  month: string;
+  months: string[];
+  classes: { classroom_id: string; name: string; n_students: number }[];
+  n_students: number;
+  skills: { measured: number; total: number };
+  root_causes: DeptRootCause[];
+  actions: DeptAction[];
+  decisions: DeptDecision[];
+  previous_decision:
+    | (DeptDecision & { effect: { blocked_then: number; blocked_now: number; unlocked: number; rechecked: number } | null })
+    | null;
+  concentration_share: number;
+}

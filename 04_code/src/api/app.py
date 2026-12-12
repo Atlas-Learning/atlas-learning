@@ -113,15 +113,9 @@ from src.rbac.authz import (
 )
 from src.rbac import grants
 
-_engine = make_engine()
-
-
-def get_db():
-    s = Session(bind=_engine)
-    try:
-        yield s
-    finally:
-        s.close()
+# Dépendances partagées avec les routeurs (`src/api/routers/`) : mêmes objets, donc
+# `app.dependency_overrides[get_db]` des tests couvre aussi les routes des routeurs.
+from src.api.deps import _engine, get_context, get_db  # noqa: E402,F401
 
 
 app = FastAPI(title="Atlas Learning — Session API")
@@ -140,26 +134,6 @@ app.add_middleware(
 
 
 # ---------- auth ----------
-
-def get_context(authorization: str = Header(None), s: Session = Depends(get_db)) -> UserContext:
-    """Résout le UserContext depuis le jeton Bearer (RBAC vérifié côté serveur)."""
-    if not authorization or not authorization.startswith("Bearer "):
-        raise HTTPException(status_code=401, detail="jeton manquant")
-    try:
-        user_id = parse_token(authorization[len("Bearer "):])
-    except ValueError:
-        raise HTTPException(status_code=401, detail="jeton invalide")
-    # Le jeton de session (TTL 1 h) peut survivre à l'offboarding : on re-vérifie l'état
-    # RÉEL du compte à CHAQUE requête — soft-deleted ou désactivé (roster sync, départ,
-    # droit à l'oubli) → 401 immédiat, sans attendre l'expiration (revue 2026-07-08).
-    # Les jetons de purpose spécial (parent_login, admin_login, oidc_state…) ne passent
-    # jamais ici : parse_token (purpose="session") les rejette déjà, et leurs endpoints
-    # de login font ce même contrôle AVANT d'émettre le jeton de session.
-    user = s.get(AppUser, uuid.UUID(user_id))
-    if user is None or user.deleted_at is not None or not user.is_active:
-        raise HTTPException(status_code=401, detail="compte inactif ou supprimé")
-    return build_user_context(s, user.id)
-
 
 # ---------- authentification = SSO uniquement ----------
 #
@@ -1156,22 +1130,7 @@ def _authorize_student(ctx: UserContext, s: Session, student_id: uuid.UUID,
     return st
 
 
-def _get_live_classroom(s: Session, classroom_id: uuid.UUID) -> Classroom:
-    """Classe vivante (soft delete filtré, y compris l'école porteuse) ou 404."""
-    cls = s.execute(active(Classroom).where(Classroom.id == classroom_id)).scalar_one_or_none()
-    if cls is None:
-        raise HTTPException(status_code=404, detail="classe introuvable")
-    if s.execute(active(School).where(School.id == cls.school_id)).scalar_one_or_none() is None:
-        raise HTTPException(status_code=404, detail="classe introuvable")
-    return cls
-
-
-def _get_live_school(s: Session, school_id: uuid.UUID) -> School:
-    """École vivante (soft delete filtré) ou 404."""
-    sch = s.execute(active(School).where(School.id == school_id)).scalar_one_or_none()
-    if sch is None:
-        raise HTTPException(status_code=404, detail="établissement introuvable")
-    return sch
+from src.api.deps import get_live_classroom as _get_live_classroom, get_live_school as _get_live_school  # noqa: E402
 
 
 # ---------- session (protégée RBAC) ----------
@@ -2619,6 +2578,12 @@ def school_proof_ep(school_id: uuid.UUID, window_days: int = 30,
     if coverage is not None:
         payload["curriculum_coverage"] = coverage
     return payload
+
+
+# ---------- routeurs par domaine (refonte phase D) ----------
+from src.api.routers import department as _r_department  # noqa: E402
+
+app.include_router(_r_department.router)
 
 
 _static = Path(__file__).resolve().parent / "static"

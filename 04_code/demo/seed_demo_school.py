@@ -57,7 +57,8 @@ DOMAIN = "demo.atlas"
 ACCOUNTS = {
     "super": "ops@atlas.io", "reviewer": "relecteur@atlas.io", "linguist": "linguiste@atlas.io",
     "it": "it@demo.atlas", "ped": "admin@demo.atlas", "coord": "coord@demo.atlas", "group": "group@demo.atlas",
-    "teacher": "prof@demo.atlas", "teacher2": "prof2@demo.atlas", "parent": "parent1@demo.atlas",
+    "teacher": "prof@demo.atlas", "teacher2": "prof2@demo.atlas", "teacher3": "prof3@demo.atlas",
+    "parent": "parent1@demo.atlas",
 }
 # Profils latents : (racine en déficit, part de la classe). Le reste est « fluide ».
 PROFILES = [("MATH.G3.NF.EQUIVALENCE_VISUAL", 0.30), ("MATH.G3.NF.UNIT_FRACTION", 0.23), ("MATH.G4.NS.LCM", 0.27)]
@@ -198,7 +199,9 @@ def build_tenant(s: Session, *, n_students: int, rng: random.Random):
     s.add_all([alnoor, riverside]); s.flush()
     cls4b = Classroom(school_id=alnoor.id, name="4B", grade=4)
     cls4a = Classroom(school_id=riverside.id, name="4A", grade=4)
-    s.add_all([cls4b, cls4a]); s.flush()
+    # D1 : une deuxième classe de grade 4 à Al Noor, pour que la revue de département compare.
+    cls4c = Classroom(school_id=alnoor.id, name="4C", grade=4)
+    s.add_all([cls4b, cls4a, cls4c]); s.flush()
 
     # staff Atlas (global) et rôles du tenant
     _membership(s, _user(s, ACCOUNTS["super"]), Role.SUPER_ADMIN)
@@ -213,6 +216,8 @@ def build_tenant(s: Session, *, n_students: int, rng: random.Random):
     s.add(TeacherClassroom(user_id=t1.id, classroom_id=cls4b.id))
     t2 = _user(s, ACCOUNTS["teacher2"]); _membership(s, t2, Role.TEACHER, school_id=riverside.id)
     s.add(TeacherClassroom(user_id=t2.id, classroom_id=cls4a.id))
+    t3 = _user(s, ACCOUNTS["teacher3"]); _membership(s, t3, Role.TEACHER, school_id=alnoor.id)
+    s.add(TeacherClassroom(user_id=t3.id, classroom_id=cls4c.id))
 
     def make_students(school, cls, n, prefix, offset=0):
         out = []
@@ -226,10 +231,12 @@ def build_tenant(s: Session, *, n_students: int, rng: random.Random):
         return out
     students_4b = make_students(alnoor, cls4b, n_students, "eleve")
     students_4a = make_students(riverside, cls4a, max(6, n_students // 3), "eleve", offset=n_students)
+    students_4c = make_students(alnoor, cls4c, max(6, n_students // 2), "eleve",
+                                offset=n_students + max(6, n_students // 3))
     parent = _user(s, ACCOUNTS["parent"]); _membership(s, parent, Role.PARENT, organization_id=org.id)
     s.add(ParentStudent(user_id=parent.id, student_id=students_4b[0].id, source="staff"))
     s.commit()
-    return org, alnoor, riverside, cls4b, cls4a, t1, t2, students_4b, students_4a
+    return org, alnoor, riverside, cls4b, cls4a, cls4c, t1, t2, t3, students_4b, students_4a, students_4c
 
 
 # --- simulation --------------------------------------------------------------------------
@@ -346,6 +353,25 @@ def add_flags(s: Session, teacher: AppUser, school: School, rng: random.Random) 
     s.commit()
 
 
+def add_department_decision(s: Session, school: School, *classes: Classroom, log=print) -> None:
+    """D1 : décision du coordinateur le mois précédent, sur la racine la plus fréquente de ce
+    mois-là (la revue du mois courant s'ouvre sur son effet). Rien si aucun plan ce mois-là."""
+    from src.api import department_service as dept
+    from src.models.department import DepartmentDecision
+    prev = dept.prev_month(dept.parse_month(None))
+    rows = dept.root_cause_rows(s, list(classes), prev, 4)
+    if not rows:
+        return
+    root = rows[0]["root_cause"]
+    coord = s.execute(select(AppUser).where(AppUser.email == ACCOUNTS["coord"])).scalar_one()
+    s.add(DepartmentDecision(
+        school_id=school.id, grade=4, month=prev, created_by=coord.id,
+        root_cause_competency_id=uuid.UUID(root["competency_id"]),
+        text=f"Reteach '{root['label_en']}' in every Grade 4 class before moving on, from next week."))
+    s.commit()
+    log(f"Décision de département ({prev:%Y-%m}) : {root['code']}")
+
+
 def main(argv: Optional[List[str]] = None) -> dict:
     p = argparse.ArgumentParser()
     p.add_argument("--weeks", type=int, default=6)
@@ -360,7 +386,8 @@ def main(argv: Optional[List[str]] = None) -> dict:
         activated = ensure_bank(s)
         n_lessons = ensure_lessons(s)
         reset_tenant(s)
-        org, alnoor, riverside, cls4b, cls4a, t1, t2, st4b, st4a = build_tenant(s, n_students=args.students, rng=rng)
+        (org, alnoor, riverside, cls4b, cls4a, cls4c, t1, t2, t3,
+         st4b, st4a, st4c) = build_tenant(s, n_students=args.students, rng=rng)
         comps, code_of, closure = _graph(s)
         codes = list(code_of.values())
         log(f"Banque : {activated} items activés ; leçons créées : {n_lessons}")
@@ -368,7 +395,10 @@ def main(argv: Optional[List[str]] = None) -> dict:
                        latent=Latent(st4b, codes, closure, rng), closure=closure, code_of=code_of, comps=comps, rng=rng, log=log)
         simulate_class(s, school=riverside, cls=cls4a, teacher=t2, students=st4a, weeks=min(2, args.weeks),
                        latent=Latent(st4a, codes, closure, rng), closure=closure, code_of=code_of, comps=comps, rng=rng, log=log)
+        simulate_class(s, school=alnoor, cls=cls4c, teacher=t3, students=st4c, weeks=min(3, args.weeks),
+                       latent=Latent(st4c, codes, closure, rng), closure=closure, code_of=code_of, comps=comps, rng=rng, log=log)
         add_flags(s, t1, alnoor, rng)
+        add_department_decision(s, alnoor, cls4b, cls4c, log=log)
         summary = {
             "organization_id": str(org.id), "school_id": str(alnoor.id), "classroom_id": str(cls4b.id),
             "plans": len(s.execute(select(WeeklyPlan)).scalars().all()),

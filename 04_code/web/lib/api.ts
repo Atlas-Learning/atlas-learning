@@ -5,6 +5,8 @@ import type {
   ArCoverage,
   ArItem,
   CheckInClosed,
+  DepartmentReview,
+  DeptDecision,
   CheckInInfo,
   CheckInProgress,
   ClassMatrix,
@@ -240,6 +242,23 @@ export const api = {
       body: JSON.stringify({ competency_code, lang }),
     }),
 
+  // Refonte D1 — revue de département (coordinateur) et décisions.
+  departmentReview: (schoolId: string, grade: number, month?: string) =>
+    request<DepartmentReview>(
+      `/schools/${schoolId}/department-review?grade=${grade}${month ? `&month=${month}` : ""}`,
+    ),
+  departmentDecisions: (schoolId: string, grade?: number) =>
+    request<{ decisions: DeptDecision[] }>(
+      `/schools/${schoolId}/department-decisions${grade != null ? `?grade=${grade}` : ""}`,
+    ),
+  recordDecision: (
+    schoolId: string,
+    body: { grade: number; month?: string; text: string; root_cause_competency_id?: string | null },
+  ) =>
+    request<DeptDecision>(`/schools/${schoolId}/department-decisions`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
   schoolOverview: (schoolId: string) =>
     request<SchoolOverview>(`/schools/${schoolId}/overview`),
 

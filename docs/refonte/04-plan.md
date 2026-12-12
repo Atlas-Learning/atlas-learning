@@ -92,7 +92,7 @@ Format : **Objectif** · **Fichiers** · **Fait quand** · **Tests**.
 
 ## Phase D — Département, direction, groupe, famille, IT
 
-**D1 · Revue de département** (écran C1, migration 0028)
+**D1 · Revue de département** (écran C1, migration 0028) — **Livré** : `0032_department_decision`, `src/api/department_service.py` (causes racines communes × classes sur les plans actifs du mois, élèves distincts, `pattern` déterministe `all_classes | concentrated | spread | single_class` + `earlier_grade` ; actions faites du mois par leçon et classe avec effet `measured | recheck_scheduled | not_rechecked` ; décision du mois ; décision précédente et son effet : bloqués par sa racine au mois de la décision vs ce mois, déblocages mesurés), routeur `src/api/routers/department.py` (`GET /schools/{id}/department-review?grade=&month=`, `GET|POST /schools/{id}/department-decisions`), écran `/department/[schoolId]?grade=&month=`, `tests/test_department.py`. La revue est réservée au `dept_lead` du niveau et au super admin (elle contient des effectifs par classe ; la direction lit seulement les décisions). Démo : classe 4C (`prof3@demo.atlas`) et une décision le mois précédent.
 **D2 · Preuves par niveau et licences** (écrans D1, D2) — vérifier l'invariant 4 par un test explicite.
 **D3 · Vue groupe** (écran G1)
 **D4 · Message famille mensuel** (écran P1) — via `src/notify/`, opt-in de l'école.

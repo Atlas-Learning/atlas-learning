@@ -66,3 +66,8 @@ html[lang="ar"] {
 .animate-fade-up {
   animation: fadeUp 0.35s ease-out both;
 }
+
+/* Estimé (invariant 3/9) : hachure, jamais une couleur pleine. */
+.hatch-estimated {
+  background-image: repeating-linear-gradient(45deg, rgba(154, 148, 137, 0.22) 0 3px, transparent 3px 7px);
+}

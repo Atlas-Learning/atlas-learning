@@ -138,6 +138,23 @@ def can_review_department(ctx: UserContext, school_id, grade: Optional[int]) -> 
     return Role.DEPT_LEAD in ctx.roles and (school_id, grade) in ctx.dept_scopes
 
 
+def can_read_department_decisions(ctx: UserContext, school_id, grade: Optional[int],
+                                  teacher_grades=frozenset()) -> bool:
+    """Décisions de département (refonte D1, matrice de docs/refonte/02 : L pour teacher,
+    dept_lead, ped_admin ; E pour dept_lead). `teacher_grades` : niveaux des classes de
+    l'enseignant DANS cette école (résolus par l'appelant). `grade` None = tous niveaux (seuls le
+    ped_admin de l'école et le super admin lisent alors tout)."""
+    if is_super(ctx):
+        return True
+    if Role.PED_ADMIN in ctx.roles and school_id in ctx.school_ids:
+        return True
+    if grade is None:
+        return False
+    if can_review_department(ctx, school_id, grade):
+        return True
+    return Role.TEACHER in ctx.roles and grade in set(teacher_grades)
+
+
 def can_access_classroom(ctx: UserContext, classroom_id, classroom_school_id) -> bool:
     if is_super(ctx):
         return True

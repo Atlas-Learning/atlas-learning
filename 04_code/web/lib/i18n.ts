@@ -26,30 +26,75 @@ export const DICT = {
   "nav.curricula": { en: "Curriculums", ar: "المناهج" },
   "nav.signout": { en: "Sign out", ar: "تسجيل الخروج" },
 
-  // — Coordinateur maths (C1, structure ; contenu au ticket D1) —
+  // — Coordinateur maths (C1 · revue de département, D1) —
   "department.title": { en: "Department review", ar: "مراجعة القسم" },
   "department.subtitle": {
-    en: "Your grades in this school. Open a class to see its gaps and the root causes behind them.",
-    ar: "صفوفك في هذه المدرسة. افتح صفًا لترى ثغراته والأسباب الجذرية خلفها.",
+    en: "One grade, one month: what blocks students across classes, what was taught, what changed.",
+    ar: "مستوى واحد وشهر واحد: ما يعيق الطلاب عبر الصفوف، وما دُرِّس، وما تغيّر.",
   },
   "department.grade": { en: "Grade", ar: "الصف" },
+  "department.month": { en: "Month", ar: "الشهر" },
   "department.classes": { en: "Classes in this grade", ar: "صفوف هذا المستوى" },
   "department.noclass": {
     en: "No class carries this grade yet. Your school admin sets a class's grade in the classes view.",
     ar: "لا يحمل أي صف هذا المستوى بعد. يحدّد مسؤول مدرستك مستوى الصف في عرض الصفوف.",
   },
   "department.open": { en: "Open class", ar: "افتح الصف" },
-  "department.review.title": { en: "Common root causes across classes", ar: "الأسباب الجذرية المشتركة بين الصفوف" },
-  "department.review.body": {
-    en: "This view will show the root causes shared across classes of the grade, the actions taken and their measured effect, and your recorded decision. It never shows results per teacher.",
-    ar: "ستعرض هذه اللوحة الأسباب الجذرية المشتركة بين صفوف المستوى، والإجراءات المتّخذة وأثرها المقيس، وقرارك المسجَّل. لا تعرض أبدًا نتائج بحسب المعلّم.",
-  },
   "department.noscope": {
-    en: "No grade is assigned to you in this school. Ask your IT admin to set your department scope.",
-    ar: "لم يُسنَد إليك أي مستوى في هذه المدرسة. اطلب من مسؤول تقنية المعلومات تحديد نطاق قسمك.",
+    en: "No grade is assigned to you in this school yet. Ask your school admin to add one.",
+    ar: "لم يُسنَد إليك أي مستوى في هذه المدرسة بعد. اطلب من مسؤول مدرستك إضافته.",
   },
-
-  // — Groupe scolaire (G1, structure ; contenu au ticket D3) —
+  "department.summary": {
+    en: "{classes} classes, {students} students. {measured} of {total} Grade {grade} skills measured this month.",
+    ar: "{classes} صفوف، {students} طالبًا. قيست {measured} من {total} مهارة من مهارات الصف {grade} هذا الشهر.",
+  },
+  "department.headline.common": { en: "One root cause shows up in every class", ar: "سبب جذري واحد يظهر في كل الصفوف" },
+  "department.headline.top": { en: "Most students are blocked by one missing step", ar: "معظم الطلاب تعيقهم خطوة ناقصة واحدة" },
+  "department.headline.none": { en: "No plan this month yet", ar: "لا خطة لهذا الشهر بعد" },
+  "department.review.title": { en: "Common root causes · students blocked, by class", ar: "الأسباب الجذرية المشتركة · الطلاب المتعثّرون حسب الصف" },
+  "department.review.col.step": { en: "Missing step → blocked skill", ar: "الخطوة الناقصة ← المهارة المتعثّرة" },
+  "department.review.col.reading": { en: "Reading", ar: "القراءة" },
+  "department.review.empty": {
+    en: "No weekly plan in these classes this month. Root causes appear after the first check-in of a class.",
+    ar: "لا خطة أسبوعية في هذه الصفوف هذا الشهر. تظهر الأسباب الجذرية بعد أول فحص في الصف.",
+  },
+  "department.pattern.all_classes": { en: "All classes: likely a sequencing issue, not a class issue", ar: "كل الصفوف: على الأرجح مسألة تسلسل لا مسألة صف" },
+  "department.pattern.concentrated": { en: "Mostly {class}, handled there", ar: "غالبًا في {class}، ويُعالَج هناك" },
+  "department.pattern.spread": { en: "Several classes, not all", ar: "عدة صفوف، لا كلها" },
+  "department.pattern.single_class": { en: "Only class in this grade", ar: "الصف الوحيد في هذا المستوى" },
+  "department.pattern.earlier": { en: "Grade {grade} skill: worth raising with the Grade {grade} team", ar: "مهارة من الصف {grade}: تستحق الطرح مع فريق الصف {grade}" },
+  "department.actions.title": { en: "Actions taken this month and their measured effect", ar: "الإجراءات المتّخذة هذا الشهر وأثرها المقيس" },
+  "department.actions.col.lesson": { en: "Lesson", ar: "الدرس" },
+  "department.actions.col.class": { en: "Class", ar: "الصف" },
+  "department.actions.col.taught": { en: "Taught", ar: "دُرِّس" },
+  "department.actions.col.effect": { en: "Effect", ar: "الأثر" },
+  "department.actions.empty": { en: "No action marked as taught this month.", ar: "لم يُحدَّد أي إجراء كمُدرَّس هذا الشهر." },
+  "department.effect.measured": { en: "{u} of {n} unlocked", ar: "انفتح {u} من {n}" },
+  "department.effect.recheck_scheduled": { en: "Re-check scheduled", ar: "إعادة الفحص مُخطَّطة" },
+  "department.effect.not_rechecked": { en: "Not re-checked yet", ar: "لم يُعَد فحصه بعد" },
+  "department.actions.note": {
+    en: "Effects are shown per lesson and class. Atlas never ranks teachers.",
+    ar: "تُعرض الآثار لكل درس وصف. لا يرتّب أطلس المعلّمين أبدًا.",
+  },
+  "department.decision.title": { en: "Decision for this month", ar: "قرار هذا الشهر" },
+  "department.decision.prompt": { en: "What will all Grade {grade} classes do differently?", ar: "ما الذي ستفعله صفوف الصف {grade} كلها بشكل مختلف؟" },
+  "department.decision.placeholder": {
+    en: "e.g. Teach equivalence by multiplication before adding unlike fractions, in every class, from next week.",
+    ar: "مثال: تدريس التكافؤ بالضرب قبل جمع الكسور المختلفة، في كل الصفوف، ابتداءً من الأسبوع القادم.",
+  },
+  "department.decision.root": { en: "Linked root cause (optional)", ar: "السبب الجذري المرتبط (اختياري)" },
+  "department.decision.root.none": { en: "None", ar: "بدون" },
+  "department.decision.next": { en: "Next month's review opens on the effect of this decision.", ar: "تبدأ مراجعة الشهر القادم بأثر هذا القرار." },
+  "department.decision.record": { en: "Record decision", ar: "سجّل القرار" },
+  "department.decision.recorded": { en: "Recorded", ar: "سُجِّل" },
+  "department.previous.title": { en: "Last decision and its effect", ar: "القرار السابق وأثره" },
+  "department.previous.blocked": {
+    en: "Students blocked by {root}: {then} in {month} → {now} this month.",
+    ar: "الطلاب المتعثّرون بسبب {root}: {then} في {month} ← {now} هذا الشهر.",
+  },
+  "department.previous.unlocked": { en: "{u} of {n} re-checked students unlocked it this month.", ar: "فتحها {u} من {n} طلاب أُعيد فحصهم هذا الشهر." },
+  "department.previous.noroot": { en: "Not linked to a root cause: no measured effect to show.", ar: "غير مرتبط بسبب جذري: لا أثر مقيس للعرض." },
+  "department.estimated": { en: "partly estimated", ar: "مُقدَّر جزئيًا" },
   "group.title": { en: "Schools overview", ar: "نظرة عامة على المدارس" },
   "group.subtitle": {
     en: "Every school in your group, compared on the same skill graph — never on raw curriculum scores.",
@@ -849,6 +894,11 @@ export const DICT = {
 } as const;
 
 export type DictKey = keyof typeof DICT;
+
+/** Remplace les `{var}` d'une chaîne traduite (chiffres occidentaux, Brief §6). */
+export function fill(text: string, vars: Record<string, string | number>): string {
+  return text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
+}
 
 export function translate(key: DictKey, lang: Lang): string {
   const entry = DICT[key];

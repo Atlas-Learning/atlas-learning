@@ -657,6 +657,30 @@ def test_0031_curriculum_standard_reviewed_reversible():
         os.unlink(tmp.name)
 
 
+
+def test_0032_department_decision_reversible():
+    tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False); tmp.close()
+    url = f"sqlite:///{tmp.name}"
+    old_env = os.environ.get("DATABASE_URL")
+    os.environ["DATABASE_URL"] = url
+    try:
+        cfg = _alembic_cfg()
+        command.upgrade(cfg, "0032_department_decision")
+        engine = sa.create_engine(url)
+        insp = sa.inspect(engine)
+        cols = {c["name"] for c in insp.get_columns("department_decision")}
+        assert {"school_id", "grade", "month", "text", "root_cause_competency_id", "created_by"} <= cols
+        command.downgrade(cfg, "0031_curriculum_std_reviewed")
+        assert "department_decision" not in sa.inspect(engine).get_table_names()
+        command.upgrade(cfg, "head")
+        engine.dispose()
+    finally:
+        if old_env is None:
+            os.environ.pop("DATABASE_URL", None)
+        else:
+            os.environ["DATABASE_URL"] = old_env
+        os.unlink(tmp.name)
+
 if __name__ == "__main__":
     fns = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     passed = 0

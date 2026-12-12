@@ -398,6 +398,28 @@ def add_school_items(s: Session, teacher: AppUser, school: School, students: Lis
     log(f"Exercices d'école : 2 (dont 1 avec {bus.n_responses} réponses de sortie)")
 
 
+def add_homework(s: Session, teacher: AppUser, cls: Classroom, students: List[Student], latent: "Latent",
+                 code_of, log=print) -> None:
+    """F3 : un devoir maison en cours pour 4B — 9 élèves l'ont fini, 4 l'ont commencé, les
+    autres (dont eleve01, le persona élève) ne l'ont pas encore ouvert."""
+    from src.api import homework_service
+    by_code = {c: cid for cid, c in code_of.items()}
+    wanted = [by_code[c] for c in ("MATH.G4.NS.LCM", "MATH.G4.NF.COMMON_DENOM") if c in by_code]
+    if not wanted:
+        return
+    hw = homework_service.create(s, cls, competency_ids=wanted, n_questions=5,
+                                 due_on=(datetime.now(timezone.utc) + timedelta(days=3)).date(),
+                                 student_ids=None, note="Draw the multiples before you answer.", actor=teacher.id)
+    s.commit()
+    for i, st in enumerate(students[3:16]):
+        sess = homework_service.start(s, hw, st, "en")
+        run_session(s, sess, latent, code_of, max_items=5 if i < 9 else 2)
+        if i < 9 and sess.status != "completed":
+            sess.status, sess.stop_reason, sess.ended_at = "completed", "max_items", utcnow()
+    s.commit()
+    log("Devoir maison : 4B, 2 compétences, 9 terminés, 4 en cours")
+
+
 def add_department_decision(s: Session, school: School, *classes: Classroom, log=print) -> None:
     """D1 : décision du coordinateur le mois précédent, sur la racine la plus fréquente de ce
     mois-là (la revue du mois courant s'ouvre sur son effet). Rien si aucun plan ce mois-là."""
@@ -436,8 +458,9 @@ def main(argv: Optional[List[str]] = None) -> dict:
         comps, code_of, closure = _graph(s)
         codes = list(code_of.values())
         log(f"Banque : {activated} items activés ; leçons créées : {n_lessons}")
+        latent4b = Latent(st4b, codes, closure, rng)
         simulate_class(s, school=alnoor, cls=cls4b, teacher=t1, students=st4b, weeks=args.weeks,
-                       latent=Latent(st4b, codes, closure, rng), closure=closure, code_of=code_of, comps=comps, rng=rng, log=log)
+                       latent=latent4b, closure=closure, code_of=code_of, comps=comps, rng=rng, log=log)
         simulate_class(s, school=riverside, cls=cls4a, teacher=t2, students=st4a, weeks=min(2, args.weeks),
                        latent=Latent(st4a, codes, closure, rng), closure=closure, code_of=code_of, comps=comps, rng=rng, log=log)
         simulate_class(s, school=alnoor, cls=cls4c, teacher=t3, students=st4c, weeks=min(3, args.weeks),
@@ -445,6 +468,7 @@ def main(argv: Optional[List[str]] = None) -> dict:
         add_flags(s, t1, alnoor, rng)
         add_department_decision(s, alnoor, cls4b, cls4c, log=log)
         add_school_items(s, t1, alnoor, st4b, rng, log=log)
+        add_homework(s, t1, cls4b, st4b, latent4b, code_of, log=log)
         summary = {
             "organization_id": str(org.id), "school_id": str(alnoor.id), "classroom_id": str(cls4b.id),
             "plans": len(s.execute(select(WeeklyPlan)).scalars().all()),

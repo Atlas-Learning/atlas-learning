@@ -837,3 +837,31 @@ def test_0039_org_console_fields_reversible():
         else:
             os.environ["DATABASE_URL"] = old_env
         os.unlink(tmp.name)
+
+
+def test_0040_homework_reversible():
+    tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False); tmp.close()
+    url = f"sqlite:///{tmp.name}"
+    old_env = os.environ.get("DATABASE_URL")
+    os.environ["DATABASE_URL"] = url
+    try:
+        cfg = _alembic_cfg()
+        command.upgrade(cfg, "0039_org_console_fields")
+        engine = sa.create_engine(url)
+        command.upgrade(cfg, "0040_homework")
+        insp = sa.inspect(engine)
+        assert "homework" in insp.get_table_names()
+        assert "homework_id" in {c["name"] for c in insp.get_columns("assessment_session")}
+        assert "source" in {c["name"] for c in insp.get_columns("response")}
+        command.downgrade(cfg, "0039_org_console_fields")
+        insp = sa.inspect(engine)
+        assert "homework" not in insp.get_table_names()
+        assert "source" not in {c["name"] for c in insp.get_columns("response")}
+        command.upgrade(cfg, "head")
+        engine.dispose()
+    finally:
+        if old_env is None:
+            os.environ.pop("DATABASE_URL", None)
+        else:
+            os.environ["DATABASE_URL"] = old_env
+        os.unlink(tmp.name)

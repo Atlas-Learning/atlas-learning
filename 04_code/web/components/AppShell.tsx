@@ -65,7 +65,8 @@ function sideNav(me: Me, schoolName: (id: string) => string | undefined, pathnam
   if (r.has("super_admin")) {
     const items: NavItem[] = [{ href: "/console", key: "nav.console" }, { href: "/super", key: "nav.super" }];
     const open = superClassroom(me, pathname);
-    if (open) items.push({ href: `/teacher/${open}/week`, key: "nav.week" }, { href: `/teacher/${open}`, key: "super.open.class" });
+    if (open) items.push({ href: `/teacher/${open}/week`, key: "nav.week" }, { href: `/teacher/${open}`, key: "super.open.class" },
+      { href: `/teacher/${open}/homework`, key: "hw.title" });
     sections.push({ label: "__super__", items });
   }
   if (r.has("ped_admin")) {
@@ -128,8 +129,8 @@ export function superClassroom(me: Me, pathname: string): string | null {
  * Exception enseignant : groupe, preuve et check-in relèvent de « This week ».
  */
 export function activeHref(items: NavItem[], pathname: string): string | null {
-  const teacher = pathname.match(/^(\/teacher\/[0-9a-f-]{36})\/(week|actions|checkin)(\/|$)/);
-  if (teacher) {
+  const teacher = pathname.match(/^(\/teacher\/[0-9a-f-]{36})\/(week|actions|checkin|homework)(\/|$)/);
+  if (teacher && !(teacher[2] === "homework" && items.some((it) => it.href === `${teacher[1]}/homework`))) {
     const week = items.find((it) => it.href === `${teacher[1]}/week`);
     if (week) return week.href;
   }

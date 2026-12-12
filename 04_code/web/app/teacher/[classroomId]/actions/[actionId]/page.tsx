@@ -206,6 +206,9 @@ function ActionView({ classroomId, actionId }: { classroomId: string; actionId: 
               <p className="text-[15px] text-sand-500">{t("group.taught.hint")}</p>
               <div className="flex items-center gap-4">
                 <Button variant="text" disabled={busy !== null} onClick={() => run("skip", () => api.planActionDismiss(action.id))}>{t("group.skip")}</Button>
+                {/* F3 : la même étape manquante, à la maison, pour ce groupe */}
+                <Link href={`/teacher/${classroomId}/homework/new?competency=${action.root_cause.competency_id}&students=${active.map((m) => m.student_id).join(",")}`}
+                  className="text-[15px] font-semibold text-brand-600 hover:underline">{t("hw.from.group")}</Link>
                 <Button disabled={busy !== null || active.length === 0} onClick={taught}>{t("group.taught")}</Button>
               </div>
             </>

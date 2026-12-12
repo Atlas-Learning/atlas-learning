@@ -26,6 +26,8 @@ export const AUDIT_TEXT: Record<string, DictKey> = {
   "plan.generate": "audit.plan.generate",
   "checkin.open": "audit.checkin.open",
   "checkin.close": "audit.checkin.close",
+  "homework.create": "audit.homework.create",
+  "homework.cancel": "audit.homework.cancel",
   "console.org_create": "audit.console.org_create",
   "console.org_update": "audit.console.org_update",
   "console.school_create": "audit.console.school_create",

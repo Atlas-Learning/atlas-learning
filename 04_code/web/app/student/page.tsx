@@ -5,7 +5,9 @@ import Link from "next/link";
 import { AppShell, useMe, useSignOut } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
 import { Button, ErrorPanel, Loading, MasteryPill, Spinner, StatusPill, buttonClass, cx } from "@/components/ui";
-import { api } from "@/lib/api";
+import { api, type MyHomework as MyHomeworkRow } from "@/lib/api";
+import { formatDate } from "@/lib/format";
+import { fill } from "@/lib/i18n";
 import type {
   ExitQuestion, ItemContent, NextItem, Trajectory } from "@/lib/types";
 
@@ -123,9 +125,27 @@ function SessionFlow() {
   if (!studentId) return <ErrorPanel detail={t("error.generic")} />;
   if (error) return <ErrorPanel detail={error} />;
 
+  async function startHomework(id: string) {
+    if (!studentId) return;
+    setBusy(true); setError(null);
+    try {
+      api.studentTrajectory(studentId).then(setStartTraj).catch(() => undefined);
+      const { session_id } = await api.homeworkStart(id, lang);
+      setSessionId(session_id);
+      const first = await api.nextItem(session_id);
+      handleNext(first);
+      setPhase(first.done ? "done" : "question");
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   if (phase === "intro") {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center py-10 text-center">
+        <MyHomework busy={busy} onStart={startHomework} />
         <h1 className="text-3xl font-semibold text-sand-800 sm:text-4xl">{t("session.start")}</h1>
         <p className="mt-3 max-w-md text-lg text-sand-500">{t("session.start.body")}</p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
@@ -401,5 +421,39 @@ function ExitQuestionStep({ sessionId, question, onDone }: { sessionId: string; 
         )
       }
     />
+  );
+}
+
+/** F3 · « Mes devoirs » : les devoirs maison ouverts, à commencer ou reprendre, sans code. */
+function MyHomework({ busy, onStart }: { busy: boolean; onStart: (id: string) => void }) {
+  const { t, lang } = useLang();
+  const [rows, setRows] = useState<MyHomeworkRow[] | null>(null);
+  useEffect(() => {
+    api.myHomework().then((r) => setRows(r.homework)).catch(() => setRows([]));
+  }, []);
+  const open = (rows ?? []).filter((r) => r.status !== "done");
+  const done = (rows ?? []).filter((r) => r.status === "done");
+  if (!rows || rows.length === 0) return null;
+  return (
+    <section className="mb-10 w-full max-w-2xl text-start">
+      <h2 className="text-xl font-semibold text-sand-800">{t("hw.mine")}</h2>
+      {open.length === 0 && <p className="mt-2 text-[15px] text-sand-500">{t("hw.mine.alldone")}</p>}
+      <ul className="mt-3 space-y-3">
+        {open.map((r) => (
+          <li key={r.id} className="flex flex-wrap items-center gap-4 rounded-2xl bg-white px-5 py-4 ring-1 ring-sand-200">
+            <div className="min-w-0 flex-1">
+              <p className="text-[17px] font-semibold text-sand-800">{r.competencies.map((c) => (lang === "ar" ? c.label_ar : c.label_en)).join(" · ")}</p>
+              <p className="mt-0.5 text-sm text-sand-500">
+                {[fill(t("hw.due"), { d: formatDate(r.due_on, lang) }), fill(t("hw.questions"), { n: r.n_questions }),
+                  r.status === "in_progress" ? fill(t("hw.mine.progress"), { a: r.answered, n: r.n_questions }) : null].filter(Boolean).join(" · ")}
+              </p>
+              {r.note && <p className="mt-1 text-[15px] text-sand-800" dir="auto">{r.note}</p>}
+            </div>
+            <Button disabled={busy} onClick={() => onStart(r.id)}>{r.status === "in_progress" ? t("hw.mine.continue") : t("hw.mine.start")}</Button>
+          </li>
+        ))}
+      </ul>
+      {done.length > 0 && <p className="mt-3 text-sm text-sand-500">{fill(t("hw.mine.done"), { n: done.length })}</p>}
+    </section>
   );
 }

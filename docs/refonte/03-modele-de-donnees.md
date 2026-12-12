@@ -113,3 +113,10 @@ Import : CSV ou JSON avec `code, label_en, label_ar, grade_hint`. Le mapping sug
 ## Rétention
 
 Toute nouvelle table qui porte un `student_id` doit être couverte par la suppression et l'export existants (`src/compliance/service.py`, `POST /admin/students/{id}/erase`, `GET /admin/export`) et respecter `legal_hold`. Ajouter les tests correspondants dans `tests/test_retention.py` et `tests/test_compliance.py`.
+
+## 0040 — Devoirs maison (F3, Q23)
+
+- `homework` : `school_id`, `classroom_id`, `created_by`, `competency_ids` (JSON), `n_questions` (3–20), `due_on`, `student_ids` (JSON, null = toute la classe), `note`, `created_at`, `cancelled_at`.
+- `assessment_session.homework_id` (FK, SET NULL) : au plus une session par élève et par devoir.
+- `response.source` : `class` (défaut) ou `home`. Les deux comptent pareil dans la mesure ; la source permet de changer la pondération sans migration.
+- Rétention : `homework.student_ids` est nettoyé par l'effacement d'un élève ; les devoirs figurent dans l'export du tenant.

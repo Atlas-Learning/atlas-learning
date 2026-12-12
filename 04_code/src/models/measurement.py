@@ -102,6 +102,10 @@ class Response(Base):
         native_enum(ResponseLanguage, "response_language"),
         default=ResponseLanguage.EN, server_default="en",
     )
+    # Refonte F3 (Q23) : où la réponse a été donnée — `class` (check-in, session en classe) ou
+    # `home` (devoir maison). Les deux comptent pareil aujourd'hui ; la source permet de changer
+    # la pondération plus tard sans migration.
+    source: Mapped[str] = mapped_column(String(8), default="class", server_default="class")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 

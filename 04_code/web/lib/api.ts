@@ -472,6 +472,17 @@ export const api = {
   schoolSettingsPatch: (schoolId: string, body: { country?: string | null; plan_mail_weekday?: number | null; plan_mail_hour?: number | null; timezone?: string | null; family_mail_enabled?: boolean; ai_import_enabled?: boolean }) =>
     request<SchoolMailSettings & { school_id: string }>(`/schools/${schoolId}/settings`, { method: "PATCH", body: JSON.stringify(body) }),
 
+  // — F3 · Devoirs maison —
+  classroomHomework: (classroomId: string) =>
+    request<{ homework: HomeworkSummary[]; can_assign: boolean }>(`/classrooms/${classroomId}/homework`),
+  homeworkCreate: (classroomId: string, body: { competency_ids: string[]; n_questions: number; due_on: string; student_ids?: string[] | null; note?: string | null }) =>
+    request<HomeworkSummary>(`/classrooms/${classroomId}/homework`, { method: "POST", body: JSON.stringify(body) }),
+  homeworkDetail: (id: string) => request<HomeworkDetail>(`/homework/${id}`),
+  homeworkCancel: (id: string) => request<{ ok: boolean }>(`/homework/${id}`, { method: "DELETE" }),
+  myHomework: () => request<{ homework: MyHomework[] }>("/me/homework"),
+  homeworkStart: (id: string, locale: string) =>
+    request<{ session_id: string; status: string }>(`/homework/${id}/start`, { method: "POST", body: JSON.stringify({ locale }) }),
+
   // — F2b · Console d'administration des comptes —
   consoleSearch: (q: string) => request<ConsoleSearch>(`/console/search?q=${encodeURIComponent(q)}`),
   consoleOrg: (id: string) => request<ConsoleOrg>(`/console/organizations/${id}`),
@@ -563,4 +574,20 @@ export interface ConsolePerson extends ConsolePersonRef {
   deleted: boolean; created_at: string | null; memberships: ConsoleMembership[];
   classes: { id: string; name: string; grade: number | null; school: string | null }[];
   student: { id: string; school: string | null } | null; history: ConsoleHistory[];
+}
+
+// F3 · Devoirs maison
+export interface HomeworkSkill { id: string; code: string; label_en: string; label_ar: string }
+export interface HomeworkSummary {
+  id: string; classroom_id: string; competencies: HomeworkSkill[]; n_questions: number; due_on: string;
+  note: string | null; targeted: boolean; created_at: string | null; cancelled: boolean;
+  n_assigned: number; n_done: number; n_started: number; answered: number; correct: number;
+}
+export type HomeworkStatus = "not_started" | "in_progress" | "done";
+export interface HomeworkDetail extends HomeworkSummary {
+  students: { student_id: string; display_name: string | null; status: HomeworkStatus; answered: number; correct: number }[];
+}
+export interface MyHomework {
+  id: string; classroom: string | null; competencies: HomeworkSkill[]; n_questions: number; due_on: string;
+  note: string | null; status: HomeworkStatus; answered: number; session_id: string | null;
 }

@@ -138,9 +138,20 @@ def _finish(s: Session, session: AssessmentSession, reason: str) -> dict:
     return {"done": True, "reason": reason}
 
 
+def _homework_config(s: Session, session: AssessmentSession) -> StopConfig:
+    """F3 : un devoir maison s'arrête au nombre de questions demandé, pas à la confiance ni au
+    temps (l'élève répond quand il veut, chez lui)."""
+    from src.models.homework import Homework  # import local : évite un cycle au chargement
+    hw = s.get(Homework, session.homework_id)
+    n = hw.n_questions if hw is not None else StopConfig().max_items
+    return StopConfig(confidence_threshold=2.0, max_items=n, max_time_s=float("inf"))
+
+
 def next_item(s: Session, session: AssessmentSession, config: StopConfig = StopConfig()) -> dict:
     if session.status == "completed":
         return {"done": True, "reason": session.stop_reason}
+    if session.homework_id is not None and config == StopConfig():
+        config = _homework_config(s, session)
 
     candidates, states_by_id, items, hard_prereqs = _build(s, session)
     seen = _seen_item_ids(s, session.id)
@@ -196,6 +207,7 @@ def submit_response(
             response_time_ms=response_time_ms, response_id=response_id,
             language=session.locale,   # C-0 : la Response porte la langue de SA session
             selected=selected,         # Q16 : option choisie (analyse des distracteurs)
+            source="home" if session.homework_id else "class",   # F3 / Q23
         )
 
     try:

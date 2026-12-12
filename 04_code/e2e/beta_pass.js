@@ -524,6 +524,29 @@ function latestEmailTo(addr) {
     await bothLangs(browser, T.ops, `/console/u/${prof.id}`, row, "F2b-person");
   });
 
+  // ---------- F3 devoirs maison ----------
+  await step("F3", async () => {
+    const row = "F3";
+    const list = (await api(T.prof, `/classrooms/${cls}/homework`)).body;
+    record(row, "F3 · le devoir de démo est visible par l'enseignant", (list.homework || []).length >= 1 && list.can_assign);
+    await bothLangs(browser, T.prof, `/teacher/${cls}/homework`, row, "F3-list");
+    await bothLangs(browser, T.prof, `/teacher/${cls}/homework/new`, row, "F3-new");
+    const hw = list.homework[0];
+    await bothLangs(browser, T.prof, `/teacher/${cls}/homework/${hw.id}`, row, "F3-detail");
+    const stu = await token("eleve01@demo.atlas");
+    const mine = (await api(stu, "/me/homework")).body.homework || [];
+    record(row, "F3 · l'élève voit « My homework » sans code", mine.some((x) => x.id === hw.id));
+    const st = await open(browser, stu, "en", "/student");
+    await st.page.waitForTimeout(900);
+    record(row, "F3 · « My homework » sur l'accueil élève", await st.page.evaluate(() => /My homework/.test(document.body.innerText)));
+    await st.page.getByRole("button", { name: /^(Start|Continue)$/ }).first().click();
+    await st.page.waitForTimeout(1200);
+    record(row, "F3 · le devoir s'ouvre sur une question", (await st.page.getByRole("button", { name: "Submit" }).count()) > 0);
+    await inspect(st.page, row, "F3 student homework en", st.errors);
+    await shot(st.page, "F3-student-homework-en");
+    await st.ctx.close();
+  });
+
   // ---------- O4 linguiste ----------
   await step("O4", async () => { await bothLangs(browser, T.ling, "/linguist", "O4", "O4-linguist"); });
 

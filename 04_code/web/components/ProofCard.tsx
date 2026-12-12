@@ -34,7 +34,7 @@ export function ProofCard({ proof, showNames = true }: { proof: ProofCardData; s
         {proof.students.map((r) => (
           <li key={r.student_id} className="grid gap-3 py-3 sm:grid-cols-12 sm:items-center">
             <div className="sm:col-span-2">
-              <p className="num text-sm font-medium text-sand-800">{showNames ? r.external_ref ?? "—" : "•"}</p>
+              <p className="num text-sm font-medium text-sand-800">{showNames ? r.display_name ?? r.external_ref ?? "—" : "•"}</p>
               <Chip className={cx("mt-1", OUTCOME_CHIP[r.outcome])}>{t(`proof.${r.outcome}` as "proof.unlocked")}</Chip>
             </div>
             <div className="sm:col-span-4">

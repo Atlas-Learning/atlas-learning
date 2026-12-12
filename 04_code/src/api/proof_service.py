@@ -34,6 +34,7 @@ from src.models.org import Classroom
 from src.models.plan import PlanAction, PlanActionMember, Proof, WeeklyPlan
 from src.models.session import AssessmentSession
 from src.restitution.diagnosis import MASTERY_ELO, diagnose
+from src.api.display import student_display_name
 
 CONFIDENCE_THRESHOLD = 0.5
 SCALE_BAND = 150.0          # même bande que restitution/scale.py
@@ -174,6 +175,7 @@ def proof_payload(s: Session, action: PlanAction, *, with_code: bool = False) ->
         row = {
             "student_id": str(pr.student_id),
             "external_ref": students[pr.student_id].external_ref if pr.student_id in students else None,
+            "display_name": student_display_name(students.get(pr.student_id)),
             "competency_code": comp.code if comp else None,
             "before": {"elo": pr.before_elo, "confidence": pr.before_confidence,
                        "measured": pr.before_confidence >= CONFIDENCE_THRESHOLD},

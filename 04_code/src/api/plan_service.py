@@ -25,6 +25,7 @@ from src.models.item import Item
 from src.models.lesson import MiniLesson
 from src.api import lesson_service
 from src.restitution.plan import Ability, WrongAnswer, build_plan, observed_error_text
+from src.api.display import student_display_name
 
 
 class PlanError(ValueError):
@@ -198,6 +199,7 @@ def action_payload(s: Session, a: PlanAction, *, with_members: bool = True) -> d
         out["members"] = [{
             "student_id": str(m.student_id),
             "external_ref": (students.get(m.student_id).external_ref if students.get(m.student_id) else None),
+            "display_name": student_display_name(students.get(m.student_id)),
             "source": m.source.value, "removed_by_teacher": m.removed_by_teacher,
             "observed_error": m.observed_error,
             "root": _root_state(abilities.get(m.student_id)),

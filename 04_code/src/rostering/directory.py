@@ -24,6 +24,21 @@ class DirOrgUnit:
     parent_external_id: Optional[str] = None
 
 
+_FIRST_NAME_MAX = 40
+
+
+def first_name_of(full_name: Optional[str]) -> Optional[str]:
+    """Prénom affichable tiré d'un nom complet d'annuaire (refonte G0, Q26).
+
+    Premier mot du nom, borné ; None si vide. On ne garde jamais le nom de famille : l'UI
+    n'en a pas besoin et c'est une donnée de moins à protéger."""
+    if not full_name:
+        return None
+    first = full_name.strip().split()[0] if full_name.strip() else ""
+    first = "".join(ch for ch in first if ch.isprintable())[:_FIRST_NAME_MAX]
+    return first or None
+
+
 @dataclass(frozen=True)
 class DirUser:
     external_id: str                 # id source stable (Google user id, OneRoster/Wonde sourcedId)

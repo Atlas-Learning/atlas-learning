@@ -230,12 +230,21 @@ def build_tenant(s: Session, *, n_students: int, rng: random.Random):
     t3 = _user(s, ACCOUNTS["teacher3"]); _membership(s, t3, Role.TEACHER, school_id=alnoor.id)
     s.add(TeacherClassroom(user_id=t3.id, classroom_id=cls4c.id))
 
+    # Refonte G0 (Q26) : en production le prénom vient de l'IdP de l'école ; ici, fictif.
+    first_names = (
+        "Adam Aisha Ali Amira Dana Fatima Hamdan Hassan Hind Jana Khalid Layla Lina Mariam Maya "
+        "Noor Omar Rashid Rayan Reem Saif Salma Sara Tariq Yousef Zayed Ahmed Huda Faisal Nada "
+        "Majid Rania Sultan Yara Bilal Dalia Karim Leen Mansour Noura Ibrahim Sofia Hamza Lulwa "
+        "Nasser Maha Waleed Shamma Obaid Meera"
+    ).split()
+
     def make_students(school, cls, n, prefix, offset=0):
         out = []
         for i in range(n):
             u = _user(s, f"{prefix}{i + 1 + offset:02d}@demo.atlas")
             _membership(s, u, Role.STUDENT, school_id=school.id)
-            st = Student(school_id=school.id, classroom_id=cls.id, user_id=u.id, external_ref=f"{cls.name}-{i + 1:02d}")
+            st = Student(school_id=school.id, classroom_id=cls.id, user_id=u.id, external_ref=f"{cls.name}-{i + 1:02d}",
+                         first_name=first_names[(i + offset) % len(first_names)])
             s.add(st); s.flush()
             s.add(StudentClassroom(student_id=st.id, classroom_id=cls.id))
             out.append(st)

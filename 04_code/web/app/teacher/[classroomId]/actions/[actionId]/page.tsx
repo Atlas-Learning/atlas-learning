@@ -91,7 +91,7 @@ function ActionView({ classroomId, actionId }: { classroomId: string; actionId: 
               <li key={m.student_id} className={cx("flex items-start justify-between gap-3 py-2.5", m.removed_by_teacher && "opacity-50")}>
                 <div className="min-w-0">
                   <p className="num text-sm font-medium text-sand-800">
-                    {m.external_ref ?? "—"}
+                    {m.display_name ?? m.external_ref ?? "—"}
                     {m.source === "teacher_added" && <span className="ms-2 text-xs font-normal text-sand-400">{t("group.added")}</span>}
                     {m.removed_by_teacher && <span className="ms-2 text-xs font-normal text-sand-400">{t("group.removed")}</span>}
                   </p>
@@ -117,7 +117,7 @@ function ActionView({ classroomId, actionId }: { classroomId: string; actionId: 
               <select className="mt-3 w-full rounded-lg border border-sand-300 bg-white px-3 py-2 text-sm" defaultValue=""
                 onChange={(e) => { if (e.target.value) run("add", () => api.planActionMembers(action.id, [e.target.value], [])); setAdding(false); }}>
                 <option value="">{t("group.add")}…</option>
-                {candidates.map((s) => <option key={s.student_id} value={s.student_id}>{s.external_ref}</option>)}
+                {candidates.map((s) => <option key={s.student_id} value={s.student_id}>{s.display_name}</option>)}
               </select>
             ) : (
               <Button variant="outline" className="mt-3" onClick={() => setAdding(true)} disabled={candidates.length === 0}>{t("group.add")}</Button>

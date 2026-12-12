@@ -31,6 +31,7 @@ from src.models.org import Classroom, Organization, StudentClassroom
 from src.restitution.diagnosis import MASTERY_ELO, diagnose, diagnose_all
 from src.restitution.scale import DEFAULT_ANCHORS, restitute
 from src.restitution.tutor import explain_diagnosis
+from src.api.display import student_display_name
 
 
 def _is_mastered(ability_elo: float, n_direct: int) -> bool:
@@ -535,6 +536,7 @@ def list_students(s: Session, classroom_id: uuid.UUID) -> List[dict]:
         n_gaps = sum(1 for a in measured if a.ability_elo < MASTERY_ELO)
         out.append({
             "student_id": str(st.id), "external_ref": st.external_ref or "—",
+            "display_name": student_display_name(st) or "—",
             "mean_ability": mean_elo, "n_measured": len(measured), "n_gaps": n_gaps,
         })
     out.sort(key=lambda x: (x["mean_ability"] is None, x["mean_ability"] or 0))
@@ -592,6 +594,7 @@ def student_profile(s: Session, student_id: uuid.UUID) -> dict:
     return {
         "student_id": str(student_id),
         "external_ref": (st.external_ref if st and st.external_ref else "—"),
+        "display_name": student_display_name(st) or "—",
         "restitution": restitution,
         "competencies": competencies,
         "diagnoses": diagnoses,
@@ -780,6 +783,7 @@ def class_matrix(s: Session, classroom_id: uuid.UUID) -> dict:
                                    "confidence": round(r.confidence, 3) if r else None}
         st = students.get(sid)
         out_students.append({"student_id": str(sid), "external_ref": (st.external_ref if st else None) or "—",
+                             "display_name": student_display_name(st) or "—",
                              "cells": cells,
                              "n_mastered": sum(1 for c in cells.values() if c["state"] == "mastered")})
     return {

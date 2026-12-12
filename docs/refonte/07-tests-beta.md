@@ -24,6 +24,12 @@ glossaire, libellés d'alignement), avec colonnes de verdict. Régénérée par
 | Clés i18n `department.*` (D1), `evidence.*` et `usage.*` (D2), `group.*` de la vue groupe (D3), `it1.*` et `it2.*` (D5), `tenants.*` (D6), `builder.*`, `library.*`, `exit.*` (phase E) | `web/lib/i18n.ts` | Rédigées sans relecture |
 | Leçon d'exemple `MATH.G3.NF.UNIT_FRACTION.v1` (EN) et toute leçon rédigée | `data/lessons/` | Rédaction humaine (Q4) ; l'arabe se pose dans l'outil linguiste |
 
+## Prénoms depuis l'IdP (G0, Q26)
+
+- [ ] Relecture juridique (PDPL) : Atlas garde désormais le prénom de l'élève, tiré de l'IdP de l'école. Libellé `/it/data` : « first name, from the school's sign-in provider ».
+- [ ] Sur un vrai tenant Google : le prénom apparaît après la première synchro, avant toute connexion de l'élève.
+- [ ] Projection d'un check-in : aucune tuile ne montre de prénom.
+
 ## Vérification en navigateur (EN et AR, RTL)
 
 | Écran | Route | Compte de test |

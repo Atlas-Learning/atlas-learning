@@ -56,7 +56,7 @@ def test_data_governance_reports_real_retention_cap(monkeypatch):
         assert body["retention"]["legal_hold_students"] == 1
         assert body["ai_on_student_data"] == "none_at_runtime"
         assert body["hosting_region"]["en"] == "United Arab Emirates (Oracle Cloud)"
-        assert "name" in body["not_collected"] and "answers" in body["collected"]
+        assert "surname" in body["not_collected"] and "first_name" in body["collected"] and "answers" in body["collected"]
         assert {d["status"] for d in body["documents"]} == {"to_be_written"}
         assert [l["country"] for l in body["applicable_law"]] == ["AE", "SA"]
     finally:

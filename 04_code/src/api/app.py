@@ -282,6 +282,15 @@ def oauth_callback(provider_key: str, code: Optional[str] = None, state: Optiona
     if user is None or not user.is_active:
         return RedirectResponse(f"{web}/login?sso_error=unknown", status_code=302)
 
+    # Refonte G0 (Q26) : l'IdP fait foi pour le prénom d'un élève ; le roster l'a déjà posé
+    # en général, la connexion le complète ou le corrige.
+    first = oidc.extract_first_name(claims)
+    if first:
+        st = s.execute(select(Student).where(Student.user_id == user.id,
+                                             Student.deleted_at.is_(None))).scalar_one_or_none()
+        if st is not None and st.first_name != first:
+            st.first_name = first
+
     # MFA porté par l'IdP côté SSO : on ouvre directement la session applicative.
     log_action(s, action="auth.sso_login", user_id=user.id)
     s.commit()
@@ -948,7 +957,7 @@ def admin_parents_invite(ctx: UserContext = Depends(get_context), s: Session = D
 
 @app.get("/parent/children")
 def parent_children(ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
-    """Enfants du parent connecté (étiquette = email scolaire ; on ne stocke pas de nom)."""
+    """Enfants du parent connecté (étiquette = prénom venu de l'IdP, sinon email scolaire)."""
     if Role.PARENT not in ctx.roles:
         raise HTTPException(status_code=403, detail="réservé aux parents")
     out = []
@@ -960,7 +969,9 @@ def parent_children(ctx: UserContext = Depends(get_context), s: Session = Depend
         if school is None or school.deleted_at is not None:   # école supprimée → enfant masqué
             continue
         label = st.external_ref or "—"
-        if st.user_id:
+        if st.first_name:
+            label = st.first_name
+        elif st.user_id:
             child = s.get(AppUser, st.user_id)
             if child is not None:
                 label = child.email

@@ -106,6 +106,10 @@ Import : CSV ou JSON avec `code, label_en, label_ar, grade_hint`. Le mapping sug
 
 `ItemStatus` : ajouter `CLASS_USE` (utilisable en mini-leçon et question de sortie, jamais servi par `src/engine/selection.py` en session de mesure). Transition `CLASS_USE → HUMAN_REVIEWED` autorisée seulement si `n_responses ≥ SCHOOL_ITEM_MIN_RESPONSES` (Q7, tranché le 2026-12-12 : 30). Mettre à jour `ALLOWED_TRANSITIONS` dans `src/items/review.py` et ses tests.
 
+## 0037 — Prénom de l'élève (phase G, Q26)
+
+`student.first_name` (texte, nullable) : prénom venu de l'IdP de l'école, posé par la synchro roster (`DirUser.full_name` de l'annuaire Google, OneRoster ou Wonde, premier mot seulement) et complété à la connexion OIDC (claim `given_name`, sinon premier mot de `name`). Le nom de famille n'est jamais gardé. L'API expose `display_name` (prénom, sinon code `external_ref`) dans les réponses déjà limitées à l'école (`src/api/display.py`), jamais dans la projection d'un check-in ni vers le moteur ou une IA. Inclus dans l'export d'un élève et du tenant ; l'effacement d'un élève le supprime avec la ligne.
+
 ## Rétention
 
 Toute nouvelle table qui porte un `student_id` doit être couverte par la suppression et l'export existants (`src/compliance/service.py`, `POST /admin/students/{id}/erase`, `GET /admin/export`) et respecter `legal_hold`. Ajouter les tests correspondants dans `tests/test_retention.py` et `tests/test_compliance.py`.

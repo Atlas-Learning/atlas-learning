@@ -61,7 +61,7 @@ function ProfileView({ classroomId, studentId }: { classroomId: string; studentI
           {t("common.back")}
         </Link>
         <h1 className="mt-2 text-2xl font-semibold text-sand-800">
-          {t("common.student")} <span className="num text-brand-700">{profile.external_ref}</span>
+          {t("common.student")} <span className="num text-brand-700">{profile.display_name}</span>
         </h1>
       </div>
 

@@ -96,7 +96,7 @@ function ClassView({ classroomId }: { classroomId: string }) {
                   {students.map((s) => (
                     <tr key={s.student_id} className="hover:bg-sand-25">
                       <td className="px-3 py-2.5 font-medium text-sand-800" data-ltr>
-                        {s.external_ref}
+                        {s.display_name}
                       </td>
                       <td className="px-2 py-2.5 text-center">
                         <span className="num text-sand-600">{eloToLevel(s.mean_ability)}</span>
@@ -167,7 +167,7 @@ function MatrixCard({ matrix, classroomId }: { matrix: ClassMatrix; classroomId:
             {matrix.students.map((st) => (
               <tr key={st.student_id} className="hover:bg-sand-25">
                 <td className="sticky start-0 bg-white px-2 py-1">
-                  <Link href={`/teacher/${classroomId}/s/${st.student_id}`} className="num font-medium text-brand-700 hover:underline">{st.external_ref}</Link>
+                  <Link href={`/teacher/${classroomId}/s/${st.student_id}`} className="num font-medium text-brand-700 hover:underline">{st.display_name}</Link>
                 </td>
                 {matrix.competencies.map((c) => {
                   const cell = st.cells[c.code];

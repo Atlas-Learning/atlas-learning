@@ -54,6 +54,10 @@ class Student(Base):
         ForeignKey("app_user.id", ondelete="SET NULL"), default=None, index=True
     )
     external_ref: Mapped[Optional[str]] = mapped_column(String, default=None)
+    # Refonte G0 (Q26) : prénom venu de l'IdP de l'école (annuaire à la synchro roster, claim
+    # OIDC à la connexion). Visible des seuls comptes de l'école ; n'entre jamais dans le
+    # moteur ni dans un appel IA. None → l'UI affiche le code (external_ref).
+    first_name: Mapped[Optional[str]] = mapped_column(String, default=None)
     deleted_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), default=None)
     # Legal hold individuel : suspend la purge de rétention de CET élève (soft-deleted mais
     # sous obligation de conservation/litige) tant qu'il est posé (cf. purge_retention).

@@ -59,6 +59,8 @@ export interface LessonCoverage {
 export interface PlanMember {
   student_id: string;
   external_ref: string | null;
+  /** Prénom venu de l'IdP de l'école, sinon le code (G0, Q26). */
+  display_name: string | null;
   source: "atlas" | "teacher_added";
   removed_by_teacher: boolean;
   observed_error: string | null;
@@ -124,6 +126,7 @@ export interface CheckInClosed {
 export interface ProofRow {
   student_id: string;
   external_ref: string | null;
+  display_name: string | null;
   competency_code: string | null;
   before: { elo: number; confidence: number; measured: boolean };
   after: { elo: number; confidence: number; measured: boolean; ci_low: number; ci_high: number } | null;
@@ -152,6 +155,7 @@ export interface ClassMatrix {
   students: {
     student_id: string;
     external_ref: string;
+    display_name: string;
     cells: Record<string, { state: CellState; elo: number | null; confidence: number | null }>;
     n_mastered: number;
   }[];
@@ -286,6 +290,7 @@ export interface ClassGap {
 export interface StudentRow {
   student_id: string;
   external_ref: string;
+  display_name: string;
   mean_ability: number | null;
   n_measured: number;
   n_gaps: number;
@@ -333,6 +338,7 @@ export interface Diagnosis {
 export interface StudentProfile {
   student_id: string;
   external_ref: string;
+  display_name: string;
   restitution: Restitution;
   competencies: CompetencyMastery[];
   diagnoses: Diagnosis[];
@@ -869,6 +875,7 @@ export interface AdminStudentRow {
   student_id: string;
   label: string;
   external_ref: string | null;
+  first_name: string | null;
   school: string | null;
   class: string | null;
   legal_hold: boolean;

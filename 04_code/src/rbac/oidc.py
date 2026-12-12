@@ -269,3 +269,15 @@ def extract_email(userinfo: dict) -> Optional[str]:
         return None
     email = userinfo.get("email") or userinfo.get("preferred_username")
     return email.lower() if email else None
+
+
+def extract_first_name(userinfo: dict) -> Optional[str]:
+    """Prénom affichable depuis les claims de l'IdP (refonte G0, Q26).
+
+    `given_name` (OIDC standard, Google/Entra) sinon premier mot de `name` ; None sinon."""
+    from src.rostering.directory import first_name_of
+    given = userinfo.get("given_name")
+    if isinstance(given, str) and given.strip():
+        return first_name_of(given)
+    name = userinfo.get("name")
+    return first_name_of(name) if isinstance(name, str) else None

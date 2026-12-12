@@ -112,7 +112,7 @@ def export_tenant(s: Session, org: Organization) -> dict:
         "users": [{"id": str(u.id), "email": u.email, "is_active": u.is_active,
                    "external_ref": u.external_ref, "roles": roles_by_user.get(u.id, [])}
                   for u in users],
-        "students": [{"id": str(st.id), "external_ref": st.external_ref,
+        "students": [{"id": str(st.id), "external_ref": st.external_ref, "first_name": st.first_name,
                       "school_id": str(st.school_id),
                       "homeroom_id": str(st.classroom_id) if st.classroom_id else None,
                       "classroom_ids": classes_of.get(st.id, [])} for st in students],

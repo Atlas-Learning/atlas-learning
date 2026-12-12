@@ -32,7 +32,7 @@ from src.models.org import (
     TeacherClassroom,
     TenantIntegration,
 )
-from src.rostering.directory import DirectorySnapshot, DirUser
+from src.rostering.directory import DirectorySnapshot, DirUser, first_name_of
 from src.rostering.mapping import classify_role, pick_homeroom, resolve_group_school
 
 _DEFAULT_OU = "__default__"  # école implicite des domaines mono-école (pas d'OrgUnit)
@@ -185,11 +185,16 @@ def sync_directory(
                 res.errors += 1  # élève sans école résoluble → on n'invente pas
                 continue
             st = s.execute(select(Student).where(Student.user_id == au.id)).scalar_one_or_none()
+            first = first_name_of(u.full_name)
             if st is None:
-                st = Student(school_id=sc.id, user_id=au.id, external_ref=u.external_id)
+                st = Student(school_id=sc.id, user_id=au.id, external_ref=u.external_id,
+                             first_name=first)
                 s.add(st); s.flush(); res.created += 1
-            elif st.school_id != sc.id or st.deleted_at is not None:
-                st.school_id, st.deleted_at = sc.id, None; res.updated += 1
+            else:
+                if st.school_id != sc.id or st.deleted_at is not None:
+                    st.school_id, st.deleted_at = sc.id, None; res.updated += 1
+                if first and st.first_name != first:   # l'annuaire de l'IdP fait foi (Q26)
+                    st.first_name = first; res.updated += 1
             student_by_ref[u.external_id] = st
 
     # 3) Groups → Classroom (+ inscriptions) --------------------------------------------

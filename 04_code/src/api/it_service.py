@@ -41,8 +41,9 @@ HOSTING_REGION = {"en": "United Arab Emirates (Oracle Cloud)", "ar": "الإما
 
 # Données collectées / non collectées : liste FERMÉE, alignée sur le modèle (pas de nom stocké :
 # l'élève est identifié par l'e-mail scolaire et la référence du roster).
-COLLECTED = ["school_email", "roster_reference", "class", "answers", "skill_estimates"]
-NOT_COLLECTED = ["name", "photos", "audio", "location", "free_text_chat"]
+# Refonte G0 (Q26) : le prénom vient de l'IdP de l'école ; le nom de famille n'est jamais gardé.
+COLLECTED = ["school_email", "first_name", "roster_reference", "class", "answers", "skill_estimates"]
+NOT_COLLECTED = ["surname", "photos", "audio", "location", "free_text_chat"]
 
 # Droit applicable par pays de l'école. [À CLARIFIER] relecture juridique avant affichage client.
 APPLICABLE_LAW = {
@@ -170,9 +171,11 @@ def list_students(s: Session, org: Organization, *, q: Optional[str] = None, lim
             u = s.get(AppUser, st.user_id)
             email = u.email if u is not None else None
         label = email or st.external_ref or str(st.id)
-        if needle and needle not in label.lower() and needle not in (st.external_ref or "").lower():
+        if needle and needle not in label.lower() and needle not in (st.external_ref or "").lower() \
+                and needle not in (st.first_name or "").lower():
             continue
         out.append({"student_id": str(st.id), "label": label, "external_ref": st.external_ref,
+                    "first_name": st.first_name,
                     "school": schools.get(st.school_id), "class": classes.get(st.classroom_id),
                     "legal_hold": st.legal_hold is not None})
         if len(out) >= limit:
@@ -200,7 +203,7 @@ def export_student(s: Session, student: Student) -> dict:
         return ensure_utc(dt).isoformat() if dt else None
     return {
         "student": {"id": str(student.id), "school_id": str(student.school_id), "external_ref": student.external_ref,
-                    "email": user.email if user else None, "classroom_ids": sorted(str(c) for c in classes),
+                    "first_name": student.first_name, "email": user.email if user else None, "classroom_ids": sorted(str(c) for c in classes),
                     "legal_hold": iso(student.legal_hold)},
         "responses": [{"item_id": str(r.item_id), "competency_id": str(r.competency_id), "is_correct": r.is_correct,
                        "selected": r.selected, "language": r.language.value, "created_at": iso(r.created_at)}

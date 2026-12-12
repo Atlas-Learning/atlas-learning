@@ -163,7 +163,7 @@ def _run_buyer_path(engine):
 
     PH = {"Authorization": f"Bearer {parent_session}"}
     children = client.get("/parent/children", headers=PH).json()["children"]
-    assert len(children) == 1 and children[0]["label"] == "alice@demo.edu"
+    assert len(children) == 1 and children[0]["label"] == "Alice"   # prénom venu de l'annuaire (G0)
 
     # le parent voit la trajectoire de SON enfant, et rien d'autre (RBAC)
     assert client.get(f"/students/{alice.id}/trajectory", headers=PH).status_code == 200

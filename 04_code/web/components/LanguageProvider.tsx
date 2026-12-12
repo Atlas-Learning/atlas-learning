@@ -21,9 +21,13 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
 
   // Restaure la préférence au montage (défaut EN pour matcher le rendu SSR).
+  // `?lang=ar|en` dans l'URL l'emporte et devient la préférence : c'est ainsi que le site
+  // vitrine (autre domaine, autre localStorage) transmet la langue choisie au bouton « Sign in ».
   useEffect(() => {
+    const fromUrl = new URLSearchParams(window.location.search).get("lang");
     const saved = window.localStorage.getItem(STORAGE_KEY) as Lang | null;
-    if (saved === "ar" || saved === "en") setLangState(saved);
+    const initial = fromUrl === "ar" || fromUrl === "en" ? fromUrl : saved;
+    if (initial === "ar" || initial === "en") setLangState(initial);
     setHydrated(true);
   }, []);
 

@@ -1,7 +1,7 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import { ARABIC, DEMO_MAILTO, MONO } from "@/lib/config";
+import { ARABIC, DEMO_MAILTO, MONO, appLoginUrl } from "@/lib/config";
 import { useLang } from "@/lib/i18n";
 
 function pill(on: boolean, ar: boolean): CSSProperties {
@@ -110,6 +110,9 @@ export default function Nav() {
               عربي
             </button>
           </div>
+          <a href={appLoginUrl(lang)} className="a-btn-signin" style={arFont}>
+            {t("Sign in", "تسجيل الدخول")}
+          </a>
           <a href={DEMO_MAILTO} className="a-btn-accent" style={arFont}>
             {t("Book a demo", "طلب عرض")}
           </a>

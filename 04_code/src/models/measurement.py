@@ -10,7 +10,7 @@ import uuid
 from datetime import datetime
 from typing import Optional
 
-from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, String, UniqueConstraint
+from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, String, UniqueConstraint, false
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .base import Base, ResponseLanguage, TimestampMixin, native_enum, utcnow, uuid_pk
@@ -35,6 +35,8 @@ class School(Base):
     plan_mail_weekday: Mapped[Optional[int]] = mapped_column(Integer, default=None)  # 0 = lundi … 6 = dimanche
     plan_mail_hour: Mapped[Optional[int]] = mapped_column(Integer, default=None)     # heure locale 0–23
     timezone: Mapped[Optional[str]] = mapped_column(String, default=None)            # IANA, ex. Asia/Dubai
+    # Refonte D4 : message famille mensuel, opt-in de l'école (désactivé par défaut).
+    family_mail_enabled: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
 
 
 class Student(Base):

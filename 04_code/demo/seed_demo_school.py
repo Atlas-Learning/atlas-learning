@@ -205,7 +205,7 @@ def build_tenant(s: Session, *, n_students: int, rng: random.Random):
             {"label": "Arabic interface used by at least one class", "status": "not_started"},
         ])
     s.add(org); s.flush()
-    alnoor = School(name="Al Noor Academy", organization_id=org.id, country="AE")
+    alnoor = School(name="Al Noor Academy", organization_id=org.id, country="AE", family_mail_enabled=True)
     riverside = School(name="Riverside School", organization_id=org.id, country="AE")
     s.add_all([alnoor, riverside]); s.flush()
     cls4b = Classroom(school_id=alnoor.id, name="4B", grade=4)

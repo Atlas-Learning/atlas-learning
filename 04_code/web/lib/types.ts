@@ -775,3 +775,21 @@ export interface OrganizationOverview {
   }[];
   totals: { schools: number; students: number; classes_active: number; classes_total: number; unlocks: number };
 }
+
+// Refonte phase D — P1 résumé famille (sans note, sans comparaison).
+export interface FamilySummary {
+  student_id: string;
+  school_name: string | null;
+  month: string;
+  unlocked_this_month: (DeptCompRef & { source: "after_lesson" | "measured" })[];
+  working_on: {
+    root_cause: DeptCompRef;
+    shows_in: DeptCompRef | null;
+    class_grade: number | null;
+    expected_now: boolean;
+    in_class_this_week: boolean;
+    home_activity: { item_id: string; answer_format: string; example_en: string | null; example_ar: string | null; minutes: number } | null;
+  } | null;
+  term_unlocked: number;
+  note: string;
+}

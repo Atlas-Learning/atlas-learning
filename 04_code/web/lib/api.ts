@@ -5,6 +5,7 @@ import type {
   ArCoverage,
   ArItem,
   CheckInClosed,
+  FamilySummary,
   OrganizationOverview,
   ClassesUsage,
   EvidencePack,
@@ -272,6 +273,9 @@ export const api = {
   // Refonte D3 — vue multi-écoles.
   organizationOverview: (organizationId: string, windowDays = 90) =>
     request<OrganizationOverview>(`/organizations/${organizationId}/overview?window_days=${windowDays}`),
+  // Refonte D4 — résumé famille (parent, aperçu enseignant).
+  familySummary: (studentId: string, month?: string) =>
+    request<FamilySummary>(`/students/${studentId}/family-summary${month ? `?month=${month}` : ""}`),
   schoolOverview: (schoolId: string) =>
     request<SchoolOverview>(`/schools/${schoolId}/overview`),
 

@@ -11,8 +11,9 @@ import { TutorExplain } from "@/components/TutorExplain";
 import { RestitutionCard } from "@/components/RestitutionCard";
 import { RemediationModal } from "@/components/RemediationModal";
 import { api, type Guardian } from "@/lib/api";
-import type { StudentProfile, UnlockHistory } from "@/lib/types";
+import type { FamilySummary, StudentProfile, UnlockHistory } from "@/lib/types";
 import { CausalThread } from "@/components/CausalThread";
+import { FamilyNextStep } from "@/components/FamilyNextStep";
 
 export default function StudentProfilePage({
   params,
@@ -32,10 +33,12 @@ function ProfileView({ classroomId, studentId }: { classroomId: string; studentI
   const [error, setError] = useState<string | null>(null);
   const [remediate, setRemediate] = useState<string | null>(null);
   const [unlocks, setUnlocks] = useState<UnlockHistory | null>(null);
+  const [family, setFamily] = useState<FamilySummary | null>(null);
 
   useEffect(() => {
     api.studentProfile(studentId).then(setProfile).catch((e) => setError(e.message));
     api.studentUnlocks(studentId).then(setUnlocks).catch(() => setUnlocks(null));
+    api.familySummary(studentId).then(setFamily).catch(() => setFamily(null));
   }, [studentId]);
 
   if (error) return <ErrorPanel detail={error} />;
@@ -154,8 +157,8 @@ function ProfileView({ classroomId, studentId }: { classroomId: string; studentI
           )}
         </Card>
         <Card className="p-5">
-          <SectionTitle title={t("family.preview")} />
-          <p className="text-sm text-sand-500">{t("family.preview.body")}</p>
+          <SectionTitle title={t("family.preview")} subtitle={t("family.preview.body")} />
+          {family ? <FamilyNextStep data={family} compact /> : <p className="text-sm text-sand-400">{t("common.loading")}</p>}
         </Card>
       </div>
 

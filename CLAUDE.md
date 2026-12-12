@@ -46,6 +46,7 @@ make demo-reset    # base de démo SQLite : six semaines de boucle hebdomadaire 
 .venv/bin/python scripts/regenerate_template.py --key <code|code#rang> [--dry-run]   # A3
 .venv/bin/python scripts/seed_lessons.py [--dry-run]   # B3 : mini-leçons depuis data/lessons/ (contenu humain)
 .venv/bin/python scripts/send_weekly_plan.py [--dry-run] [--now …] [--school …]   # B6 : cron horaire « votre plan est prêt »
+.venv/bin/python scripts/send_family_update.py [--dry-run] [--now …] [--school …]   # D4 : cron horaire, message famille mensuel (opt-in école)
 cd web && npm install && npm run dev
 ```
 

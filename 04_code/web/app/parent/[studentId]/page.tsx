@@ -7,13 +7,15 @@ import { useLang } from "@/components/LanguageProvider";
 import { Card, ErrorPanel, Loading, cx } from "@/components/ui";
 import { RestitutionCard } from "@/components/RestitutionCard";
 import { EthicsStance } from "@/components/EthicsStance";
+import { FamilyNextStep } from "@/components/FamilyNextStep";
 import { api } from "@/lib/api";
-import type { NextStep, Trajectory } from "@/lib/types";
+import type { FamilySummary, NextStep, Trajectory } from "@/lib/types";
 import { label } from "@/lib/mastery";
 
 /**
- * Trajectoire de mon enfant (écran I, P1) — mobile-first, lecture seule.
- * Ton rassurant et aspirationnel ; lacune = « prochaine étape », jamais échec (Brief §4).
+ * P1 · Prochaine étape (refonte D4) — mobile-first, lecture seule. En tête : le résumé du mois
+ * (débloqué, en cours, 5 minutes à la maison), le même que le message mensuel. En dessous, la
+ * trajectoire détaillée existante. Ton rassurant ; lacune = « prochaine étape », jamais échec.
  */
 export default function ParentPage({ params }: { params: { studentId: string } }) {
   return (
@@ -27,11 +29,14 @@ function ParentView({ studentId }: { studentId: string }) {
   const { t, lang } = useLang();
   const router = useRouter();
   const [data, setData] = useState<Trajectory | null>(null);
+  const [family, setFamily] = useState<FamilySummary | null>(null);
+  const [details, setDetails] = useState(false);
   const [children, setChildren] = useState<{ student_id: string; label: string }[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     api.studentTrajectory(studentId).then(setData).catch((e) => setError(e.message));
+    api.familySummary(studentId).then(setFamily).catch(() => setFamily(null));
   }, [studentId]);
   useEffect(() => {
     api.parentChildren().then((r) => setChildren(r.children)).catch(() => setChildren([]));
@@ -59,9 +64,24 @@ function ParentView({ studentId }: { studentId: string }) {
             </select>
           )}
         </div>
-        <p className="mt-1 text-sm text-sand-500">{t("parent.position")}</p>
       </header>
 
+      {family && (
+        <FamilyNextStep
+          data={family}
+          footer={
+            !details && (
+              <button onClick={() => setDetails(true)} className="text-sm font-medium text-brand-700 hover:underline">
+                {t("family.term.more")} →
+              </button>
+            )
+          }
+        />
+      )}
+
+      {(details || !family) && (
+      <>
+      <p className="text-sm text-sand-500">{t("parent.position")}</p>
       <RestitutionCard r={data.restitution} variant="parent" />
 
       {/* Action « 10 min à la maison » — cause racine présentée simplement, sans score (Mouvement 01). */}
@@ -129,6 +149,9 @@ function ParentView({ studentId }: { studentId: string }) {
           ))}
         </ul>
       </Card>
+
+      </>
+      )}
 
       {/* Parti pris éthique : pas de streak, pas de classement — rassurant côté parent. */}
       <EthicsStance />

@@ -6,15 +6,17 @@
 from __future__ import annotations
 
 import uuid
+from dataclasses import replace
 
 from fastapi import Depends, Header, HTTPException
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from src.db import active, make_engine
-from src.models.measurement import School
-from src.models.org import AppUser, Classroom
+from src.models.measurement import School, Student
+from src.models.org import AppUser, Classroom, StudentClassroom
 from src.rbac.auth import parse_token
-from src.rbac.authz import UserContext, build_user_context
+from src.rbac.authz import UserContext, build_user_context, can_access_student
 
 _engine = make_engine()
 
@@ -63,3 +65,28 @@ def get_live_school(s: Session, school_id: uuid.UUID) -> School:
     if sch is None:
         raise HTTPException(status_code=404, detail="établissement introuvable")
     return sch
+
+
+def authorize_student(ctx: UserContext, s: Session, student_id: uuid.UUID,
+                      staff_only: bool = False) -> Student:
+    """Élève vivant (école vivante) accessible à l'appelant, sinon 404 / 403."""
+    # staff_only (gestion des tuteurs) : seules les branches staff de can_access_student
+    # comptent — jamais le lien parent ni l'identité élève, même cumulés à un rôle staff.
+    if staff_only:
+        ctx = replace(ctx, child_student_ids=frozenset(), own_student_id=None)
+    # Soft delete filtré (revue sécurité) : un élève supprimé — ou dont l'école est
+    # supprimée — n'est plus accessible par AUCUN endpoint (sessions, vues, parent).
+    st = s.execute(active(Student).where(Student.id == student_id)).scalar_one_or_none()
+    if st is None:
+        raise HTTPException(status_code=404, detail="élève introuvable")
+    if s.execute(active(School).where(School.id == st.school_id)).scalar_one_or_none() is None:
+        raise HTTPException(status_code=404, detail="élève introuvable")
+    # Ensemble des classes de l'élève (principale + spécialités) pour le contrôle enseignant.
+    class_ids = set(s.execute(
+        select(StudentClassroom.classroom_id).where(StudentClassroom.student_id == st.id)
+    ).scalars())
+    if st.classroom_id:
+        class_ids.add(st.classroom_id)
+    if not can_access_student(ctx, st.id, st.school_id, class_ids):
+        raise HTTPException(status_code=403, detail="accès refusé à cet élève")
+    return st

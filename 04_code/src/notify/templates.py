@@ -136,3 +136,54 @@ def weekly_plan_email(classes: list, web_base: str) -> Tuple[str, str, str]:
     )
     text = "Atlas — your plan for the week is ready.\n" + "\n".join(rows_txt)
     return subject, html, text
+
+
+def family_update_email(summary: dict, child_label: str, link: str) -> Tuple[str, str, str]:
+    """(subject, html, text) — message famille mensuel (refonte D4, écran P1 par e-mail).
+
+    `summary` = `family_service.family_summary(...)`. Sans note, sans comparaison, sans
+    classement ; une activité de 5 minutes sans la réponse. Bilingue EN / AR, chiffres 0-9.
+    Aucune autre PII que l'étiquette de l'enfant déjà connue du parent."""
+    month = summary.get("month", "")
+    subject = f"Atlas — {child_label}: next step in maths ({month}) / الخطوة التالية في الرياضيات"
+    unlocked = summary.get("unlocked_this_month") or []
+    w = summary.get("working_on") or {}
+    root = w.get("root_cause") or {}
+    act = w.get("home_activity") or {}
+
+    def _list(lang: str) -> str:
+        if not unlocked:
+            return ("<p>Nothing new unlocked this month: that is normal, some steps take longer.</p>" if lang == "en"
+                    else "<p>لا جديد هذا الشهر: هذا طبيعي، فبعض الخطوات تأخذ وقتًا أطول.</p>")
+        key = "label_en" if lang == "en" else "label_ar"
+        return "<ul>" + "".join(f"<li>{u[key]}</li>" for u in unlocked) + "</ul>"
+
+    en_work = ar_work = en_act = ar_act = ""
+    if root:
+        en_work = f"<p><b>Working on now:</b> {root.get('label_en', '')}.</p>"
+        ar_work = f"<p><b>يعمل الآن على:</b> {root.get('label_ar', '')}.</p>"
+        if w.get("in_class_this_week"):
+            en_work += "<p>The teacher is working on it in class this week.</p>"
+            ar_work += "<p>يعمل المعلّم عليها في الصف هذا الأسبوع.</p>"
+    if act.get("example_en") or act.get("example_ar"):
+        en_act = f"<p><b>5 minutes at home:</b> try this together, without looking for a mark: {act.get('example_en') or ''}</p>"
+        ar_act = f"<p><b>5 دقائق في المنزل:</b> جرّباها معًا، دون البحث عن علامة: {act.get('example_ar') or act.get('example_en') or ''}</p>"
+    html = (
+        '<div style="font-family:system-ui,sans-serif;line-height:1.5">'
+        f"<p>Maths update for <b>{child_label}</b> · {month}</p>"
+        "<p><b>Unlocked this month</b></p>" + _list("en") + en_work + en_act +
+        f'<p><a href="{link}">See the full picture →</a></p>'
+        '<p style="color:#888;font-size:13px">Sent by the school once a month. No grades, no comparisons with other children.</p>'
+        '<hr><div dir="rtl">'
+        f"<p>تحديث الرياضيات لـ <b>{child_label}</b> · {month}</p>"
+        "<p><b>ما انفتح هذا الشهر</b></p>" + _list("ar") + ar_work + ar_act +
+        f'<p><a href="{link}">اطّلع على الصورة كاملة ←</a></p>'
+        '<p style="color:#888;font-size:13px">ترسله المدرسة مرة في الشهر. بلا علامات ولا مقارنة مع أطفال آخرين.</p>'
+        "</div></div>"
+    )
+    lines = [f"Atlas — maths update for {child_label} ({month})"]
+    lines += [f"- unlocked: {u['label_en']}" for u in unlocked]
+    if root:
+        lines.append(f"Working on now: {root.get('label_en', '')}")
+    lines.append(link)
+    return subject, html, "\n".join(lines)

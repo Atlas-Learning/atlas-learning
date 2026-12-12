@@ -320,7 +320,36 @@ export const DICT = {
   "unlocks.title": { en: "Unlocked so far", ar: "ما فُتح حتى الآن" },
   "unlocks.none": { en: "No proven unlock yet.", ar: "لا فتح مُثبَت بعد." },
   "family.preview": { en: "Family message preview", ar: "معاينة رسالة العائلة" },
-  "family.preview.body": { en: "Monthly, no score, no comparison, one 5-minute activity. Arrives with ticket D4.", ar: "شهرية، بلا درجة ولا مقارنة، ونشاط من 5 دقائق. تصل مع التذكرة D4." },
+  "family.preview.body": {
+    en: "What the family receives once a month, if the school has turned it on. No score, no comparison.",
+    ar: "ما تتلقّاه العائلة مرة في الشهر، إن فعّلته المدرسة. بلا درجة ولا مقارنة.",
+  },
+  "family.eyebrow": { en: "Maths · {month} update", ar: "الرياضيات · تحديث {month}" },
+  "family.title": { en: "Your child's next step", ar: "الخطوة التالية لطفلك" },
+  "family.unlocked": { en: "Unlocked this month", ar: "ما انفتح هذا الشهر" },
+  "family.unlocked.none": {
+    en: "Nothing new unlocked this month: that is normal, some steps take longer.",
+    ar: "لا جديد هذا الشهر: هذا طبيعي، فبعض الخطوات تأخذ وقتًا أطول.",
+  },
+  "family.unlocked.after_lesson": { en: "after a lesson, re-measured", ar: "بعد درس، وأُعيد قياسها" },
+  "family.working": { en: "Working on now", ar: "يعمل الآن على" },
+  "family.working.shows": { en: "It shows up in: {skill}", ar: "يظهر ذلك في: {skill}" },
+  "family.working.expected": { en: "This is expected at this point in Grade {g}.", ar: "هذا متوقَّع في هذه المرحلة من الصف {g}." },
+  "family.working.earlier": { en: "This is a step from an earlier grade, worth securing now.", ar: "هذه خطوة من صف سابق، يحسن تثبيتها الآن." },
+  "family.working.class": { en: "The teacher is working on it in class this week.", ar: "يعمل المعلّم عليها في الصف هذا الأسبوع." },
+  "family.working.none": { en: "No gap measured right now. Keep the curiosity going!", ar: "لا ثغرة مقيسة حاليًا. حافظوا على الفضول!" },
+  "family.home": { en: "5 minutes at home", ar: "5 دقائق في المنزل" },
+  "family.home.intro": { en: "Try this together, without looking for a mark:", ar: "جرّباه معًا، دون البحث عن علامة:" },
+  "family.home.none": {
+    en: "Ask your child to explain, in their own words, how they would solve one exercise from class.",
+    ar: "اطلبوا من طفلكم أن يشرح بكلماته كيف يحلّ تمرينًا من الصف.",
+  },
+  "family.term": { en: "{n} skills unlocked this term", ar: "{n} مهارات انفتحت هذا الفصل" },
+  "family.term.more": { en: "See the whole picture", ar: "اطّلع على الصورة كاملة" },
+  "family.note": {
+    en: "Sent by the school once a month. No grades, no comparisons with other children.",
+    ar: "ترسله المدرسة مرة في الشهر. بلا علامات ولا مقارنة مع أطفال آخرين.",
+  },
 
   // — S1 Rejoindre · S3 Débloqué —
   "join.title": { en: "Join your class check-in", ar: "التحق بفحص صفّك" },

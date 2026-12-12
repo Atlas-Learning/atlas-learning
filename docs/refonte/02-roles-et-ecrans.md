@@ -89,7 +89,7 @@ Chaque écran a sa maquette dans `maquettes/`. « Point de départ » = code exi
 - API : `GET /classrooms/{id}/students`, `GET /classrooms/{id}/gaps` (existants)
 - Acceptation : matrice élèves × compétences de l'unité avec 4 états (maîtrisé, prochaine étape, estimé, non mesuré), groupe de la semaine, compétences débloquées ce trimestre.
 
-**E6 · Fiche élève** — `maquettes/Student-profile.dc.html` — fil causal et déblocages livrés (B5) ; aperçu famille en D4
+**E6 · Fiche élève** — `maquettes/Student-profile.dc.html` — fil causal et déblocages livrés (B5) ; aperçu famille livré (D4)
 - Route : `/teacher/[classroomId]/s/[studentId]` (refonte)
 - API : `GET /students/{id}/profile`, `/trajectory`, `/tutor` (existants)
 - Acceptation : chaîne causale en héros (maîtrisé → cause racine → où ça se voit), maîtrise par compétence avec fourchette, historique des déblocages, aperçu du message famille.
@@ -116,9 +116,9 @@ Chaque écran a sa maquette dans `maquettes/`. « Point de départ » = code exi
 
 ### Parent
 
-**P1 · Prochaine étape (mobile)** — `maquettes/Family.dc.html`
+**P1 · Prochaine étape (mobile)** — `maquettes/Family.dc.html` — livré (D4)
 - Route : `/parent/[studentId]` (refonte)
-- API : `GET /parent/children` (existant) + `GET /students/{id}/family-summary`
+- API : `GET /parent/children` (existant) + `GET /students/{id}/family-summary?month=` (livré D4 ; parent lié, enseignant de l'élève pour l'aperçu E6, coordinateur, admins de l'école) ; envoi mensuel `scripts/send_family_update.py`, opt-in `school.family_mail_enabled`
 - Acceptation : débloqué ce mois, en cours, activité de 5 min, EN/AR, aucun classement. Envoi mensuel par `src/notify/`.
 
 ### Coordinateur maths

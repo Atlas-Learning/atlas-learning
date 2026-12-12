@@ -9,7 +9,6 @@ from __future__ import annotations
 import os
 import secrets
 import uuid
-from dataclasses import replace
 from pathlib import Path
 from typing import Callable, List, Literal, Optional
 
@@ -1106,28 +1105,7 @@ def me(ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
     }
 
 
-def _authorize_student(ctx: UserContext, s: Session, student_id: uuid.UUID,
-                       staff_only: bool = False) -> Student:
-    # staff_only (gestion des tuteurs) : seules les branches staff de can_access_student
-    # comptent — jamais le lien parent ni l'identité élève, même cumulés à un rôle staff.
-    if staff_only:
-        ctx = replace(ctx, child_student_ids=frozenset(), own_student_id=None)
-    # Soft delete filtré (revue sécurité) : un élève supprimé — ou dont l'école est
-    # supprimée — n'est plus accessible par AUCUN endpoint (sessions, vues, parent).
-    st = s.execute(active(Student).where(Student.id == student_id)).scalar_one_or_none()
-    if st is None:
-        raise HTTPException(status_code=404, detail="élève introuvable")
-    if s.execute(active(School).where(School.id == st.school_id)).scalar_one_or_none() is None:
-        raise HTTPException(status_code=404, detail="élève introuvable")
-    # Ensemble des classes de l'élève (principale + spécialités) pour le contrôle enseignant.
-    class_ids = set(s.execute(
-        select(StudentClassroom.classroom_id).where(StudentClassroom.student_id == st.id)
-    ).scalars())
-    if st.classroom_id:
-        class_ids.add(st.classroom_id)
-    if not can_access_student(ctx, st.id, st.school_id, class_ids):
-        raise HTTPException(status_code=403, detail="accès refusé à cet élève")
-    return st
+from src.api.deps import authorize_student as _authorize_student  # noqa: E402
 
 
 from src.api.deps import get_live_classroom as _get_live_classroom, get_live_school as _get_live_school  # noqa: E402
@@ -2473,6 +2451,7 @@ class SchoolSettingsIn(BaseModel):
     plan_mail_weekday: Optional[int] = None   # 0 = lundi … 6 = dimanche ; None = défaut du pays
     plan_mail_hour: Optional[int] = None      # heure locale ; None = 7 h
     timezone: Optional[str] = None            # IANA ; None = fuseau du pays
+    family_mail_enabled: Optional[bool] = None  # D4 : message famille mensuel (opt-in)
 
 
 @app.get("/schools/{school_id}/settings")
@@ -2504,6 +2483,8 @@ def school_settings_patch_ep(school_id: uuid.UUID, body: SchoolSettingsIn,
             ZoneInfo(data["timezone"])
         except Exception:
             raise HTTPException(status_code=400, detail="timezone : identifiant IANA attendu (ex. Asia/Dubai)")
+    if "family_mail_enabled" in data and data["family_mail_enabled"] is None:
+        data.pop("family_mail_enabled")      # colonne non nulle : None = ne pas modifier
     for k, v in data.items():
         setattr(sch, k, v)
     log_action(s, action="school.settings", school_id=sch.id, user_id=ctx.user_id, resource_type="school",
@@ -2584,10 +2565,12 @@ def school_proof_ep(school_id: uuid.UUID, window_days: int = 30,
 from src.api.routers import department as _r_department  # noqa: E402
 from src.api.routers import school as _r_school  # noqa: E402
 from src.api.routers import group as _r_group  # noqa: E402
+from src.api.routers import family as _r_family  # noqa: E402
 
 app.include_router(_r_department.router)
 app.include_router(_r_school.router)
 app.include_router(_r_group.router)
+app.include_router(_r_family.router)
 
 
 _static = Path(__file__).resolve().parent / "static"

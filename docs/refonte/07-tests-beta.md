@@ -12,6 +12,7 @@ dérouler d'un bloc lors de la première passe bêta, pas au fil des tickets (d�
 | Textes AR des maquettes `Main-AR` et `Linguist` | `docs/refonte/maquettes/` | Référence de copy, pas de code |
 | Clés i18n ajoutées en phase A (`review.*`, `department.*`, `group.*`, `staff.*`, `curriculum.readonly`) | `web/lib/i18n.ts` | Rédigées sans relecture |
 | E-mail `staff_login_email` (partie arabe) | `src/notify/templates.py` | |
+| E-mail `family_update_email` (partie arabe) et clés i18n `family.*` (D4) | `src/notify/templates.py`, `web/lib/i18n.ts` | Rédigés sans relecture |
 | Libellés d'alignement arabes vus par les écoles (C3) : « متطلب سابق لـ », « ضمن », « يُدرَّس قبل موعده في منهجكم (…) », suffixe « (تعيين استرشادي) » | `src/api/views_service.py` (`_ALIGNMENT_WORDING_AR`, `_ENRICH_GRADE_WORDING_AR`) | Table fermée ; une correction = modifier la table + `tests/test_curricula.py::test_preview_wording_follows_spec_vocabulary` |
 | Clés i18n `curricula.*` (écran O3) et `curriculum.configured.draft` | `web/lib/i18n.ts` | Rédigées sans relecture |
 | Clés i18n `department.*` (D1), `evidence.*` et `usage.*` (D2), `group.*` de la vue groupe (D3) | `web/lib/i18n.ts` | Rédigées sans relecture |
@@ -23,6 +24,7 @@ dérouler d'un bloc lors de la première passe bêta, pas au fil des tickets (d�
 | --- | --- | --- |
 | O2 file de revue | `/ops/review` | `scripts/onboard_staff.py --role content_reviewer` et un super admin |
 | D1 preuves par niveau : trois chiffres, tableau par niveau, pack (affichage, téléchargement JSON, impression), encart « ce que la direction ne voit pas » ; D2 classes et licences : sièges, offre, fin de pilote, statuts d'usage, aucun résultat par classe | `/admin/[schoolId]/report`, `/admin/[schoolId]/classes` | `admin@demo.atlas` ; `group@demo.atlas` pour le rapport |
+| P1 famille : résumé en tête (débloqué en or, en cours en ambre, 5 minutes), trajectoire dépliable, mobile, RTL ; aperçu sur la fiche élève E6 ; e-mail mensuel (`scripts/send_family_update.py --dry-run --school <Al Noor>`, puis SMTP factice) | `/parent/[studentId]`, `/teacher/[classroomId]/s/[studentId]` | `parent1@demo.atlas`, `prof@demo.atlas` |
 | C1 revue de département : tableau causes × classes (intensité ambre, jamais de rouge), lecture « pattern », actions et effet, décision consignée puis rouverte le mois suivant, sélecteur de mois, miroir RTL de la flèche | `/department/[schoolId]?grade=4` | `coord@demo.atlas` (Al Noor, 4B et 4C) |
 | G1 vue groupe : titre selon la cause commune, tableau par école (curriculum, niveaux, classes actives, déblocages par élève, colonne cause commune), « ce que cela suggère », export JSON | `/group/[organizationId]` | `group@demo.atlas` |
 | Connexion sans SSO | `/staff/login` → e-mail → `/login/confirm` | un des comptes ci-dessus, SMTP factice |

@@ -704,6 +704,32 @@ def test_0033_organization_pilot_reversible():
             os.environ["DATABASE_URL"] = old_env
         os.unlink(tmp.name)
 
+
+def test_0034_school_family_mail_reversible():
+    tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False); tmp.close()
+    url = f"sqlite:///{tmp.name}"
+    old_env = os.environ.get("DATABASE_URL")
+    os.environ["DATABASE_URL"] = url
+    try:
+        cfg = _alembic_cfg()
+        command.upgrade(cfg, "0033_organization_pilot")
+        engine = sa.create_engine(url)
+        with engine.begin() as c:
+            c.execute(sa.text("INSERT INTO school (id, name) VALUES ('11111111111111111111111111111111', 'S')"))
+        command.upgrade(cfg, "0034_school_family_mail")
+        with engine.begin() as c:
+            assert c.execute(sa.text("SELECT family_mail_enabled FROM school")).scalar() in (0, False)
+        command.downgrade(cfg, "0033_organization_pilot")
+        assert "family_mail_enabled" not in {c["name"] for c in sa.inspect(engine).get_columns("school")}
+        command.upgrade(cfg, "head")
+        engine.dispose()
+    finally:
+        if old_env is None:
+            os.environ.pop("DATABASE_URL", None)
+        else:
+            os.environ["DATABASE_URL"] = old_env
+        os.unlink(tmp.name)
+
 if __name__ == "__main__":
     fns = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     passed = 0

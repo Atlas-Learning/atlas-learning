@@ -10,6 +10,8 @@ const roleCards = [
     label: "Student view",
     labelAr: "واجهة الطالب",
     name: "Student",
+    img: "student-question",
+    fit: "cover" as const,
     nameAr: "الطالب",
     desc: "warm, encouraging, tablet-first",
     descAr: "تجربة محفّزة ومشجّعة، مصممة للأجهزة اللوحية أولاً",
@@ -18,6 +20,8 @@ const roleCards = [
     label: "Teacher view",
     labelAr: "واجهة المعلم",
     name: "Teacher",
+    img: "teacher-class",
+    fit: "cover" as const,
     nameAr: "المعلم",
     desc: "dense, scannable, institutional",
     descAr: "عرض غني بالبيانات وسهل التصفح، بطابع مؤسسي",
@@ -26,6 +30,8 @@ const roleCards = [
     label: "Parent view",
     labelAr: "واجهة ولي الأمر",
     name: "Parent",
+    img: "parent",
+    fit: "contain" as const,
     nameAr: "ولي الأمر",
     desc: "reassuring, simple, mobile-first",
     descAr: "واجهة بسيطة ومطمئنة، مصممة للهاتف أولاً",
@@ -280,43 +286,32 @@ export default function HowItWorks() {
                   : { fontFamily: MONO, fontSize: 11, color: "#A39D8C" }),
               }}
             >
-              {t("atlas · product screen", "أطلس · شاشة من المنصة")}
+              {t("atlas · teacher · this week", "أطلس · المعلم · هذا الأسبوع")}
             </span>
           </div>
-          <div
-            style={{
-              aspectRatio: "16 / 9",
-              background:
-                "repeating-linear-gradient(135deg, #F4F1EA, #F4F1EA 11px, #EFEBE0 11px, #EFEBE0 22px)",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: 10,
-            }}
-          >
-            <span
-              style={
-                ar
-                  ? { fontFamily: ARABIC, fontSize: 14.5, color: "#6E6A5C" }
-                  : {
-                      fontFamily: MONO,
-                      fontSize: 13,
-                      letterSpacing: 1,
-                      textTransform: "uppercase",
-                      color: "#6E6A5C",
-                    }
-              }
-            >
-              {t("Product — hero screen", "الشاشة الرئيسية للمنصة")}
-            </span>
-            <span style={monoLabel(11)}>
-              {t("Real MVP screenshot to be supplied", "ستُضاف لقطة شاشة حقيقية من المنصة لاحقاً")}
-            </span>
+          <div style={{ background: "#F4F1EA" }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={`/product/teacher-week-${ar ? "ar" : "en"}.webp`}
+              alt={t(
+                "Atlas teacher screen “This week”: the week's plan, groups of students to reteach, skill by skill",
+                "شاشة المعلم «هذا الأسبوع» في أطلس: خطة الأسبوع ومجموعات الطلاب حسب كل مهارة"
+              )}
+              width={2000}
+              height={1014}
+              loading="lazy"
+              style={{ display: "block", width: "100%", height: "auto" }}
+            />
           </div>
         </Reveal>
+        <p dir={ar ? "rtl" : undefined} style={{ marginTop: 12, ...monoLabel(10.5) }}>
+          {t(
+            "Real screens from the Atlas app, shown with demo data",
+            "شاشات حقيقية من منصة أطلس، ببيانات تجريبية"
+          )}
+        </p>
 
-        {/* role-based views (feature, pending confirmation) */}
+        {/* role-based views — real app screens (demo data) */}
         <div style={{ marginTop: 32 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
             <h3
@@ -331,25 +326,6 @@ export default function HowItWorks() {
             >
               {t("A view for every role", "واجهة مخصصة لكل مستخدم")}
             </h3>
-            <span
-              dir={ar ? "rtl" : undefined}
-              style={{
-                display: "inline-block",
-                ...(ar
-                  ? { fontFamily: ARABIC, fontSize: 11.5 }
-                  : { fontFamily: MONO, fontSize: 10, letterSpacing: 1, textTransform: "uppercase" as const }),
-                color: "#8A6B1E",
-                background: "rgba(201,154,63,.12)",
-                border: "1px solid rgba(201,154,63,.32)",
-                padding: "3px 8px",
-                borderRadius: 6,
-              }}
-            >
-              {t(
-                "Confirm reflects actual MVP before finalizing",
-                "بانتظار التأكد من مطابقتها للنسخة الأولى من المنصة"
-              )}
-            </span>
           </div>
           <Reveal
             style={{
@@ -367,27 +343,29 @@ export default function HowItWorks() {
                     borderRadius: 12,
                     border: "1px solid #E2DCCD",
                     background:
-                      "repeating-linear-gradient(135deg, #FCFBF7, #FCFBF7 10px, #F4F0E6 10px, #F4F0E6 20px)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
+                      c.fit === "contain"
+                        ? "repeating-linear-gradient(135deg, #FCFBF7, #FCFBF7 10px, #F4F0E6 10px, #F4F0E6 20px)"
+                        : "#F4F1EA",
+                    overflow: "hidden",
+                    padding: c.fit === "contain" ? "14px 0 0" : 0,
                   }}
                 >
-                  <span
-                    style={
-                      ar
-                        ? { fontFamily: ARABIC, fontSize: 12.5, color: "#8A8474" }
-                        : {
-                            fontFamily: MONO,
-                            fontSize: 11,
-                            letterSpacing: 1,
-                            textTransform: "uppercase",
-                            color: "#8A8474",
-                          }
-                    }
-                  >
-                    {ar ? c.labelAr : c.label}
-                  </span>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={`/product/${c.img}-${ar ? "ar" : "en"}.webp`}
+                    alt={ar ? c.labelAr : c.label}
+                    loading="lazy"
+                    style={{
+                      display: "block",
+                      width: "100%",
+                      height: "100%",
+                      objectFit: c.fit,
+                      objectPosition: "top",
+                      ...(c.fit === "contain"
+                        ? { filter: "drop-shadow(0 10px 18px rgba(14,53,59,.18))" }
+                        : {}),
+                    }}
+                  />
                 </div>
                 <div
                   dir={ar ? "rtl" : undefined}

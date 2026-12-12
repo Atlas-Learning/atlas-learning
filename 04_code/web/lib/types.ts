@@ -746,3 +746,32 @@ export interface ClassesUsage {
   counts: Partial<Record<ClassUsageStatus, number>>;
   active_window_days: number;
 }
+
+// Refonte phase D — G1 vue multi-écoles (agrégats par école, comparaison sur le graphe).
+export interface OrganizationOverview {
+  organization_id: string;
+  name: string | null;
+  window: { since: string; until: string } | null;
+  schools: {
+    school_id: string;
+    name: string;
+    country: string | null;
+    curriculum: { key: string; name_en: string; name_ar: string } | null;
+    grades: number[];
+    classes_total: number;
+    classes_active: number;
+    n_students: number;
+    unlocks: number;
+    unlocks_per_student: number | null;
+    loops_closed: number;
+    root_causes: DeptCompRef[];
+  }[];
+  common_causes: {
+    root_cause: DeptCompRef;
+    school_ids: string[];
+    n_schools: number;
+    n_curricula: number;
+    students: number;
+  }[];
+  totals: { schools: number; students: number; classes_active: number; classes_total: number; unlocks: number };
+}

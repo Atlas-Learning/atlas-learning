@@ -5,6 +5,7 @@ import type {
   ArCoverage,
   ArItem,
   CheckInClosed,
+  OrganizationOverview,
   ClassesUsage,
   EvidencePack,
   SchoolEvidence,
@@ -268,6 +269,9 @@ export const api = {
   schoolEvidencePack: (schoolId: string, windowDays = 90) =>
     request<EvidencePack>(`/schools/${schoolId}/evidence-pack?window_days=${windowDays}`),
   classesUsage: (schoolId: string) => request<ClassesUsage>(`/schools/${schoolId}/classes-usage`),
+  // Refonte D3 — vue multi-écoles.
+  organizationOverview: (organizationId: string, windowDays = 90) =>
+    request<OrganizationOverview>(`/organizations/${organizationId}/overview?window_days=${windowDays}`),
   schoolOverview: (schoolId: string) =>
     request<SchoolOverview>(`/schools/${schoolId}/overview`),
 

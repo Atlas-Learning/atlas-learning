@@ -2583,9 +2583,11 @@ def school_proof_ep(school_id: uuid.UUID, window_days: int = 30,
 # ---------- routeurs par domaine (refonte phase D) ----------
 from src.api.routers import department as _r_department  # noqa: E402
 from src.api.routers import school as _r_school  # noqa: E402
+from src.api.routers import group as _r_group  # noqa: E402
 
 app.include_router(_r_department.router)
 app.include_router(_r_school.router)
+app.include_router(_r_group.router)
 
 
 _static = Path(__file__).resolve().parent / "static"

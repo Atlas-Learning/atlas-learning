@@ -44,6 +44,8 @@ class UserContext:
     # it_admin : organisations qu'il administre (memberships it_admin uniquement — `org_ids`
     # agrège TOUTES les memberships et ne vaut pas portée d'administration).
     admin_org_ids: FrozenSet[uuid.UUID] = field(default_factory=frozenset)
+    # group_admin : organisations de ses memberships group_admin (refonte D3).
+    group_org_ids: FrozenSet[uuid.UUID] = field(default_factory=frozenset)
 
     def has(self, *roles: Role) -> bool:
         return any(r in self.roles for r in roles)
@@ -146,6 +148,14 @@ def can_read_school_usage(ctx: UserContext, school_id, school_organization_id) -
     if ctx.has(Role.PED_ADMIN, Role.IT_ADMIN) and school_id in ctx.school_ids:
         return True
     return Role.IT_ADMIN in ctx.roles and school_organization_id in ctx.admin_org_ids
+
+
+def can_read_organization(ctx: UserContext, organization_id) -> bool:
+    """Vue multi-écoles d'un groupe (refonte D3, écran G1) : group_admin de CETTE organisation,
+    super admin. L'admin IT administre l'organisation mais ne lit pas ses résultats."""
+    if is_super(ctx):
+        return True
+    return Role.GROUP_ADMIN in ctx.roles and organization_id in ctx.group_org_ids
 
 
 def can_review_department(ctx: UserContext, school_id, grade: Optional[int]) -> bool:
@@ -279,4 +289,4 @@ def build_user_context(session: Session, user_id: uuid.UUID) -> UserContext:
         )
 
     return UserContext(user_id, roles, school_ids, org_ids, classroom_ids, child_ids, own,
-                       dept_scopes, dept_classroom_ids, group_school_ids, admin_org_ids)
+                       dept_scopes, dept_classroom_ids, group_school_ids, admin_org_ids, group_org_ids)

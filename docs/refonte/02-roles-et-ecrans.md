@@ -142,9 +142,9 @@ Chaque écran a sa maquette dans `maquettes/`. « Point de départ » = code exi
 
 ### Groupe scolaire
 
-**G1 · Vue multi-écoles** — `maquettes/School-group.dc.html`
+**G1 · Vue multi-écoles** — `maquettes/School-group.dc.html` — livré (D3)
 - Route : `/group/[organizationId]`
-- API : `GET /organizations/{id}/overview`
+- API : `GET /organizations/{id}/overview?window_days=` (group_admin de l'organisation, super admin)
 - Acceptation : par école : curriculum, niveaux, classes actives, déblocages par élève, causes communes entre écoles. Comparaison sur le graphe, jamais sur des scores bruts de curriculum.
 
 ### Admin IT

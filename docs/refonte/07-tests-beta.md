@@ -14,7 +14,7 @@ dérouler d'un bloc lors de la première passe bêta, pas au fil des tickets (d�
 | E-mail `staff_login_email` (partie arabe) | `src/notify/templates.py` | |
 | Libellés d'alignement arabes vus par les écoles (C3) : « متطلب سابق لـ », « ضمن », « يُدرَّس قبل موعده في منهجكم (…) », suffixe « (تعيين استرشادي) » | `src/api/views_service.py` (`_ALIGNMENT_WORDING_AR`, `_ENRICH_GRADE_WORDING_AR`) | Table fermée ; une correction = modifier la table + `tests/test_curricula.py::test_preview_wording_follows_spec_vocabulary` |
 | Clés i18n `curricula.*` (écran O3) et `curriculum.configured.draft` | `web/lib/i18n.ts` | Rédigées sans relecture |
-| Clés i18n `department.*` (D1), `evidence.*` et `usage.*` (D2) | `web/lib/i18n.ts` | Rédigées sans relecture |
+| Clés i18n `department.*` (D1), `evidence.*` et `usage.*` (D2), `group.*` de la vue groupe (D3) | `web/lib/i18n.ts` | Rédigées sans relecture |
 | Leçon d'exemple `MATH.G3.NF.UNIT_FRACTION.v1` (EN) et toute leçon rédigée | `data/lessons/` | Rédaction humaine (Q4) ; l'arabe se pose dans l'outil linguiste |
 
 ## Vérification en navigateur (EN et AR, RTL)
@@ -24,7 +24,7 @@ dérouler d'un bloc lors de la première passe bêta, pas au fil des tickets (d�
 | O2 file de revue | `/ops/review` | `scripts/onboard_staff.py --role content_reviewer` et un super admin |
 | D1 preuves par niveau : trois chiffres, tableau par niveau, pack (affichage, téléchargement JSON, impression), encart « ce que la direction ne voit pas » ; D2 classes et licences : sièges, offre, fin de pilote, statuts d'usage, aucun résultat par classe | `/admin/[schoolId]/report`, `/admin/[schoolId]/classes` | `admin@demo.atlas` ; `group@demo.atlas` pour le rapport |
 | C1 revue de département : tableau causes × classes (intensité ambre, jamais de rouge), lecture « pattern », actions et effet, décision consignée puis rouverte le mois suivant, sélecteur de mois, miroir RTL de la flèche | `/department/[schoolId]?grade=4` | `coord@demo.atlas` (Al Noor, 4B et 4C) |
-| G1 vue groupe (structure) | `/group/[organizationId]` | `scripts/grant_role.py --role group_admin` |
+| G1 vue groupe : titre selon la cause commune, tableau par école (curriculum, niveaux, classes actives, déblocages par élève, colonne cause commune), « ce que cela suggère », export JSON | `/group/[organizationId]` | `group@demo.atlas` |
 | Connexion sans SSO | `/staff/login` → e-mail → `/login/confirm` | un des comptes ci-dessus, SMTP factice |
 | Page IT : sélecteur de curriculum en lecture seule | `/it` | it_admin |
 | E1 Cette semaine, E2 check-in projeté (mode plein écran, tuiles sans nom), E3 groupe et leçon (projeter, imprimer, membres), E4 carte de preuve, E5 matrice, E6 fiche élève (fil causal, déblocages) | `/teacher/[classroomId]/week`, `…/checkin/[id]`, `…/actions/[id]`, `…/actions/[id]/proof`, `/teacher/[classroomId]`, `…/s/[studentId]` | enseignant de la démo, parcours complet : check-in → plan → groupe → marquer fait → re-check → preuve |

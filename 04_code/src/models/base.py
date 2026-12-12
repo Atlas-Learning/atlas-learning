@@ -102,6 +102,9 @@ class ItemStatus(str, enum.Enum):
     LINGUIST_VALIDATED = "linguist_validated"
     ACTIVE = "active"
     QUARANTINED = "quarantined"
+    # Refonte E1 : item d'école utilisable en classe (mini-leçon, question de sortie), JAMAIS
+    # servi en session de mesure. N'entre en mesure que par la transition → human_reviewed (E3).
+    CLASS_USE = "class_use"
 
 
 class ItemOrigin(str, enum.Enum):

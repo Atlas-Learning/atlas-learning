@@ -26,6 +26,7 @@ from src.models.measurement import Response, School, Student, StudentCompetencyA
 from src.models.org import (
     AppUser, Classroom, Membership, Organization, ParentStudent, RosterRun, StudentClassroom, TeacherClassroom,
 )
+from src.models.item import SchoolItemResponse
 from src.models.plan import PlanActionMember, Proof
 from src.models.session import AssessmentSession
 from src.rbac import oidc
@@ -192,6 +193,8 @@ def export_student(s: Session, student: Student) -> dict:
     members = s.execute(select(PlanActionMember).where(PlanActionMember.student_id == student.id)).scalars().all()
     proofs = s.execute(select(Proof).where(Proof.student_id == student.id)).scalars().all()
     guardians = s.execute(select(ParentStudent).where(ParentStudent.student_id == student.id)).scalars().all()
+    exit_answers = s.execute(select(SchoolItemResponse).where(SchoolItemResponse.student_id == student.id)
+                             .order_by(SchoolItemResponse.created_at)).scalars().all()
 
     def iso(dt):
         return ensure_utc(dt).isoformat() if dt else None
@@ -211,4 +214,7 @@ def export_student(s: Session, student: Student) -> dict:
         "proofs": [{"action_id": str(p.action_id), "competency_id": str(p.competency_id), "before_elo": p.before_elo,
                     "after_elo": p.after_elo, "outcome": p.outcome.value} for p in proofs],
         "guardians": [str(g.user_id) for g in guardians],
+        # Refonte E2 : réponses aux questions de sortie (items d'école), hors mesure.
+        "exit_answers": [{"item_id": str(r.item_id), "is_correct": r.is_correct, "selected": r.selected,
+                          "created_at": iso(r.created_at)} for r in exit_answers],
     }

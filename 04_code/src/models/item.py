@@ -10,7 +10,7 @@ from datetime import datetime
 from typing import List, Optional
 
 from pydantic import BaseModel, ConfigDict
-from sqlalchemy import JSON, DateTime, ForeignKey, Integer, String
+from sqlalchemy import JSON, Boolean, DateTime, ForeignKey, Integer, String
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, validates
 
@@ -97,6 +97,12 @@ class Item(Base, TimestampMixin):
     owner_school_id: Mapped[Optional[uuid.UUID]] = mapped_column(
         ForeignKey("school.id", ondelete="CASCADE"), default=None, index=True
     )
+    # Refonte E1 : auteur de l'item d'école et partage (`private` = moi seul, `department` = les
+    # enseignants et le coordinateur du même niveau dans l'école). NULL pour les items Atlas.
+    owner_user_id: Mapped[Optional[uuid.UUID]] = mapped_column(
+        ForeignKey("app_user.id", ondelete="SET NULL"), default=None, index=True
+    )
+    share_scope: Mapped[Optional[str]] = mapped_column(String, default=None)
 
     deleted_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), default=None)
 
@@ -144,3 +150,24 @@ class ItemFlag(Base):
     )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     resolved_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), default=None)
+
+
+class SchoolItemResponse(Base):
+    """Réponse d'un élève à un item d'école en usage de classe (refonte E2, question de sortie).
+
+    HORS MESURE : jamais dans `response`, jamais d'effet sur `student_competency_ability` ni sur
+    `difficulty_elo`. Sert seulement à compter les réponses (seuil Q7) et à estimer la difficulté
+    au passage en mesure (E3). Porte un `student_id` : effacé avec l'élève (cascade) et exporté.
+    """
+    __tablename__ = "school_item_response"
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    item_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("item.id", ondelete="CASCADE"), index=True)
+    student_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("student.id", ondelete="CASCADE"), index=True)
+    school_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("school.id", ondelete="CASCADE"), index=True)
+    session_id: Mapped[Optional[uuid.UUID]] = mapped_column(
+        ForeignKey("assessment_session.id", ondelete="SET NULL"), default=None, index=True
+    )
+    is_correct: Mapped[bool] = mapped_column(Boolean)
+    selected: Mapped[Optional[str]] = mapped_column(String, default=None)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

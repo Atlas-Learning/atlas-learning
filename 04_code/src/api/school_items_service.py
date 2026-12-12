@@ -1,0 +1,284 @@
+"""Items d'école (refonte phase E) — logique testable sans HTTP.
+
+E1 · Un enseignant (ou le coordinateur) écrit un exercice rattaché à UNE compétence du graphe.
+Contrôles automatiques déterministes (`src/items/school_checks.py`) ; un contrôle bloquant
+empêche l'enregistrement. L'item naît `class_use` : utilisable en classe, JAMAIS servi en
+session de mesure (`active_pool` ne sert que `active`).
+
+Partage (`share_scope`) : `private` = son auteur seul ; `department` = les enseignants et le
+coordinateur de l'école propriétaire. Un item ne sort jamais de son école (isolation tenant) ;
+l'entrée dans la banque partagée passe par la revue Atlas (E3).
+
+E2 · Question de sortie : à la fin de sa session, l'élève reçoit au plus UN item d'école de son
+école, sur une compétence travaillée (réponses de la session, racines des actions du plan dont il
+est membre), qu'il n'a pas encore vu. Sa réponse va dans `school_item_response`, HORS MESURE :
+jamais dans `response`, aucun effet sur la maîtrise ni sur la difficulté.
+
+E3 · Passage en mesure : à partir de `SCHOOL_ITEM_MIN_RESPONSES` réponses (Q7, tranché le
+2026-12-12 : 30), la file de revue propose `class_use → human_reviewed` (machine à états,
+`src/items/review.py`), avec une difficulté estimée depuis le taux de réussite observé.
+"""
+from __future__ import annotations
+
+import math
+import os
+import uuid
+from typing import Dict, List, Optional, Set
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from src.engine.service import ELO_START
+from src.items import school_checks
+from src.models.base import AnswerFormat, ItemOrigin, ItemStatus, PlanActionStatus, Role, utcnow
+from src.models.competency import Competency
+from src.models.item import Item, SchoolItemResponse
+from src.models.measurement import Response, Student, StudentCompetencyAbility
+from src.models.org import Classroom, StudentClassroom, TeacherClassroom
+from src.models.plan import PlanAction, PlanActionMember, WeeklyPlan
+from src.models.session import AssessmentSession
+from src.rbac.authz import UserContext, is_super
+
+SHARE_SCOPES = ("private", "department")
+
+
+def min_responses() -> int:
+    """Seuil Q7 (tranché le 2026-12-12 : 30), réglable par l'exploitation sans migration."""
+    try:
+        return max(1, int(os.environ.get("SCHOOL_ITEM_MIN_RESPONSES", "30")))
+    except ValueError:
+        return 30
+
+
+class SchoolItemError(ValueError):
+    pass
+
+
+# --- périmètre -------------------------------------------------------------------------
+
+def author_school_ids(s: Session, ctx: UserContext) -> Set[uuid.UUID]:
+    """Écoles où l'appelant peut écrire des items : celles de ses classes (enseignant) et de sa
+    portée coordinateur."""
+    out: Set[uuid.UUID] = {sid for sid, _ in ctx.dept_scopes}
+    if ctx.classroom_ids:
+        out |= set(s.execute(select(Classroom.school_id).where(Classroom.id.in_(list(ctx.classroom_ids)),
+                                                               Classroom.deleted_at.is_(None))).scalars())
+    return out
+
+
+def can_author(s: Session, ctx: UserContext, school_id: uuid.UUID) -> bool:
+    if is_super(ctx):
+        return True
+    return ctx.has(Role.TEACHER, Role.DEPT_LEAD) and school_id in author_school_ids(s, ctx)
+
+
+def can_see(s: Session, ctx: UserContext, item: Item) -> bool:
+    """Lecture d'un item d'école : auteur ; si partagé au département, le personnel enseignant
+    de l'école ; le staff Atlas de la banque (relecteur, linguiste, super admin)."""
+    if item.origin != ItemOrigin.SCHOOL or item.deleted_at is not None:
+        return False
+    if ctx.has(Role.SUPER_ADMIN, Role.CONTENT_REVIEWER, Role.LINGUIST):
+        return True
+    if item.owner_user_id == ctx.user_id:
+        return True
+    return item.share_scope == "department" and item.owner_school_id in author_school_ids(s, ctx)
+
+
+def can_edit(ctx: UserContext, item: Item) -> bool:
+    return is_super(ctx) or item.owner_user_id == ctx.user_id
+
+
+# --- E1 · création ---------------------------------------------------------------------
+
+def _content(stem: str, answer: str, options: Optional[List[str]]) -> dict:
+    c = {"stem": stem.strip(), "answer": answer.strip()}
+    if options:
+        c["options"] = [str(o).strip() for o in options if str(o).strip()]
+    return c
+
+
+def check_draft(*, stem_en: str, answer: str, answer_format: str, options: Optional[List[str]] = None,
+                stem_ar: Optional[str] = None) -> dict:
+    checks = school_checks.run_checks(stem_en=stem_en, answer=answer, answer_format=answer_format,
+                                      options=options, stem_ar=stem_ar)
+    return {"checks": checks, "blocking": bool(school_checks.blocking(checks))}
+
+
+def create_item(s: Session, ctx: UserContext, *, school_id: uuid.UUID, competency_id: uuid.UUID,
+                answer_format: str, stem_en: str, answer: str, options: Optional[List[str]] = None,
+                stem_ar: Optional[str] = None, options_ar: Optional[List[str]] = None,
+                share_scope: str = "private") -> Item:
+    if share_scope not in SHARE_SCOPES:
+        raise SchoolItemError(f"share_scope : {' | '.join(SHARE_SCOPES)}")
+    try:
+        fmt = AnswerFormat(answer_format.upper())
+    except ValueError:
+        raise SchoolItemError("answer_format : MCQ | NUMERIC | SHORT")
+    comp = s.get(Competency, competency_id)
+    if comp is None:
+        raise SchoolItemError("compétence inconnue : un exercice est toujours rattaché à une compétence")
+    res = check_draft(stem_en=stem_en, answer=answer, answer_format=fmt.value, options=options, stem_ar=stem_ar)
+    if res["blocking"]:
+        raise SchoolItemError("contrôles bloquants : " + ", ".join(c["key"] for c in school_checks.blocking(res["checks"])))
+    content_ar = None
+    if (stem_ar or "").strip():
+        content_ar = _content(stem_ar, answer, options_ar if options_ar else options)
+    it = Item(
+        competency_id=comp.id, content_en=_content(stem_en, answer, options if fmt == AnswerFormat.MCQ else None),
+        content_ar=content_ar, answer_format=fmt, difficulty_prior=float(ELO_START), status=ItemStatus.CLASS_USE,
+        origin=ItemOrigin.SCHOOL, owner_school_id=school_id, owner_user_id=ctx.user_id, share_scope=share_scope,
+        ar_validated=False, n_responses=0,
+        provenance={"author": str(ctx.user_id), "created_via": "builder", "checks": res["checks"]},
+    )
+    s.add(it)
+    s.flush()
+    return it
+
+
+def update_item(s: Session, item: Item, *, share_scope: Optional[str] = None, stem_en: Optional[str] = None,
+                answer: Optional[str] = None, options: Optional[List[str]] = None,
+                stem_ar: Optional[str] = None) -> Item:
+    """Partage modifiable à tout moment ; contenu modifiable tant qu'aucun élève n'a répondu (les
+    réponses resteraient attachées à un autre énoncé). Hors `class_use` : passer par la revue."""
+    if share_scope is not None:
+        if share_scope not in SHARE_SCOPES:
+            raise SchoolItemError(f"share_scope : {' | '.join(SHARE_SCOPES)}")
+        item.share_scope = share_scope
+    if any(v is not None for v in (stem_en, answer, options, stem_ar)):
+        if item.status != ItemStatus.CLASS_USE:
+            raise SchoolItemError("item en revue ou en mesure : contenu figé")
+        if item.n_responses:
+            raise SchoolItemError("des élèves ont déjà répondu : créer un nouvel exercice")
+        en = dict(item.content_en)
+        new_stem, new_answer = stem_en if stem_en is not None else en["stem"], answer if answer is not None else en["answer"]
+        new_opts = options if options is not None else en.get("options")
+        res = check_draft(stem_en=new_stem, answer=new_answer, answer_format=item.answer_format.value,
+                          options=new_opts, stem_ar=stem_ar)
+        if res["blocking"]:
+            raise SchoolItemError("contrôles bloquants : " + ", ".join(c["key"] for c in school_checks.blocking(res["checks"])))
+        item.content_en = _content(new_stem, new_answer, new_opts if item.answer_format == AnswerFormat.MCQ else None)
+        if stem_ar is not None:
+            item.content_ar = _content(stem_ar, new_answer, new_opts) if stem_ar.strip() else None
+            item.ar_validated = False
+        prov = dict(item.provenance or {}); prov["checks"] = res["checks"]; item.provenance = prov
+    s.flush()
+    return item
+
+
+def stats(s: Session, item: Item) -> dict:
+    rows = s.execute(select(SchoolItemResponse.is_correct).where(SchoolItemResponse.item_id == item.id)).scalars().all()
+    n = len(rows)
+    return {"n_responses": n, "success_rate": round(sum(rows) / n, 2) if n else None,
+            "min_responses": min_responses(), "eligible_for_review": n >= min_responses()}
+
+
+def payload(s: Session, item: Item, *, comps: Optional[Dict[uuid.UUID, Competency]] = None) -> dict:
+    comp = (comps or {}).get(item.competency_id) or s.get(Competency, item.competency_id)
+    return {
+        "id": str(item.id), "status": item.status.value, "answer_format": item.answer_format.value,
+        "competency": None if comp is None else {"competency_id": str(comp.id), "code": comp.code,
+                                                 "label_en": comp.label_en, "label_ar": comp.label_ar,
+                                                 "grade": comp.grade},
+        "content_en": item.content_en, "content_ar": item.content_ar, "ar_validated": item.ar_validated,
+        "share_scope": item.share_scope, "owner_school_id": str(item.owner_school_id) if item.owner_school_id else None,
+        "mine": None, "in_measurement": item.status in (ItemStatus.ACTIVE,),
+        "checks": (item.provenance or {}).get("checks", []),
+        "stats": stats(s, item),
+        "created_at": item.created_at.isoformat() if item.created_at else None,
+    }
+
+
+def visible_items(s: Session, ctx: UserContext, *, competency_id: Optional[uuid.UUID] = None) -> List[Item]:
+    q = select(Item).where(Item.origin == ItemOrigin.SCHOOL, Item.deleted_at.is_(None))
+    if competency_id is not None:
+        q = q.where(Item.competency_id == competency_id)
+    if not ctx.has(Role.SUPER_ADMIN, Role.CONTENT_REVIEWER, Role.LINGUIST):
+        schools = author_school_ids(s, ctx)
+        q = q.where(Item.owner_school_id.in_(list(schools)) if schools else Item.owner_user_id == ctx.user_id)
+    items = [it for it in s.execute(q.order_by(Item.created_at.desc())).scalars() if can_see(s, ctx, it)]
+    return items
+
+
+# --- E2 · question de sortie (élève, hors mesure) ----------------------------------------
+
+def _student_classes(s: Session, st: Student) -> Set[uuid.UUID]:
+    ids = set(s.execute(select(StudentClassroom.classroom_id).where(StudentClassroom.student_id == st.id)).scalars())
+    if st.classroom_id:
+        ids.add(st.classroom_id)
+    return ids
+
+
+def _eligible_for_student(s: Session, st: Student) -> List[Item]:
+    """Items d'école utilisables avec cet élève : son école ; privés seulement si l'auteur est
+    l'un de ses enseignants ; partagés au département sinon."""
+    classes = _student_classes(s, st)
+    teachers = set(s.execute(select(TeacherClassroom.user_id).where(
+        TeacherClassroom.classroom_id.in_(list(classes)))).scalars()) if classes else set()
+    items = s.execute(select(Item).where(Item.origin == ItemOrigin.SCHOOL, Item.owner_school_id == st.school_id,
+                                         Item.status == ItemStatus.CLASS_USE, Item.deleted_at.is_(None))).scalars()
+    return [it for it in items if it.share_scope == "department" or it.owner_user_id in teachers]
+
+
+def _focus_competencies(s: Session, sess: AssessmentSession, st: Student) -> Set[uuid.UUID]:
+    """Compétences travaillées : réponses de la session + racines des actions du plan (non
+    abandonnées) dont l'élève est membre actif."""
+    comps = set(s.execute(select(Response.competency_id).where(Response.session_id == sess.id)).scalars())
+    for a in s.execute(select(PlanAction).join(PlanActionMember, PlanActionMember.action_id == PlanAction.id)
+                       .where(PlanActionMember.student_id == st.id, PlanActionMember.removed_by_teacher.is_(False),
+                              PlanAction.status != PlanActionStatus.DISMISSED)).scalars():
+        comps.add(a.root_cause_competency_id)
+    return comps
+
+
+def exit_question(s: Session, sess: AssessmentSession, *, lang: str = "en") -> Optional[dict]:
+    st = s.get(Student, sess.student_id)
+    if st is None:
+        return None
+    focus = _focus_competencies(s, sess, st)
+    seen = set(s.execute(select(SchoolItemResponse.item_id).where(SchoolItemResponse.student_id == st.id)).scalars())
+    pool = [it for it in _eligible_for_student(s, st) if it.competency_id in focus and it.id not in seen]
+    if not pool:
+        return None
+    # déterministe : l'item le moins répondu d'abord (il approche moins vite du seuil), puis l'id
+    it = sorted(pool, key=lambda x: (x.n_responses, str(x.id)))[0]
+    content = it.content_ar if (lang == "ar" and it.ar_validated and it.content_ar) else it.content_en
+    return {"item_id": str(it.id), "answer_format": it.answer_format.value,
+            "content": {k: v for k, v in content.items() if k != "answer"},       # jamais la réponse
+            "language": "ar" if content is it.content_ar else "en", "counts_in_mastery": False}
+
+
+def record_exit_answer(s: Session, sess: AssessmentSession, *, item_id: uuid.UUID, answer: str) -> dict:
+    st = s.get(Student, sess.student_id)
+    it = s.get(Item, item_id)
+    if st is None or it is None or it not in _eligible_for_student(s, st):
+        raise SchoolItemError("question de sortie non disponible pour cet élève")
+    if s.execute(select(SchoolItemResponse.id).where(SchoolItemResponse.item_id == it.id,
+                                                     SchoolItemResponse.student_id == st.id)).first():
+        raise SchoolItemError("déjà répondu")
+    ok = school_checks.is_correct(it.answer_format.value, it.content_en.get("answer", ""), answer)
+    s.add(SchoolItemResponse(item_id=it.id, student_id=st.id, school_id=st.school_id, session_id=sess.id,
+                             is_correct=ok, selected=(answer or "")[:200]))
+    it.n_responses = (it.n_responses or 0) + 1        # compteur du seuil Q7 (class_use uniquement)
+    s.flush()
+    return {"is_correct": ok, "counts_in_mastery": False}
+
+
+# --- E3 · difficulté estimée au passage en mesure -----------------------------------------
+
+def estimated_difficulty(s: Session, item: Item) -> Optional[dict]:
+    """Difficulté Elo estimée depuis les réponses de sortie : d = ā + 400·log10((1−p)/p), avec ā
+    l'estimation moyenne des répondants sur la compétence (1500 si inconnue) et p le taux de
+    réussite borné à [0,05 ; 0,95]. Déterministe ; consigné dans la provenance."""
+    rows = s.execute(select(SchoolItemResponse.student_id, SchoolItemResponse.is_correct)
+                     .where(SchoolItemResponse.item_id == item.id)).all()
+    if not rows:
+        return None
+    p = sum(1 for _, ok in rows if ok) / len(rows)
+    pc = min(0.95, max(0.05, p))
+    abil = []
+    for sid, _ in rows:
+        ab = s.get(StudentCompetencyAbility, (sid, item.competency_id))
+        abil.append(ab.ability_elo if ab else float(ELO_START))
+    mean_a = sum(abil) / len(abil)
+    d = mean_a + 400.0 * math.log10((1 - pc) / pc)
+    return {"difficulty": round(d, 1), "success_rate": round(p, 3), "n": len(rows), "mean_ability": round(mean_a, 1)}

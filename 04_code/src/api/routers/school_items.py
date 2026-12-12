@@ -1,0 +1,185 @@
+"""Phase E — items d'école (E1), bibliothèque et question de sortie (E2).
+
+- `POST /school-items/check` : contrôles automatiques d'un brouillon (rien n'est enregistré).
+- `POST /school-items` : crée l'item (`class_use`), refusé si un contrôle est bloquant.
+- `GET /school-items?competency_id=` : bibliothèque visible par l'appelant.
+- `GET /school-items/{id}`, `PATCH /school-items/{id}`, `DELETE /school-items/{id}`.
+- `POST /school-items/{id}/check` : rejoue les contrôles sur un item enregistré.
+- `GET /sessions/{id}/exit-question`, `POST /sessions/{id}/exit-answer` : question de sortie de
+  l'élève, HORS MESURE.
+Le passage en mesure (E3) passe par `POST /items/{id}/transition` (file de revue).
+"""
+from __future__ import annotations
+
+import uuid
+from typing import List, Optional
+
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel
+from sqlalchemy.orm import Session
+
+from src.api import school_items_service as svc
+from src.api.deps import get_context, get_db, get_live_school
+from src.audit import log_action
+from src.models.base import ItemOrigin, Role, utcnow
+from src.models.item import Item
+from src.models.session import AssessmentSession
+from src.rbac.authz import UserContext, is_super
+
+router = APIRouter()
+
+
+class DraftIn(BaseModel):
+    answer_format: str
+    stem_en: str
+    answer: str
+    options: Optional[List[str]] = None
+    stem_ar: Optional[str] = None
+
+
+class SchoolItemIn(DraftIn):
+    school_id: uuid.UUID
+    competency_id: uuid.UUID
+    options_ar: Optional[List[str]] = None
+    share_scope: str = "private"
+
+
+class SchoolItemPatch(BaseModel):
+    share_scope: Optional[str] = None
+    stem_en: Optional[str] = None
+    answer: Optional[str] = None
+    options: Optional[List[str]] = None
+    stem_ar: Optional[str] = None
+
+
+def _item_or_404(s: Session, ctx: UserContext, item_id: uuid.UUID) -> Item:
+    it = s.get(Item, item_id)
+    if it is None or it.origin != ItemOrigin.SCHOOL or it.deleted_at is not None:
+        raise HTTPException(status_code=404, detail="exercice introuvable")
+    if not svc.can_see(s, ctx, it):
+        raise HTTPException(status_code=403, detail="exercice réservé à son auteur ou à son école")
+    return it
+
+
+def _out(s: Session, ctx: UserContext, it: Item) -> dict:
+    out = svc.payload(s, it)
+    out["mine"] = it.owner_user_id == ctx.user_id
+    out["can_edit"] = svc.can_edit(ctx, it)
+    return out
+
+
+@router.post("/school-items/check")
+def school_item_check_draft_ep(body: DraftIn, ctx: UserContext = Depends(get_context)):
+    if not ctx.has(Role.TEACHER, Role.DEPT_LEAD, Role.SUPER_ADMIN):
+        raise HTTPException(status_code=403, detail="réservé aux enseignants")
+    return svc.check_draft(stem_en=body.stem_en, answer=body.answer, answer_format=body.answer_format,
+                           options=body.options, stem_ar=body.stem_ar)
+
+
+@router.post("/school-items", status_code=201)
+def school_item_create_ep(body: SchoolItemIn, ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+    get_live_school(s, body.school_id)
+    if not svc.can_author(s, ctx, body.school_id):
+        raise HTTPException(status_code=403, detail="réservé aux enseignants de cette école")
+    try:
+        it = svc.create_item(s, ctx, school_id=body.school_id, competency_id=body.competency_id,
+                             answer_format=body.answer_format, stem_en=body.stem_en, answer=body.answer,
+                             options=body.options, stem_ar=body.stem_ar, options_ar=body.options_ar,
+                             share_scope=body.share_scope)
+    except svc.SchoolItemError as e:
+        s.rollback()
+        raise HTTPException(status_code=422, detail=str(e))
+    log_action(s, action="school_item.create", school_id=body.school_id, user_id=ctx.user_id,
+               resource_type="item", resource_id=it.id, details={"share_scope": it.share_scope})
+    s.commit()
+    return _out(s, ctx, it)
+
+
+@router.get("/school-items")
+def school_items_list_ep(competency_id: Optional[uuid.UUID] = None, ctx: UserContext = Depends(get_context),
+                         s: Session = Depends(get_db)):
+    items = svc.visible_items(s, ctx, competency_id=competency_id)
+    return {"items": [_out(s, ctx, it) for it in items], "min_responses": svc.min_responses()}
+
+
+@router.get("/school-items/{item_id}")
+def school_item_get_ep(item_id: uuid.UUID, ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+    return _out(s, ctx, _item_or_404(s, ctx, item_id))
+
+
+@router.post("/school-items/{item_id}/check")
+def school_item_check_ep(item_id: uuid.UUID, ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+    it = _item_or_404(s, ctx, item_id)
+    en, ar = it.content_en or {}, it.content_ar or {}
+    return svc.check_draft(stem_en=en.get("stem", ""), answer=en.get("answer", ""),
+                           answer_format=it.answer_format.value, options=en.get("options"), stem_ar=ar.get("stem"))
+
+
+@router.patch("/school-items/{item_id}")
+def school_item_patch_ep(item_id: uuid.UUID, body: SchoolItemPatch, ctx: UserContext = Depends(get_context),
+                         s: Session = Depends(get_db)):
+    it = _item_or_404(s, ctx, item_id)
+    if not svc.can_edit(ctx, it):
+        raise HTTPException(status_code=403, detail="réservé à l'auteur")
+    try:
+        svc.update_item(s, it, **body.model_dump(exclude_unset=True))
+    except svc.SchoolItemError as e:
+        s.rollback()
+        raise HTTPException(status_code=422, detail=str(e))
+    log_action(s, action="school_item.update", school_id=it.owner_school_id, user_id=ctx.user_id,
+               resource_type="item", resource_id=it.id)
+    s.commit()
+    return _out(s, ctx, it)
+
+
+@router.delete("/school-items/{item_id}")
+def school_item_delete_ep(item_id: uuid.UUID, ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+    """Retrait (soft delete) par l'auteur, tant que l'item n'est pas entré en revue."""
+    it = _item_or_404(s, ctx, item_id)
+    if not svc.can_edit(ctx, it):
+        raise HTTPException(status_code=403, detail="réservé à l'auteur")
+    if it.status.value != "class_use" and not is_super(ctx):
+        raise HTTPException(status_code=409, detail="item en revue ou en mesure : passer par la file de revue")
+    it.deleted_at = utcnow()
+    log_action(s, action="school_item.delete", school_id=it.owner_school_id, user_id=ctx.user_id,
+               resource_type="item", resource_id=it.id)
+    s.commit()
+    return {"deleted": str(it.id)}
+
+
+# --- question de sortie (élève) -------------------------------------------------------
+
+def _own_session(s: Session, ctx: UserContext, session_id: uuid.UUID) -> AssessmentSession:
+    sess = s.get(AssessmentSession, session_id)
+    if sess is None:
+        raise HTTPException(status_code=404, detail="session introuvable")
+    if not (Role.STUDENT in ctx.roles and sess.student_id == ctx.own_student_id):
+        raise HTTPException(status_code=403, detail="réservé à l'élève de cette session")
+    if sess.status != "completed":
+        raise HTTPException(status_code=409, detail="la question de sortie vient en fin de session")
+    return sess
+
+
+class ExitAnswerIn(BaseModel):
+    item_id: uuid.UUID
+    answer: str
+
+
+@router.get("/sessions/{session_id}/exit-question")
+def exit_question_ep(session_id: uuid.UUID, lang: str = "en", ctx: UserContext = Depends(get_context),
+                     s: Session = Depends(get_db)):
+    sess = _own_session(s, ctx, session_id)
+    return {"question": svc.exit_question(s, sess, lang=lang)}
+
+
+@router.post("/sessions/{session_id}/exit-answer")
+def exit_answer_ep(session_id: uuid.UUID, body: ExitAnswerIn, ctx: UserContext = Depends(get_context),
+                   s: Session = Depends(get_db)):
+    sess = _own_session(s, ctx, session_id)
+    try:
+        res = svc.record_exit_answer(s, sess, item_id=body.item_id, answer=body.answer)
+    except svc.SchoolItemError as e:
+        s.rollback()
+        raise HTTPException(status_code=409, detail=str(e))
+    s.commit()
+    return res

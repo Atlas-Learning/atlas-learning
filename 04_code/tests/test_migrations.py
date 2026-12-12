@@ -730,6 +730,32 @@ def test_0034_school_family_mail_reversible():
             os.environ["DATABASE_URL"] = old_env
         os.unlink(tmp.name)
 
+
+def test_0035_0036_school_items_reversible():
+    tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False); tmp.close()
+    url = f"sqlite:///{tmp.name}"
+    old_env = os.environ.get("DATABASE_URL")
+    os.environ["DATABASE_URL"] = url
+    try:
+        cfg = _alembic_cfg()
+        command.upgrade(cfg, "0036_school_items")
+        engine = sa.create_engine(url)
+        insp = sa.inspect(engine)
+        assert {"owner_user_id", "share_scope"} <= {c["name"] for c in insp.get_columns("item")}
+        assert "school_item_response" in insp.get_table_names()
+        command.downgrade(cfg, "0034_school_family_mail")
+        insp = sa.inspect(engine)
+        assert "school_item_response" not in insp.get_table_names()
+        assert not ({"owner_user_id", "share_scope"} & {c["name"] for c in insp.get_columns("item")})
+        command.upgrade(cfg, "head")
+        engine.dispose()
+    finally:
+        if old_env is None:
+            os.environ.pop("DATABASE_URL", None)
+        else:
+            os.environ["DATABASE_URL"] = old_env
+        os.unlink(tmp.name)
+
 if __name__ == "__main__":
     fns = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     passed = 0

@@ -145,6 +145,7 @@ def test_a2_resolve_flag_never_bypasses_allowed_transitions():
     from src.models.org import AppUser
     assert ALLOWED_TRANSITIONS == {
         ItemStatus.AI_GENERATED: {ItemStatus.HUMAN_REVIEWED},
+        ItemStatus.CLASS_USE: {ItemStatus.HUMAN_REVIEWED},      # refonte E3 (garde : seuil Q7)
         ItemStatus.HUMAN_REVIEWED: {ItemStatus.LINGUIST_VALIDATED},
         ItemStatus.LINGUIST_VALIDATED: {ItemStatus.ACTIVE},
         ItemStatus.ACTIVE: {ItemStatus.QUARANTINED},

@@ -22,15 +22,31 @@ from src.models.item import Item, ItemContent, ItemFlag
 # quarantined : sortie/réhabilitation du pool. Aucun saut d'étape.
 ALLOWED_TRANSITIONS = {
     ItemStatus.AI_GENERATED: {ItemStatus.HUMAN_REVIEWED},
+    # Refonte E3 : un item d'école en usage de classe entre dans la revue (puis le cycle normal)
+    # seulement après assez de réponses de sortie (garde ci-dessous, seuil Q7).
+    ItemStatus.CLASS_USE: {ItemStatus.HUMAN_REVIEWED},
     ItemStatus.HUMAN_REVIEWED: {ItemStatus.LINGUIST_VALIDATED},
     ItemStatus.LINGUIST_VALIDATED: {ItemStatus.ACTIVE},
     ItemStatus.ACTIVE: {ItemStatus.QUARANTINED},
     ItemStatus.QUARANTINED: {ItemStatus.ACTIVE},
 }
 
+def _school_item_ready(it) -> bool:
+    """class_use → human_reviewed : au moins SCHOOL_ITEM_MIN_RESPONSES réponses de sortie (Q7)."""
+    if it.status != ItemStatus.CLASS_USE:
+        return True
+    from src.api.school_items_service import min_responses
+    return (it.n_responses or 0) >= min_responses()
+
+
 # Préconditions par statut cible. L'AR doit être validée pour franchir l'étape linguiste.
 TRANSITION_GUARDS = {
     ItemStatus.LINGUIST_VALIDATED: lambda it: bool(it.ar_validated and it.content_ar),
+    ItemStatus.HUMAN_REVIEWED: _school_item_ready,
+}
+GUARD_MESSAGES = {
+    ItemStatus.LINGUIST_VALIDATED: "AR non validée : ar_validated requis.",
+    ItemStatus.HUMAN_REVIEWED: "item d'école : pas encore assez de réponses de sortie (seuil Q7).",
 }
 
 
@@ -92,10 +108,31 @@ def promote(session: Session, item: Item, target: ItemStatus, reviewer: str) -> 
     if guard is not None and not guard(item):
         raise InvalidTransition(
             f"{item.status.value} → {target.value} bloqué : précondition non remplie "
-            "(AR non validée : ar_validated requis)."
+            f"({GUARD_MESSAGES.get(target, 'garde')})"
         )
     item.status = target
     _stamp_reviewer(item, reviewer)
+    session.commit()
+    return item
+
+
+def promote_school_item(session: Session, item: Item, reviewer: str) -> Item:
+    """E3 · class_use → human_reviewed (machine à états, garde du seuil Q7), puis calibration de
+    départ : difficulté estimée depuis les réponses de sortie, compteur et calibration remis à zéro
+    (les réponses de sortie ne pèsent jamais sur difficulty_elo : elles n'étaient pas des mesures)."""
+    from src.api.school_items_service import estimated_difficulty
+    if item.status != ItemStatus.CLASS_USE:
+        raise InvalidTransition("pas un item d'école en usage de classe")
+    est = estimated_difficulty(session, item)
+    promote(session, item, ItemStatus.HUMAN_REVIEWED, reviewer=reviewer)
+    if est is not None:
+        item.difficulty_prior = est["difficulty"]
+        item.difficulty_elo = est["difficulty"]
+    item.n_responses = 0
+    item.calibration_reset_at = utcnow()
+    prov = dict(item.provenance or {})
+    prov["school_calibration"] = est
+    item.provenance = prov
     session.commit()
     return item
 

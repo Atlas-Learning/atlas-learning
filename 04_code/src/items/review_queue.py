@@ -86,6 +86,10 @@ def allowed_actions(ctx: UserContext, item: Item, open_flags: int) -> List[str]:
         return acts
     if item.status == ItemStatus.AI_GENERATED:
         acts.append("approve")
+    if item.status == ItemStatus.CLASS_USE:
+        from src.api.school_items_service import min_responses
+        if (item.n_responses or 0) >= min_responses():
+            acts.append("promote_school")             # E3 : entrée en revue après le seuil Q7
     if item.status == ItemStatus.ACTIVE:
         acts.append("quarantine")
     acts.append("reject")
@@ -104,6 +108,8 @@ def allowed_actions(ctx: UserContext, item: Item, open_flags: int) -> List[str]:
 
 
 def action_for_transition(item: Item, target: ItemStatus) -> Optional[str]:
+    if target == ItemStatus.HUMAN_REVIEWED and item.status == ItemStatus.CLASS_USE:
+        return "promote_school"
     if target == ItemStatus.ACTIVE:
         if item.status == ItemStatus.QUARANTINED:
             return "rehabilitate"

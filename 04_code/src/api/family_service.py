@@ -3,8 +3,9 @@ l'aperçu sur la fiche élève (E6) et le message mensuel (`src/notify/family.py
 
 Règles produit (01-produit) : sans note, sans comparaison, sans classement ; une activité de
 5 minutes ; bilingue. On montre :
-- **débloqué ce mois** : preuves `unlocked` (re-mesure après une leçon) dont le re-check est clos
-  dans le mois, puis les compétences MESURÉES et maîtrisées pour la première fois ce mois-ci ;
+- **débloqué ce mois** : UNIQUEMENT les preuves `unlocked` (re-mesure après une leçon) dont le
+  re-check est clos dans le mois (Q20, tranché le 2026-12-12 : on ne dit jamais aux parents une
+  chose incertaine ; « maîtrisée à la dernière mesure » ne prouve pas que c'est nouveau) ;
 - **en cours** : la cause racine prioritaire du diagnostic, avec « attendu à ce stade du niveau »
   (compétence du niveau de la classe ou au-delà) ou « une étape d'un niveau antérieur », et si
   l'enseignant y travaille en classe cette semaine (membre actif d'une action du plan) ;
@@ -28,12 +29,10 @@ from src.api.views_service import _home_activity, student_profile
 from src.models.base import CheckInStatus, PlanActionStatus, PlanStatus, ProofOutcome, ensure_utc, utcnow
 from src.models.checkin import CheckIn
 from src.models.competency import Competency
-from src.models.measurement import School, Student, StudentCompetencyAbility
+from src.models.measurement import School, Student
 from src.models.org import Classroom
 from src.models.plan import PlanAction, PlanActionMember, Proof, WeeklyPlan
-from src.restitution.diagnosis import MASTERY_ELO
 
-CONFIDENCE_THRESHOLD = 0.5
 HOME_MINUTES = 5
 TERM_DAYS = 90
 
@@ -52,18 +51,6 @@ def _unlocked_proofs(s: Session, student_id: uuid.UUID, lo: datetime, hi: dateti
         at = ensure_utc(ci.closed_at) if ci is not None and ci.status == CheckInStatus.CLOSED and ci.closed_at else None
         if at is not None and lo <= at < hi and pr.competency_id not in out:
             out.append(pr.competency_id)
-    return out
-
-
-def _newly_mastered(s: Session, student_id: uuid.UUID, lo: datetime, hi: datetime) -> List[uuid.UUID]:
-    """Compétences mesurées (réponses directes, confiance ≥ 0,5) et maîtrisées, dont la dernière
-    mesure tombe dans la fenêtre. Approximation de « maîtrisée ce mois-ci » : l'historique Elo
-    n'est pas conservé ligne à ligne. [À CLARIFIER] si la famille ne doit voir que les preuves."""
-    out = []
-    for ab in s.execute(select(StudentCompetencyAbility).where(StudentCompetencyAbility.student_id == student_id)).scalars():
-        if (ab.n_direct > 0 and ab.confidence >= CONFIDENCE_THRESHOLD and ab.ability_elo >= MASTERY_ELO
-                and ab.last_measured_at is not None and lo <= ensure_utc(ab.last_measured_at) < hi):
-            out.append(ab.competency_id)
     return out
 
 
@@ -99,15 +86,12 @@ def family_summary(s: Session, student_id: uuid.UUID, *, month: Optional[date] =
     hi = datetime(dept.next_month(m).year, dept.next_month(m).month, 1, tzinfo=timezone.utc)
     comps = {c.id: c for c in s.execute(select(Competency)).scalars()}
 
-    after_lesson = _unlocked_proofs(s, student_id, lo, hi)
-    measured = [cid for cid in _newly_mastered(s, student_id, lo, hi) if cid not in after_lesson]
-    unlocked = ([{**_comp(comps[c]), "source": "after_lesson"} for c in after_lesson if c in comps]
-                + [{**_comp(comps[c]), "source": "measured"} for c in measured if c in comps])
+    unlocked = [{**_comp(comps[c]), "source": "after_lesson"}
+                for c in _unlocked_proofs(s, student_id, lo, hi) if c in comps]
 
     term_lo = datetime.combine(today - timedelta(days=TERM_DAYS), datetime.min.time(), tzinfo=timezone.utc)
     term_hi = datetime.combine(today + timedelta(days=1), datetime.min.time(), tzinfo=timezone.utc)
-    term: Set[uuid.UUID] = set(_unlocked_proofs(s, student_id, term_lo, term_hi)) | set(
-        _newly_mastered(s, student_id, term_lo, term_hi))
+    term: Set[uuid.UUID] = set(_unlocked_proofs(s, student_id, term_lo, term_hi))
 
     profile = student_profile(s, student_id)
     working = None

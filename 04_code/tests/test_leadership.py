@@ -37,10 +37,13 @@ def test_evidence_by_grade_counts_loops_unlocks_and_active_teachers():
         r = client.get(f"/schools/{ids['a1']}/evidence?{WIN}", headers=auth(ids["ped"]))
         assert r.status_code == 200
         body = r.json()
-        assert body["teachers"] == {"active": 1, "total": 2}          # t4a actif ; t4b assigné, inactif
+        # Q18 : MAU / QAU mesurés à la fin de la fenêtre (30 novembre) — t4a a ouvert un check-in le 6
+        assert body["teachers"] == {"mau": 1, "qau": 1, "total": 2}
+        assert body["students"]["mau"] == 2 and body["students"]["total"] == 18   # réponses de novembre
         assert body["loops_closed"] == 1 and body["unlocks"] == 2 and body["rechecked"] == 2
         g4, g5 = body["grades"]
         assert g4["grade"] == 4 and g4["classes_total"] == 3 and g4["classes_active"] == 1
+        assert g4["classes_active_quarter"] == 1
         assert g4["unlocks"] == 2 and g4["skills_total"] == 3 and g4["skills_measured"] == 3   # R4, B4 (nov), F4 (oct)
         assert g4["common_cause"]["code"] == "M.G4.EQ"                 # 3 classes sur 3
         assert g5["grade"] == 5 and g5["common_cause"] is None and g5["unlocks"] == 0
@@ -102,7 +105,8 @@ def test_classes_usage_statuses_and_licence():
         rows = {r["name"]: r for r in body["classes"]}
         # les check-ins de la fixture datent de novembre 2026 : « idle » si plus de 30 jours, selon l'horloge
         assert rows["4A"]["last_checkin_at"].startswith("2026-11-06")
-        assert rows["4A"]["status"] in ("active", "idle")
+        assert rows["4A"]["status"] in ("active_month", "active_quarter", "inactive")
+        assert body["activity"]["teachers"]["total"] == 2 and body["windows"]["month_days"] == 30
         assert rows["4B"]["status"] == "teacher_invited"               # enseignant assigné, aucun check-in
         assert rows["5A"]["status"] == "not_started"                   # aucun enseignant
         assert rows["4A"]["roster"] == "manual" and rows["4A"]["n_students"] == 6
@@ -117,9 +121,11 @@ def test_classes_usage_status_with_fixed_clock():
     try:
         now = datetime(2026, 11, 20, tzinfo=timezone.utc)
         rows = {r["name"]: r for r in lead.classes_usage(s, ids["a1"], now=now)["classes"]}
-        assert rows["4A"]["status"] == "active" and rows["4C"]["status"] == "not_started"
-        later = {r["name"]: r for r in lead.classes_usage(s, ids["a1"], now=datetime(2027, 2, 1, tzinfo=timezone.utc))["classes"]}
-        assert later["4A"]["status"] == "idle"
+        assert rows["4A"]["status"] == "active_month" and rows["4C"]["status"] == "not_started"
+        mid = {r["name"]: r for r in lead.classes_usage(s, ids["a1"], now=datetime(2027, 1, 15, tzinfo=timezone.utc))["classes"]}
+        assert mid["4A"]["status"] == "active_quarter"
+        later = {r["name"]: r for r in lead.classes_usage(s, ids["a1"], now=datetime(2027, 3, 1, tzinfo=timezone.utc))["classes"]}
+        assert later["4A"]["status"] == "inactive"
     finally:
         teardown()
 
@@ -140,5 +146,20 @@ def test_rbac_evidence_and_usage():
         for who in ("ga", "t4a", "lead", "parent"):
             assert us(who) == 403, who
         assert us("it", "b1") == 403 and us("ped", "a2") == 403
+    finally:
+        teardown()
+
+
+def test_q19_direction_keeps_class_plans_and_proofs_but_not_other_schools():
+    """Q19 (tranché le 2026-12-12) : la direction de l'école lit les plans et les cartes de preuve
+    de ses classes. Le groupe scolaire non (il lit par école), ni la direction d'une autre école."""
+    client, ids, _ = build()
+    try:
+        h = auth(ids["ped"])
+        assert client.get(f"/classrooms/{ids['c4a']}/plan", headers=h).status_code == 200
+        assert client.get(f"/plan-actions/{ids['a_done']}/proof", headers=h).status_code == 200
+        assert client.get(f"/classrooms/{ids['c4a']}/proofs", headers=h).status_code == 200
+        assert client.get(f"/classrooms/{ids['c4a']}/plan", headers=auth(ids["ga"])).status_code == 403
+        assert client.get(f"/classrooms/{ids['c4x']}/plan", headers=h).status_code == 403
     finally:
         teardown()

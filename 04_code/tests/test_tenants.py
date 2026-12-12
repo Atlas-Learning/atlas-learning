@@ -21,7 +21,9 @@ def test_tenant_rows_and_pilot_week():
         a = rows["Groupe A"]
         assert a["stage"] == "pilot" and a["pilot"] == {"week": 4, "of": 8, "ended": False}
         assert [x["name"] for x in a["schools"]] == ["A1", "A2"] and a["n_students"] == 22
-        assert a["looping"] == {"active": 1, "total": 5}                  # 4A : check-in le 6 novembre
+        u = a["usage"]                                                     # Q18 : MAU / QAU au 10 novembre
+        assert u["classes"] == {"mau": 1, "qau": 1, "total": 5}           # 4A : check-in le 6 novembre
+        assert u["teachers"] == {"mau": 1, "qau": 1, "total": 3}
         assert rows["Groupe B"]["pilot"] is None
     finally:
         teardown()
@@ -43,7 +45,7 @@ def test_pilot_criteria_patch_validation_and_report_draft():
         assert ind["loops_closed"] == 1 and ind["unlocks"] == 2 and ind["rechecked"] == 2
         draft = body["report_draft"]
         assert "Pilot report (draft) — Groupe A" in draft and "2 of 2" in draft
-        assert "No efficacy gain is claimed" in draft and "Weekly loop in most classes: on track" in draft
+        assert "MAU" in draft and "No efficacy gain is claimed" in draft and "Weekly loop in most classes: on track" in draft
         assert "t4a@" not in draft and "@" not in draft
         for bad in ({"stage": "won"}, {"pilot_criteria": [{"label": "", "status": "met"}]},
                     {"pilot_criteria": [{"label": "x", "status": "great"}]},

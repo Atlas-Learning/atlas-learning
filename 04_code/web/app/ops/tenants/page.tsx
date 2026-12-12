@@ -80,6 +80,7 @@ function TenantsView() {
                 <th className="px-2 py-2 text-start font-semibold">{t("tenants.col.stage")}</th>
                 <th className="px-2 py-2 text-center font-semibold">{t("tenants.col.students")}</th>
                 <th className="px-2 py-2 text-start font-semibold">{t("tenants.col.looping")}</th>
+                <th className="px-2 py-2 text-start font-semibold">{t("tenants.col.students_active")}</th>
               </tr>
             </thead>
             <tbody>
@@ -99,9 +100,18 @@ function TenantsView() {
                   <td className="tabular-nums px-2 py-3 text-sand-700">{stageText(r)}</td>
                   <td className="num px-2 py-3 text-center text-sand-600">{r.n_students}</td>
                   <td className="tabular-nums px-2 py-3 text-sand-600">
-                    {r.looping.total === 0
-                      ? t("tenants.notstarted")
-                      : fill(t("evidence.of"), { a: r.looping.active, n: r.looping.total })}
+                    {r.usage.teachers.total === 0 ? (
+                      t("tenants.notstarted")
+                    ) : (
+                      <span className="num">
+                        {r.usage.teachers.mau} · {r.usage.teachers.qau}
+                        <span className="text-sand-400"> / {r.usage.teachers.total}</span>
+                      </span>
+                    )}
+                  </td>
+                  <td className="num px-2 py-3 text-sand-600">
+                    {r.usage.students.mau} · {r.usage.students.qau}
+                    <span className="text-sand-400"> / {r.usage.students.total}</span>
                   </td>
                 </tr>
               ))}
@@ -237,7 +247,13 @@ function PilotPanel({ organizationId, onSaved }: { organizationId: string; onSav
           <SectionTitle title={t("tenants.indicators")} />
           <ul className="tabular-nums space-y-2 text-sm text-sand-700">
             <li>
-              <b>{fill(t("evidence.of"), { a: ind.looping.active, n: ind.looping.total })}</b> {t("tenants.ind.looping")}
+              <b className="num">{ind.usage.teachers.mau} · {ind.usage.teachers.qau} / {ind.usage.teachers.total}</b> {t("tenants.ind.teachers")}
+            </li>
+            <li>
+              <b className="num">{ind.usage.students.mau} · {ind.usage.students.qau} / {ind.usage.students.total}</b> {t("tenants.ind.students")}
+            </li>
+            <li>
+              <b className="num">{ind.usage.classes.mau} · {ind.usage.classes.qau} / {ind.usage.classes.total}</b> {t("tenants.ind.classes")}
             </li>
             <li>
               <b>{ind.loops_closed}</b> {t("tenants.ind.loops")}

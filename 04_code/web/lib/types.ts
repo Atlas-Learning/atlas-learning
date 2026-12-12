@@ -688,10 +688,17 @@ export interface DepartmentReview {
 }
 
 // Refonte phase D — D1 preuves par niveau, D2 classes et licences (usage seulement).
+// Q18 : usage en MAU (30 jours) / QAU (90 jours).
+export interface ActiveCount {
+  mau: number;
+  qau: number;
+  total: number;
+}
 export interface SchoolEvidenceGrade {
   grade: number;
   classes_total: number;
   classes_active: number;
+  classes_active_quarter: number;
   n_students: number;
   skills_measured: number;
   skills_total: number;
@@ -702,7 +709,8 @@ export interface SchoolEvidenceGrade {
 export interface SchoolEvidence {
   school_id: string;
   window: { since: string; until: string };
-  teachers: { active: number; total: number };
+  teachers: ActiveCount;
+  students: ActiveCount;
   loops_closed: number;
   unlocks: number;
   rechecked: number;
@@ -731,7 +739,7 @@ export interface EvidencePack extends SchoolEvidence {
   coverage: { grade: number; measured: number; estimated_only: number; not_measured: number }[];
   notice: string;
 }
-export type ClassUsageStatus = "active" | "idle" | "teacher_invited" | "not_started";
+export type ClassUsageStatus = "active_month" | "active_quarter" | "inactive" | "teacher_invited" | "not_started";
 export interface ClassesUsage {
   school_id: string;
   licence: {
@@ -755,7 +763,8 @@ export interface ClassesUsage {
     last_checkin_at: string | null;
   }[];
   counts: Partial<Record<ClassUsageStatus, number>>;
-  active_window_days: number;
+  activity: { teachers: ActiveCount; students: ActiveCount };
+  windows: { month_days: number; quarter_days: number };
 }
 
 // Refonte phase D — G1 vue multi-écoles (agrégats par école, comparaison sur le graphe).
@@ -771,6 +780,9 @@ export interface OrganizationOverview {
     grades: number[];
     classes_total: number;
     classes_active: number;
+    classes_active_quarter: number;
+    teachers: ActiveCount;
+    students: ActiveCount;
     n_students: number;
     unlocks: number;
     unlocks_per_student: number | null;
@@ -784,7 +796,15 @@ export interface OrganizationOverview {
     n_curricula: number;
     students: number;
   }[];
-  totals: { schools: number; students: number; classes_active: number; classes_total: number; unlocks: number };
+  totals: {
+    schools: number;
+    students: number;
+    classes_active: number;
+    classes_total: number;
+    unlocks: number;
+    teachers_active: ActiveCount;
+    students_active: ActiveCount;
+  };
 }
 
 // Refonte phase D — P1 résumé famille (sans note, sans comparaison).
@@ -792,7 +812,7 @@ export interface FamilySummary {
   student_id: string;
   school_name: string | null;
   month: string;
-  unlocked_this_month: (DeptCompRef & { source: "after_lesson" | "measured" })[];
+  unlocked_this_month: (DeptCompRef & { source: "after_lesson" })[]; // Q20 : déblocages prouvés seulement
   working_on: {
     root_cause: DeptCompRef;
     shows_in: DeptCompRef | null;
@@ -871,7 +891,7 @@ export interface TenantRow {
   pilot: { week: number; of: number | null; ended: boolean } | null;
   n_students: number;
   seats: number | null;
-  looping: { active: number; total: number };
+  usage: { classes: ActiveCount; teachers: ActiveCount; students: ActiveCount };
   n_criteria: number;
 }
 export interface TenantPilot {
@@ -884,11 +904,10 @@ export interface TenantPilot {
   pilot: { week: number; of: number | null; ended: boolean } | null;
   criteria: PilotCriterion[];
   indicators: {
-    looping: { active: number; total: number };
+    usage: { classes: ActiveCount; teachers: ActiveCount; students: ActiveCount };
     loops_closed: number;
     unlocks: number;
     rechecked: number;
-    teachers: { active: number; total: number };
     it_warnings: number;
     it_blocking: boolean;
     window: { since: string; until: string };

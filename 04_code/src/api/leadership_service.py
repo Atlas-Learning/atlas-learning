@@ -5,10 +5,9 @@ enseignant ni par classe. Les résultats (déblocages, compétences mesurées, c
 effet des leçons) sont agrégés PAR NIVEAU ; l'adoption (enseignants actifs) est un TOTAL d'école ;
 seul l'USAGE (statut d'installation, dernier check-in) est donné par classe (écran D2).
 
-Définitions (marquées [À CLARIFIER] tant que le produit ne les a pas validées) :
-- enseignant actif : a ouvert au moins un check-in pendant la fenêtre ;
-- classe active : au moins un check-in ouvert pendant la fenêtre (D1) / pendant les 30 derniers
-  jours (D2, statut d'usage) ;
+Définitions :
+- usage (Q18, tranché le 2026-12-12) : MAU / QAU, voir `src/api/activity.py` (enseignants, élèves
+  et classes actifs sur 30 et 90 jours) — une seule définition pour tous les écrans ;
 - boucle bouclée : action faite dont le re-check ciblé est clos pendant la fenêtre (01-produit) ;
 - déblocage mesuré : preuve `unlocked` dont le re-check est clos pendant la fenêtre ;
 - cause commune d'un niveau : racine présente dans les plans de la fenêtre d'au moins deux
@@ -24,6 +23,7 @@ from typing import Dict, List, Optional, Set, Tuple
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from src.api import activity
 from src.api import department_service as dept
 from src.api.views_service import school_framework
 from src.licensing.service import seat_usage
@@ -38,7 +38,6 @@ from src.models.plan import PlanAction, PlanActionMember, Proof, WeeklyPlan
 from src.restitution.diagnosis import MASTERY_ELO
 
 CONFIDENCE_THRESHOLD = 0.5
-USAGE_ACTIVE_DAYS = 30
 
 
 def _window(since: Optional[date], until: Optional[date], default_days: int) -> Tuple[datetime, datetime]:
@@ -91,14 +90,11 @@ def school_evidence(s: Session, school_id: uuid.UUID, *, since: Optional[date] =
     students_of = _students_of(s, class_ids)
 
     checkins = list(s.execute(select(CheckIn).where(CheckIn.school_id == school_id)).scalars()) if class_ids else []
-    opened = [c for c in checkins if c.classroom_id in grade_of and c.status != CheckInStatus.SCHEDULED
-              and _between(c.opened_at, lo, hi)]
-    active_classes = {c.classroom_id for c in opened}
 
-    # Adoption : total d'école uniquement.
-    teachers = set(s.execute(select(TeacherClassroom.user_id).where(
-        TeacherClassroom.classroom_id.in_(class_ids))).scalars()) if class_ids else set()
-    active_teachers = {c.created_by for c in opened if c.created_by in teachers}
+    # Usage (MAU / QAU, Q18) mesuré à la fin de la fenêtre ; adoption en total d'école uniquement.
+    ref = min(utcnow(), hi)
+    cls_act = activity.class_activity(s, class_ids, now=ref)
+    users = activity.active_users(s, [school_id], now=ref)
 
     # Plans, actions, preuves de l'école.
     plans = {p.id: p for p in s.execute(select(WeeklyPlan).where(WeeklyPlan.school_id == school_id)).scalars()}
@@ -176,7 +172,8 @@ def school_evidence(s: Session, school_id: uuid.UUID, *, since: Optional[date] =
         by_grade.append({
             "grade": g,
             "classes_total": len(cls_g),
-            "classes_active": sum(1 for c in cls_g if c.id in active_classes),
+            "classes_active": sum(1 for c in cls_g if c.id in cls_act["month"]),
+            "classes_active_quarter": sum(1 for c in cls_g if c.id in cls_act["quarter"]),
             "n_students": len(set().union(*[students_of[c.id] for c in cls_g])) if cls_g else 0,
             "skills_measured": len(measured_by_grade[g]),
             "skills_total": len(skills_by_grade.get(g, ())),
@@ -188,13 +185,15 @@ def school_evidence(s: Session, school_id: uuid.UUID, *, since: Optional[date] =
     return {
         "school_id": str(school_id),
         "window": {"since": lo.date().isoformat(), "until": (hi - timedelta(days=1)).date().isoformat()},
-        "teachers": {"active": len(active_teachers), "total": len(teachers)},
+        "teachers": users["teachers"],          # {mau, qau, total}
+        "students": users["students"],          # {mau, qau, total}
         "loops_closed": len(closed_in_window),
         "unlocks": sum(unlocks_by_grade.values()),
         "rechecked": sum(rechecked_by_grade.values()),
         "grades": by_grade,
         "definitions": {
-            "active_teacher": "opened at least one check-in in the window",
+            "mau": "active in the last 30 days (teachers: check-in or recorded action; students: answered)",
+            "qau": "active in the last 90 days",
             "loop_closed": "action taught, then targeted re-check closed in the window",
             "unlock": "re-measured after the lesson: root skill now mastered with confidence >= 0.5",
         },
@@ -298,7 +297,8 @@ def evidence_pack(s: Session, school_id: uuid.UUID, *, since: Optional[date] = N
 
 def classes_usage(s: Session, school_id: uuid.UUID, *, now: Optional[datetime] = None) -> dict:
     now = ensure_utc(now) or utcnow()
-    since = now - timedelta(days=USAGE_ACTIVE_DAYS)
+    month = now - timedelta(days=activity.MONTH_DAYS)
+    quarter = now - timedelta(days=activity.QUARTER_DAYS)
     school = s.get(School, school_id)
     org = s.get(Organization, school.organization_id) if school and school.organization_id else None
     classes = _live_classes(s, school_id)
@@ -308,20 +308,17 @@ def classes_usage(s: Session, school_id: uuid.UUID, *, now: Optional[datetime] =
     if class_ids:
         for (cid,) in s.execute(select(TeacherClassroom.classroom_id).where(TeacherClassroom.classroom_id.in_(class_ids))).all():
             teachers_of[cid] += 1
-    last: Dict[uuid.UUID, datetime] = {}
-    if class_ids:
-        for c in s.execute(select(CheckIn).where(CheckIn.classroom_id.in_(class_ids),
-                                                 CheckIn.status != CheckInStatus.SCHEDULED)).scalars():
-            at = ensure_utc(c.opened_at)
-            if at and (c.classroom_id not in last or at > last[c.classroom_id]):
-                last[c.classroom_id] = at
+    last = activity.class_last_checkin(s, class_ids)
     rows = []
     for c in classes:
         lc = last.get(c.id)
-        if lc is not None and lc >= since:
-            status = "active"
+        # statut d'usage (Q18) : actif ce mois (MAU), actif ce trimestre seulement (QAU), inactif
+        if lc is not None and lc >= month:
+            status = "active_month"
+        elif lc is not None and lc >= quarter:
+            status = "active_quarter"
         elif lc is not None:
-            status = "idle"
+            status = "inactive"
         elif teachers_of[c.id]:
             status = "teacher_invited"
         else:
@@ -344,5 +341,6 @@ def classes_usage(s: Session, school_id: uuid.UUID, *, now: Optional[datetime] =
         },
         "classes": rows,
         "counts": dict(Counter(r["status"] for r in rows)),
-        "active_window_days": USAGE_ACTIVE_DAYS,
+        "activity": activity.active_users(s, [school_id], now=now),
+        "windows": {"month_days": activity.MONTH_DAYS, "quarter_days": activity.QUARTER_DAYS},
     }

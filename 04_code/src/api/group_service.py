@@ -70,7 +70,9 @@ def organization_overview(s: Session, organization_id: uuid.UUID, *, since: Opti
             "curriculum": None if fw is None else {"key": fw.key, "name_en": fw.name_en, "name_ar": fw.name_ar},
             "grades": grades,
             "classes_total": sum(g["classes_total"] for g in ev["grades"]),
-            "classes_active": sum(g["classes_active"] for g in ev["grades"]),
+            "classes_active": sum(g["classes_active"] for g in ev["grades"]),            # ce mois (MAU)
+            "classes_active_quarter": sum(g["classes_active_quarter"] for g in ev["grades"]),
+            "teachers": ev["teachers"], "students": ev["students"],                     # {mau, qau, total}
             "n_students": n_students,
             "unlocks": ev["unlocks"],
             # déblocages par élève : sur le graphe commun ; None tant qu'aucune boucle n'a été bouclée
@@ -104,5 +106,7 @@ def organization_overview(s: Session, organization_id: uuid.UUID, *, since: Opti
         "totals": {"schools": len(rows), "students": sum(r["n_students"] for r in rows),
                    "classes_active": sum(r["classes_active"] for r in rows),
                    "classes_total": sum(r["classes_total"] for r in rows),
-                   "unlocks": sum(r["unlocks"] for r in rows)},
+                   "unlocks": sum(r["unlocks"] for r in rows),
+                   "teachers_active": {k: sum(r["teachers"][k] for r in rows) for k in ("mau", "qau", "total")},
+                   "students_active": {k: sum(r["students"][k] for r in rows) for k in ("mau", "qau", "total")}},
     }

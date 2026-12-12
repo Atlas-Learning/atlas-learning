@@ -89,10 +89,11 @@ function Report({ schoolId }: { schoolId: string }) {
       </header>
 
       <div className="grid gap-4 sm:grid-cols-3">
+        {/* Q18 : adoption en MAU / QAU, total d'école seulement. */}
         <Kpi
-          value={`${ev.teachers.active}`}
+          value={`${ev.teachers.mau}`}
           suffix={` / ${ev.teachers.total}`}
-          label={fill(t("evidence.kpi.teachers"), { a: ev.teachers.active, n: ev.teachers.total })}
+          label={`${t("evidence.kpi.teachers")} · ${fill(t("evidence.kpi.teachers.qau"), { n: ev.teachers.qau })}`}
         />
         <Kpi value={String(ev.loops_closed)} label={t("evidence.kpi.loops")} />
         <Kpi value={String(ev.unlocks)} label={t("evidence.kpi.unlocks")} accent />
@@ -108,7 +109,9 @@ function Report({ schoolId }: { schoolId: string }) {
               <thead>
                 <tr className="border-b border-sand-100 text-xs text-sand-500">
                   <th className="px-2 py-2 text-start font-semibold">{t("evidence.col.grade")}</th>
-                  <th className="px-2 py-2 text-start font-semibold">{t("evidence.col.classes")}</th>
+                  <th className="px-2 py-2 text-start font-semibold">
+                    {t("evidence.col.classes")} <span className="font-normal text-sand-400">({t("evidence.col.classes.hint")})</span>
+                  </th>
                   <th className="px-2 py-2 text-start font-semibold">{t("evidence.col.skills")}</th>
                   <th className="px-2 py-2 text-start font-semibold">{t("evidence.col.unlocks")}</th>
                   <th className="px-2 py-2 text-start font-semibold">{t("evidence.col.cause")}</th>
@@ -120,7 +123,10 @@ function Report({ schoolId }: { schoolId: string }) {
                     <td className="tabular-nums px-2 py-3 font-medium text-sand-800">
                       {t("evidence.col.grade")} {g.grade}
                     </td>
-                    <td className="tabular-nums px-2 py-3 text-sand-600">{fill(t("evidence.of"), { a: g.classes_active, n: g.classes_total })}</td>
+                    <td className="tabular-nums px-2 py-3 text-sand-600">
+                      {fill(t("evidence.of"), { a: g.classes_active, n: g.classes_total })}
+                      <span className="ms-1 text-xs text-sand-400">· {g.classes_active_quarter}</span>
+                    </td>
                     <td className="tabular-nums px-2 py-3 text-sand-600">{fill(t("evidence.of"), { a: g.skills_measured, n: g.skills_total })}</td>
                     <td className="num px-2 py-3 font-semibold text-teal-700">{g.unlocks}</td>
                     <td className="px-2 py-3">

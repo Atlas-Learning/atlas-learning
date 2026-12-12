@@ -36,6 +36,8 @@ def test_overview_per_school_and_common_causes():
         assert len(common) == 1 and common[0]["root_cause"]["code"] == "M.G4.EQ"
         assert common[0]["n_schools"] == 2 and set(common[0]["school_ids"]) == {str(ids["a1"]), str(ids["a2"])}
         assert body["totals"]["schools"] == 2 and body["totals"]["students"] == 22
+        assert a1["teachers"]["total"] == 2 and "mau" in a1["students"]                 # Q18 : MAU / QAU par école
+        assert body["totals"]["teachers_active"]["total"] == 3
         # invariant 4 : aucune classe, aucun enseignant
         raw = json.dumps(body)
         for k in ("c4a", "c4b", "c4c", "c4x", "t4a", "t4b", "t4x"):

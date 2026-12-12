@@ -78,7 +78,7 @@ function GroupView({ organizationId }: { organizationId: string }) {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Kpi value={data.totals.schools} label={t("group.kpi.schools")} />
         <Kpi value={data.totals.students} label={t("group.kpi.students")} />
-        <Kpi value={`${data.totals.classes_active} / ${data.totals.classes_total}`} label={t("group.kpi.classes")} />
+        <Kpi value={`${data.totals.teachers_active.mau} / ${data.totals.teachers_active.total}`} label={t("group.kpi.teachers")} />
         <Kpi value={data.totals.unlocks} label={t("group.kpi.unlocks")} />
       </div>
 
@@ -94,6 +94,7 @@ function GroupView({ organizationId }: { organizationId: string }) {
                   <th className="px-2 py-2 text-start font-semibold">{t("group.col.curriculum")}</th>
                   <th className="px-2 py-2 text-start font-semibold">{t("group.col.grades")}</th>
                   <th className="px-2 py-2 text-start font-semibold">{t("group.col.classes")}</th>
+                  <th className="px-2 py-2 text-start font-semibold">{t("group.col.teachers")}</th>
                   <th className="px-2 py-2 text-start font-semibold">{t("group.col.unlocks")}</th>
                   {top && <th className="px-2 py-2 text-start font-semibold">{label(top.root_cause)}</th>}
                   <th className="px-2 py-2" />
@@ -112,6 +113,10 @@ function GroupView({ organizationId }: { organizationId: string }) {
                       <td className="tabular-nums px-2 py-3 text-sand-600">{grades(sc.grades)}</td>
                       <td className="tabular-nums px-2 py-3 text-sand-600">
                         {fill(t("evidence.of"), { a: sc.classes_active, n: sc.classes_total })}
+                      </td>
+                      <td className="num px-2 py-3 text-sand-600">
+                        {sc.teachers.mau} · {sc.teachers.qau}
+                        <span className="text-sand-400"> / {sc.teachers.total}</span>
                       </td>
                       <td className="num px-2 py-3">
                         {hasData ? (

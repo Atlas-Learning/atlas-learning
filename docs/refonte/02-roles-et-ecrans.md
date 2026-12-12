@@ -23,9 +23,9 @@ L = lecture, E = écriture, — = aucun accès.
 
 | Objet | teacher | dept_lead | ped_admin | group_admin | it_admin | super_admin | content_reviewer | linguist |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| CheckIn de sa classe | E | L (ses niveaux) | — | — | — | L | — | — |
-| WeeklyPlan, PlanAction | E (ses classes) | L (ses niveaux) | — | — | — | L | — | — |
-| Proof par élève | L (ses classes) | L (ses niveaux) | — | — | — | L | — | — |
+| CheckIn de sa classe | E | L (ses niveaux) | L (son école, Q19) | — | — | L | — | — |
+| WeeklyPlan, PlanAction | E (ses classes) | L (ses niveaux) | L (son école, Q19) | — | — | L | — | — |
+| Proof par élève | L (ses classes) | L (ses niveaux) | L (son école, Q19) | — | — | L | — | — |
 | Proof agrégée par niveau | L | L | L | L (par école) | — | L | — | — |
 | DepartmentDecision | L | E | L | — | — | L | — | — |
 | Adoption (usage par classe) | — | L | L | L (par école) | L | L | — | — |
@@ -37,7 +37,7 @@ L = lecture, E = écriture, — = aucun accès.
 | Attribution dept_lead / group_admin (`/admin/roles`) | — | — | E (dept_lead de son école) | — | E (son organisation) | E | — | — |
 | Réglages SSO, roster, rétention | — | — | — | — | E | E | — | — |
 
-`ped_admin` ne voit jamais de résultat par enseignant ni par élève nominatif dans les vues agrégées (invariant 4).
+`ped_admin` ne voit jamais de résultat par enseignant ni par élève nominatif dans les vues agrégées (invariant 4). Il peut en revanche ouvrir une classe de son école et lire son plan et ses cartes de preuve (Q19, décision 2026-12-12) ; les écrans de direction restent par niveau, sans classement. Usage : MAU / QAU (Q18).
 
 ## Écrans
 

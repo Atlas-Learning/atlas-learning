@@ -21,8 +21,9 @@ export default function ClassesPage({ params }: { params: { schoolId: string } }
 }
 
 const STATUS_STYLE: Record<ClassUsageStatus, string> = {
-  active: "bg-teal-50 text-teal-700 ring-teal-100",
-  idle: "bg-gold-50 text-gold-700 ring-gold-200",
+  active_month: "bg-teal-50 text-teal-700 ring-teal-100",
+  active_quarter: "bg-brand-50 text-brand-700 ring-brand-100",
+  inactive: "bg-gold-50 text-gold-700 ring-gold-200",
   teacher_invited: "bg-brand-50 text-brand-700 ring-brand-100",
   not_started: "bg-sand-100 text-sand-600 ring-sand-200",
 };
@@ -56,6 +57,8 @@ function Classes({ schoolId }: { schoolId: string }) {
   const STAGES = { demo: "usage.stage.demo", onboarding: "usage.stage.onboarding", pilot: "usage.stage.pilot", licensed: "usage.stage.licensed" } as const;
   const stageKey = lic.stage && lic.stage in STAGES ? STAGES[lic.stage as keyof typeof STAGES] : null;
   const canSeeEvidence = me?.roles.some((r) => r === "ped_admin" || r === "super_admin");
+  // Q19 (tranché le 2026-12-12) : la direction ouvre le plan et les preuves d'une classe.
+  const canOpenClass = canSeeEvidence;
 
   return (
     <div className="space-y-6">
@@ -150,15 +153,19 @@ function Classes({ schoolId }: { schoolId: string }) {
                     <tr key={c.classroom_id} className="border-b border-sand-100">
                       <td className="px-2 py-3 font-medium text-sand-800">
                         {c.grade != null && <span className="tabular-nums me-1.5 text-xs text-sand-400">{t("usage.grade")} {c.grade}</span>}
-                        {c.name}
+                        {canOpenClass ? (
+                          <Link href={`/teacher/${c.classroom_id}/week`} className="text-brand-700 hover:underline">
+                            {c.name}
+                          </Link>
+                        ) : (
+                          c.name
+                        )}
                       </td>
                       <td className="num px-2 py-3 text-center text-sand-600">{c.n_students}</td>
                       <td className="px-2 py-3 text-sand-600">{t(`usage.roster.${c.roster}` as const)}</td>
                       <td className="px-2 py-3">
                         <Chip className={STATUS_STYLE[c.status]}>
-                          {c.status === "idle"
-                            ? fill(t("usage.status.idle"), { n: data.active_window_days })
-                            : t(`usage.status.${c.status}` as const)}
+                          {t(`usage.status.${c.status}` as const)}
                         </Chip>
                       </td>
                       <td className="tabular-nums px-2 py-3 text-sand-500">{day(c.last_checkin_at, lang) ?? t("usage.none")}</td>
@@ -168,6 +175,10 @@ function Classes({ schoolId }: { schoolId: string }) {
               </table>
             </div>
           )}
+          <div className="tabular-nums mt-4 space-y-1 text-sm text-sand-600">
+            <p>{fill(t("usage.active.teachers"), { m: data.activity.teachers.mau, q: data.activity.teachers.qau, n: data.activity.teachers.total })}</p>
+            <p>{fill(t("usage.active.students"), { m: data.activity.students.mau, q: data.activity.students.qau, n: data.activity.students.total })}</p>
+          </div>
           <p className="mt-3 text-xs text-sand-500">{t("usage.note")}</p>
         </Card>
       </div>

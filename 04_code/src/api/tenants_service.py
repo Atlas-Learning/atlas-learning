@@ -1,7 +1,7 @@
 """O1 · Écoles et pilotes (refonte D6) — vue de l'équipe Atlas (super admin).
 
 Par organisation cliente (tenant) : écoles et pays, curriculum, étape commerciale et semaine du
-pilote, élèves, classes en boucle hebdomadaire. Par pilote : critères de succès stockés (Q8 :
+pilote, élèves, usage en MAU / QAU (Q18 : enseignants, élèves, classes actifs sur 30 / 90 jours). Par pilote : critères de succès stockés (Q8 :
 `organization.pilot_criteria`, liste `{label, status}`), indicateurs mesurés à côté (jamais
 fusionnés avec les critères : le statut d'un critère reste une décision humaine), et un brouillon
 de rapport de pilote DÉTERMINISTE (aucun LLM, invariant 2) qui ne promet aucun gain (invariant 10).
@@ -15,6 +15,7 @@ from typing import List, Optional
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from src.api import activity
 from src.api import it_service
 from src.api import leadership_service as lead
 from src.api.views_service import school_framework
@@ -25,7 +26,6 @@ from src.models.org import Classroom, Organization
 
 STAGES = ("demo", "onboarding", "pilot", "licensed")
 CRITERION_STATUSES = ("not_started", "on_track", "at_risk", "met")
-LOOP_WINDOW_DAYS = 7
 
 
 class TenantError(ValueError):
@@ -42,17 +42,13 @@ def _pilot_week(org: Organization, today: date) -> Optional[dict]:
     return {"week": max(0, week), "of": total, "ended": org.pilot_end is not None and today > org.pilot_end}
 
 
-def _looping(s: Session, school_ids: List[uuid.UUID], now: datetime) -> dict:
-    classes = list(s.execute(select(Classroom).where(Classroom.school_id.in_(school_ids),
-                                                     Classroom.deleted_at.is_(None))).scalars()) if school_ids else []
-    since = now - timedelta(days=LOOP_WINDOW_DAYS)
-    active = set()
-    if classes:
-        for c in s.execute(select(CheckIn).where(CheckIn.classroom_id.in_([c.id for c in classes]),
-                                                 CheckIn.status != CheckInStatus.SCHEDULED)).scalars():
-            if c.opened_at and ensure_utc(c.opened_at) >= since:
-                active.add(c.classroom_id)
-    return {"active": len(active), "total": len(classes)}
+def _usage(s: Session, school_ids: List[uuid.UUID], now: datetime) -> dict:
+    classes = list(s.execute(select(Classroom.id).where(Classroom.school_id.in_(school_ids),
+                                                        Classroom.deleted_at.is_(None))).scalars()) if school_ids else []
+    act = activity.class_activity(s, classes, now=now)
+    users = activity.active_users(s, school_ids, now=now)
+    return {"classes": {"mau": len(act["month"]), "qau": len(act["quarter"]), "total": len(classes)},
+            "teachers": users["teachers"], "students": users["students"]}
 
 
 def tenant_rows(s: Session, *, now: Optional[datetime] = None) -> List[dict]:
@@ -73,7 +69,7 @@ def tenant_rows(s: Session, *, now: Optional[datetime] = None) -> List[dict]:
             "stage": org.stage, "plan_label": org.plan_label,
             "pilot": _pilot_week(org, now.date()),
             "n_students": n_students, "seats": org.seats,
-            "looping": _looping(s, sids, now),
+            "usage": _usage(s, sids, now),
             "n_criteria": len(org.pilot_criteria or []),
         })
     return rows
@@ -88,13 +84,11 @@ def pilot_payload(s: Session, org: Organization, *, now: Optional[datetime] = No
     loops = sum(e["loops_closed"] for e in evidence)
     unlocks = sum(e["unlocks"] for e in evidence)
     rechecked = sum(e["rechecked"] for e in evidence)
-    teachers = {"active": sum(e["teachers"]["active"] for e in evidence),
-                "total": sum(e["teachers"]["total"] for e in evidence)}
-    looping = _looping(s, [sc.id for sc in schools], now)
+    usage = _usage(s, [sc.id for sc in schools], now)
     warnings = it_service.roster_warnings(s, org)
     indicators = {
-        "looping": looping, "loops_closed": loops, "unlocks": unlocks, "rechecked": rechecked,
-        "teachers": teachers, "it_warnings": len(warnings["warnings"]), "it_blocking": warnings["blocking"],
+        "usage": usage, "loops_closed": loops, "unlocks": unlocks, "rechecked": rechecked,
+        "it_warnings": len(warnings["warnings"]), "it_blocking": warnings["blocking"],
         "window": {"since": (since or (now.date() - timedelta(days=90))).isoformat(), "until": now.date().isoformat()},
     }
     return {
@@ -116,9 +110,12 @@ def report_draft(org: Organization, schools: List[School], ind: dict, evidence: 
     if org.pilot_start:
         lines.append(f"Pilot period: {org.pilot_start.isoformat()} to {org.pilot_end.isoformat() if org.pilot_end else 'ongoing'}.")
     lines.append(f"Schools: {', '.join(sc.name for sc in schools) or 'none'}.")
-    lines += ["", "## Use",
-              f"- Classes with a check-in in the last 7 days: {ind['looping']['active']} of {ind['looping']['total']}.",
-              f"- Teachers who ran at least one check-in in the period: {ind['teachers']['active']} of {ind['teachers']['total']}.",
+    u = ind["usage"]
+    lines += ["", "## Use (monthly / quarterly active)",
+              f"- Teachers: {u['teachers']['mau']} MAU, {u['teachers']['qau']} QAU, of {u['teachers']['total']}.",
+              f"- Students: {u['students']['mau']} MAU, {u['students']['qau']} QAU, of {u['students']['total']}.",
+              f"- Classes with a check-in: {u['classes']['mau']} this month, {u['classes']['qau']} this quarter, "
+              f"of {u['classes']['total']}.",
               "", "## Measured loops",
               f"- Loops closed (lesson taught, then targeted re-check): {ind['loops_closed']}.",
               f"- Students who unlocked the root skill after a lesson, among those re-checked: "

@@ -1,6 +1,6 @@
 "use client";
 
-import { ARABIC, DEMO_MAILTO, MONO, PILOT_MAILTO } from "@/lib/config";
+import { ARABIC, DEMO_MAILTO, PILOT_MAILTO } from "@/lib/config";
 import { useLang } from "@/lib/i18n";
 import Eyebrow from "./Eyebrow";
 import Reveal from "./Reveal";
@@ -89,19 +89,6 @@ export default function Contact() {
         </Reveal>
 
         <a href={DEMO_MAILTO} className="a-mail">contact@atlaslearning.ae</a>
-        <div
-          dir={ar ? "rtl" : undefined}
-          style={
-            ar
-              ? { marginTop: 12, fontFamily: ARABIC, fontSize: 12.5, color: "#A39D8C" }
-              : { marginTop: 12, fontFamily: MONO, fontSize: 11, letterSpacing: ".5px", color: "#A39D8C" }
-          }
-        >
-          {t(
-            "Placeholder — replace with real mailbox once set up.",
-            "نص مؤقت — يُستبدل بالبريد الإلكتروني الفعلي عند تجهيزه."
-          )}
-        </div>
       </div>
     </section>
   );

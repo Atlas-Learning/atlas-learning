@@ -1,3 +1,12 @@
+# Netlify — site vitrine atlaslearning.ae, dans le monorepo atlas-learning.
+# Réglage Netlify (une fois) : Site configuration → Build & deploy → Base directory = 04_code/site.
+# Netlify lit alors CE fichier ; `publish` et `ignore` sont relatifs à ce dossier.
 [build]
   command = "npm run build"
   publish = "out"
+  # Ne republie que si le site a changé : un commit qui ne touche que l'app ne relance rien.
+  # (code de sortie 0 = rien à publier ; Netlify ignore la commande au tout premier déploiement.)
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- ."
+
+[build.environment]
+  NODE_VERSION = "20"

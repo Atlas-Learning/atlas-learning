@@ -2,9 +2,10 @@
   "name": "atlas-site",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev -p 3001",
     "build": "next build",
-    "start": "next start"
+    "start": "next start -p 3001",
+    "check": "node scripts/check-copy.mjs"
   },
   "dependencies": {
     "next": "^15.3.4",
@@ -16,5 +17,8 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

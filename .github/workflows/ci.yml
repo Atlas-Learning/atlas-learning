@@ -3,8 +3,12 @@ name: CI
 on:
   push:
     branches: [main]
+    # Le site vitrine a son propre workflow (site.yml) : un commit qui ne touche que lui ne relance
+    # pas la suite Python. Un commit mixte (app + site) déclenche les deux.
+    paths-ignore: ["04_code/site/**", ".github/workflows/site.yml"]
   pull_request:
     branches: [main]
+    paths-ignore: ["04_code/site/**", ".github/workflows/site.yml"]
 
 jobs:
   tests:

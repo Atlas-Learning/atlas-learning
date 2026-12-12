@@ -1,0 +1,35 @@
+name: Site vitrine
+
+# atlaslearning.ae (04_code/site) : contrôles de contenu, typage et export statique.
+# Ne tourne que si le site change ; la publication reste celle de Netlify (04_code/site/netlify.toml).
+on:
+  push:
+    branches: [main]
+    paths: ["04_code/site/**", ".github/workflows/site.yml"]
+  pull_request:
+    branches: [main]
+    paths: ["04_code/site/**", ".github/workflows/site.yml"]
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 04_code/site
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: 04_code/site/package-lock.json
+
+      - name: Dépendances
+        run: npm ci --no-audit --no-fund
+
+      - name: Contenu (chiffres occidentaux, images EN/AR présentes, aucune promesse chiffrée)
+        run: npm run check
+
+      - name: Build (typage + export statique, comme Netlify)
+        run: npm run build

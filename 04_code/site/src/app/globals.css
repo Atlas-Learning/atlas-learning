@@ -56,6 +56,13 @@ button { -webkit-tap-highlight-color: transparent; }
   transition: color .15s;
 }
 .a-nav:hover { color: #0E353B; }
+/* Arabe, 900-1149 px : barre sur une ligne (64 px) mais libellés arabes plus longs ; les ancres
+   de section débordaient sous l'en-tête. On les masque sur cette plage, les deux boutons d'action
+   (« Sign in », « Book a demo ») et la langue restent. En dessous de 900 px la barre passe sur
+   plusieurs lignes et tout s'affiche. */
+@media (min-width: 900px) and (max-width: 1149px) {
+  html[dir="rtl"] .nav-bar .a-nav { display: none; }
+}
 
 .a-btn-accent {
   text-decoration: none;
@@ -68,6 +75,20 @@ button { -webkit-tap-highlight-color: transparent; }
   transition: opacity .15s;
 }
 .a-btn-accent:hover { opacity: .88; }
+
+/* « Sign in » : vers l'app, même gabarit que .a-btn-accent mais secondaire (contour) */
+.a-btn-signin {
+  text-decoration: none;
+  color: #0E353B;
+  font-weight: 600;
+  font-size: 13.5px;
+  padding: 7.5px 14px;
+  border-radius: 9px;
+  border: 1.5px solid #D4CEBF;
+  white-space: nowrap;
+  transition: border-color .15s, background .15s;
+}
+.a-btn-signin:hover { border-color: #0E353B; background: #F3EFE6; }
 
 .a-btn-primary {
   display: inline-block;

@@ -812,3 +812,41 @@ def test_0038_school_ai_import_reversible():
         else:
             os.environ["DATABASE_URL"] = old_env
         os.unlink(tmp.name)
+
+
+def test_0039_competency_label_digits_reversible():
+    """Chiffres occidentaux dans deux libellés arabes ; un libellé relu entre-temps n'est pas écrasé."""
+    tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False); tmp.close()
+    url = f"sqlite:///{tmp.name}"
+    old_env = os.environ.get("DATABASE_URL")
+    os.environ["DATABASE_URL"] = url
+    old_unit, new_unit = "فهم الكسر الوحدوي ١/ب", "فهم الكسر الوحدوي 1/ب"
+    relu = "استرجاع حقائق الضرب إلى 100"  # libellé déjà corrigé à la main : intouché
+    try:
+        cfg = _alembic_cfg()
+        command.upgrade(cfg, "0038_school_ai_import")
+        engine = sa.create_engine(url)
+        insert = sa.text(
+            "INSERT INTO competency (id, code, label_en, label_ar, subject, grade, difficulty_prior, status, "
+            "created_at, updated_at) VALUES (:id, :code, 'x', :ar, 'MATH', 3, 1200.0, 'active', "
+            "'2026-01-01 00:00:00', '2026-01-01 00:00:00')")
+        with engine.begin() as c:
+            c.execute(insert, {"id": _hex(uuid.uuid4()), "code": "MATH.G3.NF.UNIT_FRACTION", "ar": old_unit})
+            c.execute(insert, {"id": _hex(uuid.uuid4()), "code": "MATH.G3.NS.MULT_FACTS", "ar": relu})
+        label = sa.text("SELECT label_ar FROM competency WHERE code = :code")
+        command.upgrade(cfg, "0039_competency_label_digits")
+        with engine.begin() as c:
+            assert c.execute(label, {"code": "MATH.G3.NF.UNIT_FRACTION"}).scalar() == new_unit
+            assert c.execute(label, {"code": "MATH.G3.NS.MULT_FACTS"}).scalar() == relu
+        command.downgrade(cfg, "0038_school_ai_import")
+        with engine.begin() as c:
+            assert c.execute(label, {"code": "MATH.G3.NF.UNIT_FRACTION"}).scalar() == old_unit
+            assert c.execute(label, {"code": "MATH.G3.NS.MULT_FACTS"}).scalar() == relu
+        command.upgrade(cfg, "head")
+        engine.dispose()
+    finally:
+        if old_env is None:
+            os.environ.pop("DATABASE_URL", None)
+        else:
+            os.environ["DATABASE_URL"] = old_env
+        os.unlink(tmp.name)

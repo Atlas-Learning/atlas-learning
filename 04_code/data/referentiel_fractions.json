@@ -45,7 +45,7 @@
     {
       "code": "MATH.G3.NF.UNIT_FRACTION",
       "label_en": "Understand a unit fraction 1/b",
-      "label_ar": "فهم الكسر الوحدوي ١/ب",
+      "label_ar": "فهم الكسر الوحدوي 1/ب",
       "grade": 3,
       "difficulty_prior": 1350,
       "cognitive_level": "REASON",
@@ -269,7 +269,7 @@
     {
       "code": "MATH.G3.NS.MULT_FACTS",
       "label_en": "Recall multiplication facts to 100",
-      "label_ar": "استرجاع حقائق الضرب حتى ١٠٠",
+      "label_ar": "استرجاع حقائق الضرب حتى 100",
       "grade": 3,
       "difficulty_prior": 1320,
       "cognitive_level": "RECALL",

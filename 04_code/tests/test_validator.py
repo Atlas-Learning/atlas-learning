@@ -53,3 +53,15 @@ if __name__ == "__main__":
         print(f"  PASS {fn.__name__}")
         passed += 1
     print(f"\n{passed}/{len(fns)} tests OK")
+
+
+def test_referentiel_labels_use_western_digits():
+    """Convention produit : chiffres occidentaux 0-9 dans tout texte arabe (relecture-arabe.md)."""
+    import json
+    import re
+
+    path = Path(__file__).resolve().parents[1] / "data" / "referentiel_fractions.json"
+    nodes = json.loads(path.read_text(encoding="utf-8"))["nodes"]
+    eastern = re.compile("[٠-٩۰-۹]")
+    offenders = [n["code"] for n in nodes if eastern.search(n["label_ar"])]
+    assert offenders == []

@@ -6,8 +6,9 @@ Consignes pour Claude Code sur ce dépôt. À lire avant toute tâche.
 
 Atlas Learning : évaluation adaptative K-12 en maths (fractions G2–G5), bilingue EN/AR avec RTL natif, vendue aux écoles privées du Golfe.
 Backend FastAPI + SQLAlchemy 2 + Alembic (`04_code/src/`), front Next.js 14 + Tailwind (`04_code/web/`).
+Site vitrine public `atlaslearning.ae` : Next.js 15, export statique publié par Netlify (`04_code/site/`, voir « Site vitrine » plus bas).
 
-Le dépôt a cinq dossiers de tête : `01_strategie/` à `05_revue/` (docs) et `04_code/` (l'application). **Tout le code vit dans `04_code/`** : les chemins `src/…`, `web/…`, `tests/…`, `alembic/…`, `scripts/…`, `data/…` cités dans ce fichier et dans `docs/refonte/` sont relatifs à `04_code/`.
+Le dépôt a cinq dossiers de tête : `01_strategie/` à `05_revue/` (docs) et `04_code/` (l'application). **Tout le code vit dans `04_code/`** : les chemins `src/…`, `web/…`, `site/…`, `tests/…`, `alembic/…`, `scripts/…`, `data/…` cités dans ce fichier et dans `docs/refonte/` sont relatifs à `04_code/`.
 
 Une refonte est en cours. Sa spec complète est dans `docs/refonte/` : commence toujours par `docs/refonte/README.md`, puis `docs/refonte/00-ecarts-depot.md` (ce qui diffère entre le spec et l'état réel du dépôt).
 
@@ -56,6 +57,24 @@ Contrainte CI : Python 3.9 (`Optional[X]`, pas `X | None`). La CI rejoue aussi u
 `make demo-reset` (B7) : efface `atlas_dev.db`, migre, seede référentiel, crosswalk et leçons, puis `demo/seed_demo_school.py` produit six semaines de boucle (groupe de deux écoles, 26 élèves en 4B, plans, actions enseignées, re-checks, preuves, signalements, un compte par persona). SSO simulé : `OIDC_DEV_LOGIN=1` puis `POST /dev/login {"email"}`.
 
 Avant de déclarer une tâche finie : `make test` vert, migration aller-retour OK, écrans vérifiés en EN et en AR.
+
+## Site vitrine (`site/`)
+
+Le site public `atlaslearning.ae` (importé de l'ancien dépôt `ATLAS-Landing-Page`, historique conservé). Projet indépendant de `web/` : son propre `package.json`, sa version de Next, aucun import croisé avec `web/` ou `src/`. Mode d'emploi complet : `site/README.md`.
+
+```bash
+cd site && npm ci && npm run dev    # http://localhost:3001 (3000 reste au front de l'app)
+make site-check                     # contrôles de contenu + build statique (ce que fait la CI)
+make site-shots                     # régénère les 8 captures produit depuis une démo neuve
+```
+
+Règles du site, en plus des invariants ci-dessus qui s'y appliquent (10 surtout) :
+
+- Tout texte existe en anglais et en arabe : `t("…", "…")` de `site/src/lib/i18n.tsx`. En arabe, la page entière passe en `dir="rtl"` : utiliser des propriétés logiques (`marginInlineStart`, `insetInlineEnd`…), jamais `left`/`right` pour la mise en page.
+- Chiffres occidentaux 0-9, aucune promesse d'efficacité chiffrée : `npm run check` (`site/scripts/check-copy.mjs`) les refuse, comme une image référencée absente de `public/`.
+- Les captures produit (`site/public/product/`) viennent de l'app, jamais d'une maquette : `make site-shots` (`scripts/site_shots.sh`, `e2e/site_shots.js`), données de démo signalées comme telles sous les images. Quand un écran montré change dans `web/`, refaire les captures dans la même PR et les relire à l'œil en EN et en AR.
+- CI : `.github/workflows/site.yml` ne tourne que si `site/` change ; la suite Python ignore les changements limités au site.
+- Publication : Netlify, dossier de base `04_code/site` (`site/netlify.toml`), uniquement quand `site/` change. Fini = `make site-check` vert et page vérifiée en EN et en AR, sur ordinateur et sur mobile.
 
 ## Façon de travailler
 

@@ -1,0 +1,123 @@
+// Captures produit du site vitrine (04_code/site/public/product/), prises sur la démo de l'app.
+// Quatre écrans × EN/AR, mêmes données pour les huit images. Mode d'emploi : `make site-shots`
+// (04_code/site/README.md). Usage direct : node e2e/site_shots.js [dossier_png_intermédiaires]
+// Prérequis : démo en cours (API + front sur 127.0.0.1:3000, OIDC_DEV_LOGIN=1), Playwright installé
+// sur le poste (comme e2e/beta_pass.js), dépendances du site installées (sharp vient avec Next).
+const { chromium } = require("playwright");
+const fs = require("fs");
+const os = require("os");
+const path = require("path");
+const { createRequire } = require("module");
+
+const BASE = "http://127.0.0.1:3000";
+const SITE = path.join(__dirname, "..", "site");
+const OUT = path.join(SITE, "public", "product");
+const TMP = process.argv[2] || fs.mkdtempSync(path.join(os.tmpdir(), "atlas-site-shots-"));
+const sharp = createRequire(path.join(SITE, "package.json"))("sharp");
+
+// Libellés lus dans l'i18n de l'app : un texte renommé ne casse pas le script.
+const I18N = fs.readFileSync(path.join(__dirname, "..", "web", "lib", "i18n.ts"), "utf8");
+function label(key, lang) {
+  const m = I18N.match(new RegExp(`"${key.replace(".", "\\.")}":\\s*\\{\\s*en:\\s*"([^"]*)",\\s*ar:\\s*"([^"]*)"`));
+  if (!m) throw new Error(`clé i18n introuvable : ${key}`);
+  return lang === "en" ? m[1] : m[2];
+}
+
+// Les quatre écrans. `width` : largeur de l'image publiée (px) ; `crop` : recadrer sous le contenu.
+const SHOTS = [
+  { name: "teacher-week", who: "prof@demo.atlas", viewport: [1440, 900], width: 2000, crop: true, expect: /\/teacher\/[^/]+\/week$/ },
+  { name: "teacher-class", who: "prof@demo.atlas", viewport: [1100, 825], width: 1200, click: "nav.class", expect: /\/teacher\/[^/]+$/ },
+  { name: "student-question", who: null, viewport: [880, 660], width: 1200, click: "session.begin", expect: /\/student$/ },
+  { name: "parent", who: "parent1@demo.atlas", viewport: [390, 844], width: 780, expect: /\/parent\/[^/]+$/ },
+];
+
+async function token(email) {
+  const r = await fetch(`${BASE}/api/dev/login`, {
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email }),
+  });
+  const j = await r.json();
+  if (!j.token) throw new Error(`connexion ${email} : ${JSON.stringify(j)} (OIDC_DEV_LOGIN=1 ?)`);
+  return j.token;
+}
+
+async function open(browser, email, lang, viewport) {
+  const tok = await token(email);
+  const ctx = await browser.newContext({ viewport: { width: viewport[0], height: viewport[1] }, deviceScaleFactor: 2 });
+  await ctx.addInitScript(([t, l]) => {
+    localStorage.setItem("atlas.token", t);
+    localStorage.setItem("atlas.lang", l);
+  }, [tok, lang]);
+  const page = await ctx.newPage();
+  await page.goto(`${BASE}/`, { waitUntil: "networkidle", timeout: 120000 });
+  await page.waitForTimeout(1500);
+  return { ctx, page };
+}
+
+async function clickLabel(page, key, lang) {
+  const name = label(key, lang);
+  await page.getByRole("button", { name, exact: true }).or(page.getByRole("link", { name, exact: true })).first().click();
+  await page.waitForLoadState("networkidle");
+  await page.waitForTimeout(1500);
+}
+
+// Élève dont la première question a quatre réponses (une grille 2 × 2 sans trou).
+async function pickStudent(browser) {
+  for (let i = 3; i <= 26; i++) {
+    const email = `eleve${String(i).padStart(2, "0")}@demo.atlas`;
+    const { ctx, page } = await open(browser, email, "en", [880, 660]);
+    try {
+      await page.goto(`${BASE}/student`, { waitUntil: "networkidle" });
+      await clickLabel(page, "session.begin", "en");
+      const choices = (await page.locator("main button").count()) - 1; // moins « Submit »
+      if (choices === 4) return email;
+    } finally {
+      await ctx.close();
+    }
+  }
+  throw new Error("aucun élève de la démo n'a une première question à quatre réponses");
+}
+
+async function shoot(browser, shot, email, lang) {
+  const { ctx, page } = await open(browser, email, lang, shot.viewport);
+  try {
+    if (shot.name === "student-question") await page.goto(`${BASE}/student`, { waitUntil: "networkidle" });
+    if (shot.click) await clickLabel(page, shot.click, lang);
+    const url = new URL(page.url()).pathname;
+    if (!shot.expect.test(url)) throw new Error(`${shot.name} ${lang} : page inattendue ${url}`);
+    // ni survol ni focus visibles sur la capture
+    await page.mouse.move(1, 1);
+    await page.evaluate(() => document.activeElement && document.activeElement.blur());
+    await page.waitForTimeout(400);
+    let clip;
+    if (shot.crop) {
+      const bottom = await page.evaluate(() =>
+        Math.max(...[...document.querySelectorAll("main *")].map((e) => e.getBoundingClientRect().bottom)));
+      clip = { x: 0, y: 0, width: shot.viewport[0], height: Math.min(shot.viewport[1], Math.ceil(bottom) + 40) };
+    }
+    const png = path.join(TMP, `${shot.name}-${lang}.png`);
+    await page.screenshot({ path: png, clip });
+    const webp = path.join(OUT, `${shot.name}-${lang}.webp`);
+    const info = await sharp(png).resize({ width: shot.width, withoutEnlargement: true }).webp({ quality: 84 }).toFile(webp);
+    console.log(`  ${path.relative(SITE, webp)}  ${info.width}×${info.height}  ${Math.round(info.size / 1024)} Ko`);
+  } finally {
+    await ctx.close();
+  }
+}
+
+(async () => {
+  fs.mkdirSync(OUT, { recursive: true });
+  const browser = await chromium.launch();
+  try {
+    const student = await pickStudent(browser); // sa session reste ouverte : EN et AR montrent la même question
+    console.log(`élève retenu : ${student}`);
+    for (const lang of ["en", "ar"]) {
+      for (const shot of SHOTS) await shoot(browser, shot, shot.who || student, lang);
+    }
+  } finally {
+    await browser.close();
+  }
+  console.log(`captures : ${OUT}\nPNG intermédiaires : ${TMP}\nÀ relire à l'œil, EN et AR, avant de committer.`);
+})().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

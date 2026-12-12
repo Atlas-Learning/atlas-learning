@@ -490,6 +490,23 @@ function latestEmailTo(addr) {
     await bothLangs(browser, T.ops, "/ops/curricula", row, "O3-list");
   });
 
+  // ---------- F2 espace super admin ----------
+  await step("F2", async () => {
+    const row = "F2";
+    const schools = (await api(T.ops, "/super/schools")).body.schools || [];
+    record(row, "F2 · le super admin voit toutes les écoles", schools.length >= 2, schools.length + " écoles");
+    record(row, "F2 · un admin d'école n'y a pas accès (403)", (await api(T.admin, "/super/schools")).status === 403);
+    const sch = schools.find((x) => x.n_classes > 0);
+    const cls = (await api(T.ops, `/super/schools/${sch.id}/classrooms`)).body.classrooms[0];
+    await bothLangs(browser, T.ops, `/super?school=${sch.id}`, row, "F2-picker");
+    await bothLangs(browser, T.ops, `/teacher/${cls.id}/week`, row, "F2-week", async (page, lang) => {
+      if (lang !== "en") return;
+      record(row, "F2 · bandeau « as super admin » dans les vues enseignant", await page.evaluate(() => /as super admin/.test(document.body.innerText)));
+    });
+    const audit = (await api(T.it, "/admin/audit?limit=50")).body.entries || [];
+    record(row, "F2 · l'ouverture de la classe est journalisée", audit.some((e) => e.action === "super.open_classroom"));
+  });
+
   // ---------- O4 linguiste ----------
   await step("O4", async () => { await bothLangs(browser, T.ling, "/linguist", "O4", "O4-linguist"); });
 

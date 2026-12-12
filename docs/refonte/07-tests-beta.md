@@ -65,6 +65,12 @@ glossaire, libellés d'alignement), avec colonnes de verdict. Régénérée par
 - [ ] Le relecteur Atlas traite un signalement de bout en bout (accepter, rejeter, « More actions ») et juge la liste à plat sans regroupement par gabarit.
 - [ ] Le linguiste ajoute une traduction depuis « Add a translation » puis valide.
 
+## Espace super admin (F2)
+
+- [ ] Relecture arabe des libellés `super.*` et `nav.super`, en particulier le bandeau « تطّلع على … بصفتك المسؤول العام ».
+- [ ] Toi, en super admin : choisir une école, ouvrir une classe, lancer un check-in, ouvrir un élève, puis vérifier dans « Data and compliance » de l'admin IT que les ouvertures apparaissent.
+- [ ] Décider si le super admin doit pouvoir agir (lancer un check-in, marquer une leçon) ou seulement consulter dans une vraie école cliente `[À CLARIFIER]` : aujourd'hui il agit, comme l'API le permettait déjà.
+
 ## Vérification en navigateur (EN et AR, RTL)
 
 | Écran | Route | Compte de test |

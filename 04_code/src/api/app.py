@@ -2651,6 +2651,7 @@ from src.api.routers import family as _r_family  # noqa: E402
 from src.api.routers import it as _r_it  # noqa: E402
 from src.api.routers import tenants as _r_tenants  # noqa: E402
 from src.api.routers import school_items as _r_school_items  # noqa: E402
+from src.api.routers import super_admin as _r_super  # noqa: E402
 
 app.include_router(_r_department.router)
 app.include_router(_r_school.router)
@@ -2659,6 +2660,7 @@ app.include_router(_r_family.router)
 app.include_router(_r_it.router)
 app.include_router(_r_tenants.router)
 app.include_router(_r_school_items.router)
+app.include_router(_r_super.router)
 
 
 _static = Path(__file__).resolve().parent / "static"

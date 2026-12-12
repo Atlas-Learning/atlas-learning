@@ -26,7 +26,8 @@ function ActionView({ classroomId, actionId }: { classroomId: string; actionId: 
   const { t, lang } = useLang();
   const me = useMe();
   const router = useRouter();
-  const isTeacher = me?.roles.includes("teacher") && me.classrooms.some((c) => c.id === classroomId);
+  // F2 : le super admin agit comme l'enseignant de la classe (l'API l'autorise, l'ouverture est journalisée).
+  const isTeacher = (me?.roles.includes("teacher") && me.classrooms.some((c) => c.id === classroomId)) || !!me?.roles.includes("super_admin");
   const [action, setAction] = useState<PlanAction | null>(null);
   const [lesson, setLesson] = useState<Lesson | null>(null);
   const [students, setStudents] = useState<StudentRow[]>([]);

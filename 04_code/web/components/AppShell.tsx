@@ -5,11 +5,14 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useLang } from "@/components/LanguageProvider";
 import { Loading, cx } from "@/components/ui";
-import { api, ApiError, clearToken, getToken } from "@/lib/api";
+import { api, ApiError, clearToken, getToken, type SuperContext } from "@/lib/api";
 import type { Me } from "@/lib/types";
 import { DictKey, fill } from "@/lib/i18n";
 
 const MeCtx = createContext<Me | null>(null);
+const SuperCtx = createContext<SuperContext | null>(null);
+/** F2 : contexte de la classe (et de l'élève) ouverte par le super admin, sinon null. */
+export const useSuperContext = () => useContext(SuperCtx);
 export const useMe = () => useContext(MeCtx);
 
 interface NavItem {
@@ -55,9 +58,16 @@ function topNav(me: Me, pathname: string): NavItem[] {
   return items;
 }
 
-function sideNav(me: Me, schoolName: (id: string) => string | undefined): NavSection[] {
+function sideNav(me: Me, schoolName: (id: string) => string | undefined, pathname = ""): NavSection[] {
   const r = new Set(me.roles);
   const sections: NavSection[] = [];
+  // F2 · Espace super admin : le sélecteur, puis la classe ouverte (semaine, classe et élèves).
+  if (r.has("super_admin")) {
+    const items: NavItem[] = [{ href: "/super", key: "nav.super" }];
+    const open = superClassroom(me, pathname);
+    if (open) items.push({ href: `/teacher/${open}/week`, key: "nav.week" }, { href: `/teacher/${open}`, key: "super.open.class" });
+    sections.push({ label: "__super__", items });
+  }
   if (r.has("ped_admin")) {
     const school = me.schools[0];
     if (school) sections.push({ label: school.name, items: [
@@ -102,15 +112,15 @@ function sideNav(me: Me, schoolName: (id: string) => string | undefined): NavSec
   if (r.has("super_admin")) atlas.push({ href: "/ops/curricula", key: "nav.curricula" }, { href: "/ops/tenants", key: "nav.tenants" });
   if (r.has("linguist")) atlas.push({ href: "/linguist", key: "nav.linguist" });
   if (atlas.length) sections.push({ label: "__atlas__", items: atlas });
-  if (r.has("super_admin") && !r.has("ped_admin")) {
-    const school = me.schools[0];
-    if (school) sections.push({ label: school.name, items: [
-      { href: `/admin/${school.id}`, key: "nav.school" },
-      { href: `/admin/${school.id}/classes`, key: "nav.classes" },
-      { href: `/admin/${school.id}/report`, key: "nav.report" },
-    ] });
-  }
   return sections;
+}
+
+/** Classe ouverte par le super admin (F2) : une page /teacher/<id>/… dont il n'est pas l'enseignant. */
+export function superClassroom(me: Me, pathname: string): string | null {
+  if (!me.roles.includes("super_admin")) return null;
+  const m = pathname.match(/^\/teacher\/([0-9a-f-]{36})(\/|$)/);
+  if (!m || me.classrooms.some((c) => c.id === m[1])) return null;
+  return m[1];
 }
 
 /**
@@ -164,7 +174,9 @@ export function AppShell({ children, narrow }: { children: React.ReactNode; narr
       {shellKind(me) === "side" ? (
         <div className="min-h-screen bg-sand-50 md:flex">
           <Sidebar me={me} />
-          <main className={cx("mx-auto w-full px-4 py-8 sm:px-8", width)}>{children}</main>
+          <main className={cx("mx-auto w-full px-4 py-8 sm:px-8", width)}>
+            <SuperScope me={me}>{children}</SuperScope>
+          </main>
         </div>
       ) : (
         <div className="min-h-screen bg-sand-50">
@@ -378,10 +390,10 @@ function Sidebar({ me }: { me: Me }) {
   const demo = useDemo();
   const signOut = useSignOut();
   const schoolName = (id: string) => me.schools.find((x) => x.id === id)?.name;
-  const sections = sideNav(me, schoolName);
+  const sections = sideNav(me, schoolName, pathname);
   const all = sections.flatMap((x) => x.items);
   const active = activeHref(all, pathname);
-  const label = (l?: string) => (l === "__atlas__" ? t("nav.section.atlas") : l);
+  const label = (l?: string) => (l === "__atlas__" ? t("nav.section.atlas") : l === "__super__" ? t("nav.section.super") : l);
   return (
     <>
       {/* Mobile : barre compacte avec les entrées en ligne. */}
@@ -458,5 +470,41 @@ function CenterMessage({ children }: { children: React.ReactNode }) {
     <div className="grid min-h-screen place-items-center bg-sand-50 px-4">
       <div className="rounded-2xl bg-white px-6 py-5 text-sm text-danger shadow-card">{children}</div>
     </div>
+  );
+}
+
+/**
+ * F2 · Bandeau « vous consultez 4B · Al Noor en super admin ». L'appel à /super/context
+ * journalise chaque ouverture d'une classe ou d'un élève (audit_log) et donne les libellés,
+ * partagés avec la page par `useSuperContext`.
+ */
+function SuperScope({ me, children }: { me: Me; children: React.ReactNode }) {
+  const { t, lang } = useLang();
+  const pathname = usePathname();
+  const classroomId = superClassroom(me, pathname);
+  const studentId = pathname.match(/^\/teacher\/[0-9a-f-]{36}\/s\/([0-9a-f-]{36})/)?.[1];
+  const [ctx, setCtx] = useState<SuperContext | null>(null);
+  useEffect(() => {
+    setCtx(null);
+    if (classroomId) api.superContext(classroomId, studentId).then(setCtx).catch(() => setCtx(null));
+  }, [classroomId, studentId]);
+  const where = ctx ? [
+    ctx.student?.display_name,
+    `${ctx.classroom.grade != null ? `${t("usage.grade")} ${ctx.classroom.grade} · ` : ""}${ctx.classroom.name}`,
+    ctx.school.name,
+  ].filter(Boolean).join(" · ") : "";
+  // Le fournisseur est toujours là (valeur nulle d'abord) : la page ne se remonte pas quand le contexte arrive.
+  return (
+    <SuperCtx.Provider value={classroomId ? ctx : null}>
+      {classroomId && ctx && (
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-brand-50 px-5 py-3 ring-1 ring-brand-100" role="status">
+          <p className="text-[15px] text-sand-800">
+            {fill(t("super.banner"), { where, subject: lang === "ar" ? ctx.subject.name_ar : ctx.subject.name_en })}
+          </p>
+          <Link href={`/super?school=${ctx.school.id}`} className="text-[15px] font-semibold text-brand-600 hover:underline">{t("super.banner.change")}</Link>
+        </div>
+      )}
+      {children}
+    </SuperCtx.Provider>
   );
 }

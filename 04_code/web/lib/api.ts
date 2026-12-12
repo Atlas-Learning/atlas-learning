@@ -472,6 +472,14 @@ export const api = {
   schoolSettingsPatch: (schoolId: string, body: { country?: string | null; plan_mail_weekday?: number | null; plan_mail_hour?: number | null; timezone?: string | null; family_mail_enabled?: boolean; ai_import_enabled?: boolean }) =>
     request<SchoolMailSettings & { school_id: string }>(`/schools/${schoolId}/settings`, { method: "PATCH", body: JSON.stringify(body) }),
 
+  // — F2 · Espace super admin —
+  superSubjects: () => request<{ subjects: SuperSubject[] }>("/super/subjects"),
+  superSchools: (subject = "MATH") => request<{ subject: string; schools: SuperSchool[] }>(`/super/schools?subject=${subject}`),
+  superClassrooms: (schoolId: string) =>
+    request<{ school: { id: string; name: string }; classrooms: SuperClassroom[] }>(`/super/schools/${schoolId}/classrooms`),
+  superContext: (classroomId: string, studentId?: string) =>
+    request<SuperContext>(`/super/context?classroom_id=${classroomId}${studentId ? `&student_id=${studentId}` : ""}`),
+
   // — Session élève —
   startSession: (student_id: string) =>
     request<{ session_id: string; status: string }>("/sessions", {
@@ -487,3 +495,19 @@ export const api = {
       body: JSON.stringify({ item_id, selected, lang }),
     }),
 };
+
+// F2 · Espace super admin
+export interface SuperSubject { code: string; name_en: string; name_ar: string; n_skills: number }
+export interface SuperSchool {
+  id: string; name: string; country: string | null;
+  organization: { id: string; name: string } | null;
+  n_classes: number; n_students: number; grades: number[];
+}
+export interface SuperClassroom { id: string; name: string; grade: number | null; n_students: number; last_checkin_at: string | null }
+export interface SuperContext {
+  classroom: { id: string; name: string; grade: number | null };
+  school: { id: string; name: string };
+  organization: { id: string; name: string } | null;
+  subject: { code: string; name_en: string; name_ar: string };
+  student: { id: string; display_name: string | null } | null;
+}

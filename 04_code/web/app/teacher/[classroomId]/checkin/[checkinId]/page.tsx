@@ -22,7 +22,8 @@ function CheckinView({ classroomId, checkinId }: { classroomId: string; checkinI
   const { t } = useLang();
   const me = useMe();
   const router = useRouter();
-  const isTeacher = me?.roles.includes("teacher") && me.classrooms.some((c) => c.id === classroomId);
+  // F2 : le super admin agit comme l'enseignant de la classe (l'API l'autorise, l'ouverture est journalisée).
+  const isTeacher = (me?.roles.includes("teacher") && me.classrooms.some((c) => c.id === classroomId)) || !!me?.roles.includes("super_admin");
   const [info, setInfo] = useState<CheckInInfo | null>(null);
   const [progress, setProgress] = useState<CheckInProgress | null>(null);
   const [error, setError] = useState<string | null>(null);

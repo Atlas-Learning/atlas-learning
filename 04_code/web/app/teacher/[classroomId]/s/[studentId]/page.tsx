@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AppShell, useMe } from "@/components/AppShell";
+import { AppShell, useMe, useSuperContext } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
 import { Button, ErrorPanel, Legend, Loading, MasteryPill, PageHeader, SHOW_FIRST, ShowAll, Swatch, Tabs, cx, type SwatchKind } from "@/components/ui";
 import { BackLink } from "@/components/BackLink";
@@ -58,7 +58,8 @@ function ProfileView({ classroomId, studentId }: { classroomId: string; studentI
   if (error) return <ErrorPanel detail={error} />;
   if (!profile) return <Loading label={t("common.loading")} />;
 
-  const className = me?.classrooms.find((c) => c.id === classroomId)?.name ?? "";
+  const superCtx = useSuperContext();
+  const className = me?.classrooms.find((c) => c.id === classroomId)?.name ?? superCtx?.classroom.name ?? "";
   const grade = profile.restitution.level?.match(/\d+/)?.[0];
   const subtitle = [
     grade ? fill(t("profile.level"), { g: grade }) : null,

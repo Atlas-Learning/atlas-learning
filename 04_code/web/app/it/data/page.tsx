@@ -56,6 +56,8 @@ const AUDIT_TEXT: Record<string, DictKey> = {
   "plan.generate": "audit.plan.generate",
   "checkin.open": "audit.checkin.open",
   "checkin.close": "audit.checkin.close",
+  "super.open_classroom": "audit.super.open_classroom",
+  "super.open_student": "audit.super.open_student",
   "response.submit": "audit.response.submit",
   "auth.dev_login": "audit.auth.dev_login",
   "session.create": "audit.session.create",

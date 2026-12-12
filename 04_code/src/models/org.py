@@ -8,10 +8,10 @@ les entités importantes.
 from __future__ import annotations
 
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from typing import Optional
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String
+from sqlalchemy import JSON, Boolean, Date, DateTime, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .base import Base, Role, TimestampMixin, native_enum, utcnow, uuid_pk
@@ -31,6 +31,14 @@ class Organization(Base):
         ForeignKey("curriculum_framework.id", ondelete="SET NULL"), default=None
     )
     deleted_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), default=None)
+    # Refonte D2/D6 (O1, Q8) : suivi commercial et pilote, tenus par l'équipe Atlas.
+    # `stage` : demo | onboarding | pilot | licensed (chaîne, pas d'enum : liste ouverte côté ops).
+    # `pilot_criteria` : liste JSON `{label, status}` avec status ∈ not_started | on_track | at_risk | met.
+    stage: Mapped[Optional[str]] = mapped_column(String, default=None)
+    plan_label: Mapped[Optional[str]] = mapped_column(String, default=None)
+    pilot_start: Mapped[Optional[date]] = mapped_column(Date, default=None)
+    pilot_end: Mapped[Optional[date]] = mapped_column(Date, default=None)
+    pilot_criteria: Mapped[Optional[list]] = mapped_column(JSON, default=None)
 
 
 class Classroom(Base):

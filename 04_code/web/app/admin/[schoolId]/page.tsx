@@ -7,7 +7,6 @@ import { Card, ErrorPanel, Loading, SectionTitle } from "@/components/ui";
 import { SkillBarChart } from "@/components/SkillBarChart";
 import { api } from "@/lib/api";
 import type { SchoolOverview } from "@/lib/types";
-import { eloToLevel } from "@/lib/mastery";
 
 export default function AdminDashboardPage({ params }: { params: { schoolId: string } }) {
   return (
@@ -76,9 +75,12 @@ function Dashboard({ schoolId }: { schoolId: string }) {
                     {c.n_students} {t("common.students")}
                   </p>
                 </div>
-                <span className="num rounded-lg bg-brand-50 px-2.5 py-1 text-sm font-semibold text-brand-700">
-                  {eloToLevel(c.mean_ability)}
-                </span>
+                {/* Refonte D2 (invariant 4) : pas de résultat par classe, seulement son niveau. */}
+                {c.grade != null && (
+                  <span className="num rounded-lg bg-sand-50 px-2.5 py-1 text-xs font-medium text-sand-600">
+                    {t("usage.grade")} {c.grade}
+                  </span>
+                )}
               </li>
             ))}
           </ul>

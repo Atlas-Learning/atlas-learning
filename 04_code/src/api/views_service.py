@@ -409,11 +409,12 @@ def school_overview(s: Session, school_id: uuid.UUID) -> dict:
     for cls in s.execute(
         select(Classroom).where(Classroom.school_id == school_id, Classroom.deleted_at.is_(None))
     ).scalars():
-        vals = [r.ability_elo for r in rows if cls.id in classes_of.get(r.student_id, ())]
+        # Refonte D2 (invariant 4) : plus de résultat par classe ici — une classe, c'est un
+        # enseignant. La direction et le groupe lisent les résultats par niveau
+        # (/schools/{id}/evidence) ; la classe ne porte que son effectif et son niveau.
         classes.append({
-            "classroom_id": str(cls.id), "name": cls.name,
+            "classroom_id": str(cls.id), "name": cls.name, "grade": cls.grade,
             "n_students": sum(1 for st in students if cls.id in classes_of.get(st.id, ())),
-            "mean_ability": round(mean(vals), 1) if vals else None,
         })
 
     return {"school_id": str(school_id), "n_students": len(students),

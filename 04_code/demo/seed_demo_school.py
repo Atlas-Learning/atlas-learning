@@ -193,7 +193,18 @@ def reset_tenant(s: Session) -> None:
 
 
 def build_tenant(s: Session, *, n_students: int, rng: random.Random):
-    org = Organization(name="Al Noor Education", domain=DOMAIN, seats=80); s.add(org); s.flush()
+    today = utcnow().date()
+    # D2/D6 : suivi du pilote (Q8 : critères `{label, status}` sur l'organisation).
+    org = Organization(
+        name="Al Noor Education", domain=DOMAIN, seats=80, stage="pilot",
+        plan_label="Pilot · Grade 4 · fractions", pilot_start=today - timedelta(weeks=6),
+        pilot_end=today + timedelta(weeks=4),
+        pilot_criteria=[
+            {"label": "Every Grade 4 class runs a weekly check-in", "status": "on_track"},
+            {"label": "At least 10 loops closed (lesson taught, then re-measured)", "status": "met"},
+            {"label": "Arabic interface used by at least one class", "status": "not_started"},
+        ])
+    s.add(org); s.flush()
     alnoor = School(name="Al Noor Academy", organization_id=org.id, country="AE")
     riverside = School(name="Riverside School", organization_id=org.id, country="AE")
     s.add_all([alnoor, riverside]); s.flush()

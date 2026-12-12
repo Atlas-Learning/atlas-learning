@@ -681,6 +681,29 @@ def test_0032_department_decision_reversible():
             os.environ["DATABASE_URL"] = old_env
         os.unlink(tmp.name)
 
+
+def test_0033_organization_pilot_reversible():
+    tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False); tmp.close()
+    url = f"sqlite:///{tmp.name}"
+    old_env = os.environ.get("DATABASE_URL")
+    os.environ["DATABASE_URL"] = url
+    pilot = {"stage", "plan_label", "pilot_start", "pilot_end", "pilot_criteria"}
+    try:
+        cfg = _alembic_cfg()
+        command.upgrade(cfg, "0033_organization_pilot")
+        engine = sa.create_engine(url)
+        assert pilot <= {c["name"] for c in sa.inspect(engine).get_columns("organization")}
+        command.downgrade(cfg, "0032_department_decision")
+        assert not (pilot & {c["name"] for c in sa.inspect(engine).get_columns("organization")})
+        command.upgrade(cfg, "head")
+        engine.dispose()
+    finally:
+        if old_env is None:
+            os.environ.pop("DATABASE_URL", None)
+        else:
+            os.environ["DATABASE_URL"] = old_env
+        os.unlink(tmp.name)
+
 if __name__ == "__main__":
     fns = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     passed = 0

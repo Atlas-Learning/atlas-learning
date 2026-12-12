@@ -5,6 +5,9 @@ import type {
   ArCoverage,
   ArItem,
   CheckInClosed,
+  ClassesUsage,
+  EvidencePack,
+  SchoolEvidence,
   DepartmentReview,
   DeptDecision,
   CheckInInfo,
@@ -259,6 +262,12 @@ export const api = {
       method: "POST",
       body: JSON.stringify(body),
     }),
+  // Refonte D2 — direction : preuves par niveau, pack exportable, usage par classe.
+  schoolEvidence: (schoolId: string, windowDays = 90) =>
+    request<SchoolEvidence>(`/schools/${schoolId}/evidence?window_days=${windowDays}`),
+  schoolEvidencePack: (schoolId: string, windowDays = 90) =>
+    request<EvidencePack>(`/schools/${schoolId}/evidence-pack?window_days=${windowDays}`),
+  classesUsage: (schoolId: string) => request<ClassesUsage>(`/schools/${schoolId}/classes-usage`),
   schoolOverview: (schoolId: string) =>
     request<SchoolOverview>(`/schools/${schoolId}/overview`),
 

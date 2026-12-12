@@ -405,11 +405,12 @@ export interface SchoolOverview {
     mastery_rate: number;
     n_measured: number;
   }[];
+  // Refonte D2 (invariant 4) : plus de résultat par classe, seulement l'effectif et le niveau.
   classes: {
     classroom_id: string;
     name: string;
+    grade: number | null;
     n_students: number;
-    mean_ability: number | null;
   }[];
 }
 
@@ -673,4 +674,75 @@ export interface DepartmentReview {
     | (DeptDecision & { effect: { blocked_then: number; blocked_now: number; unlocked: number; rechecked: number } | null })
     | null;
   concentration_share: number;
+}
+
+// Refonte phase D — D1 preuves par niveau, D2 classes et licences (usage seulement).
+export interface SchoolEvidenceGrade {
+  grade: number;
+  classes_total: number;
+  classes_active: number;
+  n_students: number;
+  skills_measured: number;
+  skills_total: number;
+  unlocks: number;
+  rechecked: number;
+  common_cause: DeptCompRef | null;
+}
+export interface SchoolEvidence {
+  school_id: string;
+  window: { since: string; until: string };
+  teachers: { active: number; total: number };
+  loops_closed: number;
+  unlocks: number;
+  rechecked: number;
+  grades: SchoolEvidenceGrade[];
+}
+export interface EvidencePack extends SchoolEvidence {
+  school_name: string | null;
+  generated_at: string;
+  growth: {
+    grade: number;
+    competency: DeptCompRef;
+    n_measured: number;
+    n_estimated: number;
+    mastery_rate: number;
+    range: [number, number];
+  }[];
+  lessons: {
+    grade: number;
+    root_cause: DeptCompRef;
+    lesson: { title_en: string; title_ar: string | null } | null;
+    taught: number;
+    unlocked: number;
+    rechecked: number;
+  }[];
+  decisions: DeptDecision[];
+  coverage: { grade: number; measured: number; estimated_only: number; not_measured: number }[];
+  notice: string;
+}
+export type ClassUsageStatus = "active" | "idle" | "teacher_invited" | "not_started";
+export interface ClassesUsage {
+  school_id: string;
+  licence: {
+    seats: number | null;
+    used: number;
+    over_by: number;
+    over: boolean;
+    stage: string | null;
+    plan_label: string | null;
+    pilot_start: string | null;
+    pilot_end: string | null;
+    curriculum: { key: string; name_en: string; name_ar: string } | null;
+  };
+  classes: {
+    classroom_id: string;
+    name: string;
+    grade: number | null;
+    n_students: number;
+    roster: "synced" | "manual";
+    status: ClassUsageStatus;
+    last_checkin_at: string | null;
+  }[];
+  counts: Partial<Record<ClassUsageStatus, number>>;
+  active_window_days: number;
 }

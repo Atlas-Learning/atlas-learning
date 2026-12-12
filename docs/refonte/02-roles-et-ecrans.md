@@ -130,14 +130,14 @@ Chaque écran a sa maquette dans `maquettes/`. « Point de départ » = code exi
 
 ### Direction
 
-**D1 · Preuves par niveau** — `maquettes/Leadership.dc.html`
+**D1 · Preuves par niveau** — `maquettes/Leadership.dc.html` — livré (D2)
 - Route : `/admin/[schoolId]/report` (refonte)
-- API : `GET /schools/{id}/overview`, `GET /schools/{id}/proof` (existants, à étendre)
+- API : `GET /schools/{id}/evidence`, `GET /schools/{id}/evidence-pack` (ped_admin, group_admin, super admin ; pas l'admin IT), `GET /schools/{id}/proof` (existant, conservé dans le document imprimable)
 - Acceptation : enseignants actifs (total école), boucles bouclées, déblocages mesurés, tableau par niveau, pack de preuves exportable. Aucun résultat par enseignant.
 
-**D2 · Classes et licences** — `maquettes/Licences.dc.html`
+**D2 · Classes et licences** — `maquettes/Licences.dc.html` — livré (D2)
 - Route : `/admin/[schoolId]/classes` (refonte)
-- API : licences existantes (`src/licensing/`, `POST /admin/organizations/{id}/seats`) + statut d'usage par classe
+- API : `GET /schools/{id}/classes-usage` (ped_admin, it_admin, super admin) : sièges (`src/licensing/`), offre et pilote (`organization.stage / plan_label / pilot_*`, 0033), curriculum, statut d'usage par classe
 - Acceptation : sièges utilisés / total, statut par classe (actif, enseignant invité, non démarré), dernier check-in. Usage seulement, pas de résultats.
 
 ### Groupe scolaire

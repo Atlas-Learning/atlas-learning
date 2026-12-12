@@ -1,11 +1,19 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AppShell } from "@/components/AppShell";
+import Link from "next/link";
+import { AppShell, useMe } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
-import { Button, ErrorPanel, Loading, cx } from "@/components/ui";
+import { Button, Card, ErrorPanel, Loading, SectionTitle, cx } from "@/components/ui";
 import { api } from "@/lib/api";
-import type { CurriculumCoverage, ProofSurfaces, SchoolOverview } from "@/lib/types";
+import { fill } from "@/lib/i18n";
+import type { CurriculumCoverage, EvidencePack, ProofSurfaces, SchoolEvidence } from "@/lib/types";
+
+// D1 · Preuves par niveau (refonte D2). Adoption = total d'école ; résultats = par niveau ;
+// jamais de résultat par enseignant ni par classe (invariant 4). Le pack de preuves s'exporte
+// (JSON) et s'imprime. Les blocs « avant / après » et « couverture du programme » existants
+// restent dans le document imprimable.
+const WINDOW_DAYS = 90;
 
 export default function ReportPage({ params }: { params: { schoolId: string } }) {
   return (
@@ -17,108 +25,246 @@ export default function ReportPage({ params }: { params: { schoolId: string } })
 
 function Report({ schoolId }: { schoolId: string }) {
   const { t, lang } = useLang();
-  const [data, setData] = useState<SchoolOverview | null>(null);
+  const me = useMe();
+  const [ev, setEv] = useState<SchoolEvidence | null>(null);
   const [proof, setProof] = useState<ProofSurfaces | null>(null);
+  const [pack, setPack] = useState<EvidencePack | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    Promise.all([api.schoolOverview(schoolId), api.schoolProof(schoolId)])
-      .then(([o, p]) => {
-        setData(o);
+    Promise.all([api.schoolEvidence(schoolId, WINDOW_DAYS), api.schoolProof(schoolId)])
+      .then(([e, p]) => {
+        setEv(e);
         setProof(p);
       })
       .catch((e) => setError(e.message));
   }, [schoolId]);
 
-  if (error) return <ErrorPanel detail={error} />;
-  if (!data) return <Loading label={t("common.loading")} />;
+  async function download() {
+    try {
+      const p = pack ?? (await api.schoolEvidencePack(schoolId, WINDOW_DAYS));
+      setPack(p);
+      const blob = new Blob([JSON.stringify(p, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `atlas-evidence-${(p.school_name ?? "school").replace(/\s+/g, "-").toLowerCase()}-${p.window.until}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
 
-  const avgMastery =
-    data.competencies.length > 0
-      ? data.competencies.reduce((a, c) => a + c.mastery_rate, 0) / data.competencies.length
-      : 0;
-  const strongest = [...data.competencies].sort((a, b) => b.mastery_rate - a.mastery_rate).slice(0, 5);
-  const weakest = data.competencies.slice(0, 5); // déjà triées faibles d'abord
+  async function showPack() {
+    try {
+      setPack(pack ?? (await api.schoolEvidencePack(schoolId, WINDOW_DAYS)));
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
+
+  if (error) return <ErrorPanel detail={error} />;
+  if (!ev) return <Loading label={t("common.loading")} />;
+  const school = me?.schools.find((s) => s.id === schoolId);
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between print:hidden">
+    <div className="space-y-6">
+      <header className="flex flex-wrap items-end justify-between gap-4 print:hidden">
         <div>
-          <h1 className="text-2xl font-semibold text-sand-800">{t("report.title")}</h1>
-          <p className="mt-1 text-sm text-sand-500">{t("report.subtitle")}</p>
-        </div>
-        <Button variant="accent" onClick={() => window.print()}>
-          {t("report.print")}
-        </Button>
-      </div>
-
-      {/* Document — registre institutionnel, sobre. */}
-      <div className="mx-auto max-w-3xl rounded-2xl bg-white p-8 shadow-card ring-1 ring-sand-200 print:max-w-none print:shadow-none print:ring-0">
-        <header className="flex items-center justify-between border-b border-sand-200 pb-5">
-          <div className="flex items-center gap-3">
-            <span className="grid h-9 w-9 place-items-center rounded-lg bg-brand-600 text-white">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" strokeLinejoin="round" />
-              </svg>
-            </span>
-            <div>
-              <p className="font-semibold text-brand-800">{t("app.name")}</p>
-              <p className="text-xs text-sand-500">{t("report.title")}</p>
-            </div>
-          </div>
-          <p className="text-xs text-sand-400">
-            {t("report.generated")}: <span className="num">{today()}</span>
+          <p className="text-xs font-semibold uppercase tracking-wide text-sand-500">
+            {school ? `${school.name} · ` : ""}
+            {fill(t("evidence.eyebrow"), { n: WINDOW_DAYS })}
           </p>
-        </header>
-
-        <div className="mt-6 grid grid-cols-3 gap-4">
-          <Metric value={data.n_students} label={t("school.kpi.students")} />
-          <Metric value={data.classes.length} label={t("school.kpi.classes")} />
-          <Metric value={`${Math.round(avgMastery * 100)}%`} label={t("school.kpi.mastery")} />
+          <h1 className="mt-1 text-2xl font-semibold text-sand-800">{t("evidence.title")}</h1>
         </div>
-
-        {proof && <ProofBlock proof={proof} />}
-
-        {/* Couverture du programme (B5, D-B5) — section ADDITIVE, absente en vue ATLAS.
-            L'argument commercial : les résultats exprimés dans les codes de VOTRE programme. */}
-        {proof?.curriculum_coverage && <CoverageBlock coverage={proof.curriculum_coverage} />}
-
-        <div className="mt-8 grid gap-8 sm:grid-cols-2">
-          <ReportList
-            title={lang === "ar" ? "أقوى المهارات" : "Strongest skills"}
-            rows={strongest}
-            tone="mastered"
-          />
-          <ReportList
-            title={lang === "ar" ? "مهارات ذات أولوية" : "Priority skills"}
-            rows={weakest}
-            tone="progress"
-          />
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={() => window.print()}>
+            {t("evidence.print")}
+          </Button>
+          <Button variant="accent" onClick={download}>
+            {t("evidence.download")}
+          </Button>
         </div>
+      </header>
 
-        <div className="mt-8">
-          <h3 className="mb-2 text-sm font-semibold text-sand-700">{t("school.byclass")}</h3>
-          <table className="w-full text-sm">
-            <tbody className="divide-y divide-sand-100">
-              {data.classes.map((c) => (
-                <tr key={c.classroom_id}>
-                  <td className="py-2 text-sand-700">{c.name}</td>
-                  <td className="num py-2 text-end text-sand-500">
-                    {c.n_students} {t("common.students")}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        <footer className="mt-8 border-t border-sand-200 pt-4 text-[11px] text-sand-400">
-          {lang === "ar"
-            ? "بيانات مُجمَّعة دون معلومات تعريف شخصية. تقرير قابل للمشاركة مع العائلات والجهة المنظِّمة."
-            : "Aggregated data, no personally identifiable student information. Shareable with families and the regulator."}
-        </footer>
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Kpi
+          value={`${ev.teachers.active}`}
+          suffix={` / ${ev.teachers.total}`}
+          label={fill(t("evidence.kpi.teachers"), { a: ev.teachers.active, n: ev.teachers.total })}
+        />
+        <Kpi value={String(ev.loops_closed)} label={t("evidence.kpi.loops")} />
+        <Kpi value={String(ev.unlocks)} label={t("evidence.kpi.unlocks")} accent />
       </div>
+
+      <Card className="p-5">
+        <SectionTitle title={t("evidence.bygrade")} />
+        {ev.grades.length === 0 ? (
+          <p className="py-6 text-center text-sm text-sand-400">{t("evidence.nogrades")}</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-sand-100 text-xs text-sand-500">
+                  <th className="px-2 py-2 text-start font-semibold">{t("evidence.col.grade")}</th>
+                  <th className="px-2 py-2 text-start font-semibold">{t("evidence.col.classes")}</th>
+                  <th className="px-2 py-2 text-start font-semibold">{t("evidence.col.skills")}</th>
+                  <th className="px-2 py-2 text-start font-semibold">{t("evidence.col.unlocks")}</th>
+                  <th className="px-2 py-2 text-start font-semibold">{t("evidence.col.cause")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {ev.grades.map((g) => (
+                  <tr key={g.grade} className="border-b border-sand-100">
+                    <td className="num px-2 py-3 font-medium text-sand-800">
+                      {t("evidence.col.grade")} {g.grade}
+                    </td>
+                    <td className="num px-2 py-3 text-sand-600">{fill(t("evidence.of"), { a: g.classes_active, n: g.classes_total })}</td>
+                    <td className="num px-2 py-3 text-sand-600">{fill(t("evidence.of"), { a: g.skills_measured, n: g.skills_total })}</td>
+                    <td className="num px-2 py-3 font-semibold text-teal-700">{g.unlocks}</td>
+                    <td className="px-2 py-3">
+                      {g.common_cause ? (
+                        <span className="rounded-md border border-gold-300 bg-gold-50 px-2 py-1 text-[13px] font-semibold text-gold-700">
+                          {lang === "ar" ? g.common_cause.label_ar : g.common_cause.label_en}
+                        </span>
+                      ) : (
+                        <span className="text-sand-400">{t("evidence.nocause")}</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Card>
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        <Card className="p-5 lg:col-span-2">
+          <SectionTitle title={t("evidence.pack.title")} />
+          <ul className="list-disc space-y-1.5 ps-5 text-sm text-sand-700">
+            <li>{t("evidence.pack.growth")}</li>
+            <li>{t("evidence.pack.lessons")}</li>
+            <li>{t("evidence.pack.decisions")}</li>
+            <li>{t("evidence.pack.coverage")}</li>
+          </ul>
+          <p className="mt-3 text-xs text-sand-500">{t("evidence.pack.note")}</p>
+          {!pack && (
+            <Button variant="ghost" className="mt-2 px-0 print:hidden" onClick={showPack}>
+              {t("evidence.pack.ready")} →
+            </Button>
+          )}
+        </Card>
+        <Card className="bg-sand-25 p-5">
+          <SectionTitle title={t("evidence.unseen.title")} />
+          <p className="text-sm text-sand-600">{t("evidence.unseen.body")}</p>
+          {me?.roles.includes("it_admin") && (
+            <Link href="/it/data" className="mt-3 inline-block text-sm font-medium text-brand-700 hover:underline">
+              {t("evidence.unseen.link")}
+            </Link>
+          )}
+        </Card>
+      </div>
+
+      {pack && <PackDocument pack={pack} />}
+
+      {/* Document imprimable : avant / après cohorte et couverture du programme (existants). */}
+      {proof && (
+        <div className="rounded-2xl bg-white p-6 shadow-card ring-1 ring-sand-200 print:shadow-none print:ring-0">
+          <ProofBlock proof={proof} />
+          {proof.curriculum_coverage && <CoverageBlock coverage={proof.curriculum_coverage} />}
+        </div>
+      )}
     </div>
+  );
+}
+
+function Kpi({ value, suffix, label, accent }: { value: string; suffix?: string; label: string; accent?: boolean }) {
+  return (
+    <Card className="p-5">
+      <p className={cx("num text-3xl font-semibold", accent ? "text-teal-700" : "text-brand-700")}>
+        {value}
+        {suffix && <span className="text-base font-normal text-sand-400">{suffix}</span>}
+      </p>
+      <p className="mt-1 text-sm text-sand-600">{label}</p>
+    </Card>
+  );
+}
+
+function PackDocument({ pack }: { pack: EvidencePack }) {
+  const { t, lang } = useLang();
+  const pct = (v: number) => `${Math.round(v * 100)}%`;
+  return (
+    <Card className="space-y-6 p-6">
+      <div>
+        <SectionTitle title={t("evidence.pack.growth")} />
+        <table className="w-full text-sm">
+          <tbody className="divide-y divide-sand-100">
+            {pack.growth.map((g) => (
+              <tr key={`${g.grade}-${g.competency.code}`}>
+                <td className="num py-2 pe-3 text-xs text-sand-500">G{g.grade}</td>
+                <td className="py-2 text-sand-700">{lang === "ar" ? g.competency.label_ar : g.competency.label_en}</td>
+                <td className="num whitespace-nowrap py-2 text-end text-sand-700" data-ltr>
+                  {pct(g.mastery_rate)}
+                  <span className="ms-2 text-xs text-sand-400">
+                    {t("evidence.pack.range")} {pct(g.range[0])}–{pct(g.range[1])} · n={g.n_measured}
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <SectionTitle title={t("evidence.pack.lessons")} />
+        <table className="w-full text-sm">
+          <tbody className="divide-y divide-sand-100">
+            {pack.lessons.map((l, i) => (
+              <tr key={i}>
+                <td className="num py-2 pe-3 text-xs text-sand-500">G{l.grade}</td>
+                <td className="py-2 text-sand-700" dir="auto">
+                  {l.lesson ? (lang === "ar" && l.lesson.title_ar ? l.lesson.title_ar : l.lesson.title_en) : "—"}
+                  <span className="ms-2 text-xs text-sand-400">· {lang === "ar" ? l.root_cause.label_ar : l.root_cause.label_en}</span>
+                </td>
+                <td className="num whitespace-nowrap py-2 text-end text-xs text-sand-500">
+                  {l.taught} {t("evidence.pack.taught")} ·{" "}
+                  {l.rechecked > 0 ? fill(t("department.effect.measured"), { u: l.unlocked, n: l.rechecked }) : t("department.effect.not_rechecked")}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {pack.decisions.length > 0 && (
+        <div>
+          <SectionTitle title={t("evidence.decisions")} />
+          <ul className="space-y-1.5 text-sm text-sand-700">
+            {pack.decisions.map((d) => (
+              <li key={d.id}>
+                <span className="num me-2 text-xs text-sand-500">
+                  G{d.grade} · {d.month}
+                </span>
+                <span dir="auto">{d.text}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <div>
+        <SectionTitle title={t("evidence.pack.coverage")} />
+        <ul className="num space-y-1 text-sm text-sand-700">
+          {pack.coverage.map((c) => (
+            <li key={c.grade}>
+              G{c.grade} · {c.measured} {t("evidence.pack.measured")} ·{" "}
+              <span className="hatch-estimated rounded px-1">{c.estimated_only} {t("evidence.pack.estimated")}</span> ·{" "}
+              {c.not_measured} {t("evidence.pack.notmeasured")}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <p className="text-[11px] text-sand-400">{t("evidence.pack.note")}</p>
+    </Card>
   );
 }
 
@@ -290,49 +436,4 @@ function BeforeAfter({ label, value, tone }: { label: string; value: string; ton
       </p>
     </div>
   );
-}
-
-function Metric({ value, label }: { value: number | string; label: string }) {
-  return (
-    <div className="rounded-xl bg-sand-50 px-4 py-3 text-center">
-      <p className="num text-2xl font-semibold text-brand-700">{value}</p>
-      <p className="mt-0.5 text-xs text-sand-500">{label}</p>
-    </div>
-  );
-}
-
-function ReportList({
-  title,
-  rows,
-  tone,
-}: {
-  title: string;
-  rows: SchoolOverview["competencies"];
-  tone: "mastered" | "progress";
-}) {
-  return (
-    <div>
-      <h3 className="mb-2 text-sm font-semibold text-sand-700">{title}</h3>
-      <ul className="space-y-1.5">
-        {rows.map((c) => (
-          <li key={c.code} className="flex items-center justify-between gap-2 text-sm">
-            <span className="truncate text-sand-700">{c.label}</span>
-            <span
-              className={cx(
-                "num shrink-0 rounded-md px-2 py-0.5 text-xs font-medium",
-                tone === "mastered" ? "bg-emerald-50 text-emerald-700" : "bg-gold-50 text-gold-700",
-              )}
-            >
-              {Math.round(c.mastery_rate * 100)}%
-            </span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-function today() {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }

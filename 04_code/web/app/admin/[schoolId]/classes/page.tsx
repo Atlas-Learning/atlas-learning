@@ -1,13 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AppShell } from "@/components/AppShell";
+import Link from "next/link";
+import { AppShell, useMe } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
-import { Button, Card, ErrorPanel, Loading, SectionTitle, cx } from "@/components/ui";
+import { Card, Chip, ErrorPanel, Loading, SectionTitle, cx } from "@/components/ui";
 import { api } from "@/lib/api";
-import type { SchoolOverview } from "@/lib/types";
-import { eloToLevel } from "@/lib/mastery";
+import { fill } from "@/lib/i18n";
+import type { ClassUsageStatus, ClassesUsage } from "@/lib/types";
 
+// D2 · Classes et licences (refonte D2). Usage seulement : sièges, statut d'installation par
+// classe, dernier check-in. Aucun résultat par classe (invariant 4) : les résultats sont dans
+// « Preuves par niveau ». Les classes arrivent par le roster (IT) ; pas de création ici.
 export default function ClassesPage({ params }: { params: { schoolId: string } }) {
   return (
     <AppShell>
@@ -16,80 +20,155 @@ export default function ClassesPage({ params }: { params: { schoolId: string } }
   );
 }
 
+const STATUS_STYLE: Record<ClassUsageStatus, string> = {
+  active: "bg-teal-50 text-teal-700 ring-teal-100",
+  idle: "bg-gold-50 text-gold-700 ring-gold-200",
+  teacher_invited: "bg-brand-50 text-brand-700 ring-brand-100",
+  not_started: "bg-sand-100 text-sand-600 ring-sand-200",
+};
+
+function day(iso: string | null, lang: "en" | "ar") {
+  if (!iso) return null;
+  return new Date(iso).toLocaleDateString(lang === "ar" ? "ar-u-nu-latn" : "en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
 function Classes({ schoolId }: { schoolId: string }) {
   const { t, lang } = useLang();
-  const [data, setData] = useState<SchoolOverview | null>(null);
+  const me = useMe();
+  const [data, setData] = useState<ClassesUsage | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    api.schoolOverview(schoolId).then(setData).catch((e) => setError(e.message));
+    api.classesUsage(schoolId).then(setData).catch((e) => setError(e.message));
   }, [schoolId]);
 
   if (error) return <ErrorPanel detail={error} />;
   if (!data) return <Loading label={t("common.loading")} />;
 
-  const totalStudents = data.n_students;
-  const licencesTotal = Math.max(40, Math.ceil(totalStudents / 10) * 10); // capacité provisionnée
-  const usedPct = Math.round((totalStudents / licencesTotal) * 100);
+  const school = me?.schools.find((s) => s.id === schoolId);
+  const lic = data.licence;
+  const usedPct = lic.seats ? Math.min(100, Math.round((lic.used / lic.seats) * 100)) : 0;
+  const STAGES = { demo: "usage.stage.demo", onboarding: "usage.stage.onboarding", pilot: "usage.stage.pilot", licensed: "usage.stage.licensed" } as const;
+  const stageKey = lic.stage && lic.stage in STAGES ? STAGES[lic.stage as keyof typeof STAGES] : null;
+  const canSeeEvidence = me?.roles.some((r) => r === "ped_admin" || r === "super_admin");
 
   return (
     <div className="space-y-6">
-      <header className="flex items-start justify-between gap-4">
+      <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-sand-800">{t("classes.title")}</h1>
-          <p className="mt-1 text-sm text-sand-500">{t("classes.subtitle")}</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-sand-500">
+            {school ? `${school.name} · ` : ""}
+            {t("usage.eyebrow")}
+          </p>
+          <h1 className="mt-1 text-2xl font-semibold text-sand-800">{t("usage.title")}</h1>
         </div>
-        <Button variant="primary">+ {t("classes.add")}</Button>
+        {me?.roles.includes("it_admin") && (
+          <Link
+            href="/it"
+            className="rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-700"
+          >
+            {t("usage.invite")}
+          </Link>
+        )}
       </header>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        {/* Licences. */}
         <Card className="p-5">
-          <SectionTitle title={t("classes.licences")} />
-          <p className="num text-3xl font-semibold text-brand-700">
-            {totalStudents}
-            <span className="text-base font-normal text-sand-400"> / {licencesTotal}</span>
-          </p>
-          <p className="mt-1 text-xs text-sand-500">{t("classes.used")}</p>
-          <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-sand-100" data-ltr>
-            <div className="bar-fill h-full rounded-full bg-brand-500" style={{ width: `${usedPct}%` }} />
-          </div>
+          <SectionTitle title={t("usage.licence")} />
+          <p className="text-sm text-sand-500">{t("usage.seats")}</p>
+          {lic.seats != null ? (
+            <>
+              <p className="num mt-1 text-3xl font-semibold text-brand-700">
+                {lic.used}
+                <span className="text-base font-normal text-sand-400"> / {lic.seats}</span>
+              </p>
+              <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-sand-100" data-ltr>
+                <div
+                  className={cx("bar-fill h-full rounded-full", lic.over ? "bg-gold-400" : "bg-brand-500")}
+                  style={{ width: `${usedPct}%` }}
+                />
+              </div>
+              {lic.over && <p className="mt-2 text-xs text-gold-700">{fill(t("usage.seats.over"), { n: lic.over_by })}</p>}
+            </>
+          ) : (
+            <p className="mt-1 text-sm text-sand-600">
+              <span className="num font-semibold text-brand-700">{lic.used}</span> · {t("usage.seats.unlimited")}
+            </p>
+          )}
+          <dl className="mt-5 space-y-2 text-sm">
+            {(lic.plan_label || stageKey) && (
+              <div className="flex justify-between gap-3">
+                <dt className="text-sand-500">{t("usage.plan")}</dt>
+                <dd className="text-end text-sand-800">
+                  {stageKey && <Chip className="me-1 bg-sand-50 text-sand-700 ring-sand-200">{t(stageKey)}</Chip>}
+                  {lic.plan_label}
+                </dd>
+              </div>
+            )}
+            {lic.pilot_end && (
+              <div className="flex justify-between gap-3">
+                <dt className="text-sand-500">{t("usage.pilot_end")}</dt>
+                <dd className="num text-sand-800">{day(lic.pilot_end, lang)}</dd>
+              </div>
+            )}
+            <div className="flex justify-between gap-3">
+              <dt className="text-sand-500">{t("usage.curriculum")}</dt>
+              <dd className="text-end text-sand-800">
+                {lic.curriculum ? (lang === "ar" ? lic.curriculum.name_ar : lic.curriculum.name_en) : t("usage.curriculum.atlas")}
+              </dd>
+            </div>
+          </dl>
+          {canSeeEvidence && (
+            <Link href={`/admin/${schoolId}/report`} className="mt-4 inline-block text-sm font-medium text-brand-700 hover:underline">
+              {t("usage.evidence")} →
+            </Link>
+          )}
         </Card>
 
-        {/* Table classes. */}
         <Card className="p-5 lg:col-span-2">
-          <SectionTitle title={t("nav.classes")} />
-          <div className="overflow-hidden rounded-xl ring-1 ring-sand-200">
-            <table className="w-full text-sm">
-              <thead className="bg-sand-50 text-xs uppercase tracking-wide text-sand-500">
-                <tr>
-                  <th className="px-3 py-2 text-start font-medium">{t("classes.col.name")}</th>
-                  <th className="px-2 py-2 text-center font-medium">{t("classes.col.students")}</th>
-                  <th className="px-2 py-2 text-center font-medium">{t("classes.col.avg")}</th>
-                  <th className="px-2 py-2" />
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-sand-100">
-                {data.classes.map((c) => (
-                  <tr key={c.classroom_id} className="hover:bg-sand-25">
-                    <td className="px-3 py-2.5 font-medium text-sand-800">{c.name}</td>
-                    <td className="num px-2 py-2.5 text-center text-sand-600">{c.n_students}</td>
-                    <td className="num px-2 py-2.5 text-center text-sand-600">{eloToLevel(c.mean_ability)}</td>
-                    <td className="px-2 py-2.5 text-end">
-                      <button className="text-xs font-medium text-brand-600 hover:underline">
-                        {t("classes.invite")}
-                      </button>
-                    </td>
+          {data.classes.length === 0 ? (
+            <p className="py-10 text-center text-sm text-sand-400">{t("usage.empty")}</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-sand-100 text-xs text-sand-500">
+                    <th className="px-2 py-2 text-start font-semibold">{t("usage.col.class")}</th>
+                    <th className="px-2 py-2 text-center font-semibold">{t("usage.col.students")}</th>
+                    <th className="px-2 py-2 text-start font-semibold">{t("usage.col.roster")}</th>
+                    <th className="px-2 py-2 text-start font-semibold">{t("usage.col.status")}</th>
+                    <th className="px-2 py-2 text-start font-semibold">{t("usage.col.last")}</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className={cx("mt-3 text-xs text-sand-400", lang === "ar" && "text-right")}>
-            {lang === "ar"
-              ? "تجهيز الصفوف والدعوات متاح في إصدار التشغيل التجريبي."
-              : "Class provisioning & invitations are enabled in the pilot deployment."}
-          </p>
+                </thead>
+                <tbody>
+                  {data.classes.map((c) => (
+                    <tr key={c.classroom_id} className="border-b border-sand-100">
+                      <td className="px-2 py-3 font-medium text-sand-800">
+                        {c.grade != null && <span className="num me-1.5 text-xs text-sand-400">{t("usage.grade")} {c.grade}</span>}
+                        {c.name}
+                      </td>
+                      <td className="num px-2 py-3 text-center text-sand-600">{c.n_students}</td>
+                      <td className="px-2 py-3 text-sand-600">{t(`usage.roster.${c.roster}` as const)}</td>
+                      <td className="px-2 py-3">
+                        <Chip className={STATUS_STYLE[c.status]}>
+                          {c.status === "idle"
+                            ? fill(t("usage.status.idle"), { n: data.active_window_days })
+                            : t(`usage.status.${c.status}` as const)}
+                        </Chip>
+                      </td>
+                      <td className="num px-2 py-3 text-sand-500">{day(c.last_checkin_at, lang) ?? t("usage.none")}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          <p className="mt-3 text-xs text-sand-500">{t("usage.note")}</p>
         </Card>
       </div>
     </div>

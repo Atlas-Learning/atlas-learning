@@ -127,6 +127,27 @@ def can_access_school(ctx: UserContext, school_id) -> bool:
     return Role.GROUP_ADMIN in ctx.roles and school_id in ctx.group_school_ids
 
 
+def can_read_school_evidence(ctx: UserContext, school_id) -> bool:
+    """Preuves agrégées PAR NIVEAU d'une école (refonte D2, écran D1) : direction de l'école,
+    groupe scolaire de son organisation, super admin. L'admin IT n'y a pas accès (matrice :
+    « Proof agrégée par niveau » — pour it_admin)."""
+    if is_super(ctx):
+        return True
+    if Role.PED_ADMIN in ctx.roles and school_id in ctx.school_ids:
+        return True
+    return Role.GROUP_ADMIN in ctx.roles and school_id in ctx.group_school_ids
+
+
+def can_read_school_usage(ctx: UserContext, school_id, school_organization_id) -> bool:
+    """Usage par classe (adoption, licences ; écran D2) : direction et admin IT de l'école, admin
+    IT de son organisation, super admin. Le groupe scolaire ne lit l'adoption que par école (G1)."""
+    if is_super(ctx):
+        return True
+    if ctx.has(Role.PED_ADMIN, Role.IT_ADMIN) and school_id in ctx.school_ids:
+        return True
+    return Role.IT_ADMIN in ctx.roles and school_organization_id in ctx.admin_org_ids
+
+
 def can_review_department(ctx: UserContext, school_id, grade: Optional[int]) -> bool:
     """Revue de département : un `dept_lead` sur un niveau qu'il couvre dans cette école.
 

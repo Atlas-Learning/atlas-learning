@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { DEFAULT_LANG } from "./config";
 
 export type Lang = "en" | "ar";
@@ -12,6 +12,11 @@ const LangContext = createContext<{ lang: Lang; setLang: (l: Lang) => void }>({
 
 export function LangProvider({ children }: { children: ReactNode }) {
   const [lang, setLang] = useState<Lang>(DEFAULT_LANG);
+  // Arabe = page entière en droite-à-gauche (mise en page miroir, pas seulement le texte).
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  }, [lang]);
   return <LangContext.Provider value={{ lang, setLang }}>{children}</LangContext.Provider>;
 }
 

@@ -11,7 +11,7 @@ const roleCards = [
     labelAr: "واجهة الطالب",
     name: "Student",
     img: "student-question",
-    fit: "cover" as const,
+    fit: "screen" as const,
     nameAr: "الطالب",
     desc: "warm, encouraging, tablet-first",
     descAr: "تجربة محفّزة ومشجّعة، مصممة للأجهزة اللوحية أولاً",
@@ -21,7 +21,7 @@ const roleCards = [
     labelAr: "واجهة المعلم",
     name: "Teacher",
     img: "teacher-class",
-    fit: "cover" as const,
+    fit: "screen" as const,
     nameAr: "المعلم",
     desc: "dense, scannable, institutional",
     descAr: "عرض غني بالبيانات وسهل التصفح، بطابع مؤسسي",
@@ -31,7 +31,7 @@ const roleCards = [
     labelAr: "واجهة ولي الأمر",
     name: "Parent",
     img: "parent",
-    fit: "contain" as const,
+    fit: "phone" as const,
     nameAr: "ولي الأمر",
     desc: "reassuring, simple, mobile-first",
     descAr: "واجهة بسيطة ومطمئنة، مصممة للهاتف أولاً",
@@ -343,29 +343,46 @@ export default function HowItWorks() {
                     borderRadius: 12,
                     border: "1px solid #E2DCCD",
                     background:
-                      c.fit === "contain"
+                      c.fit === "phone"
                         ? "repeating-linear-gradient(135deg, #FCFBF7, #FCFBF7 10px, #F4F0E6 10px, #F4F0E6 20px)"
                         : "#F4F1EA",
                     overflow: "hidden",
-                    padding: c.fit === "contain" ? "14px 0 0" : 0,
                   }}
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={`/product/${c.img}-${ar ? "ar" : "en"}.webp`}
-                    alt={ar ? c.labelAr : c.label}
-                    loading="lazy"
-                    style={{
-                      display: "block",
-                      width: "100%",
-                      height: "100%",
-                      objectFit: c.fit,
-                      objectPosition: "top",
-                      ...(c.fit === "contain"
-                        ? { filter: "drop-shadow(0 10px 18px rgba(14,53,59,.18))" }
-                        : {}),
-                    }}
-                  />
+                  {/* téléphone : l'écran dépasse du bas de la carte, en haut l'en-tête */}
+                  <div
+                    style={
+                      c.fit === "phone"
+                        ? {
+                            width: "48%",
+                            margin: "18px auto 0",
+                            borderRadius: "16px 16px 0 0",
+                            border: "5px solid #0E353B",
+                            borderBottom: "none",
+                            overflow: "hidden",
+                            boxShadow: "0 18px 30px -18px rgba(14,53,59,.45)",
+                          }
+                        : { height: "100%" }
+                    }
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={`/product/${c.img}-${ar ? "ar" : "en"}.webp`}
+                      alt={ar ? c.labelAr : c.label}
+                      loading="lazy"
+                      style={
+                        c.fit === "phone"
+                          ? { display: "block", width: "100%", height: "auto" }
+                          : {
+                              display: "block",
+                              width: "100%",
+                              height: "100%",
+                              objectFit: "cover",
+                              objectPosition: "top",
+                            }
+                      }
+                    />
+                  </div>
                 </div>
                 <div
                   dir={ar ? "rtl" : undefined}

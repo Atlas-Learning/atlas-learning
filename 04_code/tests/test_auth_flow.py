@@ -148,3 +148,26 @@ if __name__ == "__main__":
         print(f"  PASS {fn.__name__}")
         passed += 1
     print(f"\n{passed}/{len(fns)} tests OK")
+
+
+def test_dev_personas_only_when_dev_login_enabled(monkeypatch):
+    """Tester soi-même : la liste des personas de démo n'existe qu'avec le simulateur SSO ouvert,
+    et jamais en production."""
+    from fastapi.testclient import TestClient
+    from src.api.app import app, get_db
+    from tests.phase_d_fixtures import build, teardown
+    client, ids, _ = build()
+    try:
+        monkeypatch.delenv("OIDC_DEV_LOGIN", raising=False)
+        assert client.get("/dev/personas").status_code == 404
+        assert client.get("/auth/providers").json()["dev_login"] is False
+        monkeypatch.setenv("OIDC_DEV_LOGIN", "1")
+        monkeypatch.setenv("ATLAS_ENV", "dev")
+        body = client.get("/dev/personas").json()
+        roles = [p["role"] for p in body["personas"]]
+        assert roles[0] == "teacher" and {"dept_lead", "group_admin", "it_admin", "super_admin"} <= set(roles)
+        assert client.get("/auth/providers").json()["dev_login"] is True
+        monkeypatch.setenv("ATLAS_ENV", "prod")
+        assert client.get("/dev/personas").status_code == 404
+    finally:
+        teardown()

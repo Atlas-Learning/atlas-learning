@@ -105,6 +105,10 @@ function Header({ me }: { me: Me }) {
   const router = useRouter();
   const pathname = usePathname();
   const items = navFor(me);
+  const [demo, setDemo] = useState(false);
+  useEffect(() => {
+    api.authProviders().then((r) => setDemo(!!r.dev_login)).catch(() => setDemo(false));
+  }, []);
 
   function signOut() {
     clearToken();
@@ -147,6 +151,14 @@ function Header({ me }: { me: Me }) {
           >
             {lang === "en" ? "العربية" : "English"}
           </button>
+          {demo && (
+            <button
+              onClick={signOut}
+              className="rounded-lg bg-gold-50 px-3 py-1.5 text-sm font-medium text-gold-700 ring-1 ring-gold-200 hover:bg-gold-100"
+            >
+              {t("persona.switch")}
+            </button>
+          )}
           <button
             onClick={signOut}
             className="rounded-lg px-3 py-1.5 text-sm text-sand-500 hover:bg-sand-100 hover:text-sand-700"

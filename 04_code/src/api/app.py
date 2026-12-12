@@ -188,8 +188,38 @@ def _oidc_redirect_uri(provider_key: str) -> str:
 
 @app.get("/auth/providers")
 def auth_providers():
-    """Providers SSO activés — pilote l'affichage des boutons côté front."""
-    return {"providers": oidc.enabled_providers()}
+    """Providers SSO activés — pilote l'affichage des boutons côté front. `dev_login` : le
+    simulateur SSO de démo est ouvert (jamais en prod) → la page de connexion propose les personas."""
+    return {"providers": oidc.enabled_providers(), "dev_login": _dev_login_enabled()}
+
+
+# Ordre d'affichage des personas de démo (un compte par rôle, quelques élèves).
+_PERSONA_ORDER = ("teacher", "student", "parent", "dept_lead", "ped_admin", "group_admin", "it_admin",
+                  "super_admin", "content_reviewer", "linguist")
+
+
+@app.get("/dev/personas")
+def dev_personas(s: Session = Depends(get_db)):
+    """DEV / démo uniquement (même garde que /dev/login) : les comptes de la base groupés par
+    persona, pour tester chaque rôle en un clic. 404 quand le simulateur SSO est fermé."""
+    if not _dev_login_enabled():
+        raise HTTPException(status_code=404, detail="indisponible")
+    rows = s.execute(select(AppUser, Membership).join(Membership, Membership.user_id == AppUser.id)
+                     .where(AppUser.deleted_at.is_(None), AppUser.is_active.is_(True))
+                     .order_by(AppUser.email)).all()
+    schools = {sc.id: sc.name for sc in s.execute(select(School)).scalars()}
+    out: dict = {}
+    for user, m in rows:
+        role = m.role.value
+        if role not in _PERSONA_ORDER:
+            continue
+        bucket = out.setdefault(role, [])
+        if any(p["email"] == user.email for p in bucket) or (role == "student" and len(bucket) >= 3):
+            continue
+        bucket.append({"email": user.email, "school": schools.get(m.school_id) if m.school_id else None})
+    # le compte principal de la démo d'abord (prof@ avant prof2@, eleve01 avant eleve02…)
+    return {"personas": [{"role": r, "accounts": sorted(out[r], key=lambda a: (len(a["email"]), a["email"]))}
+                         for r in _PERSONA_ORDER if r in out]}
 
 
 @app.get("/oauth/{provider_key}/start")

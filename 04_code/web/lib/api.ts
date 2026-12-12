@@ -141,7 +141,12 @@ export interface Guardian {
 
 export const api = {
   // Providers SSO activés côté serveur (pour afficher les bons boutons).
-  authProviders: () => request<{ providers: string[] }>("/auth/providers"),
+  authProviders: () => request<{ providers: string[]; dev_login?: boolean }>("/auth/providers"),
+  // Démo uniquement (simulateur SSO ouvert) : comptes groupés par persona, connexion en un clic.
+  devPersonas: () =>
+    request<{ personas: { role: string; accounts: { email: string; school: string | null }[] }[] }>("/dev/personas"),
+  devLogin: (email: string) =>
+    request<{ token: string; user_id: string }>("/dev/login", { method: "POST", body: JSON.stringify({ email }) }),
 
   // — Console IT admin : rostering —
   adminIntegration: () => request<Integration>("/admin/integration"),

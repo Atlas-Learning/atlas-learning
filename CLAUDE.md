@@ -40,6 +40,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt pytest
 make test          # suite complète (doit rester verte) — alias de .venv/bin/python -m pytest -q
 make migrate       # alembic upgrade head (SQLite par défaut, DATABASE_URL pour Postgres)
 make demo-reset    # base de démo SQLite : six semaines de boucle hebdomadaire (B7)
+make demo-up       # démo neuve + API + front, sélecteur de persona sur /login (docs/refonte/09)
 .venv/bin/python scripts/grant_role.py --help   # attribuer dept_lead / group_admin (docs/refonte/06)
 .venv/bin/python scripts/onboard_staff.py --role content_reviewer --email …   # staff Atlas global
 .venv/bin/python scripts/backfill_template_keys.py --dry-run   # Q15 : clés de gabarit sans perte

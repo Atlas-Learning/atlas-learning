@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { useLang } from "@/components/LanguageProvider";
 import { Logo } from "@/components/AppShell";
-import { api } from "@/lib/api";
+import { api, setToken } from "@/lib/api";
+import type { DictKey } from "@/lib/i18n";
 
 // Auth = SSO/OIDC uniquement (plus de mot de passe : cf. 0013_drop_direct_auth). Les boutons
 // reflètent les providers activés côté serveur (/auth/providers). En prod : Keycloak (TOTP).
@@ -17,10 +18,17 @@ const PROVIDER_LABEL: Record<string, string> = {
 export default function LoginPage() {
   const { t, toggle, lang } = useLang();
   const [providers, setProviders] = useState<string[] | null>(null);
+  const [devLogin, setDevLogin] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    api.authProviders().then((r) => setProviders(r.providers)).catch(() => setProviders([]));
+    api
+      .authProviders()
+      .then((r) => {
+        setProviders(r.providers);
+        setDevLogin(!!r.dev_login);
+      })
+      .catch(() => setProviders([]));
     const qs = new URLSearchParams(window.location.search);
     if (qs.get("sso_error")) setError(t("login.sso.error"));
     if (qs.get("admin_error")) setError(t("login.link.error"));
@@ -61,7 +69,7 @@ export default function LoginPage() {
           {providers === null ? (
             <p className="text-sm text-sand-500">{t("common.loading")}</p>
           ) : providers.length === 0 ? (
-            <p className="rounded-xl border border-sand-200 bg-white p-4 text-sm text-sand-500">
+            devLogin ? null : <p className="rounded-xl border border-sand-200 bg-white p-4 text-sm text-sand-500">
               {t("login.noprovider")}
             </p>
           ) : (
@@ -79,6 +87,8 @@ export default function LoginPage() {
             </div>
           )}
 
+          {devLogin && <DemoPersonas />}
+
           <p className="mt-6 text-center text-sm text-sand-500">
             <a href="/parent" className="font-medium text-brand-600 hover:underline">
               {t("login.parent")}
@@ -91,6 +101,55 @@ export default function LoginPage() {
           </p>
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Démo : un clic par persona (simulateur SSO `/dev/login`, fermé par défaut et en production). */
+function DemoPersonas() {
+  const { t } = useLang();
+  const [personas, setPersonas] = useState<{ role: string; accounts: { email: string; school: string | null }[] }[]>([]);
+  const [busy, setBusy] = useState<string | null>(null);
+  useEffect(() => {
+    api.devPersonas().then((r) => setPersonas(r.personas)).catch(() => setPersonas([]));
+  }, []);
+  async function signIn(email: string) {
+    setBusy(email);
+    try {
+      const { token } = await api.devLogin(email);
+      setToken(token);
+      window.location.href = "/";       // la racine route chaque rôle vers son écran principal
+    } catch {
+      setBusy(null);
+    }
+  }
+  if (personas.length === 0) return null;
+  return (
+    <div className="mt-6 rounded-xl border border-gold-200 bg-gold-50/50 p-4">
+      <p className="text-sm font-semibold text-sand-800">{t("persona.title")}</p>
+      <p className="mt-0.5 text-xs text-sand-500">{t("persona.note")}</p>
+      <ul className="mt-3 space-y-2">
+        {personas.map((p) => (
+          <li key={p.role} className="rounded-lg bg-white p-2.5 ring-1 ring-sand-200">
+            <p className="text-sm font-medium text-sand-800">{t(`persona.${p.role}` as DictKey)}</p>
+            <p className="text-xs text-sand-500">{t(`persona.${p.role}.desc` as DictKey)}</p>
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
+              {p.accounts.map((a) => (
+                <button
+                  key={a.email}
+                  onClick={() => signIn(a.email)}
+                  disabled={busy !== null}
+                  className="rounded-md bg-brand-50 px-2 py-1 text-xs font-medium text-brand-700 hover:bg-brand-100 disabled:opacity-50"
+                  data-ltr
+                >
+                  {a.email}
+                  {a.school ? ` · ${a.school}` : ""}
+                </button>
+              ))}
+            </div>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

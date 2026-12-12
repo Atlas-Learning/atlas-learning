@@ -2,7 +2,7 @@
 PY ?= .venv/bin/python
 DB ?= atlas_dev.db
 
-.PHONY: test migrate demo-reset
+.PHONY: test migrate demo-reset demo-up
 
 test:
 	$(PY) -m pytest -q
@@ -18,3 +18,7 @@ demo-reset:
 	-$(PY) scripts/seed_crosswalk.py
 	$(PY) scripts/seed_lessons.py
 	$(PY) demo/seed_demo_school.py
+
+# Tester soi-même tous les personas (docs/refonte/09) : démo neuve + API + front, Ctrl-C arrête tout.
+demo-up:
+	./scripts/demo_up.sh

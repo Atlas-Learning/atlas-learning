@@ -5,12 +5,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AppShell, useMe } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
-import { Button, Card, EmptyState, ErrorPanel, Loading, SectionTitle } from "@/components/ui";
-import { GroupCard } from "@/components/GroupCard";
+import { Button, EmptyState, ErrorPanel, Legend, Loading, PageHeader, StatusPill, cx } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
-import type { CheckInInfo, ClassroomProofs, WeeklyPlan } from "@/lib/types";
+import { fill } from "@/lib/i18n";
+import { formatDate } from "@/lib/format";
+import type { CheckInInfo, ClassroomProofs, PlanAction, WeeklyPlan } from "@/lib/types";
 
-// E1 · Cette semaine (B5) — maquette Main.dc.html. Une action principale : lancer un check-in.
+// E1 · Cette semaine — refonte G2, maquette v2 « Enseignant · Cette semaine ».
+// Le titre est la conclusion (première action ouverte) ; une seule action pleine : le check-in.
 export default function WeekPage({ params }: { params: { classroomId: string } }) {
   return (
     <AppShell>
@@ -57,84 +59,118 @@ function WeekView({ classroomId }: { classroomId: string }) {
   if (error) return <ErrorPanel detail={error} />;
   if (plan === undefined) return <Loading label={t("common.loading")} />;
 
+  const label = (c: { label_en: string; label_ar: string }) => (lang === "ar" ? c.label_ar : c.label_en);
   const open = checkins.find((c) => c.status === "open");
   const scheduled = checkins.filter((c) => c.status === "scheduled");
-  const last = proofs?.proofs[0];
-  const className = me?.classrooms.find((c) => c.id === classroomId)?.name;
+  const last = proofs?.proofs.find((p) => p.computed);
+  const lead = plan?.actions.find((a) => a.status === "proposed");
+  const anyEstimated = plan?.actions.some((a) => a.confidence !== "measured");
+
+  const title = lead
+    ? fill(t("week.headline"), { skill: label(lead.root_cause), n: lead.n_members })
+    : plan ? t("week.headline.done") : t("week.title");
+  const eyebrow = plan ? `${t("week.title")} · ${formatDate(plan.week_start, lang)}` : t("week.title");
+
+  const primary = isTeacher ? (
+    <div className="text-end">
+      {open ? (
+        <Button onClick={() => router.push(`/teacher/${classroomId}/checkin/${open.id}`)}>
+          {t("week.recheck.resume")} · {open.kind === "full" ? t("checkin.full") : t("checkin.targeted")}
+        </Button>
+      ) : (
+        <Button onClick={launch} disabled={busy}>{t("week.checkin")}</Button>
+      )}
+      <p className="mt-2 text-sm text-sand-500">{t("week.checkin.short")}</p>
+    </div>
+  ) : null;
 
   return (
-    <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-sm font-medium text-brand-600">{className}</p>
-          <h1 className="mt-0.5 text-2xl font-semibold text-sand-800">{t("week.title")}</h1>
-          <p className="mt-1 text-sm text-sand-500">
-            {plan ? `${t("week.of")} ${plan.week_start} · ` : ""}{t("week.subtitle")}
-          </p>
-        </div>
-        {isTeacher && (
-          <div className="text-end">
-            {open ? (
-              <Button variant="accent" onClick={() => router.push(`/teacher/${classroomId}/checkin/${open.id}`)}>
-                {t("week.recheck.resume")} · {open.kind === "full" ? t("checkin.full") : t("checkin.targeted")}
-              </Button>
-            ) : (
-              <Button variant="accent" onClick={launch} disabled={busy}>{t("week.checkin")}</Button>
-            )}
-            <p className="mt-1 text-xs text-sand-400">{t("week.checkin.hint")}</p>
-          </div>
-        )}
-      </header>
+    <div>
+      <PageHeader eyebrow={eyebrow} title={title} actions={primary} />
 
-      {/* Compteur de boucles bouclées : enseignant seul. */}
-      {isTeacher && proofs && (
-        <div className="flex flex-wrap items-center gap-6 rounded-2xl border border-sand-200 bg-white px-5 py-3">
-          <div>
-            <span className="num text-2xl font-semibold text-brand-700">{proofs.loops_closed}</span>
-            <span className="ms-2 text-sm text-sand-600">{t("week.loops")}</span>
-          </div>
-          <p className="text-xs text-sand-400">{t("week.loops.hint")}</p>
-        </div>
-      )}
+      {/* Une ligne de détail : boucles bouclées (enseignant seul) et dernière preuve. */}
+      {(isTeacher && proofs) || last ? (
+        <p className="-mt-4 mb-8 text-[15px] text-sand-500">
+          {isTeacher && proofs && <span>{fill(t("week.loops.line"), { n: proofs.loops_closed })}</span>}
+          {last && (
+            <>
+              {isTeacher && proofs && " · "}
+              {fill(t("week.lastproof.line"), { u: last.header.unlocked, n: last.header.rechecked, skill: last.root_cause ? label(last.root_cause) : "" })}
+              {" · "}
+              <Link href={`/teacher/${classroomId}/actions/${last.action_id}/proof`} className="font-semibold text-brand-600 underline">
+                {t("week.lastproof.open")}
+              </Link>
+            </>
+          )}
+        </p>
+      ) : null}
 
-      {/* Re-checks planifiés : à démarrer. */}
+      {/* Re-check planifié : à démarrer (rare, discret). */}
       {isTeacher && scheduled.length > 0 && (
-        <Card className="p-4">
-          <SectionTitle title={t("week.recheck.scheduled")} />
-          <ul className="space-y-2">
-            {scheduled.map((c) => (
-              <li key={c.id} className="flex items-center justify-between gap-3 text-sm">
-                <span className="text-sand-700">{t("checkin.targeted")} · <span className="num">{c.n_members}</span> {t("week.action.members")}</span>
-                <Button variant="outline" onClick={async () => {
-                  await api.startCheckin(c.id);
-                  router.push(`/teacher/${classroomId}/checkin/${c.id}`);
-                }}>{t("week.recheck.start")}</Button>
-              </li>
-            ))}
-          </ul>
-        </Card>
-      )}
-
-      {/* Bandeau dernière preuve. */}
-      {last && last.computed && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-gold-50 px-5 py-3 ring-1 ring-gold-200">
-          <p className="text-sm text-gold-800">
-            <span className="font-semibold">{t("week.lastproof")}</span> · {lang === "ar" ? last.root_cause?.label_ar : last.root_cause?.label_en} ·{" "}
-            <span className="num font-semibold">{last.header.unlocked}</span> {t("week.lastproof.of")} <span className="num">{last.header.rechecked}</span> {t("week.lastproof.unlocked")}
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white px-6 py-4 ring-1 ring-sand-200">
+          <p className="text-[15px] text-sand-800">
+            {t("week.recheck.scheduled")} · <span className="tabular-nums">{scheduled[0].n_members}</span> {t("week.action.members")}
           </p>
-          <Link href={`/teacher/${classroomId}/actions/${last.action_id}/proof`} className="text-sm font-medium text-gold-800 underline">
-            {t("week.lastproof.open")}
-          </Link>
+          <Button variant="secondary" onClick={async () => {
+            await api.startCheckin(scheduled[0].id);
+            router.push(`/teacher/${classroomId}/checkin/${scheduled[0].id}`);
+          }}>{t("week.recheck.start")}</Button>
         </div>
       )}
 
       {!plan ? (
         <EmptyState title={t("week.empty.title")} body={t("week.empty.body")} />
       ) : (
-        <ul className="space-y-3">
-          {plan.actions.map((a) => <GroupCard key={a.id} action={a} classroomId={classroomId} />)}
-        </ul>
+        <>
+          <ol className="overflow-hidden rounded-2xl bg-white ring-1 ring-sand-200">
+            {plan.actions.map((a, i) => (
+              <ActionRow key={a.id} action={a} classroomId={classroomId} lead={a.id === lead?.id} first={i === 0} />
+            ))}
+          </ol>
+          {anyEstimated && <Legend className="mt-5" items={[{ kind: "hatch", label: t("week.legend.estimated") }]} />}
+        </>
       )}
     </div>
+  );
+}
+
+/** Une action : rang, une phrase de sens, le détail sur une ligne, un seul lien. */
+function ActionRow({ action, classroomId, lead, first }: { action: PlanAction; classroomId: string; lead: boolean; first: boolean }) {
+  const { t, lang } = useLang();
+  const label = (c: { label_en: string; label_ar: string }) => (lang === "ar" ? c.label_ar : c.label_en);
+  const done = action.status === "done";
+  const dismissed = action.status === "dismissed";
+  const sameSkill = action.root_cause.competency_id === action.blocked.competency_id;
+  const title = fill(t(sameSkill ? "week.row.practise" : "week.row.missing"), { n: action.n_members, skill: label(action.root_cause) });
+  const detail = [
+    sameSkill ? null : fill(t("week.row.shows"), { skill: label(action.blocked) }),
+    action.lesson ? fill(t("week.row.lesson"), { m: action.lesson.duration_min }) : t("week.row.nolesson"),
+  ].filter(Boolean).join(" · ");
+  const href = done ? `/teacher/${classroomId}/actions/${action.id}/proof` : `/teacher/${classroomId}/actions/${action.id}`;
+  const linkLabel = done ? t("group.proof") : action.lesson ? t("week.action.open") : t("week.action.opengroup");
+  return (
+    <li className={cx("flex flex-wrap items-center gap-x-5 gap-y-3 px-6 py-5", !first && "border-t border-sand-200", dismissed && "opacity-60")}>
+      <span className={cx(
+        "grid h-9 w-9 shrink-0 place-items-center rounded-full text-[15px] font-semibold tabular-nums",
+        lead ? "bg-brand-600 text-white" : "bg-brand-50 text-brand-600",
+      )}>
+        {action.rank}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-lg font-semibold text-sand-800">{title}</p>
+        <p className="mt-1 text-[15px] text-sand-500">{detail}</p>
+      </div>
+      {done && <StatusPill tone="teal">{t("week.action.done")}</StatusPill>}
+      {dismissed && <StatusPill>{t("week.action.dismissed")}</StatusPill>}
+      {!dismissed && (
+        lead ? (
+          <Link href={href} className="inline-flex min-h-[44px] items-center rounded-xl bg-white px-4 text-sm font-semibold text-brand-600 ring-1 ring-inset ring-brand-600 hover:bg-brand-50">
+            {linkLabel}
+          </Link>
+        ) : (
+          <Link href={href} className="text-[15px] font-semibold text-brand-600 hover:underline">{linkLabel}</Link>
+        )
+      )}
+    </li>
   );
 }

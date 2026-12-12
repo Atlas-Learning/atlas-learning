@@ -425,10 +425,10 @@ function latestEmailTo(addr) {
     await page.locator("input").first().fill("1/2");
     await page.waitForTimeout(1000);
     record(row, "E7 · QCM avec 1/2 et 2/4 : deux bonnes réponses détectées", await page.evaluate(() => document.body.innerText.includes("two correct answers")));
-    record(row, "E7 · enregistrement bloqué", await page.getByRole("button", { name: "Add to my lessons" }).isDisabled());
+    record(row, "E7 · enregistrement bloqué", await page.getByRole("button", { name: "Save exercise" }).isDisabled());
     await page.locator("textarea").nth(1).fill("1/2\n2/9\n1/9");
     await page.waitForTimeout(1000);
-    await page.getByRole("button", { name: "Add to my lessons" }).click();
+    await page.getByRole("button", { name: "Save exercise" }).click();
     await page.waitForURL(/\/teacher\/lessons$/, { timeout: 8000 }).catch(() => {});
     await page.getByText("What is 1/3 + 1/6?").first().waitFor({ timeout: 8000 }).catch(() => {});
     record(row, "E7 · exercice enregistré et visible dans la bibliothèque", await page.evaluate(() => document.body.innerText.includes("What is 1/3 + 1/6?")));

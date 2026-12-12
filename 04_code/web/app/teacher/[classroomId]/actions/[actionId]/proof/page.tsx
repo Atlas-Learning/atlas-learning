@@ -1,16 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AppShell, useMe } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
-import { Button, ErrorPanel, Loading } from "@/components/ui";
+import { BackLink } from "@/components/BackLink";
+import { Button, ErrorPanel, Loading, PageHeader, StatusPill } from "@/components/ui";
 import { ProofCard } from "@/components/ProofCard";
 import { api, ApiError } from "@/lib/api";
+import { fill } from "@/lib/i18n";
 import type { ProofCardData } from "@/lib/types";
 
-// E4 · Carte de preuve (B5) — maquette Proof.dc.html.
+// E4 · Carte de preuve — refonte G2, maquette v2 « Enseignant · Carte de preuve ».
 export default function ProofPage({ params }: { params: { classroomId: string; actionId: string } }) {
   return (
     <AppShell>
@@ -36,28 +37,37 @@ function ProofView({ classroomId, actionId }: { classroomId: string; actionId: s
   if (!proof) return <Loading label={t("common.loading")} />;
 
   const recheck = proof.recheck;
+  const skill = proof.root_cause ? (lang === "ar" ? proof.root_cause.label_ar : proof.root_cause.label_en) : "";
+  const h = proof.header;
+  const pendingRecheck = isTeacher && recheck && recheck.status !== "closed";
   return (
-    <div className="space-y-6">
-      <Link href={`/teacher/${classroomId}/week`} className="text-sm font-medium text-brand-600 hover:underline">← {t("week.title")}</Link>
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold text-sand-800">{t("proof.title")}</h1>
-          <p className="mt-1 text-sm text-sand-500">{proof.root_cause ? (lang === "ar" ? proof.root_cause.label_ar : proof.root_cause.label_en) : ""}</p>
-        </div>
-        <div className="flex gap-2">
-          {isTeacher && recheck && recheck.status !== "closed" && (
-            <Button variant="accent" onClick={async () => {
-              if (recheck.status === "scheduled") await api.startCheckin(recheck.id);
-              router.push(`/teacher/${classroomId}/checkin/${recheck.id}`);
-            }}>
-              {recheck.status === "scheduled" ? t("week.recheck.start") : t("week.recheck.resume")}
+    <div>
+      <div className="mb-6"><BackLink href={`/teacher/${classroomId}/week`}>{t("week.title")}</BackLink></div>
+      <PageHeader
+        eyebrow={`${t("proof.title")} · ${skill}`}
+        title={proof.computed ? fill(t("proof.headline"), { x: h.unlocked, y: h.rechecked }) : t("proof.pending.title")}
+        subtitle={
+          <span className="inline-flex flex-wrap items-center gap-3">
+            {proof.loop_closed && <StatusPill tone="teal" className="px-3 py-1 text-sm">{t("proof.loop")}</StatusPill>}
+            {proof.computed ? t("proof.header.hint") : t("proof.pending")}
+          </span>
+        }
+        actions={
+          <>
+            {pendingRecheck && (
+              <Button onClick={async () => {
+                if (recheck!.status === "scheduled") await api.startCheckin(recheck!.id);
+                router.push(`/teacher/${classroomId}/checkin/${recheck!.id}`);
+              }}>
+                {recheck!.status === "scheduled" ? t("week.recheck.start") : t("week.recheck.resume")}
+              </Button>
+            )}
+            <Button variant="secondary" onClick={() => { navigator.clipboard?.writeText(window.location.href); setCopied(true); }}>
+              {copied ? t("proof.shared") : t("proof.share")}
             </Button>
-          )}
-          <Button variant="outline" onClick={() => { navigator.clipboard?.writeText(window.location.href); setCopied(true); }}>
-            {copied ? t("proof.shared") : t("proof.share")}
-          </Button>
-        </div>
-      </header>
+          </>
+        }
+      />
       <ProofCard proof={proof} />
     </div>
   );

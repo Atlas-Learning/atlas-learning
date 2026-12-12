@@ -4,7 +4,8 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AppShell, useMe } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
-import { Button, Card, ErrorPanel, SectionTitle, cx } from "@/components/ui";
+import { Button, ErrorPanel, PageHeader, cx } from "@/components/ui";
+import { BackLink } from "@/components/BackLink";
 import { api } from "@/lib/api";
 import { fill, type DictKey } from "@/lib/i18n";
 import type { GraphNode, SchoolItemCheck, SchoolItemFormat } from "@/lib/types";
@@ -113,163 +114,120 @@ function Builder() {
     }
   }
 
-  const label = (n: GraphNode) => `G${n.grade} · ${lang === "ar" ? n.label_ar : n.label_en}`;
-  const INPUT = "mt-1 w-full rounded-xl border border-sand-300 bg-white px-3 py-2 text-sm text-sand-800 outline-none focus:border-brand-400";
+  const label = (n: GraphNode) => `${fill(t("profile.grade"), { g: n.grade })} · ${lang === "ar" ? n.label_ar : n.label_en}`;
+  const INPUT = "min-h-[44px] w-full rounded-xl bg-white px-4 py-2.5 text-[15px] text-sand-800 ring-1 ring-sand-300 outline-none focus:ring-2 focus:ring-brand-600";
+  const LABEL = "mb-2 block text-[15px] font-semibold text-sand-800";
   const canSave = !!schoolId && !!competencyId && !blocking && !busy;
 
   return (
-    <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-sand-500">{t("builder.eyebrow")}</p>
-          <h1 className="mt-1 text-2xl font-semibold text-sand-800">{t("builder.title")}</h1>
-        </div>
-        <Button variant="accent" onClick={save} disabled={!canSave}>
-          {t("builder.add")}
-        </Button>
-      </header>
-      {error && <ErrorPanel detail={error} />}
+    <div>
+      <div className="mb-6"><BackLink href="/teacher/lessons">{t("library.title")}</BackLink></div>
+      <PageHeader title={t("builder.title")} />
+      {error && <div className="mb-6"><ErrorPanel detail={error} /></div>}
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
-        <Card className="space-y-5 p-5">
-          <div className="grid gap-4 sm:grid-cols-[1fr_auto]">
-            <label className="text-sm font-medium text-sand-700">
-              {t("builder.skill")}
-              <select value={competencyId} onChange={(e) => setCompetencyId(e.target.value)} className={INPUT}>
+      <div className="grid gap-8 lg:grid-cols-[1fr_24rem]">
+        <section className="space-y-6 rounded-2xl bg-white p-6 ring-1 ring-sand-200">
+          <div className="grid gap-6 sm:grid-cols-2">
+            <div>
+              <label htmlFor="b-skill" className={LABEL}>{t("builder.skill")}</label>
+              <select id="b-skill" value={competencyId} onChange={(e) => setCompetencyId(e.target.value)} className={INPUT}>
                 <option value="">{t("builder.skill.pick")}</option>
-                {nodes.map((n) => (
-                  <option key={n.id} value={n.id}>
-                    {label(n)}
-                  </option>
-                ))}
+                {nodes.map((n) => <option key={n.id} value={n.id}>{label(n)}</option>)}
               </select>
-            </label>
-            {schools.length > 1 && (
-              <label className="text-sm font-medium text-sand-700">
-                {t("builder.school")}
-                <select value={schoolId} onChange={(e) => setSchoolId(e.target.value)} className={INPUT}>
-                  {schools.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-          </div>
-
-          <div>
-            <p className="text-sm font-medium text-sand-700">{t("builder.format")}</p>
-            <div className="mt-1 flex flex-wrap gap-2" role="radiogroup">
-              {FORMATS.map((f) => (
-                <button
-                  key={f}
-                  role="radio"
-                  aria-checked={format === f}
-                  onClick={() => setFormat(f)}
-                  className={cx(
-                    "rounded-lg px-3 py-1.5 text-sm font-medium ring-1",
-                    format === f ? "bg-brand-600 text-white ring-brand-600" : "bg-white text-sand-600 ring-sand-300 hover:bg-sand-50",
-                  )}
-                >
-                  {t(`builder.format.${f}` as DictKey)}
-                </button>
-              ))}
+              {schools.length > 1 && (
+                <div className="mt-4">
+                  <label htmlFor="b-school" className={LABEL}>{t("builder.school")}</label>
+                  <select id="b-school" value={schoolId} onChange={(e) => setSchoolId(e.target.value)} className={INPUT}>
+                    {schools.map((sc) => <option key={sc.id} value={sc.id}>{sc.name}</option>)}
+                  </select>
+                </div>
+              )}
+            </div>
+            <div>
+              <label htmlFor="b-share" className={LABEL}>{t("builder.share")}</label>
+              <select id="b-share" value={share} onChange={(e) => setShare(e.target.value as "private" | "department")} className={INPUT}>
+                {(["private", "department"] as const).map((v) => <option key={v} value={v}>{t(`builder.share.${v}` as DictKey)}</option>)}
+              </select>
+              <p className="mt-2 text-sm text-sand-500">{t("builder.share.note")}</p>
             </div>
           </div>
 
-          <label className="block text-sm font-medium text-sand-700">
-            {t("builder.stem.en")}
-            <textarea value={stemEn} onChange={(e) => setStemEn(e.target.value)} rows={4} dir="ltr" className={INPUT} />
-          </label>
+          <div>
+            <label htmlFor="b-stem" className={LABEL}>{t("builder.stem.en2")}</label>
+            <textarea id="b-stem" value={stemEn} onChange={(e) => setStemEn(e.target.value)} rows={3} dir="ltr" className={INPUT} />
+          </div>
 
           {format === "MCQ" && (
-            <label className="block text-sm font-medium text-sand-700">
-              {t("builder.options")}
-              <textarea value={optionsText} onChange={(e) => setOptionsText(e.target.value)} rows={4} dir="ltr" className={cx(INPUT, "num")} />
-            </label>
+            <div>
+              <label htmlFor="b-options" className={LABEL}>{t("builder.options")}</label>
+              <textarea id="b-options" value={optionsText} onChange={(e) => setOptionsText(e.target.value)} rows={4} dir="ltr" className={cx(INPUT, "tabular-nums")} />
+            </div>
           )}
 
-          <label className="block text-sm font-medium text-sand-700">
-            {t("builder.answer")}
-            <input value={answer} onChange={(e) => setAnswer(e.target.value)} dir="ltr" className={cx(INPUT, "num max-w-xs")} />
-          </label>
-
-          <label className="block text-sm font-medium text-sand-700">
-            {t("builder.stem.ar")}
-            <textarea value={stemAr} onChange={(e) => setStemAr(e.target.value)} rows={3} dir="rtl" className={INPUT} />
-          </label>
-
-          <div>
-            <p className="text-sm font-medium text-sand-700">{t("builder.share")}</p>
-            <div className="mt-1 flex gap-2" role="radiogroup">
-              {(["private", "department"] as const).map((v) => (
-                <button
-                  key={v}
-                  role="radio"
-                  aria-checked={share === v}
-                  onClick={() => setShare(v)}
-                  className={cx(
-                    "rounded-lg px-3 py-1.5 text-sm font-medium ring-1",
-                    share === v ? "bg-brand-600 text-white ring-brand-600" : "bg-white text-sand-600 ring-sand-300 hover:bg-sand-50",
-                  )}
-                >
-                  {t(`builder.share.${v}` as DictKey)}
-                </button>
-              ))}
+          <div className="grid gap-6 sm:grid-cols-2">
+            <div>
+              <p className={LABEL}>{t("builder.format")}</p>
+              <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("builder.format")}>
+                {FORMATS.map((f) => (
+                  <button key={f} role="radio" aria-checked={format === f} onClick={() => setFormat(f)}
+                    className={cx("min-h-[44px] whitespace-nowrap rounded-xl px-4 text-[15px] font-semibold ring-1",
+                      format === f ? "bg-brand-50 text-brand-600 ring-2 ring-brand-600" : "bg-white text-sand-800 ring-sand-300 hover:bg-sand-50")}>
+                    {t(`builder.format.${f}` as DictKey)}
+                  </button>
+                ))}
+              </div>
             </div>
-            <p className="mt-1 text-xs text-sand-500">{t("builder.share.note")}</p>
-          </div>
-        </Card>
-
-        <div className="space-y-6">
-          <Card className="p-5">
-            <SectionTitle title={t("builder.checks")} />
-            {checks.length === 0 ? (
-              <p className="text-sm text-sand-400">{t("builder.check.required")}</p>
-            ) : (
-              <ul className="space-y-2 text-sm">
-                {checks.map((c, i) => (
-                  <li key={`${c.key}-${i}`} className="flex items-start gap-2">
-                    <span
-                      aria-hidden
-                      className={cx(
-                        "mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full text-[10px] text-white",
-                        c.status === "ok" ? "bg-teal-600" : c.status === "fail" ? "bg-gold-500" : "bg-sand-300",
-                      )}
-                    >
-                      {c.status === "ok" ? "✓" : c.status === "fail" ? "!" : "i"}
-                    </span>
-                    <span className={c.status === "fail" ? "text-sand-800" : "text-sand-600"}>{checkText(c, t)}</span>
+            <div>
+              <label htmlFor="b-answer" className={LABEL}>{t(format === "NUMERIC" ? "builder.answer.number" : "builder.answer")}</label>
+              <input id="b-answer" value={answer} onChange={(e) => setAnswer(e.target.value)} dir="ltr" className={cx(INPUT, "tabular-nums")} />
+              <ul className="mt-2 space-y-1.5">
+                {checks.filter((c) => c.key !== "arabic").map((c, i) => (
+                  <li key={`${c.key}-${i}`} className={cx("flex items-start gap-2 text-sm font-semibold",
+                    c.status === "ok" ? "text-teal-700" : c.status === "fail" ? "text-gold-700" : "text-sand-500")}>
+                    <span aria-hidden className="mt-0.5">{c.status === "ok" ? "✓" : c.status === "fail" ? "!" : "i"}</span>
+                    {checkText(c, t)}
                   </li>
                 ))}
               </ul>
-            )}
-            {blocking && checks.length > 0 && <p className="mt-3 text-xs text-gold-700">{t("builder.error.blocking")}</p>}
-          </Card>
+            </div>
+          </div>
 
-          <Card className="p-5">
-            <SectionTitle title={t("builder.use")} />
-            <p className="text-sm text-sand-700">{t("builder.use.now")}</p>
-            <p className="mt-2 text-sm text-sand-600">{fill(t("builder.use.later"), { n: minResponses })}</p>
-          </Card>
+          <div>
+            <label htmlFor="b-ar" className={LABEL}>{t("builder.stem.ar2")}</label>
+            <textarea id="b-ar" value={stemAr} onChange={(e) => setStemAr(e.target.value)} rows={3} dir="rtl" className={INPUT} />
+            <p className="mt-2 text-sm text-sand-500">{t(stemAr.trim() ? "builder.check.arabic.provided" : "builder.ar.help")}</p>
+          </div>
 
-          <Card className="p-5">
-            <SectionTitle title={t("builder.preview")} />
-            <p className="text-base leading-relaxed text-sand-800" dir="ltr">
-              {stemEn || "…"}
-            </p>
-            {format === "MCQ" && options.length > 0 && (
-              <div className="mt-3 grid gap-2 sm:grid-cols-2">
+          <div className="border-t border-sand-200 pt-6">
+            <div className="flex flex-wrap items-center gap-4">
+              <Button onClick={save} disabled={!canSave}>{t("builder.save")}</Button>
+              <Button variant="text" onClick={() => router.push("/teacher/lessons")}>{t("builder.cancel")}</Button>
+            </div>
+            {blocking && checks.length > 0 && <p className="mt-3 text-sm text-gold-700">{t("builder.error.blocking")}</p>}
+            <p className="mt-4 text-[15px] text-sand-500">{t("builder.use.now")} {fill(t("builder.use.later"), { n: minResponses })}</p>
+          </div>
+        </section>
+
+        <aside>
+          <p className="mb-3 text-[15px] font-semibold text-sand-800">{t("builder.preview")}</p>
+          <div className="rounded-2xl bg-white p-6 ring-1 ring-sand-200">
+            <p className="text-lg font-semibold leading-relaxed text-sand-800" dir="ltr">{stemEn || "…"}</p>
+            {format === "MCQ" ? (
+              <div className="mt-4 grid gap-2 sm:grid-cols-2">
                 {options.map((o) => (
-                  <span key={o} className="num rounded-xl border-2 border-sand-200 px-3 py-2 text-center text-sm text-sand-700">
-                    {o}
-                  </span>
+                  <span key={o} className="tabular-nums rounded-xl px-3 py-3 text-center text-[15px] font-semibold text-sand-800 ring-1 ring-sand-300">{o}</span>
                 ))}
               </div>
+            ) : (
+              <div className="mt-4 min-h-[44px] rounded-xl px-4 py-2.5 text-[15px] text-sand-500 ring-1 ring-sand-300">
+                {t(format === "NUMERIC" ? "builder.preview.number" : "builder.preview.text")}
+              </div>
             )}
-          </Card>
-        </div>
+            <div className="mt-4 flex justify-end">
+              <span className="inline-flex min-h-[44px] items-center rounded-xl bg-sand-100 px-5 text-sm font-semibold text-sand-500">{t("builder.preview.submit")}</span>
+            </div>
+          </div>
+        </aside>
       </div>
     </div>
   );

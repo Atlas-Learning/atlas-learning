@@ -5,15 +5,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AppShell, useMe } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
-import { Button, Card, Chip, ErrorPanel, Loading, SectionTitle, cx } from "@/components/ui";
-import { CausalThread } from "@/components/CausalThread";
-import { MasteryRange, StateDot } from "@/components/MasteryRange";
+import { Button, ErrorPanel, Legend, Loading, PageHeader, StatusPill, cx } from "@/components/ui";
+import { BackLink } from "@/components/BackLink";
 import { api, ApiError } from "@/lib/api";
 import type { Lesson, PlanAction, SchoolItem, StudentRow } from "@/lib/types";
 import { SchoolItemRow } from "@/components/SchoolItemRow";
-import type { DictKey } from "@/lib/i18n";
+import { fill, type DictKey } from "@/lib/i18n";
+import { formatDate } from "@/lib/format";
 
-// E3 · Groupe et mini-leçon (B5) — maquette Group.dc.html.
+// E3 · Groupe et mini-leçon — refonte G2, maquettes v2 « Groupe et leçon » et « mode édition ».
 export default function ActionPage({ params }: { params: { classroomId: string; actionId: string } }) {
   return (
     <AppShell>
@@ -32,7 +32,8 @@ function ActionView({ classroomId, actionId }: { classroomId: string; actionId: 
   const [students, setStudents] = useState<StudentRow[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
-  const [adding, setAdding] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [toAdd, setToAdd] = useState("");
   const [projecting, setProjecting] = useState(false);
 
   const load = useCallback(() => {
@@ -51,9 +52,14 @@ function ActionView({ classroomId, actionId }: { classroomId: string; actionId: 
   const label = (c: { label_en: string; label_ar: string }) => (lang === "ar" ? c.label_ar : c.label_en);
   const members = action.members ?? [];
   const active = members.filter((m) => !m.removed_by_teacher);
+  const removed = members.filter((m) => m.removed_by_teacher);
   const inGroup = new Set(members.map((m) => m.student_id));
   const candidates = students.filter((s) => !inGroup.has(s.student_id));
   const useAr = lang === "ar" && lesson?.arabic_complete && lesson.status !== "draft";
+  const editable = isTeacher && action.status === "proposed";
+  const nEstimated = active.filter((m) => m.root.state === "estimated").length;
+  const sameSkill = action.root_cause.competency_id === action.blocked.competency_id;
+  const name = (m: { display_name: string | null; external_ref: string | null }) => m.display_name ?? m.external_ref ?? "—";
 
   const run = async (key: string, fn: () => Promise<unknown>) => {
     setBusy(key);
@@ -71,112 +77,147 @@ function ActionView({ classroomId, actionId }: { classroomId: string; actionId: 
     }
   }
 
+  const subtitle = lesson
+    ? fill(t(sameSkill ? "group.sub.same" : "group.sub.blocked"), { m: lesson.duration_min, skill: label(action.blocked) })
+    : t("group.sub.nolesson");
+
   return (
-    <div className={cx("space-y-6", projecting && "projection")}>
-      <div className="print:hidden">
-        <Link href={`/teacher/${classroomId}/week`} className="text-sm font-medium text-brand-600 hover:underline">← {t("week.title")}</Link>
-      </div>
-      <header>
-        <h1 className="text-2xl font-semibold text-sand-800">{t("action.title")}</h1>
-        <div className="mt-3"><CausalThread mastered={null} root={label(action.root_cause)} shows={label(action.blocked)} /></div>
-        <p className="mt-3 text-sand-700" dir="auto">{lang === "ar" ? action.because_ar : action.because_en}</p>
-      </header>
+    <div className={cx(projecting && "projection")}>
+      <div className="mb-6 print:hidden"><BackLink href={`/teacher/${classroomId}/week`}>{t("week.title")}</BackLink></div>
+      <PageHeader
+        title={fill(t("group.headline"), { skill: label(action.root_cause), n: active.length })}
+        subtitle={subtitle}
+      />
 
       <div className="grid gap-6 lg:grid-cols-5">
-        {/* Groupe. */}
-        <Card className="p-5 lg:col-span-2 print:hidden">
-          <SectionTitle title={`${t("group.members")} · ${active.length}`} />
-          <ul className="divide-y divide-sand-100">
-            {members.map((m) => (
-              <li key={m.student_id} className={cx("flex items-start justify-between gap-3 py-2.5", m.removed_by_teacher && "opacity-50")}>
+        {/* Groupe : des prénoms (G0), l'édition derrière « Edit group ». */}
+        <section className="rounded-2xl bg-white p-6 ring-1 ring-sand-200 lg:col-span-2 print:hidden">
+          <div className="mb-2 flex items-center justify-between gap-3">
+            <h2 className="text-lg font-semibold text-sand-800">
+              {editing ? t("group.edit.title") : t("group.title2")} · <span className="tabular-nums">{active.length}</span>
+            </h2>
+            {editable && (
+              editing
+                ? <Button variant="secondary" onClick={() => setEditing(false)}>{t("group.edit.done")}</Button>
+                : <Button variant="text" onClick={() => setEditing(true)}>{t("group.edit")}</Button>
+            )}
+          </div>
+          <ul>
+            {active.map((m) => (
+              <li key={m.student_id} className="flex min-h-[52px] items-center justify-between gap-3 border-t border-sand-200 py-3">
                 <div className="min-w-0">
-                  <p className="num text-sm font-medium text-sand-800">
-                    {m.display_name ?? m.external_ref ?? "—"}
-                    {m.source === "teacher_added" && <span className="ms-2 text-xs font-normal text-sand-400">{t("group.added")}</span>}
-                    {m.removed_by_teacher && <span className="ms-2 text-xs font-normal text-sand-400">{t("group.removed")}</span>}
+                  <p className="text-[15px] font-semibold text-sand-800">
+                    {name(m)}
+                    {m.source === "teacher_added" && <span className="ms-2 text-sm font-normal text-sand-500">{t("group.added")}</span>}
                   </p>
-                  <div className="mt-1 flex items-center gap-2 text-xs text-sand-500">
-                    <StateDot state={m.root.state} /> {t("group.root.state")} · {t(`matrix.legend.${m.root.state}` as DictKey)}
-                  </div>
-                  <div className="mt-1 w-40"><MasteryRange elo={m.root.elo} state={m.root.state} estimated={m.root.state === "estimated"} compact /></div>
-                  {m.observed_error && <p className="num mt-1 text-xs text-gold-700" dir="ltr">{t("group.observed")}: {m.observed_error}</p>}
+                  {m.observed_error && !editing && (
+                    <p className="mt-1 text-sm text-sand-500"><span dir="ltr">{m.observed_error}</span></p>
+                  )}
                 </div>
-                {isTeacher && action.status === "proposed" && (
-                  <Button variant="ghost" disabled={busy !== null}
-                    onClick={() => run("m", () => m.removed_by_teacher
-                      ? api.planActionMembers(action.id, [m.student_id], [])
-                      : api.planActionMembers(action.id, [], [m.student_id]))}>
-                    {m.removed_by_teacher ? t("group.restore") : t("group.remove")}
-                  </Button>
+                {editing && (
+                  <button aria-label={`${t("group.remove")} ${name(m)}`} disabled={busy !== null}
+                    onClick={() => run("m", () => api.planActionMembers(action.id, [], [m.student_id]))}
+                    className="grid h-11 w-11 place-items-center rounded-full text-sand-500 hover:bg-sand-50 hover:text-sand-800">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" /></svg>
+                  </button>
                 )}
               </li>
             ))}
+            {editing && removed.map((m) => (
+              <li key={m.student_id} className="flex min-h-[52px] items-center justify-between gap-3 border-t border-sand-200 py-3">
+                <p className="text-[15px] text-sand-500">{name(m)} · {t("group.removed")}</p>
+                <Button variant="text" disabled={busy !== null} onClick={() => run("m", () => api.planActionMembers(action.id, [m.student_id], []))}>
+                  {t("group.restore")}
+                </Button>
+              </li>
+            ))}
           </ul>
-          {isTeacher && action.status === "proposed" && (
-            adding ? (
-              <select className="mt-3 w-full rounded-lg border border-sand-300 bg-white px-3 py-2 text-sm" defaultValue=""
-                onChange={(e) => { if (e.target.value) run("add", () => api.planActionMembers(action.id, [e.target.value], [])); setAdding(false); }}>
-                <option value="">{t("group.add")}…</option>
-                {candidates.map((s) => <option key={s.student_id} value={s.student_id}>{s.display_name}</option>)}
-              </select>
-            ) : (
-              <Button variant="outline" className="mt-3" onClick={() => setAdding(true)} disabled={candidates.length === 0}>{t("group.add")}</Button>
-            )
+          {editing && (
+            <div className="mt-4 border-t border-sand-200 pt-4">
+              <label htmlFor="add-student" className="mb-2 block text-[15px] font-semibold text-sand-800">{t("group.add")}</label>
+              <div className="flex gap-3">
+                <select id="add-student" value={toAdd} onChange={(e) => setToAdd(e.target.value)}
+                  className="min-h-[44px] flex-1 rounded-xl bg-white px-3 text-[15px] ring-1 ring-sand-300">
+                  <option value="">{t("group.add.choose")}</option>
+                  {candidates.map((s) => <option key={s.student_id} value={s.student_id}>{s.display_name}</option>)}
+                </select>
+                <Button variant="secondary" disabled={!toAdd || busy !== null}
+                  onClick={() => { const id = toAdd; setToAdd(""); run("add", () => api.planActionMembers(action.id, [id], [])); }}>
+                  {t("group.add.button")}
+                </Button>
+              </div>
+            </div>
           )}
-        </Card>
+          {!editing && nEstimated > 0 && (
+            <Legend className="mt-4 border-t border-sand-200 pt-4" items={[{ kind: "hatch", label:
+              nEstimated === active.length ? fill(t("group.legend.all"), { n: active.length }) : fill(t("group.legend.some"), { k: nEstimated, n: active.length }) }]} />
+          )}
+        </section>
 
         {/* Mini-leçon. */}
-        <Card className="p-5 lg:col-span-3">
-          <div className="flex flex-wrap items-start justify-between gap-2">
-            <SectionTitle title={lesson ? (useAr ? lesson.title_ar ?? lesson.title_en : lesson.title_en) : t("week.action.nolesson")}
-              subtitle={lesson ? `${lesson.duration_min} ${t("group.lesson.min")} · ${t("group.lesson.status")}: ${lesson.status}` : undefined} />
+        <section className="rounded-2xl bg-white p-6 ring-1 ring-sand-200 lg:col-span-3">
+          <div className="mb-2 flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 className="text-xl font-semibold text-sand-800">
+                {lesson ? (useAr ? lesson.title_ar ?? lesson.title_en : lesson.title_en) : t("week.action.nolesson")}
+              </h2>
+              {lesson && (
+                <p className="mt-1 text-[15px] text-sand-500">
+                  {fill(t("week.row.lesson"), { m: lesson.duration_min })} · {t(`group.lesson.state.${lesson.status}` as DictKey)}
+                </p>
+              )}
+            </div>
             {lesson && (
-              <div className="flex gap-2 print:hidden">
-                <Button variant="outline" onClick={() => setProjecting((p) => !p)}>{projecting ? t("checkin.exit") : t("group.lesson.project")}</Button>
-                <Button variant="outline" onClick={() => window.print()}>{t("group.lesson.print")}</Button>
+              <div className="flex items-center gap-2 print:hidden">
+                <Button variant="secondary" onClick={() => setProjecting((p) => !p)}>{projecting ? t("checkin.exit") : t("group.lesson.project")}</Button>
+                <Button variant="text" onClick={() => window.print()}>{t("group.lesson.print")}</Button>
               </div>
             )}
           </div>
-          {lesson && lang === "ar" && !useAr && <p className="mb-3 text-xs text-sand-500">{t("group.lesson.noar")}</p>}
+          {lesson && lang === "ar" && !useAr && <p className="mb-2 text-sm text-sand-500">{t("group.lesson.noar")}</p>}
           {lesson && (
-            <ol className={cx("space-y-3", projecting && "text-lg")}>
+            <ol className={cx(projecting && "text-lg")}>
               {lesson.steps.map((st, i) => (
-                <li key={i} className="rounded-xl border border-sand-200 p-4">
-                  <div className="flex items-center justify-between">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-brand-600">{t(`group.step.${st.kind}` as DictKey)}</p>
-                    <span className="num text-xs text-sand-400">{st.minutes} {t("group.lesson.min")}</span>
+                <li key={i} className="grid grid-cols-[2rem_1fr_auto] gap-x-3 border-t border-sand-200 py-4">
+                  <span className="text-lg font-semibold text-sand-500 tabular-nums">{i + 1}</span>
+                  <div>
+                    <p className="text-[15px] font-semibold text-sand-800">{t(`group.step.${st.kind}` as DictKey)}</p>
+                    <p className="mt-1 text-[15px] leading-relaxed text-sand-800" dir={useAr && st.body_ar ? "rtl" : "ltr"}>
+                      {useAr && st.body_ar ? st.body_ar : st.body_en}
+                    </p>
                   </div>
-                  <p className="mt-2 leading-relaxed text-sand-800" dir={useAr && st.body_ar ? "rtl" : "ltr"}>
-                    {useAr && st.body_ar ? st.body_ar : st.body_en}
-                  </p>
+                  <span className="text-[15px] text-sand-500 tabular-nums">{st.minutes} {t("group.lesson.min")}</span>
                 </li>
               ))}
             </ol>
           )}
-        </Card>
+        </section>
       </div>
 
-      {/* Refonte E2 : exercices de l'école pour la compétence racine (hors mesure). */}
+      {/* Refonte E2 : exercices de l'école pour la compétence racine (hors mesure), repliés. */}
       <SchoolExercises competencyId={action.root_cause.competency_id} />
 
-      {/* Action principale. */}
+      {/* Action principale, en bas. */}
       {isTeacher && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sand-200 bg-white p-4 print:hidden">
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-sand-200 pt-6 print:hidden">
           {action.status === "proposed" ? (
             <>
-              <p className="text-sm text-sand-600">{t("group.taught.hint")}</p>
-              <div className="flex gap-2">
-                <Button variant="ghost" disabled={busy !== null} onClick={() => run("skip", () => api.planActionDismiss(action.id))}>{t("group.skip")}</Button>
-                <Button variant="accent" disabled={busy !== null || active.length === 0} onClick={taught}>{t("group.taught")}</Button>
+              <p className="text-[15px] text-sand-500">{t("group.taught.hint")}</p>
+              <div className="flex items-center gap-4">
+                <Button variant="text" disabled={busy !== null} onClick={() => run("skip", () => api.planActionDismiss(action.id))}>{t("group.skip")}</Button>
+                <Button disabled={busy !== null || active.length === 0} onClick={taught}>{t("group.taught")}</Button>
               </div>
             </>
           ) : action.status === "done" ? (
             <>
-              <Chip className="bg-teal-50 text-teal-700 ring-teal-100">{t("group.taught.done")} {action.done_at?.slice(0, 10)}</Chip>
-              <Link href={`/teacher/${classroomId}/actions/${action.id}/proof`} className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white">{t("group.proof")}</Link>
+              <StatusPill tone="teal">{fill(t("group.taught.on"), { d: formatDate(action.done_at, lang) })}</StatusPill>
+              <Link href={`/teacher/${classroomId}/actions/${action.id}/proof`}
+                className="inline-flex min-h-[44px] items-center rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700">
+                {t("group.proof")}
+              </Link>
             </>
           ) : (
-            <Chip className="bg-sand-100 text-sand-500 ring-sand-200">{t("week.action.dismissed")}</Chip>
+            <StatusPill>{t("week.action.dismissed")}</StatusPill>
           )}
         </div>
       )}
@@ -187,27 +228,28 @@ function ActionView({ classroomId, actionId }: { classroomId: string; actionId: 
 function SchoolExercises({ competencyId }: { competencyId: string }) {
   const { t } = useLang();
   const [items, setItems] = useState<SchoolItem[] | null>(null);
+  const [open, setOpen] = useState(false);
   useEffect(() => {
     api.schoolItems(competencyId).then((r) => setItems(r.items)).catch(() => setItems([]));
   }, [competencyId]);
   if (!items) return null;
   return (
-    <Card className="p-5 print:hidden">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold text-sand-800">{t("library.forskill")}</h2>
-        <Link href={`/teacher/lessons/new?competency=${competencyId}`} className="text-sm font-medium text-brand-700 hover:underline">
-          + {t("library.forskill.write")}
+    <section className="mt-6 rounded-2xl bg-white ring-1 ring-sand-200 print:hidden">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
+        <button onClick={() => setOpen((o) => !o)} aria-expanded={open} disabled={items.length === 0}
+          className="flex min-h-[44px] items-center gap-3 text-start text-lg font-semibold text-sand-800">
+          <svg className={cx("rtl-flip transition-transform", open && "rotate-90")} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          <span>{t("library.forskill")} · <span className="tabular-nums">{items.length}</span></span>
+        </button>
+        <Link href={`/teacher/lessons/new?competency=${competencyId}`} className="text-[15px] font-semibold text-brand-600 hover:underline">
+          {t("library.forskill.write")}
         </Link>
       </div>
-      {items.length === 0 ? (
-        <p className="text-sm text-sand-400">{t("library.forskill.none")}</p>
-      ) : (
-        <ul className="space-y-2">
-          {items.map((it) => (
-            <SchoolItemRow key={it.id} it={it} />
-          ))}
+      {open && items.length > 0 && (
+        <ul className="space-y-2 border-t border-sand-200 px-6 py-4">
+          {items.map((it) => <SchoolItemRow key={it.id} it={it} />)}
         </ul>
       )}
-    </Card>
+    </section>
   );
 }

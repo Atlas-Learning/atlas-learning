@@ -35,6 +35,13 @@ glossaire, libellés d'alignement), avec colonnes de verdict. Régénérée par
 - [ ] Relecture arabe des nouveaux libellés (lignes ajoutées à `relecture-arabe.csv`) : rôles cibles (« المسؤول التربوي في أطلس », « المسؤول اللغوي في أطلس », « مسؤول المدرسة », « المسؤول التربوي في المدرسة », « مسؤول تقنية المعلومات », « المسؤول العام »), barre de navigation, sélecteurs de classe et d'enfant, interrupteur (« مفعّل » / « متوقف »).
 - [ ] Juger à l'œil la nouvelle palette et les deux gabarits (barre du haut, barre latérale) en EN et en AR, sur ordinateur et téléphone.
 
+## Écrans enseignant (G2)
+
+- [ ] Relecture arabe des nouveaux libellés G2 (lignes `week.*`, `group.*`, `proof.*`, `class.*`, `map.*`, `domain.*`, `profile.*`, `builder.*`, `checkin.*` de `relecture-arabe.csv`), en particulier les titres-phrases (« ابدأ بـ… »), « س1 » sur les tuiles projetées et le vocabulaire « خطوة ناقصة ».
+- [ ] Regroupement des compétences en domaines sur la carte de classe (`web/lib/domains.ts`) : à valider par l'admin pédagogique, provisoire tant que F4 (multi-matières) n'est pas fait.
+- [ ] Un enseignant du pilote suit la boucle complète sur tablette : semaine → groupe → leçon projetée → « Mark as taught » → re-check → preuve, puis la projection du check-in sur vidéoprojecteur (lisibilité au fond de la classe).
+- [ ] Juger à l'œil la fiche élève sur téléphone (onglets, boîtes du diagnostic empilées).
+
 ## Vérification en navigateur (EN et AR, RTL)
 
 | Écran | Route | Compte de test |

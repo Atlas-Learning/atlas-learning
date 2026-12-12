@@ -1,17 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
-import { Card, Chip, EmptyState, ErrorPanel, Loading, SectionTitle, cx } from "@/components/ui";
-import { StandardBadge } from "@/components/StandardBadge";
+import { Button, EmptyState, ErrorPanel, Legend, Loading, PageHeader, SHOW_FIRST, ShowAll, Tabs, cx } from "@/components/ui";
 import { api } from "@/lib/api";
-import type { ClassDigest, ClassGap, ClassMatrix, StudentRow } from "@/lib/types";
-import { CELL_STYLE, StateDot } from "@/components/MasteryRange";
-import type { DictKey } from "@/lib/i18n";
-import { eloToLevel } from "@/lib/mastery";
+import { fill } from "@/lib/i18n";
+import { DOMAIN_ORDER, domainKey, domainOf, type Domain } from "@/lib/domains";
+import type { ClassGap, ClassMatrix, PlanAction, StudentRow, WeeklyPlan } from "@/lib/types";
 
+// E5 · Ma classe — refonte G2, maquettes v2 « Ma classe », « Carte », « Élèves ».
 export default function TeacherClassPage({ params }: { params: { classroomId: string } }) {
   return (
     <AppShell>
@@ -20,276 +19,230 @@ export default function TeacherClassPage({ params }: { params: { classroomId: st
   );
 }
 
+type Tab = "priorities" | "map" | "students";
+
 function ClassView({ classroomId }: { classroomId: string }) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const [gaps, setGaps] = useState<ClassGap[] | null>(null);
   const [students, setStudents] = useState<StudentRow[] | null>(null);
-  const [digest, setDigest] = useState<ClassDigest | null>(null);
   const [matrix, setMatrix] = useState<ClassMatrix | null>(null);
+  const [plan, setPlan] = useState<WeeklyPlan | null>(null);
+  const [leadMembers, setLeadMembers] = useState<Set<string>>(new Set());
   const [className, setClassName] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [tab, setTab] = useState<Tab>("priorities");
 
   useEffect(() => {
-    Promise.all([api.classGaps(classroomId), api.classStudents(classroomId), api.classDigest(classroomId)])
-      .then(([g, s, d]) => {
-        setGaps(g.gaps);
-        setStudents(s.students);
-        setClassName(s.name);
-        setDigest(d);
-      })
+    Promise.all([api.classGaps(classroomId), api.classStudents(classroomId)])
+      .then(([g, s]) => { setGaps(g.gaps); setStudents(s.students); setClassName(s.name); })
       .catch((e) => setError(e.message));
     api.classroomMatrix(classroomId).then(setMatrix).catch(() => setMatrix(null));
+    api.classroomPlan(classroomId).then((p) => {
+      setPlan(p);
+      const lead = p.actions.find((a) => a.status === "proposed");
+      if (lead) api.planAction(lead.id).then((a) => setLeadMembers(new Set((a.members ?? []).filter((m) => !m.removed_by_teacher).map((m) => m.student_id)))).catch(() => undefined);
+    }).catch(() => setPlan(null));
   }, [classroomId]);
 
   if (error) return <ErrorPanel detail={error} />;
   if (!gaps || !students) return <Loading label={t("common.loading")} />;
 
   const hasData = students.some((s) => s.n_measured > 0);
+  const top = gaps[0];
+  const topLabel = top ? (lang === "ar" ? top.root_cause_label_ar : top.root_cause_label_en) : "";
+  const lead = plan?.actions.find((a) => a.status === "proposed");
+  const eyebrow = `${fill(t("shell.class"), { name: className })} · ${students.length} ${t("common.students")}`;
 
   return (
-    <div className="space-y-6">
-      <header>
-        <p className="text-sm font-medium text-brand-600">{className}</p>
-        <h1 className="mt-0.5 text-2xl font-semibold text-sand-800">{t("class.title")}</h1>
-        <p className="mt-1 text-sm text-sand-500">{t("class.subtitle")}</p>
-        <Link href={`/teacher/${classroomId}/week`} className="mt-2 inline-block text-sm font-medium text-brand-600 hover:underline">
-          {t("class.week.link")}
-        </Link>
-      </header>
-
+    <div>
+      <PageHeader
+        eyebrow={eyebrow}
+        title={top ? fill(t("class.headline"), { skill: topLabel }) : t("class.title")}
+        subtitle={top ? (
+          <>
+            {fill(t("class.headline.sub"), { n: top.student_count })}{" "}
+            <Link href={`/teacher/${classroomId}/week`} className="font-semibold text-brand-600 underline">{t("class.week.link2")}</Link>
+          </>
+        ) : undefined}
+      />
       {!hasData ? (
         <EmptyState title={t("empty.class.title")} body={t("empty.class.body")} />
       ) : (
-        <div className="space-y-6">
-        {digest && <DigestBanner digest={digest} />}
-        {matrix && matrix.competencies.length > 0 && <MatrixCard matrix={matrix} classroomId={classroomId} />}
-        <div className="grid gap-6 lg:grid-cols-5">
-          {/* Priorités de classe — regroupées par cause racine, triées par fréquence. */}
-          <Card className="p-5 lg:col-span-3">
-            <SectionTitle title={t("class.gaps.title")} />
-            <ul className="space-y-3">
-              {gaps.map((g, i) => (
-                <PriorityRow key={g.root_cause} gap={g} rank={i + 1} />
-              ))}
-              {gaps.length === 0 && (
-                <li className="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-                  {t("profile.nogaps.body")}
-                </li>
-              )}
-            </ul>
-          </Card>
-
-          {/* Liste des élèves. */}
-          <Card className="p-5 lg:col-span-2">
-            <SectionTitle title={`${t("class.students.title")} · ${students.length}`} />
-            <div className="overflow-hidden rounded-xl ring-1 ring-sand-200">
-              <table className="w-full text-sm">
-                <thead className="bg-sand-50 text-xs uppercase tracking-wide text-sand-500">
-                  <tr>
-                    <th className="px-3 py-2 text-start font-medium">{t("class.col.student")}</th>
-                    <th className="px-2 py-2 text-center font-medium">{t("class.col.level")}</th>
-                    <th className="px-2 py-2 text-center font-medium">{t("class.col.gaps")}</th>
-                    <th className="px-2 py-2" />
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-sand-100">
-                  {students.map((s) => (
-                    <tr key={s.student_id} className="hover:bg-sand-25">
-                      <td className="px-3 py-2.5 font-medium text-sand-800" data-ltr>
-                        {s.display_name}
-                      </td>
-                      <td className="px-2 py-2.5 text-center">
-                        <span className="num text-sand-600">{eloToLevel(s.mean_ability)}</span>
-                      </td>
-                      <td className="px-2 py-2.5 text-center">
-                        {s.n_measured === 0 ? (
-                          <span className="text-xs text-sand-400">{t("common.notmeasured")}</span>
-                        ) : (
-                          <Chip
-                            className={cx(
-                              "num",
-                              s.n_gaps > 0
-                                ? "bg-gold-50 text-gold-700 ring-gold-200"
-                                : "bg-emerald-50 text-emerald-800 ring-emerald-200",
-                            )}
-                          >
-                            {s.n_gaps}
-                          </Chip>
-                        )}
-                      </td>
-                      <td className="px-2 py-2.5 text-end">
-                        <Link
-                          href={`/teacher/${classroomId}/s/${s.student_id}`}
-                          className="text-sm font-medium text-brand-600 hover:underline"
-                        >
-                          {t("class.open")}
-                        </Link>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </Card>
-        </div>
-        </div>
+        <>
+          <Tabs<Tab>
+            active={tab}
+            onChange={setTab}
+            tabs={[
+              { key: "priorities", label: t("class.tab.priorities") },
+              { key: "map", label: t("class.tab.map") },
+              { key: "students", label: t("class.tab.students"), count: students.length },
+            ]}
+          />
+          {tab === "priorities" && <Priorities gaps={gaps} plan={plan} classSize={students.length} />}
+          {tab === "map" && matrix && <SkillsMap matrix={matrix} />}
+          {tab === "students" && <Students students={students} classroomId={classroomId} highlight={leadMembers} lead={lead} />}
+        </>
       )}
     </div>
   );
 }
 
-// E5 · Matrice élèves × compétences : quatre états, pas de scores, pas de rouge (B5).
-function MatrixCard({ matrix, classroomId }: { matrix: ClassMatrix; classroomId: string }) {
+function Priorities({ gaps, plan, classSize }: { gaps: ClassGap[]; plan: WeeklyPlan | null; classSize: number }) {
   const { t, lang } = useLang();
-  const states = ["mastered", "progress", "estimated", "unmeasured"] as const;
+  const [all, setAll] = useState(false);
+  const inPlan = new Set((plan?.actions ?? []).filter((a) => a.status !== "dismissed").map((a) => a.root_cause.code));
+  const shown = all ? gaps : gaps.slice(0, SHOW_FIRST);
+  if (gaps.length === 0) return <p className="text-[15px] text-sand-500">{t("profile.nogaps.body")}</p>;
   return (
-    <Card className="p-5">
-      <SectionTitle title={t("matrix.title")} subtitle={t("matrix.subtitle")} />
-      <div className="mb-3 flex flex-wrap gap-3 text-xs text-sand-500">
-        {states.map((s) => (
-          <span key={s} className="flex items-center gap-1.5"><StateDot state={s} /> {t(`matrix.legend.${s}` as DictKey)}</span>
-        ))}
+    <>
+      <ol className="overflow-hidden rounded-2xl bg-white ring-1 ring-sand-200">
+        {shown.map((g, i) => {
+          const pct = Math.min(100, Math.round((g.student_count / Math.max(1, classSize)) * 100));
+          return (
+            <li key={g.root_cause} className={cx("flex flex-wrap items-center gap-x-6 gap-y-2 px-6 py-5", i > 0 && "border-t border-sand-200")}>
+              <span className="w-6 text-lg font-semibold text-sand-500 tabular-nums">{i + 1}</span>
+              <p className="min-w-0 flex-1 text-lg font-semibold text-sand-800">{lang === "ar" ? g.root_cause_label_ar : g.root_cause_label_en}</p>
+              {inPlan.has(g.root_cause) && <span className="text-[15px] font-semibold text-brand-600">{t("class.inplan")}</span>}
+              <span className="relative h-2 w-40 overflow-hidden rounded-full bg-sand-100" data-ltr aria-hidden>
+                <span className="hatch-amber absolute inset-y-0 start-0 rounded-full" style={{ width: `${pct}%` }} />
+              </span>
+              <span className="w-24 text-end text-[15px] text-sand-800 tabular-nums">{g.student_count} {t("common.students")}</span>
+            </li>
+          );
+        })}
+      </ol>
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
+        {gaps.length > SHOW_FIRST ? <ShowAll total={gaps.length} expanded={all} onToggle={() => setAll((a) => !a)} /> : <span />}
+        <Legend items={[{ kind: "hatch-amber", label: t("class.legend.share") }]} />
       </div>
-      <div className="overflow-x-auto">
-        <table className="text-xs">
-          <thead>
-            <tr>
-              <th className="sticky start-0 bg-white px-2 py-1 text-start font-medium text-sand-500">{t("class.col.student")}</th>
-              {matrix.competencies.map((c) => (
-                <th key={c.code} className="px-1 py-1 font-normal text-sand-400" title={lang === "ar" ? c.label_ar : c.label_en}>
-                  <span className="block max-w-[3.5rem] truncate" data-ltr>{c.code.split(".").slice(-1)[0]}</span>
-                </th>
-              ))}
-              <th className="px-2 py-1 font-medium text-sand-500">{t("matrix.legend.mastered")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {matrix.students.map((st) => (
-              <tr key={st.student_id} className="hover:bg-sand-25">
-                <td className="sticky start-0 bg-white px-2 py-1">
-                  <Link href={`/teacher/${classroomId}/s/${st.student_id}`} className="num font-medium text-brand-700 hover:underline">{st.display_name}</Link>
-                </td>
-                {matrix.competencies.map((c) => {
-                  const cell = st.cells[c.code];
-                  return (
-                    <td key={c.code} className="px-1 py-1 text-center" title={`${lang === "ar" ? c.label_ar : c.label_en} · ${t(`matrix.legend.${cell.state}` as DictKey)}`}>
-                      <span className={cx("mx-auto block h-4 w-6 rounded-sm", CELL_STYLE[cell.state].bg)}
-                        style={{ backgroundImage: cell.state === "estimated" ? "repeating-linear-gradient(45deg, rgba(255,255,255,.6) 0 4px, transparent 4px 8px)" : undefined }} />
-                    </td>
-                  );
-                })}
-                <td className="num px-2 py-1 text-center text-sand-600">{st.n_mastered}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </Card>
+    </>
   );
 }
 
-function DigestBanner({ digest }: { digest: ClassDigest }) {
+type Counts = { mm: number; nm: number; ne: number; en: number; total: number };
+
+function countsFor(matrix: ClassMatrix, code: string): Counts {
+  const c: Counts = { mm: 0, nm: 0, ne: 0, en: 0, total: matrix.students.length };
+  for (const st of matrix.students) {
+    const cell = st.cells[code];
+    if (!cell) continue;
+    if (cell.state === "mastered") c.mm++;
+    else if (cell.state === "progress") c.nm++;
+    else if (cell.state === "estimated") (cell.elo != null && cell.elo < 1500 ? c.ne++ : c.en++);
+  }
+  return c;
+}
+
+function SkillsMap({ matrix }: { matrix: ClassMatrix }) {
   const { t, lang } = useLang();
-  const top = digest.top_priority;
+  const [onlyToWork, setOnlyToWork] = useState(true);
+  const [openDomains, setOpenDomains] = useState<Set<Domain>>(new Set());
+  const rows = useMemo(() => matrix.competencies.map((c) => ({ c, n: countsFor(matrix, c.code), d: domainOf(c.code) })), [matrix]);
+  const domains = DOMAIN_ORDER.filter((d) => rows.some((r) => r.d === d));
   return (
-    <Card className="p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <SectionTitle title={t("digest.title")} />
-        <div className="flex items-center gap-4 text-sm text-sand-600">
-          <span>
-            <span className="num font-semibold text-sand-800">{digest.n_active_students}</span>{" "}
-            {t("digest.active")}
-          </span>
-          <span>
-            <span className="num font-semibold text-sand-800">{digest.n_responses}</span>{" "}
-            {t("digest.answers")}
-          </span>
+    <>
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex gap-2" role="group">
+          {([true, false] as const).map((v) => (
+            <button key={String(v)} onClick={() => setOnlyToWork(v)} aria-pressed={onlyToWork === v}
+              className={cx("min-h-[44px] rounded-full px-4 text-[15px] font-semibold ring-1",
+                onlyToWork === v ? "bg-brand-50 text-brand-600 ring-brand-600" : "bg-white text-sand-800 ring-sand-200")}>
+              {v ? t("map.filter.towork") : fill(t("map.filter.all"), { n: rows.length })}
+            </button>
+          ))}
         </div>
+        <Legend items={[
+          { kind: "mastered", label: t("map.legend.mm") },
+          { kind: "next", label: t("map.legend.nm") },
+          { kind: "hatch-amber", label: t("map.legend.ne") },
+          { kind: "hatch", label: t("map.legend.en") },
+        ]} />
       </div>
-
-      {top && (
-        <div className="mt-3 rounded-xl border border-brand-200 bg-brand-50/50 p-3.5">
-          <p className="text-xs font-medium uppercase tracking-wide text-brand-600">
-            {t("digest.priority")}
-          </p>
-          <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-sm font-medium text-sand-800">
-            {lang === "ar" ? top.root_cause_label_ar : top.root_cause_label_en}
-            {/* B4 : code standard si vue curriculaire — absent en vue ATLAS. */}
-            <StandardBadge standard={top.standard} />
-            <span className="num text-xs font-normal text-sand-500">
-              · {top.student_count} {t("class.gaps.affected")}
-            </span>
-          </p>
-        </div>
-      )}
-
-      <div className="mt-3">
-        <p className="text-xs font-medium uppercase tracking-wide text-sand-500">
-          {t("digest.emerging")}
-        </p>
-        <p className="text-xs text-sand-400">
-          {t("digest.emerging.hint").replace("{n}", String(digest.window_days))}
-        </p>
-        {digest.emerging_gaps.length === 0 ? (
-          <p className="mt-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
-            {t("digest.quiet")}
-          </p>
-        ) : (
-          <div className="mt-2 flex flex-wrap gap-2">
-            {digest.emerging_gaps.map((g) => (
-              <Chip key={g.root_cause} className="bg-gold-50 text-gold-700 ring-gold-200">
-                {lang === "ar" ? g.root_cause_label_ar : g.root_cause_label_en}
-                {/* B4 : code standard inline (le chip est déjà un badge) — absent en vue ATLAS. */}
-                {g.standard && (
-                  <span
-                    className="font-mono text-[10px]"
-                    title={lang === "ar" ? g.standard.wording_ar : g.standard.wording_en}
-                    data-ltr
-                  >
-                    {g.standard.code}
-                  </span>
+      <div className="rounded-2xl bg-white px-6 py-2 ring-1 ring-sand-200">
+        {domains.map((d, di) => {
+          const inDomain = rows.filter((r) => r.d === d);
+          const toWork = inDomain.filter((r) => r.n.nm + r.n.ne > 0);
+          const expanded = !onlyToWork || openDomains.has(d);
+          const shown = expanded ? inDomain : toWork;
+          const hidden = inDomain.length - shown.length;
+          return (
+            <section key={d} className={cx("py-4", di > 0 && "border-t border-sand-200")}>
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="text-lg font-semibold text-sand-800">
+                  {t(domainKey(d))} <span className="font-normal text-sand-500">· {inDomain.length} {t("common.skills")}</span>
+                </h3>
+                {onlyToWork && hidden > 0 && (
+                  <Button variant="text" onClick={() => setOpenDomains((s) => new Set(s).add(d))}>
+                    {fill(t(toWork.length ? "map.showmore" : "map.show"), { n: hidden })}
+                  </Button>
                 )}
-                <span className="num ms-1">· {g.student_count}</span>
-              </Chip>
-            ))}
-          </div>
-        )}
+              </div>
+              {shown.length > 0 && (
+                <table className="mt-2 w-full table-fixed text-[15px]">
+                  <thead className="sr-only sm:not-sr-only">
+                    <tr className="text-sand-500">
+                      <th className="w-[45%] py-2 text-start font-semibold sm:w-[40%]">{t("map.col.skill")}</th>
+                      <th className="hidden py-2 text-start font-semibold sm:table-cell">{fill(t("map.col.class"), { n: matrix.students.length })}</th>
+                      <th className="w-24 py-2 text-end font-semibold">{t("map.col.next")}</th>
+                      <th className="w-24 py-2 text-end font-semibold">{t("map.col.mastered")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {shown.map(({ c, n }) => (
+                      <tr key={c.code} className="border-t border-sand-200">
+                        <td className="py-3 pe-4 font-medium text-sand-800">{lang === "ar" ? c.label_ar : c.label_en}</td>
+                        <td className="hidden py-3 pe-4 sm:table-cell"><ClassBar n={n} /></td>
+                        <td className="py-3 text-end tabular-nums text-sand-800">{n.nm + n.ne}</td>
+                        <td className="py-3 text-end tabular-nums text-sand-800">{n.mm}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </section>
+          );
+        })}
       </div>
-    </Card>
+    </>
   );
 }
 
-function PriorityRow({ gap, rank }: { gap: ClassGap; rank: number }) {
-  const { t, lang } = useLang();
-  const rootLabel = lang === "ar" ? gap.root_cause_label_ar : gap.root_cause_label_en;
-  const gapLabel = lang === "ar" ? gap.gap_label_ar : gap.gap_label_en;
-  // Phrase localisée (jamais la chaîne brute du back, qui contient des codes).
-  const line = gap.is_self
-    ? lang === "ar"
-      ? `${gap.student_count} طلاب يحتاجون العمل مباشرة على هذه المهارة.`
-      : `${gap.student_count} students need to work on this skill directly.`
-    : lang === "ar"
-      ? `${gap.student_count} طلاب متعثّرون في «${gapLabel}» بسبب هذا المتطلّب السابق.`
-      : `${gap.student_count} students are blocked on “${gapLabel}” because of this prerequisite.`;
-
+/** Barre empilée de la classe : maîtrisé mesuré, prochaine étape mesurée puis estimée, estimé sans lacune. */
+function ClassBar({ n }: { n: Counts }) {
+  const w = (k: number) => `${(k / Math.max(1, n.total)) * 100}%`;
   return (
-    <li className="flex items-start gap-3 rounded-xl border border-sand-200 bg-white p-3.5">
-      <span className="num mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand-600 text-xs font-semibold text-white">
-        {rank}
-      </span>
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center justify-between gap-2">
-          <p className="flex min-w-0 flex-wrap items-center gap-1.5 font-medium text-sand-800">
-            {rootLabel}
-            {/* B4 : code standard si vue curriculaire — absent en vue ATLAS. */}
-            <StandardBadge standard={gap.standard} />
-          </p>
-          <Chip className="num shrink-0 bg-gold-50 text-gold-700 ring-gold-200">
-            {gap.student_count} {t("class.gaps.affected")}
-          </Chip>
-        </div>
-        <p className="mt-1 text-xs leading-relaxed text-sand-500">{line}</p>
-      </div>
-    </li>
+    <div className="flex h-3 w-full overflow-hidden rounded-full bg-sand-100" data-ltr aria-hidden>
+      <span className="bg-teal-500" style={{ width: w(n.mm) }} />
+      <span className="bg-gold-400" style={{ width: w(n.nm) }} />
+      <span className="hatch-amber" style={{ width: w(n.ne) }} />
+      <span className="hatch-sand" style={{ width: w(n.en) }} />
+    </div>
+  );
+}
+
+function Students({ students, classroomId, highlight, lead }: { students: StudentRow[]; classroomId: string; highlight: Set<string>; lead?: PlanAction }) {
+  const { t, lang } = useLang();
+  const [q, setQ] = useState("");
+  const sorted = [...students].sort((a, b) => a.display_name.localeCompare(b.display_name, lang));
+  const shown = sorted.filter((s) => s.display_name.toLowerCase().includes(q.trim().toLowerCase()));
+  return (
+    <>
+      <label htmlFor="find-student" className="mb-2 block text-[15px] font-semibold text-sand-800">{t("class.find")}</label>
+      <input id="find-student" value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off"
+        className="mb-6 min-h-[44px] w-full max-w-sm rounded-xl bg-white px-4 text-[15px] ring-1 ring-sand-300 focus:ring-brand-600" />
+      <ul className="grid gap-x-8 rounded-2xl bg-white px-6 py-2 ring-1 ring-sand-200 sm:grid-cols-2 lg:grid-cols-4">
+        {shown.map((s) => (
+          <li key={s.student_id} className="border-b border-sand-200">
+            <Link href={`/teacher/${classroomId}/s/${s.student_id}`} className="flex min-h-[52px] items-center gap-2 text-[17px] font-semibold text-sand-800 hover:text-brand-600">
+              {s.display_name}
+              {highlight.has(s.student_id) && <span className="h-2.5 w-2.5 rounded-full bg-gold-400" aria-label={t("class.ingroup")} />}
+            </Link>
+          </li>
+        ))}
+      </ul>
+      {lead && highlight.size > 0 && (
+        <Legend className="mt-5" items={[{ kind: "next", label: fill(t("class.legend.group"), { skill: lang === "ar" ? lead.root_cause.label_ar : lead.root_cause.label_en }) }]} />
+      )}
+    </>
   );
 }

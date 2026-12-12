@@ -1,69 +1,84 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { useLang } from "@/components/LanguageProvider";
 import { cx } from "@/components/ui";
 import type { CheckInProgress } from "@/lib/types";
 
 /**
- * Mise en page projetable (E2) : code en très grand, compteurs lisibles de loin, une tuile
- * anonyme par élève (invariant 5 : aucun nom, aucun identifiant — le serveur n'en envoie pas).
+ * Mise en page projetable (E2, refonte G2) : code en très grand, compteurs lisibles de loin, une
+ * tuile anonyme par élève (invariant 5 : aucun nom, aucun identifiant — le serveur n'en envoie
+ * pas). En plein écran, rendu dans <body> (portail) : rien de l'application ne dépasse.
  */
 export function ProjectionLayout({
   code,
   progress,
   fullscreen,
+  open,
   children,
 }: {
   code: string | null;
   progress: CheckInProgress | null;
   fullscreen?: boolean;
+  /** Check-in ouvert : un élève pas encore arrivé est « en attente », pas « absent ». */
+  open?: boolean;
   children?: React.ReactNode;
 }) {
-  const { t } = useLang();
+  const { t, dir } = useLang();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const c = progress?.counts;
-  return (
-    <div className={cx("rounded-3xl bg-brand-800 text-white", fullscreen ? "fixed inset-0 z-50 overflow-auto rounded-none p-10" : "p-6 sm:p-8")}>
-      <div className="grid gap-8 lg:grid-cols-5">
-        <div className="lg:col-span-2">
-          <p className="text-sm uppercase tracking-widest text-brand-100/70">{t("checkin.code")}</p>
-          <p className={cx("num mt-2 font-semibold tracking-[0.25em]", fullscreen ? "text-[9rem] leading-none" : "text-7xl")} data-ltr>
+  const absentKey = open ? "checkin.waiting" : "checkin.absent";
+  const body = (
+    <div dir={dir} className={cx("bg-brand-800 text-white", fullscreen ? "fixed inset-0 z-[100] overflow-auto p-10 sm:p-14" : "rounded-2xl p-6 sm:p-8")}>
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+        <div>
+          <p className="text-lg text-brand-100">{t("checkin.code2")}</p>
+          <p className={cx("mt-2 font-bold tabular-nums tracking-[0.12em]", fullscreen ? "text-[9rem] leading-none" : "text-7xl")} data-ltr>
             {code ?? "····"}
           </p>
-          <p className="mt-3 max-w-xs text-sm text-brand-100/80">{t("checkin.code.hint")}</p>
+          <p className="mt-4 text-lg text-brand-100">{t("checkin.code.hint")}</p>
           {c && (
-            <dl className={cx("mt-8 grid grid-cols-2 gap-3", fullscreen && "text-lg")}>
+            <dl className="mt-8 grid grid-cols-2 gap-4">
               {(["joined", "in_progress", "finished", "absent"] as const).map((k) => (
-                <div key={k} className="rounded-2xl bg-white/10 px-4 py-3">
-                  <dt className="text-xs uppercase tracking-wide text-brand-100/70">{t(`checkin.${k === "in_progress" ? "inprogress" : k}` as "checkin.joined")}</dt>
-                  <dd className="num mt-1 text-3xl font-semibold">{c[k]}<span className="text-base font-normal text-brand-100/60"> / {c.expected}</span></dd>
+                <div key={k} className="rounded-2xl bg-white/10 px-5 py-4">
+                  <dd className="text-4xl font-semibold tabular-nums">{c[k]}<span className="text-xl font-normal text-brand-100"> {t("checkin.of")} {c.expected}</span></dd>
+                  <dt className="mt-1 text-base text-brand-100">{t(k === "absent" ? absentKey : `checkin.${k === "in_progress" ? "inprogress" : k}` as "checkin.joined")}</dt>
                 </div>
               ))}
             </dl>
           )}
         </div>
-        <div className="lg:col-span-3">
-          <p className="mb-3 text-xs text-brand-100/70">{t("checkin.tiles.hint")}</p>
-          <div className={cx("grid gap-2", fullscreen ? "grid-cols-8" : "grid-cols-6 sm:grid-cols-8")}>
+        <div>
+          <p className="mb-4 text-lg text-brand-100">{t("checkin.tiles.hint2")}</p>
+          <div className="grid grid-cols-6 gap-3 sm:grid-cols-8">
             {(progress?.tiles ?? []).map((tile, i) => (
               <div
                 key={i}
                 className={cx(
-                  "aspect-square rounded-xl ring-1 ring-white/10",
-                  tile.state === "finished" && "bg-teal-400",
-                  tile.state === "in_progress" && "bg-gold-300",
+                  "grid aspect-square place-items-center rounded-xl text-lg font-semibold",
+                  tile.state === "finished" && "bg-teal-300 text-brand-900",
+                  tile.state === "in_progress" && "bg-gold-300 text-brand-900",
                   tile.state === "absent" && "bg-white/10",
                 )}
-                title={tile.state}
               >
-                {tile.state !== "absent" && (
-                  <span className="num flex h-full items-center justify-center text-sm font-semibold text-brand-900/80">{tile.n_answered}</span>
-                )}
+                {tile.state === "in_progress" && <span className="tabular-nums" data-ltr>{fillQ(t("checkin.tile.q"), tile.n_answered + 1)}</span>}
               </div>
             ))}
           </div>
+          <ul className="mt-6 flex flex-wrap gap-x-8 gap-y-2 text-base text-brand-100">
+            <li className="flex items-center gap-2"><span className="h-4 w-4 rounded bg-white/10 ring-1 ring-white/20" />{t(absentKey)}</li>
+            <li className="flex items-center gap-2"><span className="h-4 w-4 rounded bg-gold-300" />{t("checkin.legend.inprogress")}</li>
+            <li className="flex items-center gap-2"><span className="h-4 w-4 rounded bg-teal-300" />{t("checkin.finished")}</li>
+          </ul>
           {children}
         </div>
       </div>
     </div>
   );
+  if (fullscreen && mounted) return createPortal(body, document.body);
+  return body;
 }
+
+const fillQ = (s: string, n: number) => s.replace("{n}", String(n));

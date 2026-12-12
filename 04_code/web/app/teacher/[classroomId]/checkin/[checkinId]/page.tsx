@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AppShell, useMe } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
-import { Button, ErrorPanel, Loading } from "@/components/ui";
+import { Button, ErrorPanel, Loading, PageHeader } from "@/components/ui";
 import { ProjectionLayout } from "@/components/ProjectionLayout";
 import { api, ApiError } from "@/lib/api";
 import type { CheckInInfo, CheckInProgress } from "@/lib/types";
@@ -63,39 +63,35 @@ function CheckinView({ classroomId, checkinId }: { classroomId: string; checkinI
   if (error) return <ErrorPanel detail={error} />;
   if (!info) return <Loading label={t("common.loading")} />;
 
+  const title = info.kind === "full" ? t("checkin.full") : t("checkin.targeted");
+  const subtitle = info.status === "scheduled" ? t("checkin.scheduled") : info.status === "closed" ? t("checkin.closed")
+    : isTeacher ? (info.kind === "full" ? t("checkin.close.full") : t("checkin.close.targeted")) : undefined;
   return (
-    <div className="space-y-4">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold text-sand-800">
-            {info.kind === "full" ? t("checkin.full") : t("checkin.targeted")}
-          </h1>
-          {info.status === "scheduled" && <p className="text-sm text-sand-500">{t("checkin.scheduled")}</p>}
-          {info.status === "closed" && <p className="text-sm text-sand-500">{t("checkin.closed")}</p>}
-        </div>
-        <div className="flex gap-2">
-          {info.status === "open" && (
-            <Button variant="outline" onClick={() => setFullscreen(true)}>{t("checkin.project")}</Button>
-          )}
-          {isTeacher && info.status === "scheduled" && (
-            <Button variant="accent" onClick={start} disabled={busy}>{t("checkin.start")}</Button>
-          )}
-          {isTeacher && info.status === "open" && (
-            <Button variant="accent" onClick={close} disabled={busy}>{t("checkin.close")}</Button>
-          )}
-        </div>
-      </header>
-      {isTeacher && info.status === "open" && (
-        <p className="text-xs text-sand-400">{info.kind === "full" ? t("checkin.close.full") : t("checkin.close.targeted")}</p>
-      )}
-
-      <ProjectionLayout code={info.code ?? null} progress={progress} fullscreen={fullscreen}>
+    <div>
+      <PageHeader
+        title={title}
+        subtitle={subtitle}
+        actions={
+          <>
+            {info.status === "open" && <Button variant="secondary" onClick={() => setFullscreen(true)}>{t("checkin.project")}</Button>}
+            {isTeacher && info.status === "scheduled" && <Button onClick={start} disabled={busy}>{t("checkin.start")}</Button>}
+            {isTeacher && info.status === "open" && <Button onClick={close} disabled={busy}>{t("checkin.close")}</Button>}
+          </>
+        }
+      />
+      <ProjectionLayout code={info.code ?? null} progress={progress} fullscreen={fullscreen} open={info.status === "open"}>
         {fullscreen && (
-          <div className="mt-8 flex justify-end gap-3">
+          <div className="mt-10 flex flex-wrap justify-end gap-4">
+            <button onClick={() => setFullscreen(false)}
+              className="min-h-[52px] rounded-xl px-6 text-lg font-semibold text-white ring-1 ring-inset ring-white hover:bg-white/10">
+              {t("checkin.exit")}
+            </button>
             {isTeacher && info.status === "open" && (
-              <Button variant="accent" onClick={close} disabled={busy}>{t("checkin.close")}</Button>
+              <button onClick={close} disabled={busy}
+                className="min-h-[52px] rounded-xl bg-white px-6 text-lg font-semibold text-brand-800 hover:bg-brand-50 disabled:opacity-60">
+                {t("checkin.close")}
+              </button>
             )}
-            <Button variant="outline" onClick={() => setFullscreen(false)}>{t("checkin.exit")}</Button>
           </div>
         )}
       </ProjectionLayout>

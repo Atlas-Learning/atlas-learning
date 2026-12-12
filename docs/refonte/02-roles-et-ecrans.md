@@ -94,9 +94,9 @@ Chaque écran a sa maquette dans `maquettes/`. « Point de départ » = code exi
 - API : `GET /students/{id}/profile`, `/trajectory`, `/tutor` (existants)
 - Acceptation : chaîne causale en héros (maîtrisé → cause racine → où ça se voit), maîtrise par compétence avec fourchette, historique des déblocages, aperçu du message famille.
 
-**E7 · Exercise builder (phase E)** — `maquettes/Builder.dc.html`
-- Route : `/teacher/lessons/new`
-- API : `POST /school-items`, `POST /school-items/{id}/check`
+**E7 · Exercise builder (phase E)** — `maquettes/Builder.dc.html` — livré (E1, E2)
+- Route : `/teacher/lessons/new` (+ bibliothèque `/teacher/lessons`)
+- API : `POST /school-items/check` (brouillon), `POST /school-items`, `GET /school-items`, `GET|PATCH|DELETE /school-items/{id}`, `POST /school-items/{id}/check` ; question de sortie `GET /sessions/{id}/exit-question`, `POST /sessions/{id}/exit-answer`
 - Acceptation : compétence obligatoire, format (MCQ, NUMERIC, SHORT), réponse vérifiée par calcul quand c'est possible, unicité de la bonne réponse en MCQ, partage moi seul ou département, mention claire « hors mesure jusqu'à revue ».
 
 ### Élève

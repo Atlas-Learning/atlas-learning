@@ -5,6 +5,9 @@ import type {
   ArCoverage,
   ArItem,
   CheckInClosed,
+  ExitQuestion,
+  SchoolItem,
+  SchoolItemCheck,
   GlossaryTerm,
   PilotCriterion,
   TenantPilot,
@@ -306,6 +309,31 @@ export const api = {
       pilot_criteria?: PilotCriterion[];
     },
   ) => request<TenantPilot>(`/ops/tenants/${organizationId}/pilot`, { method: "PATCH", body: JSON.stringify(body) }),
+  // Refonte phase E — items d'école, builder, question de sortie.
+  schoolItemCheck: (body: { answer_format: string; stem_en: string; answer: string; options?: string[]; stem_ar?: string }) =>
+    request<{ checks: SchoolItemCheck[]; blocking: boolean }>("/school-items/check", { method: "POST", body: JSON.stringify(body) }),
+  schoolItemCreate: (body: {
+    school_id: string;
+    competency_id: string;
+    answer_format: string;
+    stem_en: string;
+    answer: string;
+    options?: string[];
+    stem_ar?: string;
+    share_scope: "private" | "department";
+  }) => request<SchoolItem>("/school-items", { method: "POST", body: JSON.stringify(body) }),
+  schoolItems: (competencyId?: string) =>
+    request<{ items: SchoolItem[]; min_responses: number }>(`/school-items${competencyId ? `?competency_id=${competencyId}` : ""}`),
+  schoolItemPatch: (id: string, body: { share_scope?: "private" | "department" }) =>
+    request<SchoolItem>(`/school-items/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
+  schoolItemDelete: (id: string) => request<{ deleted: string }>(`/school-items/${id}`, { method: "DELETE" }),
+  exitQuestion: (sessionId: string, lang: string) =>
+    request<{ question: ExitQuestion | null }>(`/sessions/${sessionId}/exit-question?lang=${lang}`),
+  exitAnswer: (sessionId: string, itemId: string, answer: string) =>
+    request<{ is_correct: boolean; counts_in_mastery: false }>(`/sessions/${sessionId}/exit-answer`, {
+      method: "POST",
+      body: JSON.stringify({ item_id: itemId, answer }),
+    }),
   schoolOverview: (schoolId: string) =>
     request<SchoolOverview>(`/schools/${schoolId}/overview`),
 

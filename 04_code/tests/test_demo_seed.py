@@ -52,7 +52,13 @@ def test_demo_seed_fills_every_phase_b_screen(demo_db):
 
     with SessionLocal(bind=make_engine(demo_db)) as s:
         assert s.execute(select(Item).where(Item.status == ItemStatus.ACTIVE)).scalars().first() is not None
-        assert all(it.template_key and it.content_ar for it in s.execute(select(Item)).scalars())
+        from src.models.base import ItemOrigin
+        bank = [it for it in s.execute(select(Item)).scalars() if it.origin != ItemOrigin.SCHOOL]
+        assert all(it.template_key and it.content_ar for it in bank)
+        # phase E : exercices d'école en usage de classe (hors mesure), dont un avec réponses de sortie
+        school = [it for it in s.execute(select(Item)).scalars() if it.origin == ItemOrigin.SCHOOL]
+        assert len(school) == 2 and all(it.status == ItemStatus.CLASS_USE for it in school)
+        assert max(it.n_responses for it in school) > 0
         # un plan actif par classe, daté d'un lundi, avec des actions et une leçon attachée
         # un plan actif par (classe, semaine) : 2 semaines × 3 classes (4B, 4C, 4A) ; tous datés d'un lundi
         active = s.execute(select(WeeklyPlan).where(WeeklyPlan.status == PlanStatus.ACTIVE)).scalars().all()

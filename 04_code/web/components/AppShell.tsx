@@ -27,6 +27,8 @@ function navFor(me: Me): NavItem[] {
       items.push({ href: `/teacher/${cls.id}`, key: "nav.class" });
     }
   }
+  // Refonte phase E : bibliothèque d'exercices de l'école (enseignant, coordinateur).
+  if (r.has("teacher") || r.has("dept_lead")) items.push({ href: "/teacher/lessons", key: "nav.exercises" });
   if (r.has("ped_admin") || r.has("super_admin")) {
     const school = me.schools[0];
     if (school) {

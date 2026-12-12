@@ -2,7 +2,7 @@
 
 État de départ : migrations jusqu'à `0022_role_content_reviewer`. Les numéros ci-dessous sont indicatifs ; garder une migration par sujet, chacune réversible.
 
-> **Numérotation réelle** (dépôt à 0020 au départ, voir `00-ecarts-depot.md`) : « 0023 » = `0021_role_dept_lead_group_admin` + `0022_classroom_grade_dept_scope` ; « 0024 » = `0023_item_versions_flags` ; le rôle `content_reviewer` = `0024_role_content_reviewer`. « 0025 » = `0025_checkin`, « 0026 » = `0026_weekly_plan`. Puis `0027_response_selected` (hors spec, Q16 : option choisie par l'élève), donc « 0027 » (mini_lesson) = `0028_mini_lesson` ; `0029_school_plan_mail` (B6, Q5, hors spec) ; donc « 0029 » (curriculums dynamiques, C1) = `0030_curriculum_framework_table`, suivi de `0031_curriculum_std_reviewed` (C2, hors spec : `curriculum_standard.reviewed_at`) ; « 0028 » (department_decision, D1) = `0032_department_decision` ; « 0030 » (items d'école, E1) suivra dans l'ordre des tickets.
+> **Numérotation réelle** (dépôt à 0020 au départ, voir `00-ecarts-depot.md`) : « 0023 » = `0021_role_dept_lead_group_admin` + `0022_classroom_grade_dept_scope` ; « 0024 » = `0023_item_versions_flags` ; le rôle `content_reviewer` = `0024_role_content_reviewer`. « 0025 » = `0025_checkin`, « 0026 » = `0026_weekly_plan`. Puis `0027_response_selected` (hors spec, Q16 : option choisie par l'élève), donc « 0027 » (mini_lesson) = `0028_mini_lesson` ; `0029_school_plan_mail` (B6, Q5, hors spec) ; donc « 0029 » (curriculums dynamiques, C1) = `0030_curriculum_framework_table`, suivi de `0031_curriculum_std_reviewed` (C2, hors spec : `curriculum_standard.reviewed_at`) ; « 0028 » (department_decision, D1) = `0032_department_decision` ; « 0030 » (items d'école, E1) = `0035_item_status_class_use` + `0036_school_items` (table `school_item_response` en plus : réponses de sortie hors mesure).
 
 Noms de champs en anglais, types SQLAlchemy 2 (`Mapped[...]`), UUID en clé primaire comme le reste du schéma, `school_id` dénormalisé sur toute table élève pour l'isolation tenant et la rétention.
 
@@ -104,7 +104,7 @@ Import : CSV ou JSON avec `code, label_en, label_ar, grade_hint`. Le mapping sug
 
 ## 0030 — Items d'école (phase E)
 
-`ItemStatus` : ajouter `CLASS_USE` (utilisable en mini-leçon et question de sortie, jamais servi par `src/engine/selection.py` en session de mesure). Transition `CLASS_USE → HUMAN_REVIEWED` autorisée seulement si `n_responses ≥ SCHOOL_ITEM_MIN_RESPONSES` `[À CLARIFIER]`. Mettre à jour `ALLOWED_TRANSITIONS` dans `src/items/review.py` et ses tests.
+`ItemStatus` : ajouter `CLASS_USE` (utilisable en mini-leçon et question de sortie, jamais servi par `src/engine/selection.py` en session de mesure). Transition `CLASS_USE → HUMAN_REVIEWED` autorisée seulement si `n_responses ≥ SCHOOL_ITEM_MIN_RESPONSES` (Q7, tranché le 2026-12-12 : 30). Mettre à jour `ALLOWED_TRANSITIONS` dans `src/items/review.py` et ses tests.
 
 ## Rétention
 

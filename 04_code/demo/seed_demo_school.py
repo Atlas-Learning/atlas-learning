@@ -364,6 +364,31 @@ def add_flags(s: Session, teacher: AppUser, school: School, rng: random.Random) 
     s.commit()
 
 
+def add_school_items(s: Session, teacher: AppUser, school: School, students: List[Student], rng: random.Random,
+                     log=print) -> None:
+    """Phase E : deux exercices écrits par l'enseignant de 4B (exemple de la maquette : les bus,
+    PPCM), l'un partagé au département avec des réponses de sortie (hors mesure), l'autre privé."""
+    from src.api import school_items_service as si
+    from src.models.item import SchoolItemResponse
+    from src.rbac.authz import UserContext
+    comp = s.execute(select(Competency).where(Competency.code == "MATH.G4.NS.LCM")).scalar_one_or_none()
+    if comp is None:
+        return
+    ctx = UserContext(teacher.id, roles=frozenset({Role.TEACHER}))
+    bus = si.create_item(s, ctx, school_id=school.id, competency_id=comp.id, answer_format="NUMERIC",
+                         stem_en="Two school buses leave at 8:00. One is back every 4 minutes, the other every 6 minutes. "
+                                 "After how many minutes are they back together for the first time?",
+                         answer="12", share_scope="department")
+    si.create_item(s, ctx, school_id=school.id, competency_id=comp.id, answer_format="MCQ",
+                   stem_en="What is the least common multiple of 6 and 8?", answer="24",
+                   options=["12", "24", "48", "14"], share_scope="private")
+    for st in students[:18]:
+        s.add(SchoolItemResponse(item_id=bus.id, student_id=st.id, school_id=school.id, is_correct=rng.random() < 0.6))
+        bus.n_responses += 1
+    s.commit()
+    log(f"Exercices d'école : 2 (dont 1 avec {bus.n_responses} réponses de sortie)")
+
+
 def add_department_decision(s: Session, school: School, *classes: Classroom, log=print) -> None:
     """D1 : décision du coordinateur le mois précédent, sur la racine la plus fréquente de ce
     mois-là (la revue du mois courant s'ouvre sur son effet). Rien si aucun plan ce mois-là."""
@@ -410,6 +435,7 @@ def main(argv: Optional[List[str]] = None) -> dict:
                        latent=Latent(st4c, codes, closure, rng), closure=closure, code_of=code_of, comps=comps, rng=rng, log=log)
         add_flags(s, t1, alnoor, rng)
         add_department_decision(s, alnoor, cls4b, cls4c, log=log)
+        add_school_items(s, t1, alnoor, st4b, rng, log=log)
         summary = {
             "organization_id": str(org.id), "school_id": str(alnoor.id), "classroom_id": str(cls4b.id),
             "plans": len(s.execute(select(WeeklyPlan)).scalars().all()),

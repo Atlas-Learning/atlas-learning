@@ -9,7 +9,8 @@ import { Button, Card, Chip, ErrorPanel, Loading, SectionTitle, cx } from "@/com
 import { CausalThread } from "@/components/CausalThread";
 import { MasteryRange, StateDot } from "@/components/MasteryRange";
 import { api, ApiError } from "@/lib/api";
-import type { Lesson, PlanAction, StudentRow } from "@/lib/types";
+import type { Lesson, PlanAction, SchoolItem, StudentRow } from "@/lib/types";
+import { SchoolItemRow } from "@/components/SchoolItemRow";
 import type { DictKey } from "@/lib/i18n";
 
 // E3 · Groupe et mini-leçon (B5) — maquette Group.dc.html.
@@ -155,6 +156,9 @@ function ActionView({ classroomId, actionId }: { classroomId: string; actionId: 
         </Card>
       </div>
 
+      {/* Refonte E2 : exercices de l'école pour la compétence racine (hors mesure). */}
+      <SchoolExercises competencyId={action.root_cause.competency_id} />
+
       {/* Action principale. */}
       {isTeacher && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sand-200 bg-white p-4 print:hidden">
@@ -177,5 +181,33 @@ function ActionView({ classroomId, actionId }: { classroomId: string; actionId: 
         </div>
       )}
     </div>
+  );
+}
+
+function SchoolExercises({ competencyId }: { competencyId: string }) {
+  const { t } = useLang();
+  const [items, setItems] = useState<SchoolItem[] | null>(null);
+  useEffect(() => {
+    api.schoolItems(competencyId).then((r) => setItems(r.items)).catch(() => setItems([]));
+  }, [competencyId]);
+  if (!items) return null;
+  return (
+    <Card className="p-5 print:hidden">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-lg font-semibold text-sand-800">{t("library.forskill")}</h2>
+        <Link href={`/teacher/lessons/new?competency=${competencyId}`} className="text-sm font-medium text-brand-700 hover:underline">
+          + {t("library.forskill.write")}
+        </Link>
+      </div>
+      {items.length === 0 ? (
+        <p className="text-sm text-sand-400">{t("library.forskill.none")}</p>
+      ) : (
+        <ul className="space-y-2">
+          {items.map((it) => (
+            <SchoolItemRow key={it.id} it={it} />
+          ))}
+        </ul>
+      )}
+    </Card>
   );
 }

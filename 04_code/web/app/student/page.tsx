@@ -5,7 +5,8 @@ import { AppShell, useMe } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
 import { Button, Card, ErrorPanel, Spinner, cx } from "@/components/ui";
 import { api } from "@/lib/api";
-import type { ItemContent, NextItem, Trajectory } from "@/lib/types";
+import type {
+  ExitQuestion, ItemContent, NextItem, Trajectory } from "@/lib/types";
 
 export default function StudentPage() {
   return (
@@ -161,6 +162,7 @@ function SessionFlow() {
             )}
           </div>
         )}
+        {sessionId && <ExitQuestionCard sessionId={sessionId} />}
         <div className="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-full bg-emerald-50 text-mastered">
           <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
@@ -169,7 +171,7 @@ function SessionFlow() {
         <h1 className="text-2xl font-semibold text-sand-800">{t("session.done.title")}</h1>
         <p className="mx-auto mt-2 max-w-md text-sand-500">{t("session.done.body")}</p>
         <div className="mx-auto mt-6 grid max-w-xs grid-cols-2 gap-3">
-          <Stat value={answered} label={t("session.progress") + "s"} />
+          <Stat value={answered} label={t("session.done.questions")} />
           <Stat value={skills.size} label={t("session.done.practised")} />
         </div>
         <Button
@@ -304,6 +306,77 @@ function MathText({ text }: { text: string }) {
         ),
       )}
     </>
+  );
+}
+
+/** Refonte E2 : question de sortie écrite par l'école (au plus une), HORS MESURE — la réponse
+ * ne change jamais la maîtrise. Pas de score ; un retour bienveillant, jamais de rouge. */
+function ExitQuestionCard({ sessionId }: { sessionId: string }) {
+  const { t, lang } = useLang();
+  const [q, setQ] = useState<ExitQuestion | null>(null);
+  const [answer, setAnswer] = useState("");
+  const [result, setResult] = useState<boolean | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    api.exitQuestion(sessionId, lang).then((r) => setQ(r.question)).catch(() => setQ(null));
+  }, [sessionId, lang]);
+  if (!q) return null;
+  async function send() {
+    if (!q || !answer.trim()) return;
+    setBusy(true);
+    try {
+      setResult((await api.exitAnswer(sessionId, q.item_id, answer)).is_correct);
+    } catch {
+      setResult(false);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="mx-auto mb-6 max-w-md rounded-2xl bg-brand-50/60 p-5 text-start ring-1 ring-brand-100">
+      <p className="text-xs font-semibold uppercase tracking-wide text-brand-700">{t("exit.title")}</p>
+      <p className="mt-2 text-base font-medium leading-relaxed text-sand-800" dir={q.language === "ar" ? "rtl" : "ltr"}>
+        <MathText text={q.content.stem} />
+      </p>
+      {result === null ? (
+        <>
+          {q.answer_format === "MCQ" && q.content.options ? (
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              {q.content.options.map((o) => (
+                <button
+                  key={o}
+                  onClick={() => setAnswer(o)}
+                  className={cx(
+                    "num rounded-xl border-2 px-3 py-2 text-sm font-medium",
+                    answer === o ? "border-brand-500 bg-white text-brand-800" : "border-sand-200 bg-white text-sand-700",
+                  )}
+                >
+                  {o}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <input
+              value={answer}
+              onChange={(e) => setAnswer(e.target.value)}
+              inputMode={q.answer_format === "NUMERIC" ? "decimal" : "text"}
+              className="num mt-3 w-full rounded-xl border-2 border-sand-200 px-3 py-2 text-center outline-none focus:border-brand-400"
+              data-ltr
+            />
+          )}
+          <div className="mt-3 flex items-center justify-between gap-3">
+            <span className="text-xs text-sand-500">{t("exit.note")}</span>
+            <Button variant="primary" disabled={!answer.trim() || busy} onClick={send}>
+              {t("exit.submit")}
+            </Button>
+          </div>
+        </>
+      ) : (
+        <p className={cx("mt-3 rounded-xl px-3 py-2 text-sm font-medium", result ? "bg-emerald-50 text-emerald-800" : "bg-gold-50 text-gold-700")}>
+          {result ? t("exit.correct") : t("exit.incorrect")}
+        </p>
+      )}
+    </div>
   );
 }
 

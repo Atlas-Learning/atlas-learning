@@ -914,3 +914,35 @@ export interface TenantPilot {
   };
   report_draft: string;
 }
+
+// Refonte phase E — items d'école (E1), builder E7, question de sortie (E2).
+export type SchoolItemFormat = "MCQ" | "NUMERIC" | "SHORT";
+export interface SchoolItemCheck {
+  key: "required" | "numeric_format" | "answer_computed" | "mcq_options" | "mcq_answer_in_options" | "mcq_single_correct" | "arabic";
+  status: "ok" | "fail" | "info";
+  detail: string | null;
+}
+export interface SchoolItem {
+  id: string;
+  status: "class_use" | "human_reviewed" | "linguist_validated" | "active" | "quarantined";
+  answer_format: SchoolItemFormat;
+  competency: DeptCompRef | null;
+  content_en: { stem: string; answer: string; options?: string[] };
+  content_ar: { stem: string; answer: string; options?: string[] } | null;
+  ar_validated: boolean;
+  share_scope: "private" | "department" | null;
+  owner_school_id: string | null;
+  mine: boolean;
+  can_edit: boolean;
+  in_measurement: boolean;
+  checks: SchoolItemCheck[];
+  stats: { n_responses: number; success_rate: number | null; min_responses: number; eligible_for_review: boolean };
+  created_at: string | null;
+}
+export interface ExitQuestion {
+  item_id: string;
+  answer_format: SchoolItemFormat;
+  content: { stem: string; options?: string[] };
+  language: "en" | "ar";
+  counts_in_mastery: false;
+}

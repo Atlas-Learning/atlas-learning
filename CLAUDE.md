@@ -75,7 +75,7 @@ Règles du site, en plus des invariants ci-dessus qui s'y appliquent (10 surtout
 - Chiffres occidentaux 0-9, aucune promesse d'efficacité chiffrée : `npm run check` (`site/scripts/check-copy.mjs`) les refuse, comme une image référencée absente de `public/`.
 - Les captures produit (`site/public/product/`) viennent de l'app, jamais d'une maquette : `make site-shots` (`scripts/site_shots.sh`, `e2e/site_shots.js`), données de démo signalées comme telles sous les images. Quand un écran montré change dans `web/`, refaire les captures dans la même PR et les relire à l'œil en EN et en AR.
 - CI : `.github/workflows/site.yml` ne tourne que si `site/` change ; la suite Python ignore les changements limités au site.
-- Publication : Netlify, dossier de base `04_code/site` (`site/netlify.toml`), uniquement quand `site/` change. Fini = `make site-check` vert et page vérifiée en EN et en AR, sur ordinateur et sur mobile.
+- Publication : Netlify est relié au dépôt privé `NassimIsCoding/ATLAS-Landing-Page`, simple copie de `site/`. Un workflow de ce dépôt-là recopie `site/` depuis `main` toutes les heures (minute 17), lance check + build, et pousse s'il y a un changement ; Netlify publie alors. Donc : on ne modifie jamais le site dans ce dépôt-copie, et une fusion dans `main` est en ligne en moins d'une heure (plus vite : onglet Actions de ce dépôt, « Synchronisation depuis atlas-learning », Run workflow). Fini = `make site-check` vert et page vérifiée en EN et en AR, sur ordinateur et sur mobile.
 
 ## Façon de travailler
 

@@ -154,10 +154,10 @@ function ITView() {
             {t("it1.eyebrow")}
           </p>
           <h1 className="mt-1 text-2xl font-semibold text-sand-800">{t("it1.title")}</h1>
-          <p className="num mt-1 text-sm text-sand-500">{fill(t("it1.progress"), { n: nDone })}</p>
+          <p className="tabular-nums mt-1 text-sm text-sand-500">{fill(t("it1.progress"), { n: nDone })}</p>
         </div>
         <Link href="/it/data" className="text-sm font-medium text-brand-700 hover:underline">
-          {t("it1.data")} →
+          {t("it1.data")} <span className="rtl-flip inline-block" aria-hidden>→</span>
         </Link>
       </header>
 
@@ -204,7 +204,7 @@ function ITView() {
           </Chip>
         </div>
         {warnings?.last_run && (
-          <p className="num mt-3 text-xs text-sand-500">
+          <p className="tabular-nums mt-3 text-xs text-sand-500">
             {fill(t("it1.roster.last"), {
               when: fmt(warnings.last_run.started_at),
               created: warnings.last_run.created,
@@ -520,7 +520,7 @@ function WeeklyMailSettings() {
           <li key={s.id} className="rounded-xl border border-sand-200 p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-sm font-medium text-sand-800">{s.name}</p>
-              <p className="num text-xs text-sand-500">
+              <p className="tabular-nums text-xs text-sand-500">
                 {t("mail.effective")}: {t(`mail.day.${s.effective.weekday}` as DictKey)} · {String(s.effective.hour).padStart(2, "0")}:00 · {s.effective.timezone}
               </p>
             </div>

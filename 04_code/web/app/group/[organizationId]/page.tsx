@@ -109,8 +109,8 @@ function GroupView({ organizationId }: { organizationId: string }) {
                       <td className="px-2 py-3 text-sand-600">
                         {sc.curriculum ? (lang === "ar" ? sc.curriculum.name_ar : sc.curriculum.name_en) : t("group.curriculum.atlas")}
                       </td>
-                      <td className="num px-2 py-3 text-sand-600">{grades(sc.grades)}</td>
-                      <td className="num px-2 py-3 text-sand-600">
+                      <td className="tabular-nums px-2 py-3 text-sand-600">{grades(sc.grades)}</td>
+                      <td className="tabular-nums px-2 py-3 text-sand-600">
                         {fill(t("evidence.of"), { a: sc.classes_active, n: sc.classes_total })}
                       </td>
                       <td className="num px-2 py-3">
@@ -162,7 +162,7 @@ function GroupView({ organizationId }: { organizationId: string }) {
                 <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-sand-500">
                   {t("group.common.others")} :
                   {data.common_causes.slice(1, 4).map((c) => (
-                    <span key={c.root_cause.competency_id} className="num rounded-md bg-sand-50 px-2 py-1 text-sand-700 ring-1 ring-sand-200">
+                    <span key={c.root_cause.competency_id} className="tabular-nums rounded-md bg-sand-50 px-2 py-1 text-sand-700 ring-1 ring-sand-200">
                       {label(c.root_cause)} · {c.n_schools}
                     </span>
                   ))}

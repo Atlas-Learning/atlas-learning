@@ -1494,6 +1494,31 @@ def require_linguist(ctx: UserContext) -> None:
         raise HTTPException(status_code=403, detail="rôle linguiste requis")
 
 
+def _linguist_checks(it: Item) -> list:
+    """O4 · Contrôles automatiques, un par ligne (les mêmes que le gate `ar_fidelity_errors`,
+    plus le glossaire, qui n'est qu'une aide). `ok` None = non applicable (pas encore d'arabe)."""
+    from src.items.arabic import (
+        ar_content_latin_tokens, ar_content_suspect_glyphs, ar_mcq_structure_ok, ar_stem_numbers_preserved,
+    )
+    from src.items.glossary import glossary_gaps
+    en, ar = it.content_en or {}, it.content_ar
+    if not ar:
+        return [{"key": k, "ok": None, "blocking": k != "glossary", "detail": None}
+                for k in ("numbers", "stem_numbers", "mcq_structure", "latin_tokens", "glyphs", "glossary")]
+    latin = ar_content_latin_tokens(ar)
+    glyphs = ar_content_suspect_glyphs(ar)
+    gaps = glossary_gaps(en, ar)
+    return [
+        {"key": "numbers", "ok": ar_math_preserved(en, ar), "blocking": True, "detail": None},
+        {"key": "stem_numbers", "ok": ar_stem_numbers_preserved(en, ar), "blocking": True, "detail": None},
+        {"key": "mcq_structure", "ok": ar_mcq_structure_ok(en, ar), "blocking": True, "detail": None},
+        {"key": "latin_tokens", "ok": not latin, "blocking": True, "detail": ", ".join(latin) or None},
+        {"key": "glyphs", "ok": not glyphs, "blocking": True, "detail": ", ".join(glyphs) or None},
+        {"key": "glossary", "ok": not gaps, "blocking": False,
+         "detail": "; ".join(f"{g['en']} → {g['expected_ar']}" for g in gaps) or None},
+    ]
+
+
 def _linguist_queue_payload(it: Item) -> dict:
     """Item pour la file linguiste. Inclut la réponse : l'audience est STAFF (pas élève),
     et le linguiste a besoin de `answer`/`options` pour juger la fidélité de la traduction.
@@ -1510,6 +1535,9 @@ def _linguist_queue_payload(it: Item) -> dict:
         # Flag de fidélité math posé par scripts/check_ar_fidelity.py (provenance) OU calculé.
         "ar_math_broken": bool(prov.get("ar_math_broken")),
         "math_preserved": ar_math_preserved(it.content_en, it.content_ar) if it.content_ar else False,
+        # Refonte O4 : gabarit d'origine et contrôles automatiques détaillés (chacun lisible).
+        "template_key": it.template_key,
+        "checks": _linguist_checks(it),
         # Provenance utile à la revue (qui a proposé/flaggé, raison) — jamais de PII élève.
         "provenance": {k: prov[k] for k in (
             "ar_proposed_by", "ar_validated_by", "ar_math_broken", "flag_reason", "flagged_by",
@@ -1522,6 +1550,15 @@ def _linguist_item_or_404(s: Session, item_id: uuid.UUID) -> Item:
     if it is None or it.deleted_at is not None:
         raise HTTPException(status_code=404, detail="item introuvable")
     return it
+
+
+@app.get("/linguist/glossary")
+def linguist_glossary(ctx: UserContext = Depends(get_context)):
+    """O4 · Glossaire EN → AR des termes de la banque (tiré des gabarits validés)."""
+    if not can_review_arabic(ctx):
+        raise HTTPException(status_code=403, detail="réservé aux linguistes")
+    from src.items.glossary import glossary_entries
+    return {"terms": glossary_entries()}
 
 
 @app.get("/linguist/queue")

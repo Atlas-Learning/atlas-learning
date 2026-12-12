@@ -49,7 +49,7 @@ function ParentView({ studentId }: { studentId: string }) {
     <div className="space-y-5">
       <header>
         <div className="flex items-center justify-between gap-3">
-          <h1 className="text-xl font-semibold text-sand-800">{t("parent.title")}</h1>
+          {!family && <h1 className="text-xl font-semibold text-sand-800">{t("parent.title")}</h1>}
           {children.length > 1 && (
             <select
               value={studentId}
@@ -72,7 +72,7 @@ function ParentView({ studentId }: { studentId: string }) {
           footer={
             !details && (
               <button onClick={() => setDetails(true)} className="text-sm font-medium text-brand-700 hover:underline">
-                {t("family.term.more")} →
+                {t("family.term.more")} <span className="rtl-flip inline-block" aria-hidden>→</span>
               </button>
             )
           }

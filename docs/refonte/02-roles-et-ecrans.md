@@ -106,7 +106,7 @@ Chaque écran a sa maquette dans `maquettes/`. « Point de départ » = code exi
 - API : `POST /checkins/join {code, locale?}` → `{session_id, checkin_id}` (crée une `AssessmentSession` liée au check-in ; idempotent : re-rejoindre renvoie la session ouverte) — livré (B1)
 - Acceptation : compte SSO déjà connecté, refus clair si code inconnu, clos, ou si l'élève n'est pas dans la classe.
 
-**S2 · Session** — `maquettes/Student-session.dc.html`
+**S2 · Session** — `maquettes/Student-session.dc.html` — complété : progression en points (sans total ni score), expressions mathématiques isolées en LTR dans l'énoncé arabe (`MathText`), mention « pas de minuteur »
 - Route : `/student` (existant)
 - API : `GET /sessions/{id}/next-item`, `POST /sessions/{id}/responses` (existants)
 - Acceptation : pas de minuteur, pas de score, progression en points, bascule AR, maths toujours LTR.
@@ -181,7 +181,7 @@ Chaque écran a sa maquette dans `maquettes/`. « Point de départ » = code exi
 
 **O5 · Éditeur de mini-leçons** (hors spec, décision 2026-10-31) — `/ops/lessons`, `GET/POST /ops/lessons`, `PUT /ops/lessons/{id}` : relecteur et super admin rédigent et éditent les leçons avec la validation des fichiers ; couverture des racines (Q3) affichée.
 
-**O4 · Validation de l'arabe** — `maquettes/Linguist.dc.html`
+**O4 · Validation de l'arabe** — `maquettes/Linguist.dc.html` — complété : contrôles automatiques détaillés par item (`checks` : nombres, nombres de l'énoncé, structure MCQ, mots latins, glyphes — bloquants ; glossaire — conseil), gabarit d'origine, glossaire EN → AR (`GET /linguist/glossary`, `src/items/glossary.py`, termes tirés des gabarits validés)
 - Route : `/linguist` (refonte)
 - API : `/linguist/queue`, `/linguist/items/{id}`, `/linguist/items/{id}/arabic`, `/validate`, `/flag` (existants)
 - Acceptation : source EN et texte AR éditable côte à côte, contrôles automatiques (`ar_fidelity_errors`), glossaire, validation ou renvoi commenté.

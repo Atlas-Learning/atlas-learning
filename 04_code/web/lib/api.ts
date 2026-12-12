@@ -5,6 +5,7 @@ import type {
   ArCoverage,
   ArItem,
   CheckInClosed,
+  GlossaryTerm,
   PilotCriterion,
   TenantPilot,
   TenantRow,
@@ -322,6 +323,7 @@ export const api = {
 
   // — Back-office linguiste (persona dédié) : file de validation AR —
   linguistQueue: () => request<LinguistQueue>("/linguist/queue"),
+  linguistGlossary: () => request<{ terms: GlossaryTerm[] }>("/linguist/glossary"),
   linguistItem: (itemId: string) => request<LinguistItem>(`/linguist/items/${itemId}`),
   linguistEditArabic: (itemId: string, content_ar: Record<string, unknown>) =>
     request<LinguistItem>(`/linguist/items/${itemId}/arabic`, {

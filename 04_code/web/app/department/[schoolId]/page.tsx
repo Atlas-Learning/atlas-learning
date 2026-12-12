@@ -135,7 +135,7 @@ function Review({
           {schoolName ? ` · ${schoolName}` : ""}
         </p>
         <h1 className="text-2xl font-semibold text-sand-800">{headline}</h1>
-        <p className="num text-sm text-sand-500">
+        <p className="tabular-nums text-sm text-sand-500">
           {fill(t("department.summary"), {
             classes: data.classes.length,
             students: data.n_students,
@@ -152,7 +152,7 @@ function Review({
                 onClick={() => onGo(g)}
                 aria-pressed={g === grade}
                 className={cx(
-                  "num rounded-lg px-3 py-1.5 text-sm font-medium ring-1",
+                  "tabular-nums rounded-lg px-3 py-1.5 text-sm font-medium ring-1",
                   g === grade ? "bg-brand-600 text-white ring-brand-600" : "bg-white text-sand-600 ring-sand-300 hover:bg-sand-50",
                 )}
               >
@@ -256,7 +256,7 @@ function RootCauseTable({ data }: { data: DepartmentReview }) {
                   <span className="rounded-md border border-gold-300 bg-gold-50 px-2 py-1 text-[13px] font-semibold text-gold-700">
                     {label(r.root_cause, lang)}
                   </span>
-                  <span className="text-sand-400 rtl:rotate-180" aria-hidden>
+                  <span className="rtl-flip inline-block text-sand-400" aria-hidden>
                     →
                   </span>
                   <span className="rounded-md border border-sand-200 bg-sand-50 px-2 py-1 text-[13px] text-sand-700">
@@ -322,11 +322,11 @@ function ActionsTable({ actions }: { actions: DeptAction[] }) {
                   {title}
                 </td>
                 <td className="px-2 py-3 text-sand-600">{a.classroom_name}</td>
-                <td className="num px-2 py-3 text-sand-500">{dayLabel(a.done_at, lang)}</td>
+                <td className="tabular-nums px-2 py-3 text-sand-500">{dayLabel(a.done_at, lang)}</td>
                 <td className="px-2 py-3">
                   <span
                     className={cx(
-                      "num text-sm",
+                      "tabular-nums text-sm",
                       a.effect.state === "measured" && a.effect.unlocked > 0 ? "font-semibold text-teal-700" : "text-sand-500",
                     )}
                   >
@@ -354,7 +354,7 @@ function PreviousDecision({ data }: { data: DepartmentReview }) {
         {prev.text}
       </p>
       {prev.effect && prev.root_cause ? (
-        <div className="num mt-3 space-y-1 text-sm text-sand-600">
+        <div className="tabular-nums mt-3 space-y-1 text-sm text-sand-600">
           <p>
             {fill(t("department.previous.blocked"), {
               root: label(prev.root_cause, lang),

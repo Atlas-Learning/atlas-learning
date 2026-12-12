@@ -89,7 +89,7 @@ export function FamilyNextStep({ data, compact, footer }: { data: FamilySummary;
         </Card>
       )}
 
-      <p className="num text-sm text-sand-600">{fill(t("family.term"), { n: data.term_unlocked })}</p>
+      <p className="tabular-nums text-sm text-sand-600">{fill(t("family.term"), { n: data.term_unlocked })}</p>
       {footer}
       <p className="text-xs text-sand-400">{t("family.note")}</p>
     </div>

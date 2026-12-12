@@ -305,3 +305,20 @@ if __name__ == "__main__":
         print(f"  PASS {fn.__name__}")
         passed += 1
     print(f"\n{passed}/{len(fns)} tests OK")
+
+
+def test_o4_detailed_checks_and_glossary_endpoint():
+    """Refonte O4 : contrôles automatiques détaillés par item, glossaire réservé au staff AR."""
+    client, _, ids = _client()
+    items = {it["item_id"]: it for it in client.get("/linguist/queue", headers=_auth(ids["ling"])).json()["items"]}
+    broken = {c["key"]: c for c in items[str(ids["broken"])]["checks"]}
+    assert broken["numbers"]["ok"] is False and broken["numbers"]["blocking"] is True
+    assert broken["glossary"]["blocking"] is False
+    clean = {c["key"]: c for c in items[str(ids["clean"])]["checks"]}
+    assert all(c["ok"] for k, c in clean.items() if k != "glossary")
+    assert all(c["ok"] is None for c in items[str(ids["no_ar"])]["checks"])   # pas encore d'arabe
+    assert "template_key" in items[str(ids["clean"])]
+    r = client.get("/linguist/glossary", headers=_auth(ids["ling"]))
+    assert r.status_code == 200 and any(t["en"] == "numerator" for t in r.json()["terms"])
+    assert client.get("/linguist/glossary", headers=_auth(ids["teacher"])).status_code == 403
+    _clear()

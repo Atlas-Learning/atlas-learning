@@ -113,7 +113,7 @@ function Classes({ schoolId }: { schoolId: string }) {
             {lic.pilot_end && (
               <div className="flex justify-between gap-3">
                 <dt className="text-sand-500">{t("usage.pilot_end")}</dt>
-                <dd className="num text-sand-800">{day(lic.pilot_end, lang)}</dd>
+                <dd className="tabular-nums text-sand-800">{day(lic.pilot_end, lang)}</dd>
               </div>
             )}
             <div className="flex justify-between gap-3">
@@ -125,7 +125,7 @@ function Classes({ schoolId }: { schoolId: string }) {
           </dl>
           {canSeeEvidence && (
             <Link href={`/admin/${schoolId}/report`} className="mt-4 inline-block text-sm font-medium text-brand-700 hover:underline">
-              {t("usage.evidence")} →
+              {t("usage.evidence")} <span className="rtl-flip inline-block" aria-hidden>→</span>
             </Link>
           )}
         </Card>
@@ -149,7 +149,7 @@ function Classes({ schoolId }: { schoolId: string }) {
                   {data.classes.map((c) => (
                     <tr key={c.classroom_id} className="border-b border-sand-100">
                       <td className="px-2 py-3 font-medium text-sand-800">
-                        {c.grade != null && <span className="num me-1.5 text-xs text-sand-400">{t("usage.grade")} {c.grade}</span>}
+                        {c.grade != null && <span className="tabular-nums me-1.5 text-xs text-sand-400">{t("usage.grade")} {c.grade}</span>}
                         {c.name}
                       </td>
                       <td className="num px-2 py-3 text-center text-sand-600">{c.n_students}</td>
@@ -161,7 +161,7 @@ function Classes({ schoolId }: { schoolId: string }) {
                             : t(`usage.status.${c.status}` as const)}
                         </Chip>
                       </td>
-                      <td className="num px-2 py-3 text-sand-500">{day(c.last_checkin_at, lang) ?? t("usage.none")}</td>
+                      <td className="tabular-nums px-2 py-3 text-sand-500">{day(c.last_checkin_at, lang) ?? t("usage.none")}</td>
                     </tr>
                   ))}
                 </tbody>

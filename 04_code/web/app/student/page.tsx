@@ -195,14 +195,23 @@ function SessionFlow() {
 
   return (
     <div>
-      <div className="mb-4 flex items-center justify-between text-sm text-sand-500">
-        <span className="num">
-          {t("session.progress")} {answered + (showFeedback ? 0 : 1)}
-        </span>
+      {/* S2 (refonte) : progression en points, sans total ni score — la session est adaptative. */}
+      <div className="mb-4 flex items-center gap-1.5" aria-label={`${t("session.progress")} ${answered + (showFeedback ? 0 : 1)}`} data-ltr>
+        {Array.from({ length: Math.max(answered + 1, 6) }, (_, i) => (
+          <span
+            key={i}
+            className={cx(
+              "h-2.5 w-2.5 rounded-full",
+              i < answered ? "bg-brand-500" : i === answered && !showFeedback ? "bg-brand-300 ring-2 ring-brand-100" : "bg-sand-200",
+            )}
+          />
+        ))}
       </div>
 
       <Card className="p-6 sm:p-8">
-        <p className="text-xl font-medium leading-relaxed text-sand-800 sm:text-2xl">{content?.stem}</p>
+        <p className="text-xl font-medium leading-relaxed text-sand-800 sm:text-2xl" dir="auto">
+          <MathText text={content?.stem ?? ""} />
+        </p>
 
         {/* MCQ — grandes cibles tactiles. */}
         {item?.answer_format === "MCQ" && Array.isArray(content?.options) && (
@@ -274,7 +283,27 @@ function SessionFlow() {
           )}
         </div>
       </Card>
+      <p className="mt-4 text-center text-xs text-sand-400">{t("session.notimer")}</p>
     </div>
+  );
+}
+
+/** Les maths restent LTR dans une phrase arabe : chaque expression (fractions, nombres mixtes,
+ * opérations) est isolée en LTR, le reste suit la direction de la langue. */
+function MathText({ text }: { text: string }) {
+  const parts = text.split(/((?:\d+\s+)?[\dx]+\/\d+(?:\s*[+\-−×=]\s*(?:\d+\s+)?[\dx]+(?:\/\d+)?)*)/);
+  return (
+    <>
+      {parts.map((p, i) =>
+        i % 2 === 1 ? (
+          <bdi key={i} dir="ltr" className="num whitespace-nowrap">
+            {p}
+          </bdi>
+        ) : (
+          <span key={i}>{p}</span>
+        ),
+      )}
+    </>
   );
 }
 

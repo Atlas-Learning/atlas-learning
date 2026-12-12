@@ -447,6 +447,9 @@ export interface LinguistItem {
   ar_validated: boolean;
   ar_math_broken: boolean;
   math_preserved: boolean;
+  // Refonte O4 : gabarit d'origine et contrôles automatiques détaillés.
+  template_key?: string | null;
+  checks?: { key: LinguistCheckKey; ok: boolean | null; blocking: boolean; detail: string | null }[];
   provenance: {
     ar_proposed_by?: string;
     ar_validated_by?: string;
@@ -454,6 +457,13 @@ export interface LinguistItem {
     flag_reason?: string;
     flagged_by?: string;
   };
+}
+
+export type LinguistCheckKey = "numbers" | "stem_numbers" | "mcq_structure" | "latin_tokens" | "glyphs" | "glossary";
+export interface GlossaryTerm {
+  en: string;
+  ar: string;
+  ar_forms: string[];
 }
 
 export interface LinguistQueue {

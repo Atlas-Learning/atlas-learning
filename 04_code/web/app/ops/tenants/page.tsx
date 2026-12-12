@@ -96,9 +96,9 @@ function TenantsView() {
                   <td className="px-2 py-3 text-sand-600">
                     {r.curriculum ? (lang === "ar" ? r.curriculum.name_ar : r.curriculum.name_en) : t("group.curriculum.atlas")}
                   </td>
-                  <td className="num px-2 py-3 text-sand-700">{stageText(r)}</td>
+                  <td className="tabular-nums px-2 py-3 text-sand-700">{stageText(r)}</td>
                   <td className="num px-2 py-3 text-center text-sand-600">{r.n_students}</td>
-                  <td className="num px-2 py-3 text-sand-600">
+                  <td className="tabular-nums px-2 py-3 text-sand-600">
                     {r.looping.total === 0
                       ? t("tenants.notstarted")
                       : fill(t("evidence.of"), { a: r.looping.active, n: r.looping.total })}
@@ -235,7 +235,7 @@ function PilotPanel({ organizationId, onSaved }: { organizationId: string; onSav
       <div className="space-y-6">
         <Card className="p-5">
           <SectionTitle title={t("tenants.indicators")} />
-          <ul className="num space-y-2 text-sm text-sand-700">
+          <ul className="tabular-nums space-y-2 text-sm text-sand-700">
             <li>
               <b>{fill(t("evidence.of"), { a: ind.looping.active, n: ind.looping.total })}</b> {t("tenants.ind.looping")}
             </li>

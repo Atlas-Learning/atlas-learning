@@ -615,6 +615,7 @@ export const DICT = {
   "session.submit": { en: "Submit", ar: "إرسال" },
   "session.your.answer": { en: "Your answer", ar: "إجابتك" },
   "session.progress": { en: "Question", ar: "سؤال" },
+  "session.notimer": { en: "No timer. Questions get easier or harder to fit you.", ar: "لا مؤقّت. تصبح الأسئلة أسهل أو أصعب لتناسبك." },
   "session.done.title": { en: "Session complete", ar: "اكتملت الجلسة" },
   "session.done.body": {
     en: "Great work today. Here's what you practised.",
@@ -1043,6 +1044,22 @@ export const DICT = {
   },
 
   // — Back-office linguiste (persona dédié) : file de validation AR —
+  // — O4 · contrôles automatiques et glossaire (refonte) —
+  "ling.gate": { en: "An item reaches students in Arabic only after this step.", ar: "لا يصل السؤال إلى الطلاب بالعربية إلا بعد هذه الخطوة." },
+  "ling.checks": { en: "Automatic checks", ar: "فحوص تلقائية" },
+  "ling.check.numbers": { en: "Answer and options keep the same numbers", ar: "الإجابة والخيارات تحافظ على الأعداد نفسها" },
+  "ling.check.stem_numbers": { en: "Same numbers and fractions as the English source", ar: "الأعداد والكسور نفسها كما في النص الإنجليزي" },
+  "ling.check.mcq_structure": { en: "Options and correct answer in the same order", ar: "الخيارات والإجابة الصحيحة بالترتيب نفسه" },
+  "ling.check.latin_tokens": { en: "No leftover English words", ar: "لا كلمات إنجليزية متبقّية" },
+  "ling.check.glyphs": { en: "No broken characters", ar: "لا محارف تالفة" },
+  "ling.check.glossary": { en: "Glossary terms used consistently (advice)", ar: "مصطلحات المسرد مستخدمة باتساق (نصيحة)" },
+  "ling.check.na": { en: "after the Arabic is written", ar: "بعد كتابة العربية" },
+  "ling.template": { en: "Template", ar: "القالب" },
+  "ling.glossary": { en: "Glossary", ar: "المسرد" },
+  "ling.glossary.note": {
+    en: "Taken from the validated Arabic templates. A correction goes into the template, then the items are regenerated.",
+    ar: "مأخوذ من القوالب العربية المعتمدة. يُجرى التصحيح في القالب ثم يُعاد توليد الأسئلة.",
+  },
   "ling.login.title": { en: "Linguist review access", ar: "دخول المراجع اللغوي" },
   "ling.login.intro": {
     en: "Enter your Atlas email — we'll send you a one-time sign-in link.",

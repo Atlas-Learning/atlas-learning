@@ -5,7 +5,8 @@ import { AppShell } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
 import { Button, Card, Chip, EmptyState, ErrorPanel, Loading, SectionTitle, cx } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
-import type { LinguistItem, LinguistQueue } from "@/lib/types";
+import type { DictKey } from "@/lib/i18n";
+import type { GlossaryTerm, LinguistItem, LinguistQueue } from "@/lib/types";
 
 /**
  * Back-office LINGUISTE (persona dédié, Mouvement 02) — file de validation de l'arabe.
@@ -24,6 +25,7 @@ export default function LinguistQueuePage() {
 function Queue() {
   const { t } = useLang();
   const [data, setData] = useState<LinguistQueue | null>(null);
+  const [glossary, setGlossary] = useState<GlossaryTerm[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   const load = () =>
@@ -34,6 +36,7 @@ function Queue() {
 
   useEffect(() => {
     load();
+    api.linguistGlossary().then((r) => setGlossary(r.terms)).catch(() => setGlossary([]));
   }, []);
 
   if (error) return <ErrorPanel detail={error} />;
@@ -44,8 +47,10 @@ function Queue() {
       <header>
         <h1 className="text-2xl font-semibold text-sand-800">{t("ling.title")}</h1>
         <p className="mt-1 text-sm text-sand-500">{t("ling.subtitle")}</p>
+        <p className="mt-1 text-sm font-medium text-sand-700">{t("ling.gate")}</p>
       </header>
 
+      <div className="grid gap-6 lg:grid-cols-[1fr_16rem]">
       <Card className="p-5">
         <SectionTitle title={t("ling.remaining").replace("{n}", String(data.remaining))} />
         {data.items.length === 0 ? (
@@ -58,6 +63,21 @@ function Queue() {
           </ul>
         )}
       </Card>
+      {glossary.length > 0 && (
+        <Card className="h-fit p-5">
+          <SectionTitle title={t("ling.glossary")} />
+          <dl className="space-y-1.5 text-sm">
+            {glossary.map((g) => (
+              <div key={g.en} className="flex items-baseline justify-between gap-3">
+                <dt className="text-sand-600" dir="ltr">{g.en}</dt>
+                <dd className="font-medium text-sand-800" dir="rtl">{g.ar}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-3 text-xs text-sand-500">{t("ling.glossary.note")}</p>
+        </Card>
+      )}
+      </div>
     </div>
   );
 }
@@ -172,6 +192,39 @@ function Row({ item, onChanged }: { item: LinguistItem; onChanged: () => void })
           )}
         </div>
       </div>
+
+      {local.checks && local.checks.length > 0 && (
+        <div className="mt-3 rounded-lg bg-sand-25 px-3 py-2">
+          <p className="text-xs font-semibold uppercase tracking-wide text-sand-500">
+            {t("ling.checks")}
+            {local.template_key && (
+              <span className="ms-2 font-mono normal-case text-sand-400" data-ltr>
+                {t("ling.template")} {local.template_key}
+              </span>
+            )}
+          </p>
+          <ul className="mt-1 grid gap-1 text-xs sm:grid-cols-2">
+            {local.checks.map((c) => (
+              <li key={c.key} className="flex items-start gap-1.5">
+                <span
+                  aria-hidden
+                  className={cx(
+                    "mt-0.5 grid h-3.5 w-3.5 shrink-0 place-items-center rounded-full text-[9px] text-white",
+                    c.ok === null ? "bg-sand-300" : c.ok ? "bg-teal-600" : c.blocking ? "bg-gold-500" : "bg-sand-400",
+                  )}
+                >
+                  {c.ok === null ? "" : c.ok ? "✓" : "!"}
+                </span>
+                <span className={c.ok === false ? "text-sand-800" : "text-sand-600"}>
+                  {t(`ling.check.${c.key}` as DictKey)}
+                  {c.ok === null && <span className="text-sand-400"> · {t("ling.check.na")}</span>}
+                  {c.detail && <span className="ms-1 text-sand-500" dir="auto">({c.detail})</span>}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {err && <p className="mt-3 text-sm text-danger" dir="auto">{err}</p>}
 

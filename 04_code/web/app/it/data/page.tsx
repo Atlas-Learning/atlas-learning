@@ -61,7 +61,7 @@ function DataView() {
           <h1 className="mt-1 text-2xl font-semibold text-sand-800">{t("it2.title")}</h1>
         </div>
         <Link href="/it" className="text-sm font-medium text-brand-700 hover:underline">
-          ← {t("it2.back")}
+          <span className="rtl-flip inline-block" aria-hidden>←</span> {t("it2.back")}
         </Link>
       </header>
 
@@ -84,7 +84,7 @@ function DataView() {
         <p className="text-sm text-sand-700">{fill(t("it2.retention.rule"), { n: gov.retention.days_after_leaving })}</p>
         <p className="mt-1 text-sm text-sand-500">{t("it2.retention.hold")}</p>
         {gov.retention.legal_hold_students > 0 && (
-          <p className="num mt-1 text-sm text-sand-600">{fill(t("it2.retention.holds"), { n: gov.retention.legal_hold_students })}</p>
+          <p className="tabular-nums mt-1 text-sm text-sand-600">{fill(t("it2.retention.holds"), { n: gov.retention.legal_hold_students })}</p>
         )}
       </Card>
 
@@ -106,7 +106,7 @@ function DataView() {
                 <span className="font-medium text-sand-700" data-ltr>
                   {e.action}
                 </span>
-                <span className="num shrink-0 text-xs text-sand-400">{fmt(e.created_at)}</span>
+                <span className="tabular-nums shrink-0 text-xs text-sand-400">{fmt(e.created_at)}</span>
               </li>
             ))}
           </ul>
@@ -172,8 +172,8 @@ function StudentData() {
           className="min-w-0 flex-1 rounded-lg border border-sand-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand-400"
           data-ltr
         />
-        <Button type="submit" variant="outline">
-          →
+        <Button type="submit" variant="outline" aria-label={t("it2.student.search")}>
+          <span className="rtl-flip inline-block" aria-hidden>→</span>
         </Button>
       </form>
       {msg && <p className="mt-2 text-sm text-teal-700">{msg}</p>}

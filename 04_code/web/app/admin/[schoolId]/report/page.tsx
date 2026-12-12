@@ -117,11 +117,11 @@ function Report({ schoolId }: { schoolId: string }) {
               <tbody>
                 {ev.grades.map((g) => (
                   <tr key={g.grade} className="border-b border-sand-100">
-                    <td className="num px-2 py-3 font-medium text-sand-800">
+                    <td className="tabular-nums px-2 py-3 font-medium text-sand-800">
                       {t("evidence.col.grade")} {g.grade}
                     </td>
-                    <td className="num px-2 py-3 text-sand-600">{fill(t("evidence.of"), { a: g.classes_active, n: g.classes_total })}</td>
-                    <td className="num px-2 py-3 text-sand-600">{fill(t("evidence.of"), { a: g.skills_measured, n: g.skills_total })}</td>
+                    <td className="tabular-nums px-2 py-3 text-sand-600">{fill(t("evidence.of"), { a: g.classes_active, n: g.classes_total })}</td>
+                    <td className="tabular-nums px-2 py-3 text-sand-600">{fill(t("evidence.of"), { a: g.skills_measured, n: g.skills_total })}</td>
                     <td className="num px-2 py-3 font-semibold text-teal-700">{g.unlocks}</td>
                     <td className="px-2 py-3">
                       {g.common_cause ? (
@@ -152,7 +152,7 @@ function Report({ schoolId }: { schoolId: string }) {
           <p className="mt-3 text-xs text-sand-500">{t("evidence.pack.note")}</p>
           {!pack && (
             <Button variant="ghost" className="mt-2 px-0 print:hidden" onClick={showPack}>
-              {t("evidence.pack.ready")} →
+              {t("evidence.pack.ready")} <span className="rtl-flip inline-block" aria-hidden>→</span>
             </Button>
           )}
         </Card>
@@ -205,10 +205,11 @@ function PackDocument({ pack }: { pack: EvidencePack }) {
               <tr key={`${g.grade}-${g.competency.code}`}>
                 <td className="num py-2 pe-3 text-xs text-sand-500">G{g.grade}</td>
                 <td className="py-2 text-sand-700">{lang === "ar" ? g.competency.label_ar : g.competency.label_en}</td>
-                <td className="num whitespace-nowrap py-2 text-end text-sand-700" data-ltr>
-                  {pct(g.mastery_rate)}
+                <td className="whitespace-nowrap py-2 text-end text-sand-700">
+                  <span className="num">{pct(g.mastery_rate)}</span>
                   <span className="ms-2 text-xs text-sand-400">
-                    {t("evidence.pack.range")} {pct(g.range[0])}–{pct(g.range[1])} · n={g.n_measured}
+                    {t("evidence.pack.range")} <span className="num">{pct(g.range[0])}–{pct(g.range[1])}</span> ·{" "}
+                    <span className="num">n={g.n_measured}</span>
                   </span>
                 </td>
               </tr>
@@ -227,7 +228,7 @@ function PackDocument({ pack }: { pack: EvidencePack }) {
                   {l.lesson ? (lang === "ar" && l.lesson.title_ar ? l.lesson.title_ar : l.lesson.title_en) : "—"}
                   <span className="ms-2 text-xs text-sand-400">· {lang === "ar" ? l.root_cause.label_ar : l.root_cause.label_en}</span>
                 </td>
-                <td className="num whitespace-nowrap py-2 text-end text-xs text-sand-500">
+                <td className="tabular-nums whitespace-nowrap py-2 text-end text-xs text-sand-500">
                   {l.taught} {t("evidence.pack.taught")} ·{" "}
                   {l.rechecked > 0 ? fill(t("department.effect.measured"), { u: l.unlocked, n: l.rechecked }) : t("department.effect.not_rechecked")}
                 </td>
@@ -253,7 +254,7 @@ function PackDocument({ pack }: { pack: EvidencePack }) {
       )}
       <div>
         <SectionTitle title={t("evidence.pack.coverage")} />
-        <ul className="num space-y-1 text-sm text-sand-700">
+        <ul className="tabular-nums space-y-1 text-sm text-sand-700">
           {pack.coverage.map((c) => (
             <li key={c.grade}>
               G{c.grade} · {c.measured} {t("evidence.pack.measured")} ·{" "}

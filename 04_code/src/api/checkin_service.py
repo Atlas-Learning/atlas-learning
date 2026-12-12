@@ -72,6 +72,7 @@ def open_checkin(s: Session, *, classroom: Classroom, created_by: Optional[uuid.
         competency_ids=[str(c) for c in competency_ids] if competency_ids else None,
         student_ids=[str(x) for x in student_ids] if student_ids else None,
         code=allocate_code(s, rng=rng), status=CheckInStatus.OPEN, opened_at=utcnow(),
+        subject=classroom.subject or "MATH",   # F4 : la matière de la classe
     )
     s.add(ci)
     s.flush()
@@ -127,7 +128,8 @@ def join_checkin(s: Session, *, code: str, student: Student, locale: str = "en")
         return existing
     targets = [uuid.UUID(c) for c in ci.competency_ids] if ci.competency_ids else None
     sess = start_session(s, student_id=student.id, school_id=student.school_id,
-                         target_competency_ids=targets, locale=locale)      # commit inclus
+                         target_competency_ids=targets, locale=locale,
+                         subject=ci.subject or "MATH")                       # commit inclus
     sess.checkin_id = ci.id
     log_action(s, action="checkin.join", school_id=ci.school_id, resource_type="checkin",
                resource_id=ci.id, details={"session_id": str(sess.id)})

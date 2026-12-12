@@ -865,3 +865,33 @@ def test_0040_homework_reversible():
         else:
             os.environ["DATABASE_URL"] = old_env
         os.unlink(tmp.name)
+
+
+def test_0041_subject_table_reversible():
+    tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False); tmp.close()
+    url = f"sqlite:///{tmp.name}"
+    old_env = os.environ.get("DATABASE_URL")
+    os.environ["DATABASE_URL"] = url
+    try:
+        cfg = _alembic_cfg()
+        command.upgrade(cfg, "0040_homework")
+        engine = sa.create_engine(url)
+        command.upgrade(cfg, "0041_subject_table")
+        insp = sa.inspect(engine)
+        assert "subject" in insp.get_table_names()
+        for t in ("classroom", "checkin", "homework", "assessment_session"):
+            assert "subject" in {c["name"] for c in insp.get_columns(t)}, t
+        with engine.connect() as c:
+            assert c.execute(sa.text("SELECT code FROM subject")).scalars().all() == ["MATH"]
+        command.downgrade(cfg, "0040_homework")
+        insp = sa.inspect(engine)
+        assert "subject" not in insp.get_table_names()
+        assert "subject" not in {c["name"] for c in insp.get_columns("classroom")}
+        command.upgrade(cfg, "head")
+        engine.dispose()
+    finally:
+        if old_env is None:
+            os.environ.pop("DATABASE_URL", None)
+        else:
+            os.environ["DATABASE_URL"] = old_env
+        os.unlink(tmp.name)

@@ -48,7 +48,7 @@ function NewHomework({ classroomId }: { classroomId: string }) {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    api.competencies().then((r) => setNodes(r.nodes)).catch((e) => setError(e.message));
+    api.competencies({ classroomId }).then((r) => setNodes(r.nodes)).catch((e) => setError(e.message));
     api.classStudents(classroomId).then((r) => setStudents(r.students)).catch((e) => setError(e.message));
   }, [classroomId]);
   // Pré-sélection depuis un groupe (code ou id de compétence, élèves)

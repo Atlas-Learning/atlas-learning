@@ -213,8 +213,13 @@ def _attach_standard(entry: dict, competency_code: str, crosswalk: Optional[dict
     return entry
 
 
-def _code_maps(s: Session):
-    comps = {c.id: c for c in s.execute(select(Competency)).scalars()}
+def _code_maps(s: Session, subject: Optional[str] = None):
+    """Tables de correspondance des compétences ; `subject` (F4) les limite à une matière — les
+    vues de classe ignorent alors d'elles-mêmes les compétences des autres matières."""
+    q = select(Competency)
+    if subject:
+        q = q.where(Competency.subject == subject)
+    comps = {c.id: c for c in s.execute(q).scalars()}
     code_of = {cid: c.code for cid, c in comps.items()}
     label_of = {c.code: c.label_en for c in comps.values()}
     label_ar_of = {c.code: c.label_ar for c in comps.values()}
@@ -225,6 +230,11 @@ def _code_maps(s: Session):
         if e.target_id in code_of and e.source_id in code_of:
             hard.setdefault(code_of[e.target_id], []).append(code_of[e.source_id])
     return code_of, label_of, hard, label_ar_of
+
+
+def _classroom_subject(s: Session, classroom_id: uuid.UUID) -> str:
+    cls = s.get(Classroom, classroom_id)
+    return (cls.subject if cls is not None else None) or "MATH"
 
 
 def _class_student_ids(s: Session, classroom_id: uuid.UUID) -> set:
@@ -251,7 +261,7 @@ def class_gaps(s: Session, classroom_id: uuid.UUID, *, crosswalk=_UNRESOLVED) ->
     """
     if crosswalk is _UNRESOLVED:
         crosswalk = _classroom_curriculum(s, classroom_id)
-    code_of, label_of, hard, label_ar_of = _code_maps(s)
+    code_of, label_of, hard, label_ar_of = _code_maps(s, _classroom_subject(s, classroom_id))
     student_ids = _class_student_ids(s, classroom_id)
 
     counter: Counter = Counter()
@@ -300,7 +310,7 @@ def class_digest(s: Session, classroom_id: uuid.UUID, *, days: int = 7,
     now = ensure_utc(now) or utcnow()   # naïf accepté (tests) → réinterprété UTC
     since = now - timedelta(days=days)
     crosswalk = _classroom_curriculum(s, classroom_id)   # résolu UNE fois pour tout le digest
-    code_of, label_of, hard, label_ar_of = _code_maps(s)
+    code_of, label_of, hard, label_ar_of = _code_maps(s, _classroom_subject(s, classroom_id))
     student_ids = _class_student_ids(s, classroom_id)
 
     # Activité de la semaine.
@@ -730,13 +740,19 @@ def tutor_explanation(s: Session, student_id: uuid.UUID, gap_code: str) -> dict:
     return {"available": True, **explain_diagnosis(d, label_of, label_ar_of)}
 
 
-def referentiel_graph(s: Session) -> dict:
-    """Graphe de compétences (nœuds + arêtes typées) — pour la viz du diagnostic causal."""
+def referentiel_graph(s: Session, subject: Optional[str] = None) -> dict:
+    """Graphe de compétences (nœuds + arêtes typées) — pour la viz du diagnostic causal.
+    F4 : `subject` restreint le graphe à une matière (formulaire de devoirs d'une classe)."""
     nodes, edges = [], []
-    for c in s.execute(select(Competency)).scalars():
+    q = select(Competency)
+    if subject is not None:
+        q = q.where(Competency.subject == subject)
+    comps = s.execute(q).scalars().all()
+    for c in comps:
         nodes.append({"id": str(c.id), "code": c.code, "label_en": c.label_en, "label_ar": c.label_ar,
-                      "grade": c.grade, "strand": ".".join(c.code.split(".")[:3])})
-    code_of = {c.id: c.code for c in s.execute(select(Competency)).scalars()}
+                      "grade": c.grade, "strand": ".".join(c.code.split(".")[:3]),
+                      "subject": c.subject})
+    code_of = {c.id: c.code for c in comps}
     for e in s.execute(select(CompetencyPrerequisite)).scalars():
         if e.source_id in code_of and e.target_id in code_of:
             edges.append({"source": code_of[e.source_id], "target": code_of[e.target_id],
@@ -778,7 +794,7 @@ def class_matrix(s: Session, classroom_id: uuid.UUID) -> dict:
     students = {st.id: st for st in s.execute(select(Student).where(Student.id.in_(student_ids))).scalars()}
     rows = s.execute(select(StudentCompetencyAbility)
                      .where(StudentCompetencyAbility.student_id.in_(student_ids))).scalars().all()
-    code_of, label_of, _, label_ar_of = _code_maps(s)
+    code_of, label_of, _, label_ar_of = _code_maps(s, _classroom_subject(s, classroom_id))
     meta = _competency_meta(s)
     comp_ids = sorted({r.competency_id for r in rows if r.competency_id in code_of},
                       key=lambda c: (meta.get(code_of[c], {}).get("grade") or 0, code_of[c]))

@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
-import { ErrorPanel, Loading, PageHeader, cx } from "@/components/ui";
-import { api, type SuperClassroom, type SuperSchool, type SuperSubject } from "@/lib/api";
+import { Button, ErrorPanel, Loading, PageHeader, cx } from "@/components/ui";
+import { api, ApiError, type SuperClassroom, type SuperSchool, type SuperSubject } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 import { fill } from "@/lib/i18n";
 
@@ -44,8 +44,8 @@ function SuperView() {
   }, [subject]);
   useEffect(() => {
     setClasses(null);
-    if (schoolId) api.superClassrooms(schoolId).then((r) => setClasses(r.classrooms)).catch((e) => setError(e.message));
-  }, [schoolId]);
+    if (schoolId) api.superClassrooms(schoolId, subject).then((r) => setClasses(r.classrooms)).catch((e) => setError(e.message));
+  }, [schoolId, subject]);
 
   if (error) return <ErrorPanel detail={error} />;
   if (!subjects || !schools) return <Loading label={t("common.loading")} />;
@@ -80,6 +80,7 @@ function SuperView() {
           ))}
         </div>
         <p className="mt-3 text-sm text-sand-500">{t("super.subject.note")}</p>
+        <AddSubject onAdded={(s) => { setSubjects([...subjects, s]); go({ subject: s.code, school: null }); }} />
       </Step>
 
       {/* 2 · École */}
@@ -154,6 +155,58 @@ function SuperView() {
           <p className="mt-3 text-sm text-sand-500">{t("super.audit.note")}</p>
         </Step>
       )}
+    </div>
+  );
+}
+
+// F4 · ajouter une matière au registre (vide : son programme arrive avec l'import, F5).
+function AddSubject({ onAdded }: { onAdded: (s: SuperSubject) => void }) {
+  const { t } = useLang();
+  const [open, setOpen] = useState(false);
+  const [code, setCode] = useState("");
+  const [en, setEn] = useState("");
+  const [ar, setAr] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  if (!open) {
+    return (
+      <Button variant="text" className="mt-2 px-0" onClick={() => setOpen(true)}>{t("super.subject.add")}</Button>
+    );
+  }
+  const ready = /^[A-Za-z][A-Za-z0-9_]{1,31}$/.test(code.trim()) && en.trim() !== "" && ar.trim() !== "";
+  const submit = async () => {
+    setBusy(true); setErr(null);
+    try {
+      const s = await api.superAddSubject({ code: code.trim().toUpperCase(), name_en: en.trim(), name_ar: ar.trim() });
+      setOpen(false); setCode(""); setEn(""); setAr("");
+      onAdded(s);
+    } catch (e) {
+      setErr(e instanceof ApiError ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const input = "min-h-[44px] w-full rounded-xl border border-sand-300 bg-white px-4 text-[15px] outline-none focus:border-brand-600";
+  return (
+    <div className="mt-4 max-w-xl rounded-2xl bg-white p-5 ring-1 ring-sand-200">
+      <h3 className="text-[17px] font-semibold text-sand-800">{t("super.subject.add")}</h3>
+      <p className="mt-1 text-sm text-sand-500">{t("super.subject.add.help")}</p>
+      <div className="mt-4 grid gap-3 sm:grid-cols-3">
+        <label className="text-sm text-sand-500">{t("super.subject.code")}
+          <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="SCIENCE" dir="ltr" className={cx(input, "mt-1")} />
+        </label>
+        <label className="text-sm text-sand-500">{t("super.subject.name_en")}
+          <input value={en} onChange={(e) => setEn(e.target.value)} placeholder="Science" dir="ltr" className={cx(input, "mt-1")} />
+        </label>
+        <label className="text-sm text-sand-500">{t("super.subject.name_ar")}
+          <input value={ar} onChange={(e) => setAr(e.target.value)} placeholder="العلوم" dir="rtl" className={cx(input, "mt-1")} />
+        </label>
+      </div>
+      {err && <p className="mt-3 text-sm text-sand-800">{err}</p>}
+      <div className="mt-4 flex gap-3">
+        <Button disabled={!ready || busy} onClick={submit}>{t("super.subject.create")}</Button>
+        <Button variant="secondary" onClick={() => setOpen(false)}>{t("lessons.cancel")}</Button>
+      </div>
     </div>
   );
 }

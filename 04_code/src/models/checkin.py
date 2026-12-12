@@ -44,6 +44,8 @@ class CheckIn(Base):
     competency_ids: Mapped[Optional[list]] = mapped_column(JSON, default=None)
     # Restriction aux membres du groupe (targeted) ; None = toute la classe.
     student_ids: Mapped[Optional[list]] = mapped_column(JSON, default=None)
+    # F4 : matière du check-in (celle de la classe à l'ouverture).
+    subject: Mapped[str] = mapped_column(String(32), default="MATH", server_default="MATH")
     code: Mapped[str] = mapped_column(String(4), index=True)
     status: Mapped[CheckInStatus] = mapped_column(
         native_enum(CheckInStatus, "checkin_status"), default=CheckInStatus.OPEN, index=True,

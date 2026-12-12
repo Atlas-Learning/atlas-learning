@@ -49,8 +49,11 @@ def _class_students(s: Session, classroom_id: uuid.UUID) -> List[Student]:
                           .order_by(Student.id)).scalars())
 
 
-def _graph(s: Session):
-    comps = {c.id: c for c in s.execute(select(Competency)).scalars()}
+def _graph(s: Session, subject: Optional[str] = None):
+    q = select(Competency)
+    if subject:   # F4 : le plan d'une classe ne porte que sur sa matière
+        q = q.where(Competency.subject == subject)
+    comps = {c.id: c for c in s.execute(q).scalars()}
     code_of = {cid: c.code for cid, c in comps.items()}
     id_of = {c.code: cid for cid, c in comps.items()}
     labels_en = {c.code: c.label_en for c in comps.values()}
@@ -109,7 +112,7 @@ def generate_plan_for_checkin(s: Session, ci: CheckIn, *, by: Optional[uuid.UUID
     précédent de la même (classe, semaine) passe `superseded`. Ne commit pas."""
     if ci.kind != CheckInKind.FULL:
         raise PlanError("seul un check-in `full` génère un plan")
-    code_of, id_of, labels_en, labels_ar, hard = _graph(s)
+    code_of, id_of, labels_en, labels_ar, hard = _graph(s, ci.subject or "MATH")
     students = _class_students(s, ci.classroom_id)
     unit = unit_codes(s, ci, code_of)
     abilities: Dict[str, Dict[str, Ability]] = {}

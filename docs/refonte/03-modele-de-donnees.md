@@ -120,3 +120,10 @@ Toute nouvelle table qui porte un `student_id` doit être couverte par la suppre
 - `assessment_session.homework_id` (FK, SET NULL) : au plus une session par élève et par devoir.
 - `response.source` : `class` (défaut) ou `home`. Les deux comptent pareil dans la mesure ; la source permet de changer la pondération sans migration.
 - Rétention : `homework.student_ids` est nettoyé par l'effacement d'un élève ; les devoirs figurent dans l'export du tenant.
+
+## 0041 — Matières (F4)
+
+- `subject` : `code` (PK, ex. `MATH`), `name_en`, `name_ar`, `created_at`. Remplace l'enum Postgres `subject` (supprimé à la montée, recréé à la descente). Ligne `MATH` créée par la migration.
+- `competency.subject` devient un `VARCHAR(32)` (défaut `MATH`, indexé).
+- `subject` (défaut `MATH`) ajouté sur `classroom`, `checkin`, `homework`, `assessment_session`. Pas de clé étrangère : l'API valide le code ; les maths existent toujours, même dans une base sans registre.
+- Descente refusée si une compétence d'une autre matière existe (perte de données).

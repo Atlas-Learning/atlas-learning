@@ -23,7 +23,7 @@ from src.api import console_service as svc
 from src.api.deps import get_context, get_db
 from src.models.base import Role
 from src.models.measurement import School
-from src.models.org import AppUser, Organization
+from src.models.org import AppUser, Classroom, Organization
 from src.rbac.authz import UserContext, is_super
 
 router = APIRouter()
@@ -157,6 +157,27 @@ def console_school_patch_ep(school_id: uuid.UUID, body: SchoolPatchIn, ctx: User
         _err(e)
     s.commit()
     return svc.school_payload(s, sch)
+
+
+class ClassroomPatchIn(BaseModel):
+    subject: str
+
+
+@router.patch("/console/classrooms/{classroom_id}")
+def console_classroom_patch_ep(classroom_id: uuid.UUID, body: ClassroomPatchIn,
+                               ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+    """F4 · changer la matière d'une classe."""
+    _super(ctx)
+    cls = s.get(Classroom, classroom_id)
+    if cls is None or cls.deleted_at is not None:
+        raise HTTPException(status_code=404, detail="classe introuvable")
+    try:
+        svc.set_classroom_subject(s, cls, body.subject, actor=ctx.user_id)
+    except svc.ConsoleError as e:
+        s.rollback()
+        _err(e)
+    s.commit()
+    return svc.school_payload(s, _school(s, cls.school_id))
 
 
 @router.get("/console/people/{user_id}")

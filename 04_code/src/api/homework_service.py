@@ -40,14 +40,16 @@ def create(s: Session, cls: Classroom, *, competency_ids: List[uuid.UUID], n_que
         raise HomeworkError(f"nombre de questions : {N_MIN} à {N_MAX}")
     if due_on < date.today():
         raise HomeworkError("l'échéance est passée")
-    comps = s.execute(select(Competency.id).where(Competency.id.in_(competency_ids))).scalars().all()
+    subject = cls.subject or "MATH"
+    comps = s.execute(select(Competency.id).where(Competency.id.in_(competency_ids),
+                                                  Competency.subject == subject)).scalars().all()
     if len(set(comps)) != len(set(competency_ids)):
-        raise HomeworkError("compétence inconnue")
+        raise HomeworkError("compétence inconnue ou d'une autre matière que la classe")
     members = _class_student_ids(s, cls.id)
     if student_ids:
         if not set(student_ids) <= members:
             raise HomeworkError("élève hors de cette classe")
-    hw = Homework(school_id=cls.school_id, classroom_id=cls.id, created_by=actor,
+    hw = Homework(school_id=cls.school_id, classroom_id=cls.id, created_by=actor, subject=subject,
                   competency_ids=[str(c) for c in dict.fromkeys(competency_ids)], n_questions=n_questions,
                   due_on=due_on, student_ids=[str(x) for x in student_ids] if student_ids else None,
                   note=(note or "").strip()[:280] or None)
@@ -150,7 +152,8 @@ def start(s: Session, hw: Homework, st: Student, locale: str) -> AssessmentSessi
                                                   AssessmentSession.student_id == st.id)).scalar_one_or_none()
     if x is not None:
         return x
-    x = start_session(s, student_id=st.id, school_id=st.school_id, target_competency_ids=hw.competency_ids, locale=locale)
+    x = start_session(s, student_id=st.id, school_id=st.school_id, target_competency_ids=hw.competency_ids, locale=locale,
+                      subject=hw.subject or "MATH")
     x.homework_id = hw.id
     s.commit()
     return x

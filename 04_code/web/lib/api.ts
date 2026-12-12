@@ -373,7 +373,8 @@ export const api = {
 
   // — File de revue de la banque (refonte A4) : relecteur de contenu, super admin —
   // — Curriculums dynamiques (refonte C2/C3, écran O3) : super admin —
-  competencies: () => request<{ nodes: GraphNode[] }>("/competencies"),
+  competencies: (opts?: { classroomId?: string; subject?: string }) =>
+    request<{ nodes: GraphNode[] }>(`/competencies${opts?.classroomId ? `?classroom_id=${opts.classroomId}` : opts?.subject ? `?subject=${opts.subject}` : ""}`),
   opsCurricula: () => request<{ frameworks: CurriculumFrameworkRow[] }>("/ops/curricula"),
   opsCurriculaImport: (body: Record<string, unknown>) =>
     request<CurriculumFrameworkRow & { import: Record<string, number | boolean> }>("/ops/curricula", {
@@ -505,8 +506,12 @@ export const api = {
   // — F2 · Espace super admin —
   superSubjects: () => request<{ subjects: SuperSubject[] }>("/super/subjects"),
   superSchools: (subject = "MATH") => request<{ subject: string; schools: SuperSchool[] }>(`/super/schools?subject=${subject}`),
-  superClassrooms: (schoolId: string) =>
-    request<{ school: { id: string; name: string }; classrooms: SuperClassroom[] }>(`/super/schools/${schoolId}/classrooms`),
+  superClassrooms: (schoolId: string, subject?: string) =>
+    request<{ school: { id: string; name: string }; classrooms: SuperClassroom[] }>(`/super/schools/${schoolId}/classrooms${subject ? `?subject=${subject}` : ""}`),
+  superAddSubject: (body: { code: string; name_en: string; name_ar: string }) =>
+    request<SuperSubject>("/super/subjects", { method: "POST", body: JSON.stringify(body) }),
+  consoleClassroomSubject: (id: string, subject: string) =>
+    request<ConsoleSchool>(`/console/classrooms/${id}`, { method: "PATCH", body: JSON.stringify({ subject }) }),
   superContext: (classroomId: string, studentId?: string) =>
     request<SuperContext>(`/super/context?classroom_id=${classroomId}${studentId ? `&student_id=${studentId}` : ""}`),
 
@@ -533,7 +538,7 @@ export interface SuperSchool {
   organization: { id: string; name: string } | null;
   n_classes: number; n_students: number; grades: number[];
 }
-export interface SuperClassroom { id: string; name: string; grade: number | null; n_students: number; last_checkin_at: string | null }
+export interface SuperClassroom { id: string; name: string; grade: number | null; subject: string; n_students: number; last_checkin_at: string | null }
 export interface SuperContext {
   classroom: { id: string; name: string; grade: number | null };
   school: { id: string; name: string };
@@ -566,7 +571,8 @@ export interface ConsoleOrg {
 export interface ConsoleSchool {
   id: string; short_id: string; name: string; country: string | null;
   organization: { id: string; short_id: string; name: string } | null;
-  n_students: number; n_teachers: number; classes: { id: string; name: string; grade: number | null }[];
+  n_students: number; n_teachers: number; classes: { id: string; name: string; grade: number | null; subject: string }[];
+  subjects: { code: string; name_en: string; name_ar: string }[];
   staff: ConsoleMembership[]; teachers: ConsolePersonRef[];
   family_mail_enabled: boolean; ai_import_enabled: boolean; history: ConsoleHistory[];
 }

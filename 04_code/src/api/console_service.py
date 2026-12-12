@@ -28,6 +28,7 @@ from src.models.audit import AuditLog
 from src.models.base import Role
 from src.models.measurement import School, Student
 from src.models.org import AppUser, Classroom, Membership, Organization, TeacherClassroom
+from src.models.subject import DEFAULT_SUBJECT, all_subjects, subject_names
 from src.rbac import grants
 from src.rbac.oidc import enabled_providers
 
@@ -183,7 +184,9 @@ def school_payload(s: Session, sch: School) -> dict:
         "n_students": s.execute(select(func.count()).select_from(Student).where(
             Student.school_id == sch.id, Student.deleted_at.is_(None))).scalar() or 0,
         "n_teachers": len(teacher_ids),
-        "classes": [{"id": str(c.id), "name": c.name, "grade": c.grade} for c in classes],
+        "classes": [{"id": str(c.id), "name": c.name, "grade": c.grade, "subject": c.subject or DEFAULT_SUBJECT}
+                    for c in classes],
+        "subjects": [{"code": code, "name_en": en, "name_ar": ar} for code, en, ar in all_subjects(s)],
         "staff": staff,
         "teachers": [_person_ref(u) for u in (s.get(AppUser, t) for t in sorted(teacher_ids, key=str)) if u is not None][:50],
         "family_mail_enabled": bool(sch.family_mail_enabled),
@@ -304,6 +307,21 @@ def update_school(s: Session, sch: School, data: dict, *, actor: uuid.UUID) -> N
     if changes:
         log_action(s, action="console.school_update", school_id=sch.id, user_id=actor, resource_type="school",
                    resource_id=sch.id, details=changes)
+
+
+def set_classroom_subject(s: Session, cls: Classroom, code: str, *, actor: uuid.UUID) -> None:
+    """F4 · matière d'une classe. Les check-ins, sessions et devoirs passés gardent leur propre
+    matière : changer celle de la classe ne réécrit aucun historique, les vues de classe suivent
+    simplement la nouvelle matière."""
+    code = (code or "").strip().upper()
+    if subject_names(s, code) is None:
+        raise ConsoleError("matière inconnue")
+    old = cls.subject or DEFAULT_SUBJECT
+    if old == code:
+        return
+    cls.subject = code
+    log_action(s, action="console.classroom_subject", school_id=cls.school_id, user_id=actor,
+               resource_type="classroom", resource_id=cls.id, details={"from": old, "to": code})
 
 
 def grant(s: Session, *, email: str, role: Role, organization_id: Optional[uuid.UUID],

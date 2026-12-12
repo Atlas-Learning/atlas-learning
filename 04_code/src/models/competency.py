@@ -8,7 +8,7 @@ import uuid
 from datetime import datetime
 from typing import Optional
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, func
+from sqlalchemy import String, CheckConstraint, DateTime, ForeignKey, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .base import (
@@ -35,7 +35,8 @@ class Competency(Base, TimestampMixin):
     label_ar: Mapped[str] = mapped_column()
     description: Mapped[Optional[str]] = mapped_column(default=None)
 
-    subject: Mapped[Subject] = mapped_column(native_enum(Subject, "subject"))
+    # F4 : code de la matière (table `subject`), plus un enum Postgres.
+    subject: Mapped[str] = mapped_column(String(32), default=Subject.MATH, server_default=Subject.MATH, index=True)
     grade: Mapped[int] = mapped_column(index=True)
     cognitive_level: Mapped[Optional[CognitiveLevel]] = mapped_column(
         native_enum(CognitiveLevel, "cognitive_level"), default=None

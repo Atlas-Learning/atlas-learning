@@ -17,7 +17,7 @@ from src.engine.service import ELO_START, on_response
 from src.engine.stopping import StopConfig, should_stop
 from src.items.quarantine import active_pool
 from src.models.base import EdgeType, ResponseLanguage, ensure_utc, utcnow
-from src.models.competency import CompetencyPrerequisite
+from src.models.competency import Competency, CompetencyPrerequisite
 from src.models.item import Item
 from src.models.measurement import Response, StudentCompetencyAbility
 from src.models.session import AssessmentSession
@@ -58,7 +58,7 @@ def grade_answer(item: Item, selected: str, lang: str = "en") -> bool:
 
 def start_session(
     s: Session, *, student_id: uuid.UUID, school_id: uuid.UUID,
-    target_competency_ids: Optional[List] = None, locale: str = "en",
+    target_competency_ids: Optional[List] = None, locale: str = "en", subject: str = "MATH",
 ) -> AssessmentSession:
     # Locale validée ICI aussi (fonction appelable hors HTTP) : une valeur hors enum
     # ne serait rejetée que par Postgres — trop tard, et jamais sur SQLite (dev/CI).
@@ -69,7 +69,7 @@ def start_session(
     sess = AssessmentSession(
         student_id=student_id, school_id=school_id,
         target_competency_ids=[str(c) for c in target_competency_ids] if target_competency_ids else None,
-        locale=loc,
+        locale=loc, subject=subject,
     )
     s.add(sess)
     s.flush()  # pour disposer de sess.id
@@ -92,6 +92,11 @@ def _build(s: Session, session: AssessmentSession):
     # ultérieur repose ar_validated=False : l'item ne doit plus sortir en arabe.
     if ResponseLanguage(session.locale) == ResponseLanguage.AR:
         items_db = [it for it in items_db if it.content_ar and it.ar_validated]
+    # F4 : seules les compétences de la matière de la session sont proposées (le moteur, lui, ne
+    # connaît pas les matières : on filtre ses entrées ici).
+    subject_ids = set(s.execute(select(Competency.id).where(
+        Competency.subject == (session.subject or "MATH"))).scalars())
+    items_db = [it for it in items_db if it.competency_id in subject_ids]
     by_comp = {}
     for it in items_db:
         by_comp.setdefault(it.competency_id, []).append(it)

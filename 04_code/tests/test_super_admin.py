@@ -41,7 +41,7 @@ def test_super_admin_picks_subject_school_class_across_tenants():
         c4a = next(c for c in classes if c["id"] == str(ids["c4a"]))
         assert c4a["n_students"] > 0 and c4a["grade"] == 4
         # pas de résultat d'élève dans le sélecteur : des effectifs seulement
-        assert set(c4a) == {"id", "name", "grade", "n_students", "last_checkin_at"}
+        assert set(c4a) == {"id", "name", "grade", "subject", "n_students", "last_checkin_at"}
     finally:
         teardown()
 

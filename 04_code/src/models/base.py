@@ -70,7 +70,9 @@ def native_enum(enum_cls, name: str) -> SAEnum:
 
 # --- Enums métier ---
 
-class Subject(str, enum.Enum):
+class Subject:
+    """Codes de matière connus du code (refonte F4 : la matière est une TABLE, `subject`).
+    Ce n'est plus un enum : `Subject.MATH` vaut la chaîne "MATH", comme la colonne."""
     MATH = "MATH"
 
 

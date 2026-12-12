@@ -21,7 +21,7 @@ export default function ConsoleSchoolPage({ params }: { params: { id: string } }
 }
 
 function SchoolView({ id }: { id: string }) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const [sch, setSch] = useState<ConsoleSchool | null>(null);
   const [error, setError] = useState<string | null>(null);
   const load = useCallback(() => {
@@ -58,6 +58,12 @@ function SchoolView({ id }: { id: string }) {
               {sch.classes.map((c) => (
                 <li key={c.id} className="flex flex-wrap items-center gap-3 border-t border-sand-200 py-3 first:border-0">
                   <span className="text-[15px] font-semibold text-sand-800">{c.grade != null ? `${t("usage.grade")} ${c.grade} · ` : ""}{c.name}</span>
+                  {/* F4 · matière de la classe : l'historique garde sa propre matière */}
+                  <select value={c.subject} aria-label={fill(t("console.class.subject"), { name: c.name })}
+                    onChange={(e) => api.consoleClassroomSubject(c.id, e.target.value).then(setSch).catch((err) => setError(err.message))}
+                    className="min-h-[36px] rounded-lg border border-sand-300 bg-white px-2 text-sm text-sand-800">
+                    {sch.subjects.map((s) => <option key={s.code} value={s.code}>{lang === "ar" ? s.name_ar : s.name_en}</option>)}
+                  </select>
                   <span className="ms-auto inline-flex gap-5 text-[15px]">
                     <Link href={`/teacher/${c.id}/week`} className="font-semibold text-brand-600 hover:underline">{t("super.open.week")}</Link>
                     <Link href={`/teacher/${c.id}`} className="font-semibold text-brand-600 hover:underline">{t("super.open.class")}</Link>

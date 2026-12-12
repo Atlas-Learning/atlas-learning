@@ -31,6 +31,7 @@ class Homework(Base):
         ForeignKey("app_user.id", ondelete="SET NULL"), default=None
     )
     competency_ids: Mapped[list] = mapped_column(JSON)          # compétences visées (UUID en str)
+    subject: Mapped[str] = mapped_column(String(32), default="MATH", server_default="MATH")  # F4
     n_questions: Mapped[int] = mapped_column(Integer)           # 3 à 20
     due_on: Mapped[date] = mapped_column(Date)
     student_ids: Mapped[Optional[list]] = mapped_column(JSON, default=None)  # None = toute la classe

@@ -1,9 +1,10 @@
 """F2 · Espace super admin — choisir matière → école → classe → élève, puis travailler dans les
 vues enseignant existantes (qui autorisent déjà le super admin, `is_super`).
 
-- `GET /super/subjects` : matières disponibles (les maths seules jusqu'à F4).
-- `GET /super/schools` : toutes les écoles clientes, avec organisation, classes, élèves, niveaux.
-- `GET /super/schools/{id}/classrooms` : classes d'une école (effectif, niveau, dernier check-in).
+- `GET /super/subjects` : matières du registre (F4), avec leur nombre de compétences.
+- `POST /super/subjects` : ajouter une matière (code, libellés EN/AR) — F5 y importera un programme.
+- `GET /super/schools?subject=` : écoles ayant au moins une classe de cette matière.
+- `GET /super/schools/{id}/classrooms?subject=` : classes d'une école (effectif, niveau, dernier check-in).
 - `GET /super/context?classroom_id=…[&student_id=…]` : libellés du bandeau « vous consultez … »
   et JOURNALISATION de l'ouverture (`super.open_classroom`, `super.open_student`).
 
@@ -13,10 +14,12 @@ contexte d'un élève ouvert, comme pour l'enseignant (G0).
 """
 from __future__ import annotations
 
+import re
 import uuid
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -24,17 +27,16 @@ from src.api.deps import get_context, get_db
 from src.api.display import student_display_name
 from src.api.views_service import _class_student_ids
 from src.audit import log_action
-from src.models.base import Subject
 from src.models.checkin import CheckIn
 from src.models.competency import Competency
 from src.models.measurement import School, Student
 from src.models.org import Classroom, Organization
+from src.models.subject import DEFAULT_SUBJECT, SubjectArea, all_subjects, subject_names
 from src.rbac.authz import UserContext, is_super
 
 router = APIRouter()
 
-# Libellés des matières : l'enum ne porte que le code (F4 en fera une table, libellés EN/AR).
-SUBJECT_NAMES = {Subject.MATH: {"name_en": "Maths", "name_ar": "الرياضيات"}}
+CODE_RE = re.compile(r"^[A-Z][A-Z0-9_]{1,31}$")
 
 
 def _super(ctx: UserContext) -> None:
@@ -42,39 +44,65 @@ def _super(ctx: UserContext) -> None:
         raise HTTPException(status_code=403, detail="réservé au super admin Atlas")
 
 
-def _subject(code: str) -> Subject:
-    try:
-        return Subject(code)
-    except ValueError:
+def _subject(s: Session, code: str) -> dict:
+    names = subject_names(s, code)
+    if names is None:
         raise HTTPException(status_code=404, detail="matière inconnue")
+    return {"code": code, **names}
 
 
 @router.get("/super/subjects")
 def super_subjects_ep(ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
     _super(ctx)
-    out = []
-    for subj in Subject:
-        n = s.execute(select(func.count()).select_from(Competency).where(Competency.subject == subj)).scalar() or 0
-        out.append({"code": subj.value, **SUBJECT_NAMES.get(subj, {"name_en": subj.value, "name_ar": subj.value}), "n_skills": n})
-    return {"subjects": out}
+    counts = dict(s.execute(select(Competency.subject, func.count()).group_by(Competency.subject)).all())
+    return {"subjects": [{"code": c, "name_en": en, "name_ar": ar, "n_skills": counts.get(c, 0)}
+                         for c, en, ar in all_subjects(s)]}
 
 
-def _classes(s: Session, school_id: uuid.UUID):
-    return s.execute(select(Classroom).where(Classroom.school_id == school_id, Classroom.deleted_at.is_(None))
-                     .order_by(Classroom.grade, Classroom.name)).scalars().all()
+class SubjectIn(BaseModel):
+    code: str
+    name_en: str
+    name_ar: str
+
+
+@router.post("/super/subjects")
+def super_add_subject_ep(body: SubjectIn, ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+    """Ajoute une matière au registre. Vide au départ : son programme arrive avec l'import (F5)."""
+    _super(ctx)
+    code = body.code.strip().upper()
+    if not CODE_RE.match(code):
+        raise HTTPException(status_code=400, detail="code invalide : lettres majuscules, chiffres, _ (2 à 32)")
+    if not body.name_en.strip() or not body.name_ar.strip():
+        raise HTTPException(status_code=400, detail="libellés anglais et arabe requis")
+    if subject_names(s, code) is not None:
+        raise HTTPException(status_code=409, detail="cette matière existe déjà")
+    s.add(SubjectArea(code=code, name_en=body.name_en.strip(), name_ar=body.name_ar.strip()))
+    log_action(s, action="super.subject_create", user_id=ctx.user_id, resource_type="subject",
+               details={"code": code})
+    s.commit()
+    return {"code": code, "name_en": body.name_en.strip(), "name_ar": body.name_ar.strip(), "n_skills": 0}
+
+
+def _classes(s: Session, school_id: uuid.UUID, subject: Optional[str] = None):
+    q = select(Classroom).where(Classroom.school_id == school_id, Classroom.deleted_at.is_(None))
+    if subject is not None:
+        q = q.where(Classroom.subject == subject)
+    return s.execute(q.order_by(Classroom.grade, Classroom.name)).scalars().all()
 
 
 @router.get("/super/schools")
 def super_schools_ep(subject: str = "MATH", ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
     _super(ctx)
-    _subject(subject)  # une seule matière jusqu'à F4 : toutes les écoles l'enseignent
+    _subject(s, subject)
     orgs = {o.id: o for o in s.execute(select(Organization)).scalars()}
     rows = []
     for sch in s.execute(select(School).where(School.deleted_at.is_(None)).order_by(School.name)).scalars():
         org = orgs.get(sch.organization_id)
         if org is not None and org.deleted_at is not None:
             continue
-        classes = _classes(s, sch.id)
+        classes = _classes(s, sch.id, subject)
+        if not classes and subject != DEFAULT_SUBJECT:
+            continue  # une école sans classe de cette matière n'est pas proposée
         n_students = s.execute(select(func.count()).select_from(Student)
                                .where(Student.school_id == sch.id, Student.deleted_at.is_(None))).scalar() or 0
         rows.append({
@@ -94,13 +122,17 @@ def _school(s: Session, school_id: uuid.UUID) -> School:
 
 
 @router.get("/super/schools/{school_id}/classrooms")
-def super_classrooms_ep(school_id: uuid.UUID, ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+def super_classrooms_ep(school_id: uuid.UUID, subject: Optional[str] = None,
+                        ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
     _super(ctx)
     sch = _school(s, school_id)
+    if subject is not None:
+        _subject(s, subject)
     out = []
-    for c in _classes(s, sch.id):
+    for c in _classes(s, sch.id, subject):
         last = s.execute(select(func.max(CheckIn.opened_at)).where(CheckIn.classroom_id == c.id)).scalar()
         out.append({"id": str(c.id), "name": c.name, "grade": c.grade,
+                    "subject": c.subject or DEFAULT_SUBJECT,
                     "n_students": len(_class_student_ids(s, c.id)),
                     "last_checkin_at": last.isoformat() if last else None})
     return {"school": {"id": str(sch.id), "name": sch.name}, "classrooms": out}
@@ -120,7 +152,7 @@ def super_context_ep(classroom_id: uuid.UUID, student_id: Optional[uuid.UUID] = 
         "classroom": {"id": str(cls.id), "name": cls.name, "grade": cls.grade},
         "school": {"id": str(sch.id), "name": sch.name},
         "organization": {"id": str(org.id), "name": org.name} if org else None,
-        "subject": {"code": Subject.MATH.value, **SUBJECT_NAMES[Subject.MATH]},
+        "subject": _subject(s, cls.subject or DEFAULT_SUBJECT),
         "student": None,
     }
     if student_id is not None:

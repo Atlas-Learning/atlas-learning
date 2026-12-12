@@ -1153,6 +1153,7 @@ class StartSessionIn(BaseModel):
     student_id: uuid.UUID                # school_id dérivé de l'élève (pas de confiance au client)
     target_competency_ids: Optional[List[uuid.UUID]] = None
     locale: Literal["en", "ar"] = "en"   # langue servie (C-0) — validée ici (422 sinon)
+    subject: str = "MATH"                # F4 : matière de l'entraînement libre
 
 
 class ResponseIn(BaseModel):
@@ -1173,9 +1174,12 @@ def _get_session(s: Session, session_id: uuid.UUID) -> AssessmentSession:
 def create_session(body: StartSessionIn, ctx: UserContext = Depends(get_context),
                    s: Session = Depends(get_db)):
     st = _authorize_student(ctx, s, body.student_id)
+    from src.models.subject import subject_names
+    if subject_names(s, body.subject) is None:
+        raise HTTPException(status_code=400, detail="matière inconnue")
     sess = start_session(s, student_id=st.id, school_id=st.school_id,
                          target_competency_ids=body.target_competency_ids,
-                         locale=body.locale)
+                         locale=body.locale, subject=body.subject)
     return {"session_id": str(sess.id), "status": sess.status, "locale": sess.locale.value}
 
 
@@ -1440,9 +1444,15 @@ def post_remediation(body: RemediationIn, ctx: UserContext = Depends(get_context
 
 
 @app.get("/competencies")
-def get_competencies(ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
-    """Graphe du référentiel (nœuds + arêtes) — support de la viz diagnostic."""
-    return referentiel_graph(s)
+def get_competencies(subject: Optional[str] = None, classroom_id: Optional[uuid.UUID] = None,
+                     ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+    """Graphe du référentiel (nœuds + arêtes) — support de la viz diagnostic.
+    F4 : `?subject=` ou `?classroom_id=` (matière de la classe) restreint le graphe à une matière."""
+    if classroom_id is not None:
+        cls = s.get(Classroom, classroom_id)
+        if cls is not None:
+            subject = cls.subject or "MATH"
+    return referentiel_graph(s, subject)
 
 
 # ---------- console linguiste : descente de l'arabe dans le contenu (Mouvement 02) ----------

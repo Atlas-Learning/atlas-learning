@@ -84,6 +84,13 @@ glossaire, libellés d'alignement), avec colonnes de verdict. Régénérée par
 - [ ] Observer si les réponses faites à la maison faussent la mesure (aide d'un parent) : la source `home` permet de baisser leur poids plus tard sans migration (Q23).
 - [ ] Rappel aux élèves (notification) avant l'échéance : pas encore fait `[À CLARIFIER]`.
 
+## Multi-matières (F4)
+
+- [ ] Relecture arabe des libellés `super.subject.*` et `console.class.subject`.
+- [ ] Le super admin ajoute une matière (« Add a subject » sur `/super`), passe une classe dans cette matière depuis la fiche école de la console, puis la retrouve dans le sélecteur.
+- [ ] Une classe passée dans une matière sans programme affiche des vues vides sans erreur (normal jusqu'à l'import, F5).
+- [ ] `[À CLARIFIER]` Vues école (direction, département, groupe), fiche élève et message famille : elles agrègent encore toutes les matières ; à scinder quand une deuxième matière aura des élèves.
+
 ## Vérification en navigateur (EN et AR, RTL)
 
 | Écran | Route | Compte de test |

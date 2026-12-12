@@ -547,6 +547,24 @@ function latestEmailTo(addr) {
     await st.ctx.close();
   });
 
+  // ---------- F4 multi-matières ----------
+  await step("F4", async () => {
+    const row = "F4";
+    const subjects = (await api(T.ops, "/super/subjects")).body.subjects || [];
+    record(row, "F4 · les maths sont dans le registre", subjects.some((x) => x.code === "MATH" && x.n_skills > 0));
+    record(row, "F4 · ajouter une matière : 403 pour un admin d'école",
+      (await api(T.admin, "/super/subjects", { method: "POST", body: JSON.stringify({ code: "SCIENCE", name_en: "Science", name_ar: "العلوم" }) })).status === 403);
+    const add = await api(T.ops, "/super/subjects", { method: "POST", body: JSON.stringify({ code: "SCIENCE", name_en: "Science", name_ar: "العلوم" }) });
+    record(row, "F4 · le super admin ajoute « Science »", add.status === 200, String(add.status));
+    record(row, "F4 · aucune école tant qu'aucune classe n'est en sciences",
+      ((await api(T.ops, "/super/schools?subject=SCIENCE")).body.schools || []).length === 0);
+    const math = (await api(T.ops, "/competencies?classroom_id=" + cls)).body.nodes || [];
+    record(row, "F4 · liste de compétences d'une classe de maths", math.length > 0 && math.every((n) => n.subject === "MATH"));
+    await bothLangs(browser, T.ops, "/super?subject=SCIENCE", row, "F4-science");
+    const sch = (await api(T.ops, "/super/schools")).body.schools[0];
+    await bothLangs(browser, T.ops, `/console/s/${sch.id}`, row, "F4-console-school");
+  });
+
   // ---------- O4 linguiste ----------
   await step("O4", async () => { await bothLangs(browser, T.ling, "/linguist", "O4", "O4-linguist"); });
 

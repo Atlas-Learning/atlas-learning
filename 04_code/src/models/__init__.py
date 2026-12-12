@@ -17,3 +17,4 @@ from . import plan  # noqa: F401
 from . import lesson  # noqa: F401
 from . import department  # noqa: F401
 from . import homework  # noqa: F401
+from . import subject  # noqa: F401

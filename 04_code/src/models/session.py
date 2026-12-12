@@ -29,6 +29,8 @@ class AssessmentSession(Base):
         default=ResponseLanguage.EN, server_default="en",
     )
     target_competency_ids: Mapped[Optional[list]] = mapped_column(JSON, default=None)
+    # F4 : matière de la session — seules ses compétences sont proposées par la sélection.
+    subject: Mapped[str] = mapped_column(String(32), default="MATH", server_default="MATH")
     # Refonte B1 : une session d'élève rejoint au plus un check-in de classe.
     checkin_id: Mapped[Optional[uuid.UUID]] = mapped_column(
         ForeignKey("checkin.id", ondelete="SET NULL"), default=None, index=True

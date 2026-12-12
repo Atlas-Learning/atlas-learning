@@ -59,6 +59,8 @@ class Classroom(Base):
     # `dept_lead` (dept_lead_scope). [À CLARIFIER] Year (UK) ↔ Grade : aucune conversion
     # ici (Q6 de docs/refonte/05-questions-ouvertes.md).
     grade: Mapped[Optional[int]] = mapped_column(Integer, index=True, default=None)
+    # F4 : matière de la classe (code de la table `subject`).
+    subject: Mapped[str] = mapped_column(String(32), default="MATH", server_default="MATH")
     deleted_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), default=None)
 
 

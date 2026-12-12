@@ -39,8 +39,19 @@ L'app lit `?lang=` (`web/components/LanguageProvider.tsx`) et s'ouvre dans la la
 site (les deux domaines ne partagent pas leur stockage local). Autre cible (préproduction…) :
 variable `NEXT_PUBLIC_APP_URL` dans Netlify, lue au build.
 
-En arabe, entre 900 et 1149 px de large, les ancres de section de la barre sont masquées : avec
-leurs libellés plus longs elles débordaient de l'en-tête d'une ligne. Les boutons restent.
+## Barre de navigation
+
+Une seule ligne de 64 px à toutes les largeurs (`src/components/Nav.tsx`, règles dans
+`globals.css`, bloc « nav ») :
+
+- ordinateur (900 px et plus) : sections, langue, « Sign in », « Book a demo » ;
+- téléphone (moins de 900 px) : logo, « Book a demo » et un bouton menu ; le panneau qu'il ouvre
+  contient les sections, la langue et « Sign in ». Il se ferme au choix d'une section, avec Échap
+  (le focus revient au bouton), en touchant ailleurs, ou en repassant en largeur ordinateur ;
+- arabe de 900 à 1149 px : les libellés arabes ne tiennent pas sur la ligne, les sections passent
+  dans le panneau (langue et « Sign in » restent dans la barre).
+
+Le nom « Atlas. » est forcé en `dir="ltr"` : en arabe, le point passerait sinon devant.
 - `public/founders/` : photos des fondateurs (carré, 400×400, JPEG).
 - `public/product/` : captures de l'app, `<écran>-en.webp` et `<écran>-ar.webp`.
 

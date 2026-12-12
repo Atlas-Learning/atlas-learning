@@ -5,6 +5,9 @@ import type {
   ArCoverage,
   ArItem,
   CheckInClosed,
+  PilotCriterion,
+  TenantPilot,
+  TenantRow,
   AdminStudentRow,
   DataGovernance,
   RosterWarnings,
@@ -289,6 +292,19 @@ export const api = {
   adminStudentExport: (studentId: string) => request<unknown>(`/admin/students/${studentId}/export`),
   adminStudentErase: (studentId: string) =>
     request<{ erased_student: string }>(`/admin/students/${studentId}/erase`, { method: "POST" }),
+  // Refonte D6 — écoles et pilotes (super admin).
+  opsTenants: () => request<{ tenants: TenantRow[]; stages: string[]; criterion_statuses: string[] }>("/ops/tenants"),
+  opsTenantPilot: (organizationId: string) => request<TenantPilot>(`/ops/tenants/${organizationId}/pilot`),
+  opsTenantPilotPatch: (
+    organizationId: string,
+    body: {
+      stage?: string | null;
+      plan_label?: string | null;
+      pilot_start?: string | null;
+      pilot_end?: string | null;
+      pilot_criteria?: PilotCriterion[];
+    },
+  ) => request<TenantPilot>(`/ops/tenants/${organizationId}/pilot`, { method: "PATCH", body: JSON.stringify(body) }),
   schoolOverview: (schoolId: string) =>
     request<SchoolOverview>(`/schools/${schoolId}/overview`),
 

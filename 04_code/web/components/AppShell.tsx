@@ -51,6 +51,8 @@ function navFor(me: Me): NavItem[] {
   }
   // Refonte C3 : import et mapping des curriculums — opération Atlas (Q14), super admin seul.
   if (r.has("super_admin")) items.push({ href: "/ops/curricula", key: "nav.curricula" });
+  // Refonte D6 : écoles et pilotes — vue commerciale de l'équipe Atlas.
+  if (r.has("super_admin")) items.push({ href: "/ops/tenants", key: "nav.tenants" });
   if (r.has("linguist")) items.push({ href: "/linguist", key: "nav.linguist" });
   if (r.has("student") && me.own_student_id) items.push({ href: "/student", key: "nav.session" });
   if (r.has("parent") && me.child_student_ids[0])

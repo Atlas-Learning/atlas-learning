@@ -161,9 +161,9 @@ Chaque écran a sa maquette dans `maquettes/`. « Point de départ » = code exi
 
 ### Équipe Atlas
 
-**O1 · Écoles et pilotes** — `maquettes/Admin-tenants.dc.html`
+**O1 · Écoles et pilotes** — `maquettes/Admin-tenants.dc.html` — livré (D6)
 - Route : `/ops/tenants`
-- API : `GET /ops/tenants`, `GET /ops/tenants/{id}/pilot`
+- API : `GET /ops/tenants`, `GET /ops/tenants/{id}/pilot`, `PATCH /ops/tenants/{id}/pilot` (super admin)
 - Acceptation : étape commerciale par école (démo, onboarding, pilote semaine N, licence), classes en boucle hebdo, critères de succès du pilote avec leur état, brouillon de rapport de pilote.
 
 **O2 · File de revue** — `maquettes/Admin-review.dc.html` (super admin et relecteur)

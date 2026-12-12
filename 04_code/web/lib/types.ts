@@ -843,3 +843,45 @@ export interface AdminStudentRow {
   class: string | null;
   legal_hold: boolean;
 }
+
+// Refonte phase D — O1 écoles et pilotes (super admin).
+export type CriterionStatus = "not_started" | "on_track" | "at_risk" | "met";
+export interface PilotCriterion {
+  label: string;
+  status: CriterionStatus;
+}
+export interface TenantRow {
+  organization_id: string;
+  name: string;
+  domain: string | null;
+  schools: { school_id: string; name: string; country: string | null }[];
+  curriculum: { key: string; name_en: string; name_ar: string } | null;
+  stage: string | null;
+  plan_label: string | null;
+  pilot: { week: number; of: number | null; ended: boolean } | null;
+  n_students: number;
+  seats: number | null;
+  looping: { active: number; total: number };
+  n_criteria: number;
+}
+export interface TenantPilot {
+  organization_id: string;
+  name: string;
+  stage: string | null;
+  plan_label: string | null;
+  pilot_start: string | null;
+  pilot_end: string | null;
+  pilot: { week: number; of: number | null; ended: boolean } | null;
+  criteria: PilotCriterion[];
+  indicators: {
+    looping: { active: number; total: number };
+    loops_closed: number;
+    unlocks: number;
+    rechecked: number;
+    teachers: { active: number; total: number };
+    it_warnings: number;
+    it_blocking: boolean;
+    window: { since: string; until: string };
+  };
+  report_draft: string;
+}

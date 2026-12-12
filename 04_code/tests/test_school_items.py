@@ -216,3 +216,17 @@ def test_erasing_student_removes_exit_answers_and_export_includes_them():
         assert s.execute(select(SchoolItemResponse)).scalars().all() == []
     finally:
         teardown()
+
+
+def test_builder_checks_follow_the_subject_of_the_skill():
+    """F6 : hors maths, Atlas ne recalcule pas la réponse ; un relecteur la vérifiera."""
+    from src.items.school_checks import run_checks
+    sci = run_checks(stem_en="How many legs does a spider have?", answer="8", answer_format="NUMERIC", subject="SCIENCE")
+    keys = {c["key"]: c["status"] for c in sci}
+    assert keys.get("answer_reviewer") == "info" and "answer_computed" not in keys
+    maths = run_checks(stem_en="What is 1/2 + 1/4?", answer="3/4", answer_format="NUMERIC", subject="MATH")
+    assert {c["key"]: c["status"] for c in maths}["answer_computed"] == "ok"
+    # une question de sciences qui ressemble à un calcul n'est pas « corrigée » par Atlas
+    tricky = run_checks(stem_en="A plant grows 2 cm then 3 cm. Name the process.", answer="growth",
+                        answer_format="SHORT", subject="SCIENCE")
+    assert not [c for c in tricky if c["status"] == "fail"]

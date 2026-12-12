@@ -27,7 +27,7 @@ def _staff(ctx: UserContext) -> None:
 @router.get("/atlas/questions/subjects")
 def q_subjects_ep(ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
     _staff(ctx)
-    return {"subjects": svc.subjects(s), "ai_available": ai_mod.available()}
+    return {"subjects": svc.subjects(s), "ai_available": ai_mod.available(s)}
 
 
 @router.get("/atlas/questions")
@@ -70,7 +70,7 @@ class ProposeIn(BaseModel):
 @router.post("/atlas/questions/propose")
 def q_propose_ep(body: ProposeIn, ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
     _staff(ctx)
-    if not ai_mod.available():
+    if not ai_mod.available(s):
         raise HTTPException(status_code=503, detail="IA non configurée sur ce serveur")
     try:
         items = svc.propose(s, competency_id=body.competency_id, n=body.n, actor=ctx.user_id)

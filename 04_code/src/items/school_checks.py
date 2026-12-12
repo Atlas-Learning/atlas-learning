@@ -98,8 +98,14 @@ def compute_answer(stem: str) -> Optional[Dict[str, object]]:
     return None
 
 
+# Matières dont Atlas sait recalculer la réponse depuis l'énoncé (PPCM, fractions…).
+COMPUTED_SUBJECTS = frozenset({"MATH"})
+
+
 def run_checks(*, stem_en: str, answer: str, answer_format: str, options: Optional[List[str]] = None,
-               stem_ar: Optional[str] = None) -> List[Dict[str, object]]:
+               stem_ar: Optional[str] = None, subject: str = "MATH") -> List[Dict[str, object]]:
+    """Contrôles d'un brouillon. Hors maths (F6), Atlas ne recalcule pas la réponse : le
+    contrôle `answer_reviewer` (information) rappelle qu'un relecteur la vérifiera."""
     checks: List[Dict[str, object]] = []
     answer = (answer or "").strip()
     fmt = (answer_format or "").upper()
@@ -111,8 +117,10 @@ def run_checks(*, stem_en: str, answer: str, answer_format: str, options: Option
     if fmt == "NUMERIC" and val is None:
         checks.append({"key": "numeric_format", "status": "fail", "detail": answer})
 
-    comp = compute_answer(stem_en)
-    if comp is None:
+    comp = compute_answer(stem_en) if subject in COMPUTED_SUBJECTS else None
+    if subject not in COMPUTED_SUBJECTS:
+        checks.append({"key": "answer_reviewer", "status": "info", "detail": None})
+    elif comp is None:
         checks.append({"key": "answer_computed", "status": "info", "detail": None})
     elif val is None and fmt != "SHORT":
         checks.append({"key": "answer_computed", "status": "fail",

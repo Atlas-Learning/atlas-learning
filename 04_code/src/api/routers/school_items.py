@@ -22,6 +22,7 @@ from src.api import school_items_service as svc
 from src.api.deps import get_context, get_db, get_live_school
 from src.audit import log_action
 from src.models.base import ItemOrigin, Role, utcnow
+from src.models.competency import Competency
 from src.models.item import Item
 from src.models.session import AssessmentSession
 from src.rbac.authz import UserContext, is_super
@@ -35,6 +36,7 @@ class DraftIn(BaseModel):
     answer: str
     options: Optional[List[str]] = None
     stem_ar: Optional[str] = None
+    competency_id: Optional[uuid.UUID] = None   # F6 : la matière de la compétence choisit les contrôles
 
 
 class SchoolItemIn(DraftIn):
@@ -69,11 +71,16 @@ def _out(s: Session, ctx: UserContext, it: Item) -> dict:
 
 
 @router.post("/school-items/check")
-def school_item_check_draft_ep(body: DraftIn, ctx: UserContext = Depends(get_context)):
+def school_item_check_draft_ep(body: DraftIn, ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
     if not ctx.has(Role.TEACHER, Role.DEPT_LEAD, Role.SUPER_ADMIN):
         raise HTTPException(status_code=403, detail="réservé aux enseignants")
+    subject = "MATH"
+    if body.competency_id is not None:
+        comp = s.get(Competency, body.competency_id)
+        if comp is not None:
+            subject = comp.subject or "MATH"
     return svc.check_draft(stem_en=body.stem_en, answer=body.answer, answer_format=body.answer_format,
-                           options=body.options, stem_ar=body.stem_ar)
+                           options=body.options, stem_ar=body.stem_ar, subject=subject)
 
 
 @router.post("/school-items", status_code=201)

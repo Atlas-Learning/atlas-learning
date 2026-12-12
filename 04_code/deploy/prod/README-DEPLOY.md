@@ -154,9 +154,11 @@ nécessite une instance de démo avec `PROVISION_ON_BOOT=1`, cf. §3) :
 - **Keycloak derrière proxy** : `KC_HOSTNAME=https://AUTH_DOMAIN` + `KC_PROXY_HEADERS=xforwarded`
   (déjà posés). Si boucle de redirection https, vérifier que Caddy transmet `X-Forwarded-Proto`.
 - **GROQ_API_KEY** vide = OK (démo) ; requis seulement pour *générer/traduire* des items (console arabe « Proposer »).
-- **ANTHROPIC_API_KEY** vide = OK : l'import de programmes par fichier marche sans. Renseignée, elle active
-  l'import depuis un document (F5) et les exercices proposés par l'IA (F6), réservés au staff Atlas.
-  Après l'avoir ajoutée à `.env` : `docker compose up -d backend` (recrée le conteneur avec la variable).
+- **Clé d'IA** : à saisir de préférence dans l'app, écran super admin « AI settings » (`/super/ai`) :
+  chiffrée en base, vérifiée auprès du fournisseur, jamais réaffichée. Elle active l'import depuis un
+  document (F5) et les exercices proposés par l'IA (F6). `ANTHROPIC_API_KEY` dans `.env` reste un repli
+  (`docker compose up -d backend` après l'ajout). Pour chiffrer avec une clé dédiée plutôt qu'avec
+  `AUTH_SECRET`, définir `ATLAS_SECRETS_KEY` (clé Fernet) ; changer l'une ou l'autre oblige à ressaisir la clé.
 - **POSTMARK_TOKEN** vide = aucun email (liens magiques parents non envoyés) ; brancher Postmark/Resend pour la prod réelle.
 - **Données réelles** : `PROVISION_ON_BOOT=0` est le défaut — la démo n'est injectée que si tu
   passes explicitement à `1` (cf. §3), et il faut remettre `0` ensuite.

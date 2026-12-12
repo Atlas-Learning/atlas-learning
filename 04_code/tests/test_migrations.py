@@ -974,3 +974,26 @@ def test_0044_item_origin_f6_reversible():
         else:
             os.environ["DATABASE_URL"] = old_env
         os.unlink(tmp.name)
+
+
+def test_0045_ai_credential_reversible():
+    tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False); tmp.close()
+    url = f"sqlite:///{tmp.name}"
+    old_env = os.environ.get("DATABASE_URL")
+    os.environ["DATABASE_URL"] = url
+    try:
+        cfg = _alembic_cfg()
+        command.upgrade(cfg, "0044_item_origin_f6")
+        engine = sa.create_engine(url)
+        command.upgrade(cfg, "0045_ai_credential")
+        assert "ai_credential" in sa.inspect(engine).get_table_names()
+        command.downgrade(cfg, "0044_item_origin_f6")
+        assert "ai_credential" not in sa.inspect(engine).get_table_names()
+        command.upgrade(cfg, "head")
+        engine.dispose()
+    finally:
+        if old_env is None:
+            os.environ.pop("DATABASE_URL", None)
+        else:
+            os.environ["DATABASE_URL"] = old_env
+        os.unlink(tmp.name)

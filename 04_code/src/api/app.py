@@ -1079,7 +1079,7 @@ def me(ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
 
     def _cls_payload(cls: Classroom) -> dict:
         return {"id": str(cls.id), "name": cls.name, "school_id": str(cls.school_id),
-                "grade": cls.grade}
+                "grade": cls.grade, "subject": cls.subject or "MATH"}
 
     classrooms = []
     # enseignant : ses classes ; dept_lead : les classes de ses niveaux (refonte A1)
@@ -2668,6 +2668,7 @@ from src.api.routers import console as _r_console  # noqa: E402
 from src.api.routers import homework as _r_homework  # noqa: E402
 from src.api.routers import curriculum_import as _r_imports  # noqa: E402
 from src.api.routers import atlas_items as _r_atlas_items  # noqa: E402
+from src.api.routers import ai_settings as _r_ai_settings  # noqa: E402
 
 app.include_router(_r_department.router)
 app.include_router(_r_school.router)
@@ -2681,6 +2682,7 @@ app.include_router(_r_console.router)
 app.include_router(_r_homework.router)
 app.include_router(_r_imports.router)
 app.include_router(_r_atlas_items.router)
+app.include_router(_r_ai_settings.router)
 
 
 _static = Path(__file__).resolve().parent / "static"

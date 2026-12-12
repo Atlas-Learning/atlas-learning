@@ -137,3 +137,8 @@ Toute nouvelle table qui porte un `student_id` doit être couverte par la suppre
 ## 0044 — Exercices hors maths (F6)
 
 - `item_origin` gagne `authored` (question écrite par le staff Atlas) et `ai_proposed` (proposée par l'IA pour une compétence existante). Aucune table ne change. `provenance.author_id` porte l'auteur (règle des quatre yeux), `provenance.ai_model` / `requested_by` la proposition IA.
+
+## 0045 — Clé d'IA saisie dans l'interface
+
+- `ai_credential` : `scope` (`platform` | `school`), `school_id` (portée école, Q31), `provider` (`anthropic`), `key_encrypted` (Fernet), `key_hint` (4 derniers caractères), `model`, `status` (`unverified` | `valid` | `invalid`), `last_error`, `last_checked_at`, `created_by`, `created_at`, `updated_at`.
+- La clé en clair n'est jamais renvoyée par l'API ni écrite dans `audit_log`. Changer `ATLAS_SECRETS_KEY` ou `AUTH_SECRET` la rend illisible : l'écran demande de la ressaisir.

@@ -48,9 +48,10 @@ def _bytes(body: UploadIn) -> bytes:
 
 
 @router.get("/super/imports/capabilities")
-def import_caps_ep(ctx: UserContext = Depends(get_context)):
+def import_caps_ep(ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
     _super(ctx)
-    return {"ai_available": ai_mod.available(), "ai_model": ai_mod.model_name() if ai_mod.available() else None,
+    on = ai_mod.available(s)
+    return {"ai_available": on, "ai_model": ai_mod.model_name(s) if on else None,
             "file_types": [".json", ".csv"], "document_types": list(ai_mod.DOCUMENT_TYPES)}
 
 
@@ -77,7 +78,7 @@ def import_file_ep(body: UploadIn, ctx: UserContext = Depends(get_context), s: S
 def import_document_ep(body: UploadIn, ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
     """Document → brouillon proposé par l'IA. Synchrone : peut prendre quelques minutes."""
     _super(ctx)
-    if not ai_mod.available():
+    if not ai_mod.available(s):
         raise HTTPException(status_code=503, detail="IA non configurée sur ce serveur")
     try:
         imp = svc.create_from_document(s, subject=body.subject.strip().upper(), filename=body.filename,

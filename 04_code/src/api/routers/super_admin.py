@@ -51,6 +51,12 @@ def _subject(s: Session, code: str) -> dict:
     return {"code": code, **names}
 
 
+@router.get("/subjects")
+def subjects_ep(ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+    """Noms EN/AR des matières (F6, formulaire enseignant). Aucune donnée d'école : tout compte connecté."""
+    return {"subjects": [{"code": c, "name_en": en, "name_ar": ar} for c, en, ar in all_subjects(s)]}
+
+
 @router.get("/super/subjects")
 def super_subjects_ep(ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
     _super(ctx)

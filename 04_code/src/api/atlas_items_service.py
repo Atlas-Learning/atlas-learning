@@ -65,7 +65,7 @@ def coverage(s: Session, subject: str) -> dict:
                 by[cid]["in_review"] += n
             elif status == ItemStatus.QUARANTINED:
                 by[cid]["quarantined"] += n
-    return {"subject": subj, "ai_available": ai_mod.available(), "skills": [
+    return {"subject": subj, "ai_available": ai_mod.available(s), "skills": [
         {"id": str(c.id), "code": c.code, "label_en": c.label_en, "label_ar": c.label_ar, "grade": c.grade, **by[c.id]}
         for c in comps]}
 
@@ -125,7 +125,7 @@ def create(s: Session, *, competency_id: uuid.UUID, data: dict, actor: uuid.UUID
 
 def propose(s: Session, *, competency_id: uuid.UUID, n: int, actor: uuid.UUID) -> List[Item]:
     comp = _competency(s, competency_id)
-    if not ai_mod.available():
+    if not ai_mod.available(s):
         raise QuestionError("IA non configurée sur ce serveur (ANTHROPIC_API_KEY)")
     n = max(1, min(int(n), MAX_PROPOSE))
     existing = [(c or {}).get("stem", "") for (c,) in s.execute(
@@ -134,7 +134,7 @@ def propose(s: Session, *, competency_id: uuid.UUID, n: int, actor: uuid.UUID) -
     instruction = ai_mod.propose_instruction(
         subject_name=names["name_en"], code=comp.code, label_en=comp.label_en, label_ar=comp.label_ar,
         grade=comp.grade, description=comp.description, existing=[e for e in existing if e], n=n)
-    client = ai_mod.get_client()
+    client = ai_mod.get_client(s)
     raw = ai_mod.parse_output(client.propose(instruction=instruction))
     if not isinstance(raw, dict) or not isinstance(raw.get("items"), list):
         raise ai_mod.ImportAIError("sortie de l'IA inattendue")

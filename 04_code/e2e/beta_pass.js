@@ -621,6 +621,37 @@ function latestEmailTo(addr) {
     await bothLangs(browser, T.rev, "/ops/questions", row, "F6-questions");
   });
 
+  // ---------- Formulaire enseignant hors maths + clé d'IA dans l'interface ----------
+  await step("F6b", async () => {
+    const row = "F6b";
+    // 4B passe temporairement en sciences (matière importée en F5), puis revient aux maths
+    const sw = await api(T.ops, `/console/classrooms/${cls}`, { method: "PATCH", body: JSON.stringify({ subject: "SCIENCE" }) });
+    record(row, "F6b · 4B passe en sciences (console)", sw.status === 200, String(sw.status));
+    const b = await open(browser, T.prof, "en", "/teacher/lessons/new");
+    await b.page.waitForTimeout(1500);
+    const skills = await b.page.locator("#b-skill option").allTextContents();
+    record(row, "F6b · le formulaire liste les compétences de sciences", skills.some((x) => /states of matter/i.test(x)), skills.slice(0, 3).join(" | "));
+    await b.page.locator("#b-skill").selectOption({ index: 1 });
+    await b.page.locator("#b-stem").fill("How many states of matter are there?");
+    await b.page.locator("#b-answer").fill("3");
+    await b.page.waitForTimeout(1200);
+    record(row, "F6b · contrôle « Atlas only computes maths answers »", await b.page.evaluate(() => /only computes maths answers/.test(document.body.innerText)));
+    await inspect(b.page, row, "F6b builder science en", b.errors);
+    await shot(b.page, "F6b-builder-science-en");
+    await b.ctx.close();
+    await bothLangs(browser, T.prof, "/teacher/lessons/new", row, "F6b-builder");
+    await api(T.ops, `/console/classrooms/${cls}`, { method: "PATCH", body: JSON.stringify({ subject: "MATH" }) });
+
+    record(row, "F6b · réglage de la clé réservé au super admin", (await api(T.it, "/super/ai")).status === 403);
+    await bothLangs(browser, T.ops, "/super/ai", row, "F6b-ai-empty");
+    const put = await api(T.ops, "/super/ai", { method: "PUT", body: JSON.stringify({ api_key: "sk-ant-demo-not-a-real-key-0000WXYZ" }) });
+    record(row, "F6b · clé enregistrée, jamais renvoyée", put.status === 200 && !JSON.stringify(put.body).includes("not-a-real-key") && put.body.key.hint === "…WXYZ",
+      put.body.key && put.body.key.status);
+    await bothLangs(browser, T.ops, "/super/ai", row, "F6b-ai-set");
+    const del = await api(T.ops, "/super/ai", { method: "DELETE" });
+    record(row, "F6b · clé supprimée", del.status === 200 && del.body.key === null);
+  });
+
   // ---------- O4 linguiste ----------
   await step("O4", async () => { await bothLangs(browser, T.ling, "/linguist", "O4", "O4-linguist"); });
 

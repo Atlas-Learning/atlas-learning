@@ -120,7 +120,10 @@ function UploadCard({ mode, subject, accept, title, help, disabledNote }: {
       <h2 className="text-[17px] font-semibold text-sand-800">{title}</h2>
       <p className="mt-1 text-[15px] text-sand-500">{help}</p>
       {off ? (
-        <p className="mt-4 text-[15px] font-semibold text-sand-800">{disabledNote}</p>
+        <>
+          <p className="mt-4 text-[15px] font-semibold text-sand-800">{disabledNote}</p>
+          <Link href="/super/ai" className="mt-2 inline-block text-[15px] font-semibold text-brand-600 hover:underline">{t("ai.setup")}</Link>
+        </>
       ) : (
         <>
           <input ref={input} type="file" accept={accept} className="sr-only" aria-label={`${title} · ${t("imp.choose")}`}

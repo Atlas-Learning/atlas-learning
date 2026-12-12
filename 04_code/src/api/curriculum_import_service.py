@@ -101,10 +101,10 @@ def create_from_document(s: Session, *, subject: str, filename: str, data: bytes
                          actor: uuid.UUID) -> CurriculumImport:
     """Document → IA → brouillon. Seul le document part vers l'IA (aucune donnée d'élève)."""
     names = _subject(s, subject)
-    if not ai_mod.available():
+    if not ai_mod.available(s):
         raise ImportError_("IA non configurée sur ce serveur (ANTHROPIC_API_KEY)")
     block = ai_mod.document_block(filename, data)
-    client = ai_mod.get_client()
+    client = ai_mod.get_client(s)
     raw = client.extract(subject_code=subject, subject_name=names["name_en"], document=block)
     try:
         payload = normalize(ai_mod.parse_output(raw))

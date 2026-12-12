@@ -98,9 +98,9 @@ def _content(stem: str, answer: str, options: Optional[List[str]]) -> dict:
 
 
 def check_draft(*, stem_en: str, answer: str, answer_format: str, options: Optional[List[str]] = None,
-                stem_ar: Optional[str] = None) -> dict:
+                stem_ar: Optional[str] = None, subject: str = "MATH") -> dict:
     checks = school_checks.run_checks(stem_en=stem_en, answer=answer, answer_format=answer_format,
-                                      options=options, stem_ar=stem_ar)
+                                      options=options, stem_ar=stem_ar, subject=subject)
     return {"checks": checks, "blocking": bool(school_checks.blocking(checks))}
 
 
@@ -117,7 +117,8 @@ def create_item(s: Session, ctx: UserContext, *, school_id: uuid.UUID, competenc
     comp = s.get(Competency, competency_id)
     if comp is None:
         raise SchoolItemError("compétence inconnue : un exercice est toujours rattaché à une compétence")
-    res = check_draft(stem_en=stem_en, answer=answer, answer_format=fmt.value, options=options, stem_ar=stem_ar)
+    res = check_draft(stem_en=stem_en, answer=answer, answer_format=fmt.value, options=options, stem_ar=stem_ar,
+                      subject=comp.subject or "MATH")
     if res["blocking"]:
         raise SchoolItemError("contrôles bloquants : " + ", ".join(c["key"] for c in school_checks.blocking(res["checks"])))
     content_ar = None

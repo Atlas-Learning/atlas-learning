@@ -48,6 +48,15 @@ function Builder() {
     return Array.from(ids.entries()).map(([id, name]) => ({ id, name }));
   }, [me]);
 
+  // F6 : matières des classes de l'enseignant (les maths par défaut) ; la liste des compétences
+  // et les contrôles suivent la matière choisie.
+  const subjects = useMemo(() => {
+    const set = new Set<string>((me?.classrooms ?? []).map((c) => c.subject ?? "MATH"));
+    if (set.size === 0) set.add("MATH");
+    return Array.from(set).sort((a, b) => (a === "MATH" ? -1 : b === "MATH" ? 1 : a.localeCompare(b)));
+  }, [me]);
+  const [subject, setSubject] = useState<string>("MATH");
+  const [subjectNames, setSubjectNames] = useState<Record<string, { en: string; ar: string }>>({});
   const [nodes, setNodes] = useState<GraphNode[]>([]);
   const [schoolId, setSchoolId] = useState<string>("");
   const [competencyId, setCompetencyId] = useState<string>(search.get("competency") ?? "");
@@ -64,9 +73,20 @@ function Builder() {
   const [minResponses, setMinResponses] = useState(30);
 
   useEffect(() => {
-    api.competencies().then((r) => setNodes(r.nodes.sort((a, b) => a.grade - b.grade || a.code.localeCompare(b.code)))).catch(() => setNodes([]));
     api.schoolItems().then((r) => setMinResponses(r.min_responses)).catch(() => undefined);   // seuil Q7
+    api.subjectNames().then((r) => setSubjectNames(Object.fromEntries(r.subjects.map((x) => [x.code, { en: x.name_en, ar: x.name_ar }]))))
+      .catch(() => undefined);
   }, []);
+  useEffect(() => {
+    if (!subjects.includes(subject)) setSubject(subjects[0]);
+  }, [subjects, subject]);
+  useEffect(() => {
+    api.competencies({ subject }).then((r) => {
+      const sorted = r.nodes.sort((a, b) => a.grade - b.grade || a.code.localeCompare(b.code));
+      setNodes(sorted);
+      setCompetencyId((cur) => (sorted.some((n) => n.id === cur) ? cur : ""));
+    }).catch(() => setNodes([]));
+  }, [subject]);
   useEffect(() => {
     if (!schoolId && schools[0]) setSchoolId(schools[0].id);
   }, [schools, schoolId]);
@@ -82,7 +102,8 @@ function Builder() {
     }
     const h = setTimeout(() => {
       api
-        .schoolItemCheck({ answer_format: format, stem_en: stemEn, answer, options: format === "MCQ" ? options : undefined, stem_ar: stemAr || undefined })
+        .schoolItemCheck({ answer_format: format, stem_en: stemEn, answer, options: format === "MCQ" ? options : undefined,
+          stem_ar: stemAr || undefined, competency_id: competencyId || undefined })
         .then((r) => {
           setChecks(r.checks);
           setBlocking(r.blocking);
@@ -91,7 +112,7 @@ function Builder() {
     }, 350);
     return () => clearTimeout(h);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stemEn, answer, optionsText, format, stemAr]);
+  }, [stemEn, answer, optionsText, format, stemAr, competencyId]);
 
   async function save() {
     setBusy(true);
@@ -129,6 +150,16 @@ function Builder() {
         <section className="space-y-6 rounded-2xl bg-white p-6 ring-1 ring-sand-200">
           <div className="grid gap-6 sm:grid-cols-2">
             <div>
+              {subjects.length > 1 && (
+                <div className="mb-4">
+                  <label htmlFor="b-subject" className={LABEL}>{t("builder.subject")}</label>
+                  <select id="b-subject" value={subject} onChange={(e) => setSubject(e.target.value)} className={INPUT}>
+                    {subjects.map((c) => (
+                      <option key={c} value={c}>{subjectNames[c] ? (lang === "ar" ? subjectNames[c].ar : subjectNames[c].en) : c}</option>
+                    ))}
+                  </select>
+                </div>
+              )}
               <label htmlFor="b-skill" className={LABEL}>{t("builder.skill")}</label>
               <select id="b-skill" value={competencyId} onChange={(e) => setCompetencyId(e.target.value)} className={INPUT}>
                 <option value="">{t("builder.skill.pick")}</option>

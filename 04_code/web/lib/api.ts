@@ -315,7 +315,8 @@ export const api = {
     },
   ) => request<TenantPilot>(`/ops/tenants/${organizationId}/pilot`, { method: "PATCH", body: JSON.stringify(body) }),
   // Refonte phase E — items d'école, builder, question de sortie.
-  schoolItemCheck: (body: { answer_format: string; stem_en: string; answer: string; options?: string[]; stem_ar?: string }) =>
+  subjectNames: () => request<{ subjects: { code: string; name_en: string; name_ar: string }[] }>("/subjects"),
+  schoolItemCheck: (body: { answer_format: string; stem_en: string; answer: string; options?: string[]; stem_ar?: string; competency_id?: string }) =>
     request<{ checks: SchoolItemCheck[]; blocking: boolean }>("/school-items/check", { method: "POST", body: JSON.stringify(body) }),
   schoolItemCreate: (body: {
     school_id: string;
@@ -516,6 +517,11 @@ export const api = {
     request<{ item_id: string; status: string }>("/atlas/questions", { method: "POST", body: JSON.stringify(body) }),
   questionPropose: (competency_id: string, n = 3) =>
     request<{ item_ids: string[]; n: number }>("/atlas/questions/propose", { method: "POST", body: JSON.stringify({ competency_id, n }) }),
+  aiState: () => request<AIState>("/super/ai"),
+  aiSetKey: (body: { provider: string; api_key: string; model?: string }) =>
+    request<AIState>("/super/ai", { method: "PUT", body: JSON.stringify(body) }),
+  aiCheck: () => request<AIState>("/super/ai/check", { method: "POST" }),
+  aiDelete: () => request<AIState>("/super/ai", { method: "DELETE" }),
   importCaps: () => request<ImportCaps>("/super/imports/capabilities"),
   imports: () => request<{ imports: CurriculumImportRow[] }>("/super/imports"),
   importFile: (body: { subject: string; filename: string; content_b64: string }) =>
@@ -597,6 +603,15 @@ export interface ConsolePerson extends ConsolePersonRef {
   deleted: boolean; created_at: string | null; memberships: ConsoleMembership[];
   classes: { id: string; name: string; grade: number | null; school: string | null }[];
   student: { id: string; school: string | null } | null; history: ConsoleHistory[];
+}
+
+// Clé d'IA saisie par le super admin
+export interface AIState {
+  providers: string[]; default_model: string; env_key_present: boolean; active_source: "ui" | "env" | null;
+  key: null | {
+    provider: string; hint: string; status: "unverified" | "valid" | "invalid"; model: string | null;
+    last_error: string | null; readable: boolean; last_checked_at: string | null; updated_at: string | null;
+  };
 }
 
 // F6 · Questions hors maths

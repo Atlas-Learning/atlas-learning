@@ -5,9 +5,10 @@ par le super admin (PDF, Word, texte) et le nom de la matière ; elle PROPOSE un
 (compétences, prérequis, questions) qui passe par la revue humaine, puis linguistique, avant
 toute mesure. Les questions publiées entrent au statut `ai_generated` (invariant 6).
 
-Activation : `ANTHROPIC_API_KEY` dans l'environnement du serveur (jamais en dur). Modèle :
-`ATLAS_IMPORT_MODEL` (défaut `claude-opus-5-5`). Le SDK `anthropic` est importé paresseusement :
-la CI (Python 3.9) et les tests tournent sans lui, avec `FakeImportClient`.
+Activation : clé saisie et vérifiée par le super admin dans l'interface (`/super/ai`, chiffrée
+en base, `src/imports/credentials.py`), ou à défaut `ANTHROPIC_API_KEY` dans l'environnement.
+Modèle : celui choisi avec la clé, sinon `ATLAS_IMPORT_MODEL`, sinon `claude-opus-5-5`. Le SDK
+`anthropic` est importé paresseusement : la CI (Python 3.9) et les tests tournent sans lui.
 """
 from __future__ import annotations
 
@@ -28,13 +29,10 @@ class ImportAIError(RuntimeError):
     """L'IA n'a pas pu produire de brouillon (refus, sortie tronquée, JSON illisible)."""
 
 
-def model_name() -> str:
-    return os.environ.get("ATLAS_IMPORT_MODEL") or DEFAULT_MODEL
-
-
-def ai_available() -> bool:
-    import src.config  # noqa: F401  charge 04_code/.env en dev (l'environnement réel prime)
-    return bool(os.environ.get("ANTHROPIC_API_KEY"))
+def model_name(s=None) -> str:
+    from src.imports import credentials
+    r = credentials.resolve(s)
+    return (r.model if r and r.model else None) or os.environ.get("ATLAS_IMPORT_MODEL") or DEFAULT_MODEL
 
 
 # ---------- Document → bloc de contenu ----------
@@ -189,11 +187,11 @@ class AnthropicImportClient:
     """Appel réel à Claude : sortie JSON imposée par schéma, réflexion adaptative, streaming
     (sorties longues), repli serveur en cas de refus (`fallbacks: "default"`)."""
 
-    def __init__(self, model: Optional[str] = None):
+    def __init__(self, *, api_key: str, model: Optional[str] = None):
         import anthropic  # import paresseux : absent en CI (Python 3.9)
 
-        self.model = model or model_name()
-        self._client = anthropic.Anthropic(timeout=900.0)
+        self.model = model or os.environ.get("ATLAS_IMPORT_MODEL") or DEFAULT_MODEL
+        self._client = anthropic.Anthropic(api_key=api_key, timeout=900.0)
 
     def extract(self, *, subject_code: str, subject_name: str, document: dict) -> str:
         with self._client.beta.messages.stream(
@@ -265,14 +263,21 @@ def set_client(client: Optional[ImportClient]) -> None:
     _override = client
 
 
-def get_client() -> ImportClient:
+def get_client(s=None) -> ImportClient:
     if _override is not None:
         return _override
-    return AnthropicImportClient()
+    from src.imports import credentials
+    r = credentials.resolve(s)
+    if r is None:
+        raise ImportAIError("IA non configurée sur ce serveur")
+    return AnthropicImportClient(api_key=r.key, model=r.model)
 
 
-def available() -> bool:
-    return _override is not None or ai_available()
+def available(s=None) -> bool:
+    if _override is not None:
+        return True
+    from src.imports import credentials
+    return credentials.resolve(s) is not None
 
 
 def parse_output(text: str) -> dict:

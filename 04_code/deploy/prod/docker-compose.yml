@@ -92,6 +92,7 @@ services:
       # F5/F6 : import de programmes et propositions d'exercices par l'IA (vide = désactivé).
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       ATLAS_IMPORT_MODEL: ${ATLAS_IMPORT_MODEL:-claude-opus-5-5}
+      ATLAS_SECRETS_KEY: ${ATLAS_SECRETS_KEY:-}
       POSTMARK_TOKEN: ${POSTMARK_TOKEN:-}
       EMAIL_FROM: ${EMAIL_FROM:-no-reply@${APP_DOMAIN}}
       # 0 par défaut : ne JAMAIS semer la démo en prod sans opt-in explicite (.env).

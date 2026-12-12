@@ -103,7 +103,10 @@ glossaire, libellés d'alignement), avec colonnes de verdict. Régénérée par
 - [ ] Relecture arabe des libellés `q.*` et `review.src.new`.
 - [ ] Un membre de l'équipe pédagogique écrit une question de sciences, un autre l'approuve dans la file de revue, le linguiste valide l'arabe, le super admin l'active ; un élève d'une classe de sciences la reçoit en check-in.
 - [ ] « Propose 3 with AI » sur un vrai serveur avec `ANTHROPIC_API_KEY` : qualité des questions, arabe, distracteurs plausibles. Non vérifié ici (pas de clé).
-- [ ] Le formulaire d'écriture des enseignants (builder, phase E) affiche des contrôles pensés pour les maths (calcul de la réponse) : à revoir quand des écoles enseigneront une autre matière `[À CLARIFIER]`.
+- [x] Formulaire des enseignants hors maths : contrôles selon la matière, sélecteur de matière (2026-12-12).
+- [ ] Relecture arabe des libellés `builder.subject`, `builder.check.answer_reviewer` et `ai.*`.
+- [ ] Un enseignant d'une classe de sciences écrit un exercice dans le builder : liste de compétences de sciences, aucun « calcul » proposé par Atlas.
+- [ ] Clé d'IA : le super admin colle sa vraie clé sur `/super/ai`, « Save and check » doit afficher « Valid » ; l'import depuis un document et « Propose 3 with AI » s'activent. Vérifier ensuite qu'une clé révoquée côté Anthropic passe à « Refused » avec « Check again ».
 
 ## Vérification en navigateur (EN et AR, RTL)
 

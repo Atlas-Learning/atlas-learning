@@ -331,9 +331,9 @@ function latestEmailTo(addr) {
       await page.getByRole("button", { name: "Record decision" }).click();
       await page.waitForTimeout(1200);
       record(row, "C1 · décision consignée et affichée", await page.evaluate(() => document.body.innerText.includes("Beta pass: teach equivalence")));
-      const months = await page.locator("select").first().locator("option").count();
+      const months = await page.locator("main select").first().locator("option").count();
       if (months > 1) {
-        await page.locator("select").first().selectOption({ index: 1 });
+        await page.locator("main select").first().selectOption({ index: 1 });
         await page.waitForTimeout(1200);
         record(row, "C1 · sélecteur de mois change la revue", page.url().includes("month="), page.url());
       }
@@ -418,7 +418,7 @@ function latestEmailTo(addr) {
     const row = "E7";
     await bothLangs(browser, T.prof, "/teacher/lessons", row, "E7-library");
     const { ctx, page, errors } = await open(browser, T.prof, "en", "/teacher/lessons/new");
-    await page.locator("select").first().selectOption({ index: 5 });
+    await page.locator("main select").first().selectOption({ index: 5 });
     await page.getByRole("radio", { name: "Multiple choice" }).click();
     await page.locator("textarea").first().fill("What is 1/3 + 1/6?");
     await page.locator("textarea").nth(1).fill("1/2\n2/4\n2/9");

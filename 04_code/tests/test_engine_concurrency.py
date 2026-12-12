@@ -48,8 +48,11 @@ CONTENT = {"stem": "q", "options": ["1/4", "3/4"], "answer": "3/4"}
 PG_URL = os.environ.get("ATLAS_TEST_PG_URL")
 
 
-def _setup(item_status=ItemStatus.ACTIVE):
-    """École + élève + compétences A→B + 1 item sur B (statut paramétrable)."""
+def _setup(item_status=ItemStatus.ACTIVE, spare=False):
+    """École + élève + compétences A→B + 1 item sur B (statut paramétrable).
+
+    `spare` ajoute un second item sur B : la session reste ouverte après la première réponse
+    (une session n'est plus prolongée en resservant un item déjà répondu)."""
     engine = make_engine("sqlite://")
     Base.metadata.create_all(engine)
     s = Session(engine)
@@ -67,7 +70,12 @@ def _setup(item_status=ItemStatus.ACTIVE):
     item = Item(competency_id=b.id, content_en=dict(CONTENT), content_ar=None,
                 answer_format=AnswerFormat.MCQ, difficulty_prior=1500.0,
                 difficulty_elo=1500.0, status=item_status)
-    s.add(item); s.commit()
+    s.add(item)
+    if spare:   # plus éloigné en difficulté, donc servi après
+        s.add(Item(competency_id=b.id, content_en=dict(CONTENT), content_ar=None,
+                   answer_format=AnswerFormat.MCQ, difficulty_prior=1900.0,
+                   difficulty_elo=1900.0, status=item_status))
+    s.commit()
     return s, school, student, a, b, item
 
 
@@ -82,7 +90,7 @@ def test_response_id_deterministe():
 
 def test_double_submit_un_seul_effet_et_409():
     # 2× submit_response sur le même item → 1 seul effet Elo + AlreadyAnswered (409 API)
-    s, school, student, a, b, item = _setup()
+    s, school, student, a, b, item = _setup(spare=True)
     sess = start_session(s, student_id=student.id, school_id=school.id)
     submit_response(s, sess, item_id=item.id, is_correct=True)
     ab1 = s.get(StudentCompetencyAbility, (student.id, b.id)).ability_elo
@@ -102,7 +110,7 @@ def test_rejeu_garde_contournee_reste_idempotent():
     # Depuis la revue 2026-07-08, ce rejeu répond en plus 409 UNIFORME
     # (AlreadyAnswered, comme le rejeu tardif) — sémantique déterministe,
     # zéro entrée AuditLog dupliquée (cf. session_service.submit_response).
-    s, school, student, a, b, item = _setup()
+    s, school, student, a, b, item = _setup(spare=True)
     sess = start_session(s, student_id=student.id, school_id=school.id)
     submit_response(s, sess, item_id=item.id, is_correct=True)
     ab1 = s.get(StudentCompetencyAbility, (student.id, b.id)).ability_elo

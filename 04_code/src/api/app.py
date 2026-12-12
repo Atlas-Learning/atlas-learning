@@ -1123,8 +1123,11 @@ def me(ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
         if org is not None and org.deleted_at is None:
             organizations.append({"id": str(org.id), "name": org.name})
 
+    me_user = s.get(AppUser, ctx.user_id)
     return {
         "user_id": str(ctx.user_id),
+        # Refonte G1 : affiché dans le menu du compte (l'utilisateur voit son propre e-mail).
+        "email": me_user.email if me_user is not None else None,
         "roles": sorted(r.value for r in ctx.roles),
         "schools": schools,
         "classrooms": classrooms,

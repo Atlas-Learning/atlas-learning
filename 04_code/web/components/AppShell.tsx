@@ -7,7 +7,7 @@ import { useLang } from "@/components/LanguageProvider";
 import { Loading, cx } from "@/components/ui";
 import { api, ApiError, clearToken, getToken } from "@/lib/api";
 import type { Me } from "@/lib/types";
-import { DictKey } from "@/lib/i18n";
+import { DictKey, fill } from "@/lib/i18n";
 
 const MeCtx = createContext<Me | null>(null);
 export const useMe = () => useContext(MeCtx);
@@ -17,49 +17,115 @@ interface NavItem {
   key: DictKey;
 }
 
-function navFor(me: Me): NavItem[] {
+interface NavSection {
+  /** Libellé de contexte au-dessus des entrées (école, organisation, équipe Atlas). */
+  label?: string;
+  items: NavItem[];
+}
+
+/**
+ * Refonte G1 (« Règles d'interface ») : barre du haut pour l'enseignant, l'élève et le parent
+ * (trois entrées au plus, sélecteur de classe ou d'enfant) ; barre latérale avec sections pour
+ * la direction, le coordinateur, le groupe, l'IT et l'équipe Atlas.
+ */
+const SIDE_ROLES = ["ped_admin", "dept_lead", "group_admin", "it_admin", "content_reviewer", "linguist", "super_admin"];
+
+export function shellKind(me: Me): "top" | "side" {
+  return me.roles.some((r) => SIDE_ROLES.includes(r)) ? "side" : "top";
+}
+
+/** Classe courante de l'enseignant : celle de l'URL si elle lui appartient, sinon la première. */
+function currentClassId(me: Me, pathname: string): string | null {
+  const m = pathname.match(/^\/teacher\/([0-9a-f-]{36})/);
+  if (m && me.classrooms.some((c) => c.id === m[1])) return m[1];
+  return me.classrooms[0]?.id ?? null;
+}
+
+function topNav(me: Me, pathname: string): NavItem[] {
   const r = new Set(me.roles);
   const items: NavItem[] = [];
   if (r.has("teacher")) {
-    const cls = me.classrooms[0];
-    if (cls) {
-      items.push({ href: `/teacher/${cls.id}/week`, key: "nav.week" });
-      items.push({ href: `/teacher/${cls.id}`, key: "nav.class" });
+    const cid = currentClassId(me, pathname);
+    if (cid) {
+      items.push({ href: `/teacher/${cid}/week`, key: "nav.week" });
+      items.push({ href: `/teacher/${cid}`, key: "nav.class" });
     }
+    items.push({ href: "/teacher/lessons", key: "nav.exercises" });
   }
-  // Refonte phase E : bibliothèque d'exercices de l'école (enseignant, coordinateur).
-  if (r.has("teacher") || r.has("dept_lead")) items.push({ href: "/teacher/lessons", key: "nav.exercises" });
-  if (r.has("ped_admin") || r.has("super_admin")) {
+  return items;
+}
+
+function sideNav(me: Me, schoolName: (id: string) => string | undefined): NavSection[] {
+  const r = new Set(me.roles);
+  const sections: NavSection[] = [];
+  if (r.has("ped_admin")) {
     const school = me.schools[0];
-    if (school) {
-      items.push({ href: `/admin/${school.id}`, key: "nav.school" });
-      items.push({ href: `/admin/${school.id}/classes`, key: "nav.classes" });
-      items.push({ href: `/admin/${school.id}/report`, key: "nav.report" });
-    }
+    if (school) sections.push({ label: school.name, items: [
+      { href: `/admin/${school.id}`, key: "nav.school" },
+      { href: `/admin/${school.id}/classes`, key: "nav.classes" },
+      { href: `/admin/${school.id}/report`, key: "nav.report" },
+    ] });
   }
-  // Refonte A1 : coordinateur (ses niveaux dans son école) et groupe scolaire (ses écoles).
   if (r.has("dept_lead")) {
     const schoolId = me.department_scopes[0]?.school_id;
+    const items: NavItem[] = [];
     if (schoolId) items.push({ href: `/department/${schoolId}`, key: "nav.department" });
+    items.push({ href: "/teacher/lessons", key: "nav.exercises" });
+    sections.push({ label: schoolId ? schoolName(schoolId) : undefined, items });
+  }
+  if (r.has("teacher") && !r.has("dept_lead")) {
+    const cid = me.classrooms[0]?.id;
+    const items: NavItem[] = [];
+    if (cid) items.push({ href: `/teacher/${cid}/week`, key: "nav.week" }, { href: `/teacher/${cid}`, key: "nav.class" });
+    items.push({ href: "/teacher/lessons", key: "nav.exercises" });
+    sections.push({ items });
   }
   if (r.has("group_admin")) {
     const org = me.organizations[0];
-    if (org) items.push({ href: `/group/${org.id}`, key: "nav.group" });
+    if (org) sections.push({ label: org.name, items: [{ href: `/group/${org.id}`, key: "nav.group" }] });
   }
-  if (r.has("it_admin")) items.push({ href: "/it", key: "nav.security" });
+  if (r.has("it_admin")) {
+    sections.push({ label: me.organizations[0]?.name, items: [
+      { href: "/it", key: "nav.security" },
+      { href: "/it/data", key: "nav.data" },
+    ] });
+  }
+  const atlas: NavItem[] = [];
   if (r.has("content_reviewer") || r.has("super_admin")) {
-    items.push({ href: "/ops/review", key: "nav.review" });
-    items.push({ href: "/ops/lessons", key: "nav.lessons" });
+    atlas.push({ href: "/ops/review", key: "nav.review" }, { href: "/ops/lessons", key: "nav.lessons" });
   }
-  // Refonte C3 : import et mapping des curriculums — opération Atlas (Q14), super admin seul.
-  if (r.has("super_admin")) items.push({ href: "/ops/curricula", key: "nav.curricula" });
-  // Refonte D6 : écoles et pilotes — vue commerciale de l'équipe Atlas.
-  if (r.has("super_admin")) items.push({ href: "/ops/tenants", key: "nav.tenants" });
-  if (r.has("linguist")) items.push({ href: "/linguist", key: "nav.linguist" });
-  if (r.has("student") && me.own_student_id) items.push({ href: "/student", key: "nav.session" });
-  if (r.has("parent") && me.child_student_ids[0])
-    items.push({ href: `/parent/${me.child_student_ids[0]}`, key: "nav.trajectory" });
-  return items;
+  // Refonte C3 / D6 : curriculums, écoles et pilotes — opérations Atlas, super admin seul.
+  if (r.has("super_admin")) atlas.push({ href: "/ops/curricula", key: "nav.curricula" }, { href: "/ops/tenants", key: "nav.tenants" });
+  if (r.has("linguist")) atlas.push({ href: "/linguist", key: "nav.linguist" });
+  if (atlas.length) sections.push({ label: "__atlas__", items: atlas });
+  if (r.has("super_admin") && !r.has("ped_admin")) {
+    const school = me.schools[0];
+    if (school) sections.push({ label: school.name, items: [
+      { href: `/admin/${school.id}`, key: "nav.school" },
+      { href: `/admin/${school.id}/classes`, key: "nav.classes" },
+      { href: `/admin/${school.id}/report`, key: "nav.report" },
+    ] });
+  }
+  return sections;
+}
+
+/**
+ * Un seul élément actif, toujours : l'entrée dont l'adresse est le plus long préfixe du chemin.
+ * Exception enseignant : groupe, preuve et check-in relèvent de « This week ».
+ */
+export function activeHref(items: NavItem[], pathname: string): string | null {
+  const teacher = pathname.match(/^(\/teacher\/[0-9a-f-]{36})\/(week|actions|checkin)(\/|$)/);
+  if (teacher) {
+    const week = items.find((it) => it.href === `${teacher[1]}/week`);
+    if (week) return week.href;
+  }
+  let best: string | null = null;
+  for (const it of items) {
+    if (pathname === it.href || pathname.startsWith(it.href + "/")) {
+      if (!best || it.href.length > best.length) best = it.href;
+    }
+  }
+  return best;
 }
 
 export function AppShell({ children, narrow }: { children: React.ReactNode; narrow?: boolean }) {
@@ -88,113 +154,282 @@ export function AppShell({ children, narrow }: { children: React.ReactNode; narr
   if (error) return <CenterMessage>{error}</CenterMessage>;
   if (!me) return <FullLoading />;
 
+  const width = narrow ? "max-w-2xl" : "max-w-6xl";
   return (
     <MeCtx.Provider value={me}>
-      <div className="min-h-screen bg-sand-50">
-        <Header me={me} />
-        <main className={cx("mx-auto px-4 py-6 sm:px-6", narrow ? "max-w-2xl" : "max-w-6xl")}>
-          {children}
-        </main>
-      </div>
+      {shellKind(me) === "side" ? (
+        <div className="min-h-screen bg-sand-50 md:flex">
+          <Sidebar me={me} />
+          <main className={cx("mx-auto w-full px-4 py-8 sm:px-8", width)}>{children}</main>
+        </div>
+      ) : (
+        <div className="min-h-screen bg-sand-50">
+          <TopBar me={me} />
+          <main className={cx("mx-auto px-4 py-8 sm:px-6", width)}>{children}</main>
+        </div>
+      )}
     </MeCtx.Provider>
   );
 }
 
-function Header({ me }: { me: Me }) {
-  const { t, toggle, lang } = useLang();
-  const router = useRouter();
-  const pathname = usePathname();
-  const items = navFor(me);
+function useDemo() {
   const [demo, setDemo] = useState(false);
   useEffect(() => {
     api.authProviders().then((r) => setDemo(!!r.dev_login)).catch(() => setDemo(false));
   }, []);
+  return demo;
+}
 
-  function signOut() {
+function useSignOut() {
+  const router = useRouter();
+  return () => {
     clearToken();
     router.replace("/login");
+  };
+}
+
+function NavLink({ item, active, block }: { item: NavItem; active: boolean; block?: boolean }) {
+  const { t } = useLang();
+  if (block) {
+    return (
+      <Link
+        href={item.href}
+        aria-current={active ? "page" : undefined}
+        className={cx(
+          "block rounded-xl px-3 py-2.5 text-[15px] font-semibold transition-colors",
+          active ? "bg-brand-50 text-brand-600" : "text-sand-800 hover:bg-sand-50",
+        )}
+      >
+        {t(item.key)}
+      </Link>
+    );
   }
-
   return (
-    <header className="sticky top-0 z-20 border-b border-sand-200 bg-white/90 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3 sm:px-6">
-        <Link href="/" className="flex items-center gap-2">
-          <Logo />
-          <span className="font-semibold text-brand-800">{t("app.name")}</span>
-        </Link>
+    <Link
+      href={item.href}
+      aria-current={active ? "page" : undefined}
+      className={cx(
+        "-mb-px flex h-16 items-center whitespace-nowrap border-b-2 px-2 text-[15px] font-semibold transition-colors",
+        active ? "border-brand-600 text-brand-600" : "border-transparent text-sand-500 hover:text-sand-800",
+      )}
+    >
+      {t(item.key)}
+    </Link>
+  );
+}
 
-        <nav className="ms-2 hidden items-center gap-1 sm:flex">
-          {items.map((it) => {
-            const active = it.key === "nav.class"
-              ? pathname === it.href || (pathname.startsWith(it.href + "/") && !pathname.startsWith(it.href + "/week") && !pathname.includes("/checkin/") && !pathname.includes("/actions/"))
-              : pathname === it.href || pathname.startsWith(it.href + "/");
-            return (
-              <Link
-                key={it.href}
-                href={it.href}
-                className={cx(
-                  "rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
-                  active ? "bg-brand-50 text-brand-700" : "text-sand-500 hover:bg-sand-100 hover:text-sand-700",
-                )}
-              >
-                {t(it.key)}
-              </Link>
-            );
-          })}
+function Brand({ compact }: { compact?: boolean }) {
+  const { t } = useLang();
+  return (
+    <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label={t("app.name")}>
+      <Logo />
+      {/* Sur téléphone, le logo seul : la barre garde la place du sélecteur et du compte. */}
+      <span className={cx("text-[17px] font-semibold text-sand-800", compact && "hidden sm:inline")}>{t("app.name")}</span>
+    </Link>
+  );
+}
+
+function LangSwitch({ className }: { className?: string }) {
+  const { toggle, lang } = useLang();
+  return (
+    <button onClick={toggle} className={cx("text-[15px] text-sand-800 hover:text-brand-600", className)} aria-label="Switch language">
+      {lang === "en" ? "العربية" : "English"}
+    </button>
+  );
+}
+
+function TopBar({ me }: { me: Me }) {
+  const { t } = useLang();
+  const pathname = usePathname();
+  const signOut = useSignOut();
+  const items = topNav(me, pathname);
+  const active = activeHref(items, pathname);
+  const isStudent = me.roles.includes("student") && !me.roles.includes("teacher") && !me.roles.includes("parent");
+  return (
+    <header className="sticky top-0 z-20 border-b border-sand-200 bg-white">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:gap-6 sm:px-6">
+        <Brand compact />
+        {me.roles.includes("teacher") && me.classrooms.length > 0 && <ClassSwitcher me={me} />}
+        {me.roles.includes("parent") && me.child_student_ids.length > 0 && <ChildSwitcher me={me} />}
+        <nav className="hidden items-stretch gap-5 sm:flex">
+          {items.map((it) => <NavLink key={it.href} item={it} active={it.href === active} />)}
         </nav>
-
-        <div className="ms-auto flex items-center gap-2">
-          <button
-            onClick={toggle}
-            className="rounded-lg px-3 py-1.5 text-sm font-medium text-sand-600 ring-1 ring-sand-300 hover:bg-sand-50"
-            aria-label="Switch language"
-          >
-            {lang === "en" ? "العربية" : "English"}
-          </button>
-          {demo && (
-            <button
-              onClick={signOut}
-              className="rounded-lg bg-gold-50 px-3 py-1.5 text-sm font-medium text-gold-700 ring-1 ring-gold-200 hover:bg-gold-100"
-            >
-              {t("persona.switch")}
+        <div className="ms-auto flex items-center gap-3 sm:gap-4">
+          <LangSwitch />
+          {isStudent ? (
+            <button onClick={signOut} className="text-[15px] font-semibold text-sand-800 hover:text-brand-600">
+              {t("nav.signout")}
             </button>
+          ) : (
+            <AccountMenu me={me} />
           )}
-          <button
-            onClick={signOut}
-            className="rounded-lg px-3 py-1.5 text-sm text-sand-500 hover:bg-sand-100 hover:text-sand-700"
-          >
-            {t("nav.signout")}
-          </button>
         </div>
       </div>
-
-      {/* Nav mobile (sous le header). */}
       {items.length > 0 && (
-        <nav className="flex gap-1 overflow-x-auto border-t border-sand-100 px-4 py-2 sm:hidden">
-          {items.map((it) => {
-            const active = pathname === it.href || pathname.startsWith(it.href + "/");
-            return (
-              <Link
-                key={it.href}
-                href={it.href}
-                className={cx(
-                  "whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium",
-                  active ? "bg-brand-50 text-brand-700" : "text-sand-500",
-                )}
-              >
-                {t(it.key)}
-              </Link>
-            );
-          })}
+        <nav className="flex gap-5 overflow-x-auto border-t border-sand-200 px-4 sm:hidden">
+          {items.map((it) => <NavLink key={it.href} item={it} active={it.href === active} />)}
         </nav>
       )}
     </header>
   );
 }
 
+function AccountMenu({ me }: { me: Me }) {
+  const { t } = useLang();
+  const demo = useDemo();
+  const signOut = useSignOut();
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="relative">
+      <button
+        onClick={() => setOpen((o) => !o)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={t("shell.account")}
+        className="grid h-11 w-11 place-items-center rounded-full bg-white text-sand-800 ring-1 ring-sand-200 hover:bg-sand-50"
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+          <circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" strokeLinecap="round" />
+        </svg>
+      </button>
+      {open && (
+        <div role="menu" className="absolute end-0 top-12 z-30 w-64 rounded-2xl bg-white p-2 ring-1 ring-sand-200 shadow-lift">
+          {me.email && <p className="truncate px-3 py-2 text-sm text-sand-500">{me.email}</p>}
+          {demo && (
+            <button role="menuitem" onClick={signOut} className="block w-full rounded-xl px-3 py-2.5 text-start text-[15px] text-sand-800 hover:bg-sand-50">
+              {t("persona.switch")}
+            </button>
+          )}
+          <button role="menuitem" onClick={signOut} className="block w-full rounded-xl px-3 py-2.5 text-start text-[15px] text-sand-800 hover:bg-sand-50">
+            {t("nav.signout")}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+const SELECT_CLASS =
+  "min-h-[44px] appearance-none rounded-xl bg-white py-2 pe-10 ps-4 text-[15px] font-semibold text-sand-800 ring-1 ring-sand-200 hover:bg-sand-50";
+
+function Chevron() {
+  return (
+    <svg className="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 text-sand-800" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <path d="M6 9l6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/** Sélecteur de classe : garde la même page (semaine, classe…) pour la classe choisie. */
+function ClassSwitcher({ me }: { me: Me }) {
+  const { t } = useLang();
+  const router = useRouter();
+  const pathname = usePathname();
+  const current = currentClassId(me, pathname);
+  function go(id: string) {
+    // Même écran pour la classe choisie : « My class » et fiche élève → classe, le reste → semaine.
+    const m = pathname.match(/^\/teacher\/[0-9a-f-]{36}(\/.*)?$/);
+    const sub = m ? m[1] ?? "" : null;
+    router.push(`/teacher/${id}${sub === "" || (sub && sub.startsWith("/s/")) ? "" : "/week"}`);
+  }
+  return (
+    <div className="relative">
+      <select aria-label={t("shell.class.pick")} value={current ?? ""} onChange={(e) => go(e.target.value)} className={SELECT_CLASS}>
+        {me.classrooms.map((c) => (
+          <option key={c.id} value={c.id}>{fill(t("shell.class"), { name: c.name })}</option>
+        ))}
+      </select>
+      <Chevron />
+    </div>
+  );
+}
+
+/** Sélecteur d'enfant (fratries) : prénom venu de l'IdP de l'école (G0). */
+function ChildSwitcher({ me }: { me: Me }) {
+  const { t } = useLang();
+  const router = useRouter();
+  const pathname = usePathname();
+  const [kids, setKids] = useState<{ student_id: string; label: string }[]>([]);
+  useEffect(() => {
+    api.parentChildren().then((r) => setKids(r.children)).catch(() => setKids([]));
+  }, []);
+  const m = pathname.match(/^\/parent\/([0-9a-f-]{36})/);
+  const current = m?.[1] ?? me.child_student_ids[0];
+  if (kids.length === 0) return null;
+  return (
+    <div className="relative">
+      <select aria-label={t("shell.child.pick")} value={current} onChange={(e) => router.push(`/parent/${e.target.value}`)} className={SELECT_CLASS}>
+        {kids.map((k) => <option key={k.student_id} value={k.student_id}>{k.label}</option>)}
+      </select>
+      <Chevron />
+    </div>
+  );
+}
+
+function Sidebar({ me }: { me: Me }) {
+  const { t } = useLang();
+  const pathname = usePathname();
+  const demo = useDemo();
+  const signOut = useSignOut();
+  const schoolName = (id: string) => me.schools.find((x) => x.id === id)?.name;
+  const sections = sideNav(me, schoolName);
+  const all = sections.flatMap((x) => x.items);
+  const active = activeHref(all, pathname);
+  const label = (l?: string) => (l === "__atlas__" ? t("nav.section.atlas") : l);
+  return (
+    <>
+      {/* Mobile : barre compacte avec les entrées en ligne. */}
+      <header className="sticky top-0 z-20 border-b border-sand-200 bg-white md:hidden">
+        <div className="flex h-16 items-center gap-3 px-4">
+          <Brand compact />
+          <div className="ms-auto flex items-center gap-4">
+            <LangSwitch />
+            <AccountMenu me={me} />
+          </div>
+        </div>
+        <nav className="flex gap-1 overflow-x-auto border-t border-sand-200 px-2 py-2">
+          {all.map((it) => (
+            <Link key={it.href} href={it.href} aria-current={it.href === active ? "page" : undefined}
+              className={cx("whitespace-nowrap rounded-xl px-3 py-2 text-sm font-semibold",
+                it.href === active ? "bg-brand-50 text-brand-600" : "text-sand-800")}>
+              {t(it.key)}
+            </Link>
+          ))}
+        </nav>
+      </header>
+      {/* Bureau : barre latérale fixe. */}
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-e border-sand-200 bg-white px-4 py-6 md:flex">
+        <div className="px-2"><Brand /></div>
+        <nav className="mt-8 flex-1 space-y-6 overflow-y-auto">
+          {sections.map((sec, i) => (
+            <div key={i}>
+              {label(sec.label) && <p className="mb-2 px-3 text-sm text-sand-500">{label(sec.label)}</p>}
+              <div className="space-y-1">
+                {sec.items.map((it) => <NavLink key={it.href} item={it} active={it.href === active} block />)}
+              </div>
+            </div>
+          ))}
+        </nav>
+        <div className="space-y-1 border-t border-sand-200 pt-4">
+          {me.email && <p className="truncate px-3 pb-1 text-xs text-sand-500">{me.email}</p>}
+          <LangSwitch className="block w-full rounded-xl px-3 py-2.5 text-start hover:bg-sand-50" />
+          {demo && (
+            <button onClick={signOut} className="block w-full rounded-xl px-3 py-2.5 text-start text-[15px] text-sand-800 hover:bg-sand-50">
+              {t("persona.switch")}
+            </button>
+          )}
+          <button onClick={signOut} className="block w-full rounded-xl px-3 py-2.5 text-start text-[15px] text-sand-500 hover:bg-sand-50">
+            {t("nav.signout")}
+          </button>
+        </div>
+      </aside>
+    </>
+  );
+}
+
 export function Logo() {
   return (
-    <span className="grid h-7 w-7 place-items-center rounded-lg bg-brand-600 text-white">
+    <span className="grid h-8 w-8 place-items-center rounded-lg bg-brand-600 text-white">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
         <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" strokeLinejoin="round" />
         <path d="M12 8v8M8 10v4M16 10v4" strokeLinecap="round" />

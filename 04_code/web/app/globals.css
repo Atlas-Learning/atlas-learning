@@ -67,7 +67,18 @@ html[lang="ar"] {
   animation: fadeUp 0.35s ease-out both;
 }
 
-/* Estimé (invariant 3/9) : hachure, jamais une couleur pleine. */
-.hatch-estimated {
-  background-image: repeating-linear-gradient(45deg, rgba(154, 148, 137, 0.22) 0 3px, transparent 3px 7px);
+/* Estimé (invariant 3/9) : hachure, jamais une couleur pleine.
+   Refonte G1 : la hachure se pose sur la couleur de l'état (teal, ambre) ou sur le sable. */
+.hatch-estimated,
+.hatch-sand {
+  background-color: #f5f3ee;
+  background-image: repeating-linear-gradient(135deg, #bdb5a6 0 2px, transparent 2px 6px);
+}
+.hatch-teal {
+  background-color: #e9f6f4;
+  background-image: repeating-linear-gradient(135deg, #2a9d8f 0 2px, transparent 2px 6px);
+}
+.hatch-amber {
+  background-color: #fcf3e3;
+  background-image: repeating-linear-gradient(135deg, #e09a2b 0 2px, transparent 2px 6px);
 }

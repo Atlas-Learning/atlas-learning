@@ -143,7 +143,8 @@ def next_item(s: Session, session: AssessmentSession, config: StopConfig = StopC
         return {"done": True, "reason": session.stop_reason}
 
     candidates, states_by_id, items, hard_prereqs = _build(s, session)
-    n_served = len(_seen_item_ids(s, session.id))
+    seen = _seen_item_ids(s, session.id)
+    n_served = len(seen)
     # ensure_utc : started_at relu de SQLite est naïf (convention UTC) → sans
     # normalisation, la soustraction aware − naïf lèverait TypeError.
     elapsed = (utcnow() - ensure_utc(session.started_at)).total_seconds()
@@ -151,7 +152,12 @@ def next_item(s: Session, session: AssessmentSession, config: StopConfig = StopC
     if decision.stop:
         return _finish(s, session, decision.reason)
 
-    comp, item_id = select_next(candidates, items, _seen_item_ids(s, session.id),
+    # Une session n'accepte qu'UNE réponse par item (contrainte unique, AlreadyAnswered) : on ne
+    # propose donc au moteur que les items pas encore servis. Sans ce filtre, le repli « tout vu
+    # → répétition » de pick_item servait un item déjà répondu et l'élève restait bloqué (409).
+    # Une compétence épuisée sort des candidats ; plus rien → arrêt standard « no_items ».
+    fresh_items = [it for it in items if it.item_id not in seen]
+    comp, item_id = select_next(candidates, fresh_items, seen,
                                 hard_prereqs=hard_prereqs, states_by_id=states_by_id)
     if item_id is None:
         return _finish(s, session, "no_items")

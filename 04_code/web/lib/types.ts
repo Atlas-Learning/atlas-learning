@@ -2,6 +2,7 @@
 
 export interface Me {
   user_id: string;
+  email: string | null;
   roles: string[];
   schools: { id: string; name: string }[];
   classrooms: { id: string; name: string; school_id: string; grade?: number | null }[];

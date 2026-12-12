@@ -134,7 +134,7 @@ def _play(client, tok, student_id, locale):
             break
         iid = uuid.UUID(nxt["item_id"])
         if iid in served:
-            break   # petit pool : la sélection autorise la répétition, le submit la refuse (409)
+            raise AssertionError(f"item resservi dans la même session : {iid}")
         served.add(iid)
         nxt = client.post(f"/sessions/{sid}/responses",
                           json={"item_id": nxt["item_id"], "selected": ANSWER, "lang": locale},
@@ -159,5 +159,29 @@ def test_english_session_pool_is_unchanged():
     try:
         served_en = _play(client, ids["su"], ids["student"], "en")
         assert {ids["ok"], ids["unvalidated"]} <= served_en
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_small_pool_session_ends_instead_of_repeating_an_item():
+    # Régression (refonte G1, démo) : quand tous les items d'une compétence ont été servis, la
+    # session ne doit pas en resservir un (le submit le refuserait, 409) ; elle s'arrête.
+    client, engine, ids = _client()
+    try:
+        r = client.post("/sessions", json={"student_id": str(ids["student"]), "locale": "en"}, headers=_h(ids["su"]))
+        sid = r.json()["session_id"]
+        served = []
+        nxt = client.get(f"/sessions/{sid}/next-item", headers=_h(ids["su"])).json()
+        for _ in range(30):
+            if nxt["done"]:
+                break
+            served.append(nxt["item_id"])
+            resp = client.post(f"/sessions/{sid}/responses",
+                               json={"item_id": nxt["item_id"], "selected": ANSWER, "lang": "en"},
+                               headers=_h(ids["su"]))
+            assert resp.status_code == 200, resp.text
+            nxt = resp.json()
+        assert nxt["done"] is True
+        assert len(served) == len(set(served))
     finally:
         app.dependency_overrides.clear()

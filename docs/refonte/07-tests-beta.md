@@ -30,6 +30,11 @@ glossaire, libellés d'alignement), avec colonnes de verdict. Régénérée par
 - [ ] Sur un vrai tenant Google : le prénom apparaît après la première synchro, avant toute connexion de l'élève.
 - [ ] Projection d'un check-in : aucune tuile ne montre de prénom.
 
+## Fondations UI (G1)
+
+- [ ] Relecture arabe des nouveaux libellés (lignes ajoutées à `relecture-arabe.csv`) : rôles cibles (« المسؤول التربوي في أطلس », « المسؤول اللغوي في أطلس », « مسؤول المدرسة », « المسؤول التربوي في المدرسة », « مسؤول تقنية المعلومات », « المسؤول العام »), barre de navigation, sélecteurs de classe et d'enfant, interrupteur (« مفعّل » / « متوقف »).
+- [ ] Juger à l'œil la nouvelle palette et les deux gabarits (barre du haut, barre latérale) en EN et en AR, sur ordinateur et téléphone.
+
 ## Vérification en navigateur (EN et AR, RTL)
 
 | Écran | Route | Compte de test |

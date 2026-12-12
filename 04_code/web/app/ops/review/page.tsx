@@ -204,6 +204,7 @@ function Detail({ itemId, onChanged }: { itemId: string; onChanged: () => void }
   const act = (a: ReviewAction) => {
     switch (a) {
       case "approve":
+      case "promote_school":   // phase E3 : item d'école → revue (garde du seuil Q7 côté serveur)
         return run(async () => void (await api.itemTransition(d.item_id, "human_reviewed")), a);
       case "quarantine":
         return run(async () => void (await api.itemTransition(d.item_id, "quarantined", reason || undefined)), a);

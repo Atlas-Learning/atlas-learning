@@ -67,6 +67,26 @@ class SmtpEmailSender:
             server.send_message(msg)
 
 
+class FileEmailSender:
+    """DEV / tests bêta uniquement : écrit chaque e-mail dans `EMAIL_OUTBOX_DIR` (un .eml par envoi)
+    au lieu de l'envoyer. Sert de « SMTP factice » pour dérouler les liens magiques et les messages
+    (famille, plan) en local. Jamais en production (refusé par `build_email_sender`)."""
+    def __init__(self, directory: str, from_addr: str = "atlas-dev@localhost"):
+        self._dir, self._from = directory, from_addr
+        os.makedirs(directory, exist_ok=True)
+
+    def send(self, *, to: str, subject: str, html: str, text: str = "") -> None:
+        import time
+        import uuid as _uuid
+        msg = MIMEMultipart("alternative")
+        msg["Subject"], msg["From"], msg["To"] = subject, self._from, to
+        msg.attach(MIMEText(text or _strip_html(html), "plain", "utf-8"))
+        msg.attach(MIMEText(html, "html", "utf-8"))
+        name = f"{time.strftime('%Y%m%dT%H%M%S')}-{_uuid.uuid4().hex[:8]}.eml"
+        with open(os.path.join(self._dir, name), "wb") as fh:
+            fh.write(msg.as_bytes())
+
+
 class PostmarkSender:
     """Provider transactionnel (API HTTP, alternatif). Autres providers = même Protocol."""
     def __init__(self, token: str, from_addr: str, *, timeout: float = 15.0):
@@ -89,6 +109,7 @@ def build_email_sender() -> EmailSender:
 
     SMTP (prod ATLAS) : SMTP_HOST + SMTP_USERNAME + SMTP_PASSWORD + EMAIL_FROM.
     Postmark (alternatif) : POSTMARK_TOKEN + EMAIL_FROM.
+    Dev / tests bêta : EMAIL_OUTBOX_DIR → un fichier .eml par envoi (refusé en prod).
     Sinon Noop (dev / non configuré) — n'envoie rien, ne casse rien.
     """
     from_addr = os.environ.get("EMAIL_FROM")
@@ -101,4 +122,9 @@ def build_email_sender() -> EmailSender:
     token = os.environ.get("POSTMARK_TOKEN")
     if token and from_addr:
         return PostmarkSender(token, from_addr)
+    outbox = os.environ.get("EMAIL_OUTBOX_DIR")
+    if outbox:
+        if os.environ.get("ATLAS_ENV", "dev").lower() in ("prod", "production"):
+            raise RuntimeError("EMAIL_OUTBOX_DIR est réservé au développement (ATLAS_ENV=prod)")
+        return FileEmailSender(outbox, from_addr or "atlas-dev@localhost")
     return NoopEmailSender()

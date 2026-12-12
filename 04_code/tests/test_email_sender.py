@@ -118,3 +118,24 @@ def test_weekly_plan_email_template_is_bilingual_and_links_each_class():
     assert "https://app.atlas/teacher/c1/week" in html and "https://app.atlas/teacher/c2/week" in html
     assert "2 actions." in html and "1 action." in html and 'dir="rtl"' in html
     assert "4B: 2 action(s)" in text and "5A: 1 action(s)" in text
+
+
+def test_file_outbox_sender_for_dev_and_refused_in_prod(tmp_path, monkeypatch):
+    """Tests bêta : EMAIL_OUTBOX_DIR écrit un .eml par envoi en dev ; jamais en production."""
+    import email
+    from src.notify.email import FileEmailSender, build_email_sender
+    for k in ("SMTP_HOST", "SMTP_USERNAME", "SMTP_PASSWORD", "POSTMARK_TOKEN", "EMAIL_FROM"):
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setenv("EMAIL_OUTBOX_DIR", str(tmp_path))
+    monkeypatch.setenv("ATLAS_ENV", "dev")
+    sender = build_email_sender()
+    assert isinstance(sender, FileEmailSender)
+    sender.send(to="a@b.io", subject="Lien / رابط", html="<p>https://x/login?token=abc</p>")
+    files = list(tmp_path.glob("*.eml"))
+    assert len(files) == 1
+    msg = email.message_from_bytes(files[0].read_bytes())
+    assert msg["To"] == "a@b.io" and "رابط" in str(email.header.make_header(email.header.decode_header(msg["Subject"])))
+    monkeypatch.setenv("ATLAS_ENV", "prod")
+    import pytest
+    with pytest.raises(RuntimeError):
+        build_email_sender()

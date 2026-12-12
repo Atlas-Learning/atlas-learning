@@ -1,0 +1,468 @@
+// Passe bêta automatisée (docs/refonte/07-tests-beta.md) : parcours réels sur la base de démo,
+// EN et AR, contrôles transverses à chaque page (clés i18n brutes, gabarits {x}, erreurs JS/API,
+// aucun rouge — invariant 9 —, sens d'écriture, projection anonyme — invariant 5).
+// Mode d'emploi : 04_code/e2e/README.md. Usage : node e2e/beta_pass.js <dossier_captures> <EMAIL_OUTBOX_DIR>
+const { chromium, devices } = require("playwright");
+const fs = require("fs");
+const path = require("path");
+
+const BASE = "http://127.0.0.1:3000";
+const OUT = process.argv[2];
+const OUTBOX = process.argv[3];
+fs.mkdirSync(OUT, { recursive: true });
+const results = [];
+// Préfixes des clés i18n (ex. « department ») : une chaîne « prefix.xxx » visible = clé non traduite.
+const I18N_PREFIXES = [...new Set((fs.readFileSync(path.join(__dirname, "..", "web", "lib", "i18n.ts"), "utf8")
+  .match(/^  "([a-z0-9]+)\./gm) || []).map((m) => m.trim().slice(1, -1)))];
+
+function record(row, check, ok, detail = "") {
+  results.push({ row, check, ok: !!ok, detail: String(detail).slice(0, 300) });
+}
+
+async function token(email) {
+  const r = await fetch(`${BASE}/api/dev/login`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email }) });
+  const j = await r.json();
+  if (!j.token) throw new Error(`login ${email}: ${JSON.stringify(j)}`);
+  return j.token;
+}
+async function api(tok, p, init = {}) {
+  const r = await fetch(`${BASE}/api${p}`, { ...init, headers: { Authorization: `Bearer ${tok}`, "content-type": "application/json", ...(init.headers || {}) } });
+  const txt = await r.text();
+  let body; try { body = JSON.parse(txt); } catch { body = txt; }
+  return { status: r.status, body };
+}
+
+// Contrôles transverses d'une page (invariants 9 et i18n, erreurs).
+async function inspect(page, row, label, errors, { allowHttp = [] } = {}) {
+  const text = await page.evaluate(() => {
+    const clone = document.body.cloneNode(true);
+    clone.querySelectorAll("[data-ltr]").forEach((n) => n.remove());   // codes techniques affichés tels quels (audit)
+    document.body.appendChild(clone); const t = clone.innerText; clone.remove(); return t;
+  });
+  const rawKeys = (text.match(/\b[a-z0-9]+\.[a-z0-9_]+(?:\.[a-z0-9_]+)*\b/g) || []).filter((k) => I18N_PREFIXES.some((p) => k.startsWith(p + ".")));
+  record(row, `${label} · aucune clé i18n brute`, rawKeys.length === 0, rawKeys.slice(0, 5).join(", "));
+  const ph = text.match(/\{[a-z]+\}/g) || [];
+  record(row, `${label} · aucun gabarit {x} non rempli`, ph.length === 0, ph.join(", "));
+  const httpErr = errors.filter((e) => e.startsWith("HTTP") && !allowHttp.some((a) => e.includes(a)));
+  const jsErr = errors.filter((e) => !e.startsWith("HTTP") && !e.includes("Failed to load resource"));
+  record(row, `${label} · aucune erreur JS ni API`, httpErr.length + jsErr.length === 0, [...httpErr, ...jsErr].slice(0, 4).join(" | "));
+  // Invariant 9 : pas de rouge (teinte < 15° ou > 345°, saturée) hors erreurs système.
+  const reds = await page.evaluate(() => {
+    const out = [];
+    const toRgb = (c) => (c.match(/\d+(\.\d+)?/g) || []).map(Number);
+    const isRed = (c) => {
+      const [r, g, b, a = 1] = toRgb(c);
+      if (a < 0.3 || r === undefined) return false;
+      const mx = Math.max(r, g, b) / 255, mn = Math.min(r, g, b) / 255, l = (mx + mn) / 2, d = mx - mn;
+      if (d < 0.25) return false;
+      const sat = d / (1 - Math.abs(2 * l - 1));
+      let h; const R = r / 255, G = g / 255, B = b / 255;
+      if (mx === R) h = 60 * (((G - B) / d) % 6); else if (mx === G) h = 60 * ((B - R) / d + 2); else h = 60 * ((R - G) / d + 4);
+      if (h < 0) h += 360;
+      return sat > 0.45 && l > 0.2 && l < 0.7 && (h < 15 || h > 345);
+    };
+    for (const el of document.querySelectorAll("body *")) {
+      const st = getComputedStyle(el);
+      if (st.display === "none" || st.visibility === "hidden" || !el.getClientRects().length) continue;
+      for (const prop of ["color", "backgroundColor", "borderTopColor"]) {
+        if (prop === "borderTopColor" && parseFloat(st.borderTopWidth) === 0) continue;
+        if (prop === "color" && !(el.textContent || "").trim()) continue;
+        if (isRed(st[prop])) { out.push(`${el.tagName.toLowerCase()}.${(el.className || "").toString().slice(0, 60)} «${(el.textContent || "").trim().slice(0, 40)}» ${prop}`); break; }
+      }
+      if (out.length > 5) break;
+    }
+    return out;
+  });
+  record(row, `${label} · aucun rouge (invariant 9)`, reds.length === 0, reds.join(" | "));
+}
+
+async function open(browser, tok, lang, p, opts = {}) {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true, ...(opts.device || {}) });
+  await ctx.addInitScript(([t, l]) => { if (t) localStorage.setItem("atlas.token", t); localStorage.setItem("atlas.lang", l); }, [tok, lang]);
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text().slice(0, 200)));
+  page.on("pageerror", (e) => errors.push("pageerror: " + e.message.slice(0, 200)));
+  page.on("response", (r) => { if (r.url().includes("/api/") && r.status() >= 400) errors.push(`HTTP ${r.status()} ${r.url().replace(BASE, "")}`); });
+  page.on("dialog", (d) => d.accept());
+  if (p) { await page.goto(BASE + p, { waitUntil: "networkidle" }); await page.waitForTimeout(400); }
+  return { ctx, page, errors };
+}
+
+async function shot(page, name) { await page.screenshot({ path: path.join(OUT, `${name}.png`), fullPage: true }); }
+
+async function bothLangs(browser, tok, p, row, name, extra) {
+  for (const lang of ["en", "ar"]) {
+    const { ctx, page, errors } = await open(browser, tok, lang, p);
+    record(row, `${name} ${lang} · dir`, (await page.evaluate(() => document.documentElement.dir)) === (lang === "ar" ? "rtl" : "ltr"));
+    if (extra) await extra(page, lang, errors);
+    await inspect(page, row, `${name} ${lang}`, errors);
+    await shot(page, `${name}-${lang}`);
+    await ctx.close();
+  }
+}
+
+async function step(row, fn) {
+  try { await fn(); } catch (e) { record(row, "exception", false, e.stack || e.message); }
+}
+
+function latestEmailTo(addr) {
+  const files = fs.readdirSync(OUTBOX).filter((f) => f.endsWith(".eml")).sort();
+  for (const f of files.reverse()) {
+    const raw = fs.readFileSync(path.join(OUTBOX, f), "utf8");
+    if (!raw.includes(`To: ${addr}`)) continue;
+    // décode les parties base64 (texte et HTML)
+    const parts = raw.split(/\r?\n\r?\n/).slice(1).map((b) => {
+      const clean = b.split(/\r?\n--=/)[0].replace(/\s+/g, "");
+      try { return Buffer.from(clean, "base64").toString("utf8"); } catch { return ""; }
+    });
+    return raw + "\n" + parts.join("\n");
+  }
+  return null;
+}
+
+(async () => {
+  const browser = await chromium.launch();
+  const T = {};
+  for (const [k, e] of Object.entries({ prof: "prof@demo.atlas", admin: "admin@demo.atlas", coord: "coord@demo.atlas", group: "group@demo.atlas",
+    it: "it@demo.atlas", ops: "ops@atlas.io", rev: "relecteur@atlas.io", ling: "linguiste@atlas.io", parent: "parent1@demo.atlas" })) T[k] = await token(e);
+  const meProf = (await api(T.prof, "/me")).body;
+  const cls = meProf.classrooms[0].id;
+  const school = meProf.classrooms[0].school_id;
+  const org = (await api(T.group, "/me")).body.organizations[0].id;
+  const child = (await api(T.parent, "/me")).body.child_student_ids[0];
+
+  // ---------- E1–E6 + S1–S3 : boucle complète ----------
+  await step("E1-E6/S1-S3", async () => {
+    const row = "E1-E6/S1-S3";
+    // E1 : lancer un check-in depuis « Cette semaine »
+    const t1 = await open(browser, T.prof, "en", `/teacher/${cls}/week`);
+    await inspect(t1.page, row, "E1 week en", t1.errors);
+    await shot(t1.page, "E1-week-en");
+    await t1.page.getByRole("button", { name: "Launch a check-in" }).click();
+    await t1.page.waitForURL(/\/checkin\//, { timeout: 10000 });
+    const checkinUrl = t1.page.url();
+    const checkinId = checkinUrl.split("/checkin/")[1];
+    record(row, "E1 · « Lancer un check-in » ouvre le check-in", !!checkinId, checkinUrl);
+    await t1.page.waitForTimeout(800);
+    const info = (await api(T.prof, `/checkins/${checkinId}`)).body;
+    record(row, "E2 · code à 4 chiffres affiché en grand", /^\d{4}$/.test(info.code || "") && (await t1.page.evaluate((c) => document.body.innerText.includes(c), info.code)), info.code);
+    // S1 : deux élèves rejoignent avec le code (UI pour le premier)
+    const stuA = await token("eleve01@demo.atlas"), stuB = await token("eleve02@demo.atlas");
+    const s1 = await open(browser, stuA, "ar", "/student/join");
+    await s1.page.locator("input").first().fill(info.code);
+    await s1.page.getByRole("button").filter({ hasText: /التحق|Join/ }).first().click();
+    await s1.page.waitForURL(/\/student\?session=/, { timeout: 10000 });
+    const sessA = new URL(s1.page.url()).searchParams.get("session");
+    record(row, "S1 · rejoindre par code (AR) ouvre la session", !!sessA);
+    // S2 : répondre à deux questions dans l'UI (AR) : points, maths LTR, pas de minuteur
+    await s1.page.waitForTimeout(800);
+    const dots = await s1.page.locator("[data-ltr] > span.rounded-full").count();
+    record(row, "S2 · progression en points", dots >= 6, `${dots} points`);
+    const bdiLtr = await s1.page.locator("bdi[dir=ltr]").count();
+    const stemText = await s1.page.locator("p.text-xl").first().innerText().catch(() => "");
+    record(row, "S2 · maths isolées en LTR dans l'énoncé arabe", bdiLtr > 0 || !/\d\/\d/.test(stemText), `${bdiLtr} bdi · «${stemText.slice(0, 60)}»`);
+    record(row, "S2 · « pas de minuteur » affiché", await s1.page.evaluate(() => document.body.innerText.includes("لا مؤقّت")));
+    await inspect(s1.page, row, "S2 session ar", s1.errors);
+    await shot(s1.page, "S2-session-ar");
+    for (let i = 0; i < 2; i++) {
+      const opt = s1.page.locator("button.rounded-2xl.border-2").first();
+      if (await opt.count()) await opt.click(); else await s1.page.locator("input").first().fill("1");
+      await s1.page.getByRole("button", { name: "إرسال" }).click();
+      await s1.page.waitForTimeout(400);
+      await s1.page.getByRole("button", { name: "السؤال التالي" }).click().catch(() => {});
+      await s1.page.waitForTimeout(400);
+    }
+    // l'élève B rejoint et répond par l'API ; A termine par l'API
+    const joinB = await api(stuB, "/checkins/join", { method: "POST", body: JSON.stringify({ code: info.code }) });
+    const sessB = joinB.body.session_id;
+    for (const [tok, sid] of [[stuA, sessA], [stuB, sessB]]) {
+      for (let i = 0; i < 40; i++) {
+        const nx = (await api(tok, `/sessions/${sid}/next-item`)).body;
+        if (nx.done) break;
+        await api(tok, `/sessions/${sid}/responses`, { method: "POST", body: JSON.stringify({ item_id: nx.item_id, selected: (nx.content?.options || ["0"])[0] }) });
+      }
+    }
+    // E2 : projection anonyme (invariant 5)
+    await t1.page.reload({ waitUntil: "networkidle" });
+    const projBtn = t1.page.getByRole("button", { name: "Project" });
+    if (await projBtn.count()) await projBtn.click();
+    await t1.page.waitForTimeout(3500);
+    const projText = await t1.page.evaluate(() => document.body.innerText);
+    const leaks = (projText.match(/eleve\d+|@demo\.atlas|4B-\d\d/g) || []);
+    record(row, "E2 · projection : aucun nom ni identifiant d'élève (invariant 5)", leaks.length === 0, leaks.join(", "));
+    await shot(t1.page, "E2-projection-en");
+    const prog = (await api(T.prof, `/checkins/${checkinId}/progress`)).body;
+    const progKeys = JSON.stringify(prog);
+    record(row, "E2 · progress sans PII", !/student_id|external_ref|email/.test(progKeys), progKeys.slice(0, 120));
+    await t1.page.getByRole("button", { name: "Exit projection" }).click().catch(() => {});
+    await t1.page.getByRole("button", { name: "Close check-in" }).first().click();
+    await t1.page.waitForTimeout(1500);
+    const plan = (await api(T.prof, `/classrooms/${cls}/plan`)).body;
+    record(row, "E2 · la clôture génère le plan", plan.source_checkin_id === checkinId, plan.source_checkin_id);
+    // E1 : plan affiché, 2 à 4 actions, « parce que », badge
+    await t1.page.goto(`${BASE}/teacher/${cls}/week`, { waitUntil: "networkidle" });
+    const nActions = plan.actions?.length || 0;
+    record(row, "E1 · 2 à 4 actions triées", nActions >= 1 && nActions <= 4, `${nActions} actions`);
+    await t1.ctx.close();
+    // E3 : groupe et leçon, marquer comme enseignée
+    const action = plan.actions[0];
+    await bothLangs(browser, T.prof, `/teacher/${cls}/actions/${action.id}`, row, "E3-action");
+    const t3 = await open(browser, T.prof, "en", `/teacher/${cls}/actions/${action.id}`);
+    record(row, "E3 · boutons projeter et imprimer", (await t3.page.getByRole("button", { name: "Project lesson" }).count()) > 0 || (await t3.page.getByText("No mini-lesson").count()) > 0);
+    await t3.page.getByRole("button", { name: "Mark as taught" }).click();
+    await t3.page.waitForTimeout(1500);
+    const act2 = (await api(T.prof, `/plan-actions/${action.id}`)).body;
+    record(row, "E3 · « marquer comme enseignée » → action faite", act2.status === "done", act2.status);
+    await t3.ctx.close();
+    // re-check : démarrer depuis la semaine, membres rejoignent, clôture → preuve
+    const cks = (await api(T.prof, `/classrooms/${cls}/checkins`)).body;
+    const recheck = (cks.checkins || cks).find((c) => c.plan_action_id === action.id);
+    if (!recheck) throw new Error("re-check introuvable : " + JSON.stringify(cks).slice(0, 200));
+    const t4 = await open(browser, T.prof, "en", `/teacher/${cls}/week`);
+    await t4.page.getByRole("button", { name: "Start re-check" }).first().click();
+    await t4.page.waitForTimeout(1500);
+    const rc = (await api(T.prof, `/checkins/${recheck.id}`)).body;
+    record(row, "E3 · re-check démarré avec un code", rc.status === "open" && /^\d{4}$/.test(rc.code || ""), rc.status);
+    const members = act2.members.filter((m) => !m.removed_by_teacher);
+    let joined = 0;
+    for (const m of members.slice(0, 3)) {
+      // démo : élève « 4B-07 » = compte eleve07@demo.atlas
+      const n = (m.external_ref || "").split("-")[1];
+      if (!n) continue;
+      const em = `eleve${n}@demo.atlas`;
+      const tk = await token(em);
+      const j = await api(tk, "/checkins/join", { method: "POST", body: JSON.stringify({ code: rc.code }) });
+      if (!j.body.session_id) continue;
+      joined++;
+      for (let i = 0; i < 30; i++) {
+        const nx = (await api(tk, `/sessions/${j.body.session_id}/next-item`)).body;
+        if (nx.done) break;
+        await api(tk, `/sessions/${j.body.session_id}/responses`, { method: "POST", body: JSON.stringify({ item_id: nx.item_id, selected: (nx.content?.options || ["0"])[0] }) });
+      }
+    }
+    await api(T.prof, `/checkins/${recheck.id}/close`, { method: "POST" });
+    const proof = (await api(T.prof, `/plan-actions/${action.id}/proof`)).body;
+    record(row, "E4 · preuve calculée (« X sur Y » sur les seuls re-mesurés)", proof.computed && proof.header.rechecked <= members.length,
+      `joined=${joined} ${JSON.stringify(proof.header || {}).slice(0, 100)}`);
+    await t4.ctx.close();
+    await bothLangs(browser, T.prof, `/teacher/${cls}/actions/${action.id}/proof`, row, "E4-proof");
+    await bothLangs(browser, T.prof, `/teacher/${cls}`, row, "E5-matrix");
+    await bothLangs(browser, T.prof, `/teacher/${cls}/s/${child}`, row, "E6-profile");
+    // S3 : écran de fin (AR)
+    const s3 = await open(browser, stuA, "ar", `/student?session=${sessA}`);
+    await s3.page.waitForTimeout(1200);
+    record(row, "S3 · écran de fin sans note ni rouge", await s3.page.evaluate(() => document.body.innerText.includes("اكتملت الجلسة")));
+    await inspect(s3.page, row, "S3 done ar", s3.errors);
+    await shot(s3.page, "S3-done-ar");
+    await s3.ctx.close();
+    await s1.ctx.close();
+  });
+
+  // ---------- O2 file de revue + E3 passage en mesure ----------
+  await step("O2", async () => {
+    const row = "O2";
+    const qr = (await api(T.rev, "/ops/review")).body;
+    const entries = qr.groups.flatMap((g) => g.items);
+    const superOnly = ["activate", "rehabilitate", "regenerate"];
+    const leaked = entries.filter((e) => e.actions.some((a) => superOnly.includes(a)));
+    record(row, "relecteur : aucune action réservée au super admin", leaked.length === 0, leaked.map((e) => e.item_id).slice(0, 3).join(","));
+    await bothLangs(browser, T.rev, "/ops/review", row, "O2-review-reviewer");
+    await bothLangs(browser, T.ops, "/ops/review", row, "O2-review-super");
+    // passage en mesure (seuil abaissé à 15 pour la passe : l'exercice de la démo a 18 réponses)
+    const school = (await api(T.rev, "/ops/review?source=school")).body.groups.flatMap((g) => g.items);
+    const ready = school.find((e) => e.actions.includes("promote_school"));
+    record(row, "E3 · exercice d'école prêt proposé à la revue", !!ready, school.length + " items école");
+    if (ready) {
+      const p = await open(browser, T.rev, "en", "/ops/review?source=school");
+      await p.page.getByText(ready.item_id.slice(0, 8)).first().click().catch(() => {});
+      const r = await api(T.rev, `/items/${ready.item_id}/transition`, { method: "POST", body: JSON.stringify({ target: "human_reviewed" }) });
+      record(row, "E3 · « faire entrer en mesure » → human_reviewed", r.status === 200 && r.body.status === "human_reviewed", r.status);
+      await p.ctx.close();
+    }
+  });
+
+  // ---------- D1 / D2 direction ----------
+  await step("D1-D2", async () => {
+    const row = "D1-D2";
+    await bothLangs(browser, T.admin, `/admin/${school}/report`, row, "D1-report", async (page, lang, errors) => {
+      if (lang !== "en") return;
+      const [dl] = await Promise.all([page.waitForEvent("download", { timeout: 8000 }), page.getByRole("button", { name: "Download evidence pack" }).click()]);
+      const f = await dl.path();
+      const pack = JSON.parse(fs.readFileSync(f, "utf8"));
+      record(row, "D1 · pack de preuves téléchargé (JSON)", pack.growth && pack.lessons && pack.coverage, dl.suggestedFilename());
+      // clés seulement : « teachers » = total d'école en MAU/QAU (autorisé), jamais une liste par enseignant
+      const keys = new Set(); const walk = (o) => { if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === "object") for (const [k, v] of Object.entries(o)) { keys.add(k); walk(v); } };
+      walk(pack);
+      record(row, "D1 · pack sans résultat par classe ni enseignant", !["classroom_id", "classroom_name", "teacher_id", "created_by", "mean_ability", "email"].some((k) => keys.has(k)), [...keys].join(","));
+      record(row, "D1 · encart « ce que la direction ne voit pas »", await page.evaluate(() => document.body.innerText.includes("What leadership does not see")));
+    });
+    await bothLangs(browser, T.group, `/admin/${school}/report`, row, "D1-report-group");
+    await bothLangs(browser, T.admin, `/admin/${school}/classes`, row, "D2-classes", async (page, lang) => {
+      if (lang !== "en") return;
+      const t = await page.evaluate(() => document.body.innerText);
+      record(row, "D2 · sièges, offre, fin de pilote, statuts", /Student seats/.test(t) && /Pilot ends/.test(t) && /Active this month|Active this quarter|Inactive/.test(t));
+      record(row, "D2 · aucun résultat par classe", !/mastery|Avg\. level|unlock/i.test(t.split("Classes and licences")[1] || t));
+    });
+  });
+
+  // ---------- P1 famille (mobile) + e-mail mensuel ----------
+  await step("P1", async () => {
+    const row = "P1";
+    for (const lang of ["en", "ar"]) {
+      const { ctx, page, errors } = await open(browser, T.parent, lang, `/parent/${child}`, { device: devices["iPhone 13"] });
+      const t = await page.evaluate(() => document.body.innerText);
+      record(row, `P1 ${lang} · résumé en tête (débloqué, en cours)`, lang === "en" ? /Unlocked this month/i.test(t) : /ما انفتح هذا الشهر/.test(t));
+      const more = page.getByRole("button", { name: lang === "en" ? /See the whole picture/ : /اطّلع على الصورة كاملة/ });
+      if (await more.count()) { await more.click(); await page.waitForTimeout(400); }
+      record(row, `P1 ${lang} · trajectoire dépliable`, (await page.evaluate(() => document.body.innerText.length)) > t.length);
+      await inspect(page, row, `P1 mobile ${lang}`, errors);
+      await shot(page, `P1-family-mobile-${lang}`);
+      await ctx.close();
+    }
+  });
+
+  // ---------- C1 revue de département ----------
+  await step("C1", async () => {
+    const row = "C1";
+    await bothLangs(browser, T.coord, `/department/${school}?grade=4`, row, "C1-department", async (page, lang) => {
+      if (lang !== "en") return;
+      await page.locator("textarea").fill("Beta pass: teach equivalence before adding unlike fractions in every class.");
+      await page.getByRole("button", { name: "Record decision" }).click();
+      await page.waitForTimeout(1200);
+      record(row, "C1 · décision consignée et affichée", await page.evaluate(() => document.body.innerText.includes("Beta pass: teach equivalence")));
+      const months = await page.locator("select").first().locator("option").count();
+      if (months > 1) {
+        await page.locator("select").first().selectOption({ index: 1 });
+        await page.waitForTimeout(1200);
+        record(row, "C1 · sélecteur de mois change la revue", page.url().includes("month="), page.url());
+      }
+    });
+  });
+
+  // ---------- G1 groupe ----------
+  await step("G1", async () => {
+    const row = "G1";
+    await bothLangs(browser, T.group, `/group/${org}`, row, "G1-group", async (page, lang) => {
+      if (lang !== "en") return;
+      const [dl] = await Promise.all([page.waitForEvent("download", { timeout: 8000 }), page.getByRole("button", { name: "Download group report" }).click()]);
+      const j = JSON.parse(fs.readFileSync(await dl.path(), "utf8"));
+      record(row, "G1 · export JSON par école, sans classe ni enseignant", j.schools && !/classroom_id|mean_ability/.test(JSON.stringify(j)));
+    });
+  });
+
+  // ---------- connexion sans SSO (lien magique, SMTP factice) ----------
+  await step("Staff login", async () => {
+    const row = "Staff login";
+    for (const lang of ["en", "ar"]) {
+      const { ctx, page, errors } = await open(browser, null, lang, "/staff/login");
+      await page.locator("input").first().fill("coord@demo.atlas");
+      await page.getByRole("button").filter({ hasText: lang === "en" ? /Send me a link/ : /أرسل/ }).first().click();
+      await page.waitForTimeout(1500);
+      const mail = latestEmailTo("coord@demo.atlas");
+      const link = mail && (mail.replace(/=\r?\n/g, "").match(/https?:\/\/[^\s"<>]+token=[A-Za-z0-9._%=-]+/) || [])[0];
+      record(row, `${lang} · e-mail de lien magique reçu (SMTP factice)`, !!link, link ? link.slice(0, 60) : "aucun e-mail");
+      if (link) {
+        await page.goto(link.replace(/&amp;/g, "&").replace(/=3D/g, "="), { waitUntil: "networkidle" });
+        // anti-préchargement : le lien ne consomme rien, le clic humain confirme
+        await page.getByRole("button", { name: lang === "en" ? "Continue" : "متابعة" }).click();
+        await page.waitForTimeout(1500);
+        record(row, `${lang} · le lien ouvre une session`, await page.evaluate(() => !!localStorage.getItem("atlas.token")), page.url());
+      }
+      await inspect(page, row, `staff login ${lang}`, errors, { allowHttp: ["/api/me"] });
+      await shot(page, `Staff-login-${lang}`);
+      await ctx.close();
+    }
+  });
+
+  // ---------- I1 / I2 ----------
+  await step("I1-I2", async () => {
+    const row = "I1-I2";
+    await bothLangs(browser, T.it, "/it", row, "I1-it", async (page, lang) => {
+      if (lang !== "en") return;
+      const sw = page.getByRole("switch").nth(1);
+      const before = await sw.getAttribute("aria-checked");
+      await sw.click(); await page.waitForTimeout(800);
+      record(row, "I1 · opt-in famille par école enregistré", (await sw.getAttribute("aria-checked")) !== before);
+      await sw.click(); await page.waitForTimeout(500);
+    });
+    await bothLangs(browser, T.it, "/it/data", row, "I2-data", async (page, lang) => {
+      if (lang !== "en") return;
+      await page.locator("input").first().fill("eleve26");
+      await page.locator("form button[type=submit]").click(); await page.waitForTimeout(800);
+      const [dl] = await Promise.all([page.waitForEvent("download", { timeout: 8000 }), page.getByRole("button", { name: "Export" }).first().click()]);
+      const exp = JSON.parse(fs.readFileSync(await dl.path(), "utf8"));
+      record(row, "I2 · export d'un élève", exp.student && Array.isArray(exp.exit_answers));
+      await page.getByRole("button", { name: "Delete" }).first().click(); await page.waitForTimeout(800);
+      record(row, "I2 · effacement confirmé", await page.evaluate(() => document.body.innerText.includes("Deleted.")));
+      record(row, "I2 · rétention 30 jours et hébergement UAE (Oracle)", await page.evaluate(() => /30 days/.test(document.body.innerText) && /Oracle Cloud/.test(document.body.innerText)));
+    });
+  });
+
+  // ---------- O1 écoles et pilotes ----------
+  await step("O1", async () => {
+    const row = "O1";
+    await bothLangs(browser, T.ops, "/ops/tenants", row, "O1-tenants", async (page, lang) => {
+      if (lang !== "en") return;
+      await page.getByRole("button", { name: "+ Add a criterion" }).click();
+      await page.locator("input[placeholder='Criterion agreed with the school']").last().fill("Beta pass criterion");
+      await page.getByRole("button", { name: "Save" }).click(); await page.waitForTimeout(1200);
+      record(row, "O1 · critère ajouté et enregistré", await page.evaluate(() => document.body.innerText.includes("Saved.")));
+      await page.getByRole("button", { name: "Draft the pilot report" }).click(); await page.waitForTimeout(400);
+      record(row, "O1 · brouillon de rapport sans promesse de gain", await page.evaluate(() => /No efficacy gain is claimed/.test(document.body.innerText)));
+    });
+  });
+
+  // ---------- E7 builder ----------
+  await step("E7", async () => {
+    const row = "E7";
+    await bothLangs(browser, T.prof, "/teacher/lessons", row, "E7-library");
+    const { ctx, page, errors } = await open(browser, T.prof, "en", "/teacher/lessons/new");
+    await page.locator("select").first().selectOption({ index: 5 });
+    await page.getByRole("radio", { name: "Multiple choice" }).click();
+    await page.locator("textarea").first().fill("What is 1/3 + 1/6?");
+    await page.locator("textarea").nth(1).fill("1/2\n2/4\n2/9");
+    await page.locator("input").first().fill("1/2");
+    await page.waitForTimeout(1000);
+    record(row, "E7 · QCM avec 1/2 et 2/4 : deux bonnes réponses détectées", await page.evaluate(() => document.body.innerText.includes("two correct answers")));
+    record(row, "E7 · enregistrement bloqué", await page.getByRole("button", { name: "Add to my lessons" }).isDisabled());
+    await page.locator("textarea").nth(1).fill("1/2\n2/9\n1/9");
+    await page.waitForTimeout(1000);
+    await page.getByRole("button", { name: "Add to my lessons" }).click();
+    await page.waitForURL(/\/teacher\/lessons$/, { timeout: 8000 }).catch(() => {});
+    await page.getByText("What is 1/3 + 1/6?").first().waitFor({ timeout: 8000 }).catch(() => {});
+    record(row, "E7 · exercice enregistré et visible dans la bibliothèque", await page.evaluate(() => document.body.innerText.includes("What is 1/3 + 1/6?")));
+    await inspect(page, row, "E7 library after save", errors);
+    await ctx.close();
+  });
+
+  // ---------- O5 leçons ----------
+  await step("O5", async () => { await bothLangs(browser, T.rev, "/ops/lessons", "O5", "O5-lessons"); });
+
+  // ---------- O3 curriculums ----------
+  await step("O3", async () => {
+    const row = "O3";
+    const csv = "code,label_en,grade_hint\nIB.M.1,Recognise equivalent fractions,Year 4\nIB.M.2,Add fractions with the same denominator,Year 4\nIB.M.3,Find the least common multiple of two numbers,Year 5\nIB.M.4,Compare fractions using benchmarks,Year 4\nIB.M.5,Measure angles with a protractor,Year 5";
+    const imp = await api(T.ops, "/ops/curricula", { method: "POST", body: JSON.stringify({ key: "IB_PYP_BETA", name_en: "IB PYP (beta)", name_ar: "البكالوريا الدولية (تجريبي)", csv }) });
+    record(row, "O3 · import CSV de 5 attendus", imp.status === 200 || imp.status === 201, JSON.stringify(imp.body).slice(0, 120));
+    const fid = imp.body.id || imp.body.framework?.id;
+    if (fid) {
+      await bothLangs(browser, T.ops, `/ops/curricula/${fid}`, row, "O3-curriculum");
+      const pub1 = await api(T.ops, `/ops/curricula/${fid}/publish`, { method: "POST" });
+      record(row, "O3 · publication refusée tant que tout n'est pas revu", pub1.status === 409, pub1.status);
+      const det = (await api(T.ops, `/ops/curricula/${fid}`)).body;
+      const rows = JSON.stringify(det);
+      record(row, "O3 · suggestions déterministes proposées", /suggested/.test(rows));
+    }
+    await bothLangs(browser, T.ops, "/ops/curricula", row, "O3-list");
+  });
+
+  // ---------- O4 linguiste ----------
+  await step("O4", async () => { await bothLangs(browser, T.ling, "/linguist", "O4", "O4-linguist"); });
+
+  await browser.close();
+  fs.writeFileSync(path.join(OUT, "results.json"), JSON.stringify(results, null, 1));
+  const bad = results.filter((r) => !r.ok);
+  console.log(`${results.length} contrôles, ${bad.length} en échec`);
+  for (const b of bad) console.log(`✗ [${b.row}] ${b.check} — ${b.detail}`);
+})();

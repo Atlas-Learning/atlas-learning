@@ -223,7 +223,7 @@ function GuardiansSection({ studentId }: { studentId: string }) {
                   {t(g.source === "staff" ? "guardians.staff" : "guardians.roster")}
                 </span>
               </span>
-              <button onClick={() => remove(g.user_id)} className="text-xs text-danger hover:underline">
+              <button onClick={() => remove(g.user_id)} className="text-xs text-sand-500 hover:text-sand-800 hover:underline">
                 {t("guardians.remove")}
               </button>
             </li>

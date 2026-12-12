@@ -193,6 +193,7 @@ export const DICT = {
     ar: "الإصدارات الجديدة تبدأ من ai_generated. لا شيء يتخطّى خطوة.",
   },
   "review.action.approve": { en: "Approve (EN reviewed)", ar: "اعتماد (تمت مراجعة الإنجليزية)" },
+  "review.action.promote_school": { en: "Bring into measurement review", ar: "إدخال في مراجعة القياس" },
   "review.action.quarantine": { en: "Quarantine item", ar: "حجر السؤال" },
   "review.action.reject": { en: "Reject item", ar: "رفض السؤال" },
   "review.action.activate": { en: "Activate", ar: "تفعيل" },

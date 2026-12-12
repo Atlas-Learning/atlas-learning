@@ -45,7 +45,43 @@ Comptes : `prof@demo.atlas` (4B, Al Noor), `prof2@demo.atlas` (4A, Riverside), `
 
 | O4 linguiste : contrôles détaillés par item (la démo a tout validé : régénérer un gabarit pour peupler la file), glossaire | `/linguist` | `linguiste@atlas.io` |
 
-Passage automatisé fait le 2026-12-12 sur la base de démo (Playwright, 11 écrans × EN/AR) : aucune erreur console ni API, aucune clé i18n brute, `dir` correct. Ce passage ne remplace pas la relecture humaine ci-dessus (langue arabe, jugement visuel).
+## Passe bêta automatisée — 2026-12-12
+
+Script rejouable : `04_code/e2e/beta_pass.js` (mode d'emploi `04_code/e2e/README.md`). Parcours
+réels sur la démo, EN et AR, pour les 14 lignes du tableau ci-dessus : **268 contrôles, 0 échec**
+au dernier passage. Elle couvre aussi les trois points d'observation ci-dessous (rouge, projection
+anonyme, actions super admin).
+
+| Ligne | Ce que la passe a réellement fait | Résultat |
+| --- | --- | --- |
+| E1–E6, S1–S3 | « Lancer un check-in » depuis la semaine, code à 4 chiffres, un élève rejoint par l'UI en arabe (points, maths LTR, « pas de minuteur »), un second par l'API, projection plein écran sans nom ni identifiant, clôture → plan, « marquer comme enseignée », « démarrer le re-check », membres re-mesurés, preuve calculée sur les seuls re-mesurés, matrice, fiche élève, écran de fin | ✓ |
+| O2 | Relecteur sans action super admin ; super admin ; passage en mesure d'un exercice d'école (seuil abaissé à 15) | ✓ (bug corrigé : action `promote_school` sans libellé ni gestionnaire dans l'UI) |
+| D1–D2 | Trois chiffres, pack téléchargé (JSON sans clé par classe ni enseignant), encart, rapport vu par le groupe, classes et licences sans résultat par classe | ✓ |
+| P1 | Mobile (iPhone 13) EN et AR, résumé en tête, trajectoire dépliable | ✓ — voir observation 2 |
+| C1 | Décision consignée et affichée, sélecteur de mois | ✓ (la réouverture « le mois suivant » est couverte par `tests/test_department.py`) |
+| G1 | Export JSON par école, sans classe ni enseignant | ✓ |
+| Connexion sans SSO | `/staff/login` → e-mail capté par `EMAIL_OUTBOX_DIR` (nouveau « SMTP factice » de dev) → lien → « Continuer » → session ouverte, EN et AR | ✓ |
+| I1–I2 | Opt-in famille basculé et enregistré ; recherche d'élève, export, effacement confirmé ; rétention 30 jours et hébergement UAE (Oracle) affichés | ✓ |
+| O1 | Critère ajouté et enregistré, brouillon de rapport sans promesse de gain | ✓ |
+| E7 | QCM 1/2 et 2/4 détecté et bloqué, exercice corrigé enregistré et visible dans la bibliothèque | ✓ |
+| O3, O4, O5 | Import CSV de 5 attendus, suggestions, publication refusée tant que tout n'est pas revu ; écrans linguiste et leçons EN/AR | ✓ (édition fine d'une ligne O3 et file linguiste peuplée : à faire à la main) |
+
+Corrigé pendant la passe : libellé et gestionnaire de l'action `promote_school` (file de revue) ;
+bouton « Retirer » un tuteur en rouge sur la fiche élève (passé en neutre, le rouge est réservé aux
+erreurs système) ; libellé arabe « سؤالs » de l'écran de fin (phase E).
+
+Observations à trancher (humain) :
+1. Le journal d'audit de `/it/data` affiche les codes d'action techniques (`school.settings`…) :
+   lisible par un admin IT, mais pas traduit.
+2. **Page famille, vue détaillée** : la carte héritée `RestitutionCard` (variante parent) affiche
+   « sur la voie de la préparation SAT » et un **centile** (ex. 51e). Un centile est une comparaison
+   avec les autres enfants, contraire à la règle P1 (« aucun classement, aucune comparaison »)
+   affichée sur la même page ; « SAT » est par ailleurs peu pertinent pour des élèves G2–G5 du Golfe.
+3. Page IT : les erreurs de synchronisation et le dépassement de licence restent en rouge (erreurs
+   système, conforme à la charte).
+
+Reste pour les humains : la relecture de l'arabe (première section), le jugement visuel des
+captures, et les deux parcours marqués « à la main ».
 
 ## Points à observer pendant la passe
 

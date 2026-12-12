@@ -1,7 +1,7 @@
-# Netlify — site vitrine atlaslearning.ae. Aujourd'hui Netlify publie le dépôt-copie
-# NassimIsCoding/ATLAS-Landing-Page (ce dossier y est recopié à la racine, voir README.md,
-# « Publication »). Si Netlify est un jour relié directement à atlas-learning, Base directory =
-# 04_code/site : il lit ce même fichier, `publish` et `ignore` restent relatifs à ce dossier.
+# Netlify — site vitrine atlaslearning.ae. Aujourd'hui ce fichier n'est PAS utilisé : le site est
+# construit par GitHub Actions (.github/workflows/site.yml) puis envoyé tout prêt à Netlify par son
+# API (voir README.md, « Publication »). Il sert si un jour Netlify est relié directement à
+# atlas-learning avec Base directory = 04_code/site : `publish` et `ignore` sont relatifs à ce dossier.
 [build]
   command = "npm run build"
   publish = "out"

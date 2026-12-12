@@ -1,7 +1,14 @@
 name: Site vitrine
 
-# atlaslearning.ae (04_code/site) : contrôles de contenu, typage et export statique.
-# Ne tourne que si le site change ; la publication reste celle de Netlify (04_code/site/netlify.toml).
+# atlaslearning.ae (04_code/site) : contrôles de contenu, typage, export statique, puis publication.
+# - Pull request : contrôles + build seulement.
+# - Fusion dans main (ou « Run workflow » dans l'onglet Actions) : contrôles + build, puis envoi du
+#   dossier out/ à Netlify par son API (déploiement « zip », comme un glisser-déposer Netlify Drop,
+#   donc valable quel que soit l'abonnement Netlify et sans relier Netlify à GitHub).
+# Secrets du dépôt requis pour la publication (Settings → Secrets and variables → Actions) :
+#   NETLIFY_AUTH_TOKEN  jeton personnel Netlify (User settings → Applications → Personal access tokens)
+#   NETLIFY_SITE_ID     identifiant du site qui porte le domaine atlaslearning.ae
+#                       (Netlify → le site → Site configuration → Site details → Site ID)
 on:
   push:
     branches: [main]
@@ -9,6 +16,11 @@ on:
   pull_request:
     branches: [main]
     paths: ["04_code/site/**", ".github/workflows/site.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   site:
@@ -31,5 +43,32 @@ jobs:
       - name: Contenu (chiffres occidentaux, images EN/AR présentes, aucune promesse chiffrée)
         run: npm run check
 
-      - name: Build (typage + export statique, comme Netlify)
+      - name: Build (typage + export statique)
         run: npm run build
+
+      - name: Publier sur Netlify (main uniquement)
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+        run: |
+          if [ -z "$NETLIFY_AUTH_TOKEN" ] || [ -z "$NETLIFY_SITE_ID" ]; then
+            echo "::error::Secrets NETLIFY_AUTH_TOKEN et NETLIFY_SITE_ID absents : voir 04_code/site/README.md, « Publication »."
+            exit 1
+          fi
+          (cd out && zip -qr ../site.zip .)
+          api="https://api.netlify.com/api/v1"
+          auth="Authorization: Bearer $NETLIFY_AUTH_TOKEN"
+          deploy=$(curl -sS --fail-with-body -H "$auth" -H "Content-Type: application/zip" \
+            --data-binary @site.zip "$api/sites/$NETLIFY_SITE_ID/deploys?title=atlas-learning%40${GITHUB_SHA::7}")
+          id=$(echo "$deploy" | jq -r .id)
+          echo "Déploiement Netlify $id envoyé (atlas-learning@${GITHUB_SHA::7}), en attente de mise en ligne…"
+          for i in $(seq 1 60); do
+            state=$(curl -sS --fail-with-body -H "$auth" "$api/deploys/$id" | jq -r .state)
+            case "$state" in
+              ready) echo "En ligne : $(curl -sS -H "$auth" "$api/sites/$NETLIFY_SITE_ID" | jq -r .ssl_url)"; exit 0 ;;
+              error) echo "::error::Netlify a refusé le déploiement $id"; curl -sS -H "$auth" "$api/deploys/$id" | jq '{state, error_message}'; exit 1 ;;
+            esac
+            sleep 5
+          done
+          echo "::error::Déploiement $id toujours en cours après 5 min (dernier état : $state)"; exit 1

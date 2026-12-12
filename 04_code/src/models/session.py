@@ -33,6 +33,10 @@ class AssessmentSession(Base):
     checkin_id: Mapped[Optional[uuid.UUID]] = mapped_column(
         ForeignKey("checkin.id", ondelete="SET NULL"), default=None, index=True
     )
+    # Refonte F3 : une session ouverte depuis un devoir maison (au plus une par élève et devoir).
+    homework_id: Mapped[Optional[uuid.UUID]] = mapped_column(
+        ForeignKey("homework.id", ondelete="SET NULL"), default=None, index=True
+    )
     stop_reason: Mapped[Optional[str]] = mapped_column(String, default=None)
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     ended_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), default=None)

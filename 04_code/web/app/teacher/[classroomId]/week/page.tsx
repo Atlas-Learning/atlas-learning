@@ -5,8 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AppShell, useMe } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
-import { Button, EmptyState, ErrorPanel, Legend, Loading, PageHeader, StatusPill, cx } from "@/components/ui";
-import { api, ApiError } from "@/lib/api";
+import { Button, EmptyState, ErrorPanel, Legend, Loading, PageHeader, StatusPill, buttonClass, cx } from "@/components/ui";
+import { HomeworkRow } from "@/components/HomeworkRow";
+import { api, ApiError, type HomeworkSummary } from "@/lib/api";
 import { fill } from "@/lib/i18n";
 import { formatDate } from "@/lib/format";
 import type { CheckInInfo, ClassroomProofs, PlanAction, WeeklyPlan } from "@/lib/types";
@@ -131,7 +132,35 @@ function WeekView({ classroomId }: { classroomId: string }) {
           {anyEstimated && <Legend className="mt-5" items={[{ kind: "hatch", label: t("week.legend.estimated") }]} />}
         </>
       )}
+      <HomeworkSection classroomId={classroomId} />
     </div>
+  );
+}
+
+/** F3 · Devoirs maison de la classe : les trois plus récents, et « Set homework ». */
+function HomeworkSection({ classroomId }: { classroomId: string }) {
+  const { t } = useLang();
+  const [rows, setRows] = useState<HomeworkSummary[] | null>(null);
+  const [canAssign, setCanAssign] = useState(false);
+  useEffect(() => {
+    api.classroomHomework(classroomId).then((r) => { setRows(r.homework); setCanAssign(r.can_assign); }).catch(() => setRows([]));
+  }, [classroomId]);
+  if (!rows) return null;
+  return (
+    <section className="mt-10">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-lg font-semibold text-sand-800">{t("hw.title")}</h2>
+        <span className="flex items-center gap-5">
+          {rows.length > 3 && <Link href={`/teacher/${classroomId}/homework`} className="text-[15px] font-semibold text-brand-600 hover:underline">{fill(t("common.showAll"), { n: rows.length })}</Link>}
+          {canAssign && <Link href={`/teacher/${classroomId}/homework/new`} className={buttonClass("secondary")}>{t("hw.set")}</Link>}
+        </span>
+      </div>
+      <div className="rounded-2xl bg-white px-6 py-2 ring-1 ring-sand-200">
+        {rows.length === 0 ? <p className="py-5 text-[15px] text-sand-500">{t("hw.none")}</p> : (
+          <ul>{rows.slice(0, 3).map((hw) => <HomeworkRow key={hw.id} hw={hw} classroomId={classroomId} />)}</ul>
+        )}
+      </div>
+    </section>
   );
 }
 

@@ -11,7 +11,7 @@ import uuid
 from datetime import date, datetime
 from typing import Optional
 
-from sqlalchemy import JSON, Boolean, Date, DateTime, ForeignKey, Integer, String
+from sqlalchemy import Text, JSON, Boolean, Date, DateTime, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .base import Base, Role, TimestampMixin, native_enum, utcnow, uuid_pk
@@ -39,6 +39,11 @@ class Organization(Base):
     pilot_start: Mapped[Optional[date]] = mapped_column(Date, default=None)
     pilot_end: Mapped[Optional[date]] = mapped_column(Date, default=None)
     pilot_criteria: Mapped[Optional[list]] = mapped_column(JSON, default=None)
+    # F2b · console d'administration : type d'organisation (school_group | single_school |
+    # district), contact support désigné et notes libres transmises au support Atlas.
+    org_type: Mapped[Optional[str]] = mapped_column(String, default=None)
+    support_contact: Mapped[Optional[str]] = mapped_column(String, default=None)
+    notes: Mapped[Optional[str]] = mapped_column(Text, default=None)
 
 
 class Classroom(Base):

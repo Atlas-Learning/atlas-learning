@@ -814,7 +814,60 @@ def test_0038_school_ai_import_reversible():
         os.unlink(tmp.name)
 
 
-def test_0039_competency_label_digits_reversible():
+def test_0039_org_console_fields_reversible():
+    tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False); tmp.close()
+    url = f"sqlite:///{tmp.name}"
+    old_env = os.environ.get("DATABASE_URL")
+    os.environ["DATABASE_URL"] = url
+    try:
+        cfg = _alembic_cfg()
+        command.upgrade(cfg, "0038_school_ai_import")
+        engine = sa.create_engine(url)
+        command.upgrade(cfg, "0039_org_console_fields")
+        cols = {c["name"] for c in sa.inspect(engine).get_columns("organization")}
+        assert {"org_type", "support_contact", "notes"} <= cols
+        command.downgrade(cfg, "0038_school_ai_import")
+        cols = {c["name"] for c in sa.inspect(engine).get_columns("organization")}
+        assert not ({"org_type", "support_contact", "notes"} & cols)
+        command.upgrade(cfg, "head")
+        engine.dispose()
+    finally:
+        if old_env is None:
+            os.environ.pop("DATABASE_URL", None)
+        else:
+            os.environ["DATABASE_URL"] = old_env
+        os.unlink(tmp.name)
+
+
+def test_0040_homework_reversible():
+    tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False); tmp.close()
+    url = f"sqlite:///{tmp.name}"
+    old_env = os.environ.get("DATABASE_URL")
+    os.environ["DATABASE_URL"] = url
+    try:
+        cfg = _alembic_cfg()
+        command.upgrade(cfg, "0039_org_console_fields")
+        engine = sa.create_engine(url)
+        command.upgrade(cfg, "0040_homework")
+        insp = sa.inspect(engine)
+        assert "homework" in insp.get_table_names()
+        assert "homework_id" in {c["name"] for c in insp.get_columns("assessment_session")}
+        assert "source" in {c["name"] for c in insp.get_columns("response")}
+        command.downgrade(cfg, "0039_org_console_fields")
+        insp = sa.inspect(engine)
+        assert "homework" not in insp.get_table_names()
+        assert "source" not in {c["name"] for c in insp.get_columns("response")}
+        command.upgrade(cfg, "head")
+        engine.dispose()
+    finally:
+        if old_env is None:
+            os.environ.pop("DATABASE_URL", None)
+        else:
+            os.environ["DATABASE_URL"] = old_env
+        os.unlink(tmp.name)
+
+
+def test_0041_competency_label_digits_reversible():
     """Chiffres occidentaux dans deux libellés arabes ; un libellé relu entre-temps n'est pas écrasé."""
     tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False); tmp.close()
     url = f"sqlite:///{tmp.name}"
@@ -824,7 +877,7 @@ def test_0039_competency_label_digits_reversible():
     relu = "استرجاع حقائق الضرب إلى 100"  # libellé déjà corrigé à la main : intouché
     try:
         cfg = _alembic_cfg()
-        command.upgrade(cfg, "0038_school_ai_import")
+        command.upgrade(cfg, "0040_homework")
         engine = sa.create_engine(url)
         insert = sa.text(
             "INSERT INTO competency (id, code, label_en, label_ar, subject, grade, difficulty_prior, status, "
@@ -834,11 +887,11 @@ def test_0039_competency_label_digits_reversible():
             c.execute(insert, {"id": _hex(uuid.uuid4()), "code": "MATH.G3.NF.UNIT_FRACTION", "ar": old_unit})
             c.execute(insert, {"id": _hex(uuid.uuid4()), "code": "MATH.G3.NS.MULT_FACTS", "ar": relu})
         label = sa.text("SELECT label_ar FROM competency WHERE code = :code")
-        command.upgrade(cfg, "0039_competency_label_digits")
+        command.upgrade(cfg, "0041_competency_label_digits")
         with engine.begin() as c:
             assert c.execute(label, {"code": "MATH.G3.NF.UNIT_FRACTION"}).scalar() == new_unit
             assert c.execute(label, {"code": "MATH.G3.NS.MULT_FACTS"}).scalar() == relu
-        command.downgrade(cfg, "0038_school_ai_import")
+        command.downgrade(cfg, "0040_homework")
         with engine.begin() as c:
             assert c.execute(label, {"code": "MATH.G3.NF.UNIT_FRACTION"}).scalar() == old_unit
             assert c.execute(label, {"code": "MATH.G3.NS.MULT_FACTS"}).scalar() == relu

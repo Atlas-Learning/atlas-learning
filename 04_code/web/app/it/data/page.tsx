@@ -5,6 +5,7 @@ import { AppShell } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
 import { Button, ErrorPanel, Loading, PageHeader, SHOW_FIRST, ShowAll, StatusPill } from "@/components/ui";
 import { SchoolToggles } from "@/components/ItConsole";
+import { AUDIT_TEXT } from "@/lib/audit";
 import { api, type AuditEntry } from "@/lib/api";
 import { fill, type DictKey } from "@/lib/i18n";
 import type { AdminStudentRow, DataGovernance } from "@/lib/types";
@@ -29,51 +30,6 @@ function download(name: string, payload: unknown) {
   a.click();
   URL.revokeObjectURL(url);
 }
-
-// Journal d'audit en phrases (« La direction a consulté la vue d'ensemble ») ; une action sans
-// libellé reste lisible : « Autre action » et son code technique.
-const AUDIT_TEXT: Record<string, DictKey> = {
-  "organization.view_overview": "audit.organization.view_overview",
-  "school.view_overview": "audit.school.view_overview",
-  "school.view_evidence": "audit.school.view_evidence",
-  "school.view_proof": "audit.school.view_proof",
-  "school.export_evidence": "audit.school.export_evidence",
-  "school.settings": "audit.school.settings",
-  "department.view_review": "audit.department.view_review",
-  "department.decision": "audit.department.decision",
-  "student.view_profile": "audit.student.view_profile",
-  "student.view_family_summary": "audit.student.view_family_summary",
-  "student.view_trajectory": "audit.student.view_trajectory",
-  "rostering.configure": "audit.rostering.configure",
-  "rostering.sync_forced": "audit.rostering.sync_forced",
-  "parents.invite": "audit.parents.invite",
-  "compliance.export": "audit.compliance.export",
-  "compliance.export_student": "audit.compliance.export_student",
-  "compliance.erase_student": "audit.compliance.erase_student",
-  "role.grant": "audit.role.grant",
-  "role.revoke": "audit.role.revoke",
-  "auth.sso_login": "audit.auth.sso_login",
-  "plan.generate": "audit.plan.generate",
-  "checkin.open": "audit.checkin.open",
-  "checkin.close": "audit.checkin.close",
-  "super.open_classroom": "audit.super.open_classroom",
-  "super.open_student": "audit.super.open_student",
-  "response.submit": "audit.response.submit",
-  "auth.dev_login": "audit.auth.dev_login",
-  "session.create": "audit.session.create",
-  "checkin.join": "audit.checkin.join",
-  "checkin.start": "audit.checkin.start",
-  "plan_action.done": "audit.plan_action.done",
-  "plan_action.dismiss": "audit.plan_action.dismiss",
-  "plan_action.members": "audit.plan_action.members",
-  "proof.compute": "audit.proof.compute",
-  "classroom.view_gaps": "audit.classroom.view_gaps",
-  "classroom.view_digest": "audit.classroom.view_digest",
-  "guardian.link": "audit.guardian.link",
-  "guardian.unlink": "audit.guardian.unlink",
-  "parent.login": "audit.parent.login",
-  "school_item.create": "audit.school_item.create",
-};
 
 function DataView() {
   const { t, lang } = useLang();

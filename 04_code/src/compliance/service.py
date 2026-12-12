@@ -92,6 +92,10 @@ def export_tenant(s: Session, org: Organization) -> dict:
     checkins = s.execute(
         select(CheckIn).where(CheckIn.school_id.in_(school_ids)).order_by(CheckIn.opened_at)
     ).scalars().all() if school_ids else []
+    from src.models.homework import Homework
+    homework = s.execute(
+        select(Homework).where(Homework.school_id.in_(school_ids)).order_by(Homework.created_at)
+    ).scalars().all() if school_ids else []
     plans = s.execute(
         select(WeeklyPlan).where(WeeklyPlan.school_id.in_(school_ids)).order_by(WeeklyPlan.week_start)
     ).scalars().all() if school_ids else []
@@ -129,6 +133,11 @@ def export_tenant(s: Session, org: Organization) -> dict:
                       "opened_at": c.opened_at.isoformat() if c.opened_at else None,
                       "closed_at": c.closed_at.isoformat() if c.closed_at else None}
                      for c in checkins],
+        # Refonte F3 : devoirs maison (structure et élèves ciblés — données du tenant)
+        "homework": [{"id": str(h.id), "school_id": str(h.school_id), "classroom_id": str(h.classroom_id),
+                      "competency_ids": h.competency_ids, "n_questions": h.n_questions,
+                      "due_on": h.due_on.isoformat(), "student_ids": h.student_ids,
+                      "cancelled": h.cancelled_at is not None} for h in homework],
         # Refonte B2 : plans hebdomadaires et membres des actions (données du tenant)
         "weekly_plans": [{"id": str(p.id), "classroom_id": str(p.classroom_id), "week_start": p.week_start.isoformat(),
                           "status": p.status.value,
@@ -158,6 +167,12 @@ def erase_student(s: Session, student: Student) -> dict:
                                                CheckIn.student_ids.is_not(None))).scalars():
         if str(student_id) in (ci.student_ids or []):
             ci.student_ids = [x for x in ci.student_ids if x != str(student_id)]
+    # Refonte F3 : un devoir ciblé porte aussi la liste de ses élèves.
+    from src.models.homework import Homework
+    for hw in s.execute(select(Homework).where(Homework.school_id == student.school_id,
+                                               Homework.student_ids.is_not(None))).scalars():
+        if str(student_id) in (hw.student_ids or []):
+            hw.student_ids = [x for x in hw.student_ids if x != str(student_id)]
     s.delete(student)            # cascade : response, ability, student_classroom, parent_student
                                  # ; assessment_session.checkin_id : SET NULL via la session supprimée
     s.flush()

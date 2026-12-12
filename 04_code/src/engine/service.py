@@ -44,6 +44,7 @@ def on_response(
     response_id: Optional[uuid.UUID] = None,
     language: ResponseLanguage = ResponseLanguage.EN,
     selected: Optional[str] = None,
+    source: str = "class",
 ) -> Response:
     """Applique une réponse de bout en bout (transaction atomique). Retourne la Response.
 
@@ -143,6 +144,7 @@ def on_response(
             competency_id=comp_id, is_correct=is_correct, selected=selected,
             response_time_ms=response_time_ms, session_id=session_id,
             language=ResponseLanguage(language),
+            source=source,
             created_at=utcnow(),
         )
         resp.replayed = False   # première application (cf. docstring : signal de rejeu)

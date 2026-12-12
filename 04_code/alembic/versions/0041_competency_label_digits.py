@@ -7,8 +7,8 @@ réécrit pas une compétence déjà présente : cette migration corrige les bas
 `data/referentiel_fractions.json` corrige les bases neuves. Ne touche une ligne que si elle
 porte encore l'ancien libellé (un libellé relu entre-temps n'est pas écrasé).
 
-Revision ID: 0039_competency_label_digits
-Revises: 0038_school_ai_import
+Revision ID: 0041_competency_label_digits
+Revises: 0040_homework
 Create Date: 2026-12-12
 """
 from typing import Sequence, Union
@@ -16,8 +16,8 @@ from typing import Sequence, Union
 import sqlalchemy as sa
 from alembic import op
 
-revision: str = "0039_competency_label_digits"
-down_revision: Union[str, None] = "0038_school_ai_import"
+revision: str = "0041_competency_label_digits"
+down_revision: Union[str, None] = "0040_homework"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

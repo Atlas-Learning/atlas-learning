@@ -71,6 +71,19 @@ glossaire, libellés d'alignement), avec colonnes de verdict. Régénérée par
 - [ ] Toi, en super admin : choisir une école, ouvrir une classe, lancer un check-in, ouvrir un élève, puis vérifier dans « Data and compliance » de l'admin IT que les ouvertures apparaissent.
 - [ ] Décider si le super admin doit pouvoir agir (lancer un check-in, marquer une leçon) ou seulement consulter dans une vraie école cliente `[À CLARIFIER]` : aujourd'hui il agit, comme l'API le permettait déjà.
 
+## Console d'administration (F2b)
+
+- [ ] Relecture arabe des libellés `console.*` et `audit.console.*`.
+- [ ] Toi, en super admin : créer une organisation de test avec deux écoles, ajouter un admin IT, changer le domaine (la confirmation doit être demandée), verrouiller puis déverrouiller un compte, vérifier que tout apparaît dans l'historique.
+- [ ] Recopier un identifiant O-… dans le CRM et vérifier qu'on retrouve l'organisation par la recherche.
+
+## Devoirs maison (F3)
+
+- [ ] Relecture arabe des libellés `hw.*` (« الواجبات المنزلية », « واجباتي », « حدّد واجبًا »).
+- [ ] Un enseignant assigne un devoir depuis un groupe (« Set as homework ») puis suit qui l'a fait ; un élève le fait sur téléphone à la maison.
+- [ ] Observer si les réponses faites à la maison faussent la mesure (aide d'un parent) : la source `home` permet de baisser leur poids plus tard sans migration (Q23).
+- [ ] Rappel aux élèves (notification) avant l'échéance : pas encore fait `[À CLARIFIER]`.
+
 ## Vérification en navigateur (EN et AR, RTL)
 
 | Écran | Route | Compte de test |

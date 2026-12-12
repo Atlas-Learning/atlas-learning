@@ -68,7 +68,7 @@ function DataView() {
       <Card className="p-5">
         <SectionTitle title={t("it2.where")} />
         <dl className="divide-y divide-sand-100 text-sm">
-          <Row label={t("it2.region")} value={gov.hosting_region ?? t("it2.region.unset")} muted={!gov.hosting_region} />
+          <Row label={t("it2.region")} value={lang === "ar" ? gov.hosting_region.ar : gov.hosting_region.en} />
           <Row label={t("it2.collected")} value={list(gov.collected)} />
           <Row label={t("it2.notcollected")} value={list(gov.not_collected)} />
           <Row label={t("it2.ai")} value={t("it2.ai.none")} />

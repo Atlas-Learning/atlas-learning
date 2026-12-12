@@ -853,7 +853,6 @@ export const DICT = {
   "it2.back": { en: "Sign-in and rosters", ar: "تسجيل الدخول والقوائم" },
   "it2.where": { en: "Where and what", ar: "أين وماذا" },
   "it2.region": { en: "Hosting region", ar: "منطقة الاستضافة" },
-  "it2.region.unset": { en: "To be confirmed by Atlas", ar: "يؤكّدها أطلس" },
   "it2.collected": { en: "Student data collected", ar: "بيانات الطلاب المجمَّعة" },
   "it2.notcollected": { en: "Not collected", ar: "غير مجمَّعة" },
   "it2.ai": { en: "AI models on student data", ar: "نماذج الذكاء الاصطناعي على بيانات الطلاب" },

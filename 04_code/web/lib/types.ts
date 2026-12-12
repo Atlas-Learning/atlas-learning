@@ -831,7 +831,7 @@ export interface RosterWarnings {
 }
 export interface DataGovernance {
   organization: { id: string; name: string };
-  hosting_region: string | null;
+  hosting_region: { en: string; ar: string };
   collected: string[];
   not_collected: string[];
   ai_on_student_data: string;

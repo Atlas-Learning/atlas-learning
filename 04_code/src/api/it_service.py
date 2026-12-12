@@ -34,6 +34,10 @@ from src.rbac import oidc
 DEFAULT_RETENTION_DAYS = 30
 MAX_RETENTION_DAYS = 30
 
+# Région d'hébergement : tranchée dans le PRD (01_strategie/PRD-Atlas-Learning.md, « Hébergement :
+# Oracle Cloud (OCI), région UAE ») et confirmée le 2026-12-12.
+HOSTING_REGION = {"en": "United Arab Emirates (Oracle Cloud)", "ar": "الإمارات العربية المتحدة (Oracle Cloud)"}
+
 # Données collectées / non collectées : liste FERMÉE, alignée sur le modèle (pas de nom stocké :
 # l'élève est identifié par l'e-mail scolaire et la référence du roster).
 COLLECTED = ["school_email", "roster_reference", "class", "answers", "skill_estimates"]
@@ -134,8 +138,7 @@ def data_governance(s: Session, org: Organization) -> dict:
     countries = sorted({sc.country for sc in schools if sc.country})
     return {
         "organization": {"id": str(org.id), "name": org.name},
-        # [À CLARIFIER] région d'hébergement : posée par l'exploitation (ATLAS_HOSTING_REGION).
-        "hosting_region": os.environ.get("ATLAS_HOSTING_REGION") or None,
+        "hosting_region": HOSTING_REGION,
         "collected": COLLECTED,
         "not_collected": NOT_COLLECTED,
         "ai_on_student_data": "none_at_runtime",

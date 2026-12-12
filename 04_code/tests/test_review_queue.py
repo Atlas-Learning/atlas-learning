@@ -90,7 +90,7 @@ def test_queue_rbac_and_sources():
         assert client.get("/ops/review", headers=_auth(ids["teacher"])).status_code == 403
         assert client.get("/ops/review?source=bizarre", headers=_auth(ids["rev"])).status_code == 400
         q = client.get("/ops/review", headers=_auth(ids["rev"])).json()
-        assert q["counts"] == {"flag": 1, "validation": 1, "school": 1, "import": 0, "arabic": 1, "all": 4}
+        assert q["counts"] == {"flag": 1, "validation": 1, "school": 1, "import": 0, "new": 0, "arabic": 1, "all": 4}
         by_id = {e["item_id"]: e for g in q["groups"] for e in g["items"]}
         assert set(by_id) == {str(ids[k]) for k in ("flagged", "broken", "school", "arabic")}
         assert by_id[str(ids["flagged"])]["sources"] == ["flag"]

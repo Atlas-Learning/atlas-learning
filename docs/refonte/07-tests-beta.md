@@ -98,6 +98,13 @@ glossaire, libellés d'alignement), avec colonnes de verdict. Régénérée par
 - [ ] Import par l'IA sur un vrai programme (PDF du ministère ou d'une école) : à faire avec une clé `ANTHROPIC_API_KEY` sur un serveur de test. Non vérifié dans cet environnement (pas de clé, hôte de l'API non autorisé) : seul le faux client des tests a tourné. Vérifier la qualité des compétences proposées, l'arabe, et la durée (synchrone, plusieurs minutes possibles).
 - [ ] Un document trop long pour un seul appel renvoie un message clair (« découpez-le par niveau ») : à vérifier sur un vrai programme complet.
 
+## Exercices hors maths (F6)
+
+- [ ] Relecture arabe des libellés `q.*` et `review.src.new`.
+- [ ] Un membre de l'équipe pédagogique écrit une question de sciences, un autre l'approuve dans la file de revue, le linguiste valide l'arabe, le super admin l'active ; un élève d'une classe de sciences la reçoit en check-in.
+- [ ] « Propose 3 with AI » sur un vrai serveur avec `ANTHROPIC_API_KEY` : qualité des questions, arabe, distracteurs plausibles. Non vérifié ici (pas de clé).
+- [ ] Le formulaire d'écriture des enseignants (builder, phase E) affiche des contrôles pensés pour les maths (calcul de la réponse) : à revoir quand des écoles enseigneront une autre matière `[À CLARIFIER]`.
+
 ## Vérification en navigateur (EN et AR, RTL)
 
 | Écran | Route | Compte de test |

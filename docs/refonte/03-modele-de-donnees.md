@@ -133,3 +133,7 @@ Toute nouvelle table qui porte un `student_id` doit être couverte par la suppre
 - `curriculum_import` : `subject`, `source` (`file` | `ai`), `filename`, `status` (`draft` | `published` | `discarded`), `payload` (JSON : `competencies`, `prerequisites`, `items`), `ai_model`, `summary` (compteurs à la publication), `created_by`, `created_at`, `published_at`.
 - `item_origin` gagne la valeur `import` (Postgres : `ALTER TYPE … ADD VALUE`, non retirée à la descente). Une question importée garde dans `provenance` l'import, la source et le modèle IA éventuel.
 - Rien n'est écrit dans `competency`, `competency_prerequisite` ni `item` avant la publication.
+
+## 0044 — Exercices hors maths (F6)
+
+- `item_origin` gagne `authored` (question écrite par le staff Atlas) et `ai_proposed` (proposée par l'IA pour une compétence existante). Aucune table ne change. `provenance.author_id` porte l'auteur (règle des quatre yeux), `provenance.ai_model` / `requested_by` la proposition IA.

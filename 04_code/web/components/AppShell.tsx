@@ -108,7 +108,8 @@ function sideNav(me: Me, schoolName: (id: string) => string | undefined, pathnam
   }
   const atlas: NavItem[] = [];
   if (r.has("content_reviewer") || r.has("super_admin")) {
-    atlas.push({ href: "/ops/review", key: "nav.review" }, { href: "/ops/lessons", key: "nav.lessons" });
+    atlas.push({ href: "/ops/review", key: "nav.review" }, { href: "/ops/questions", key: "nav.questions" },
+      { href: "/ops/lessons", key: "nav.lessons" });
   }
   // Refonte C3 / D6 : curriculums, écoles et pilotes — opérations Atlas, super admin seul.
   if (r.has("super_admin")) atlas.push({ href: "/ops/curricula", key: "nav.curricula" }, { href: "/ops/tenants", key: "nav.tenants" });

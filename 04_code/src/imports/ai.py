@@ -33,6 +33,7 @@ def model_name() -> str:
 
 
 def ai_available() -> bool:
+    import src.config  # noqa: F401  charge 04_code/.env en dev (l'environnement réel prime)
     return bool(os.environ.get("ANTHROPIC_API_KEY"))
 
 
@@ -141,11 +142,46 @@ def user_instruction(subject_code: str, subject_name: str) -> str:
 
 # ---------- Clients ----------
 
+# ---------- F6 : questions pour une compétence existante ----------
+
+PROPOSE_SYSTEM = """You write assessment questions for Atlas Learning, an adaptive assessment \
+product for K-12 schools in the Gulf, taught in English and Arabic.
+
+Each question tests exactly the skill given, at the grade given, and can be checked without a \
+teacher: MCQ (4 options, one correct, plausible wrong options), NUMERIC or SHORT (one-word or \
+one-number answer). Do not repeat the existing questions listed. `answer` is the exact text of \
+the correct option for MCQ. Write `stem_ar` and `options_ar` in Modern Standard Arabic with \
+Western digits (0-9); use empty arrays for options when not MCQ. The questions are reviewed by \
+Atlas's pedagogical team and an Arabic linguist before any student sees them."""
+
+
+def propose_schema() -> dict:
+    item = output_schema()["properties"]["items"]
+    return {"type": "object", "additionalProperties": False, "required": ["items"],
+            "properties": {"items": item}}
+
+
+def propose_instruction(*, subject_name: str, code: str, label_en: str, label_ar: str, grade: int,
+                        description: Optional[str], existing: List[str], n: int) -> str:
+    lines = [f"Subject: {subject_name}", f"Skill code: {code}", f"Skill: {label_en}",
+             f"Skill (Arabic): {label_ar}", f"Grade: {grade}"]
+    if description:
+        lines.append(f"Description: {description}")
+    lines.append(f"Number of questions: {n}")
+    lines.append("Existing questions:" + ("".join(f"\n- {e}" for e in existing) if existing else " none"))
+    lines.append(f"Use `{code}` as `competency` for every question.")
+    return "\n".join(lines)
+
+
 class ImportClient(Protocol):
     model: str
 
     def extract(self, *, subject_code: str, subject_name: str, document: dict) -> str:
         """Renvoie la chaîne JSON du brouillon (forme `output_schema`)."""
+        ...
+
+    def propose(self, *, instruction: str) -> str:
+        """F6 : renvoie la chaîne JSON `{"items": [...]}` (forme `propose_schema`)."""
         ...
 
 
@@ -172,14 +208,34 @@ class AnthropicImportClient:
                                                    {"type": "text", "text": user_instruction(subject_code, subject_name)}]}],
         ) as stream:
             msg = stream.get_final_message()
-        if msg.stop_reason == "refusal":
-            raise ImportAIError("l'IA a refusé ce document")
         if msg.stop_reason == "max_tokens":
             raise ImportAIError("document trop long pour un seul import : découpez-le par niveau")
-        text = "".join(b.text for b in msg.content if getattr(b, "type", None) == "text")
-        if not text.strip():
-            raise ImportAIError("réponse vide de l'IA")
-        return text
+        return _text_of(msg)
+
+    def propose(self, *, instruction: str) -> str:
+        with self._client.beta.messages.stream(
+            model=self.model,
+            max_tokens=16000,
+            betas=["server-side-fallback-2026-07-01"],
+            fallbacks="default",
+            system=PROPOSE_SYSTEM,
+            thinking={"type": "adaptive"},
+            output_config={"effort": "high", "format": {"type": "json_schema", "schema": propose_schema()}},
+            messages=[{"role": "user", "content": instruction}],
+        ) as stream:
+            msg = stream.get_final_message()
+        return _text_of(msg)
+
+
+def _text_of(msg) -> str:
+    if msg.stop_reason == "refusal":
+        raise ImportAIError("l'IA a refusé la demande")
+    if msg.stop_reason == "max_tokens":
+        raise ImportAIError("réponse de l'IA tronquée")
+    text = "".join(b.text for b in msg.content if getattr(b, "type", None) == "text")
+    if not text.strip():
+        raise ImportAIError("réponse vide de l'IA")
+    return text
 
 
 class FakeImportClient:
@@ -193,6 +249,10 @@ class FakeImportClient:
 
     def extract(self, *, subject_code: str, subject_name: str, document: dict) -> str:
         self.calls.append({"subject_code": subject_code, "subject_name": subject_name, "document": document})
+        return self._response
+
+    def propose(self, *, instruction: str) -> str:
+        self.calls.append({"instruction": instruction})
         return self._response
 
 

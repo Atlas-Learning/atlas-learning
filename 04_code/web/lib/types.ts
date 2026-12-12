@@ -181,7 +181,7 @@ export interface SchoolMailSettings {
 }
 
 // File de revue de la banque (refonte A4, écran O2) — /ops/review.
-export type ReviewSource = "flag" | "validation" | "school" | "import" | "arabic";
+export type ReviewSource = "flag" | "validation" | "school" | "import" | "new" | "arabic";
 export type ReviewAction =
   | "approve" | "promote_school" | "quarantine" | "reject" | "resolve_flag" | "quarantine_template"
   | "activate" | "rehabilitate" | "regenerate";

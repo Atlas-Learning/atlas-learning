@@ -115,6 +115,10 @@ class ItemOrigin(str, enum.Enum):
     SCHOOL = "school"
     # Refonte F5 : question venue d'un import de programme (fichier ou document lu par l'IA).
     IMPORT = "import"
+    # Refonte F6 : matières sans gabarit — question écrite par le staff Atlas, ou proposée par
+    # l'IA pour une compétence existante. Les deux entrent en `ai_generated` (invariant 6).
+    AUTHORED = "authored"
+    AI_PROPOSED = "ai_proposed"
 
 
 class ItemFlagReason(str, enum.Enum):

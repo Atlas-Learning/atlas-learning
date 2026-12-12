@@ -14,13 +14,14 @@ import { fill, translate, type DictKey } from "@/lib/i18n";
 // Refonte G5 : maquette v2 « atlas-file-de-revue » — liste à plat, détail EN/AR, une action
 // principale, le reste dans « More actions » (dont « faire entrer en mesure », E3).
 
-const SOURCES: (ReviewSource | "all")[] = ["all", "flag", "validation", "school", "import", "arabic"];
+const SOURCES: (ReviewSource | "all")[] = ["all", "flag", "validation", "school", "import", "new", "arabic"];
 const SOURCE_KEY: Record<ReviewSource | "all", DictKey> = {
   all: "review.src.all",
   flag: "review.src.flag",
   validation: "review.src.validation",
   school: "review.src.school",
   import: "review.src.import",
+  new: "review.src.new",
   arabic: "review.src.arabic",
 };
 export default function ReviewPage() {

@@ -6,6 +6,7 @@ Une file UNIQUE, quatre sources :
                  ou fidélité EN↔AR (`ar_fidelity_errors`, drapeau `ar_math_broken`) ;
 - `school`     : items d'école (origin = school, phase E) ;
 - `import`     : questions d'un programme importé (origin = import, F5) en attente de revue ;
+- `new`        : questions hors maths écrites par le staff ou proposées par l'IA (F6) ;
 - `arabic`     : arabe à valider (revus en EN, `ar_validated` faux — la file du linguiste).
 
 Regroupement par gabarit (le générateur, `code` de `template_key`) : une faute se corrige au
@@ -28,7 +29,7 @@ from src.models.competency import Competency
 from src.models.item import Item, ItemContent, ItemFlag
 from src.rbac.authz import UserContext, is_super
 
-SOURCES = ("flag", "validation", "school", "import", "arabic")
+SOURCES = ("flag", "validation", "school", "import", "new", "arabic")
 
 # Transition demandée → action nommée (contrôle par rôle dans `allowed_actions`).
 TRANSITION_ACTION = {
@@ -77,9 +78,17 @@ def item_sources(item: Item, open_flags: List[ItemFlag]) -> List[str]:
         out.append("school")
     if item.origin == ItemOrigin.IMPORT and item.status == ItemStatus.AI_GENERATED:
         out.append("import")
+    if item.origin in (ItemOrigin.AUTHORED, ItemOrigin.AI_PROPOSED) and item.status == ItemStatus.AI_GENERATED:
+        out.append("new")
     if item.status == ItemStatus.HUMAN_REVIEWED and not item.ar_validated:
         out.append("arabic")
     return out
+
+
+def is_own_question(item: Item, ctx: Optional[UserContext]) -> bool:
+    """F6 · quatre yeux : la personne qui a écrit une question ne l'approuve pas elle-même."""
+    author = (item.provenance or {}).get("author_id")
+    return bool(author) and ctx is not None and author == str(ctx.user_id)
 
 
 def allowed_actions(ctx: UserContext, item: Item, open_flags: int) -> List[str]:
@@ -87,7 +96,7 @@ def allowed_actions(ctx: UserContext, item: Item, open_flags: int) -> List[str]:
     acts: List[str] = []
     if item.deleted_at is not None:
         return acts
-    if item.status == ItemStatus.AI_GENERATED:
+    if item.status == ItemStatus.AI_GENERATED and not is_own_question(item, ctx):
         acts.append("approve")
     if item.status == ItemStatus.CLASS_USE:
         from src.api.school_items_service import min_responses

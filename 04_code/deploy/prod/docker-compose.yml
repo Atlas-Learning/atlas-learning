@@ -89,6 +89,9 @@ services:
       OIDC_GENERIC_CLIENT_SECRET: ${OIDC_GENERIC_CLIENT_SECRET:?set in .env}
       OIDC_GENERIC_ISSUER: https://${AUTH_DOMAIN}/realms/atlas
       GROQ_API_KEY: ${GROQ_API_KEY:-}
+      # F5/F6 : import de programmes et propositions d'exercices par l'IA (vide = désactivé).
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ATLAS_IMPORT_MODEL: ${ATLAS_IMPORT_MODEL:-claude-opus-5-5}
       POSTMARK_TOKEN: ${POSTMARK_TOKEN:-}
       EMAIL_FROM: ${EMAIL_FROM:-no-reply@${APP_DOMAIN}}
       # 0 par défaut : ne JAMAIS semer la démo en prod sans opt-in explicite (.env).

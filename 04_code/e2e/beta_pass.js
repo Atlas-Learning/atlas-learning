@@ -594,6 +594,33 @@ function latestEmailTo(addr) {
     await bothLangs(browser, T.ops, "/ops/review?source=import", row, "F5-review");
   });
 
+  // ---------- F6 exercices hors maths ----------
+  await step("F6", async () => {
+    const row = "F6";
+    record(row, "F6 · réservé au staff Atlas (403 pour l'IT)", (await api(T.it, "/atlas/questions/subjects")).status === 403);
+    record(row, "F6 · les maths gardent leurs gabarits", (await api(T.rev, "/atlas/questions?subject=MATH")).status === 400);
+    const w = await open(browser, T.rev, "en", "/ops/questions");
+    await w.page.waitForTimeout(1200);
+    await w.page.getByRole("button", { name: "Write a question" }).first().click();
+    await w.page.getByLabel("Question in English").fill("Which of these melts when heated?");
+    await w.page.getByLabel("Option 1", { exact: true }).fill("Ice");
+    await w.page.getByLabel("Option 2", { exact: true }).fill("Sand");
+    await w.page.getByLabel("Correct answer · Option 1").check();
+    await w.page.getByRole("button", { name: "Send to review" }).click();
+    await w.page.waitForTimeout(900);
+    record(row, "F6 · question envoyée à la revue", await w.page.evaluate(() => /sent to the review queue/.test(document.body.innerText)));
+    await inspect(w.page, row, "F6 questions en", w.errors);
+    await shot(w.page, "F6-questions-sent-en");
+    await w.ctx.close();
+    const q = (await api(T.rev, "/ops/review?source=new")).body;
+    const mine = q.groups.flatMap((g) => g.items);
+    record(row, "F6 · source « New questions » dans la file", q.counts.new === 1, JSON.stringify(q.counts));
+    record(row, "F6 · l'auteur ne peut pas approuver sa question", mine.length === 1 && !mine[0].actions.includes("approve"));
+    const other = (await api(T.ops, "/ops/review?source=new")).body.groups.flatMap((g) => g.items);
+    record(row, "F6 · un autre membre du staff peut l'approuver", other.length === 1 && other[0].actions.includes("approve"));
+    await bothLangs(browser, T.rev, "/ops/questions", row, "F6-questions");
+  });
+
   // ---------- O4 linguiste ----------
   await step("O4", async () => { await bothLangs(browser, T.ling, "/linguist", "O4", "O4-linguist"); });
 

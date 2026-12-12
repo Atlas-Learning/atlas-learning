@@ -510,6 +510,12 @@ export const api = {
     request<{ school: { id: string; name: string }; classrooms: SuperClassroom[] }>(`/super/schools/${schoolId}/classrooms${subject ? `?subject=${subject}` : ""}`),
   superAddSubject: (body: { code: string; name_en: string; name_ar: string }) =>
     request<SuperSubject>("/super/subjects", { method: "POST", body: JSON.stringify(body) }),
+  questionSubjects: () => request<{ subjects: SuperSubject[]; ai_available: boolean }>("/atlas/questions/subjects"),
+  questionCoverage: (subject: string) => request<QuestionCoverage>(`/atlas/questions?subject=${subject}`),
+  questionCreate: (body: QuestionDraft & { competency_id: string }) =>
+    request<{ item_id: string; status: string }>("/atlas/questions", { method: "POST", body: JSON.stringify(body) }),
+  questionPropose: (competency_id: string, n = 3) =>
+    request<{ item_ids: string[]; n: number }>("/atlas/questions/propose", { method: "POST", body: JSON.stringify({ competency_id, n }) }),
   importCaps: () => request<ImportCaps>("/super/imports/capabilities"),
   imports: () => request<{ imports: CurriculumImportRow[] }>("/super/imports"),
   importFile: (body: { subject: string; filename: string; content_b64: string }) =>
@@ -591,6 +597,17 @@ export interface ConsolePerson extends ConsolePersonRef {
   deleted: boolean; created_at: string | null; memberships: ConsoleMembership[];
   classes: { id: string; name: string; grade: number | null; school: string | null }[];
   student: { id: string; school: string | null } | null; history: ConsoleHistory[];
+}
+
+// F6 · Questions hors maths
+export interface QuestionSkill {
+  id: string; code: string; label_en: string; label_ar: string; grade: number;
+  active: number; in_review: number; quarantined: number;
+}
+export interface QuestionCoverage { subject: { code: string; name_en: string; name_ar: string }; ai_available: boolean; skills: QuestionSkill[] }
+export interface QuestionDraft {
+  answer_format: "MCQ" | "NUMERIC" | "SHORT"; stem_en: string; stem_ar: string | null;
+  options: string[]; options_ar: string[]; answer: string;
 }
 
 // F5 · Import de programmes

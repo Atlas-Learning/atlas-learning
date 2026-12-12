@@ -2437,6 +2437,8 @@ def item_transition(item_id: uuid.UUID, body: ItemTransitionIn,
         raise HTTPException(status_code=400, detail=f"{it.status.value} → {target.value} : pas par cette route")
     if action in review_queue.SUPER_ONLY_ACTIONS and not is_super(ctx):
         raise HTTPException(status_code=403, detail="réservé au super admin Atlas")
+    if action == "approve" and review_queue.is_own_question(it, ctx):
+        raise HTTPException(status_code=403, detail="quatre yeux : l'auteur ne peut pas approuver sa propre question")
     before = it.status.value
     try:
         if action == "activate":
@@ -2665,6 +2667,7 @@ from src.api.routers import super_admin as _r_super  # noqa: E402
 from src.api.routers import console as _r_console  # noqa: E402
 from src.api.routers import homework as _r_homework  # noqa: E402
 from src.api.routers import curriculum_import as _r_imports  # noqa: E402
+from src.api.routers import atlas_items as _r_atlas_items  # noqa: E402
 
 app.include_router(_r_department.router)
 app.include_router(_r_school.router)
@@ -2677,6 +2680,7 @@ app.include_router(_r_super.router)
 app.include_router(_r_console.router)
 app.include_router(_r_homework.router)
 app.include_router(_r_imports.router)
+app.include_router(_r_atlas_items.router)
 
 
 _static = Path(__file__).resolve().parent / "static"

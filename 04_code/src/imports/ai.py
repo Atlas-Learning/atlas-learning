@@ -1,0 +1,223 @@
+"""F5 · Extraction d'un programme depuis un document, par l'IA (Claude), HORS runtime élève.
+
+Invariant 2 : l'IA ne voit JAMAIS de donnée d'élève. Elle ne reçoit que le document importé
+par le super admin (PDF, Word, texte) et le nom de la matière ; elle PROPOSE un brouillon
+(compétences, prérequis, questions) qui passe par la revue humaine, puis linguistique, avant
+toute mesure. Les questions publiées entrent au statut `ai_generated` (invariant 6).
+
+Activation : `ANTHROPIC_API_KEY` dans l'environnement du serveur (jamais en dur). Modèle :
+`ATLAS_IMPORT_MODEL` (défaut `claude-opus-5-5`). Le SDK `anthropic` est importé paresseusement :
+la CI (Python 3.9) et les tests tournent sans lui, avec `FakeImportClient`.
+"""
+from __future__ import annotations
+
+import base64
+import io
+import json
+import os
+import re
+import zipfile
+from typing import List, Optional, Protocol
+
+DEFAULT_MODEL = "claude-opus-5-5"
+MAX_DOCUMENT_BYTES = 20 * 1024 * 1024
+DOCUMENT_TYPES = (".pdf", ".docx", ".txt", ".md")
+
+
+class ImportAIError(RuntimeError):
+    """L'IA n'a pas pu produire de brouillon (refus, sortie tronquée, JSON illisible)."""
+
+
+def model_name() -> str:
+    return os.environ.get("ATLAS_IMPORT_MODEL") or DEFAULT_MODEL
+
+
+def ai_available() -> bool:
+    return bool(os.environ.get("ANTHROPIC_API_KEY"))
+
+
+# ---------- Document → bloc de contenu ----------
+
+def _docx_text(data: bytes) -> str:
+    """Texte d'un .docx avec la bibliothèque standard (paragraphes de word/document.xml)."""
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            xml = z.read("word/document.xml").decode("utf-8")
+    except (zipfile.BadZipFile, KeyError):
+        raise ImportAIError("fichier Word illisible")
+    paras = re.split(r"</w:p>", xml)
+    out = []
+    for p in paras:
+        runs = re.findall(r"<w:t(?:\s[^>]*)?>([^<]*)</w:t>", p)
+        line = "".join(runs).strip()
+        if line:
+            out.append(line)
+    import html
+    return html.unescape("\n".join(out))
+
+
+def document_block(filename: str, data: bytes) -> dict:
+    """Bloc `content` de l'API : PDF envoyé tel quel (base64), Word et texte en texte brut."""
+    name = (filename or "").lower()
+    if len(data) > MAX_DOCUMENT_BYTES:
+        raise ImportAIError("document trop lourd (20 Mo au plus)")
+    if name.endswith(".pdf"):
+        return {"type": "document",
+                "source": {"type": "base64", "media_type": "application/pdf",
+                           "data": base64.standard_b64encode(data).decode("ascii")}}
+    if name.endswith(".docx"):
+        text = _docx_text(data)
+    elif name.endswith((".txt", ".md")):
+        try:
+            text = data.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            raise ImportAIError("le texte doit être en UTF-8")
+    else:
+        raise ImportAIError("document non pris en charge : PDF, Word (.docx) ou texte")
+    if not text.strip():
+        raise ImportAIError("document vide")
+    return {"type": "document", "source": {"type": "text", "media_type": "text/plain", "data": text},
+            "title": filename}
+
+
+# ---------- Consigne et schéma de sortie ----------
+
+SYSTEM = """You turn a school curriculum document into a draft skill graph for Atlas Learning, \
+an adaptive assessment product for K-12 schools in the Gulf, taught in English and Arabic.
+
+The draft is reviewed by Atlas's pedagogical team, then by an Arabic linguist, before any \
+student sees it. Propose only what the document supports; do not invent topics it does not cover.
+
+Skills
+- One skill per assessable learning objective, small enough to test with a few questions.
+- `code`: SUBJECT.G<grade>.<STRAND>.<SHORT_NAME>, uppercase, using the subject code given.
+- `label_en`: short plain-English skill name. `label_ar`: the same in Modern Standard Arabic.
+- `grade`: the school grade (0 to 12) where the document places the skill.
+- `description`: one sentence from the document, or an empty string.
+
+Prerequisites
+- `source` must be mastered before `target`. HARD when the target cannot be learnt without it, \
+SOFT when it only helps. `strength` between 0.3 and 0.9. No loops.
+
+Questions
+- Up to 3 per skill, checkable without a teacher: MCQ (4 options, one correct), NUMERIC or SHORT.
+- `answer` is the exact correct option text for MCQ. Write `stem_ar` and `options_ar` in Modern \
+Standard Arabic with Western digits (0-9). Use empty arrays for options when not MCQ.
+
+Write all numbers with Western digits."""
+
+
+def output_schema() -> dict:
+    s = {"type": "string"}
+    arr = {"type": "array", "items": s}
+    return {
+        "type": "object",
+        "additionalProperties": False,
+        "required": ["competencies", "prerequisites", "items"],
+        "properties": {
+            "competencies": {"type": "array", "items": {
+                "type": "object", "additionalProperties": False,
+                "required": ["code", "label_en", "label_ar", "grade", "description"],
+                "properties": {"code": s, "label_en": s, "label_ar": s, "grade": {"type": "integer"},
+                               "description": s}}},
+            "prerequisites": {"type": "array", "items": {
+                "type": "object", "additionalProperties": False,
+                "required": ["source", "target", "type", "strength"],
+                "properties": {"source": s, "target": s, "type": {"type": "string", "enum": ["HARD", "SOFT"]},
+                               "strength": {"type": "number"}}}},
+            "items": {"type": "array", "items": {
+                "type": "object", "additionalProperties": False,
+                "required": ["competency", "answer_format", "stem_en", "stem_ar", "options", "options_ar", "answer"],
+                "properties": {"competency": s, "answer_format": {"type": "string", "enum": ["MCQ", "NUMERIC", "SHORT"]},
+                               "stem_en": s, "stem_ar": s, "options": arr, "options_ar": arr, "answer": s}}},
+        },
+    }
+
+
+def user_instruction(subject_code: str, subject_name: str) -> str:
+    return (f"Subject code: {subject_code}\nSubject name: {subject_name}\n\n"
+            "Read the attached curriculum document and return the draft skill graph.")
+
+
+# ---------- Clients ----------
+
+class ImportClient(Protocol):
+    model: str
+
+    def extract(self, *, subject_code: str, subject_name: str, document: dict) -> str:
+        """Renvoie la chaîne JSON du brouillon (forme `output_schema`)."""
+        ...
+
+
+class AnthropicImportClient:
+    """Appel réel à Claude : sortie JSON imposée par schéma, réflexion adaptative, streaming
+    (sorties longues), repli serveur en cas de refus (`fallbacks: "default"`)."""
+
+    def __init__(self, model: Optional[str] = None):
+        import anthropic  # import paresseux : absent en CI (Python 3.9)
+
+        self.model = model or model_name()
+        self._client = anthropic.Anthropic(timeout=900.0)
+
+    def extract(self, *, subject_code: str, subject_name: str, document: dict) -> str:
+        with self._client.beta.messages.stream(
+            model=self.model,
+            max_tokens=64000,
+            betas=["server-side-fallback-2026-07-01"],
+            fallbacks="default",
+            system=SYSTEM,
+            thinking={"type": "adaptive"},
+            output_config={"effort": "high", "format": {"type": "json_schema", "schema": output_schema()}},
+            messages=[{"role": "user", "content": [document,
+                                                   {"type": "text", "text": user_instruction(subject_code, subject_name)}]}],
+        ) as stream:
+            msg = stream.get_final_message()
+        if msg.stop_reason == "refusal":
+            raise ImportAIError("l'IA a refusé ce document")
+        if msg.stop_reason == "max_tokens":
+            raise ImportAIError("document trop long pour un seul import : découpez-le par niveau")
+        text = "".join(b.text for b in msg.content if getattr(b, "type", None) == "text")
+        if not text.strip():
+            raise ImportAIError("réponse vide de l'IA")
+        return text
+
+
+class FakeImportClient:
+    """Réponse pré-enregistrée ; garde les appels pour que les tests vérifient ce qui part."""
+
+    model = "fake-import-model"
+
+    def __init__(self, response: str):
+        self._response = response
+        self.calls: List[dict] = []
+
+    def extract(self, *, subject_code: str, subject_name: str, document: dict) -> str:
+        self.calls.append({"subject_code": subject_code, "subject_name": subject_name, "document": document})
+        return self._response
+
+
+_override: Optional[ImportClient] = None
+
+
+def set_client(client: Optional[ImportClient]) -> None:
+    """Tests : injecter un faux client (None pour revenir au client réel)."""
+    global _override
+    _override = client
+
+
+def get_client() -> ImportClient:
+    if _override is not None:
+        return _override
+    return AnthropicImportClient()
+
+
+def available() -> bool:
+    return _override is not None or ai_available()
+
+
+def parse_output(text: str) -> dict:
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError:
+        raise ImportAIError("sortie de l'IA illisible")
+    return data

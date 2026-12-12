@@ -91,6 +91,13 @@ glossaire, libellés d'alignement), avec colonnes de verdict. Régénérée par
 - [ ] Une classe passée dans une matière sans programme affiche des vues vides sans erreur (normal jusqu'à l'import, F5).
 - [ ] `[À CLARIFIER]` Vues école (direction, département, groupe), fiche élève et message famille : elles agrègent encore toutes les matières ; à scinder quand une deuxième matière aura des élèves.
 
+## Import de programmes (F5)
+
+- [ ] Relecture arabe des libellés `imp.*` et `review.src.import`, et des libellés arabes du fichier d'exemple `data/imports/example_science_g4.json` (écrits par l'équipe, jamais relus).
+- [ ] Le super admin importe l'exemple de sciences (matière « Science » créée sur `/super`), corrige un libellé, publie, puis retrouve les 8 questions dans la file de revue (source « Imported curricula »).
+- [ ] Import par l'IA sur un vrai programme (PDF du ministère ou d'une école) : à faire avec une clé `ANTHROPIC_API_KEY` sur un serveur de test. Non vérifié dans cet environnement (pas de clé, hôte de l'API non autorisé) : seul le faux client des tests a tourné. Vérifier la qualité des compétences proposées, l'arabe, et la durée (synchrone, plusieurs minutes possibles).
+- [ ] Un document trop long pour un seul appel renvoie un message clair (« découpez-le par niveau ») : à vérifier sur un vrai programme complet.
+
 ## Vérification en navigateur (EN et AR, RTL)
 
 | Écran | Route | Compte de test |

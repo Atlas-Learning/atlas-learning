@@ -510,6 +510,17 @@ export const api = {
     request<{ school: { id: string; name: string }; classrooms: SuperClassroom[] }>(`/super/schools/${schoolId}/classrooms${subject ? `?subject=${subject}` : ""}`),
   superAddSubject: (body: { code: string; name_en: string; name_ar: string }) =>
     request<SuperSubject>("/super/subjects", { method: "POST", body: JSON.stringify(body) }),
+  importCaps: () => request<ImportCaps>("/super/imports/capabilities"),
+  imports: () => request<{ imports: CurriculumImportRow[] }>("/super/imports"),
+  importFile: (body: { subject: string; filename: string; content_b64: string }) =>
+    request<CurriculumImportView>("/super/imports", { method: "POST", body: JSON.stringify(body) }),
+  importDocument: (body: { subject: string; filename: string; content_b64: string }) =>
+    request<CurriculumImportView>("/super/imports/ai", { method: "POST", body: JSON.stringify(body) }),
+  importGet: (id: string) => request<CurriculumImportView>(`/super/imports/${id}`),
+  importSave: (id: string, payload: ImportPayload) =>
+    request<CurriculumImportView>(`/super/imports/${id}`, { method: "PUT", body: JSON.stringify({ payload }) }),
+  importPublish: (id: string) => request<CurriculumImportView>(`/super/imports/${id}/publish`, { method: "POST" }),
+  importDiscard: (id: string) => request<CurriculumImportView>(`/super/imports/${id}/discard`, { method: "POST" }),
   consoleClassroomSubject: (id: string, subject: string) =>
     request<ConsoleSchool>(`/console/classrooms/${id}`, { method: "PATCH", body: JSON.stringify({ subject }) }),
   superContext: (classroomId: string, studentId?: string) =>
@@ -581,6 +592,25 @@ export interface ConsolePerson extends ConsolePersonRef {
   classes: { id: string; name: string; grade: number | null; school: string | null }[];
   student: { id: string; school: string | null } | null; history: ConsoleHistory[];
 }
+
+// F5 · Import de programmes
+export interface ImportCaps { ai_available: boolean; ai_model: string | null; file_types: string[]; document_types: string[] }
+export interface ImportSkill { code: string; label_en: string; label_ar: string; grade: number | null; description: string | null; difficulty_prior: number | null }
+export interface ImportEdge { source: string; target: string; type: string; strength: number | null }
+export interface ImportItem {
+  competency: string; answer_format: string; stem_en: string; stem_ar: string | null;
+  options: string[]; options_ar: string[]; answer: string;
+}
+export interface ImportPayload { competencies: ImportSkill[]; prerequisites: ImportEdge[]; items: ImportItem[] }
+export interface ImportIssue { level: "error" | "warning"; where: string; code: string; params: Record<string, string | number>; message: string }
+export interface CurriculumImportRow {
+  id: string; subject: { code: string; name_en: string; name_ar: string }; source: "file" | "ai"; filename: string;
+  status: "draft" | "published" | "discarded"; ai_model: string | null; created_at: string | null; published_at: string | null;
+  counts: { competencies: number; prerequisites: number; items: number };
+  summary: { competencies: number; prerequisites: number; items: number } | null;
+  n_errors: number; n_warnings: number; can_publish: boolean;
+}
+export interface CurriculumImportView extends CurriculumImportRow { payload: ImportPayload; issues: ImportIssue[] }
 
 // F3 · Devoirs maison
 export interface HomeworkSkill { id: string; code: string; label_en: string; label_ar: string }

@@ -5,6 +5,7 @@ Une file UNIQUE, quatre sources :
 - `validation` : items qui échouent aux contrôles automatiques — structure (ItemContent, MCQ)
                  ou fidélité EN↔AR (`ar_fidelity_errors`, drapeau `ar_math_broken`) ;
 - `school`     : items d'école (origin = school, phase E) ;
+- `import`     : questions d'un programme importé (origin = import, F5) en attente de revue ;
 - `arabic`     : arabe à valider (revus en EN, `ar_validated` faux — la file du linguiste).
 
 Regroupement par gabarit (le générateur, `code` de `template_key`) : une faute se corrige au
@@ -27,7 +28,7 @@ from src.models.competency import Competency
 from src.models.item import Item, ItemContent, ItemFlag
 from src.rbac.authz import UserContext, is_super
 
-SOURCES = ("flag", "validation", "school", "arabic")
+SOURCES = ("flag", "validation", "school", "import", "arabic")
 
 # Transition demandée → action nommée (contrôle par rôle dans `allowed_actions`).
 TRANSITION_ACTION = {
@@ -74,6 +75,8 @@ def item_sources(item: Item, open_flags: List[ItemFlag]) -> List[str]:
         out.append("validation")
     if item.origin == ItemOrigin.SCHOOL:
         out.append("school")
+    if item.origin == ItemOrigin.IMPORT and item.status == ItemStatus.AI_GENERATED:
+        out.append("import")
     if item.status == ItemStatus.HUMAN_REVIEWED and not item.ar_validated:
         out.append("arabic")
     return out

@@ -113,6 +113,8 @@ class ItemOrigin(str, enum.Enum):
     """Source d'un item (refonte A2) : gabarit déterministe Atlas, ou item d'école (phase E)."""
     ATLAS_TEMPLATE = "atlas_template"
     SCHOOL = "school"
+    # Refonte F5 : question venue d'un import de programme (fichier ou document lu par l'IA).
+    IMPORT = "import"
 
 
 class ItemFlagReason(str, enum.Enum):

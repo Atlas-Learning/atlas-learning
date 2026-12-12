@@ -6,6 +6,9 @@ pydantic>=2.5
 psycopg[binary]>=3.1; platform_system != "Windows"
 # Génération d'items (T2.2). Clé via GROQ_API_KEY (jamais en dur).
 groq>=0.11
+# Import de programmes par l'IA (F5). Clé via ANTHROPIC_API_KEY (jamais en dur). Le SDK 2.x
+# demande Python ≥ 3.10 : la prod (3.11) l'installe, la CI (3.9) s'en passe (import paresseux).
+anthropic>=2.0; python_version >= "3.10"
 # Charge 04_code/.env en dev (GROQ_API_KEY, DATABASE_URL optionnel).
 python-dotenv>=1.0
 # API de session (Epic 4) + tests TestClient.

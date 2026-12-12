@@ -2664,6 +2664,7 @@ from src.api.routers import school_items as _r_school_items  # noqa: E402
 from src.api.routers import super_admin as _r_super  # noqa: E402
 from src.api.routers import console as _r_console  # noqa: E402
 from src.api.routers import homework as _r_homework  # noqa: E402
+from src.api.routers import curriculum_import as _r_imports  # noqa: E402
 
 app.include_router(_r_department.router)
 app.include_router(_r_school.router)
@@ -2675,6 +2676,7 @@ app.include_router(_r_school_items.router)
 app.include_router(_r_super.router)
 app.include_router(_r_console.router)
 app.include_router(_r_homework.router)
+app.include_router(_r_imports.router)
 
 
 _static = Path(__file__).resolve().parent / "static"

@@ -565,6 +565,35 @@ function latestEmailTo(addr) {
     await bothLangs(browser, T.ops, `/console/s/${sch.id}`, row, "F4-console-school");
   });
 
+  // ---------- F5 import de programmes ----------
+  await step("F5", async () => {
+    const row = "F5";
+    record(row, "F5 · import réservé au super admin (403 pour l'IT)", (await api(T.it, "/super/imports")).status === 403);
+    // envoi du fichier d'exemple depuis l'écran
+    const ex = path.join(__dirname, "..", "data", "imports", "example_science_g4.json");
+    const up = await open(browser, T.ops, "en", "/super/imports");
+    await up.page.waitForTimeout(900);
+    await up.page.locator("select").first().selectOption("SCIENCE");
+    await up.page.locator('input[type="file"]').first().setInputFiles(ex);
+    await up.page.getByRole("button", { name: "Create draft" }).first().click();
+    await up.page.waitForURL(/\/super\/imports\/[0-9a-f-]{36}$/, { timeout: 15000 });
+    const id = up.page.url().split("/").pop();
+    await up.page.waitForTimeout(900);
+    record(row, "F5 · le fichier devient un brouillon", await up.page.evaluate(() => /6 skills · 5 prerequisites · 8 questions/.test(document.body.innerText)));
+    await inspect(up.page, row, "F5 draft en", up.errors);
+    await shot(up.page, "F5-draft-en");
+    await up.ctx.close();
+    await bothLangs(browser, T.ops, "/super/imports", row, "F5-imports");
+    await bothLangs(browser, T.ops, `/super/imports/${id}`, row, "F5-draft");
+    const caps = (await api(T.ops, "/super/imports/capabilities")).body;
+    record(row, "F5 · IA non configurée ici : carte désactivée", caps.ai_available === false);
+    const pub = await api(T.ops, `/super/imports/${id}/publish`, { method: "POST" });
+    record(row, "F5 · publication", pub.status === 200 && pub.body.summary.items === 8, String(pub.status));
+    const q = (await api(T.rev, "/ops/review?source=import")).body;
+    record(row, "F5 · 8 questions dans la file de revue (source import)", q.counts && q.counts.import === 8, JSON.stringify(q.counts));
+    await bothLangs(browser, T.ops, "/ops/review?source=import", row, "F5-review");
+  });
+
   // ---------- O4 linguiste ----------
   await step("O4", async () => { await bothLangs(browser, T.ling, "/linguist", "O4", "O4-linguist"); });
 

@@ -14,12 +14,13 @@ import { fill, translate, type DictKey } from "@/lib/i18n";
 // Refonte G5 : maquette v2 « atlas-file-de-revue » — liste à plat, détail EN/AR, une action
 // principale, le reste dans « More actions » (dont « faire entrer en mesure », E3).
 
-const SOURCES: (ReviewSource | "all")[] = ["all", "flag", "validation", "school", "arabic"];
+const SOURCES: (ReviewSource | "all")[] = ["all", "flag", "validation", "school", "import", "arabic"];
 const SOURCE_KEY: Record<ReviewSource | "all", DictKey> = {
   all: "review.src.all",
   flag: "review.src.flag",
   validation: "review.src.validation",
   school: "review.src.school",
+  import: "review.src.import",
   arabic: "review.src.arabic",
 };
 export default function ReviewPage() {
@@ -32,7 +33,11 @@ export default function ReviewPage() {
 
 function ReviewView() {
   const { t } = useLang();
-  const [source, setSource] = useState<ReviewSource | "all">("all");
+  // ?source=import : lien « ouvrir la file de revue » après une publication (F5)
+  const [source, setSource] = useState<ReviewSource | "all">(() => {
+    const q = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("source");
+    return (SOURCES as string[]).includes(q ?? "") ? (q as ReviewSource) : "all";
+  });
   const [queue, setQueue] = useState<ReviewQueue | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);

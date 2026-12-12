@@ -1,0 +1,28 @@
+{
+  "_note": "Exemple F5 (format d'import Atlas). Contenu de démonstration écrit par l'équipe Atlas, arabe à faire relire par le linguiste.",
+  "competencies": [
+    {"code": "SCI.G4.MAT.STATES", "label_en": "Name the three states of matter", "label_ar": "تسمية حالات المادة الثلاث", "grade": 4, "description": "Solids, liquids and gases."},
+    {"code": "SCI.G4.MAT.PROPERTIES", "label_en": "Describe solids, liquids and gases by their properties", "label_ar": "وصف المواد الصلبة والسائلة والغازية بخصائصها", "grade": 4, "description": "Shape and volume of each state."},
+    {"code": "SCI.G4.MAT.HEATING", "label_en": "Explain melting and freezing", "label_ar": "شرح الانصهار والتجمد", "grade": 4, "description": "Heating and cooling change the state of matter."},
+    {"code": "SCI.G4.MAT.EVAPORATION", "label_en": "Explain evaporation and condensation", "label_ar": "شرح التبخر والتكاثف", "grade": 4, "description": "Water changes between liquid and gas."},
+    {"code": "SCI.G4.MAT.WATER_CYCLE", "label_en": "Describe the water cycle", "label_ar": "وصف دورة الماء", "grade": 4, "description": "Evaporation, condensation and precipitation in nature."},
+    {"code": "SCI.G4.MAT.TEMPERATURE", "label_en": "Read a thermometer in degrees Celsius", "label_ar": "قراءة مقياس الحرارة بالدرجات المئوية", "grade": 4, "description": ""}
+  ],
+  "prerequisites": [
+    {"source": "SCI.G4.MAT.STATES", "target": "SCI.G4.MAT.PROPERTIES", "type": "HARD", "strength": 0.8},
+    {"source": "SCI.G4.MAT.PROPERTIES", "target": "SCI.G4.MAT.HEATING", "type": "HARD", "strength": 0.7},
+    {"source": "SCI.G4.MAT.TEMPERATURE", "target": "SCI.G4.MAT.HEATING", "type": "SOFT", "strength": 0.4},
+    {"source": "SCI.G4.MAT.HEATING", "target": "SCI.G4.MAT.EVAPORATION", "type": "HARD", "strength": 0.6},
+    {"source": "SCI.G4.MAT.EVAPORATION", "target": "SCI.G4.MAT.WATER_CYCLE", "type": "HARD", "strength": 0.8}
+  ],
+  "items": [
+    {"competency": "SCI.G4.MAT.STATES", "answer_format": "MCQ", "stem_en": "Which of these is a gas?", "stem_ar": "أيٌّ مما يلي غاز؟", "options": ["Ice", "Juice", "Steam", "Sand"], "options_ar": ["الجليد", "العصير", "البخار", "الرمل"], "answer": "Steam"},
+    {"competency": "SCI.G4.MAT.STATES", "answer_format": "MCQ", "stem_en": "A stone is a…", "stem_ar": "الحجر مادة…", "options": ["solid", "liquid", "gas"], "options_ar": ["صلبة", "سائلة", "غازية"], "answer": "solid"},
+    {"competency": "SCI.G4.MAT.PROPERTIES", "answer_format": "MCQ", "stem_en": "Which state of matter takes the shape of its container but keeps its volume?", "stem_ar": "أي حالة من حالات المادة تأخذ شكل الإناء وتحافظ على حجمها؟", "options": ["Solid", "Liquid", "Gas"], "options_ar": ["الصلبة", "السائلة", "الغازية"], "answer": "Liquid"},
+    {"competency": "SCI.G4.MAT.HEATING", "answer_format": "MCQ", "stem_en": "What happens to ice when it is heated?", "stem_ar": "ماذا يحدث للجليد عند تسخينه؟", "options": ["It melts", "It freezes", "It condenses"], "options_ar": ["ينصهر", "يتجمد", "يتكاثف"], "answer": "It melts"},
+    {"competency": "SCI.G4.MAT.HEATING", "answer_format": "NUMERIC", "stem_en": "At how many degrees Celsius does pure water freeze?", "stem_ar": "عند كم درجة مئوية يتجمد الماء النقي؟", "answer": "0"},
+    {"competency": "SCI.G4.MAT.EVAPORATION", "answer_format": "MCQ", "stem_en": "Water drops form on a cold glass. This is called…", "stem_ar": "تتكوّن قطرات ماء على كوب بارد. تُسمّى هذه العملية…", "options": ["evaporation", "condensation", "melting"], "options_ar": ["التبخر", "التكاثف", "الانصهار"], "answer": "condensation"},
+    {"competency": "SCI.G4.MAT.WATER_CYCLE", "answer_format": "MCQ", "stem_en": "Rain, snow and hail are forms of…", "stem_ar": "المطر والثلج والبَرَد أشكال من…", "options": ["evaporation", "precipitation", "condensation"], "options_ar": ["التبخر", "الهطول", "التكاثف"], "answer": "precipitation"},
+    {"competency": "SCI.G4.MAT.TEMPERATURE", "answer_format": "NUMERIC", "stem_en": "A thermometer shows 25 degrees Celsius. Write the number.", "answer": "25"}
+  ]
+}

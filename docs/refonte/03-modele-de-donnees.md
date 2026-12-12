@@ -127,3 +127,9 @@ Toute nouvelle table qui porte un `student_id` doit être couverte par la suppre
 - `competency.subject` devient un `VARCHAR(32)` (défaut `MATH`, indexé).
 - `subject` (défaut `MATH`) ajouté sur `classroom`, `checkin`, `homework`, `assessment_session`. Pas de clé étrangère : l'API valide le code ; les maths existent toujours, même dans une base sans registre.
 - Descente refusée si une compétence d'une autre matière existe (perte de données).
+
+## 0043 — Import de programmes (F5)
+
+- `curriculum_import` : `subject`, `source` (`file` | `ai`), `filename`, `status` (`draft` | `published` | `discarded`), `payload` (JSON : `competencies`, `prerequisites`, `items`), `ai_model`, `summary` (compteurs à la publication), `created_by`, `created_at`, `published_at`.
+- `item_origin` gagne la valeur `import` (Postgres : `ALTER TYPE … ADD VALUE`, non retirée à la descente). Une question importée garde dans `provenance` l'import, la source et le modèle IA éventuel.
+- Rien n'est écrit dans `competency`, `competency_prerequisite` ni `item` avant la publication.

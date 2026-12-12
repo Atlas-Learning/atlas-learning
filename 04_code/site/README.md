@@ -30,7 +30,17 @@ Depuis `04_code/` : `make site-check` (check + build, ce que fait la CI) et `mak
   About, Faq, Contact) et la navigation, la barre de progression, l'apparition au scroll.
 - `src/lib/i18n.tsx` : langue courante et `t("anglais", "arabe")`. En arabe, `<html>` passe en
   `lang="ar" dir="rtl"` : toute la mise en page est en miroir.
-- `src/lib/config.ts` : couleur d'accent, langue par défaut, liens de contact.
+- `src/lib/config.ts` : couleur d'accent, langue par défaut, liens de contact, adresse de l'app.
+
+## Lien vers l'app (« Sign in »)
+
+Le bouton « Sign in / تسجيل الدخول » de la barre mène à `https://app.atlaslearning.ae/login?lang=<en|ar>`.
+L'app lit `?lang=` (`web/components/LanguageProvider.tsx`) et s'ouvre dans la langue choisie sur le
+site (les deux domaines ne partagent pas leur stockage local). Autre cible (préproduction…) :
+variable `NEXT_PUBLIC_APP_URL` dans Netlify, lue au build.
+
+En arabe, entre 900 et 1149 px de large, les ancres de section de la barre sont masquées : avec
+leurs libellés plus longs elles débordaient de l'en-tête d'une ligne. Les boutons restent.
 - `public/founders/` : photos des fondateurs (carré, 400×400, JPEG).
 - `public/product/` : captures de l'app, `<écran>-en.webp` et `<écran>-ar.webp`.
 

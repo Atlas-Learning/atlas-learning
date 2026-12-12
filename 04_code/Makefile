@@ -2,7 +2,7 @@
 PY ?= .venv/bin/python
 DB ?= atlas_dev.db
 
-.PHONY: test migrate demo-reset demo-up
+.PHONY: test migrate demo-reset demo-up site-shots site-check
 
 test:
 	$(PY) -m pytest -q
@@ -22,3 +22,10 @@ demo-reset:
 # Tester soi-même tous les personas (docs/refonte/09) : démo neuve + API + front, Ctrl-C arrête tout.
 demo-up:
 	./scripts/demo_up.sh
+
+# Site vitrine (site/, atlaslearning.ae) : captures produit EN/AR depuis une démo neuve, puis contrôles.
+site-shots:
+	./scripts/site_shots.sh
+
+site-check:
+	cd site && npm run check && npm run build

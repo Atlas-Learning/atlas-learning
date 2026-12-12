@@ -867,23 +867,61 @@ def test_0040_homework_reversible():
         os.unlink(tmp.name)
 
 
-def test_0041_subject_table_reversible():
+def test_0041_competency_label_digits_reversible():
+    """Chiffres occidentaux dans deux libellés arabes ; un libellé relu entre-temps n'est pas écrasé."""
+    tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False); tmp.close()
+    url = f"sqlite:///{tmp.name}"
+    old_env = os.environ.get("DATABASE_URL")
+    os.environ["DATABASE_URL"] = url
+    old_unit, new_unit = "فهم الكسر الوحدوي ١/ب", "فهم الكسر الوحدوي 1/ب"
+    relu = "استرجاع حقائق الضرب إلى 100"  # libellé déjà corrigé à la main : intouché
+    try:
+        cfg = _alembic_cfg()
+        command.upgrade(cfg, "0040_homework")
+        engine = sa.create_engine(url)
+        insert = sa.text(
+            "INSERT INTO competency (id, code, label_en, label_ar, subject, grade, difficulty_prior, status, "
+            "created_at, updated_at) VALUES (:id, :code, 'x', :ar, 'MATH', 3, 1200.0, 'active', "
+            "'2026-01-01 00:00:00', '2026-01-01 00:00:00')")
+        with engine.begin() as c:
+            c.execute(insert, {"id": _hex(uuid.uuid4()), "code": "MATH.G3.NF.UNIT_FRACTION", "ar": old_unit})
+            c.execute(insert, {"id": _hex(uuid.uuid4()), "code": "MATH.G3.NS.MULT_FACTS", "ar": relu})
+        label = sa.text("SELECT label_ar FROM competency WHERE code = :code")
+        command.upgrade(cfg, "0041_competency_label_digits")
+        with engine.begin() as c:
+            assert c.execute(label, {"code": "MATH.G3.NF.UNIT_FRACTION"}).scalar() == new_unit
+            assert c.execute(label, {"code": "MATH.G3.NS.MULT_FACTS"}).scalar() == relu
+        command.downgrade(cfg, "0040_homework")
+        with engine.begin() as c:
+            assert c.execute(label, {"code": "MATH.G3.NF.UNIT_FRACTION"}).scalar() == old_unit
+            assert c.execute(label, {"code": "MATH.G3.NS.MULT_FACTS"}).scalar() == relu
+        command.upgrade(cfg, "head")
+        engine.dispose()
+    finally:
+        if old_env is None:
+            os.environ.pop("DATABASE_URL", None)
+        else:
+            os.environ["DATABASE_URL"] = old_env
+        os.unlink(tmp.name)
+
+
+def test_0042_subject_table_reversible():
     tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False); tmp.close()
     url = f"sqlite:///{tmp.name}"
     old_env = os.environ.get("DATABASE_URL")
     os.environ["DATABASE_URL"] = url
     try:
         cfg = _alembic_cfg()
-        command.upgrade(cfg, "0040_homework")
+        command.upgrade(cfg, "0041_competency_label_digits")
         engine = sa.create_engine(url)
-        command.upgrade(cfg, "0041_subject_table")
+        command.upgrade(cfg, "0042_subject_table")
         insp = sa.inspect(engine)
         assert "subject" in insp.get_table_names()
         for t in ("classroom", "checkin", "homework", "assessment_session"):
             assert "subject" in {c["name"] for c in insp.get_columns(t)}, t
         with engine.connect() as c:
             assert c.execute(sa.text("SELECT code FROM subject")).scalars().all() == ["MATH"]
-        command.downgrade(cfg, "0040_homework")
+        command.downgrade(cfg, "0041_competency_label_digits")
         insp = sa.inspect(engine)
         assert "subject" not in insp.get_table_names()
         assert "subject" not in {c["name"] for c in insp.get_columns("classroom")}

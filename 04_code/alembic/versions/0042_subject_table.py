@@ -4,8 +4,8 @@ La colonne `competency.subject` passe du type enum Postgres `subject` (valeur un
 code texte. Le type enum doit DISPARAÎTRE avant de créer la table `subject` : sous Postgres, une
 table crée un type composite du même nom (même piège qu'en 0030).
 
-Revision ID: 0041_subject_table
-Revises: 0040_homework
+Revision ID: 0042_subject_table
+Revises: 0041_competency_label_digits
 Create Date: 2026-12-12
 """
 from typing import Sequence, Union
@@ -13,8 +13,8 @@ from typing import Sequence, Union
 import sqlalchemy as sa
 from alembic import op
 
-revision: str = "0041_subject_table"
-down_revision: Union[str, None] = "0040_homework"
+revision: str = "0042_subject_table"
+down_revision: Union[str, None] = "0041_competency_label_digits"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

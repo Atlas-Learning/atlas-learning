@@ -126,3 +126,21 @@ Décisions du 2026-12-12 (questions Q22 à Q25 de `05`). Cible de personas : **i
 **F6 · Exercices hors maths** — les matières sans générateur déterministe reçoivent des exercices écrits par un humain ou proposés par l'IA, qui suivent la machine à états (`ai_generated → human_reviewed → linguist_validated → active`). Les maths gardent leurs gabarits déterministes. L'invariant 2 de `CLAUDE.md` sera reformulé en ce sens au moment de F5 : aucun appel IA sur des données d'élève, aucun appel IA au runtime, propositions de contenu hors runtime via la revue.
 
 **Plus tard · Ouverture aux écoles** — l'admin pédagogique école charge son programme et ses documents. Décision actuelle : le super admin seul modifie le graphe.
+
+## Phase G — Refonte UI (avant F2)
+
+Décision du 2026-12-12 : la refonte UI passe avant l'espace super admin, qui sera construit directement dans la nouvelle structure. Références : `maquettes/v2/` (41 écrans, `regles-d-interface.jpg` fait foi). Les données et les API ne changent pas, sauf G0.
+
+**G0 · Prénoms depuis l'IdP (Q26)** — champ prénom affichable sur le compte, rempli à la connexion OIDC (claim `given_name`, sinon `name` ; le scope `profile` est déjà demandé) et à la synchro roster depuis l'annuaire de l'IdP (`full_name` de Google, OneRoster, Wonde, aujourd'hui ignoré), pour que l'enseignant voie les prénoms avant la première connexion de l'élève. Le code (4B-23) reste l'affichage de repli. Le prénom n'est visible que des comptes de l'école, n'entre jamais dans le moteur ni dans un appel IA, et suit l'export et l'effacement d'un élève. `/it/data` passe de « Not collected: name » à « First name, from the school's sign-in provider ». Migration réversible, test d'accès croisé entre écoles. `[À CLARIFIER]` relecture juridique (PDPL).
+
+**G1 · Fondations** — jetons de couleur et de typographie (IBM Plex Sans, IBM Plex Sans Arabic), hachure sur la couleur de l'état, composants communs (bouton principal, secondaire, texte, désactivé gris ; pastilles d'état de maîtrise ; onglets ; « Show all » ; interrupteur ; légende). Deux gabarits : barre du haut (enseignant, élève, parent : trois entrées au plus, sélecteur de classe ou d'enfant, menu du compte avec persona de démo et déconnexion) et barre latérale (direction, coordinateur, groupe, IT, équipe Atlas). Un seul élément actif. Libellés des rôles (F1) et anglais britannique dans `i18n.ts`.
+
+**G2 · Enseignant** — cette semaine, groupe et leçon (mode édition), carte de preuve, ma classe (priorités, carte, élèves), fiche élève (diagnostic, compétences, famille), mes exercices, écrire un exercice, check-in projeté.
+
+**G3 · Élève et parent** — rejoindre (quatre cases), question (choisie, enregistrée), fin de session avec la question de sortie, page parent sur téléphone (voir plus, sélecteur d'enfant). Agrégats parent avec part estimée.
+
+**G4 · Direction, coordinateur, groupe** — vue d'ensemble, preuves par niveau, classes et licences, revue de département, vue groupe. Agrégats avec part estimée (invariant 3), mois et trimestre ensemble.
+
+**G5 · IT et équipe Atlas** — mise en place, connexion, rosters, notifications, données et conformité ; file de revue (action « faire entrer en mesure » dans « More actions »), relecture de l'arabe, mini-leçons, curriculums, écoles et pilotes ; connexion et choix du persona.
+
+Chaque ticket : écrans vérifiés en anglais et en arabe, `make test` vert, passe navigateur (`e2e/beta_pass.js`) mise à jour.

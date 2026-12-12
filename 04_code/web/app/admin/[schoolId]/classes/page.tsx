@@ -54,7 +54,7 @@ function Classes({ schoolId }: { schoolId: string }) {
       <PageHeader
         eyebrow={t("usage.eyebrow")}
         title={t("usage.title")}
-        actions={me?.roles.includes("it_admin") ? <Link href="/it" className={buttonClass("secondary")}>{t("usage.invite")}</Link> : undefined}
+        actions={me?.roles.includes("it_admin") ? <Link href="/it/rosters" className={buttonClass("secondary")}>{t("usage.invite")}</Link> : undefined}
       />
       <StatRow
         items={[

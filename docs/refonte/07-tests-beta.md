@@ -57,6 +57,14 @@ glossaire, libellés d'alignement), avec colonnes de verdict. Régénérée par
 - [ ] Le coordinateur relit la revue de département : les effectifs hachurés (plan « en partie estimé ») sont-ils compris ?
 - [ ] Imprimer « Preuves par niveau » depuis le navigateur : la page tient sur une ou deux feuilles, sans les boutons.
 
+## IT et équipe Atlas (G5)
+
+- [ ] Relecture arabe des nouveaux libellés G5 (`it5.*`, `audit.*`, `review.*`, `lessons.*`, `ling.*`, `tenants.ind2.*`), en particulier le texte du réglage IA et les phrases du journal d'audit.
+- [ ] Le juridique relit le texte du réglage « import IA » (Q24) avant qu'une école l'active.
+- [ ] Un admin IT réel parcourt les cinq pages et dit si la mise en place est compréhensible sans aide.
+- [ ] Le relecteur Atlas traite un signalement de bout en bout (accepter, rejeter, « More actions ») et juge la liste à plat sans regroupement par gabarit.
+- [ ] Le linguiste ajoute une traduction depuis « Add a translation » puis valide.
+
 ## Vérification en navigateur (EN et AR, RTL)
 
 | Écran | Route | Compte de test |

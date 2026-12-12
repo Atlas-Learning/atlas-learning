@@ -171,4 +171,5 @@ def settings_payload(school: School) -> dict:
             "plan_mail_weekday": school.plan_mail_weekday, "plan_mail_hour": school.plan_mail_hour,
             "timezone": school.timezone,
             "family_mail_enabled": bool(school.family_mail_enabled),
+            "ai_import_enabled": bool(school.ai_import_enabled),
             "effective": {"weekday": sch.weekday, "hour": sch.hour, "timezone": sch.timezone}}

@@ -469,7 +469,7 @@ export const api = {
 
   // — Réglages d'école : message hebdomadaire (B6 / I1) —
   adminSchools: () => request<{ schools: SchoolMailSettings[] }>("/admin/schools"),
-  schoolSettingsPatch: (schoolId: string, body: { country?: string | null; plan_mail_weekday?: number | null; plan_mail_hour?: number | null; timezone?: string | null; family_mail_enabled?: boolean }) =>
+  schoolSettingsPatch: (schoolId: string, body: { country?: string | null; plan_mail_weekday?: number | null; plan_mail_hour?: number | null; timezone?: string | null; family_mail_enabled?: boolean; ai_import_enabled?: boolean }) =>
     request<SchoolMailSettings & { school_id: string }>(`/schools/${schoolId}/settings`, { method: "PATCH", body: JSON.stringify(body) }),
 
   // — Session élève —

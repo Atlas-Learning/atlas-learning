@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
-import { Button, Card, Chip, ErrorPanel, Loading, SectionTitle, cx } from "@/components/ui";
+import { Button, Card, ErrorPanel, Loading, PageHeader, SectionTitle, StatusPill, cx } from "@/components/ui";
 import { api } from "@/lib/api";
 import { fill, type DictKey } from "@/lib/i18n";
 import type { CriterionStatus, PilotCriterion, TenantPilot, TenantRow } from "@/lib/types";
@@ -64,10 +64,7 @@ function TenantsView() {
 
   return (
     <div className="space-y-6">
-      <header>
-        <p className="text-xs font-semibold uppercase tracking-wide text-sand-500">{t("tenants.eyebrow")}</p>
-        <h1 className="mt-1 text-2xl font-semibold text-sand-800">{t("tenants.title")}</h1>
-      </header>
+      <PageHeader eyebrow={t("tenants.eyebrow2")} title={t("tenants.title")} />
 
       <Card className="p-5">
         <div className="overflow-x-auto">
@@ -245,30 +242,17 @@ function PilotPanel({ organizationId, onSaved }: { organizationId: string; onSav
       <div className="space-y-6">
         <Card className="p-5">
           <SectionTitle title={t("tenants.indicators")} />
-          <ul className="tabular-nums space-y-2 text-sm text-sand-700">
-            <li>
-              <b className="num">{ind.usage.teachers.mau} · {ind.usage.teachers.qau} / {ind.usage.teachers.total}</b> {t("tenants.ind.teachers")}
-            </li>
-            <li>
-              <b className="num">{ind.usage.students.mau} · {ind.usage.students.qau} / {ind.usage.students.total}</b> {t("tenants.ind.students")}
-            </li>
-            <li>
-              <b className="num">{ind.usage.classes.mau} · {ind.usage.classes.qau} / {ind.usage.classes.total}</b> {t("tenants.ind.classes")}
-            </li>
-            <li>
-              <b>{ind.loops_closed}</b> {t("tenants.ind.loops")}
-            </li>
-            <li>
-              <b>{fill(t("evidence.of"), { a: ind.unlocks, n: ind.rechecked })}</b> {t("tenants.ind.unlocks")}
-            </li>
-            <li>
-              <b>{ind.it_warnings}</b> {t("tenants.ind.it")}
-              {ind.it_blocking && <Chip className="ms-2 bg-gold-50 text-gold-700 ring-gold-200">{t("it1.warn.blocking")}</Chip>}
-            </li>
-          </ul>
+          <dl className="divide-y divide-sand-200 border-t border-sand-200 text-[15px]">
+            <Ind label={t("tenants.ind2.teachers")} value={fill(t("group.teachers.mq"), { m: ind.usage.teachers.mau, q: ind.usage.teachers.qau, n: ind.usage.teachers.total })} />
+            <Ind label={t("tenants.ind2.students")} value={fill(t("group.teachers.mq"), { m: ind.usage.students.mau, q: ind.usage.students.qau, n: ind.usage.students.total })} />
+            <Ind label={t("tenants.ind2.classes")} value={fill(t("group.teachers.mq"), { m: ind.usage.classes.mau, q: ind.usage.classes.qau, n: ind.usage.classes.total })} />
+            <Ind label={t("tenants.ind2.loops")} value={String(ind.loops_closed)} />
+            <Ind label={t("tenants.ind2.unlocks")} value={fill(t("evidence.of"), { a: ind.unlocks, n: ind.rechecked })} />
+            <Ind label={t("tenants.ind2.it")} value={<>{ind.it_warnings}{ind.it_blocking && <StatusPill tone="amber" className="ms-2">{t("it1.warn.blocking")}</StatusPill>}</>} />
+          </dl>
         </Card>
         <Card className="p-5">
-          <Button variant="outline" className="w-full" onClick={() => setShowReport((v) => !v)}>
+          <Button className="w-full" onClick={() => setShowReport((v) => !v)}>
             {t("tenants.report")}
           </Button>
           {showReport && (
@@ -286,6 +270,15 @@ function PilotPanel({ organizationId, onSaved }: { organizationId: string; onSav
           )}
         </Card>
       </div>
+    </div>
+  );
+}
+
+function Ind({ label, value }: { label: string; value: React.ReactNode }) {
+  return (
+    <div className="flex items-start justify-between gap-4 py-3">
+      <dt className="text-sand-500">{label}</dt>
+      <dd className="text-end font-semibold tabular-nums text-sand-800">{value}</dd>
     </div>
   );
 }

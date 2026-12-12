@@ -96,3 +96,24 @@ def test_settings_toggle_and_admin_trigger():
         assert client.post("/admin/notify/family-update", headers=auth(ids["ped"])).status_code == 403
     finally:
         teardown()
+
+
+def test_ai_import_setting_is_off_by_default_and_it_admin_only():
+    """Q24 (G5) : l'import IA des documents de l'école est désactivé par défaut et ne se règle
+    que dans les paramètres de l'admin IT (ou par le super admin) ; jamais pour une autre école."""
+    client, ids, s = build()
+    try:
+        url = f"/schools/{ids['a1']}/settings"
+        assert client.get(url, headers=auth(ids["it"])).json()["ai_import_enabled"] is False
+        # la direction règle le message famille, pas l'IA
+        assert client.patch(url, json={"ai_import_enabled": True}, headers=auth(ids["ped"])).status_code == 403
+        assert client.patch(url, json={"ai_import_enabled": True}, headers=auth(ids["t4a"])).status_code == 403
+        r = client.patch(url, json={"ai_import_enabled": True}, headers=auth(ids["it"]))
+        assert r.status_code == 200 and r.json()["ai_import_enabled"] is True
+        assert s.get(School, ids["a1"]).ai_import_enabled is True
+        # isolation tenant : l'admin IT de l'organisation A ne touche pas une école d'une autre organisation
+        assert client.patch(f"/schools/{ids['b1']}/settings", json={"ai_import_enabled": True},
+                            headers=auth(ids["it"])).status_code == 403
+        assert client.patch(url, json={"ai_import_enabled": False}, headers=auth(ids["sup"])).json()["ai_import_enabled"] is False
+    finally:
+        teardown()

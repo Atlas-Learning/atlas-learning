@@ -3,12 +3,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
-import { Button, Card, Chip, ErrorPanel, Loading, SectionTitle, cx } from "@/components/ui";
+import { Button, ErrorPanel, Loading, PageHeader, SHOW_FIRST, ShowAll, StatusPill, cx, type StatusTone } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
 import type { Lesson, LessonCoverage, LessonStep, LessonSummary } from "@/lib/types";
-import type { DictKey } from "@/lib/i18n";
+import { fill, type DictKey } from "@/lib/i18n";
 
-// O5 · Éditeur de mini-leçons côté Atlas (relecteur, super admin). Même validation que les
+// O5 · Mini-leçons côté Atlas (relecteur, super admin) — refonte G5, maquette v2 « atlas-mini-lecons ». Même validation que les
 // fichiers data/lessons/*.json ; la couverture des causes racines (Q3) guide la rédaction.
 export default function LessonsPage() {
   return (
@@ -19,11 +19,6 @@ export default function LessonsPage() {
 }
 
 const KINDS: LessonStep["kind"][] = ["warmup", "model", "guided", "exit"];
-const STATUS_CHIP: Record<string, string> = {
-  draft: "bg-sand-100 text-sand-600 ring-sand-300",
-  linguist_validated: "bg-brand-50 text-brand-700 ring-brand-200",
-  active: "bg-teal-50 text-teal-700 ring-teal-100",
-};
 
 type Draft = { id?: string; competency: string; title_en: string; title_ar: string; duration_min: number; version: number; steps: LessonStep[] };
 
@@ -81,19 +76,18 @@ function LessonsView() {
   const label = (c: { label_en: string; label_ar: string }) => (lang === "ar" ? c.label_ar : c.label_en);
 
   return (
-    <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold text-sand-800">{t("lessons.title")}</h1>
-          <p className="mt-1 text-sm text-sand-500">{t("lessons.subtitle")}</p>
-        </div>
-        {!draft && <Button variant="accent" onClick={() => setDraft(emptyDraft())}>{t("lessons.new")}</Button>}
-      </header>
-      {notice && <p className="rounded-lg bg-teal-50 px-3 py-2 text-sm text-teal-700">{notice}</p>}
+    <div>
+      <PageHeader
+        eyebrow={t("review.eyebrow")}
+        title={t("lessons.title")}
+        subtitle={t("lessons.subtitle2")}
+        actions={!draft ? <Button variant="secondary" onClick={() => setDraft(emptyDraft())}>{t("lessons.new")}</Button> : undefined}
+      />
+      {notice && <p className="mb-4 rounded-xl bg-teal-50 px-4 py-3 text-[15px] text-teal-700" role="status">{notice}</p>}
 
       {draft ? (
-        <Card className="space-y-4 p-5">
-          <SectionTitle title={draft.id ? t("lessons.edit") : t("lessons.new")} />
+        <section className="space-y-4 rounded-2xl bg-white p-6 ring-1 ring-sand-200">
+          <h2 className="text-lg font-semibold text-sand-800">{draft.id ? t("lessons.edit") : t("lessons.new")}</h2>
           {error && <p className="text-sm text-danger" dir="auto">{error}</p>}
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label={t("lessons.field.competency")}>
@@ -111,7 +105,7 @@ function LessonsView() {
             {draft.steps.map((st, i) => (
               <li key={KINDS[i]} className="rounded-xl border border-sand-200 p-3">
                 <div className="flex items-center justify-between">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-brand-600">{t(`group.step.${st.kind}` as DictKey)}</p>
+                  <p className="text-[15px] font-semibold text-sand-800">{t(`group.step.${st.kind}` as DictKey)}</p>
                   <label className="flex items-center gap-1 text-xs text-sand-500">
                     <input type="number" min={1} max={60} value={st.minutes} className="num w-14 rounded-md border border-sand-300 px-2 py-1 text-sm"
                       onChange={(e) => setDraft({ ...draft, steps: draft.steps.map((x, j) => j === i ? { ...x, minutes: Number(e.target.value) } : x) })} />
@@ -126,53 +120,105 @@ function LessonsView() {
             ))}
           </ol>
           <div className="flex justify-end gap-2">
-            <Button variant="ghost" onClick={() => { setDraft(null); setError(null); }} disabled={busy}>{t("lessons.cancel")}</Button>
-            <Button variant="accent" onClick={save} disabled={busy || !draft.competency || !draft.title_en}>{t("lessons.save")}</Button>
+            <Button variant="text" onClick={() => { setDraft(null); setError(null); }} disabled={busy}>{t("lessons.cancel")}</Button>
+            <Button onClick={save} disabled={busy || !draft.competency || !draft.title_en}>{t("lessons.save")}</Button>
           </div>
-        </Card>
+        </section>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-5">
-          <Card className="p-5 lg:col-span-3">
-            <SectionTitle title={t("lessons.coverage")} />
-            <ul className="divide-y divide-sand-100">
-              {coverage.map((c) => (
-                <li key={c.code} className="flex items-center justify-between gap-3 py-2.5">
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-sand-800">{label(c)}</p>
-                    <p className="num text-xs text-sand-400" data-ltr>{c.code} · G{c.grade} · {t("lessons.coverage.unlocks")} {c.unlocks}</p>
-                  </div>
-                  {c.best_status ? (
-                    <Chip className={STATUS_CHIP[c.best_status]}>{c.best_status}</Chip>
-                  ) : (
-                    <Button variant="outline" onClick={() => setDraft(emptyDraft(c.code))}>{t("lessons.coverage.none")} → {t("lessons.new")}</Button>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </Card>
-          <Card className="p-5 lg:col-span-2">
-            <SectionTitle title={t("lessons.all")} />
-            <ul className="space-y-2">
-              {lessons.map((l) => (
-                <li key={l.id} className="rounded-xl border border-sand-200 p-3">
-                  <p className="text-sm font-medium text-sand-800">{l.title_en}</p>
-                  <p className="num mt-0.5 text-xs text-sand-400" data-ltr>{l.key} · {l.duration_min} min</p>
-                  <div className="mt-2 flex items-center justify-between gap-2">
-                    <Chip className={STATUS_CHIP[l.status]}>{l.status}{l.arabic_complete ? " · AR ✓" : ""}</Chip>
-                    <div className="flex gap-1">
-                      <Button variant="ghost" onClick={() => edit(l.id)}>{t("lessons.edit")}</Button>
-                      {l.status === "linguist_validated" && (
-                        <Button variant="outline" onClick={async () => { await api.lessonActivate(l.id); load(); }}>{t("lessons.activate")}</Button>
-                      )}
-                    </div>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </Card>
-        </div>
+        <LessonTable coverage={coverage} onEdit={edit} onNew={(code) => setDraft(emptyDraft(code))} onChanged={load} />
       )}
     </div>
+  );
+}
+
+type LessonFilter = "all" | "draft" | "linguist_validated" | "active";
+const FILTERS: LessonFilter[] = ["all", "draft", "linguist_validated", "active"];
+const FILTER_KEY: Record<LessonFilter, DictKey> = {
+  all: "lessons.filter.all", draft: "lessons.filter.draft", linguist_validated: "lessons.filter.validate", active: "lessons.filter.active",
+};
+const STATUS_TONE: Record<string, StatusTone> = { draft: "neutral", linguist_validated: "navy", active: "teal" };
+const STATUS_KEY: Record<string, DictKey> = { draft: "lessons.status.draft", linguist_validated: "lessons.status.validated", active: "lessons.status.active" };
+
+/** Une ligne par étape manquante, triée par nombre d'élèves qu'elle débloquerait (Q3). */
+function LessonTable({ coverage, onEdit, onNew, onChanged }: {
+  coverage: LessonCoverage[]; onEdit: (id: string) => void; onNew: (code: string) => void; onChanged: () => void;
+}) {
+  const { t, lang } = useLang();
+  const [filter, setFilter] = useState<LessonFilter>("all");
+  const [all, setAll] = useState(false);
+  const label = (c: { label_en: string; label_ar: string }) => (lang === "ar" ? c.label_ar : c.label_en);
+  const best = (c: LessonCoverage) => c.lessons.find((l) => l.status === c.best_status) ?? c.lessons[0] ?? null;
+  const rows = [...coverage].sort((a, b) => b.unlocks - a.unlocks).filter((c) => filter === "all" || best(c)?.status === filter);
+  const shown = all ? rows : rows.slice(0, SHOW_FIRST + 1);
+  return (
+    <>
+      <div className="mb-6 flex flex-wrap gap-2" role="tablist">
+        {FILTERS.map((f) => (
+          <button key={f} role="tab" aria-selected={f === filter} onClick={() => { setFilter(f); setAll(false); }}
+            className={cx("min-h-[44px] rounded-full border px-4 text-[15px]",
+              f === filter ? "border-2 border-brand-600 bg-brand-50 font-semibold text-brand-600" : "border-sand-300 bg-white text-sand-800 hover:border-brand-300")}>
+            {t(FILTER_KEY[f])}
+          </button>
+        ))}
+      </div>
+      <section className="rounded-2xl bg-white p-6 ring-1 ring-sand-200">
+        {rows.length === 0 ? (
+          <p className="py-6 text-[15px] text-sand-500">{t("lessons.none")}</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-[15px]">
+              <thead>
+                <tr className="text-sm text-sand-500">
+                  <th className="py-2 pe-4 text-start font-semibold">{t("lessons.col.step")}</th>
+                  <th className="py-2 pe-4 text-start font-semibold">{t("evidence.col.grade")}</th>
+                  <th className="py-2 pe-4 text-end font-semibold">{t("lessons.col.unlocks")}</th>
+                  <th className="py-2 pe-4 text-start font-semibold">{t("lessons.col.lesson")}</th>
+                  <th className="py-2 pe-4 text-start font-semibold">{t("usage.col.status")}</th>
+                  <th className="py-2" />
+                </tr>
+              </thead>
+              <tbody>
+                {shown.map((c) => {
+                  const l = best(c);
+                  return (
+                    <tr key={c.code} className="border-t border-sand-200 align-top">
+                      <td className="py-3 pe-4 font-semibold text-sand-800">{label(c)}</td>
+                      <td className="py-3 pe-4 whitespace-nowrap text-sand-800">{t("usage.grade")} {c.grade}</td>
+                      <td className="py-3 pe-4 text-end tabular-nums text-sand-800">{c.unlocks}</td>
+                      <td className="py-3 pe-4 text-sand-800">
+                        {l ? (
+                          <>
+                            <span dir="auto">{lang === "ar" && l.title_ar ? l.title_ar : l.title_en}</span>
+                            <span className="block text-sm text-sand-500">{fill(t("week.row.lesson"), { m: l.duration_min })}{l.arabic_complete ? ` · ${t("lessons.ar.done")}` : ""}</span>
+                          </>
+                        ) : <span className="text-sand-500">{t("lessons.coverage.none")}</span>}
+                      </td>
+                      <td className="py-3 pe-4">{l && <StatusPill tone={STATUS_TONE[l.status]}>{t(STATUS_KEY[l.status])}</StatusPill>}</td>
+                      <td className="py-3 text-end whitespace-nowrap">
+                        {l ? (
+                          <span className="inline-flex gap-4">
+                            {l.status === "linguist_validated" && (
+                              <Button variant="text" onClick={async () => { await api.lessonActivate(l.id); onChanged(); }}>{t("lessons.activate")}</Button>
+                            )}
+                            <Button variant="text" onClick={() => onEdit(l.id)}>{t("lessons.edit")}</Button>
+                          </span>
+                        ) : (
+                          <Button variant="text" onClick={() => onNew(c.code)}>{t("lessons.write")}</Button>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-sand-500">{t("lessons.sorted")}</p>
+          {rows.length > SHOW_FIRST + 1 && <ShowAll total={rows.length} expanded={all} onToggle={() => setAll((v) => !v)} />}
+        </div>
+      </section>
+    </>
   );
 }
 

@@ -92,6 +92,10 @@ export function CurriculaWorkbench({ frameworkId }: { frameworkId?: string }) {
     setNotice(null);
     loadDetail();
   }, [loadDetail]);
+  // G5 : sans curriculum choisi, on ouvre le premier (la page n'est jamais vide).
+  useEffect(() => {
+    if (!frameworkId && !importing && frameworks && frameworks.length > 0) router.replace(`/ops/curricula/${frameworks[0].id}`);
+  }, [frameworkId, importing, frameworks, router]);
 
   // Après une action sur les lignes, l'API renvoie la couverture : on la pose sans recharger.
   function applyCoverage(cov: FrameworkCoverage) {
@@ -125,11 +129,11 @@ export function CurriculaWorkbench({ frameworkId }: { frameworkId?: string }) {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-sand-500">{t("curricula.eyebrow")}</p>
-          <h1 className="mt-1 text-2xl font-semibold text-sand-800">{detail ? name(detail) : t("curricula.title")}</h1>
-          <p className="mt-1 text-sm text-sand-500">
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0 max-w-3xl">
+          <p className="mb-2 text-sm text-sand-500">{t("curricula.eyebrow2")}</p>
+          <h1 className="text-[28px] font-semibold leading-tight text-sand-800 sm:text-[32px]">{detail ? name(detail) : t("curricula.title")}</h1>
+          <p className="mt-2 text-base text-sand-500">
             {detail && cov ? (
               <>
                 <span className="num">
@@ -187,8 +191,8 @@ export function CurriculaWorkbench({ frameworkId }: { frameworkId?: string }) {
         )}
       </header>
 
-      {notice && <p className="rounded-lg bg-teal-50 px-3 py-2 text-sm text-teal-700">{notice}</p>}
-      {error && <p className="rounded-lg bg-danger/5 px-3 py-2 text-sm text-danger" dir="auto">{error}</p>}
+      {notice && <p className="rounded-xl bg-teal-50 px-4 py-3 text-[15px] text-teal-700" role="status">{notice}</p>}
+      {error && <p className="rounded-xl bg-gold-50 px-4 py-3 text-[15px] text-gold-700" dir="auto" role="alert">{error}</p>}
       {detail && cov && detail.status === "draft" && !cov.publishable && (
         <p className="rounded-lg bg-gold-50 px-3 py-2 text-xs text-gold-700">{t("curricula.notpublishable")}</p>
       )}
@@ -196,7 +200,7 @@ export function CurriculaWorkbench({ frameworkId }: { frameworkId?: string }) {
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Référentiels + import */}
         <Card className="p-3 lg:col-span-3">
-          <p className="px-2 pb-2 text-xs font-semibold uppercase tracking-wide text-sand-500">{t("curricula.list")}</p>
+          <p className="px-2 pb-2 text-[15px] font-semibold text-sand-800">{t("curricula.list")}</p>
           <ul className="space-y-1">
             {frameworks.map((fw) => (
               <li key={fw.id}>
@@ -219,9 +223,9 @@ export function CurriculaWorkbench({ frameworkId }: { frameworkId?: string }) {
           </ul>
           <button
             onClick={() => setImporting(true)}
-            className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg border border-dashed border-brand-300 px-3 py-2.5 text-sm font-semibold text-brand-700 hover:bg-brand-50"
+            className="mt-3 flex min-h-[44px] w-full items-center justify-center rounded-xl border border-brand-600 bg-white px-3 text-[15px] font-semibold text-brand-600 hover:bg-brand-50"
           >
-            <span aria-hidden>+</span> {t("curricula.import")}
+            {t("curricula.import")}
           </button>
         </Card>
 

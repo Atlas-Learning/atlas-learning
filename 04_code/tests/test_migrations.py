@@ -786,3 +786,29 @@ if __name__ == "__main__":
         print(f"  PASS {fn.__name__}")
         passed += 1
     print(f"\n{passed}/{len(fns)} tests OK")
+
+
+def test_0038_school_ai_import_reversible():
+    tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False); tmp.close()
+    url = f"sqlite:///{tmp.name}"
+    old_env = os.environ.get("DATABASE_URL")
+    os.environ["DATABASE_URL"] = url
+    try:
+        cfg = _alembic_cfg()
+        command.upgrade(cfg, "0037_student_first_name")
+        engine = sa.create_engine(url)
+        with engine.begin() as c:
+            c.execute(sa.text("INSERT INTO school (id, name) VALUES ('11111111111111111111111111111111', 'S')"))
+        command.upgrade(cfg, "0038_school_ai_import")
+        with engine.begin() as c:
+            assert c.execute(sa.text("SELECT ai_import_enabled FROM school")).scalar() in (0, False)
+        command.downgrade(cfg, "0037_student_first_name")
+        assert "ai_import_enabled" not in {c["name"] for c in sa.inspect(engine).get_columns("school")}
+        command.upgrade(cfg, "head")
+        engine.dispose()
+    finally:
+        if old_env is None:
+            os.environ.pop("DATABASE_URL", None)
+        else:
+            os.environ["DATABASE_URL"] = old_env
+        os.unlink(tmp.name)

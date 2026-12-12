@@ -85,8 +85,12 @@ function sideNav(me: Me, schoolName: (id: string) => string | undefined): NavSec
     if (org) sections.push({ label: org.name, items: [{ href: `/group/${org.id}`, key: "nav.group" }] });
   }
   if (r.has("it_admin")) {
+    // G5 : la console IT en cinq pages (maquettes v2).
     sections.push({ label: me.organizations[0]?.name, items: [
-      { href: "/it", key: "nav.security" },
+      { href: "/it", key: "nav.setup" },
+      { href: "/it/sign-in", key: "nav.signin" },
+      { href: "/it/rosters", key: "nav.rosters" },
+      { href: "/it/notifications", key: "nav.notifications" },
       { href: "/it/data", key: "nav.data" },
     ] });
   }

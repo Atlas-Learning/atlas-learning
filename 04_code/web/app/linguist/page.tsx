@@ -3,9 +3,9 @@
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
-import { Button, Card, Chip, EmptyState, ErrorPanel, Loading, SectionTitle, cx } from "@/components/ui";
+import { Button, EmptyState, ErrorPanel, Loading, PageHeader, StatusPill, cx } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
-import type { DictKey } from "@/lib/i18n";
+import { fill, type DictKey } from "@/lib/i18n";
 import type { GlossaryTerm, LinguistItem, LinguistQueue } from "@/lib/types";
 
 /**
@@ -43,39 +43,39 @@ function Queue() {
   if (!data) return <Loading label={t("common.loading")} />;
 
   return (
-    <div className="space-y-6">
-      <header>
-        <h1 className="text-2xl font-semibold text-sand-800">{t("ling.title")}</h1>
-        <p className="mt-1 text-sm text-sand-500">{t("ling.subtitle")}</p>
-        <p className="mt-1 text-sm font-medium text-sand-700">{t("ling.gate")}</p>
-      </header>
+    <div>
+      <PageHeader
+        eyebrow={t("ling.eyebrow")}
+        title={data.remaining === 0 ? t("ling.none2") : fill(t("ling.headline"), { n: data.remaining })}
+        subtitle={t("ling.subtitle2")}
+      />
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_16rem]">
-      <Card className="p-5">
-        <SectionTitle title={t("ling.remaining").replace("{n}", String(data.remaining))} />
+      <div className="grid items-start gap-6 lg:grid-cols-[1fr_20rem]">
+      <div>
         {data.items.length === 0 ? (
-          <EmptyState title={t("ling.none")} body={t("ling.subtitle")} />
+          <EmptyState title={t("ling.none2")} body={t("ling.subtitle2")} />
         ) : (
-          <ul className="space-y-3">
+          <ul className="space-y-4">
             {data.items.map((it) => (
               <Row key={it.item_id} item={it} onChanged={load} />
             ))}
           </ul>
         )}
-      </Card>
+      </div>
       {glossary.length > 0 && (
-        <Card className="h-fit p-5">
-          <SectionTitle title={t("ling.glossary")} />
-          <dl className="space-y-1.5 text-sm">
+        <section className="rounded-2xl bg-white p-6 ring-1 ring-sand-200">
+          <h2 className="text-lg font-semibold text-sand-800">{t("ling.glossary")}</h2>
+          <div className="mt-3 flex justify-between text-sm text-sand-500"><span>{t("review.item.en2")}</span><span>{t("review.item.ar2")}</span></div>
+          <dl className="mt-1 text-[15px]">
             {glossary.map((g) => (
-              <div key={g.en} className="flex items-baseline justify-between gap-3">
-                <dt className="text-sand-600" dir="ltr">{g.en}</dt>
-                <dd className="font-medium text-sand-800" dir="rtl">{g.ar}</dd>
+              <div key={g.en} className="flex items-baseline justify-between gap-3 border-t border-sand-200 py-2.5">
+                <dt className="font-semibold text-sand-800" dir="ltr">{g.en}</dt>
+                <dd className="text-sand-800" dir="rtl">{g.ar}</dd>
               </div>
             ))}
           </dl>
-          <p className="mt-3 text-xs text-sand-500">{t("ling.glossary.note")}</p>
-        </Card>
+          <p className="mt-3 text-sm text-sand-500">{t("ling.glossary.note")}</p>
+        </section>
       )}
       </div>
     </div>
@@ -142,34 +142,29 @@ function Row({ item, onChanged }: { item: LinguistItem; onChanged: () => void })
     }
   };
 
+  const checks = local.checks ?? [];
+  const evaluated = checks.filter((c) => c.ok !== null);
+  const passed = evaluated.filter((c) => c.ok).length;
+
   return (
-    <li className="rounded-xl border border-sand-200 p-4">
+    <li className="rounded-2xl bg-white p-6 ring-1 ring-sand-200">
       <div className="grid gap-4 sm:grid-cols-2">
         {/* Anglais (source) — LTR. */}
-        <div>
-          <p className="text-xs uppercase tracking-wide text-sand-400">{t("ling.en")}</p>
-          <p className="mt-1 text-sm text-sand-800" dir="ltr">
-            {local.content_en.stem}
-          </p>
-          {local.content_en.options && (
-            <p className="mt-1 text-xs text-sand-500" dir="ltr">
-              {t("ling.options")}: {local.content_en.options.join(" · ")}
-            </p>
-          )}
-          <p className="mt-1 text-xs text-sand-500" dir="ltr">
+        <div className="rounded-xl bg-sand-50 p-4">
+          <p className="text-sm text-sand-500">{t("ling.en")}</p>
+          <p className="mt-2 text-[15px] font-semibold text-sand-800" dir="ltr">{local.content_en.stem}</p>
+          <p className="mt-3 text-[15px] text-sand-800" dir="ltr">
+            {local.content_en.options && <>{t("ling.options")}: {local.content_en.options.join(" · ")}. </>}
             {t("ling.answer")}: {local.content_en.answer}
           </p>
         </div>
 
         {/* Arabe (à valider) — RTL. */}
-        <div>
+        <div className="rounded-xl bg-sand-50 p-4">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-xs uppercase tracking-wide text-sand-400">{t("ling.ar")}</p>
+            <p className="text-sm text-sand-500">{local.content_ar ? t("ling.ar") : t("review.item.ar2")}</p>
             {(local.ar_math_broken || (local.content_ar && !local.math_preserved)) && (
-              <Chip className="bg-gold-50 text-gold-700 ring-gold-200">{t("ling.math.warn")}</Chip>
-            )}
-            {local.content_ar && local.math_preserved && !local.ar_math_broken && (
-              <Chip className="bg-emerald-50 text-emerald-800 ring-emerald-200">{t("ling.math.ok")}</Chip>
+              <StatusPill tone="amber">{t("ling.math.warn2")}</StatusPill>
             )}
           </div>
           {editing ? (
@@ -178,46 +173,41 @@ function Row({ item, onChanged }: { item: LinguistItem; onChanged: () => void })
               onChange={(e) => setDraft(e.target.value)}
               dir="rtl"
               rows={6}
-              className="mt-1 w-full rounded-lg border border-sand-300 bg-white p-2 font-mono text-xs outline-none focus:border-brand-400"
+              className="mt-2 w-full rounded-xl border border-sand-300 bg-white p-3 font-mono text-sm outline-none focus:border-brand-600"
             />
+          ) : local.content_ar ? (
+            <>
+              <p className="mt-2 text-[15px] font-semibold text-sand-800" dir="rtl">{local.content_ar.stem}</p>
+              {local.content_ar.answer != null && <p className="mt-3 text-[15px] text-sand-800" dir="rtl">{t("ling.answer")}: <bdi>{local.content_ar.answer}</bdi></p>}
+            </>
           ) : (
-            <p className="mt-1 text-sm text-sand-800" dir="rtl">
-              {local.content_ar?.stem ?? <span className="text-sand-400">{t("ling.notyet")}</span>}
-            </p>
+            <>
+              <p className="mt-2 text-[15px] text-sand-500">{t("ling.notyet2")}</p>
+              <Button variant="secondary" className="mt-3" onClick={() => setEditing(true)} disabled={busy !== null}>{t("ling.add")}</Button>
+            </>
           )}
           {local.provenance.flag_reason && (
-            <p className="mt-1 text-xs text-gold-700" dir="auto">
-              {t("ling.flagged")}: {local.provenance.flag_reason}
-            </p>
+            <p className="mt-2 text-sm text-gold-700" dir="auto">{t("ling.flagged")}: {local.provenance.flag_reason}</p>
           )}
         </div>
       </div>
 
-      {local.checks && local.checks.length > 0 && (
-        <div className="mt-3 rounded-lg bg-sand-25 px-3 py-2">
-          <p className="text-xs font-semibold uppercase tracking-wide text-sand-500">
-            {t("ling.checks")}
-            {local.template_key && (
-              <span className="ms-2 font-mono normal-case text-sand-400" data-ltr>
-                {t("ling.template")} {local.template_key}
-              </span>
-            )}
+      {/* Contrôles automatiques : seulement quand l'arabe existe. */}
+      {local.content_ar && evaluated.length > 0 && (
+        <div className="mt-4">
+          <p className={cx("text-[15px] font-semibold", passed === evaluated.length ? "text-teal-700" : "text-gold-700")}>
+            {fill(t("ling.checks.passed"), { a: passed, n: evaluated.length })}
           </p>
-          <ul className="mt-1 grid gap-1 text-xs sm:grid-cols-2">
-            {local.checks.map((c) => (
-              <li key={c.key} className="flex items-start gap-1.5">
-                <span
-                  aria-hidden
-                  className={cx(
-                    "mt-0.5 grid h-3.5 w-3.5 shrink-0 place-items-center rounded-full text-[9px] text-white",
-                    c.ok === null ? "bg-sand-300" : c.ok ? "bg-teal-600" : c.blocking ? "bg-gold-500" : "bg-sand-400",
-                  )}
-                >
-                  {c.ok === null ? "" : c.ok ? "✓" : "!"}
-                </span>
-                <span className={c.ok === false ? "text-sand-800" : "text-sand-600"}>
+          <ul className="mt-2 grid gap-x-6 gap-y-1.5 text-[15px] sm:grid-cols-2">
+            {evaluated.map((c) => (
+              <li key={c.key} className="flex items-start gap-2 text-sand-800">
+                {c.ok ? (
+                  <svg className="mt-1 shrink-0 text-teal-700" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden><path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                ) : (
+                  <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-gold-400" aria-hidden />
+                )}
+                <span>
                   {t(`ling.check.${c.key}` as DictKey)}
-                  {c.ok === null && <span className="text-sand-400"> · {t("ling.check.na")}</span>}
                   {c.detail && <span className="ms-1 text-sand-500" dir="auto">({c.detail})</span>}
                 </span>
               </li>
@@ -226,48 +216,31 @@ function Row({ item, onChanged }: { item: LinguistItem; onChanged: () => void })
         </div>
       )}
 
-      {err && <p className="mt-3 text-sm text-danger" dir="auto">{err}</p>}
+      {err && <p className="mt-3 text-[15px] text-gold-700" dir="auto" role="alert">{err}</p>}
 
       {flagOpen ? (
-        <div className="mt-4 space-y-2">
+        <div className="mt-5 space-y-3">
           <input
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             placeholder={t("ling.flag.reason")}
             dir="auto"
-            className="w-full rounded-lg border border-sand-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand-400"
+            className="min-h-[44px] w-full rounded-xl border border-sand-300 bg-white px-3 text-[15px] outline-none focus:border-brand-600"
           />
-          <div className="flex items-center justify-end gap-2">
-            <Button variant="ghost" onClick={() => setFlagOpen(false)} disabled={busy !== null}>
-              {t("ling.cancel")}
-            </Button>
-            <Button variant="outline" onClick={flag} disabled={busy !== null || !reason.trim()}>
-              {t("ling.flag.submit")}
-            </Button>
+          <div className="flex flex-wrap items-center gap-3">
+            <Button variant="secondary" onClick={flag} disabled={busy !== null || !reason.trim()}>{t("ling.flag.submit")}</Button>
+            <Button variant="text" onClick={() => setFlagOpen(false)} disabled={busy !== null}>{t("ling.cancel")}</Button>
           </div>
         </div>
       ) : (
-        <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
-          <Button variant="ghost" onClick={() => setFlagOpen(true)} disabled={busy !== null}>
-            {t("ling.flag")}
-          </Button>
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          <Button onClick={validate} disabled={busy !== null || !local.content_ar || editing}>{t("ling.validate")}</Button>
           {editing ? (
-            <Button variant="outline" onClick={save} disabled={busy !== null}>
-              {busy === "save" ? t("ling.saving") : t("ling.save")}
-            </Button>
-          ) : (
-            <Button variant="outline" onClick={() => setEditing(true)} disabled={busy !== null}>
-              {t("ling.edit")}
-            </Button>
-          )}
-          <Button
-            variant="accent"
-            onClick={validate}
-            disabled={busy !== null || !local.content_ar}
-            className={cx(!local.content_ar && "opacity-60")}
-          >
-            {t("ling.validate")}
-          </Button>
+            <Button variant="secondary" onClick={save} disabled={busy !== null}>{busy === "save" ? t("ling.saving") : t("ling.save")}</Button>
+          ) : local.content_ar ? (
+            <Button variant="secondary" onClick={() => setEditing(true)} disabled={busy !== null}>{t("ling.edit")}</Button>
+          ) : null}
+          <Button variant="text" onClick={() => setFlagOpen(true)} disabled={busy !== null}>{t("ling.flag")}</Button>
         </div>
       )}
     </li>

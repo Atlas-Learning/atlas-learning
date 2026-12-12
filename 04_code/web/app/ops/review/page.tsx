@@ -3,15 +3,16 @@
 import { useCallback, useEffect, useState } from "react";
 import { AppShell, useMe } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
-import { Button, Card, Chip, EmptyState, ErrorPanel, Loading, SectionTitle, cx } from "@/components/ui";
+import { Button, EmptyState, ErrorPanel, Loading, PageHeader, StatusPill, cx } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
 import type { ReviewAction, ReviewDetail, ReviewEntry, ReviewQueue, ReviewSource } from "@/lib/types";
-import type { DictKey } from "@/lib/i18n";
+import { fill, translate, type DictKey } from "@/lib/i18n";
 
 // O2 · File de revue (ticket A4) — relecteur de contenu et super admin.
 // Une file, quatre sources, regroupée par gabarit ; détail EN/AR côte à côte ; actions selon le
 // rôle (le serveur ne liste au relecteur que les siennes) ; rappel du cycle de statuts.
-// Référence visuelle : docs/refonte/maquettes/Admin-review.dc.html (reconstruite, pas copiée).
+// Refonte G5 : maquette v2 « atlas-file-de-revue » — liste à plat, détail EN/AR, une action
+// principale, le reste dans « More actions » (dont « faire entrer en mesure », E3).
 
 const SOURCES: (ReviewSource | "all")[] = ["all", "flag", "validation", "school", "arabic"];
 const SOURCE_KEY: Record<ReviewSource | "all", DictKey> = {
@@ -21,20 +22,6 @@ const SOURCE_KEY: Record<ReviewSource | "all", DictKey> = {
   school: "review.src.school",
   arabic: "review.src.arabic",
 };
-const SOURCE_CHIP: Record<ReviewSource, string> = {
-  flag: "bg-gold-50 text-gold-700 ring-gold-200",
-  validation: "bg-sand-100 text-sand-700 ring-sand-300",
-  school: "bg-teal-50 text-teal-700 ring-teal-100",
-  arabic: "bg-brand-50 text-brand-700 ring-brand-200",
-};
-const STATUS_CHIP: Record<string, string> = {
-  ai_generated: "bg-sand-100 text-sand-600 ring-sand-300",
-  human_reviewed: "bg-brand-50 text-brand-700 ring-brand-200",
-  linguist_validated: "bg-teal-50 text-teal-700 ring-teal-100",
-  active: "bg-emerald-50 text-emerald-800 ring-emerald-200",
-  quarantined: "bg-gold-50 text-gold-700 ring-gold-200",
-};
-
 export default function ReviewPage() {
   return (
     <AppShell>
@@ -64,15 +51,17 @@ function ReviewView() {
   if (error) return <ErrorPanel detail={error} />;
   if (!queue) return <Loading label={t("common.loading")} />;
 
+  const items = queue.groups.flatMap((g) => g.items);
   return (
-    <div className="space-y-6">
-      <header>
-        <h1 className="text-2xl font-semibold text-sand-800">{t("review.title")}</h1>
-        <p className="mt-1 text-sm text-sand-500">{t("review.subtitle")}</p>
-      </header>
+    <div>
+      <PageHeader
+        eyebrow={t("review.eyebrow")}
+        title={items.length === 0 ? t("review.headline.none") : fill(t("review.headline"), { n: items.length })}
+        subtitle={t("review.subtitle2")}
+      />
 
-      {/* Filtres par source, avec compteurs globaux. */}
-      <div className="flex flex-wrap gap-2" role="tablist">
+      {/* Filtres par source, avec compteurs globaux : un seul actif. */}
+      <div className="mb-6 flex flex-wrap gap-2" role="tablist">
         {SOURCES.map((s) => (
           <button
             key={s}
@@ -83,81 +72,76 @@ function ReviewView() {
               setSelected(null);
             }}
             className={cx(
-              "rounded-lg px-3.5 py-1.5 text-sm font-medium ring-1 transition-colors",
-              s === source ? "bg-brand-600 text-white ring-brand-600" : "bg-white text-sand-600 ring-sand-300 hover:bg-sand-50",
+              "min-h-[44px] rounded-full border px-4 text-[15px] transition-colors",
+              s === source ? "border-2 border-brand-600 bg-brand-50 font-semibold text-brand-600" : "border-sand-300 bg-white text-sand-800 hover:border-brand-300",
             )}
           >
-            {t(SOURCE_KEY[s])} <span className="num opacity-80">· {queue.counts[s]}</span>
+            {t(SOURCE_KEY[s])} <span className="tabular-nums">· {queue.counts[s]}</span>
           </button>
         ))}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-5">
-        {/* Liste regroupée par gabarit. */}
-        <div className="space-y-4 lg:col-span-2">
-          {queue.groups.length === 0 ? (
-            <EmptyState title={t("review.title")} body={t("review.empty")} />
+        <ul className="space-y-3 lg:col-span-2">
+          {items.length === 0 ? (
+            <li><EmptyState title={t("review.title")} body={t("review.empty")} /></li>
           ) : (
-            queue.groups.map((g) => (
-              <Card key={g.template ?? "—"} className="p-4">
-                <div className="mb-2 flex items-start justify-between gap-2">
-                  <div>
-                    <p className="text-sm font-semibold text-sand-800">
-                      {g.template ?? t("review.group.notemplate")}
-                    </p>
-                    <p className="num mt-0.5 text-xs text-sand-500">
-                      {g.n_items} {t("review.group.items")} · {g.n_active} {t("review.group.active")}
-                      {g.open_flags > 0 ? ` · ${g.open_flags} ${t("review.group.flags")}` : ""}
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap justify-end gap-1">
-                    {g.sources.map((s) => (
-                      <Chip key={s} className={SOURCE_CHIP[s]}>
-                        {t(SOURCE_KEY[s])}
-                      </Chip>
-                    ))}
-                  </div>
-                </div>
-                <ul className="space-y-1">
-                  {g.items.map((e) => (
-                    <li key={e.item_id}>
-                      <button
-                        onClick={() => setSelected(e.item_id)}
-                        className={cx(
-                          "w-full rounded-lg px-3 py-2 text-start text-sm transition-colors",
-                          selected === e.item_id ? "bg-brand-50 text-brand-800" : "hover:bg-sand-50 text-sand-700",
-                        )}
-                      >
-                        <span className="block truncate" dir="ltr">
-                          {e.stem_en}
-                        </span>
-                        <span className="num mt-0.5 block text-xs text-sand-400">
-                          {e.template_key ?? e.origin} · v{e.version} · {e.status}
-                          {e.open_flags > 0 ? ` · ${e.open_flags} ⚑` : ""}
-                        </span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </Card>
+            items.map((e) => (
+              <li key={e.item_id}>
+                <button
+                  onClick={() => setSelected(e.item_id)}
+                  aria-pressed={selected === e.item_id}
+                  className={cx(
+                    "w-full rounded-2xl bg-white px-5 py-4 text-start transition-colors",
+                    selected === e.item_id ? "ring-2 ring-brand-600 bg-brand-50" : "ring-1 ring-sand-200 hover:ring-brand-300",
+                  )}
+                >
+                  <span className="line-clamp-2 block text-[15px] font-semibold text-sand-800" dir="ltr">{e.stem_en}</span>
+                  <span className="mt-1 block text-sm text-sand-500">
+                    {[t(SOURCE_KEY[e.sources[0] ?? "all"]), statusLabel(t, e.status), e.competency_code].filter(Boolean).join(" · ")}
+                  </span>
+                </button>
+              </li>
             ))
           )}
-        </div>
+        </ul>
 
-        {/* Détail EN / AR + actions. */}
         <div className="lg:col-span-3">
           {selected ? (
             <Detail itemId={selected} onChanged={load} key={selected} />
           ) : (
-            <Card className="p-5">
-              <p className="py-10 text-center text-sm text-sand-400">{t("review.select")}</p>
-            </Card>
+            <section className="rounded-2xl bg-white p-6 ring-1 ring-sand-200">
+              <p className="py-10 text-center text-[15px] text-sand-500">{t("review.select")}</p>
+            </section>
           )}
         </div>
       </div>
     </div>
   );
 }
+
+const STATUS_LABEL: Record<string, DictKey> = {
+  ai_generated: "review.status.ai_generated",
+  human_reviewed: "review.status.human_reviewed",
+  linguist_validated: "review.status.linguist_validated",
+  active: "review.status.active",
+  quarantined: "review.status.quarantined",
+  class_use: "review.status.class_use",
+};
+function statusLabel(t: (k: DictKey) => string, st: string) {
+  return STATUS_LABEL[st] ? t(STATUS_LABEL[st]) : st;
+}
+
+const FLAG_REASON: Record<string, DictKey> = {
+  wrong_answer_key: "review.reason.wrong_answer_key",
+  several_correct: "review.reason.several_correct",
+  unclear_wording: "review.reason.unclear_wording",
+  arabic: "review.reason.arabic",
+  other: "review.reason.other",
+};
+
+// Action principale selon l'état de l'item ; tout le reste va dans « More actions ».
+const PRIMARY_ORDER: ReviewAction[] = ["activate", "approve", "rehabilitate", "regenerate"];
 
 function Detail({ itemId, onChanged }: { itemId: string; onChanged: () => void }) {
   const { t } = useLang();
@@ -249,166 +233,164 @@ function Detail({ itemId, onChanged }: { itemId: string; onChanged: () => void }
   const answerEn = d.content_en.answer;
   const answerAr = d.content_ar?.answer;
 
-  return (
-    <Card className="space-y-5 p-5">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Chip className={STATUS_CHIP[d.status] ?? "bg-sand-100 text-sand-600 ring-sand-300"}>{d.status}</Chip>
-            {d.sources.map((s) => (
-              <Chip key={s} className={SOURCE_CHIP[s]}>
-                {t(SOURCE_KEY[s])}
-              </Chip>
-            ))}
-          </div>
-          <p className="num mt-2 text-xs text-sand-500">
-            {d.competency_code} · {t("review.item.template")} {d.template_key ?? "—"} · {t("review.item.version")} {d.version} ·{" "}
-            {d.n_responses} {t("review.item.responses")}
-          </p>
-        </div>
-      </div>
+  const others = d.actions.filter((a): a is Exclude<ReviewAction, "resolve_flag"> => a !== "resolve_flag");
+  const primary = openFlags.length > 0 ? null : PRIMARY_ORDER.find((a) => (others as ReviewAction[]).includes(a)) ?? null;
+  const more = others.filter((a) => a !== primary);
+  const flag = openFlags[0];
 
-      {/* EN / AR côte à côte — l'AR en RTL, les maths restent LTR par les chiffres 0-9. */}
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <p className="text-xs uppercase tracking-wide text-sand-400">{t("review.item.en")}</p>
-          <p className="mt-1 text-sm text-sand-800" dir="ltr">
-            {d.content_en.stem}
-          </p>
-          <Options options={d.content_en.options} answer={answerEn} dir="ltr" keyLabel={t("review.item.key")} />
+  return (
+    <section className="rounded-2xl bg-white p-6 ring-1 ring-sand-200">
+      <h2 className="text-xl font-semibold leading-snug text-sand-800" dir="ltr">{d.content_en.stem}</h2>
+      <p className="mt-1 text-[15px] text-sand-500">
+        {[d.competency_code, `${t("review.item.version2")} ${d.version}`, statusLabel(t, d.status), fill(t("review.item.responses2"), { n: d.n_responses })].join(" · ")}
+      </p>
+
+      {/* EN / AR côte à côte — l'arabe en RTL, les maths restent LTR. */}
+      <div className="mt-5 grid gap-4 sm:grid-cols-2">
+        <div className="rounded-xl bg-sand-50 p-4">
+          <p className="text-sm text-sand-500">{t("review.item.en2")}</p>
+          <p className="mt-2 text-[15px] font-semibold text-sand-800" dir="ltr">{d.content_en.stem}</p>
+          <Options options={d.content_en.options} answer={answerEn} dir="ltr" labels={[translate("review.box.options", "en"), translate("review.box.answer", "en")]} />
         </div>
-        <div>
-          <p className="text-xs uppercase tracking-wide text-sand-400">{t("review.item.ar")}</p>
+        <div className="rounded-xl bg-sand-50 p-4">
+          <p className="text-sm text-sand-500">{t("review.item.ar2")}</p>
           {d.content_ar ? (
             <>
-              <p className="mt-1 font-ar text-sm text-sand-800" dir="rtl">
-                {d.content_ar.stem}
-              </p>
-              <Options options={d.content_ar.options} answer={answerAr} dir="rtl" keyLabel={t("review.item.key")} />
+              <p className="mt-2 font-ar text-[15px] font-semibold text-sand-800" dir="rtl">{d.content_ar.stem}</p>
+              <Options options={d.content_ar.options} answer={answerAr} dir="rtl" labels={[translate("review.box.options", "ar"), translate("review.box.answer", "ar")]} />
             </>
           ) : (
-            <p className="mt-1 text-sm text-sand-400">{t("review.item.noar")}</p>
+            <p className="mt-2 text-[15px] text-sand-500">{t("review.item.noar")}</p>
           )}
         </div>
       </div>
 
       {d.validation_errors.length > 0 && (
-        <div>
-          <SectionTitle title={t("review.item.errors")} />
-          <ul className="list-inside list-disc text-sm text-gold-700">
+        <div className="mt-5 border-t border-sand-200 pt-5">
+          <p className="text-[15px] font-semibold text-sand-800">{t("review.item.errors")}</p>
+          <ul className="mt-2 space-y-1 text-[15px] text-sand-800">
             {d.validation_errors.map((e) => (
-              <li key={e} dir="auto">
-                {e}
-              </li>
+              <li key={e} className="flex gap-2" dir="auto"><span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-gold-400" aria-hidden />{e}</li>
             ))}
           </ul>
         </div>
       )}
 
-      {d.flags.length > 0 && (
-        <div>
-          <SectionTitle title={`${t("review.flags.title")} · ${openFlags.length}/${d.flags.length}`} />
-          <ul className="space-y-2">
-            {d.flags.map((f) => (
-              <li key={f.id} className="flex items-center justify-between gap-3 rounded-lg border border-sand-200 px-3 py-2 text-sm">
-                <div>
-                  <span className="font-medium text-sand-800">{f.reason}</span>
-                  {f.comment && <span className="text-sand-500" dir="auto"> · {f.comment}</span>}
-                  <span className="ms-2 text-xs text-sand-400">{f.status}</span>
-                </div>
-                {f.status === "open" && d.actions.includes("resolve_flag") && (
-                  <div className="flex shrink-0 gap-1">
-                    <Button variant="ghost" disabled={busy !== null}
-                      onClick={() => run(async () => void (await api.itemFlagResolve(f.id, false)), "flag")}>
-                      {t("review.flag.reject")}
-                    </Button>
-                    <Button variant="outline" disabled={busy !== null}
-                      onClick={() => run(async () => void (await api.itemFlagResolve(f.id, true)), "flag")}>
-                      {t("review.flag.accept")}
-                    </Button>
-                  </div>
-                )}
-              </li>
-            ))}
-          </ul>
-          {openFlags.length > 0 && <p className="mt-2 text-xs text-sand-500">{t("review.flag.accept.hint")}</p>}
+      {flag && (
+        <div className="mt-5 border-t border-sand-200 pt-5">
+          <p className="flex flex-wrap items-center gap-3 text-[15px] font-semibold text-sand-800">
+            {t("review.flag.teacher")}
+            <StatusPill tone="amber" className="text-sm">{FLAG_REASON[flag.reason] ? t(FLAG_REASON[flag.reason]) : flag.reason}</StatusPill>
+            {openFlags.length > 1 && <span className="text-sm font-normal text-sand-500">{fill(t("review.flag.more"), { n: openFlags.length - 1 })}</span>}
+          </p>
+          {flag.comment && <p className="mt-2 text-[15px] text-sand-800" dir="auto">{flag.comment}</p>}
         </div>
       )}
 
-      {d.versions.length > 1 && (
-        <div>
-          <SectionTitle title={t("review.versions")} />
-          <ul className="num flex flex-wrap gap-2 text-xs">
-            {d.versions.map((v) => (
-              <li key={v.item_id} className={cx("rounded-lg px-2.5 py-1 ring-1", v.item_id === d.item_id ? "bg-brand-50 text-brand-700 ring-brand-200" : "text-sand-600 ring-sand-300")}>
-                v{v.version} · {v.status}{v.deleted ? " · rejected" : ""} · {v.n_responses}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      {/* Rappel du cycle de statuts. */}
-      <div>
-        <SectionTitle title={t("review.lifecycle")} subtitle={t("review.lifecycle.note")} />
-        <ol className="num flex flex-wrap items-center gap-1 text-xs text-sand-600" dir="ltr">
-          {d.lifecycle.map((st, i) => (
-            <li key={st} className="flex items-center gap-1">
-              <span className={cx("rounded-md px-2 py-0.5 ring-1", st === d.status ? "bg-brand-600 text-white ring-brand-600" : "ring-sand-300")}>{st}</span>
-              {i < d.lifecycle.length - 1 && <span className="text-sand-400">→</span>}
-            </li>
-          ))}
-          <li className="ms-2 rounded-md px-2 py-0.5 ring-1 ring-gold-200 text-gold-700">quarantined</li>
-        </ol>
-      </div>
-
-      {notice && <p className="rounded-lg bg-teal-50 px-3 py-2 text-sm text-teal-700" dir="auto">{notice}</p>}
-      {err && <p className="text-sm text-danger" dir="auto">{err}</p>}
+      {notice && <p className="mt-5 rounded-xl bg-teal-50 px-4 py-3 text-[15px] text-teal-700" dir="auto">{notice}</p>}
+      {err && <p className="mt-5 text-[15px] text-gold-700" dir="auto" role="alert">{err}</p>}
 
       {/* Actions : seulement celles que le serveur autorise pour ce rôle. */}
       {pending ? (
-        <div className="space-y-2 rounded-xl border border-sand-200 bg-sand-25 p-3">
-          <p className="text-sm font-medium text-sand-800">{t(`review.action.${pending}` as DictKey)}</p>
+        <div className="mt-5 space-y-3 rounded-xl bg-sand-50 p-4">
+          <p className="text-[15px] font-semibold text-sand-800">{t(`review.action.${pending}` as DictKey)}</p>
           {needsReason(pending) && (
             <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t("review.action.reason")} dir="auto"
-              className="w-full rounded-lg border border-sand-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand-400" />
+              className="min-h-[44px] w-full rounded-xl border border-sand-300 bg-white px-3 text-[15px] outline-none focus:border-brand-600" />
           )}
-          <div className="flex justify-end gap-2">
-            <Button variant="ghost" onClick={() => setPending(null)} disabled={busy !== null}>{t("ling.cancel")}</Button>
-            <Button variant="accent" onClick={() => act(pending)} disabled={busy !== null || (pending === "reject" && !reason.trim())}>
-              {t("review.action.confirm")}
-            </Button>
+          <div className="flex flex-wrap gap-3">
+            <Button onClick={() => act(pending)} disabled={busy !== null || (pending === "reject" && !reason.trim())}>{t("review.action.confirm")}</Button>
+            <Button variant="text" onClick={() => setPending(null)} disabled={busy !== null}>{t("ling.cancel")}</Button>
           </div>
         </div>
       ) : (
-        <div className="flex flex-wrap items-center justify-end gap-2">
-          {d.actions.filter((a) => a !== "resolve_flag").map((a) => (
-            <Button key={a} variant={a === "regenerate" || a === "activate" ? "accent" : a === "reject" ? "ghost" : "outline"}
-              disabled={busy !== null} onClick={() => (needsReason(a) ? setPending(a) : act(a))}>
-              {t(`review.action.${a}` as DictKey)}
-            </Button>
-          ))}
-          {isSuper && d.template && (
-            <Button variant="ghost" disabled={busy !== null} onClick={preview}>{t("review.action.regenerate.dry")}</Button>
-          )}
-          {!isSuper && d.template && <span className="text-xs text-sand-400">{t("review.superonly")}: regenerate</span>}
-        </div>
+        <>
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            {flag && d.actions.includes("resolve_flag") && (
+              <>
+                <Button disabled={busy !== null} onClick={() => run(async () => void (await api.itemFlagResolve(flag.id, true)), "flag")}>{t("review.flag.accept")}</Button>
+                <Button variant="secondary" disabled={busy !== null} onClick={() => run(async () => void (await api.itemFlagResolve(flag.id, false)), "flag")}>{t("review.flag.reject")}</Button>
+              </>
+            )}
+            {primary && (
+              <Button disabled={busy !== null} onClick={() => (needsReason(primary) ? setPending(primary) : act(primary))}>{t(`review.action.${primary}` as DictKey)}</Button>
+            )}
+            {(more.length > 0 || (isSuper && d.template)) && (
+              <MoreActions>
+                {more.map((a) => (
+                  <MenuItem key={a} disabled={busy !== null} onClick={() => (needsReason(a) ? setPending(a) : act(a))}>{t(`review.action.${a}` as DictKey)}</MenuItem>
+                ))}
+                {isSuper && d.template && <MenuItem disabled={busy !== null} onClick={preview}>{t("review.action.regenerate.dry")}</MenuItem>}
+              </MoreActions>
+            )}
+          </div>
+          {flag && <p className="mt-3 text-sm text-sand-500">{t("review.flag.accept.hint")}</p>}
+          {!isSuper && d.template && <p className="mt-3 text-sm text-sand-500">{t("review.superonly2")}</p>}
+        </>
       )}
-    </Card>
+
+      {/* Détails : versions et cycle des statuts, repliés. */}
+      <details className="mt-6 border-t border-sand-200 pt-4">
+        <summary className="cursor-pointer text-[15px] font-semibold text-brand-600">{t("review.details")}</summary>
+        {d.versions.length > 1 && (
+          <p className="mt-3 text-sm tabular-nums text-sand-500">
+            {t("review.versions")} : {d.versions.map((v) => `v${v.version} · ${statusLabel(t, v.status)}${v.deleted ? " · ✕" : ""}`).join(" — ")}
+          </p>
+        )}
+        <p className="mt-3 text-sm text-sand-500">{t("review.lifecycle.note")}</p>
+        <ol className="mt-2 flex flex-wrap items-center gap-1 text-sm text-sand-800" dir="ltr">
+          {d.lifecycle.map((st, i) => (
+            <li key={st} className="flex items-center gap-1">
+              <span className={cx("rounded-full px-2.5 py-0.5", st === d.status ? "bg-brand-600 text-white" : "bg-sand-50")}>{statusLabel(t, st)}</span>
+              {i < d.lifecycle.length - 1 && <span className="text-sand-500">→</span>}
+            </li>
+          ))}
+        </ol>
+      </details>
+    </section>
   );
 }
 
-function Options({ options, answer, dir, keyLabel }: { options?: string[]; answer?: string; dir: "ltr" | "rtl"; keyLabel: string }) {
-  if (!options || options.length === 0) return null;
-  const letters = dir === "rtl" ? ["أ", "ب", "ج", "د", "هـ"] : ["A", "B", "C", "D", "E"];
+/** « More actions » : menu des actions secondaires (dont « faire entrer en mesure », E3). */
+function MoreActions({ children }: { children: React.ReactNode }) {
+  const { t } = useLang();
+  const [open, setOpen] = useState(false);
   return (
-    <ul className="mt-2 space-y-1" dir={dir}>
-      {options.map((o, i) => (
-        <li key={`${o}-${i}`} className={cx("flex items-center justify-between rounded-lg px-2.5 py-1 text-sm", o === answer ? "bg-emerald-50 text-emerald-900" : "text-sand-700")}>
-          <span className="num">{letters[i] ?? i + 1} · {o}</span>
-          {o === answer && <span className="text-xs text-emerald-700">{keyLabel}</span>}
-        </li>
-      ))}
-    </ul>
+    <div className="relative" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOpen(false); }}>
+      <button
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+        className="inline-flex min-h-[44px] items-center gap-2 px-2 text-[15px] font-semibold text-brand-600 hover:underline"
+      >
+        {t("review.more")}
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M6 9l6 6 6-6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      </button>
+      {open && (
+        <div role="menu" className="absolute start-0 top-12 z-20 w-72 rounded-2xl bg-white p-2 shadow-lift ring-1 ring-sand-200" onClick={() => setOpen(false)}>
+          {children}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function MenuItem({ children, onClick, disabled }: { children: React.ReactNode; onClick: () => void; disabled?: boolean }) {
+  return (
+    <button role="menuitem" type="button" disabled={disabled} onClick={onClick}
+      className="block w-full rounded-xl px-3 py-2.5 text-start text-[15px] text-sand-800 hover:bg-sand-50 disabled:text-sand-500">
+      {children}
+    </button>
+  );
+}
+
+/** Options et réponse, libellées dans la langue de l'encadré (pas celle de l'interface). */
+function Options({ options, answer, dir, labels }: { options?: string[]; answer?: string; dir: "ltr" | "rtl"; labels: [string, string] }) {
+  return (
+    <p className="mt-3 text-[15px] text-sand-800" dir={dir}>
+      {options && options.length > 0 && <>{labels[0]} <bdi className="tabular-nums">{options.join(" · ")}</bdi>. </>}
+      {answer != null && <>{labels[1]} <bdi className="font-semibold tabular-nums">{answer}</bdi></>}
+    </p>
   );
 }

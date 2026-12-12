@@ -176,6 +176,7 @@ export interface SchoolMailSettings {
   plan_mail_hour: number | null;
   timezone: string | null;
   family_mail_enabled?: boolean; // D4 : message famille mensuel (opt-in)
+  ai_import_enabled?: boolean; // G5 (Q24) : import IA des documents de l'école, désactivé par défaut
   effective: { weekday: number; hour: number; timezone: string };
 }
 

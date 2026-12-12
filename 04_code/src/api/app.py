@@ -2527,6 +2527,7 @@ class SchoolSettingsIn(BaseModel):
     plan_mail_hour: Optional[int] = None      # heure locale ; None = 7 h
     timezone: Optional[str] = None            # IANA ; None = fuseau du pays
     family_mail_enabled: Optional[bool] = None  # D4 : message famille mensuel (opt-in)
+    ai_import_enabled: Optional[bool] = None    # G5 (Q24) : import IA des documents, admin IT seulement
 
 
 @app.get("/schools/{school_id}/settings")
@@ -2560,6 +2561,12 @@ def school_settings_patch_ep(school_id: uuid.UUID, body: SchoolSettingsIn,
             raise HTTPException(status_code=400, detail="timezone : identifiant IANA attendu (ex. Asia/Dubai)")
     if "family_mail_enabled" in data and data["family_mail_enabled"] is None:
         data.pop("family_mail_enabled")      # colonne non nulle : None = ne pas modifier
+    if "ai_import_enabled" in data:
+        if data["ai_import_enabled"] is None:
+            data.pop("ai_import_enabled")
+        elif not (ctx.has(Role.IT_ADMIN) or is_super(ctx)):
+            # Q24 : le réglage vit dans les paramètres de l'admin IT, pas de la direction.
+            raise HTTPException(status_code=403, detail="réglage IA réservé à l'admin IT")
     for k, v in data.items():
         setattr(sch, k, v)
     log_action(s, action="school.settings", school_id=sch.id, user_id=ctx.user_id, resource_type="school",

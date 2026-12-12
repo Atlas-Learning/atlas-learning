@@ -37,6 +37,9 @@ class School(Base):
     timezone: Mapped[Optional[str]] = mapped_column(String, default=None)            # IANA, ex. Asia/Dubai
     # Refonte D4 : message famille mensuel, opt-in de l'école (désactivé par défaut).
     family_mail_enabled: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    # Refonte G5 (Q24) : import assisté par IA des documents de l'école, désactivé par défaut ;
+    # réglé par l'admin IT. Propositions seulement, toujours revues ; jamais de donnée d'élève.
+    ai_import_enabled: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
 
 
 class Student(Base):

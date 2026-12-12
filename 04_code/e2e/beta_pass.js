@@ -289,7 +289,11 @@ function latestEmailTo(addr) {
     record(row, "E3 · exercice d'école prêt proposé à la revue", !!ready, school.length + " items école");
     if (ready) {
       const p = await open(browser, T.rev, "en", "/ops/review?source=school");
-      await p.page.getByText(ready.item_id.slice(0, 8)).first().click().catch(() => {});
+      // G5 : l'action vit dans « More actions » du détail de l'item
+      await p.page.getByRole("button", { name: (ready.stem_en || "").slice(0, 30) }).first().click().catch(() => {});
+      await p.page.waitForTimeout(700);
+      await p.page.getByRole("button", { name: "More actions" }).click().catch(() => {});
+      record(row, "E3 · « Bring into measurement » dans « More actions »", (await p.page.getByRole("menuitem", { name: "Bring into measurement" }).count()) > 0);
       const r = await api(T.rev, `/items/${ready.item_id}/transition`, { method: "POST", body: JSON.stringify({ target: "human_reviewed" }) });
       record(row, "E3 · « faire entrer en mesure » → human_reviewed", r.status === 200 && r.body.status === "human_reviewed", r.status);
       await p.ctx.close();
@@ -394,9 +398,16 @@ function latestEmailTo(addr) {
   // ---------- I1 / I2 ----------
   await step("I1-I2", async () => {
     const row = "I1-I2";
-    await bothLangs(browser, T.it, "/it", row, "I1-it", async (page, lang) => {
+    // G5 : la console IT est en cinq pages
+    await bothLangs(browser, T.it, "/it", row, "I1-setup", async (page, lang) => {
       if (lang !== "en") return;
-      const sw = page.getByRole("switch").nth(1);
+      record(row, "I1 · mise en place : « N of 4 set-up steps done »", await page.evaluate(() => /of 4 set-up steps done/.test(document.body.innerText)));
+    });
+    await bothLangs(browser, T.it, "/it/sign-in", row, "I1-signin");
+    await bothLangs(browser, T.it, "/it/rosters", row, "I1-rosters");
+    await bothLangs(browser, T.it, "/it/notifications", row, "I1-notifications", async (page, lang) => {
+      if (lang !== "en") return;
+      const sw = page.getByRole("switch").first();
       const before = await sw.getAttribute("aria-checked");
       await sw.click(); await page.waitForTimeout(800);
       record(row, "I1 · opt-in famille par école enregistré", (await sw.getAttribute("aria-checked")) !== before);
@@ -404,12 +415,18 @@ function latestEmailTo(addr) {
     });
     await bothLangs(browser, T.it, "/it/data", row, "I2-data", async (page, lang) => {
       if (lang !== "en") return;
+      // Q24 : réglage IA par école, désactivé par défaut, réglable par l'admin IT
+      const ai = page.getByRole("switch").first();
+      record(row, "I2 · import IA désactivé par défaut", (await ai.getAttribute("aria-checked")) === "false");
+      await ai.click(); await page.waitForTimeout(800);
+      record(row, "I2 · import IA activable par l'admin IT", (await ai.getAttribute("aria-checked")) === "true");
+      await ai.click(); await page.waitForTimeout(500);
       await page.locator("input").first().fill("eleve26");
       await page.locator("form button[type=submit]").click(); await page.waitForTimeout(800);
-      const [dl] = await Promise.all([page.waitForEvent("download", { timeout: 8000 }), page.getByRole("button", { name: "Export" }).first().click()]);
+      const [dl] = await Promise.all([page.waitForEvent("download", { timeout: 8000 }), page.getByRole("button", { name: "Export", exact: true }).first().click()]);
       const exp = JSON.parse(fs.readFileSync(await dl.path(), "utf8"));
       record(row, "I2 · export d'un élève", exp.student && Array.isArray(exp.exit_answers));
-      await page.getByRole("button", { name: "Delete" }).first().click(); await page.waitForTimeout(800);
+      await page.getByRole("button", { name: "Delete", exact: true }).first().click(); await page.waitForTimeout(800);
       record(row, "I2 · effacement confirmé", await page.evaluate(() => document.body.innerText.includes("Deleted.")));
       record(row, "I2 · rétention 30 jours et hébergement UAE (Oracle)", await page.evaluate(() => /30 days/.test(document.body.innerText) && /Oracle Cloud/.test(document.body.innerText)));
     });

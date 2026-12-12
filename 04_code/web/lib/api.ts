@@ -5,6 +5,10 @@ import type {
   ArCoverage,
   ArItem,
   CheckInClosed,
+  AdminStudentRow,
+  DataGovernance,
+  RosterWarnings,
+  SsoStatus,
   FamilySummary,
   OrganizationOverview,
   ClassesUsage,
@@ -276,6 +280,15 @@ export const api = {
   // Refonte D4 — résumé famille (parent, aperçu enseignant).
   familySummary: (studentId: string, month?: string) =>
     request<FamilySummary>(`/students/${studentId}/family-summary${month ? `?month=${month}` : ""}`),
+  // Refonte D5 — console IT.
+  adminSso: () => request<SsoStatus>("/admin/sso"),
+  rosterWarnings: () => request<RosterWarnings>("/admin/roster/warnings"),
+  dataGovernance: () => request<DataGovernance>("/admin/data-governance"),
+  adminStudents: (q?: string) =>
+    request<{ students: AdminStudentRow[] }>(`/admin/students${q ? `?q=${encodeURIComponent(q)}` : ""}`),
+  adminStudentExport: (studentId: string) => request<unknown>(`/admin/students/${studentId}/export`),
+  adminStudentErase: (studentId: string) =>
+    request<{ erased_student: string }>(`/admin/students/${studentId}/erase`, { method: "POST" }),
   schoolOverview: (schoolId: string) =>
     request<SchoolOverview>(`/schools/${schoolId}/overview`),
 
@@ -405,7 +418,7 @@ export const api = {
 
   // — Réglages d'école : message hebdomadaire (B6 / I1) —
   adminSchools: () => request<{ schools: SchoolMailSettings[] }>("/admin/schools"),
-  schoolSettingsPatch: (schoolId: string, body: { country?: string | null; plan_mail_weekday?: number | null; plan_mail_hour?: number | null; timezone?: string | null }) =>
+  schoolSettingsPatch: (schoolId: string, body: { country?: string | null; plan_mail_weekday?: number | null; plan_mail_hour?: number | null; timezone?: string | null; family_mail_enabled?: boolean }) =>
     request<SchoolMailSettings & { school_id: string }>(`/schools/${schoolId}/settings`, { method: "PATCH", body: JSON.stringify(body) }),
 
   // — Session élève —

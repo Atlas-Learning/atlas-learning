@@ -355,15 +355,7 @@ def get_directory_factory() -> Callable:
     return directory_for
 
 
-def _require_it_admin_org(ctx: UserContext, s: Session) -> Organization:
-    if not ctx.has(Role.IT_ADMIN, Role.SUPER_ADMIN):
-        raise HTTPException(status_code=403, detail="rôle IT admin requis")
-    if len(ctx.org_ids) != 1:
-        raise HTTPException(status_code=400, detail="organisation non résolue")
-    org = s.get(Organization, next(iter(ctx.org_ids)))
-    if org is None or org.deleted_at is not None:
-        raise HTTPException(status_code=404, detail="organisation introuvable")
-    return org
+from src.api.deps import require_it_admin_org as _require_it_admin_org  # noqa: E402
 
 
 def _integration_of(s: Session, org: Organization) -> Optional[TenantIntegration]:
@@ -2566,11 +2558,13 @@ from src.api.routers import department as _r_department  # noqa: E402
 from src.api.routers import school as _r_school  # noqa: E402
 from src.api.routers import group as _r_group  # noqa: E402
 from src.api.routers import family as _r_family  # noqa: E402
+from src.api.routers import it as _r_it  # noqa: E402
 
 app.include_router(_r_department.router)
 app.include_router(_r_school.router)
 app.include_router(_r_group.router)
 app.include_router(_r_family.router)
+app.include_router(_r_it.router)
 
 
 _static = Path(__file__).resolve().parent / "static"

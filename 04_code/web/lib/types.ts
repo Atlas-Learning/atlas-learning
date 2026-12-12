@@ -170,6 +170,7 @@ export interface SchoolMailSettings {
   plan_mail_weekday: number | null;
   plan_mail_hour: number | null;
   timezone: string | null;
+  family_mail_enabled?: boolean; // D4 : message famille mensuel (opt-in)
   effective: { weekday: number; hour: number; timezone: string };
 }
 
@@ -792,4 +793,53 @@ export interface FamilySummary {
   } | null;
   term_unlocked: number;
   note: string;
+}
+
+// Refonte phase D — console IT (I1, I2).
+export interface SsoStatus {
+  providers: { key: string; issuer: string | null }[];
+  stores_passwords: boolean;
+  mfa: string;
+}
+export type RosterWarningKind =
+  | "students_without_class"
+  | "classes_without_grade"
+  | "teachers_outside_domain"
+  | "sync_blocked"
+  | "sync_errors";
+export interface RosterWarnings {
+  warnings: {
+    kind: RosterWarningKind;
+    count: number;
+    action: string;
+    summary?: string | null;
+    classes?: { classroom_id: string; name: string; school_id: string }[];
+  }[];
+  blocking: boolean;
+  allowed_domains: string[];
+  last_run: { status: string; started_at: string | null; created: number; updated: number; errors: number } | null;
+}
+export interface DataGovernance {
+  organization: { id: string; name: string };
+  hosting_region: string | null;
+  collected: string[];
+  not_collected: string[];
+  ai_on_student_data: string;
+  audit_log: string;
+  applicable_law: { country: string; en: string; ar: string }[];
+  retention: {
+    days_after_leaving: number;
+    max_days: number;
+    legal_hold_students: number;
+    legal_hold_schools: { school_id: string; name: string }[];
+  };
+  documents: { key: string; status: string }[];
+}
+export interface AdminStudentRow {
+  student_id: string;
+  label: string;
+  external_ref: string | null;
+  school: string | null;
+  class: string | null;
+  legal_hold: boolean;
 }

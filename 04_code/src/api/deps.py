@@ -14,7 +14,8 @@ from sqlalchemy.orm import Session
 
 from src.db import active, make_engine
 from src.models.measurement import School, Student
-from src.models.org import AppUser, Classroom, StudentClassroom
+from src.models.base import Role
+from src.models.org import AppUser, Classroom, Organization, StudentClassroom
 from src.rbac.auth import parse_token
 from src.rbac.authz import UserContext, build_user_context, can_access_student
 
@@ -90,3 +91,15 @@ def authorize_student(ctx: UserContext, s: Session, student_id: uuid.UUID,
     if not can_access_student(ctx, st.id, st.school_id, class_ids):
         raise HTTPException(status_code=403, detail="accès refusé à cet élève")
     return st
+
+
+def require_it_admin_org(ctx: UserContext, s: Session) -> Organization:
+    """Organisation administrée par l'admin IT appelant (une seule), sinon 403 / 400 / 404."""
+    if not ctx.has(Role.IT_ADMIN, Role.SUPER_ADMIN):
+        raise HTTPException(status_code=403, detail="rôle IT admin requis")
+    if len(ctx.org_ids) != 1:
+        raise HTTPException(status_code=400, detail="organisation non résolue")
+    org = s.get(Organization, next(iter(ctx.org_ids)))
+    if org is None or org.deleted_at is not None:
+        raise HTTPException(status_code=404, detail="organisation introuvable")
+    return org

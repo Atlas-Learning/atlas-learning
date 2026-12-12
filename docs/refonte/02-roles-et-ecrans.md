@@ -149,12 +149,12 @@ Chaque écran a sa maquette dans `maquettes/`. « Point de départ » = code exi
 
 ### Admin IT
 
-**I1 · SSO et roster** — `maquettes/IT-sso.dc.html`
+**I1 · SSO et roster** — `maquettes/IT-sso.dc.html` — livré (D5) : `GET /admin/sso`, `GET /admin/roster/warnings` en plus des existants ; opt-in du message famille (D4) par école
 - Route : `/it` (refonte)
 - API : `/admin/integration`, `/admin/rostering/sync`, `/admin/rostering/runs`, `/admin/setup` (existants)
 - Acceptation : 4 étapes (OIDC, source de roster, domaines, accès parents), avertissements de synchronisation actionnables, test de connexion. Réglages du message hebdomadaire par école (`GET/PATCH /schools/{id}/settings`, livrés B6) à exposer ici.
 
-**I2 · Données et conformité** — `maquettes/IT-data.dc.html`
+**I2 · Données et conformité** — `maquettes/IT-data.dc.html` — livré (D5) : `GET /admin/data-governance`, `GET /admin/students?q=`, `GET /admin/students/{id}/export` en plus des existants ; rétention affichée = plafond réel (30 jours), pas le sélecteur de la maquette (Q21)
 - Route : `/it/data`
 - API : `/admin/export`, `/admin/students/{id}/erase`, rétention et legal hold (`src/compliance/`, `scripts/`)
 - Acceptation : région d'hébergement, données collectées et non collectées, réglage de rétention, export et effacement par élève, documents fournisseurs. Les documents eux-mêmes sont `[À CLARIFIER]` (à rédiger).

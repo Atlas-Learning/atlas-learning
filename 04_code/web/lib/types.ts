@@ -411,6 +411,7 @@ export interface SchoolOverview {
     code: string;
     label: string;
     label_ar?: string;
+    grade?: number | null;
     mean_ability: number;
     mastery_rate: number; // part des élèves MESURÉS qui la maîtrisent (invariant 3)
     measured?: boolean;

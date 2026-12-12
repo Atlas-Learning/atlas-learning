@@ -678,7 +678,7 @@ export const DICT = {
   // — Admin: school —
   "school.kpi.students": { en: "Students", ar: "الطلاب" },
   "school.eyebrow": { en: "School overview", ar: "نظرة عامة على المدرسة" },
-  "school.headline": { en: "“{skill}” is the weakest skill measured across the school", ar: "«{skill}» هي أضعف مهارة مَقيسة في المدرسة" },
+  "school.headline": { en: "“{skill}” is the weakest Grade {grade} skill measured in the school", ar: "«{skill}» هي أضعف مهارة مَقيسة من الصف {grade} في المدرسة" },
   "school.headline.none": { en: "Not enough measured yet to name a weakest skill", ar: "لم يُقَس ما يكفي بعد لتحديد أضعف مهارة" },
   "school.kpi.mastery2": { en: "Average mastery, measured students", ar: "متوسّط الإتقان، الطلاب المَقيسون" },
   "school.strengthen": { en: "Skills to strengthen first", ar: "مهارات يُستحسن تعزيزها أولًا" },

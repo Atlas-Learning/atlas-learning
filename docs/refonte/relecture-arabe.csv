@@ -496,7 +496,7 @@ AR-0494,Interface,web/lib/i18n.ts,session.finish,Finish,إنهاء,1 · jamais r
 AR-0495,Interface,web/lib/i18n.ts,join.cta,Join a class check-in,التحق بفحص الصف,1 · jamais relu,,,
 AR-0496,Interface,web/lib/i18n.ts,school.kpi.students,Students,الطلاب,2 · antérieur à la refonte,,,
 AR-0497,Interface,web/lib/i18n.ts,school.eyebrow,School overview,نظرة عامة على المدرسة,1 · jamais relu,,,
-AR-0498,Interface,web/lib/i18n.ts,school.headline,“{skill}” is the weakest skill measured across the school,«{skill}» هي أضعف مهارة مَقيسة في المدرسة,1 · jamais relu,,,
+AR-0498,Interface,web/lib/i18n.ts,school.headline,“{skill}” is the weakest Grade {grade} skill measured in the school,«{skill}» هي أضعف مهارة مَقيسة من الصف {grade} في المدرسة,1 · jamais relu,,,
 AR-0499,Interface,web/lib/i18n.ts,school.headline.none,Not enough measured yet to name a weakest skill,لم يُقَس ما يكفي بعد لتحديد أضعف مهارة,1 · jamais relu,,,
 AR-0500,Interface,web/lib/i18n.ts,school.kpi.mastery2,"Average mastery, measured students",متوسّط الإتقان، الطلاب المَقيسون,1 · jamais relu,,,
 AR-0501,Interface,web/lib/i18n.ts,school.strengthen,Skills to strengthen first,مهارات يُستحسن تعزيزها أولًا,1 · jamais relu,,,

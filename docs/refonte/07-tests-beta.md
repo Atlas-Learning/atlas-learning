@@ -53,7 +53,7 @@ glossaire, libellés d'alignement), avec colonnes de verdict. Régénérée par
 ## Direction, coordinateur, groupe (G4)
 
 - [ ] Relecture arabe des nouveaux libellés G4 (`school.*`, `evidence.*`, `usage.*`, `department.*`, `group.*`), en particulier les titres-phrases et « من {n} مَقيسين ».
-- [ ] La direction juge le titre de la vue d'ensemble (« la compétence la plus faible mesurée ») : utile, ou faut-il ne retenir que les compétences du niveau enseigné ? `[À CLARIFIER]`
+- [x] Titre de la vue d'ensemble : seulement les compétences du niveau enseigné (décision du 2026-12-12).
 - [ ] Le coordinateur relit la revue de département : les effectifs hachurés (plan « en partie estimé ») sont-ils compris ?
 - [ ] Imprimer « Preuves par niveau » depuis le navigateur : la page tient sur une ou deux feuilles, sans les boutons.
 

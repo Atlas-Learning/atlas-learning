@@ -40,7 +40,10 @@ function Dashboard({ schoolId }: { schoolId: string }) {
   const label = (c: SchoolOverview["competencies"][number]) => (lang === "ar" ? c.label_ar || c.label : c.label);
   const comps = data.competencies; // déjà triées, les plus faibles d'abord
   const avg = comps.length ? comps.reduce((a, c) => a + c.mastery_rate, 0) / comps.length : null;
-  const weakest = comps.find((c) => c.n_measured >= MIN_MEASURED);
+  // Décision du 2026-12-12 : le titre ne retient que les compétences du niveau enseigné (les
+  // niveaux des classes de l'école) ; la liste complète reste en dessous.
+  const taught = new Set(data.classes.map((c) => c.grade).filter((g): g is number => g != null));
+  const weakest = comps.find((c) => c.n_measured >= MIN_MEASURED && c.grade != null && taught.has(c.grade));
   const shown = all ? comps : comps.slice(0, SHOW_FIRST);
   const anyEstimated = comps.some((c) => (c.n_estimated ?? 0) > 0);
   // Q19 : la direction peut ouvrir une classe (son plan de la semaine).
@@ -50,7 +53,7 @@ function Dashboard({ schoolId }: { schoolId: string }) {
     <div>
       <PageHeader
         eyebrow={t("school.eyebrow")}
-        title={weakest ? fill(t("school.headline"), { skill: label(weakest) }) : t("school.headline.none")}
+        title={weakest ? fill(t("school.headline"), { skill: label(weakest), grade: weakest.grade ?? "" }) : t("school.headline.none")}
       />
       <StatRow
         items={[

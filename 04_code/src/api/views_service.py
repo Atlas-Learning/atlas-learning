@@ -399,6 +399,9 @@ def school_overview(s: Session, school_id: uuid.UUID) -> dict:
         if r.n_direct == 0:
             n_estimated_of[r.competency_id] = n_estimated_of.get(r.competency_id, 0) + 1
 
+    # G4 (décision 2026-12-12) : le titre de la vue d'ensemble ne retient que les compétences
+    # du niveau enseigné ; le niveau de chaque compétence est donc exposé.
+    grade_of = {c.id: c.grade for c in s.execute(select(Competency)).scalars()}
     by_comp: dict = {}
     for r in rows:
         by_comp.setdefault(r.competency_id, []).append(r.ability_elo)
@@ -406,6 +409,7 @@ def school_overview(s: Session, school_id: uuid.UUID) -> dict:
         _attach_standard(
             {"code": code_of.get(cid, str(cid)), "label": label_of.get(code_of.get(cid), ""),
              "label_ar": label_ar_of.get(code_of.get(cid), "") or label_of.get(code_of.get(cid), ""),
+             "grade": grade_of.get(cid),
              "mean_ability": round(mean(v), 1),
              "mastery_rate": round(sum(1 for x in v if x >= MASTERY_ELO) / len(v), 2),
              "measured": True, "n_measured": len(v),

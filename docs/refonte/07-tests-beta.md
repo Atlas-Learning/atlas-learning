@@ -173,7 +173,8 @@ captures, et les deux parcours marqués « à la main ».
 
 - [ ] Une fois `app.atlaslearning.ae` en ligne : depuis le site, « Sign in » en anglais puis « تسجيل الدخول » en arabe mènent à la page de connexion de l'app, dans la même langue.
 - [x] Adresse `contact@atlaslearning.ae` confirmée en état de marche (2026-12-12) ; le texte provisoire sous l'adresse est retiré.
-- [ ] Relecture arabe de tout le site, `تسجيل الدخول` compris.
+- [ ] Relecture arabe de tout le site, `تسجيل الدخول` compris (et les libellés du menu : « فتح القائمة », « إغلاق القائمة »).
+- [ ] Sur un vrai iPhone (et un Android), en anglais et en arabe : menu de la barre, ouverture, choix d'une section, changement de langue depuis le menu, « Sign in ».
 - [ ] Le linguiste tranche trois tournures vues sur les captures : « 28 أشياء » (plutôt « 28 شيئًا ») et « 2 أجزاء » (plutôt « جزأين ») dans les gabarits d'énoncé, et le sens de lecture de « 1/ب » dans le libellé `MATH.G3.NF.UNIT_FRACTION`.
 
 ## Points à observer pendant la passe

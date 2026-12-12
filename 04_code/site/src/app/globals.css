@@ -4,7 +4,7 @@
 
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
-html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+html { scroll-behavior: smooth; scroll-padding-top: 80px; }  /* en-tête de 64 px */
 body { background: #FBFAF6; }
 ::selection { background: #E0B45C; color: #2A1F06; }
 h1, h2, h3, p { margin: 0; }
@@ -27,23 +27,110 @@ button { -webkit-tap-highlight-color: transparent; }
   html { scroll-behavior: auto; }
 }
 
-/* ---- nav bar: fixed 64px on desktop, wraps to visible rows on mobile ---- */
+/* ---- nav : une ligne de 64 px partout ; menu (burger) sur téléphone ----
+   >= 900 px : .nav-desktop (sections, langue, Sign in) + « Book a demo », pas de burger.
+   <  900 px : logo + « Book a demo » + burger ; le reste est dans .nav-panel.
+   Arabe 900-1149 px : libellés trop longs pour la ligne, les sections passent dans le panneau
+   (burger visible), langue et Sign in restent dans la barre. */
 .nav-bar {
   max-width: 1140px;
   margin: 0 auto;
-  padding: 8px clamp(20px, 5vw, 48px);
-  min-height: 64px;
+  padding: 0 clamp(16px, 5vw, 48px);
+  height: 64px;
   display: flex;
   align-items: center;
-  gap: 6px 20px;
+  gap: 20px;
+  flex-wrap: nowrap;
+}
+.nav-desktop {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2.4vw, 26px);
+}
+.nav-cta { white-space: nowrap; }
+.nav-burger {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  margin-inline-end: -8px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: #0E353B;
+  cursor: pointer;
+}
+@media (hover: hover) { .nav-burger:hover { background: #F1EDE3; } }  /* pas de survol « collant » au toucher */
+.nav-burger:focus-visible, .nav-panel-link:focus-visible { outline: 2px solid #0E353B; outline-offset: 2px; }
+.nav-burger-lines { position: relative; width: 20px; height: 14px; display: block; }
+.nav-burger-lines span {
+  position: absolute;
+  inset-inline-start: 0;
+  width: 20px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform .2s ease, opacity .15s ease, top .2s ease;
+}
+.nav-burger-lines span:nth-child(1) { top: 0; }
+.nav-burger-lines span:nth-child(2) { top: 6px; }
+.nav-burger-lines span:nth-child(3) { top: 12px; }
+.nav-burger-lines[data-open="true"] span:nth-child(1) { top: 6px; transform: rotate(45deg); }
+.nav-burger-lines[data-open="true"] span:nth-child(2) { opacity: 0; }
+.nav-burger-lines[data-open="true"] span:nth-child(3) { top: 6px; transform: rotate(-45deg); }
+
+.nav-panel {
+  border-top: 1px solid #E7E2D6;
+  background: #FBFAF6;
+  padding: 6px clamp(16px, 5vw, 48px) 20px;
+  max-height: calc(100dvh - 64px);
+  overflow-y: auto;
+}
+.nav-panel[hidden] { display: none; }
+.nav-panel-links { list-style: none; margin: 0; padding: 0; }
+.nav-panel-links li + li { border-top: 1px solid #EDE8DC; }
+.nav-panel-link {
+  display: block;
+  padding: 14px 2px;
+  font-size: 16px;
+  font-weight: 500;
+  color: #0E353B;
+  text-decoration: none;
+}
+.nav-panel-actions {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   flex-wrap: wrap;
 }
+.nav-panel-signin { padding: 10px 18px; font-size: 14.5px; }
+
 @media (max-width: 899px) {
-  /* sticky header grows when the nav wraps — keep anchors visible below it */
-  html { scroll-padding-top: 170px; }
+  .nav-desktop { display: none; }
+  .nav-burger { display: inline-flex; }
+  .nav-bar { gap: 10px; }
+  .nav-cta { font-size: 13px; padding: 8px 13px; }
+}
+@media (max-width: 359px) {
+  .nav-logo-ar { display: none; }  /* très petits écrans : « Atlas. » seul, le nom arabe reste en page */
+}
+@media (min-width: 900px) and (max-width: 1149px) {
+  html[dir="rtl"] .nav-desktop .a-nav { display: none; }
+  html[dir="rtl"] .nav-burger { display: inline-flex; }
+  html[dir="rtl"] .nav-panel-actions { display: none; }  /* langue et Sign in sont déjà dans la barre */
 }
 @media (min-width: 900px) {
-  .nav-bar { height: 64px; padding-top: 0; padding-bottom: 0; flex-wrap: nowrap; }
+  html:not([dir="rtl"]) .nav-panel { display: none; }
+}
+@media (min-width: 1150px) {
+  .nav-panel { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-burger-lines span { transition: none; }
 }
 
 /* ---- hover-able elements (prototype style-hover equivalents) ---- */
@@ -56,13 +143,6 @@ button { -webkit-tap-highlight-color: transparent; }
   transition: color .15s;
 }
 .a-nav:hover { color: #0E353B; }
-/* Arabe, 900-1149 px : barre sur une ligne (64 px) mais libellés arabes plus longs ; les ancres
-   de section débordaient sous l'en-tête. On les masque sur cette plage, les deux boutons d'action
-   (« Sign in », « Book a demo ») et la langue restent. En dessous de 900 px la barre passe sur
-   plusieurs lignes et tout s'affiche. */
-@media (min-width: 900px) and (max-width: 1149px) {
-  html[dir="rtl"] .nav-bar .a-nav { display: none; }
-}
 
 .a-btn-accent {
   text-decoration: none;

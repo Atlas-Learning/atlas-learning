@@ -5,6 +5,13 @@ import type { Lang } from "./i18n";
 export const MASTERY_ELO = 1500; // miroir de src/restitution/diagnosis.py
 export const CONFIDENCE_THRESHOLD = 0.5;
 
+/** Maîtrise estimée (invariant 3) : jamais répondue, mais poussée au-dessus du seuil par le graphe.
+ * Strictement au-dessus : 1500 est aussi le point de départ, qui ne dit rien. Jamais comptée comme
+ * « maîtrisée » ; l'UI la hachure en teal. Miroir de `n_mastered_estimated` (views_service). */
+export function isEstimatedMastered(c: Pick<CompetencyMastery, "measured" | "ability_elo">): boolean {
+  return !c.measured && c.ability_elo > MASTERY_ELO;
+}
+
 export type MasteryState = "mastered" | "progress" | "unmeasured";
 
 export function masteryState(c: Pick<CompetencyMastery, "measured" | "mastered">): MasteryState {

@@ -42,6 +42,14 @@ glossaire, libellés d'alignement), avec colonnes de verdict. Régénérée par
 - [ ] Un enseignant du pilote suit la boucle complète sur tablette : semaine → groupe → leçon projetée → « Mark as taught » → re-check → preuve, puis la projection du check-in sur vidéoprojecteur (lisibilité au fond de la classe).
 - [ ] Juger à l'œil la fiche élève sur téléphone (onglets, boîtes du diagnostic empilées).
 
+## Élève et parent (G3)
+
+- [ ] Relecture arabe des nouveaux libellés G3 (`session.saved` « حُفظت الإجابة », `session.finish`, `join.cta`, `parent.*`), en particulier l'accord des nombres (« 32 مهارات », « 1 مهارات ») et « الخطوة التالية لـ{name} » avec un prénom arabe.
+- [ ] Décision produit à confirmer en classe : après validation, l'élève voit « Answer saved » et plus « Nicely done / Good try » (maquette v2). Observer si les élèves de G2–G3 le vivent bien.
+- [ ] Un élève rejoint sur tablette avec le clavier numérique : quatre cases, collage du code, retour arrière.
+- [ ] Une question de sortie écrite seulement en anglais s'affiche en anglais dans une session arabe : à juger (faut-il la sauter tant que l'arabe n'est pas écrit ?) `[À CLARIFIER]`.
+- [ ] Un parent ouvre le message du mois sur son téléphone, passe d'un enfant à l'autre et ouvre « See more ».
+
 ## Vérification en navigateur (EN et AR, RTL)
 
 | Écran | Route | Compte de test |

@@ -1,13 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
-import { Button, Card } from "@/components/ui";
+import { Button, cx } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
 
-// S1 · Rejoindre (B5) — maquette Student-join.dc.html. Compte SSO déjà connecté + code.
+// S1 · Rejoindre (refonte G3, maquette v2 « eleve-rejoindre-un-check-in ») : quatre cases,
+// avance automatique, collage accepté, un seul bouton (gris tant que le code est incomplet).
 export default function JoinPage() {
   return (
     <AppShell narrow>
@@ -16,14 +17,44 @@ export default function JoinPage() {
   );
 }
 
+const LEN = 4;
+
 function JoinView() {
   const { t, lang } = useLang();
   const router = useRouter();
-  const [code, setCode] = useState("");
+  const [digits, setDigits] = useState<string[]>(Array(LEN).fill(""));
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const refs = useRef<(HTMLInputElement | null)[]>([]);
+  const code = digits.join("");
+
+  function setFrom(index: number, raw: string) {
+    const clean = raw.replace(/\D/g, "");
+    if (!clean) {
+      setDigits((d) => d.map((x, i) => (i === index ? "" : x)));
+      return;
+    }
+    setDigits((d) => {
+      const next = [...d];
+      for (let k = 0; k < clean.length && index + k < LEN; k++) next[index + k] = clean[k];
+      return next;
+    });
+    refs.current[Math.min(index + clean.length, LEN - 1)]?.focus();
+    setError(null);
+  }
+
+  function onKeyDown(index: number, e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key === "Backspace" && !digits[index] && index > 0) {
+      refs.current[index - 1]?.focus();
+      setDigits((d) => d.map((x, i) => (i === index - 1 ? "" : x)));
+      e.preventDefault();
+    } else if (e.key === "Enter" && code.length === LEN) {
+      join();
+    }
+  }
 
   async function join() {
+    if (code.length !== LEN || busy) return;
     setBusy(true);
     setError(null);
     try {
@@ -38,22 +69,35 @@ function JoinView() {
   }
 
   return (
-    <Card className="p-8 text-center">
-      <h1 className="text-2xl font-semibold text-sand-800">{t("join.title")}</h1>
-      <p className="mx-auto mt-2 max-w-md text-sand-500">{t("join.body")}</p>
-      <input
-        value={code}
-        onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 4))}
-        inputMode="numeric"
-        autoFocus
-        className="num mx-auto mt-6 block w-56 rounded-2xl border-2 border-sand-200 px-4 py-4 text-center text-4xl tracking-[0.4em] outline-none focus:border-brand-400"
-        data-ltr
-        aria-label={t("checkin.code")}
-      />
-      {error && <p className="mt-3 text-sm text-gold-700">{error}</p>}
-      <Button variant="accent" className="mt-6 px-8 py-3 text-base" disabled={code.length !== 4 || busy} onClick={join}>
+    <div className="flex min-h-[60vh] flex-col items-center justify-center py-10 text-center">
+      <h1 className="text-3xl font-semibold text-sand-800 sm:text-4xl">{t("join.title")}</h1>
+      <p className="mt-3 text-lg text-sand-500">{t("join.body")}</p>
+      {/* Le code se lit toujours de gauche à droite, même en arabe. */}
+      <div className="mt-8 flex gap-3" dir="ltr" role="group" aria-label={t("checkin.code")}>
+        {digits.map((d, i) => (
+          <input
+            key={i}
+            ref={(el) => { refs.current[i] = el; }}
+            value={d}
+            onChange={(e) => setFrom(i, e.target.value)}
+            onKeyDown={(e) => onKeyDown(i, e)}
+            onFocus={(e) => e.target.select()}
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={i === 0 ? LEN : 1}
+            autoFocus={i === 0}
+            aria-label={`${t("checkin.code")} ${i + 1}`}
+            className={cx(
+              "num h-20 w-16 rounded-2xl border-2 bg-white text-center text-4xl font-semibold text-sand-800 outline-none sm:h-24 sm:w-[4.5rem]",
+              error ? "border-gold-400" : "border-sand-300 focus:border-brand-600",
+            )}
+          />
+        ))}
+      </div>
+      {error && <p className="mt-4 text-[15px] font-medium text-gold-700" role="alert">{error}</p>}
+      <Button className="mt-8 w-full max-w-[12.5rem] py-3.5 text-lg" disabled={code.length !== LEN || busy} onClick={join}>
         {t("join.submit")}
       </Button>
-    </Card>
+    </div>
   );
 }

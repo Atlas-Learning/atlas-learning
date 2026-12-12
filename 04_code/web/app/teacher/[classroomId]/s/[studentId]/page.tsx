@@ -10,6 +10,7 @@ import { RemediationModal } from "@/components/RemediationModal";
 import { api, type Guardian } from "@/lib/api";
 import type { CompetencyMastery, FamilySummary, StudentProfile, UnlockHistory } from "@/lib/types";
 import { FamilyNextStep } from "@/components/FamilyNextStep";
+import { isEstimatedMastered } from "@/lib/mastery";
 import { fill, type DictKey } from "@/lib/i18n";
 import { formatDate } from "@/lib/format";
 
@@ -32,7 +33,9 @@ const GROUP_SWATCH: Record<Group, SwatchKind> = {
   next_measured: "next", next_estimated: "hatch-amber", mastered_measured: "mastered", mastered_estimated: "hatch-teal",
 };
 const groupOf = (c: CompetencyMastery): Group =>
-  c.mastered ? (c.measured ? "mastered_measured" : "mastered_estimated") : (c.measured ? "next_measured" : "next_estimated");
+  c.measured
+    ? (c.mastered ? "mastered_measured" : "next_measured")
+    : (isEstimatedMastered(c) ? "mastered_estimated" : "next_estimated");
 
 // E6 · Fiche élève — refonte G2, maquettes v2 « Fiche élève », « Compétences », « Famille ».
 // Ni centile ni comparaison : le diagnostic d'abord, les compétences regroupées par état.
@@ -105,7 +108,7 @@ function ProfileView({ classroomId, studentId }: { classroomId: string; studentI
             <h2 className="text-lg font-semibold text-sand-800">{t("family.preview2")}</h2>
             <p className="mb-4 mt-1 text-[15px] text-sand-500">{t("family.preview2.body")}</p>
             <div className="rounded-2xl bg-sand-50 p-5">
-              {family ? <FamilyNextStep data={family} compact /> : <p className="text-sm text-sand-500">{t("common.loading")}</p>}
+              {family ? <FamilyNextStep data={family} /> : <p className="text-sm text-sand-500">{t("common.loading")}</p>}
             </div>
           </section>
           <GuardiansSection studentId={studentId} />
@@ -191,8 +194,8 @@ function groupLabel(t: (k: DictKey) => string, g: Group, n: number, measured?: n
 
 function SkillsSummary({ profile, onSeeAll }: { profile: StudentProfile; onSeeAll: () => void }) {
   const { t, lang } = useLang();
-  const next = profile.competencies.filter((c) => !c.mastered);
-  const mastered = profile.competencies.filter((c) => c.mastered);
+  const next = profile.competencies.filter((c) => !c.mastered && !isEstimatedMastered(c));
+  const mastered = profile.competencies.filter((c) => c.mastered || isEstimatedMastered(c));
   const nMeasuredMastered = mastered.filter((c) => c.measured).length;
   const nEstimated = profile.competencies.filter((c) => !c.measured).length;
   const nextEstimated = next.length > 0 && next.every((c) => !c.measured);

@@ -368,8 +368,9 @@ export interface NextStep {
 export interface Trajectory {
   student_id: string;
   restitution: Restitution;
-  n_mastered: number;
-  mastered: { label_en: string; label_ar: string }[];
+  n_mastered: number; // mesuré seulement (invariant 3)
+  n_mastered_estimated?: number; // poussé au-dessus du seuil par le graphe, jamais vérifié
+  mastered: { label_en: string; label_ar: string; measured?: boolean }[];
   closing_gaps: {
     label_en: string;
     label_ar: string;

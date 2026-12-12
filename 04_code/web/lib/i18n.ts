@@ -423,11 +423,6 @@ export const DICT = {
   "thread.shows": { en: "Where it shows", ar: "حيث يظهر" },
   "unlocks.title": { en: "Unlocked so far", ar: "ما فُتح حتى الآن" },
   "unlocks.none": { en: "No proven unlock yet.", ar: "لا فتح مُثبَت بعد." },
-  "family.preview": { en: "Family message preview", ar: "معاينة رسالة العائلة" },
-  "family.preview.body": {
-    en: "What the family receives once a month, if the school has turned it on. No score, no comparison.",
-    ar: "ما تتلقّاه العائلة مرة في الشهر، إن فعّلته المدرسة. بلا درجة ولا مقارنة.",
-  },
   "family.eyebrow": { en: "Maths · {month} update", ar: "الرياضيات · تحديث {month}" },
   "family.title": { en: "Your child's next step", ar: "الخطوة التالية لطفلك" },
   "family.unlocked": { en: "Unlocked this month", ar: "ما انفتح هذا الشهر" },
@@ -435,9 +430,7 @@ export const DICT = {
     en: "Nothing new unlocked this month: that is normal, some steps take longer.",
     ar: "لا جديد هذا الشهر: هذا طبيعي، فبعض الخطوات تأخذ وقتًا أطول.",
   },
-  "family.unlocked.after_lesson": { en: "re-checked after a lesson", ar: "أُعيد فحصها بعد درس" },
   "family.working": { en: "Working on now", ar: "يعمل الآن على" },
-  "family.working.shows": { en: "It shows up in: {skill}", ar: "يظهر ذلك في: {skill}" },
   "family.working.expected": { en: "This is expected at this point in Grade {g}.", ar: "هذا متوقَّع في هذه المرحلة من الصف {g}." },
   "family.working.earlier": { en: "This is a step from an earlier grade, worth securing now.", ar: "هذه خطوة من صف سابق، يحسن تثبيتها الآن." },
   "family.working.class": { en: "The teacher is working on it in class this week.", ar: "يعمل المعلّم عليها في الصف هذا الأسبوع." },
@@ -449,7 +442,6 @@ export const DICT = {
     ar: "اطلبوا من طفلكم أن يشرح بكلماته كيف يحلّ تمرينًا من الصف.",
   },
   "family.term": { en: "{n} skills unlocked this term", ar: "{n} مهارات انفتحت هذا الفصل" },
-  "family.term.more": { en: "See the whole picture", ar: "اطّلع على الصورة كاملة" },
   "family.note": {
     en: "Sent by the school once a month. No grades, no comparisons with other children.",
     ar: "ترسله المدرسة مرة في الشهر. بلا علامات ولا مقارنة مع أطفال آخرين.",
@@ -461,9 +453,7 @@ export const DICT = {
   "join.submit": { en: "Join", ar: "التحق" },
   "join.error.code": { en: "This code is not open. Check it with your teacher.", ar: "هذا الرمز غير مفتوح. تأكّد منه مع معلّمك." },
   "join.error.member": { en: "This check-in is not for your class.", ar: "هذا الفحص ليس لصفّك." },
-  "join.link": { en: "Have a class code? Join a check-in →", ar: "لديك رمز صف؟ التحق بفحص ←" },
   "done.unlocked": { en: "You unlocked", ar: "فتحتَ" },
-  "done.progress": { en: "In progress", ar: "قيد التقدّم" },
   "done.next": { en: "Next step", ar: "الخطوة التالية" },
   "done.nothing": { en: "Every answer counted. Your teacher sees where to help next.", ar: "كل إجابة حُسبت. يرى معلّمك أين يساعد لاحقًا." },
 
@@ -703,11 +693,6 @@ export const DICT = {
     en: "Atlas measures to help, never to hook. We don't rank children against each other or guilt them into daily streaks — a deliberate choice for a tool used by minors.",
     ar: "أطلس يقيس ليساعد، لا ليُدمن. لا نُصنّف الأطفال بعضهم ضد بعض ولا نضغط عليهم بسلاسل يومية — اختيار متعمّد لأداة يستخدمها قُصّر.",
   },
-  "ethics.governance.title": { en: "AI governance", ar: "حوكمة الذكاء الاصطناعي" },
-  "ethics.governance.body": {
-    en: "Anonymised prompts, structured outputs, zero student PII, human validation — and no manipulative retention mechanics.",
-    ar: "مطالبات مجهولة، مخرجات منظَّمة، صفر بيانات تعريف للطالب، تحقّق بشري — وبلا آليات إبقاء تلاعبية.",
-  },
 
   // — Student session —
   "session.start": { en: "Start a session", ar: "ابدأ جلسة" },
@@ -716,21 +701,16 @@ export const DICT = {
     ar: "أسئلة قصيرة تتكيّف معك. خذ وقتك — الأخطاء تساعدنا على مساعدتك.",
   },
   "session.begin": { en: "Let's begin", ar: "لنبدأ" },
-  "session.correct": { en: "Nicely done!", ar: "أحسنت!" },
-  "session.incorrect": { en: "Good try — let's keep going.", ar: "محاولة جيدة — لنكمل." },
   "session.next": { en: "Next question", ar: "السؤال التالي" },
   "session.submit": { en: "Submit", ar: "إرسال" },
   "session.your.answer": { en: "Your answer", ar: "إجابتك" },
   "session.progress": { en: "Question", ar: "سؤال" },
   "session.notimer": { en: "No timer. Questions get easier or harder to fit you.", ar: "لا مؤقّت. تصبح الأسئلة أسهل أو أصعب لتناسبك." },
   "session.done.title": { en: "Session complete", ar: "اكتملت الجلسة" },
-  "session.done.body": {
-    en: "Great work today. Here's what you practised.",
-    ar: "عمل رائع اليوم. هذا ما تدرّبت عليه.",
-  },
-  "session.done.practised": { en: "Skills you practised", ar: "مهارات تدرّبت عليها" },
-  "session.done.questions": { en: "Questions", ar: "أسئلة" },
   "session.done.again": { en: "Practise again", ar: "تدرّب مرة أخرى" },
+  "session.saved": { en: "Answer saved", ar: "حُفظت الإجابة" },
+  "session.finish": { en: "Finish", ar: "إنهاء" },
+  "join.cta": { en: "Join a class check-in", ar: "التحق بفحص الصف" },
 
   // — Admin: school —
   "school.title": { en: "School overview", ar: "نظرة عامة على المدرسة" },
@@ -869,31 +849,12 @@ export const DICT = {
   },
 
   // — Parent —
-  "parent.title": { en: "Your child's trajectory", ar: "مسار طفلك" },
-  "parent.ontrack": { en: "On track for", ar: "على المسار نحو" },
   "parent.position": {
     en: "Where your child stands vs. higher-education expectations",
     ar: "أين يقف طفلك مقارنةً بتوقّعات التعليم العالي",
   },
   "parent.closing": { en: "Skills being strengthened", ar: "مهارات قيد التعزيز" },
-  "parent.mastered.count": { en: "skills mastered", ar: "مهارات مُتقَنة" },
-  "parent.reassure": {
-    en: "The school is actively working on the next steps below.",
-    ar: "تعمل المدرسة بنشاط على الخطوات التالية أدناه.",
-  },
   // — Parent : action 10 min à la maison (Mouvement 01) —
-  "parent.nextstep.title": { en: "One thing to try at home", ar: "شيء واحد لتجربته في المنزل" },
-  "parent.nextstep.minutes": { en: "about {n} min", ar: "نحو {n} دقيقة" },
-  "parent.nextstep.focus": { en: "Focus skill", ar: "المهارة المستهدفة" },
-  "parent.nextstep.intro": {
-    en: "A short, friendly activity that helps the most right now — no pressure, no score.",
-    ar: "نشاط قصير وودود يساعد أكثر شيء الآن — بلا ضغط، بلا درجات.",
-  },
-  "parent.nextstep.example": { en: "Try this together", ar: "جرّبا هذا معًا" },
-  "parent.nextstep.noexample": {
-    en: "Ask your child to explain this skill to you — teaching it is great practice.",
-    ar: "اطلب من طفلك أن يشرح لك هذه المهارة — شرحها تدريب ممتاز.",
-  },
 
   // — Enseignant : digest hebdomadaire (Mouvement 01) —
   "digest.title": { en: "This week", ar: "هذا الأسبوع" },
@@ -1133,9 +1094,6 @@ export const DICT = {
   "library.forskill.write": { en: "Write one", ar: "اكتب تمرينًا" },
   "exit.title": { en: "One last question from your teacher", ar: "سؤال أخير من معلّمك" },
   "exit.note": { en: "It does not change your results.", ar: "لا يغيّر نتائجك." },
-  "exit.submit": { en: "Answer", ar: "أجب" },
-  "exit.correct": { en: "Right! Thanks.", ar: "صحيح! شكرًا." },
-  "exit.incorrect": { en: "Thanks: your teacher will go over it.", ar: "شكرًا: سيراجعه معلّمك." },
   // — Démo : sélecteur de persona (simulateur SSO, jamais en production) —
   "persona.title": { en: "Demo · sign in as a persona", ar: "عرض توضيحي · الدخول بصفة شخصية" },
   "persona.note": {
@@ -1208,7 +1166,17 @@ export const DICT = {
   "it.step.sync": { en: "Run first roster sync", ar: "تشغيل أول مزامنة" },
   "it.step.verify": { en: "Verify enrolment numbers", ar: "التحقّق من الأعداد" },
   "it.step.parents": { en: "Invite parents", ar: "دعوة أولياء الأمور" },
-  "parent.child": { en: "Child", ar: "الطفل" },
+  "parent.next.title": { en: "{name}'s next step", ar: "الخطوة التالية لـ{name}" },
+  "parent.more": { en: "See more", ar: "عرض المزيد" },
+  "parent.more.back": { en: "{month} update", ar: "تحديث {month}" },
+  "parent.more.title": { en: "More about {name}'s progress", ar: "المزيد عن تقدّم {name}" },
+  "parent.more.title.anon": { en: "More about your child's progress", ar: "المزيد عن تقدّم طفلك" },
+  "parent.closing.sub": { en: "The school is working on these next steps.", ar: "تعمل المدرسة على هذه الخطوات التالية." },
+  "parent.mastered.sofar": { en: "{n} skills mastered so far, checked in class", ar: "{n} مهارات مُتقَنة حتى الآن، مَقيسة في الصف" },
+  "parent.mastered.estimated": {
+    en: "{k} more look secure but have not been checked in class yet, so they are not counted.",
+    ar: "{k} مهارات أخرى تبدو ثابتة لكنها لم تُفحَص في الصف بعد، لذلك لا تُحسَب.",
+  },
   "guardians.title": { en: "Parents / guardians", ar: "أولياء الأمور" },
   "guardians.hint": {
     en: "Link a parent's email to give them read-only access to this child.",

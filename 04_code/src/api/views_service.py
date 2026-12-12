@@ -632,17 +632,23 @@ def student_trajectory(s: Session, student_id: uuid.UUID) -> dict:
     # Lacunes « en cours de comblement » = mesurées, non maîtrisées, présentées positivement.
     closing = [
         {"label_en": c["label_en"], "label_ar": c["label_ar"],
-         "ability_elo": c["ability_elo"], "confidence": c["confidence"],
+         "ability_elo": c["ability_elo"], "confidence": c["confidence"], "measured": True,
          "progress": _progress_pct(c["ability_elo"])}
         for c in profile["competencies"] if c["measured"] and not c["mastered"]
     ]
     mastered = [
-        {"label_en": c["label_en"], "label_ar": c["label_ar"]}
+        {"label_en": c["label_en"], "label_ar": c["label_ar"], "measured": True}
         for c in profile["competencies"] if c["measured"] and c["mastered"]
     ]
+    # Invariant 3 : le compte « maîtrisé » ne retient que le mesuré ; l'estimé (propagé par le
+    # graphe, jamais vérifié) est exposé à part pour que l'UI le hachure au lieu de le taire.
+    # Strictement au-dessus du seuil : MASTERY_ELO est aussi le point de départ, qui ne dit rien.
+    n_estimated = sum(1 for c in profile["competencies"]
+                      if not c["measured"] and c["ability_elo"] > MASTERY_ELO)
     return {
         "student_id": str(student_id), "restitution": rest,
         "n_mastered": len(mastered), "mastered": mastered,
+        "n_mastered_estimated": n_estimated,
         "closing_gaps": sorted(closing, key=lambda x: -x["progress"]),
         "next_step": _parent_next_step(s, profile["diagnoses"]),
     }

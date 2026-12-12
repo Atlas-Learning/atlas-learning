@@ -160,7 +160,7 @@ function latestEmailTo(addr) {
     const dots = await s1.page.locator("[data-ltr] > span.rounded-full").count();
     record(row, "S2 · progression en points", dots >= 6, `${dots} points`);
     const bdiLtr = await s1.page.locator("bdi[dir=ltr]").count();
-    const stemText = await s1.page.locator("p.text-xl").first().innerText().catch(() => "");
+    const stemText = await s1.page.locator("main h1").first().innerText().catch(() => "");
     record(row, "S2 · maths isolées en LTR dans l'énoncé arabe", bdiLtr > 0 || !/\d\/\d/.test(stemText), `${bdiLtr} bdi · «${stemText.slice(0, 60)}»`);
     record(row, "S2 · « pas de minuteur » affiché", await s1.page.evaluate(() => document.body.innerText.includes("لا مؤقّت")));
     await inspect(s1.page, row, "S2 session ar", s1.errors);
@@ -170,6 +170,8 @@ function latestEmailTo(addr) {
       if (await opt.count()) await opt.click(); else await s1.page.locator("input").first().fill("1");
       await s1.page.getByRole("button", { name: "إرسال" }).click();
       await s1.page.waitForTimeout(400);
+      // G3 : après validation, « réponse enregistrée », jamais « juste / faux »
+      if (i === 0) record(row, "S2 · après validation : « réponse enregistrée », sans juste/faux", await s1.page.evaluate(() => document.body.innerText.includes("حُفظت الإجابة") && !/أحسنت|محاولة جيدة/.test(document.body.innerText)));
       await s1.page.getByRole("button", { name: "السؤال التالي" }).click().catch(() => {});
       await s1.page.waitForTimeout(400);
     }
@@ -209,7 +211,7 @@ function latestEmailTo(addr) {
     const action = plan.actions[0];
     await bothLangs(browser, T.prof, `/teacher/${cls}/actions/${action.id}`, row, "E3-action");
     const t3 = await open(browser, T.prof, "en", `/teacher/${cls}/actions/${action.id}`);
-    record(row, "E3 · boutons projeter et imprimer", (await t3.page.getByRole("button", { name: "Project lesson" }).count()) > 0 || (await t3.page.getByText("No mini-lesson").count()) > 0);
+    record(row, "E3 · boutons projeter et imprimer", (await t3.page.getByRole("button", { name: "Project lesson" }).count()) > 0 || (await t3.page.getByText(/No lesson yet/).count()) > 0);
     await t3.page.getByRole("button", { name: "Mark as taught" }).click();
     await t3.page.waitForTimeout(1500);
     const act2 = (await api(T.prof, `/plan-actions/${action.id}`)).body;
@@ -252,6 +254,18 @@ function latestEmailTo(addr) {
     // S3 : écran de fin (AR)
     const s3 = await open(browser, stuA, "ar", `/student?session=${sessA}`);
     await s3.page.waitForTimeout(1200);
+    // G3 : la question de sortie de l'école (au plus une) vient avant l'écran de fin, hors mesure
+    if (await s3.page.evaluate(() => document.body.innerText.includes("سؤال أخير من معلّمك"))) {
+      record(row, "E2 · question de sortie posée avant l'écran de fin (« لا يغيّر نتائجك »)", await s3.page.evaluate(() => document.body.innerText.includes("لا يغيّر نتائجك")));
+      await inspect(s3.page, row, "S3 exit ar", s3.errors);
+      await shot(s3.page, "S3-exit-ar");
+      const r = s3.page.getByRole("radio");
+      if (await r.count()) await r.first().click(); else await s3.page.locator("main input").first().fill("24");
+      await s3.page.getByRole("button", { name: "إرسال" }).click();
+      await s3.page.waitForTimeout(400);
+      await s3.page.getByRole("button", { name: "إنهاء" }).click();
+      await s3.page.waitForTimeout(1000);
+    }
     record(row, "S3 · écran de fin sans note ni rouge", await s3.page.evaluate(() => document.body.innerText.includes("اكتملت الجلسة")));
     await inspect(s3.page, row, "S3 done ar", s3.errors);
     await shot(s3.page, "S3-done-ar");
@@ -313,9 +327,11 @@ function latestEmailTo(addr) {
       const { ctx, page, errors } = await open(browser, T.parent, lang, `/parent/${child}`, { device: devices["iPhone 13"] });
       const t = await page.evaluate(() => document.body.innerText);
       record(row, `P1 ${lang} · résumé en tête (débloqué, en cours)`, lang === "en" ? /Unlocked this month/i.test(t) : /ما انفتح هذا الشهر/.test(t));
-      const more = page.getByRole("button", { name: lang === "en" ? /See the whole picture/ : /اطّلع على الصورة كاملة/ });
+      const more = page.getByRole("button", { name: lang === "en" ? /^See more$/ : /^عرض المزيد$/ });
       if (await more.count()) { await more.click(); await page.waitForTimeout(400); }
-      record(row, `P1 ${lang} · trajectoire dépliable`, (await page.evaluate(() => document.body.innerText.length)) > t.length);
+      const t2 = await page.evaluate(() => document.body.innerText);
+      record(row, `P1 ${lang} · « See more » : compétences en cours et acquis`, lang === "en" ? /Skills being strengthened/.test(t2) : /مهارات قيد التعزيز/.test(t2));
+      record(row, `P1 ${lang} · ni centile ni « SAT » côté parent`, !/\bSAT\b|percentile|\d+(st|nd|rd|th)\b|سات|المئين/.test(t + t2));
       await inspect(page, row, `P1 mobile ${lang}`, errors);
       await shot(page, `P1-family-mobile-${lang}`);
       await ctx.close();

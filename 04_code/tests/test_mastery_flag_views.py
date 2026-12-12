@@ -66,6 +66,9 @@ def test_parent_trajectory_excludes_propagated_from_mastered():
     traj = student_trajectory(s, st.id)
     labels = [m["label_en"] for m in traj["mastered"]]
     assert labels == ["M.MEAS"] and traj["n_mastered"] == 1
+    # invariant 3 (G3) : l'estimé n'est pas compté comme maîtrisé, mais il est exposé à part
+    assert traj["n_mastered_estimated"] == 1
+    assert all(m["measured"] is True for m in traj["mastered"])
     # et la propagée n'est pas non plus une « lacune en comblement » (non mesurée)
     assert all(c["label_en"] != "M.PROP" for c in traj["closing_gaps"])
 

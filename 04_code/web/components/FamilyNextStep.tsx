@@ -1,12 +1,10 @@
 "use client";
 
-import { ReactNode } from "react";
 import { useLang } from "@/components/LanguageProvider";
-import { Card } from "@/components/ui";
 import { fill } from "@/lib/i18n";
 import type { FamilySummary } from "@/lib/types";
 
-function monthLabel(key: string, lang: "en" | "ar") {
+export function monthLabel(key: string, lang: "en" | "ar") {
   const [y, m] = key.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString(lang === "ar" ? "ar-u-nu-latn" : "en-GB", {
     month: "long",
@@ -14,12 +12,18 @@ function monthLabel(key: string, lang: "en" | "ar") {
   });
 }
 
+/** « Al Noor Academy · Maths · December » : en-tête du message mensuel. */
+export function familyEyebrow(data: FamilySummary, t: (k: "family.eyebrow") => string, lang: "en" | "ar") {
+  return `${data.school_name ? `${data.school_name} · ` : ""}${fill(t("family.eyebrow"), { month: monthLabel(data.month, lang) })}`;
+}
+
 /**
- * P1 · Prochaine étape côté famille (refonte D4) — partagé par l'écran parent et l'aperçu de la
- * fiche élève (E6). Débloqué ce mois (or), en cours (ambre), 5 minutes à la maison. Jamais de
- * note, de rang ni de comparaison ; jamais de rouge.
+ * P1 · Prochaine étape côté famille — refonte G3 (maquette v2 « parent-mon-enfant »). Une seule
+ * carte en trois temps : débloqué ce mois (teal), en cours (ambre), 5 minutes à la maison.
+ * Partagée par la page parent et l'aperçu de la fiche élève (E6). Jamais de note, de rang ni de
+ * comparaison ; jamais de rouge. Q20 : « débloqué » ne contient que des déblocages prouvés.
  */
-export function FamilyNextStep({ data, compact, footer }: { data: FamilySummary; compact?: boolean; footer?: ReactNode }) {
+export function FamilyNextStep({ data }: { data: FamilySummary }) {
   const { t, lang } = useLang();
   const label = (c: { label_en: string; label_ar: string }) => (lang === "ar" ? c.label_ar : c.label_en);
   const w = data.working_on;
@@ -28,70 +32,63 @@ export function FamilyNextStep({ data, compact, footer }: { data: FamilySummary;
     : null;
 
   return (
-    <div className="space-y-3">
-      <div>
-        <p className="text-xs font-semibold uppercase tracking-wide text-sand-500">
-          {data.school_name ? `${data.school_name} · ` : ""}
-          {fill(t("family.eyebrow"), { month: monthLabel(data.month, lang) })}
-        </p>
-        {!compact && <h1 className="mt-1 text-xl font-semibold text-sand-800">{t("family.title")}</h1>}
-      </div>
+    <div>
+      <section className="divide-y divide-sand-200 rounded-2xl bg-white px-5 ring-1 ring-sand-200 sm:px-6">
+        <div className="py-5">
+          <p className="flex items-center gap-2.5 text-[15px] font-semibold text-teal-700">
+            <span className="h-2.5 w-2.5 rounded-full bg-teal-500" aria-hidden />
+            {t("family.unlocked")}
+          </p>
+          {data.unlocked_this_month.length === 0 ? (
+            <p className="mt-2 text-[17px] leading-relaxed text-sand-800">{t("family.unlocked.none")}</p>
+          ) : (
+            <ul className="mt-2 space-y-1.5">
+              {data.unlocked_this_month.map((u) => (
+                <li key={u.competency_id} className="text-[17px] font-semibold text-sand-800">{label(u)}</li>
+              ))}
+            </ul>
+          )}
+        </div>
 
-      <Card className="border-s-4 border-gold-400 p-4">
-        <p className="text-xs font-semibold uppercase tracking-wide text-gold-700">{t("family.unlocked")}</p>
-        {data.unlocked_this_month.length === 0 ? (
-          <p className="mt-1 text-sm text-sand-600">{t("family.unlocked.none")}</p>
-        ) : (
-          <ul className="mt-1 space-y-1">
-            {data.unlocked_this_month.map((u) => (
-              <li key={u.competency_id} className="text-sm font-medium text-sand-800">
-                {label(u)}
-                {u.source === "after_lesson" && <span className="ms-2 text-xs font-normal text-sand-500">· {t("family.unlocked.after_lesson")}</span>}
-              </li>
-            ))}
-          </ul>
-        )}
-      </Card>
-
-      <Card className="border-s-4 border-progress p-4">
-        <p className="text-xs font-semibold uppercase tracking-wide text-gold-600">{t("family.working")}</p>
-        {w ? (
-          <>
-            <p className="mt-1 text-sm font-medium text-sand-800">{label(w.root_cause)}</p>
-            {w.shows_in && <p className="mt-0.5 text-xs text-sand-500">{fill(t("family.working.shows"), { skill: label(w.shows_in) })}</p>}
-            <p className="mt-2 text-sm text-sand-600">
-              {w.expected_now && w.class_grade != null
-                ? fill(t("family.working.expected"), { g: w.class_grade })
-                : !w.expected_now
-                  ? t("family.working.earlier")
-                  : null}{" "}
-              {w.in_class_this_week && t("family.working.class")}
-            </p>
-          </>
-        ) : (
-          <p className="mt-1 text-sm text-sand-600">{t("family.working.none")}</p>
-        )}
-      </Card>
-
-      {w && (
-        <Card className="bg-teal-50/60 p-4 ring-teal-100">
-          <p className="text-xs font-semibold uppercase tracking-wide text-teal-700">{t("family.home")}</p>
-          {example ? (
+        <div className="py-5">
+          <p className="flex items-center gap-2.5 text-[15px] font-semibold text-gold-700">
+            <span className="h-2.5 w-2.5 rounded-full bg-gold-400" aria-hidden />
+            {t("family.working")}
+          </p>
+          {w ? (
             <>
-              <p className="mt-1 text-sm text-sand-600">{t("family.home.intro")}</p>
-              <p className="mt-1 rounded-lg bg-white px-3 py-2 text-sm text-sand-800" dir="auto">
-                {example}
+              <p className="mt-2 text-xl font-semibold leading-snug text-sand-800">{label(w.root_cause)}</p>
+              <p className="mt-2 text-[15px] leading-relaxed text-sand-500">
+                {w.expected_now && w.class_grade != null
+                  ? fill(t("family.working.expected"), { g: w.class_grade })
+                  : !w.expected_now
+                    ? t("family.working.earlier")
+                    : null}{" "}
+                {w.in_class_this_week && t("family.working.class")}
               </p>
             </>
           ) : (
-            <p className="mt-1 text-sm text-sand-700">{t("family.home.none")}</p>
+            <p className="mt-2 text-[17px] leading-relaxed text-sand-800">{t("family.working.none")}</p>
           )}
-        </Card>
-      )}
+        </div>
 
-      <p className="tabular-nums text-sm text-sand-600">{fill(t("family.term"), { n: data.term_unlocked })}</p>
-      {footer}
-      <p className="text-xs text-sand-400">{t("family.note")}</p>
+        {w && (
+          <div className="py-5">
+            <p className="text-[15px] font-semibold text-sand-500">{t("family.home")}</p>
+            {example ? (
+              <>
+                <p className="mt-2 text-[17px] text-sand-800">{t("family.home.intro")}</p>
+                <p className="mt-3 rounded-xl bg-sand-50 px-4 py-3.5 text-[17px] font-semibold text-sand-800" dir="auto">
+                  {example}
+                </p>
+              </>
+            ) : (
+              <p className="mt-2 text-[17px] text-sand-800">{t("family.home.none")}</p>
+            )}
+          </div>
+        )}
+      </section>
+      <p className="mt-4 text-[15px] leading-relaxed text-sand-500">{t("family.note")}</p>
     </div>
   );
 }

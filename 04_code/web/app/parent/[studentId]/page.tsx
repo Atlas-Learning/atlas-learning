@@ -1,21 +1,20 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { AppShell } from "@/components/AppShell";
+import { AppShell, useSignOut } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
-import { Card, ErrorPanel, Loading, cx } from "@/components/ui";
-import { RestitutionCard } from "@/components/RestitutionCard";
-import { EthicsStance } from "@/components/EthicsStance";
-import { FamilyNextStep } from "@/components/FamilyNextStep";
+import { Button, ErrorPanel, Loading, SHOW_FIRST, ShowAll, Swatch } from "@/components/ui";
+import { FamilyNextStep, familyEyebrow, monthLabel } from "@/components/FamilyNextStep";
+import { BackLink } from "@/components/BackLink";
 import { api } from "@/lib/api";
-import type { FamilySummary, NextStep, Trajectory } from "@/lib/types";
-import { label } from "@/lib/mastery";
+import { fill } from "@/lib/i18n";
+import type { FamilySummary, Trajectory } from "@/lib/types";
 
 /**
- * P1 · Prochaine étape (refonte D4) — mobile-first, lecture seule. En tête : le résumé du mois
- * (débloqué, en cours, 5 minutes à la maison), le même que le message mensuel. En dessous, la
- * trajectoire détaillée existante. Ton rassurant ; lacune = « prochaine étape », jamais échec.
+ * P1 · Parent — refonte G3 (maquettes v2 « parent-mon-enfant », « parent-voir-plus »), pensé pour
+ * le téléphone. Écran 1 : le message du mois, et un seul bouton « See more ». Écran 2 : compétences
+ * en cours, acquis (mesuré, et l'estimé à part, hachuré : invariant 3), parti pris éthique.
+ * Ni centile, ni comparaison, ni « préparation SAT » : la carte héritée est retirée.
  */
 export default function ParentPage({ params }: { params: { studentId: string } }) {
   return (
@@ -27,153 +26,125 @@ export default function ParentPage({ params }: { params: { studentId: string } }
 
 function ParentView({ studentId }: { studentId: string }) {
   const { t, lang } = useLang();
-  const router = useRouter();
+  const signOut = useSignOut();
   const [data, setData] = useState<Trajectory | null>(null);
   const [family, setFamily] = useState<FamilySummary | null>(null);
-  const [details, setDetails] = useState(false);
-  const [children, setChildren] = useState<{ student_id: string; label: string }[]>([]);
+  const [childName, setChildName] = useState<string | null>(null);
+  const [more, setMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    setData(null);
+    setFamily(null);
+    setMore(false);
     api.studentTrajectory(studentId).then(setData).catch((e) => setError(e.message));
     api.familySummary(studentId).then(setFamily).catch(() => setFamily(null));
+    api.parentChildren()
+      .then((r) => {
+        const label = r.children.find((c) => c.student_id === studentId)?.label ?? null;
+        // Le libellé est le prénom (G0) ; à défaut, l'e-mail : on ne l'affiche pas comme un prénom.
+        setChildName(label && !label.includes("@") ? label : null);
+      })
+      .catch(() => setChildName(null));
   }, [studentId]);
+
   useEffect(() => {
-    api.parentChildren().then((r) => setChildren(r.children)).catch(() => setChildren([]));
-  }, []);
+    window.scrollTo({ top: 0 });
+  }, [more]);
 
   if (error) return <ErrorPanel detail={error} />;
   if (!data) return <Loading label={t("common.loading")} />;
 
+  const footer = (
+    <div className="mt-10 text-center">
+      <button onClick={signOut} className="min-h-[44px] px-4 text-[17px] font-semibold text-sand-800 hover:text-brand-600">
+        {t("nav.signout")}
+      </button>
+    </div>
+  );
+
+  if (!more) {
+    return (
+      <div className="py-2">
+        {family && <p className="text-[15px] text-sand-500">{familyEyebrow(family, t, lang)}</p>}
+        <h1 className="mt-2 text-3xl font-semibold text-sand-800">
+          {childName ? fill(t("parent.next.title"), { name: childName }) : t("family.title")}
+        </h1>
+        <div className="mt-6">
+          {family ? <FamilyNextStep data={family} /> : <p className="text-[15px] text-sand-500">{t("parent.position")}</p>}
+        </div>
+        <Button variant="secondary" className="mt-10 w-full py-3.5 text-lg" onClick={() => setMore(true)}>
+          {t("parent.more")}
+        </Button>
+        {footer}
+      </div>
+    );
+  }
+
   return (
-    <div className="space-y-5">
-      <header>
-        <div className="flex items-center justify-between gap-3">
-          {!family && <h1 className="text-xl font-semibold text-sand-800">{t("parent.title")}</h1>}
-          {children.length > 1 && (
-            <select
-              value={studentId}
-              onChange={(e) => router.replace(`/parent/${e.target.value}`)}
-              className="rounded-lg border border-sand-300 bg-white px-2.5 py-1.5 text-sm text-sand-700"
-              data-ltr
-              aria-label={t("parent.child")}
-            >
-              {children.map((c) => (
-                <option key={c.student_id} value={c.student_id}>{c.label}</option>
-              ))}
-            </select>
-          )}
-        </div>
-      </header>
-
-      {family && (
-        <FamilyNextStep
-          data={family}
-          footer={
-            !details && (
-              <button onClick={() => setDetails(true)} className="text-sm font-medium text-brand-700 hover:underline">
-                {t("family.term.more")} <span className="rtl-flip inline-block" aria-hidden>→</span>
-              </button>
-            )
-          }
-        />
-      )}
-
-      {(details || !family) && (
-      <>
-      <p className="text-sm text-sand-500">{t("parent.position")}</p>
-      <RestitutionCard r={data.restitution} variant="parent" />
-
-      {/* Action « 10 min à la maison » — cause racine présentée simplement, sans score (Mouvement 01). */}
-      {data.next_step && (
-        <Card className="border-gold-200 bg-gold-50/40 p-5">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="text-base font-semibold text-sand-800">{t("parent.nextstep.title")}</h2>
-            <span
-              className="num shrink-0 rounded-full bg-white px-2.5 py-1 text-xs font-medium text-gold-700 ring-1 ring-gold-200"
-              data-ltr
-            >
-              {t("parent.nextstep.minutes").replace("{n}", String(data.next_step.minutes))}
-            </span>
-          </div>
-          <p className="mt-1 text-sm text-sand-500">{t("parent.nextstep.intro")}</p>
-          <div className="mt-3 rounded-xl border border-sand-200 bg-white p-3.5">
-            <p className="text-xs uppercase tracking-wide text-sand-400">{t("parent.nextstep.focus")}</p>
-            <p className="mt-0.5 text-sm font-medium text-sand-800">
-              {lang === "ar" ? data.next_step.skill_label_ar : data.next_step.skill_label_en}
-            </p>
-            <NextStepExample step={data.next_step} />
-          </div>
-        </Card>
-      )}
-
-      {/* Acquis valorisés. */}
-      <Card className="p-5">
-        <div className="flex items-center gap-3">
-          <span className="grid h-11 w-11 place-items-center rounded-full bg-emerald-50 text-mastered">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </span>
-          <div>
-            <p className="num text-2xl font-semibold text-sand-800">{data.n_mastered}</p>
-            <p className="text-sm text-sand-500">{t("parent.mastered.count")}</p>
-          </div>
-        </div>
-      </Card>
-
-      {/* Lacunes présentées comme « en cours de comblement ». */}
-      <Card className="p-5">
-        <h2 className="text-base font-semibold text-sand-800">{t("parent.closing")}</h2>
-        <p className="mt-0.5 text-sm text-sand-500">{t("parent.reassure")}</p>
-
-        <ul className="mt-4 space-y-3">
-          {data.closing_gaps.length === 0 && (
-            <li className="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-              {t("profile.nogaps.body")}
-            </li>
-          )}
-          {data.closing_gaps.map((g, i) => (
-            <li key={i} className="rounded-xl border border-sand-200 p-3.5">
-              <div className="flex items-center justify-between gap-3">
-                <p className="text-sm font-medium text-sand-800">{label(g, lang)}</p>
-                <span className="num text-xs font-medium text-gold-700">{g.progress}%</span>
-              </div>
-              <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-sand-100" data-ltr>
-                <div
-                  className={cx("bar-fill h-full rounded-full bg-progress", g.confidence < 0.5 && "opacity-50")}
-                  style={{ width: `${g.progress}%` }}
-                />
-              </div>
-            </li>
-          ))}
-        </ul>
-      </Card>
-
-      </>
-      )}
-
-      {/* Parti pris éthique : pas de streak, pas de classement — rassurant côté parent. */}
-      <EthicsStance />
+    <div className="py-2">
+      <BackLink onClick={() => setMore(false)}>
+        {family ? fill(t("parent.more.back"), { month: monthLabel(family.month, lang) }) : t("common.back")}
+      </BackLink>
+      <h1 className="mt-4 text-3xl font-semibold text-sand-800">
+        {childName ? fill(t("parent.more.title"), { name: childName }) : t("parent.more.title.anon")}
+      </h1>
+      <MoreView data={data} family={family} />
+      <div className="mt-8 border-t border-sand-200 pt-6">
+        <h2 className="text-lg font-semibold text-sand-800">{t("ethics.title")}</h2>
+        <p className="mt-2 text-[17px] leading-relaxed text-sand-500">{t("ethics.body")}</p>
+      </div>
+      {footer}
     </div>
   );
 }
 
-/** Exemple d'exercice (sans la réponse) ou repli « fais-le expliquer par ton enfant ». */
-function NextStepExample({ step }: { step: NextStep }) {
+function MoreView({ data, family }: { data: Trajectory; family: FamilySummary | null }) {
   const { t, lang } = useLang();
-  const example =
-    (lang === "ar" ? step.activity?.example_ar : step.activity?.example_en) ??
-    step.activity?.example_en ??
-    step.activity?.example_ar ??
-    null;
-  if (!example) {
-    return <p className="mt-3 text-sm text-sand-600">{t("parent.nextstep.noexample")}</p>;
-  }
+  const [showAll, setShowAll] = useState(false);
+  const gaps = showAll ? data.closing_gaps : data.closing_gaps.slice(0, SHOW_FIRST);
+  const lbl = (c: { label_en: string; label_ar: string }) => (lang === "ar" ? c.label_ar : c.label_en);
+  const estimated = data.n_mastered_estimated ?? 0;
   return (
-    <div className="mt-3">
-      <p className="text-xs font-medium text-gold-700">{t("parent.nextstep.example")}</p>
-      <p className="mt-1 rounded-lg bg-sand-50 px-3 py-2 text-sm text-sand-700">{example}</p>
+    <div className="mt-6 space-y-4">
+      <section className="rounded-2xl bg-white px-5 py-5 ring-1 ring-sand-200 sm:px-6">
+        <h2 className="text-lg font-semibold text-sand-800">{t("parent.closing")}</h2>
+        <p className="mt-1 text-[15px] text-sand-500">{t("parent.closing.sub")}</p>
+        {data.closing_gaps.length === 0 ? (
+          <p className="mt-4 border-t border-sand-200 pt-4 text-[17px] text-sand-800">{t("profile.nogaps.body")}</p>
+        ) : (
+          <ul className="mt-4">
+            {gaps.map((g) => (
+              <li key={g.label_en} className="flex items-start gap-3 border-t border-sand-200 py-3.5 text-[17px] text-sand-800">
+                <span className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-gold-400" aria-hidden />
+                {lbl(g)}
+              </li>
+            ))}
+          </ul>
+        )}
+        {data.closing_gaps.length > SHOW_FIRST && (
+          <ShowAll total={data.closing_gaps.length} expanded={showAll} onToggle={() => setShowAll((s) => !s)} />
+        )}
+      </section>
+
+      <section className="rounded-2xl bg-white px-5 py-5 ring-1 ring-sand-200 sm:px-6">
+        <div className="flex items-center gap-4">
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-teal-50 text-teal-700" aria-hidden>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </span>
+          <div>
+            <p className="text-lg font-semibold text-sand-800">{fill(t("parent.mastered.sofar"), { n: data.n_mastered })}</p>
+            {family && <p className="text-[15px] text-sand-500">{fill(t("family.term"), { n: family.term_unlocked })}</p>}
+          </div>
+        </div>
+        {/* Invariant 3 : l'estimé n'est pas additionné au mesuré ; il est dit à part, hachuré. */}
+        {estimated > 0 && (
+          <p className="mt-4 flex items-start gap-3 border-t border-sand-200 pt-4 text-[15px] leading-relaxed text-sand-500">
+            <Swatch kind="hatch-teal" className="mt-1" />
+            {fill(t("parent.mastered.estimated"), { k: estimated })}
+          </p>
+        )}
+      </section>
     </div>
   );
 }

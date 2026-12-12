@@ -180,7 +180,7 @@ function useDemo() {
   return demo;
 }
 
-function useSignOut() {
+export function useSignOut() {
   const router = useRouter();
   return () => {
     clearToken();
@@ -245,6 +245,8 @@ function TopBar({ me }: { me: Me }) {
   const items = topNav(me, pathname);
   const active = activeHref(items, pathname);
   const isStudent = me.roles.includes("student") && !me.roles.includes("teacher") && !me.roles.includes("parent");
+  // G3 : le parent (téléphone) n'a que l'enfant et la langue en haut ; « Sign out » est en bas de page.
+  const isParentOnly = me.roles.includes("parent") && !me.roles.includes("teacher") && pathname.startsWith("/parent/");
   return (
     <header className="sticky top-0 z-20 border-b border-sand-200 bg-white">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:gap-6 sm:px-6">
@@ -260,7 +262,7 @@ function TopBar({ me }: { me: Me }) {
             <button onClick={signOut} className="text-[15px] font-semibold text-sand-800 hover:text-brand-600">
               {t("nav.signout")}
             </button>
-          ) : (
+          ) : isParentOnly ? null : (
             <AccountMenu me={me} />
           )}
         </div>

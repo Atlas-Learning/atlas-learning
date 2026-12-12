@@ -17,6 +17,11 @@ MOE_UAE). Pour importer n'importe quel curriculum (C2), ils deviennent une table
    existe (il n'aurait pas de valeur d'enum). Les types Postgres `curriculum_view` et
    `curriculum_framework` sont supprimés à l'upgrade et recréés au downgrade.
 
+Postgres (correctif 2026-12-12, révélé par le premier run réel de la CI) : une table crée un type
+composite du MÊME NOM. L'enum `curriculum_framework` (0019) est donc renommé AVANT la création de
+la table, puis supprimé ; au downgrade, l'enum est recréé sous un nom temporaire et ne reprend son
+nom qu'une fois la table supprimée. Aucune base Postgres n'avait pu passer cette migration avant.
+
 Revision ID: 0030_curriculum_framework_table
 Revises: 0029_school_plan_mail
 Create Date: 2026-10-31
@@ -44,6 +49,14 @@ OLD_ENUMS = {
     "curriculum_view": ("ATLAS", "CCSS_M", "UK_NC", "MOE_UAE"),
     "curriculum_framework": ("CCSS_M", "UK_NC", "MOE_UAE"),
 }
+
+
+# Nom temporaire de l'enum historique pendant que la table `curriculum_framework` existe (Postgres).
+_PG_FW_TMP = "curriculum_framework_legacy"
+
+
+def _fw_enum_name(is_pg: bool) -> str:
+    return _PG_FW_TMP if is_pg else "curriculum_framework"
 
 
 def _is_pg() -> bool:
@@ -75,6 +88,8 @@ def upgrade() -> None:
     is_pg = _is_pg()
     if is_pg:
         _create_pg_enum("framework_status", ("draft", "published"))
+        # libère le nom : la table `curriculum_framework` va créer un type composite homonyme
+        op.execute(f"ALTER TYPE curriculum_framework RENAME TO {_PG_FW_TMP}")
 
     # 1. table des frameworks + 3 historiques (publiés, ids stables)
     fw = op.create_table(
@@ -138,7 +153,7 @@ def upgrade() -> None:
     # 5. les anciens types enum ne servent plus
     if is_pg:
         _drop_pg_enum("curriculum_view")
-        _drop_pg_enum("curriculum_framework")
+        _drop_pg_enum(_PG_FW_TMP)
 
 
 def _uuid_param(u: uuid.UUID, is_pg: bool):
@@ -156,8 +171,8 @@ def downgrade() -> None:
             "downgrade 0030 refusé : frameworks hors enum historique : "
             + ", ".join(r[0] for r in foreign) + " — les supprimer d'abord")
     if is_pg:
-        for name, values in OLD_ENUMS.items():
-            _create_pg_enum(name, values)
+        _create_pg_enum("curriculum_view", OLD_ENUMS["curriculum_view"])
+        _create_pg_enum(_PG_FW_TMP, OLD_ENUMS["curriculum_framework"])   # renommé après drop_table
 
     with op.batch_alter_table("competency_curriculum_map") as batch:
         batch.drop_constraint("fk_ccm_reviewed_by", type_="foreignkey")
@@ -169,9 +184,11 @@ def downgrade() -> None:
     with op.batch_alter_table("organization") as batch:
         batch.add_column(sa.Column("curriculum_view", _enum("curriculum_view", OLD_ENUMS["curriculum_view"], is_pg),
                                    nullable=False, server_default="ATLAS"))
+    # Postgres : pas de conversion implicite texte → enum, d'où le CAST explicite.
+    view_val = "CAST(:key AS curriculum_view)" if is_pg else ":key"
     for key in LEGACY:
         op.execute(sa.text(
-            "UPDATE organization SET curriculum_view = :key WHERE curriculum_framework_id = :fid"
+            f"UPDATE organization SET curriculum_view = {view_val} WHERE curriculum_framework_id = :fid"
         ).bindparams(key=key, fid=_uuid_param(uuid.uuid5(_NS, key), is_pg)))
     with op.batch_alter_table("organization") as batch:
         batch.drop_constraint("fk_organization_curriculum_framework", type_="foreignkey")
@@ -180,17 +197,18 @@ def downgrade() -> None:
     # curriculum_standard : enum recréé, recopié depuis la table, FK retirée
     op.drop_index("ix_curriculum_standard_framework_id", table_name="curriculum_standard")
     with op.batch_alter_table("curriculum_standard") as batch:
-        batch.add_column(sa.Column("framework", _enum("curriculum_framework", OLD_ENUMS["curriculum_framework"], is_pg),
+        batch.add_column(sa.Column("framework", _enum(_fw_enum_name(is_pg), OLD_ENUMS["curriculum_framework"], is_pg),
                                    nullable=True))
+    fw_val = f"CAST(:key AS {_PG_FW_TMP})" if is_pg else ":key"
     for key in LEGACY:
         op.execute(sa.text(
-            "UPDATE curriculum_standard SET framework = :key WHERE framework_id = :fid"
+            f"UPDATE curriculum_standard SET framework = {fw_val} WHERE framework_id = :fid"
         ).bindparams(key=key, fid=_uuid_param(uuid.uuid5(_NS, key), is_pg)))
     with op.batch_alter_table("curriculum_standard") as batch:
         batch.drop_constraint("uq_curriculum_standard_framework_code", type_="unique")
         batch.drop_constraint("fk_curriculum_standard_framework", type_="foreignkey")
         batch.drop_column("framework_id")
-        batch.alter_column("framework", existing_type=_enum("curriculum_framework", OLD_ENUMS["curriculum_framework"], is_pg),
+        batch.alter_column("framework", existing_type=_enum(_fw_enum_name(is_pg), OLD_ENUMS["curriculum_framework"], is_pg),
                            nullable=False)
         batch.create_unique_constraint("uq_curriculum_standard_framework_code", ["framework", "code"])
 
@@ -199,3 +217,4 @@ def downgrade() -> None:
     op.drop_table("curriculum_framework")
     if is_pg:
         _drop_pg_enum("framework_status")
+        op.execute(f"ALTER TYPE {_PG_FW_TMP} RENAME TO curriculum_framework")

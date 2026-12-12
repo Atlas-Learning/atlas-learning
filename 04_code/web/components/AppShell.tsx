@@ -63,7 +63,7 @@ function sideNav(me: Me, schoolName: (id: string) => string | undefined, pathnam
   const sections: NavSection[] = [];
   // F2 · Espace super admin : le sélecteur, puis la classe ouverte (semaine, classe et élèves).
   if (r.has("super_admin")) {
-    const items: NavItem[] = [{ href: "/super", key: "nav.super" }];
+    const items: NavItem[] = [{ href: "/console", key: "nav.console" }, { href: "/super", key: "nav.super" }];
     const open = superClassroom(me, pathname);
     if (open) items.push({ href: `/teacher/${open}/week`, key: "nav.week" }, { href: `/teacher/${open}`, key: "super.open.class" });
     sections.push({ label: "__super__", items });

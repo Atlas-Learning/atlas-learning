@@ -507,6 +507,23 @@ function latestEmailTo(addr) {
     record(row, "F2 · l'ouverture de la classe est journalisée", audit.some((e) => e.action === "super.open_classroom"));
   });
 
+  // ---------- F2b console d'administration ----------
+  await step("F2b", async () => {
+    const row = "F2b";
+    record(row, "F2b · console réservée au super admin (403 pour l'IT)", (await api(T.it, "/console/search?q=a")).status === 403);
+    const res = (await api(T.ops, "/console/search?q=Al%20Noor")).body;
+    const org = res.organizations[0];
+    record(row, "F2b · recherche par nom → organisation O-…", !!org && /^O-[0-9A-F]{8}$/.test(org.short_id), org && org.short_id);
+    const byId = (await api(T.ops, `/console/search?q=${org.short_id}`)).body.organizations;
+    record(row, "F2b · recherche par identifiant court", byId.length === 1 && byId[0].id === org.id);
+    const fiche = (await api(T.ops, `/console/organizations/${org.id}`)).body;
+    await bothLangs(browser, T.ops, "/console", row, "F2b-console");
+    await bothLangs(browser, T.ops, `/console/o/${org.id}`, row, "F2b-org");
+    await bothLangs(browser, T.ops, `/console/s/${fiche.schools[0].id}`, row, "F2b-school");
+    const prof = (await api(T.ops, "/console/search?q=prof%40demo.atlas")).body.people[0];
+    await bothLangs(browser, T.ops, `/console/u/${prof.id}`, row, "F2b-person");
+  });
+
   // ---------- O4 linguiste ----------
   await step("O4", async () => { await bothLangs(browser, T.ling, "/linguist", "O4", "O4-linguist"); });
 

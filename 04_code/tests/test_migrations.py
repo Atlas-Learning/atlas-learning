@@ -812,3 +812,28 @@ def test_0038_school_ai_import_reversible():
         else:
             os.environ["DATABASE_URL"] = old_env
         os.unlink(tmp.name)
+
+
+def test_0039_org_console_fields_reversible():
+    tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False); tmp.close()
+    url = f"sqlite:///{tmp.name}"
+    old_env = os.environ.get("DATABASE_URL")
+    os.environ["DATABASE_URL"] = url
+    try:
+        cfg = _alembic_cfg()
+        command.upgrade(cfg, "0038_school_ai_import")
+        engine = sa.create_engine(url)
+        command.upgrade(cfg, "0039_org_console_fields")
+        cols = {c["name"] for c in sa.inspect(engine).get_columns("organization")}
+        assert {"org_type", "support_contact", "notes"} <= cols
+        command.downgrade(cfg, "0038_school_ai_import")
+        cols = {c["name"] for c in sa.inspect(engine).get_columns("organization")}
+        assert not ({"org_type", "support_contact", "notes"} & cols)
+        command.upgrade(cfg, "head")
+        engine.dispose()
+    finally:
+        if old_env is None:
+            os.environ.pop("DATABASE_URL", None)
+        else:
+            os.environ["DATABASE_URL"] = old_env
+        os.unlink(tmp.name)

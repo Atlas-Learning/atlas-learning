@@ -472,6 +472,25 @@ export const api = {
   schoolSettingsPatch: (schoolId: string, body: { country?: string | null; plan_mail_weekday?: number | null; plan_mail_hour?: number | null; timezone?: string | null; family_mail_enabled?: boolean; ai_import_enabled?: boolean }) =>
     request<SchoolMailSettings & { school_id: string }>(`/schools/${schoolId}/settings`, { method: "PATCH", body: JSON.stringify(body) }),
 
+  // — F2b · Console d'administration des comptes —
+  consoleSearch: (q: string) => request<ConsoleSearch>(`/console/search?q=${encodeURIComponent(q)}`),
+  consoleOrg: (id: string) => request<ConsoleOrg>(`/console/organizations/${id}`),
+  consoleOrgCreate: (body: { name: string; org_type?: string | null; domain?: string | null; schools?: string[] }) =>
+    request<ConsoleOrg>("/console/organizations", { method: "POST", body: JSON.stringify(body) }),
+  consoleOrgPatch: (id: string, body: Record<string, unknown>) =>
+    request<ConsoleOrg>(`/console/organizations/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
+  consoleOrgSchools: (id: string, names: string[]) =>
+    request<ConsoleOrg>(`/console/organizations/${id}/schools`, { method: "POST", body: JSON.stringify({ names }) }),
+  consoleSchool: (id: string) => request<ConsoleSchool>(`/console/schools/${id}`),
+  consoleSchoolPatch: (id: string, body: { name?: string; country?: string | null }) =>
+    request<ConsoleSchool>(`/console/schools/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
+  consolePerson: (id: string) => request<ConsolePerson>(`/console/people/${id}`),
+  consoleLock: (id: string, locked: boolean) =>
+    request<ConsolePerson>(`/console/people/${id}/lock`, { method: "POST", body: JSON.stringify({ locked }) }),
+  consoleGrant: (body: { email: string; role: string; organization_id?: string; school_id?: string; grades?: number[] }) =>
+    request<{ membership_id: string; user_id: string }>("/console/roles", { method: "POST", body: JSON.stringify(body) }),
+  consoleRevoke: (membershipId: string) => request<{ ok: boolean }>(`/console/roles/${membershipId}`, { method: "DELETE" }),
+
   // — F2 · Espace super admin —
   superSubjects: () => request<{ subjects: SuperSubject[] }>("/super/subjects"),
   superSchools: (subject = "MATH") => request<{ subject: string; schools: SuperSchool[] }>(`/super/schools?subject=${subject}`),
@@ -510,4 +529,38 @@ export interface SuperContext {
   organization: { id: string; name: string } | null;
   subject: { code: string; name_en: string; name_ar: string };
   student: { id: string; display_name: string | null } | null;
+}
+
+// F2b · Console d'administration des comptes
+export interface ConsolePersonRef { id: string; short_id: string; email: string; is_active: boolean; managed_by_directory: boolean }
+export interface ConsoleMembership {
+  id: string; role: string; grades: number[]; revocable: boolean;
+  school: { id: string; name: string } | null; organization: { id: string; name: string } | null;
+  person: ConsolePersonRef | null;
+}
+export interface ConsoleHistory { id: string; action: string; created_at: string | null }
+export interface ConsoleSearch {
+  organizations: { id: string; short_id: string; name: string; domain: string | null; stage: string | null; n_schools: number }[];
+  schools: { id: string; short_id: string; name: string; organization: string | null }[];
+  people: { id: string; short_id: string; email: string; is_active: boolean; roles: string[] }[];
+}
+export interface ConsoleOrg {
+  id: string; short_id: string; name: string; org_type: string | null; structure: "single" | "multi";
+  domain: string | null; sso_providers: string[]; seats: number | null; seats_used: number; over_capacity: boolean;
+  stage: string | null; plan_label: string | null; pilot_start: string | null; pilot_end: string | null;
+  support_contact: string | null; notes: string | null; admins: ConsoleMembership[];
+  schools: { id: string; short_id: string; name: string; country: string | null; n_students: number }[];
+  history: ConsoleHistory[];
+}
+export interface ConsoleSchool {
+  id: string; short_id: string; name: string; country: string | null;
+  organization: { id: string; short_id: string; name: string } | null;
+  n_students: number; n_teachers: number; classes: { id: string; name: string; grade: number | null }[];
+  staff: ConsoleMembership[]; teachers: ConsolePersonRef[];
+  family_mail_enabled: boolean; ai_import_enabled: boolean; history: ConsoleHistory[];
+}
+export interface ConsolePerson extends ConsolePersonRef {
+  deleted: boolean; created_at: string | null; memberships: ConsoleMembership[];
+  classes: { id: string; name: string; grade: number | null; school: string | null }[];
+  student: { id: string; school: string | null } | null; history: ConsoleHistory[];
 }

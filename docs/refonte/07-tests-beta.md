@@ -47,7 +47,7 @@ glossaire, libellés d'alignement), avec colonnes de verdict. Régénérée par
 - [ ] Relecture arabe des nouveaux libellés G3 (`session.saved` « حُفظت الإجابة », `session.finish`, `join.cta`, `parent.*`), en particulier l'accord des nombres (« 32 مهارات », « 1 مهارات ») et « الخطوة التالية لـ{name} » avec un prénom arabe.
 - [ ] Décision produit à confirmer en classe : après validation, l'élève voit « Answer saved » et plus « Nicely done / Good try » (maquette v2). Observer si les élèves de G2–G3 le vivent bien.
 - [ ] Un élève rejoint sur tablette avec le clavier numérique : quatre cases, collage du code, retour arrière.
-- [ ] Une question de sortie écrite seulement en anglais s'affiche en anglais dans une session arabe : à juger (faut-il la sauter tant que l'arabe n'est pas écrit ?) `[À CLARIFIER]`.
+- [x] Question de sortie sans arabe validé dans une session arabe : on la saute (décision du 2026-12-12, `school_items_service.exit_question`).
 - [ ] Un parent ouvre le message du mois sur son téléphone, passe d'un enfant à l'autre et ouvre « See more ».
 
 ## Vérification en navigateur (EN et AR, RTL)

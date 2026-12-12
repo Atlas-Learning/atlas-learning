@@ -132,6 +132,8 @@ def test_exit_question_is_off_measurement():
         h = auth(u.id)
         before = {(a.competency_id, a.ability_elo) for a in s.execute(select(StudentCompetencyAbility)).scalars()}
         n_resp = s.execute(select(Response)).scalars().all().__len__()
+        # session en arabe et question sans arabe validé : on la saute (décision 2026-12-12)
+        assert client.get(f"/sessions/{sess.id}/exit-question?lang=ar", headers=h).json()["question"] is None
         q = client.get(f"/sessions/{sess.id}/exit-question", headers=h).json()["question"]
         assert q["item_id"] == iid and "answer" not in q["content"] and q["counts_in_mastery"] is False
         r = client.post(f"/sessions/{sess.id}/exit-answer", json={"item_id": iid, "answer": "12"}, headers=h)

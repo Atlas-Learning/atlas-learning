@@ -781,7 +781,7 @@ AR-0779,Interface,web/lib/i18n.ts,checkin.legend.inprogress,"In progress, with t
 AR-0780,Interface,web/lib/i18n.ts,builder.stem.en2,Question (English),السؤال (بالإنجليزية),1 · jamais relu,,,
 AR-0781,Interface,web/lib/i18n.ts,builder.stem.ar2,"Question (Arabic, optional)",السؤال (بالعربية، اختياري),1 · jamais relu,,,
 AR-0782,Interface,web/lib/i18n.ts,builder.answer.number,Correct answer (a number),الإجابة الصحيحة (عدد),1 · jamais relu,,,
-AR-0783,Interface,web/lib/i18n.ts,builder.ar.help,"Without it, students using Arabic see the question in English until a linguist validates a translation.",من دونها، يرى الطلاب الذين يستخدمون العربية السؤال بالإنجليزية حتى يعتمد لغويٌّ ترجمةً.,1 · jamais relu,,,
+AR-0783,Interface,web/lib/i18n.ts,builder.ar.help,"Without it, students working in Arabic are not given this question until a linguist validates an Arabic version.",من دونها، لا يُطرح هذا السؤال على الطلاب الذين يعملون بالعربية حتى يعتمد لغويٌّ نسخةً عربية.,1 · jamais relu,,,
 AR-0784,Interface,web/lib/i18n.ts,builder.save,Save exercise,احفظ التمرين,1 · jamais relu,,,
 AR-0785,Interface,web/lib/i18n.ts,builder.cancel,Cancel,إلغاء,1 · jamais relu,,,
 AR-0786,Interface,web/lib/i18n.ts,builder.preview.number,Type a number,اكتب عددًا,1 · jamais relu,,,

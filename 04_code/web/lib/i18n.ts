@@ -1068,7 +1068,7 @@ export const DICT = {
   "builder.stem.en2": { en: "Question (English)", ar: "السؤال (بالإنجليزية)" },
   "builder.stem.ar2": { en: "Question (Arabic, optional)", ar: "السؤال (بالعربية، اختياري)" },
   "builder.answer.number": { en: "Correct answer (a number)", ar: "الإجابة الصحيحة (عدد)" },
-  "builder.ar.help": { en: "Without it, students using Arabic see the question in English until a linguist validates a translation.", ar: "من دونها، يرى الطلاب الذين يستخدمون العربية السؤال بالإنجليزية حتى يعتمد لغويٌّ ترجمةً." },
+  "builder.ar.help": { en: "Without it, students working in Arabic are not given this question until a linguist validates an Arabic version.", ar: "من دونها، لا يُطرح هذا السؤال على الطلاب الذين يعملون بالعربية حتى يعتمد لغويٌّ نسخةً عربية." },
   "builder.save": { en: "Save exercise", ar: "احفظ التمرين" },
   "builder.cancel": { en: "Cancel", ar: "إلغاء" },
   "builder.preview.number": { en: "Type a number", ar: "اكتب عددًا" },

@@ -237,11 +237,15 @@ def exit_question(s: Session, sess: AssessmentSession, *, lang: str = "en") -> O
     focus = _focus_competencies(s, sess, st)
     seen = set(s.execute(select(SchoolItemResponse.item_id).where(SchoolItemResponse.student_id == st.id)).scalars())
     pool = [it for it in _eligible_for_student(s, st) if it.competency_id in focus and it.id not in seen]
+    # Session en arabe : on saute la question tant qu'elle n'a pas d'arabe validé par le linguiste
+    # (décision produit du 2026-12-12) ; jamais d'anglais imposé à un élève qui travaille en arabe.
+    if lang == "ar":
+        pool = [it for it in pool if it.ar_validated and it.content_ar]
     if not pool:
         return None
     # déterministe : l'item le moins répondu d'abord (il approche moins vite du seuil), puis l'id
     it = sorted(pool, key=lambda x: (x.n_responses, str(x.id)))[0]
-    content = it.content_ar if (lang == "ar" and it.ar_validated and it.content_ar) else it.content_en
+    content = it.content_ar if lang == "ar" else it.content_en
     return {"item_id": str(it.id), "answer_format": it.answer_format.value,
             "content": {k: v for k, v in content.items() if k != "answer"},       # jamais la réponse
             "language": "ar" if content is it.content_ar else "en", "counts_in_mastery": False}

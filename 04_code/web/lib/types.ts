@@ -410,9 +410,12 @@ export interface SchoolOverview {
   competencies: {
     code: string;
     label: string;
+    label_ar?: string;
     mean_ability: number;
-    mastery_rate: number;
+    mastery_rate: number; // part des élèves MESURÉS qui la maîtrisent (invariant 3)
+    measured?: boolean;
     n_measured: number;
+    n_estimated?: number; // élèves seulement estimés sur cette compétence, non comptés
   }[];
   // Refonte D2 (invariant 4) : plus de résultat par classe, seulement l'effectif et le niveau.
   classes: {

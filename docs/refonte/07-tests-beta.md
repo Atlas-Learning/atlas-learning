@@ -50,6 +50,13 @@ glossaire, libellés d'alignement), avec colonnes de verdict. Régénérée par
 - [x] Question de sortie sans arabe validé dans une session arabe : on la saute (décision du 2026-12-12, `school_items_service.exit_question`).
 - [ ] Un parent ouvre le message du mois sur son téléphone, passe d'un enfant à l'autre et ouvre « See more ».
 
+## Direction, coordinateur, groupe (G4)
+
+- [ ] Relecture arabe des nouveaux libellés G4 (`school.*`, `evidence.*`, `usage.*`, `department.*`, `group.*`), en particulier les titres-phrases et « من {n} مَقيسين ».
+- [ ] La direction juge le titre de la vue d'ensemble (« la compétence la plus faible mesurée ») : utile, ou faut-il ne retenir que les compétences du niveau enseigné ? `[À CLARIFIER]`
+- [ ] Le coordinateur relit la revue de département : les effectifs hachurés (plan « en partie estimé ») sont-ils compris ?
+- [ ] Imprimer « Preuves par niveau » depuis le navigateur : la page tient sur une ou deux feuilles, sans les boutons.
+
 ## Vérification en navigateur (EN et AR, RTL)
 
 | Écran | Route | Compte de test |

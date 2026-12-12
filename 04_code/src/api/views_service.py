@@ -364,7 +364,7 @@ def class_digest(s: Session, classroom_id: uuid.UUID, *, days: int = 7,
 def school_overview(s: Session, school_id: uuid.UUID) -> dict:
     """Agrégat établissement (T5.5) : maîtrise par compétence et par classe. SANS PII élève."""
     crosswalk = _curriculum_context(s, school_id)   # B4 : colonne « standard » si vue ≠ ATLAS
-    code_of, label_of, _, _ = _code_maps(s)
+    code_of, label_of, _, label_ar_of = _code_maps(s)
     students = s.execute(
         select(Student).where(Student.school_id == school_id, Student.deleted_at.is_(None))
     ).scalars().all()
@@ -384,13 +384,20 @@ def school_overview(s: Session, school_id: uuid.UUID) -> dict:
     # Jointure Student : les abilities d'un élève SOFT-DELETED ne pèsent plus dans les
     # moyennes/taux de maîtrise de l'établissement (revue 2026-07-08) — la liste
     # `students` était déjà filtrée, mais pas cet agrégat.
-    rows = [r for r in s.execute(
+    all_rows = list(s.execute(
         select(StudentCompetencyAbility)
         .join(Student, Student.id == StudentCompetencyAbility.student_id)
         .where(StudentCompetencyAbility.school_id == school_id,
                Student.deleted_at.is_(None))
-    ).scalars() if r.n_direct > 0]  # mesures directes seulement — même garde que _is_mastered
+    ).scalars())
+    rows = [r for r in all_rows if r.n_direct > 0]  # mesures directes seulement — même garde que _is_mastered
     # (une ability seulement propagée n'entre ni dans mean_ability ni dans mastery_rate)
+    # Invariant 3 (G4) : les élèves seulement ESTIMÉS sur une compétence sont comptés à part,
+    # pour que l'UI dise sur combien d'élèves mesurés porte le taux.
+    n_estimated_of: dict = {}
+    for r in all_rows:
+        if r.n_direct == 0:
+            n_estimated_of[r.competency_id] = n_estimated_of.get(r.competency_id, 0) + 1
 
     by_comp: dict = {}
     for r in rows:
@@ -398,9 +405,11 @@ def school_overview(s: Session, school_id: uuid.UUID) -> dict:
     competencies = [
         _attach_standard(
             {"code": code_of.get(cid, str(cid)), "label": label_of.get(code_of.get(cid), ""),
+             "label_ar": label_ar_of.get(code_of.get(cid), "") or label_of.get(code_of.get(cid), ""),
              "mean_ability": round(mean(v), 1),
              "mastery_rate": round(sum(1 for x in v if x >= MASTERY_ELO) / len(v), 2),
-             "n_measured": len(v)},
+             "measured": True, "n_measured": len(v),
+             "n_estimated": n_estimated_of.get(cid, 0)},
             code_of.get(cid, str(cid)), crosswalk)
         for cid, v in by_comp.items()
     ]

@@ -4,12 +4,12 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
-import { Button, Card, Chip, EmptyState, ErrorPanel, Loading, SectionTitle, cx } from "@/components/ui";
+import { Button, EmptyState, ErrorPanel, Loading, PageHeader, StatRow } from "@/components/ui";
 import { api } from "@/lib/api";
 import { fill } from "@/lib/i18n";
 import type { OrganizationOverview } from "@/lib/types";
 
-// G1 · Vue multi-écoles (refonte D3). Par école : curriculum, niveaux, classes actives,
+// G1 · Vue multi-écoles — refonte G4 (maquette v2 « groupe-scolaire-vue-groupe »). Par école : curriculum, niveaux, classes actives,
 // déblocages par élève ; colonne de la cause commune principale. Comparaison sur le graphe
 // commun, jamais sur des scores bruts de curriculum ; aucun résultat par enseignant ni par classe.
 const WINDOW_DAYS = 90;
@@ -59,140 +59,91 @@ function GroupView({ organizationId }: { organizationId: string }) {
         ? fill(t("group.grades.only"), { a: g[0] })
         : fill(t("group.grades.range"), { a: g[0], b: g[g.length - 1] });
 
-  return (
-    <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-sand-500">
-            {data.name ? `${data.name} · ` : ""}
-            {fill(t("group.eyebrow"), { n: data.totals.schools, d: WINDOW_DAYS })}
-          </p>
-          <h1 className="mt-1 text-2xl font-semibold text-sand-800">{headline}</h1>
-          <p className="mt-1 text-sm text-sand-500">{t("group.subtitle")}</p>
-        </div>
-        <Button variant="outline" onClick={download}>
-          {t("group.download")}
-        </Button>
-      </header>
+  const others = data.common_causes.slice(1, 4);
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Kpi value={data.totals.schools} label={t("group.kpi.schools")} />
-        <Kpi value={data.totals.students} label={t("group.kpi.students")} />
-        <Kpi value={`${data.totals.teachers_active.mau} / ${data.totals.teachers_active.total}`} label={t("group.kpi.teachers")} />
-        <Kpi value={data.totals.unlocks} label={t("group.kpi.unlocks")} />
-      </div>
+  return (
+    <div>
+      <PageHeader
+        eyebrow={`${data.name ? `${data.name} · ` : ""}${fill(t("group.eyebrow2"), { d: WINDOW_DAYS })}`}
+        title={headline}
+        actions={<Button onClick={download}>{t("group.download")}</Button>}
+      />
+
+      <section className="mb-6 rounded-2xl bg-white p-6 ring-1 ring-sand-200">
+        <p className="text-sm text-sand-500">{t("group.common.title")}</p>
+        {top ? (
+          <>
+            <p className="mt-2 text-lg font-semibold leading-snug text-sand-800">
+              {fill(t("group.common.body2"), { root: label(top.root_cause), n: top.n_schools })}
+            </p>
+            {others.length > 0 && (
+              <p className="mt-3 text-[15px] text-sand-800">
+                <span className="text-sand-500">{t("group.common.others2")} </span>
+                {others.map((c) => label(c.root_cause)).join(" · ")}
+              </p>
+            )}
+          </>
+        ) : (
+          <p className="mt-2 text-[15px] text-sand-800">{t("group.common.empty")}</p>
+        )}
+      </section>
+
+      <StatRow
+        items={[
+          { value: data.totals.schools, label: t("group.kpi.schools") },
+          { value: data.totals.students, label: t("group.kpi.students") },
+          {
+            value: fill(t("evidence.of"), { a: data.totals.teachers_active.mau, n: data.totals.teachers_active.total }),
+            label: fill(t("usage.kpi.teachers"), { q: data.totals.teachers_active.qau }),
+          },
+          { value: data.totals.unlocks, label: t("group.kpi.unlocks") },
+        ]}
+      />
 
       {data.schools.length === 0 ? (
         <EmptyState title={t("group.title")} body={t("group.noschool")} />
       ) : (
-        <Card className="p-5">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+        <section className="rounded-2xl bg-white p-6 ring-1 ring-sand-200">
+          <h2 className="text-lg font-semibold text-sand-800">{t("group.kpi.schools")}</h2>
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full text-[15px]">
               <thead>
-                <tr className="border-b border-sand-100 text-xs text-sand-500">
-                  <th className="px-2 py-2 text-start font-semibold">{t("group.col.school")}</th>
-                  <th className="px-2 py-2 text-start font-semibold">{t("group.col.curriculum")}</th>
-                  <th className="px-2 py-2 text-start font-semibold">{t("group.col.grades")}</th>
-                  <th className="px-2 py-2 text-start font-semibold">{t("group.col.classes")}</th>
-                  <th className="px-2 py-2 text-start font-semibold">{t("group.col.teachers")}</th>
-                  <th className="px-2 py-2 text-start font-semibold">{t("group.col.unlocks")}</th>
-                  {top && <th className="px-2 py-2 text-start font-semibold">{label(top.root_cause)}</th>}
-                  <th className="px-2 py-2" />
+                <tr className="text-sm text-sand-500">
+                  <th className="py-2 pe-4 text-start font-semibold">{t("group.col.school")}</th>
+                  <th className="py-2 pe-4 text-start font-semibold">{t("group.col.curriculum")}</th>
+                  <th className="py-2 pe-4 text-start font-semibold">{t("group.col.grades")}</th>
+                  <th className="py-2 pe-4 text-start font-semibold">{t("group.col.classes")}</th>
+                  <th className="py-2 pe-4 text-start font-semibold">{t("group.col.teachers")}</th>
+                  <th className="py-2 pe-4 text-end font-semibold">{t("group.col.unlocks")}</th>
+                  <th className="py-2" />
                 </tr>
               </thead>
               <tbody>
-                {data.schools.map((sc) => {
-                  const hasData = sc.unlocks_per_student != null;
-                  const shares = top?.school_ids.includes(sc.school_id);
-                  return (
-                    <tr key={sc.school_id} className="border-b border-sand-100">
-                      <td className="px-2 py-3 font-medium text-sand-800">{sc.name}</td>
-                      <td className="px-2 py-3 text-sand-600">
-                        {sc.curriculum ? (lang === "ar" ? sc.curriculum.name_ar : sc.curriculum.name_en) : t("group.curriculum.atlas")}
-                      </td>
-                      <td className="tabular-nums px-2 py-3 text-sand-600">{grades(sc.grades)}</td>
-                      <td className="tabular-nums px-2 py-3 text-sand-600">
-                        {fill(t("evidence.of"), { a: sc.classes_active, n: sc.classes_total })}
-                      </td>
-                      <td className="num px-2 py-3 text-sand-600">
-                        {sc.teachers.mau} · {sc.teachers.qau}
-                        <span className="text-sand-400"> / {sc.teachers.total}</span>
-                      </td>
-                      <td className="num px-2 py-3">
-                        {hasData ? (
-                          <span className="font-semibold text-teal-700">{sc.unlocks_per_student!.toFixed(2)}</span>
-                        ) : (
-                          <span className="text-sand-400">{t("group.cell.nodata")}</span>
-                        )}
-                      </td>
-                      {top && (
-                        <td className="px-2 py-3">
-                          {shares ? (
-                            <Chip className="border-gold-300 bg-gold-50 text-gold-700 ring-gold-200">{t("group.cell.common")}</Chip>
-                          ) : (
-                            <span className="text-sand-400">{sc.root_causes.length ? t("group.cell.absent") : t("group.cell.nodata")}</span>
-                          )}
-                        </td>
-                      )}
-                      <td className="px-2 py-3 text-end">
-                        <Link
-                          href={`/admin/${sc.school_id}/report`}
-                          className="rounded-lg bg-brand-50 px-3 py-1.5 text-xs font-medium text-brand-700 hover:bg-brand-100"
-                        >
-                          {t("group.school.open")}
-                        </Link>
-                      </td>
-                    </tr>
-                  );
-                })}
+                {data.schools.map((sc) => (
+                  <tr key={sc.school_id} className="border-t border-sand-200 align-top">
+                    <td className="py-3 pe-4 font-semibold text-sand-800">{sc.name}</td>
+                    <td className="py-3 pe-4 text-sand-800">
+                      {sc.curriculum ? (lang === "ar" ? sc.curriculum.name_ar : sc.curriculum.name_en) : t("group.curriculum.atlas")}
+                    </td>
+                    <td className="py-3 pe-4 tabular-nums text-sand-800">{grades(sc.grades)}</td>
+                    <td className="py-3 pe-4 tabular-nums text-sand-800">{fill(t("group.classes.month"), { a: sc.classes_active, n: sc.classes_total })}</td>
+                    <td className="py-3 pe-4 tabular-nums text-sand-800">{fill(t("group.teachers.mq"), { m: sc.teachers.mau, q: sc.teachers.qau, n: sc.teachers.total })}</td>
+                    <td className="py-3 pe-4 text-end tabular-nums text-sand-800">
+                      {sc.unlocks_per_student != null ? sc.unlocks_per_student.toFixed(2) : <span className="text-sand-500">{t("group.cell.nodata")}</span>}
+                    </td>
+                    <td className="py-3 text-end">
+                      <Link href={`/admin/${sc.school_id}/report`} className="whitespace-nowrap font-semibold text-brand-600 hover:underline">
+                        {t("group.school.open")}
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
-        </Card>
+          <p className="mt-4 text-sm text-sand-500">{t("group.common.note2")}</p>
+        </section>
       )}
-
-      <div className="grid gap-6 lg:grid-cols-3">
-        <Card className="p-5 lg:col-span-2">
-          <SectionTitle title={t("group.common.title")} />
-          {top ? (
-            <>
-              <p className="text-sm leading-relaxed text-sand-700">
-                {fill(t("group.common.body"), {
-                  root: label(top.root_cause),
-                  n: top.n_schools,
-                  curricula: top.n_curricula > 1 ? fill(t("group.common.curricula"), { c: top.n_curricula }) : "",
-                })}
-              </p>
-              {data.common_causes.length > 1 && (
-                <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-sand-500">
-                  {t("group.common.others")} :
-                  {data.common_causes.slice(1, 4).map((c) => (
-                    <span key={c.root_cause.competency_id} className="tabular-nums rounded-md bg-sand-50 px-2 py-1 text-sand-700 ring-1 ring-sand-200">
-                      {label(c.root_cause)} · {c.n_schools}
-                    </span>
-                  ))}
-                </div>
-              )}
-            </>
-          ) : (
-            <p className="text-sm text-sand-500">{t("group.common.empty")}</p>
-          )}
-          <p className={cx("mt-3 text-xs text-sand-500")}>{t("group.common.note")}</p>
-        </Card>
-        <Card className="bg-sand-25 p-5">
-          <SectionTitle title={t("group.settings.title")} />
-          <p className="text-sm text-sand-600">{t("group.settings.body")}</p>
-        </Card>
-      </div>
     </div>
-  );
-}
-
-function Kpi({ value, label }: { value: number | string; label: string }) {
-  return (
-    <Card className="p-4">
-      <p className="num text-2xl font-semibold text-brand-700">{value}</p>
-      <p className="mt-0.5 text-xs text-sand-500">{label}</p>
-    </Card>
   );
 }

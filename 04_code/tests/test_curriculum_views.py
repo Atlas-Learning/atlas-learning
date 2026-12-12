@@ -209,7 +209,9 @@ PROFILE_COMP_KEYS = {"code", "label_en", "label_ar", "grade", "strand", "ability
 GAP_KEYS = {"root_cause", "label", "root_cause_label_en", "root_cause_label_ar",
             "gap_label_en", "gap_label_ar", "is_self", "student_count", "diagnosis"}
 EMERGING_KEYS = GAP_KEYS - {"label", "diagnosis"}
-OVERVIEW_COMP_KEYS = {"code", "label", "mean_ability", "mastery_rate", "n_measured"}
+# G4 (invariant 3) : `label_ar`, `measured` et `n_estimated` s'ajoutent — aucun champ de curriculum.
+OVERVIEW_COMP_KEYS = {"code", "label", "label_ar", "mean_ability", "mastery_rate", "measured",
+                      "n_measured", "n_estimated"}
 
 
 def test_atlas_view_payload_keys_strictement_identiques_a_avant():

@@ -1,12 +1,19 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AppShell } from "@/components/AppShell";
+import Link from "next/link";
+import { AppShell, useMe } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
-import { Card, ErrorPanel, Loading, SectionTitle } from "@/components/ui";
-import { SkillBarChart } from "@/components/SkillBarChart";
+import { ErrorPanel, Legend, Loading, PageHeader, SHOW_FIRST, ShowAll, StatRow } from "@/components/ui";
 import { api } from "@/lib/api";
+import { fill } from "@/lib/i18n";
 import type { SchoolOverview } from "@/lib/types";
+
+// D0 · Vue d'ensemble de l'école — refonte G4 (maquette v2 « direction-vue-d-ensemble »).
+// Le titre donne la compétence la plus faible ; les taux ne portent que sur les élèves MESURÉS
+// et chaque ligne dit sur combien (invariant 3). Les classes : effectif et niveau seulement,
+// jamais de résultat par classe (invariant 4).
+const MIN_MEASURED = 3; // en dessous, une compétence ne fait pas le titre
 
 export default function AdminDashboardPage({ params }: { params: { schoolId: string } }) {
   return (
@@ -17,9 +24,11 @@ export default function AdminDashboardPage({ params }: { params: { schoolId: str
 }
 
 function Dashboard({ schoolId }: { schoolId: string }) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
+  const me = useMe();
   const [data, setData] = useState<SchoolOverview | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [all, setAll] = useState(false);
 
   useEffect(() => {
     api.schoolOverview(schoolId).then(setData).catch((e) => setError(e.message));
@@ -28,73 +37,88 @@ function Dashboard({ schoolId }: { schoolId: string }) {
   if (error) return <ErrorPanel detail={error} />;
   if (!data) return <Loading label={t("common.loading")} />;
 
-  const avgMastery =
-    data.competencies.length > 0
-      ? data.competencies.reduce((a, c) => a + c.mastery_rate, 0) / data.competencies.length
-      : 0;
-
-  const chart = data.competencies
-    .slice(0, 12)
-    .map((c) => ({ label: c.label, rate: c.mastery_rate, n: c.n_measured }));
+  const label = (c: SchoolOverview["competencies"][number]) => (lang === "ar" ? c.label_ar || c.label : c.label);
+  const comps = data.competencies; // déjà triées, les plus faibles d'abord
+  const avg = comps.length ? comps.reduce((a, c) => a + c.mastery_rate, 0) / comps.length : null;
+  const weakest = comps.find((c) => c.n_measured >= MIN_MEASURED);
+  const shown = all ? comps : comps.slice(0, SHOW_FIRST);
+  const anyEstimated = comps.some((c) => (c.n_estimated ?? 0) > 0);
+  // Q19 : la direction peut ouvrir une classe (son plan de la semaine).
+  const canOpen = me?.roles.some((r) => r === "ped_admin" || r === "super_admin");
 
   return (
-    <div className="space-y-6">
-      <header>
-        <h1 className="text-2xl font-semibold text-sand-800">{t("school.title")}</h1>
-        <p className="mt-1 text-sm text-sand-500">{t("school.subtitle")}</p>
-      </header>
-
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Kpi value={data.n_students} label={t("school.kpi.students")} />
-        <Kpi value={data.classes.length} label={t("school.kpi.classes")} />
-        <Kpi value={data.competencies.length} label={t("school.kpi.skills")} />
-        <Kpi value={`${Math.round(avgMastery * 100)}%`} label={t("school.kpi.mastery")} accent />
-      </div>
+    <div>
+      <PageHeader
+        eyebrow={t("school.eyebrow")}
+        title={weakest ? fill(t("school.headline"), { skill: label(weakest) }) : t("school.headline.none")}
+      />
+      <StatRow
+        items={[
+          { value: data.n_students, label: t("school.kpi.students") },
+          { value: data.classes.length, label: t("school.kpi.classes") },
+          { value: comps.length, label: t("school.kpi.skills") },
+          { value: avg == null ? "—" : `${Math.round(avg * 100)}%`, label: t("school.kpi.mastery2") },
+        ]}
+      />
 
       <div className="grid gap-6 lg:grid-cols-5">
-        <Card className="p-5 lg:col-span-3">
-          <SectionTitle title={t("school.byskill")} />
-          {chart.length > 0 ? (
-            <SkillBarChart data={chart} />
+        <section className="rounded-2xl bg-white p-6 ring-1 ring-sand-200 lg:col-span-3">
+          <h2 className="text-lg font-semibold text-sand-800">{t("school.strengthen")}</h2>
+          <Legend className="mt-2" items={[{ kind: "mastered", label: t("school.legend.share") }]} />
+          {comps.length === 0 ? (
+            <p className="py-8 text-[15px] text-sand-500">{t("common.notmeasured")}</p>
           ) : (
-            <p className="py-10 text-center text-sm text-sand-400">{t("common.notmeasured")}</p>
-          )}
-        </Card>
-
-        <Card className="p-5 lg:col-span-2">
-          <SectionTitle title={t("school.byclass")} />
-          <ul className="space-y-2">
-            {data.classes.map((c) => (
-              <li
-                key={c.classroom_id}
-                className="flex items-center justify-between rounded-xl border border-sand-200 bg-white px-4 py-3"
-              >
-                <div>
-                  <p className="font-medium text-sand-800">{c.name}</p>
-                  <p className="num text-xs text-sand-400">
-                    {c.n_students} {t("common.students")}
-                  </p>
-                </div>
-                {/* Refonte D2 (invariant 4) : pas de résultat par classe, seulement son niveau. */}
-                {c.grade != null && (
-                  <span className="num rounded-lg bg-sand-50 px-2.5 py-1 text-xs font-medium text-sand-600">
-                    {t("usage.grade")} {c.grade}
+            <ul className="mt-4 space-y-4">
+              {shown.map((c) => (
+                <li key={c.code} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_auto]">
+                  <span className="text-[15px] text-sand-800">{label(c)}</span>
+                  <span className="col-span-2 row-start-2 h-2.5 overflow-hidden rounded-full bg-sand-100 sm:col-span-1 sm:row-start-auto" data-ltr>
+                    <span className="block h-full rounded-full bg-teal-500" style={{ width: `${Math.round(c.mastery_rate * 100)}%` }} />
                   </span>
-                )}
-              </li>
-            ))}
-          </ul>
-        </Card>
+                  <span className="text-end">
+                    <span className="block text-[15px] font-semibold tabular-nums text-sand-800">{Math.round(c.mastery_rate * 100)}%</span>
+                    <span className="block text-xs tabular-nums text-sand-500">{fill(t("school.of.measured"), { n: c.n_measured })}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {anyEstimated && (
+            <Legend className="mt-5 border-t border-sand-200 pt-4" items={[{ kind: "hatch", label: t("school.legend.estimated") }]} />
+          )}
+          {comps.length > SHOW_FIRST && (
+            <ShowAll className="mt-4" total={comps.length} expanded={all} onToggle={() => setAll((a) => !a)} />
+          )}
+        </section>
+
+        <section className="self-start rounded-2xl bg-white p-6 ring-1 ring-sand-200 lg:col-span-2">
+          <h2 className="text-lg font-semibold text-sand-800">{t("school.byclass2")}</h2>
+          <table className="mt-3 w-full text-[15px]">
+            <thead>
+              <tr className="text-sm text-sand-500">
+                <th className="py-2 text-start font-semibold">{t("usage.col.class")}</th>
+                <th className="py-2 text-start font-semibold">{t("evidence.col.grade")}</th>
+                <th className="py-2 text-end font-semibold">{t("usage.col.students")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.classes.map((c) => (
+                <tr key={c.classroom_id} className="border-t border-sand-200">
+                  <td className="py-3 font-semibold text-sand-800">
+                    {canOpen ? <Link href={`/teacher/${c.classroom_id}/week`} className="text-brand-600 hover:underline">{c.name}</Link> : c.name}
+                  </td>
+                  <td className="py-3 text-sand-800">{c.grade != null ? `${t("usage.grade")} ${c.grade}` : "—"}</td>
+                  <td className="py-3 text-end tabular-nums text-sand-800">{c.n_students}</td>
+                </tr>
+              ))}
+              <tr className="border-t border-sand-200">
+                <td className="py-3 text-sand-500" colSpan={2}>{t("school.total")}</td>
+                <td className="py-3 text-end font-semibold tabular-nums text-sand-800">{data.n_students}</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
       </div>
     </div>
-  );
-}
-
-function Kpi({ value, label, accent }: { value: number | string; label: string; accent?: boolean }) {
-  return (
-    <Card className="p-4">
-      <p className={`num text-2xl font-semibold ${accent ? "text-gold-600" : "text-brand-700"}`}>{value}</p>
-      <p className="mt-0.5 text-xs text-sand-500">{label}</p>
-    </Card>
   );
 }

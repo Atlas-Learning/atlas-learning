@@ -81,6 +81,8 @@ def test_school_overview_mastery_rate_measured_only():
     assert "M.PROP" not in codes                     # propagation ≠ mesure
     assert codes["M.MEAS"]["mastery_rate"] == 1.0
     assert codes["M.MEAS"]["n_measured"] == 1
+    # invariant 3 (G4) : chaque taux dit qu'il est mesuré et combien d'élèves restent estimés
+    assert codes["M.MEAS"]["measured"] is True and codes["M.MEAS"]["n_estimated"] == 0
 
 
 if __name__ == "__main__":

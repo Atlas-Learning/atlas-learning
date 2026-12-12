@@ -83,26 +83,35 @@ déclarer, puis l'afficher dans le composant avec `img: "<écran>"` ou
 
 ## Publication (Netlify)
 
-Chemin d'une modification jusqu'à `atlaslearning.ae` :
+Les sites Netlify d'Atlas sont des sites « Netlify Drop » (mis en ligne par glisser-déposer, non
+reliés à GitHub). La publication automatique se fait donc depuis GitHub Actions, par l'API de
+Netlify, ce qui marche quel que soit l'abonnement Netlify :
 
-1. PR dans `atlas-learning` qui touche `04_code/site/`, CI verte (`site.yml`), fusion dans `main`.
-2. Le dépôt privé **`NassimIsCoding/ATLAS-Landing-Page`** est la copie de publication : son
-   workflow `sync-from-atlas-learning.yml` recopie `04_code/site` depuis `main` toutes les heures
-   (minute 17), relance `npm run check` et `npm run build`, et pousse sur son `main` seulement
-   si le site a changé. Pour ne pas attendre : onglet Actions de ce dépôt, « Synchronisation
-   depuis atlas-learning », Run workflow.
-3. Netlify, relié à ce dépôt-copie, publie (build `npm run build`, dossier `out/`, Node 20,
-   d'après `netlify.toml`).
+1. PR dans `atlas-learning` qui touche `04_code/site/` : `site.yml` lance `npm run check` et
+   `npm run build` (rien n'est publié).
+2. Fusion dans `main` : le même workflow refait check + build, zippe `out/` et l'envoie à
+   Netlify (`POST /api/v1/sites/<site>/deploys`), puis attend que Netlify annonce le déploiement
+   en ligne. Le site est à jour une à deux minutes après la fusion.
+3. Republier sans changement de code : onglet Actions d'`atlas-learning`, « Site vitrine »,
+   Run workflow (branche `main`).
 
-On ne modifie jamais le site dans le dépôt-copie : la copie suivante écraserait la modification
-(voir son `MIRROR.md`). Si la synchronisation échoue (build cassé), le site en ligne reste sur la
-version précédente et GitHub envoie un e-mail d'échec au propriétaire du dépôt-copie.
+Deux secrets du dépôt sont nécessaires (Settings → Secrets and variables → Actions) :
 
-Plus tard, pour se passer du dépôt-copie : dans Netlify, relier le site directement à
-`Atlas-Learning/atlas-learning`, branche `main`, **Base directory `04_code/site`** (installer
-l'application Netlify sur l'organisation quand GitHub le demande), puis archiver le dépôt-copie.
-`netlify.toml` est déjà prêt pour ce cas : sa commande `ignore` ne republie que si le dossier a
-changé.
+| Secret | Où le trouver |
+| --- | --- |
+| `NETLIFY_AUTH_TOKEN` | Netlify → avatar → User settings → Applications → Personal access tokens → New access token |
+| `NETLIFY_SITE_ID` | Netlify → le site qui porte le domaine `atlaslearning.ae` → Site configuration → Site details → Site ID |
+
+Sans eux, l'étape « Publier sur Netlify » échoue avec un message qui renvoie ici. Si Netlify
+refuse un déploiement, le site en ligne reste sur la version précédente et GitHub envoie un
+e-mail d'échec. Un jeton Netlify expiré ou révoqué se remplace dans le même secret.
+
+`netlify.toml` ne sert pas à ce mode (Netlify reçoit le site déjà construit). Il reste prêt pour
+le jour où le site serait relié directement à `Atlas-Learning/atlas-learning` dans Netlify
+(dossier de base `04_code/site`).
+
+L'ancien dépôt `NassimIsCoding/ATLAS-Landing-Page` ne sert plus à la publication : il est à
+archiver (un dépôt archivé n'exécute plus sa synchronisation horaire).
 
 ## CI
 

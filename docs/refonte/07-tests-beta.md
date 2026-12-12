@@ -6,6 +6,11 @@ dérouler d'un bloc lors de la première passe bêta, pas au fil des tickets (d�
 
 ## Relecture par un locuteur natif
 
+**Feuille de relecture prête : `relecture-arabe.csv`** (mode d'emploi : `relecture-arabe.md`), qui
+recense tout le texte arabe visible (interface, énoncés, compétences, e-mails, phrases générées,
+glossaire, libellés d'alignement), avec colonnes de verdict. Régénérée par
+`scripts/export_arabic_review.py` ; le tableau ci-dessous reste la liste des zones à risque.
+
 | Quoi | Où | Note |
 | --- | --- | --- |
 | Les 37 gabarits d'énoncé arabes et les 4 options textuelles | `src/items/arabic_deterministic.py` (`_STEMS`, `_OPTIONS`) | Toute correction se fait dans le code puis `scripts/regenerate_template.py` ; la fidélité (nombres, structure) est garantie par test, la langue ne l'est pas |

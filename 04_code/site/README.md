@@ -83,12 +83,26 @@ déclarer, puis l'afficher dans le composant avec `img: "<écran>"` ou
 
 ## Publication (Netlify)
 
-`netlify.toml` : build `npm run build`, publication de `out/`, Node 20. La commande `ignore` ne
-republie que si ce dossier a changé : un commit qui ne touche que l'app ne relance rien.
+Chemin d'une modification jusqu'à `atlaslearning.ae` :
 
-Réglage Netlify, une seule fois (Site configuration → Build & deploy → Continuous deployment) :
-dépôt `Atlas-Learning/atlas-learning`, branche `main`, **Base directory `04_code/site`**. Les
-pull requests qui touchent le site reçoivent une prévisualisation Netlify.
+1. PR dans `atlas-learning` qui touche `04_code/site/`, CI verte (`site.yml`), fusion dans `main`.
+2. Le dépôt privé **`NassimIsCoding/ATLAS-Landing-Page`** est la copie de publication : son
+   workflow `sync-from-atlas-learning.yml` recopie `04_code/site` depuis `main` toutes les heures
+   (minute 17), relance `npm run check` et `npm run build`, et pousse sur son `main` seulement
+   si le site a changé. Pour ne pas attendre : onglet Actions de ce dépôt, « Synchronisation
+   depuis atlas-learning », Run workflow.
+3. Netlify, relié à ce dépôt-copie, publie (build `npm run build`, dossier `out/`, Node 20,
+   d'après `netlify.toml`).
+
+On ne modifie jamais le site dans le dépôt-copie : la copie suivante écraserait la modification
+(voir son `MIRROR.md`). Si la synchronisation échoue (build cassé), le site en ligne reste sur la
+version précédente et GitHub envoie un e-mail d'échec au propriétaire du dépôt-copie.
+
+Plus tard, pour se passer du dépôt-copie : dans Netlify, relier le site directement à
+`Atlas-Learning/atlas-learning`, branche `main`, **Base directory `04_code/site`** (installer
+l'application Netlify sur l'organisation quand GitHub le demande), puis archiver le dépôt-copie.
+`netlify.toml` est déjà prêt pour ce cas : sa commande `ignore` ne republie que si le dossier a
+changé.
 
 ## CI
 

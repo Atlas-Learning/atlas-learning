@@ -18,12 +18,13 @@ from src.models.base import (
 from src.models.checkin import CheckIn
 from src.models.competency import Competency, CompetencyPrerequisite
 from src.models.measurement import Response, Student, StudentCompetencyAbility
-from src.models.org import StudentClassroom
+from src.models.org import Classroom, StudentClassroom
 from src.models.plan import PlanAction, PlanActionMember, WeeklyPlan
 from src.models.session import AssessmentSession
 from src.models.item import Item
 from src.models.lesson import MiniLesson
 from src.api import lesson_service
+from src.restitution import mastery
 from src.restitution.plan import Ability, WrongAnswer, build_plan, observed_error_text
 from src.api.display import student_display_name
 
@@ -154,6 +155,62 @@ def generate_plan_for_checkin(s: Session, ci: CheckIn, *, by: Optional[uuid.UUID
     return plan
 
 
+from src.restitution.plan import MAX_ACTIONS as MAX_PLAN_ACTIONS  # noqa: E402
+
+
+# --- groupes en direct (retours test 2026-12, H2/H3) ---------------------------------------
+
+def live_groups(s: Session, classroom_id: uuid.UUID, subject: Optional[str] = None) -> dict:
+    """Les groupes de la classe calculés MAINTENANT avec la règle du plan (même périmètre :
+    l'unité du check-in qui a produit le plan actif, sinon toute la matière ; sans limite de
+    4 groupes). L'onglet Priorités, le digest et « Add to this week » lisent tous ce calcul :
+    une même compétence affiche partout le même nombre d'élèves."""
+    plan = active_plan(s, classroom_id)
+    code_of, id_of, labels_en, labels_ar, hard = _graph(s, subject or "MATH")
+    students = _class_students(s, classroom_id)
+    ci = s.get(CheckIn, plan.source_checkin_id) if plan is not None and plan.source_checkin_id else None
+    unit = unit_codes(s, ci, code_of) if ci is not None else sorted(code_of.values())
+    abilities: Dict[str, Dict[str, Ability]] = {}
+    if students:
+        for r in s.execute(select(StudentCompetencyAbility)
+                           .where(StudentCompetencyAbility.student_id.in_([st.id for st in students]))).scalars():
+            if r.competency_id in code_of:
+                abilities.setdefault(str(r.student_id), {})[code_of[r.competency_id]] = Ability(
+                    r.ability_elo, r.confidence, r.n_direct)
+    drafts = build_plan(abilities, hard, unit, labels_en, labels_ar, max_actions=10 ** 6)
+    return {"plan": plan, "drafts": drafts, "unit": unit, "id_of": id_of, "abilities": abilities, "hard": hard}
+
+
+def add_action(s: Session, plan: WeeklyPlan, root_code: str, *, by: uuid.UUID) -> PlanAction:
+    """« Add to this week » : ajoute au plan actif le groupe d'une priorité qui n'y est pas."""
+    classroom = s.get(Classroom, plan.classroom_id)
+    live = live_groups(s, plan.classroom_id, (classroom.subject if classroom else None) or "MATH")
+    draft = next((d for d in live["drafts"] if d.root_cause == root_code), None)
+    if draft is None:
+        raise PlanError("aucun élève bloqué par cette étape en ce moment")
+    id_of = live["id_of"]
+    existing = list(s.execute(select(PlanAction).where(PlanAction.plan_id == plan.id)).scalars())
+    if any(a.root_cause_competency_id == id_of[root_code] and a.status != PlanActionStatus.DISMISSED
+           for a in existing):
+        raise PlanError("cette étape est déjà dans le plan")
+    lesson = lesson_service.pick_lesson(s, id_of[draft.root_cause])
+    action = PlanAction(
+        plan_id=plan.id, school_id=plan.school_id, kind=PlanActionKind(draft.kind),
+        rank=max([a.rank for a in existing] or [0]) + 1,
+        root_cause_competency_id=id_of[draft.root_cause], blocked_competency_id=id_of[draft.blocked],
+        confidence=PlanConfidence(draft.confidence), because_en=draft.because_en, because_ar=draft.because_ar,
+        lesson_id=lesson.id if lesson else None,
+    )
+    s.add(action); s.flush()
+    for m in draft.members:
+        s.add(PlanActionMember(action_id=action.id, student_id=uuid.UUID(m.student_id), school_id=plan.school_id,
+                               source=MemberSource.ATLAS))
+    s.flush()
+    log_action(s, action="plan_action.add", school_id=plan.school_id, user_id=by, resource_type="plan_action",
+               resource_id=action.id, details={"root_cause": root_code, "n_members": len(draft.members)})
+    return action
+
+
 # --- lecture ---------------------------------------------------------------------------
 
 def active_plan(s: Session, classroom_id: uuid.UUID, week_start: Optional[date] = None) -> Optional[WeeklyPlan]:
@@ -196,8 +253,7 @@ def action_payload(s: Session, a: PlanAction, *, with_members: bool = True) -> d
         def _root_state(ab):
             if ab is None:
                 return {"state": "unmeasured", "elo": None, "confidence": None}
-            estimated = ab.n_direct == 0 or ab.confidence < 0.5
-            return {"state": "estimated" if estimated else ("mastered" if ab.ability_elo >= 1500.0 else "progress"),
+            return {"state": mastery.state(ab),           # règle unique (D1)
                     "elo": round(ab.ability_elo, 1), "confidence": round(ab.confidence, 3)}
         out["members"] = [{
             "student_id": str(m.student_id),

@@ -232,6 +232,10 @@ def _focus_competencies(s: Session, sess: AssessmentSession, st: Student) -> Set
 
 
 def exit_question(s: Session, sess: AssessmentSession, *, lang: str = "en") -> Optional[dict]:
+    # H10 (retours test 2026-12) : un devoir maison s'arrête au nombre de questions annoncé —
+    # pas de question de sortie ajoutée ensuite.
+    if sess.homework_id is not None:
+        return None
     st = s.get(Student, sess.student_id)
     if st is None:
         return None

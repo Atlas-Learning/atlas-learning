@@ -435,6 +435,8 @@ export const api = {
     ),
 
   // — Refonte phase B : plan, check-ins, preuves, leçons —
+  planAddAction: (classroomId: string, root_cause: string) =>
+    request<PlanAction>(`/classrooms/${classroomId}/plan/actions`, { method: "POST", body: JSON.stringify({ root_cause }) }),
   classroomPlan: (classroomId: string, week?: string) =>
     request<WeeklyPlan>(`/classrooms/${classroomId}/plan${week ? `?week=${week}` : ""}`),
   planAction: (actionId: string) => request<PlanAction>(`/plan-actions/${actionId}`),

@@ -287,6 +287,11 @@ export interface ClassGap {
   diagnosis: string;
   standard?: StandardRef | null;
   standards?: StandardRef[];
+  // retours test 2026-12 (H2/H3) : même calcul que le plan
+  live_count?: number;
+  in_plan?: boolean;
+  plan_action_id?: string | null;
+  not_in_plan_reason?: "plan_full" | "new_since_plan" | "no_plan" | null;
 }
 
 export interface StudentRow {
@@ -579,6 +584,9 @@ export interface NextItem {
   content_en?: ItemContent | null;
   content_ar?: ItemContent | null;
   was_correct?: boolean; // présent seulement après soumission d'une réponse
+  position?: number;      // H9 : rang de la question servie
+  max_items?: number;     // H9 : maximum annoncé (15 en check-in, nombre demandé en devoir)
+  fixed_length?: boolean; // devoir : longueur exacte
 }
 
 // Refonte C2/C3 — curriculums dynamiques (écran O3, super admin).
@@ -718,6 +726,7 @@ export interface SchoolEvidenceGrade {
   unlocks: number;
   rechecked: number;
   common_cause: DeptCompRef | null;
+  common_cause_recent?: boolean;
 }
 export interface SchoolEvidence {
   school_id: string;
@@ -756,6 +765,7 @@ export type ClassUsageStatus = "active_month" | "active_quarter" | "inactive" | 
 export interface ClassesUsage {
   school_id: string;
   licence: {
+    n_schools?: number; school_used?: number; organization?: string | null;
     seats: number | null;
     used: number;
     over_by: number;

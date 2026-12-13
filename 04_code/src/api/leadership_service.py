@@ -20,7 +20,7 @@ from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta, timezone
 from typing import Dict, List, Optional, Set, Tuple
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from src.api import activity
@@ -134,6 +134,11 @@ def school_evidence(s: Session, school_id: uuid.UUID, *, since: Optional[date] =
                 PlanActionMember.action_id.in_([a.id for a in wp_actions]))).scalars():
             if not m.removed_by_teacher:
                 members[m.action_id] += 1
+    # H5 (retours test 2026-12) : la cause commune se lit sur les plans des 30 derniers jours de
+    # la fenêtre (la situation actuelle), et seulement à défaut sur toute la fenêtre.
+    recent_from = (hi - timedelta(days=activity.MONTH_DAYS)).date()
+    recent_classes: Dict[int, Dict[uuid.UUID, Set[uuid.UUID]]] = defaultdict(lambda: defaultdict(set))
+    recent_students: Dict[int, Counter] = defaultdict(Counter)
     for a in wp_actions:
         if not members[a.id]:
             continue
@@ -141,6 +146,9 @@ def school_evidence(s: Session, school_id: uuid.UUID, *, since: Optional[date] =
         g = grade_of[cls_id]
         root_classes[g][a.root_cause_competency_id].add(cls_id)
         root_students[g][a.root_cause_competency_id] += members[a.id]
+        if plans[a.plan_id].week_start >= recent_from:
+            recent_classes[g][a.root_cause_competency_id].add(cls_id)
+            recent_students[g][a.root_cause_competency_id] += members[a.id]
 
     comps = {c.id: c for c in s.execute(select(Competency)).scalars()}
     skills_by_grade: Dict[int, Set[uuid.UUID]] = defaultdict(set)
@@ -166,8 +174,12 @@ def school_evidence(s: Session, school_id: uuid.UUID, *, since: Optional[date] =
     for g in grades:
         cls_g = [c for c in classes if c.grade == g]
         need = 1 if len(cls_g) == 1 else 2
-        candidates = [(rid, len(cls_set), root_students[g][rid]) for rid, cls_set in root_classes[g].items()
+        candidates = [(rid, len(cls_set), recent_students[g][rid]) for rid, cls_set in recent_classes[g].items()
                       if len(cls_set) >= need]
+        cause_recent = bool(candidates)
+        if not candidates:
+            candidates = [(rid, len(cls_set), root_students[g][rid]) for rid, cls_set in root_classes[g].items()
+                          if len(cls_set) >= need]
         candidates.sort(key=lambda x: (-x[1], -x[2], comps[x[0]].code if x[0] in comps else ""))
         by_grade.append({
             "grade": g,
@@ -180,6 +192,7 @@ def school_evidence(s: Session, school_id: uuid.UUID, *, since: Optional[date] =
             "unlocks": unlocks_by_grade[g],
             "rechecked": rechecked_by_grade[g],
             "common_cause": _comp(comps.get(candidates[0][0])) if candidates else None,
+            "common_cause_recent": cause_recent,
         })
 
     return {
@@ -329,10 +342,18 @@ def classes_usage(s: Session, school_id: uuid.UUID, *, now: Optional[datetime] =
                      "status": status, "last_checkin_at": lc.isoformat() if lc else None})
     fw = school_framework(s, school_id)
     usage = seat_usage(s, org) if org is not None else {"seats": None, "used": 0, "over_by": 0, "over": False}
+    # H4 : la licence est celle de l'ORGANISATION ; on dit combien d'écoles elle couvre et
+    # combien d'élèves sont dans cette école-ci (avant : le total du groupe semblait être l'école).
+    n_schools = (s.execute(select(func.count()).select_from(School).where(
+        School.organization_id == org.id, School.deleted_at.is_(None))).scalar() or 1) if org is not None else 1
+    school_used = s.execute(select(func.count()).select_from(Student).where(
+        Student.school_id == school_id, Student.deleted_at.is_(None))).scalar() or 0
     return {
         "school_id": str(school_id),
         "licence": {
             **usage,
+            "n_schools": n_schools, "school_used": school_used,
+            "organization": org.name if org is not None else None,
             "stage": org.stage if org else None,
             "plan_label": org.plan_label if org else None,
             "pilot_start": org.pilot_start.isoformat() if org and org.pilot_start else None,

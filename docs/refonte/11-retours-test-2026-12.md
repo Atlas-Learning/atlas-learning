@@ -83,12 +83,16 @@ P2 = fonction absente. Les décisions produit sont marquées `[À CLARIFIER]` et
 - **H46** Vue groupe : une école avec un seul enseignant expose ses résultats. Seuil minimal à fixer `[À CLARIFIER]` (D3).
 - **H47** Revue de département : une colonne par classe = une colonne par enseignant. À trancher avec D3.
 
-## Décisions à prendre
+## Décisions (tranchées le 2026-12-13)
 
-- **D1** Règle unique de « maîtrisé ».
-- **D2** Durée et longueur d'un check-in.
-- **D3** Seuil minimal pour montrer les résultats d'une école ou d'une classe hors de l'enseignant.
-- **D4** Ordre des lots.
+- **D1** « Maîtrisé » = mesuré (réponses directes ET confiance ≥ 0,5) ET au-dessus du seuil, partout. Le reste au-dessus du seuil est « probablement maîtrisé », hachuré et compté à part. Module unique : `src/restitution/mastery.py`.
+- **D2** Check-in : arrêt dès que le moteur est assez sûr, au plus tard à 15 questions ou 12 minutes ; l'élève voit « Question k sur 15 au plus » et peut faire pause.
+- **D3** Pas de seuil d'anonymat : on garde l'affichage, on corrige les textes qui promettent le contraire (H28).
+- **D4** Ordre : lots A et B, puis C et D, E en dernier.
+
+## Avancement
+
+- **Lot A — fait (2026-12-13)** : H1 (règle unique, `mastery.py`, carte / fiche / parent / direction / cohorte / preuves) ; H2 (priorités calculées avec la règle du plan, `plan_service.live_groups`) ; H3 (raison de l'absence du plan, « Add to this week », `POST /classrooms/{id}/plan/actions`) ; H4 (places : contrat de l'organisation, nombre d'écoles, élèves de l'école) ; H5 (cause commune sur les 30 derniers jours, période affichée) ; H6 (titre du département factuel, liste de la direction limitée aux niveaux enseignés) ; H7 (« My class » suit le plan) ; H8 (une seule étape manquante principale : fiche, Famille, parents) ; H9 (check-in 15 questions / 12 minutes, position et maximum affichés, « Pause ») ; H10 (devoir sans question de sortie, points = nombre de questions, « Back to home ») ; H16 traité au passage (points dans le sens de lecture). Tests : `tests/test_feedback_lot_a.py`.
 
 ## Ce que le testeur n'a pas fait (à couvrir)
 

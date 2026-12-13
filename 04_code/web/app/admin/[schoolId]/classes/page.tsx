@@ -60,7 +60,9 @@ function Classes({ schoolId }: { schoolId: string }) {
         items={[
           {
             value: lic.seats != null ? fill(t("evidence.of"), { a: lic.used, n: lic.seats }) : lic.used,
-            label: lic.seats != null ? t("usage.seats.used") : t("usage.seats.unlimited"),
+            label: lic.seats == null ? t("usage.seats.unlimited")
+              : (lic.n_schools ?? 1) > 1 ? fill(t("usage.seats.group"), { org: lic.organization ?? "", k: lic.n_schools ?? 1, m: lic.school_used ?? 0 })
+              : t("usage.seats.used"),
           },
           { value: fill(t("evidence.of"), { a: data.activity.teachers.mau, n: data.activity.teachers.total }), label: fill(t("usage.kpi.teachers"), { q: data.activity.teachers.qau }) },
           { value: fill(t("evidence.of"), { a: data.activity.students.mau, n: data.activity.students.total }), label: fill(t("usage.kpi.students"), { q: data.activity.students.qau }) },

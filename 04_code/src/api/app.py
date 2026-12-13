@@ -2050,6 +2050,32 @@ def classroom_proofs_ep(classroom_id: uuid.UUID, since: Optional[date] = None,
                                           with_code=can_run_checkin(ctx, classroom_id))
 
 
+class PlanAddIn(BaseModel):
+    root_cause: str
+
+
+@app.post("/classrooms/{classroom_id}/plan/actions")
+def plan_add_action(classroom_id: uuid.UUID, body: PlanAddIn, ctx: UserContext = Depends(get_context),
+                    s: Session = Depends(get_db)):
+    """« Add to this week » (retours test H3) : ajoute au plan actif une priorité qui n'y est pas.
+    Mêmes droits que la correction d'un groupe : l'enseignant de la classe ou le super admin."""
+    cls = s.get(Classroom, classroom_id)
+    if cls is None:
+        raise HTTPException(status_code=404, detail="classe introuvable")
+    if not can_run_checkin(ctx, classroom_id):
+        raise HTTPException(status_code=403, detail="réservé à l'enseignant de la classe")
+    plan = plan_service.active_plan(s, classroom_id)
+    if plan is None:
+        raise HTTPException(status_code=409, detail="pas de plan cette semaine : lancez un check-in")
+    try:
+        action = plan_service.add_action(s, plan, body.root_cause, by=ctx.user_id)
+    except plan_service.PlanError as e:
+        s.rollback()
+        raise HTTPException(status_code=409, detail=str(e))
+    s.commit()
+    return plan_service.action_payload(s, action)
+
+
 @app.post("/plan-actions/{action_id}/dismiss")
 def plan_action_dismiss_ep(action_id: uuid.UUID, ctx: UserContext = Depends(get_context),
                            s: Session = Depends(get_db)):

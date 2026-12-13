@@ -6,7 +6,7 @@ import { AppShell } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
 import { Button, EmptyState, ErrorPanel, Legend, Loading, PageHeader, SHOW_FIRST, ShowAll, Tabs, cx } from "@/components/ui";
 import { api } from "@/lib/api";
-import { fill } from "@/lib/i18n";
+import { fill, type DictKey } from "@/lib/i18n";
 import { DOMAIN_ORDER, domainKey, domainOf, type Domain } from "@/lib/domains";
 import type { ClassGap, ClassMatrix, PlanAction, StudentRow, WeeklyPlan } from "@/lib/types";
 
@@ -32,6 +32,7 @@ function ClassView({ classroomId }: { classroomId: string }) {
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("priorities");
 
+  const [reload, setReload] = useState(0);
   useEffect(() => {
     Promise.all([api.classGaps(classroomId), api.classStudents(classroomId)])
       .then(([g, s]) => { setGaps(g.gaps); setStudents(s.students); setClassName(s.name); })
@@ -42,15 +43,18 @@ function ClassView({ classroomId }: { classroomId: string }) {
       const lead = p.actions.find((a) => a.status === "proposed");
       if (lead) api.planAction(lead.id).then((a) => setLeadMembers(new Set((a.members ?? []).filter((m) => !m.removed_by_teacher).map((m) => m.student_id)))).catch(() => undefined);
     }).catch(() => setPlan(null));
-  }, [classroomId]);
+  }, [classroomId, reload]);
 
   if (error) return <ErrorPanel detail={error} />;
   if (!gaps || !students) return <Loading label={t("common.loading")} />;
 
   const hasData = students.some((s) => s.n_measured > 0);
-  const top = gaps[0];
-  const topLabel = top ? (lang === "ar" ? top.root_cause_label_ar : top.root_cause_label_en) : "";
+  // H7 : le titre suit la prochaine action du plan (comme « This week »), sinon la 1re priorité
   const lead = plan?.actions.find((a) => a.status === "proposed");
+  const topGap = gaps[0];
+  const top = lead ? { label_en: lead.root_cause.label_en, label_ar: lead.root_cause.label_ar, n: lead.n_members }
+    : topGap ? { label_en: topGap.root_cause_label_en, label_ar: topGap.root_cause_label_ar, n: topGap.student_count } : null;
+  const topLabel = top ? (lang === "ar" ? top.label_ar : top.label_en) : "";
   const eyebrow = `${fill(t("shell.class"), { name: className })} · ${students.length} ${t("common.students")}`;
 
   return (
@@ -60,7 +64,7 @@ function ClassView({ classroomId }: { classroomId: string }) {
         title={top ? fill(t("class.headline"), { skill: topLabel }) : t("class.title")}
         subtitle={top ? (
           <>
-            {fill(t("class.headline.sub"), { n: top.student_count })}{" "}
+            {fill(t("class.headline.sub"), { n: top.n })}{" "}
             <Link href={`/teacher/${classroomId}/week`} className="font-semibold text-brand-600 underline">{t("class.week.link2")}</Link>
           </>
         ) : undefined}
@@ -78,7 +82,8 @@ function ClassView({ classroomId }: { classroomId: string }) {
               { key: "students", label: t("class.tab.students"), count: students.length },
             ]}
           />
-          {tab === "priorities" && <Priorities gaps={gaps} plan={plan} classSize={students.length} />}
+          {tab === "priorities" && <Priorities gaps={gaps} plan={plan} classSize={students.length} classroomId={classroomId}
+            onAdded={() => setReload((x) => x + 1)} />}
           {tab === "map" && matrix && <SkillsMap matrix={matrix} />}
           {tab === "students" && <Students students={students} classroomId={classroomId} highlight={leadMembers} lead={lead} />}
         </>
@@ -87,10 +92,18 @@ function ClassView({ classroomId }: { classroomId: string }) {
   );
 }
 
-function Priorities({ gaps, plan, classSize }: { gaps: ClassGap[]; plan: WeeklyPlan | null; classSize: number }) {
+function Priorities({ gaps, plan, classSize, classroomId, onAdded }: {
+  gaps: ClassGap[]; plan: WeeklyPlan | null; classSize: number; classroomId: string; onAdded: () => void;
+}) {
   const { t, lang } = useLang();
   const [all, setAll] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
   const inPlan = new Set((plan?.actions ?? []).filter((a) => a.status !== "dismissed").map((a) => a.root_cause.code));
+  const add = async (code: string) => {
+    setBusy(code); setErr(null);
+    try { await api.planAddAction(classroomId, code); onAdded(); } catch (e) { setErr((e as Error).message); } finally { setBusy(null); }
+  };
   const shown = all ? gaps : gaps.slice(0, SHOW_FIRST);
   if (gaps.length === 0) return <p className="text-[15px] text-sand-500">{t("profile.nogaps.body")}</p>;
   return (
@@ -101,8 +114,19 @@ function Priorities({ gaps, plan, classSize }: { gaps: ClassGap[]; plan: WeeklyP
           return (
             <li key={g.root_cause} className={cx("flex flex-wrap items-center gap-x-6 gap-y-2 px-6 py-5", i > 0 && "border-t border-sand-200")}>
               <span className="w-6 text-lg font-semibold text-sand-500 tabular-nums">{i + 1}</span>
-              <p className="min-w-0 flex-1 text-lg font-semibold text-sand-800">{lang === "ar" ? g.root_cause_label_ar : g.root_cause_label_en}</p>
-              {inPlan.has(g.root_cause) && <span className="text-[15px] font-semibold text-brand-600">{t("class.inplan")}</span>}
+              <div className="min-w-0 flex-1">
+                <p className="text-lg font-semibold text-sand-800">{lang === "ar" ? g.root_cause_label_ar : g.root_cause_label_en}</p>
+                {!(g.in_plan ?? inPlan.has(g.root_cause)) && g.not_in_plan_reason && (
+                  <p className="mt-0.5 text-sm text-sand-500">{t(`class.notinplan.${g.not_in_plan_reason}` as DictKey)}</p>
+                )}
+              </div>
+              {(g.in_plan ?? inPlan.has(g.root_cause)) ? (
+                g.plan_action_id ? (
+                  <Link href={`/teacher/${classroomId}/actions/${g.plan_action_id}`} className="text-[15px] font-semibold text-brand-600 hover:underline">{t("class.inplan")}</Link>
+                ) : <span className="text-[15px] font-semibold text-brand-600">{t("class.inplan")}</span>
+              ) : plan && g.not_in_plan_reason !== "no_plan" ? (
+                <Button variant="secondary" disabled={busy === g.root_cause} onClick={() => add(g.root_cause)}>{t("class.addtoplan")}</Button>
+              ) : null}
               <span className="relative h-2 w-40 overflow-hidden rounded-full bg-sand-100" data-ltr aria-hidden>
                 <span className="hatch-amber absolute inset-y-0 start-0 rounded-full" style={{ width: `${pct}%` }} />
               </span>
@@ -111,6 +135,7 @@ function Priorities({ gaps, plan, classSize }: { gaps: ClassGap[]; plan: WeeklyP
           );
         })}
       </ol>
+      {err && <p className="mt-3 text-sm text-sand-800">{err}</p>}
       <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
         {gaps.length > SHOW_FIRST ? <ShowAll total={gaps.length} expanded={all} onToggle={() => setAll((a) => !a)} /> : <span />}
         <Legend items={[{ kind: "hatch-amber", label: t("class.legend.share") }]} />
@@ -141,6 +166,7 @@ function SkillsMap({ matrix }: { matrix: ClassMatrix }) {
   const domains = DOMAIN_ORDER.filter((d) => rows.some((r) => r.d === d));
   return (
     <>
+      <p className="mb-4 max-w-3xl text-sm text-sand-500">{t("class.map.note")}</p>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
         <div className="flex gap-2" role="group">
           {([true, false] as const).map((v) => (

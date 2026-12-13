@@ -22,6 +22,7 @@ from src.models.base import ensure_utc, utcnow
 from src.models.competency import Competency
 from src.models.measurement import Response, Student, StudentCompetencyAbility
 from src.restitution.diagnosis import MASTERY_ELO
+from src.restitution.mastery import is_mastered
 from src.restitution.scale import DEFAULT_ANCHORS
 
 
@@ -118,6 +119,6 @@ def proof_surfaces(
         "gains": gains,
         "trajectory": trajectory,
         "n_students_measured": len(by_student),
-        "n_mastered_skills": sum(1 for r in abilities if r.ability_elo >= MASTERY_ELO),
+        "n_mastered_skills": sum(1 for r in abilities if is_mastered(r.ability_elo, r.n_direct, r.confidence)),
         "n_measured_skills": len(abilities),
     }

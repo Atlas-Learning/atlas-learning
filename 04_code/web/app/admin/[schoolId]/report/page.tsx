@@ -109,7 +109,12 @@ function Report({ schoolId }: { schoolId: string }) {
                     <td className="py-3 pe-4 tabular-nums text-sand-800">{fill(t("evidence.of"), { a: g.skills_measured, n: g.skills_total })}</td>
                     <td className="py-3 pe-4 tabular-nums text-sand-800">{g.unlocks}</td>
                     <td className="py-3 text-sand-800">
-                      {g.common_cause ? (lang === "ar" ? g.common_cause.label_ar : g.common_cause.label_en) : <span className="text-sand-500">{t("evidence.nocause")}</span>}
+                      {g.common_cause ? (
+                        <>
+                          {lang === "ar" ? g.common_cause.label_ar : g.common_cause.label_en}
+                          <span className="block text-sm text-sand-500">{t(g.common_cause_recent ? "evidence.cause.recent" : "evidence.cause.older")}</span>
+                        </>
+                      ) : <span className="text-sand-500">{t("evidence.nocause")}</span>}
                     </td>
                   </tr>
                 ))}

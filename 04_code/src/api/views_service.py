@@ -28,24 +28,18 @@ from src.models.curriculum import CompetencyCurriculumMap, CurriculumFrameworkDe
 from src.models.item import Item
 from src.models.measurement import Response, School, Student, StudentCompetencyAbility
 from src.models.org import Classroom, Organization, StudentClassroom
+from src.restitution import mastery
 from src.restitution.diagnosis import MASTERY_ELO, diagnose, diagnose_all
 from src.restitution.scale import DEFAULT_ANCHORS, restitute
 from src.restitution.tutor import explain_diagnosis
 from src.api.display import student_display_name
 
 
-def _is_mastered(ability_elo: float, n_direct: int) -> bool:
-    """Maîtrise AFFICHÉE aux vues (enseignant/admin/parent) : seuil atteint ET mesuré.
-
-    MASTERY_ELO == ELO_START (1500) : une compétence JAMAIS répondue peut être poussée
-    juste au-dessus du seuil (~1504) par simple PROPAGATION depuis ses voisines. C'est
-    une estimation, pas une mesure — sans réponse directe (n_direct == 0), on n'affiche
-    jamais « maîtrisé ». Le diagnostic causal interne (diagnosis.py), lui, travaille
-    volontairement sur les estimations EXISTANTES (lignes ability, mesurées ou propagées) —
-    et ignore les nœuds sans aucune ligne : cette garde ne s'applique qu'à la restitution.
-    (Revue 2026-07-07.)
-    """
-    return n_direct > 0 and ability_elo >= MASTERY_ELO
+def _is_mastered(ability_elo: float, n_direct: int, confidence: float) -> bool:
+    """Maîtrise AFFICHÉE : règle unique de `src/restitution/mastery.py` (mesuré = réponses
+    directes ET confiance ≥ 0,5 ; maîtrisé = mesuré ET seuil atteint). Le diagnostic causal
+    interne (diagnosis.py) travaille, lui, sur toutes les estimations existantes."""
+    return mastery.is_mastered(ability_elo, n_direct, confidence)
 
 
 # ---------------------------------------------------------------------------
@@ -253,49 +247,58 @@ def _class_student_ids(s: Session, classroom_id: uuid.UUID) -> set:
 
 
 def class_gaps(s: Session, classroom_id: uuid.UUID, *, crosswalk=_UNRESOLVED) -> List[dict]:
-    """Lacunes de la classe regroupées par CAUSE RACINE, triées par fréquence (T5.4).
-
-    Chaque entrée porte son diagnostic causal — « où concentrer le cours ».
-    B4 : la cause racine est étiquetée avec son code standard si le tenant a une
-    vue curriculaire (`crosswalk` : injectable par class_digest, sinon résolu ici).
+    """Priorités de la classe : les groupes par CAUSE RACINE, calculés avec la règle du plan
+    (`plan_service.live_groups`, retours test 2026-12 H2) — même périmètre que le plan actif,
+    sans sa limite de 4 groupes. Une étape déjà au plan affiche la taille du groupe du plan ;
+    les autres, le compte en direct, avec la raison de leur absence du plan (H3).
+    B4 : la cause racine porte son code standard si le tenant a une vue curriculaire.
     """
+    from src.api import plan_service
+    from src.models.plan import PlanAction
     if crosswalk is _UNRESOLVED:
         crosswalk = _classroom_curriculum(s, classroom_id)
-    code_of, label_of, hard, label_ar_of = _code_maps(s, _classroom_subject(s, classroom_id))
-    student_ids = _class_student_ids(s, classroom_id)
-
-    counter: Counter = Counter()
-    example_gap: dict = {}     # root_cause -> (gap_code, is_self) le plus représentatif
-    example_expl: dict = {}
-    for sid in student_ids:
-        rows = s.execute(
-            select(StudentCompetencyAbility).where(StudentCompetencyAbility.student_id == sid)
-        ).scalars().all()
-        abilities = {code_of[r.competency_id]: r.ability_elo for r in rows if r.competency_id in code_of}
-        # Une cause racine compte UNE fois par élève (plusieurs lacunes peuvent y remonter,
-        # cf. class_digest ci-dessous) : sinon student_count explose au-delà de n_students.
-        seen_roots: dict = {}
-        for d in diagnose_all(abilities, hard):
-            seen_roots.setdefault(d.root_cause, (d.gap, d.is_self, d.explanation))
-        for rc, (gap_code, is_self, explanation) in seen_roots.items():
-            counter[rc] += 1
-            example_gap.setdefault(rc, (gap_code, is_self))
-            example_expl.setdefault(rc, explanation)
+    subject = _classroom_subject(s, classroom_id)
+    code_of, label_of, hard, label_ar_of = _code_maps(s, subject)
+    live = plan_service.live_groups(s, classroom_id, subject)
+    plan = live["plan"]
+    plan_actions = {}
+    if plan is not None:
+        for a in s.execute(select(PlanAction).where(PlanAction.plan_id == plan.id)).scalars():
+            if a.status.value != "dismissed":
+                plan_actions[code_of.get(a.root_cause_competency_id)] = a
+    n_plan = len(plan_actions)
 
     out = []
-    for rc, n in counter.most_common():
-        gap_code, is_self = example_gap[rc]
+    for d in sorted(live["drafts"], key=lambda d: (-d.n_unlockable, d.root_cause)):
+        first = d.members[0].student_id if d.members else None
+        elos = {c: a.elo for c, a in live["abilities"].get(first, {}).items()} if first else {}
+        try:
+            expl = diagnose(d.members[0].gap, elos, hard).explanation if first else None
+        except Exception:                                            # noqa: BLE001 — explication facultative
+            expl = None
+        action = plan_actions.get(d.root_cause)
+        if action is not None:
+            n_plan_members = len([m for m in plan_service._members(s, action.id) if not m.removed_by_teacher])
+        reason = None
+        if action is None:
+            reason = "no_plan" if plan is None else ("plan_full" if n_plan >= plan_service.MAX_PLAN_ACTIONS
+                                                    else "new_since_plan")
         out.append(_attach_standard({
-            "root_cause": rc,
-            "label": label_of.get(rc, rc),                  # rétro-compat
-            "root_cause_label_en": label_of.get(rc, rc),
-            "root_cause_label_ar": label_ar_of.get(rc, rc),
-            "gap_label_en": label_of.get(gap_code, gap_code),
-            "gap_label_ar": label_ar_of.get(gap_code, gap_code),
-            "is_self": is_self,
-            "student_count": n,
-            "diagnosis": example_expl[rc],
-        }, rc, crosswalk))
+            "root_cause": d.root_cause,
+            "label": label_of.get(d.root_cause, d.root_cause),              # rétro-compat
+            "root_cause_label_en": label_of.get(d.root_cause, d.root_cause),
+            "root_cause_label_ar": label_ar_of.get(d.root_cause, d.root_cause),
+            "gap_label_en": label_of.get(d.blocked, d.blocked),
+            "gap_label_ar": label_ar_of.get(d.blocked, d.blocked),
+            "is_self": d.root_cause == d.blocked,
+            "student_count": n_plan_members if action is not None else d.n_unlockable,
+            "live_count": d.n_unlockable,
+            "diagnosis": expl,
+            "in_plan": action is not None,
+            "plan_action_id": str(action.id) if action is not None else None,
+            "not_in_plan_reason": reason,
+        }, d.root_cause, crosswalk))
+    out.sort(key=lambda g: (not g["in_plan"], -g["student_count"], g["root_cause"]))
     return out
 
 
@@ -400,13 +403,13 @@ def school_overview(s: Session, school_id: uuid.UUID) -> dict:
         .where(StudentCompetencyAbility.school_id == school_id,
                Student.deleted_at.is_(None))
     ).scalars())
-    rows = [r for r in all_rows if r.n_direct > 0]  # mesures directes seulement — même garde que _is_mastered
+    rows = [r for r in all_rows if mastery.is_measured(r.n_direct, r.confidence)]  # règle unique (D1)
     # (une ability seulement propagée n'entre ni dans mean_ability ni dans mastery_rate)
     # Invariant 3 (G4) : les élèves seulement ESTIMÉS sur une compétence sont comptés à part,
     # pour que l'UI dise sur combien d'élèves mesurés porte le taux.
     n_estimated_of: dict = {}
     for r in all_rows:
-        if r.n_direct == 0:
+        if not mastery.is_measured(r.n_direct, r.confidence):
             n_estimated_of[r.competency_id] = n_estimated_of.get(r.competency_id, 0) + 1
 
     # G4 (décision 2026-12-12) : le titre de la vue d'ensemble ne retient que les compétences
@@ -479,13 +482,13 @@ def curriculum_coverage(s: Session, school_id: uuid.UUID) -> Optional[dict]:
         .join(Student, Student.id == StudentCompetencyAbility.student_id)
         .where(StudentCompetencyAbility.school_id == school_id,
                Student.deleted_at.is_(None))
-    ).scalars() if r.n_direct > 0]
+    ).scalars() if mastery.is_measured(r.n_direct, r.confidence)]
     by_comp: dict = {}
     for r in rows:
         by_comp.setdefault(r.competency_id, []).append(r)
     # compétence maîtrisée par la cohorte = ≥ seuil d'élèves mesurés la maîtrisent
     comp_mastered = {
-        cid: (sum(1 for r in rr if _is_mastered(r.ability_elo, r.n_direct)) / len(rr))
+        cid: (sum(1 for r in rr if _is_mastered(r.ability_elo, r.n_direct, r.confidence)) / len(rr))
              >= COHORT_MASTERY_THRESHOLD
         for cid, rr in by_comp.items()
     }
@@ -549,12 +552,9 @@ def list_students(s: Session, classroom_id: uuid.UUID) -> List[dict]:
     out = []
     for st in rows:
         abilities = s.execute(
-            select(StudentCompetencyAbility).where(
-                StudentCompetencyAbility.student_id == st.id,
-                StudentCompetencyAbility.n_direct > 0,
-            )
+            select(StudentCompetencyAbility).where(StudentCompetencyAbility.student_id == st.id)
         ).scalars().all()
-        measured = [a for a in abilities]
+        measured = [a for a in abilities if mastery.is_measured(a.n_direct, a.confidence)]
         mean_elo = round(mean([a.ability_elo for a in measured]), 1) if measured else None
         n_gaps = sum(1 for a in measured if a.ability_elo < MASTERY_ELO)
         out.append({
@@ -590,9 +590,9 @@ def student_profile(s: Session, student_id: uuid.UUID) -> dict:
             "code": code, "label_en": m.get("label_en", code), "label_ar": m.get("label_ar", code),
             "grade": m.get("grade"), "strand": m.get("strand", code),
             "ability_elo": round(r.ability_elo, 1), "confidence": round(r.confidence, 3),
-            "n_direct": r.n_direct, "measured": r.n_direct > 0,
-            # propagation ≠ mesure : jamais « maîtrisé » sans réponse directe
-            "mastered": _is_mastered(r.ability_elo, r.n_direct),
+            "n_direct": r.n_direct, "measured": mastery.is_measured(r.n_direct, r.confidence),
+            # propagation ≠ mesure : jamais « maîtrisé » sans mesure sûre (règle unique, D1)
+            "mastered": _is_mastered(r.ability_elo, r.n_direct, r.confidence),
         }, code, crosswalk))
     competencies.sort(key=lambda c: (c["grade"] or 0, c["ability_elo"]))
 
@@ -611,7 +611,10 @@ def student_profile(s: Session, student_id: uuid.UUID) -> dict:
             "chain_labels_ar": [label_ar_of.get(c, c) for c in d.chain],
             "explanation": d.explanation,
         })
-    diagnoses.sort(key=lambda d: (d["is_self"], len(d["chain"])), reverse=True)
+    # H8 (retours test 2026-12) : UNE étape manquante principale pour toute l'application — la
+    # première cause EN AMONT (pas « sur la compétence elle-même »), chaîne la plus longue, puis
+    # code (stable). La fiche, l'onglet Famille et le message aux parents lisent diagnoses[0].
+    diagnoses.sort(key=lambda d: (d["is_self"], -len(d["chain"]), d["root_cause"], d["gap"]))
 
     restitution = _overall_restitution(rows)
     return {
@@ -802,12 +805,7 @@ def class_matrix(s: Session, classroom_id: uuid.UUID) -> dict:
     for r in rows:
         by_student.setdefault(r.student_id, {})[r.competency_id] = r
 
-    def state(r: Optional[StudentCompetencyAbility]) -> str:
-        if r is None:
-            return "unmeasured"
-        if r.n_direct == 0 or r.confidence < 0.5:
-            return "estimated"
-        return "mastered" if r.ability_elo >= MASTERY_ELO else "progress"
+    state = mastery.state   # règle unique (D1)
 
     out_students = []
     for sid in student_ids:

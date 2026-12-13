@@ -114,11 +114,13 @@ function Review({
   if (!data) return <Loading label={t("common.loading")} />;
 
   const top = data.root_causes[0];
+  // H6 : un titre factuel (compétence et nombre d'élèves), plus « la plupart des élèves »
+  const topSkill = top ? (lang === "ar" ? top.root_cause.label_ar : top.root_cause.label_en) : "";
   const headline = !top
     ? t("department.headline.none")
     : top.pattern === "all_classes"
-      ? t("department.headline.common")
-      : t("department.headline.top");
+      ? fill(t("department.headline.common"), { skill: topSkill })
+      : fill(t("department.headline.top"), { skill: topSkill, n: top.total });
 
   const shown = showAll ? data.root_causes : data.root_causes.slice(0, SHOW_FIRST);
   const anyEstimated = data.root_causes.some((r) => !r.measured);

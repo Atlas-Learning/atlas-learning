@@ -209,7 +209,7 @@ function SessionFlow() {
               setPhase("intro");
             }}
           >
-            {t("session.done.again")}
+            {t("session.done.home")}
           </Button>
           <Button variant="secondary" className="py-3" onClick={signOut}>{t("nav.signout")}</Button>
         </div>
@@ -227,6 +227,12 @@ function SessionFlow() {
     <QuestionLayout
       answered={answered}
       saved={saved}
+      maxItems={item?.max_items}
+      fixedLength={item?.fixed_length}
+      onPause={() => {
+        if (!window.confirm(t("session.pause.confirm"))) return;
+        setSessionId(null); setItem(null); setAnswered(0); setExitQ(null); setExitChecked(false); setPhase("intro");
+      }}
       stem={content?.stem ?? ""}
       format={item?.answer_format}
       options={Array.isArray(content?.options) ? content!.options! : null}
@@ -256,18 +262,24 @@ function SessionFlow() {
  * cochée et les autres passent en gris. Aucun « juste / faux » : la session mesure, elle ne note pas. */
 function QuestionLayout({
   answered, saved, stem, format, options, selected, onSelect, footer, eyebrow, dots = true, stemDir,
+  maxItems, fixedLength, onPause,
 }: {
   answered: number; saved: boolean; stem: string; format?: string | null; options: string[] | null;
   selected: string; onSelect: (v: string) => void; footer: React.ReactNode; eyebrow?: React.ReactNode;
-  dots?: boolean; stemDir?: "ltr" | "rtl";
+  dots?: boolean; stemDir?: "ltr" | "rtl"; maxItems?: number; fixedLength?: boolean; onPause?: () => void;
 }) {
   const { t } = useLang();
+  // H9/H10 : autant de points que le maximum annoncé (15 en check-in, n en devoir) ; les points
+  // suivent le sens de lecture (pas de data-ltr : en arabe, ils partent de la droite, H16).
+  const current = saved ? answered : answered + 1;
+  const total = maxItems && maxItems > 0 ? Math.max(maxItems, current) : Math.max(answered + 1, 6);
   // Points : répondues en plein, la suivante cerclée (maquettes v2 « question », « après validation »).
   return (
     <div className="mx-auto max-w-3xl py-8 sm:py-14">
       {dots && (
-        <div className="mb-8 flex items-center gap-2.5" aria-label={`${t("session.progress")} ${saved ? answered : answered + 1}`} data-ltr>
-          {Array.from({ length: Math.max(answered + 1, 6) }, (_, i) => (
+        <div className="mb-8">
+        <div className="flex flex-wrap items-center gap-2.5" aria-hidden>
+          {Array.from({ length: total }, (_, i) => (
             <span
               key={i}
               className={cx(
@@ -276,6 +288,14 @@ function QuestionLayout({
               )}
             />
           ))}
+        </div>
+        <div className="mt-3 flex items-center justify-between gap-4">
+          <p className="text-sm text-sand-500">
+            {maxItems ? fill(t(fixedLength ? "session.position.fixed" : "session.position.max"), { k: current, n: maxItems })
+              : `${t("session.progress")} ${current}`}
+          </p>
+          {onPause && <button onClick={onPause} className="text-sm font-semibold text-brand-600 hover:underline">{t("session.pause")}</button>}
+        </div>
         </div>
       )}
       {eyebrow}

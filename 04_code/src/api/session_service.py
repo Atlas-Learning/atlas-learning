@@ -152,11 +152,24 @@ def _homework_config(s: Session, session: AssessmentSession) -> StopConfig:
     return StopConfig(confidence_threshold=2.0, max_items=n, max_time_s=float("inf"))
 
 
+# H9 (retours test 2026-12, décision D2) : un check-in s'arrête dès que le moteur est assez sûr,
+# ou au plus tard à 15 questions ou 12 minutes ; l'élève voit ce maximum.
+CHECKIN_STOP = StopConfig(confidence_threshold=StopConfig().confidence_threshold, max_items=15, max_time_s=720.0)
+
+
+def session_config(s: Session, session: AssessmentSession) -> StopConfig:
+    if session.homework_id is not None:
+        return _homework_config(s, session)
+    if session.checkin_id is not None:
+        return CHECKIN_STOP
+    return StopConfig()
+
+
 def next_item(s: Session, session: AssessmentSession, config: StopConfig = StopConfig()) -> dict:
     if session.status == "completed":
         return {"done": True, "reason": session.stop_reason}
-    if session.homework_id is not None and config == StopConfig():
-        config = _homework_config(s, session)
+    if config == StopConfig():
+        config = session_config(s, session)
 
     candidates, states_by_id, items, hard_prereqs = _build(s, session)
     seen = _seen_item_ids(s, session.id)
@@ -187,6 +200,10 @@ def next_item(s: Session, session: AssessmentSession, config: StopConfig = StopC
         "answer_format": item.answer_format.value,
         "content_en": _public_content(item.content_en),       # sans la clé de correction
         "content_ar": _public_content(item.content_ar),       # peut être None (AR non traduit)
+        # H9/H10 : position et maximum annoncé à l'élève (« Question 6 sur 15 au plus »)
+        "position": n_served + 1,
+        "max_items": config.max_items,
+        "fixed_length": session.homework_id is not None,
     }
 
 

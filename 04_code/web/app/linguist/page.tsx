@@ -5,7 +5,7 @@ import { AppShell } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
 import { Button, EmptyState, ErrorPanel, Loading, PageHeader, StatusPill, cx } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
-import { fill, type DictKey } from "@/lib/i18n";
+import { fill, type DictKey, translate } from "@/lib/i18n";
 import type { GlossaryTerm, LinguistItem, LinguistQueue } from "@/lib/types";
 import { MathText } from "@/components/MathText";
 import { Figure } from "@/components/Figure";
@@ -30,6 +30,9 @@ function Queue() {
   const [data, setData] = useState<LinguistQueue | null>(null);
   const [glossary, setGlossary] = useState<GlossaryTerm[]>([]);
   const [error, setError] = useState<string | null>(null);
+  // retours test 2 : 4 700 questions d'un bloc rendaient la page inutilisable — 30 à la fois
+  const PAGE = 30;
+  const [shown, setShown] = useState(PAGE);
 
   const load = () =>
     api
@@ -58,11 +61,19 @@ function Queue() {
         {data.items.length === 0 ? (
           <EmptyState title={t("ling.none2")} body={t("ling.subtitle2")} />
         ) : (
-          <ul className="space-y-4">
-            {data.items.map((it) => (
-              <Row key={it.item_id} item={it} onChanged={load} />
-            ))}
-          </ul>
+          <>
+            <ul className="space-y-4">
+              {data.items.slice(0, shown).map((it) => (
+                <Row key={it.item_id} item={it} onChanged={load} />
+              ))}
+            </ul>
+            {data.items.length > shown && (
+              <div className="mt-6 flex flex-wrap items-center gap-4">
+                <Button variant="secondary" onClick={() => setShown((n) => n + PAGE)}>{t("ling.more")}</Button>
+                <span className="text-sm text-sand-500">{fill(t("ling.shown"), { k: shown, n: data.items.length })}</span>
+              </div>
+            )}
+          </>
         )}
       </div>
       {glossary.length > 0 && (
@@ -197,14 +208,17 @@ function Row({ item, onChanged }: { item: LinguistItem; onChanged: () => void })
                 <fieldset>
                   <legend className="text-sm text-sand-500">{t("ling.form.options")}</legend>
                   {(local.content_en.options ?? []).map((enOpt, i) => (
-                    <div key={i} className="mt-2 flex items-center gap-3">
-                      <input type="radio" name={`ans-${local.item_id}`} checked={draft.answer === String(i)}
-                        aria-label={`${t("ling.form.correct")} ${i + 1}`}
-                        onChange={() => setDraft({ ...draft, answer: String(i) })} className="h-5 w-5 accent-brand-600" />
-                      <input value={draft.options[i] ?? ""} dir="rtl" placeholder={enOpt} aria-label={`${t("ling.form.option")} ${i + 1} (${enOpt})`}
-                        onChange={(e) => { const options = [...draft.options]; options[i] = e.target.value; setDraft({ ...draft, options }); }}
-                        className="min-h-[40px] flex-1 rounded-xl border border-sand-300 bg-white px-3 text-[15px] text-sand-800 outline-none focus:border-brand-600" />
-                      <span className="w-24 truncate text-sm text-sand-500" dir="ltr">{enOpt}</span>
+                    <div key={i} className="mt-3">
+                      {/* l'option anglaise au-dessus du champ : rien n'est coupé dans une colonne étroite */}
+                      <span className="block text-sm text-sand-500" dir="ltr">{enOpt}</span>
+                      <div className="mt-1 flex items-center gap-3">
+                        <input type="radio" name={`ans-${local.item_id}`} checked={draft.answer === String(i)}
+                          aria-label={`${t("ling.form.correct")} ${i + 1}`}
+                          onChange={() => setDraft({ ...draft, answer: String(i) })} className="h-5 w-5 shrink-0 accent-brand-600" />
+                        <input value={draft.options[i] ?? ""} dir="rtl" placeholder={enOpt} aria-label={`${t("ling.form.option")} ${i + 1} (${enOpt})`}
+                          onChange={(e) => { const options = [...draft.options]; options[i] = e.target.value; setDraft({ ...draft, options }); }}
+                          className="min-h-[40px] w-full min-w-0 flex-1 rounded-xl border border-sand-300 bg-white px-3 text-[15px] text-sand-800 outline-none focus:border-brand-600" />
+                      </div>
                     </div>
                   ))}
                   <p className="mt-2 text-sm text-sand-500">{t("ling.form.options.help")}</p>
@@ -219,7 +233,13 @@ function Row({ item, onChanged }: { item: LinguistItem; onChanged: () => void })
           ) : local.content_ar ? (
             <>
               <p className="mt-2 text-[15px] font-semibold text-sand-800" dir="rtl"><MathText text={local.content_ar.stem} /></p>
-              {local.content_ar.answer != null && <p className="mt-3 text-[15px] text-sand-800" dir="rtl">{t("ling.answer")}: <bdi>{local.content_ar.answer}</bdi></p>}
+              {/* Retours test 2 : la colonne arabe se lit en arabe (libellés compris), options comprises. */}
+              <p className="mt-3 text-[15px] text-sand-800" dir="rtl">
+                {Array.isArray(local.content_ar.options) && local.content_ar.options.length > 0 && (
+                  <>{translate("ling.options", "ar")}: {(local.content_ar.options as string[]).map((o, i) => <span key={i}>{i > 0 && " · "}<bdi>{o}</bdi></span>)}. </>
+                )}
+                {local.content_ar.answer != null && <>{translate("ling.answer", "ar")}: <bdi>{local.content_ar.answer}</bdi></>}
+              </p>
             </>
           ) : (
             <>

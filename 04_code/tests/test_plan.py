@@ -177,11 +177,18 @@ def test_closing_a_full_checkin_generates_a_stable_plan():
         assert {m["external_ref"] for m in acts[0]["members"]} == {"S0", "S1"}
         assert acts[0]["because_ar"].startswith("لأن")
         assert acts[1]["root_cause"]["code"] == "M.D" and acts[1]["blocked"]["code"] == "M.D" and acts[1]["n_members"] == 1
-        # même entrée (un second check-in clos la même semaine) → même plan ; l'ancien passe superseded
+        # retours test 2 : un second check-in fermé sans participants GARDE le plan en cours
         ci2 = client.post(f"/classrooms/{ids['cls']}/checkins", json={"kind": "full"}, headers=h).json()
         closed2 = client.post(f"/checkins/{ci2['id']}/close", headers=h).json()
+        assert closed2["plan_kept"] is True and closed2["plan_id"] is None
+        assert client.get(f"/classrooms/{ids['cls']}/plan", headers=h).json()["id"] == plan["id"]
+        # même entrée (plan refait pour la même semaine) → même plan ; l'ancien passe superseded
+        from src.api import plan_service
+        from src.models.checkin import CheckIn
+        new_plan = plan_service.generate_plan_for_checkin(s, s.get(CheckIn, uuid.UUID(ci2["id"])))
+        s.commit()
         plan2 = client.get(f"/classrooms/{ids['cls']}/plan", headers=h).json()
-        assert plan2["id"] == closed2["plan_id"] != plan["id"]
+        assert plan2["id"] == str(new_plan.id) != plan["id"]
         strip = lambda p: [(a["rank"], a["root_cause"]["code"], a["blocked"]["code"], a["because_en"], a["because_ar"],
                             sorted(m["student_id"] for m in a["members"])) for a in p["actions"]]
         assert strip(plan2) == strip(plan)

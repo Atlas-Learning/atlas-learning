@@ -65,7 +65,8 @@ function WeekView({ classroomId }: { classroomId: string }) {
   const label = (c: { label_en: string; label_ar: string }) => (lang === "ar" ? c.label_ar : c.label_en);
   const open = checkins.find((c) => c.status === "open");
   const scheduled = checkins.filter((c) => c.status === "scheduled");
-  const last = proofs?.proofs.find((p) => p.computed);
+  // une preuve sans élève re-mesuré (« 0 of 0 ») ne dit rien : on montre la dernière qui en a
+  const last = proofs?.proofs.find((p) => p.computed && p.header.rechecked > 0);
   const lead = plan?.actions.find((a) => a.status === "proposed");
   const anyEstimated = plan?.actions.some((a) => a.confidence !== "measured");
 

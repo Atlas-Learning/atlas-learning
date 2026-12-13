@@ -177,8 +177,28 @@ def progress(s: Session, ci: CheckIn) -> Dict:
         "finished": sum(1 for t in tiles if t["state"] == "finished"),
         "absent": sum(1 for t in tiles if t["state"] == "absent"),
     }
+    # Retours test 2 : un check-in complet ne refait le plan que si assez d'élèves y ont vraiment
+    # répondu ; sinon le plan en cours est gardé (l'écran prévient avant de fermer).
+    counts["took_part"] = sum(1 for t in tiles if t["n_answered"] >= MIN_ANSWERS_TO_COUNT)
+    counts["needed_for_plan"] = needed_for_plan(len(roster))
+    from src.models.plan import PlanStatus, WeeklyPlan
+    has_plan = s.execute(select(WeeklyPlan.id).where(WeeklyPlan.classroom_id == ci.classroom_id,
+                                                     WeeklyPlan.status == PlanStatus.ACTIVE).limit(1)).first() is not None
     return {"checkin_id": str(ci.id), "kind": ci.kind.value, "status": ci.status.value,
-            "counts": counts, "tiles": tiles}
+            "counts": counts, "tiles": tiles, "has_plan": has_plan,
+            "enough_for_plan": counts["took_part"] >= counts["needed_for_plan"]}
+
+
+# Seuil de participation d'un check-in complet (retours test 2, 2026-12-13) : un élève compte s'il a
+# répondu à au moins 3 questions ; il en faut 3 au moins et 40 % de la classe pour refaire le plan.
+MIN_ANSWERS_TO_COUNT = 3
+MIN_SHARE_FOR_PLAN = 0.4
+MIN_STUDENTS_FOR_PLAN = 3
+
+
+def needed_for_plan(n_expected: int) -> int:
+    import math
+    return max(MIN_STUDENTS_FOR_PLAN, math.ceil(MIN_SHARE_FOR_PLAN * n_expected)) if n_expected else MIN_STUDENTS_FOR_PLAN
 
 
 # --- clôture -----------------------------------------------------------------------------

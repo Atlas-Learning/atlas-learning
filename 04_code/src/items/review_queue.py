@@ -62,7 +62,7 @@ def validation_errors(item: Item) -> List[str]:
     if issue:
         errs.append(issue)
     if item.content_ar:
-        errs.extend(ar_fidelity_errors(item.content_en or {}, item.content_ar))
+        errs.extend(ar_fidelity_errors(item.content_en or {}, item.content_ar, (item.provenance or {}).get("subject")))
     if (item.provenance or {}).get("ar_math_broken"):
         errs.append("arabe signalé (ar_math_broken)")
     return errs

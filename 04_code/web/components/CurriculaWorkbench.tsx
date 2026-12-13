@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useLang } from "@/components/LanguageProvider";
+import { useConfirm } from "@/components/ConfirmDialog";
 import { Button, Card, Chip, EmptyState, ErrorPanel, Loading, SectionTitle, cx } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
 import type {
@@ -58,6 +59,7 @@ function errText(e: unknown): string {
 
 export function CurriculaWorkbench({ frameworkId }: { frameworkId?: string }) {
   const { t, lang } = useLang();
+  const confirm = useConfirm();
   const router = useRouter();
   const [frameworks, setFrameworks] = useState<CurriculumFrameworkRow[] | null>(null);
   const [detail, setDetail] = useState<CurriculumDetail | null>(null);
@@ -162,8 +164,8 @@ export function CurriculaWorkbench({ frameworkId }: { frameworkId?: string }) {
               </Button>
             )}
             {detail.status === "draft" && detail.n_organizations === 0 && (
-              <Button variant="ghost" disabled={busy} onClick={() => {
-                if (!window.confirm(t("curricula.delete.confirm"))) return;
+              <Button variant="ghost" disabled={busy} onClick={async () => {
+                if (!(await confirm({ body: t("curricula.delete.confirm"), danger: true }))) return;
                 run(() => api.opsCurriculumDelete(detail.id), () => router.push("/ops/curricula"));
               }}>
                 {t("curricula.delete")}

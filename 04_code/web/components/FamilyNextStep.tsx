@@ -14,7 +14,10 @@ export function monthLabel(key: string, lang: "en" | "ar") {
 
 /** « Al Noor Academy · Maths · December » : en-tête du message mensuel. */
 export function familyEyebrow(data: FamilySummary, t: (k: "family.eyebrow") => string, lang: "en" | "ar") {
-  return `${data.school_name ? `${data.school_name} · ` : ""}${fill(t("family.eyebrow"), { month: monthLabel(data.month, lang) })}`;
+  // la matière affichée (retours test 2 : « الرياضيات » restait affiché en sciences)
+  const subj = (data.subjects ?? []).find((x) => x.code === (data.subject ?? "MATH"));
+  const subject = subj ? (lang === "ar" ? subj.name_ar : subj.name_en) : (lang === "ar" ? "الرياضيات" : "Maths");
+  return `${data.school_name ? `${data.school_name} · ` : ""}${fill(t("family.eyebrow"), { month: monthLabel(data.month, lang), subject })}`;
 }
 
 /**

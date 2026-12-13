@@ -87,8 +87,8 @@ function Report({ schoolId }: { schoolId: string }) {
       <StatRow
         items={[
           { value: fill(t("evidence.of"), { a: ev.teachers.mau, n: ev.teachers.total }), label: fill(t("evidence.kpi.teachers2"), { q: ev.teachers.qau }) },
-          { value: ev.loops_closed, label: t("evidence.kpi.loops") },
-          { value: ev.unlocks, label: t("evidence.kpi.unlocks") },
+          { value: ev.loops_closed, label: fill(t("evidence.kpi.loops"), { n: WINDOW_DAYS }) },
+          { value: ev.unlocks, label: fill(t("evidence.kpi.unlocks"), { n: WINDOW_DAYS }) },
         ]}
       />
 

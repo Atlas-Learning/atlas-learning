@@ -988,7 +988,7 @@ function latestEmailTo(addr) {
     const pick = o.page.getByLabel("Subject");
     record(row, "rapport : liste des matières", (await pick.count()) === 1);
     if (await pick.count()) { await pick.selectOption("SCI"); await o.page.waitForTimeout(800); }
-    record(row, "rapport : bascule en Sciences", (await o.page.getByText(/^Al Noor.*Science · last \d+ days/).count()) === 1);
+    record(row, "rapport : bascule en Sciences", (await o.page.getByText(/^Al Noor.*· Science$/).count()) === 1);
     await shot(o.page, "H-SUBJ-report-sci-en");
     await o.ctx.close();
     const dep = (await api(T.coord, `/schools/${school}/department-review?grade=4&subject=SCI`)).body;

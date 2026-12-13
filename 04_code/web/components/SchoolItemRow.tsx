@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLang } from "@/components/LanguageProvider";
+import { useConfirm } from "@/components/ConfirmDialog";
 import { useMe } from "@/components/AppShell";
 import { Button, StatusPill, useDismiss, type StatusTone } from "@/components/ui";
 import { MathText } from "@/components/MathText";
@@ -24,6 +25,7 @@ const STATUS_TONE: Record<SchoolItem["status"], StatusTone> = {
 
 export function SchoolItemRow({ it, onRemoved, onChanged }: { it: SchoolItem; onRemoved?: () => void; onChanged?: () => void }) {
   const { t, lang } = useLang();
+  const confirm = useConfirm();
   const me = useMe();
   const router = useRouter();
   const [menu, setMenu] = useState(false);
@@ -42,7 +44,8 @@ export function SchoolItemRow({ it, onRemoved, onChanged }: { it: SchoolItem; on
   const canEditContent = it.can_edit && it.content_editable !== false && it.status === "class_use";
   const isAuthor = !!me?.roles.some((r) => r === "teacher" || r === "dept_lead" || r === "super_admin");
   const firstClass = me?.classrooms?.[0]?.id;
-  const author = !it.mine && it.author_email ? fill(t("library.by"), { who: it.author_email }) : null;
+  // l'auteur toujours affiché, « vous » compris (retours test 2)
+  const author = it.mine ? t("library.by.me") : it.author_email ? fill(t("library.by"), { who: it.author_email }) : null;
   // I7 : variantes possibles quand Atlas calcule la réponse (contrôle « answer_computed » réussi)
   const canVary = (it.checks ?? []).some((c) => c.key === "answer_computed" && c.status === "ok");
   const [varyError, setVaryError] = useState<string | null>(null);
@@ -123,7 +126,7 @@ export function SchoolItemRow({ it, onRemoved, onChanged }: { it: SchoolItem; on
           {canRemove && (
             <MenuItem onClick={async () => {
               setMenu(false);
-              if (!window.confirm(t("library.remove.confirm"))) return;
+              if (!(await confirm({ body: t("library.remove.confirm"), danger: true }))) return;
               await api.schoolItemDelete(it.id); onRemoved?.();
             }}>{t("library.remove")}</MenuItem>
           )}

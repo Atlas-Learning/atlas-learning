@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
+import { useConfirm } from "@/components/ConfirmDialog";
 import { BackLink } from "@/components/BackLink";
 import { MathText } from "@/components/MathText";
 import { SuspectNote } from "@/components/SuspectNote";
@@ -28,6 +29,7 @@ const TONE: Record<string, StatusTone> = { done: "teal", in_progress: "amber", n
 
 function Detail() {
   const { t, lang } = useLang();
+  const confirm = useConfirm();
   const router = useRouter();
   const { classroomId, sequenceId } = useParams<{ classroomId: string; sequenceId: string }>();
   const [d, setD] = useState<SequenceDetail | null>(null);
@@ -105,11 +107,11 @@ function Detail() {
 
       {d.can_manage && d.status === "open" && (
         <div className="mt-8 flex flex-wrap gap-4">
-          <Button variant="secondary" onClick={async () => { if (window.confirm(t("seq.close.confirm"))) { await api.sequenceClose(sequenceId); load(); } }}>
+          <Button variant="secondary" onClick={async () => { if (await confirm({ body: t("seq.close.confirm") })) { await api.sequenceClose(sequenceId); load(); } }}>
             {t("seq.close")}
           </Button>
           <button type="button" className="text-sm font-semibold text-sand-600 hover:underline"
-            onClick={async () => { if (window.confirm(t("seq.cancel.confirm"))) { await api.sequenceCancel(sequenceId); router.push(back); } }}>
+            onClick={async () => { if (await confirm({ body: t("seq.cancel.confirm"), danger: true })) { await api.sequenceCancel(sequenceId); router.push(back); } }}>
             {t("seq.cancel")}
           </button>
         </div>

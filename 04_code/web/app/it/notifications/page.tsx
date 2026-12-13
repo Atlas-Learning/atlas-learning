@@ -123,6 +123,8 @@ function WeeklyPlan() {
           {state === "saved" ? t("mail.saved") : state === "error" ? t("mail.error")
             : same ? fill(t("it5.weekly.now"), { when: effective[0], tz: schools[0].effective.timezone }) : null}
         </p>
+        {/* retours test 2 : pas de bouton « Save » attendu — on dit que tout s'enregistre tout de suite */}
+        <p className="text-sm text-sand-500">{t("it5.autosave")}</p>
       </div>
     </ItCard>
   );

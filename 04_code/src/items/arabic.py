@@ -165,6 +165,9 @@ _AR_ALLOWED_CHAR = re.compile(
     "0-9A-Za-z\\s"
     "\u2010-\u2015\u2026\u00A0"  # tirets, ellipse, nbsp
     ".,:;!?%()\\[\\]{}\"'\u00AB\u00BB_+\\-\u2212\u00D7\u00F7*/=<>\u2264\u2265\u00B0"  # \u2212 = « − » des énoncés
+    # banques K-12 (retours test 2) : notation scientifique légitime — indices et exposants
+    # (H₂O, m²), flèches de réaction (→ ⇌), √, π, ≠, ≈, ∞, case vide □
+    "\u00B2\u00B3\u00B9\u2070-\u209F\u2192\u21CC\u221A\u03C0\u2260\u2248\u221E\u25A1"
     "]"
 )
 
@@ -193,7 +196,16 @@ def ar_content_suspect_glyphs(content_ar: Optional[dict]) -> List[str]:
     return seen
 
 
-def ar_fidelity_errors(content_en: dict, content_ar: Optional[dict]) -> List[str]:
+# Matières où des mots latins sont le contenu lui-même (retours test 2) : la langue anglaise
+# étudiée, le code informatique, les symboles et unités scientifiques (H2O, NaCl, m/s, kg).
+LATIN_IS_CONTENT = frozenset({"ENG", "ICT", "CHE", "PHY", "BIO", "SCI", "HSC"})
+
+
+def latin_check_applies(subject: Optional[str]) -> bool:
+    return (subject or "").upper() not in LATIN_IS_CONTENT
+
+
+def ar_fidelity_errors(content_en: dict, content_ar: Optional[dict], subject: Optional[str] = None) -> List[str]:
     """Liste des défauts de fidélité EN↔AR (vide = fidèle). Gate G3 (revue 2026-07-12).
 
     Agrège tous les checks déterministes : nombres answer/options, nombres du stem
@@ -211,7 +223,7 @@ def ar_fidelity_errors(content_en: dict, content_ar: Optional[dict]) -> List[str
     if not ar_mcq_structure_ok(content_en, content_ar):
         errs.append("structure MCQ incohérente (réponse absente des options, "
                     "nombre d'options différent, ou position de la bonne réponse décalée)")
-    latin = ar_content_latin_tokens(content_ar)
+    latin = ar_content_latin_tokens(content_ar) if latin_check_applies(subject) else []
     if latin:
         errs.append(f"tokens latins résiduels : {latin}")
     glyphs = ar_content_suspect_glyphs(content_ar)

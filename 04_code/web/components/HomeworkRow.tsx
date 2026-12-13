@@ -26,7 +26,7 @@ export function HomeworkRow({ hw, classroomId }: { hw: HomeworkSummary; classroo
           {hw.answered > 0 && <span className="text-sand-500"> · {fill(t("hw.correct.pct"), { p: Math.round((hw.correct / hw.answered) * 100) })}</span>}
         </p>
       </div>
-      <div className="mt-2 h-2 overflow-hidden rounded-full bg-sand-100" data-ltr aria-hidden>
+      <div className="mt-2 h-2 overflow-hidden rounded-full bg-sand-100" aria-hidden>
         <span className="block h-full rounded-full bg-brand-600" style={{ width: `${pct}%` }} />
       </div>
     </li>

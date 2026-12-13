@@ -4,6 +4,8 @@ déterministe ; l'éducation islamique passe par une relecture experte (pas de v
 import collections
 
 import pytest
+from sqlalchemy import select
+from src.models.base import ItemStatus
 
 from src.items import review, subject_bank
 from src.models.item import Item
@@ -74,5 +76,21 @@ def test_subject_without_measured_questions_offers_no_checkin_or_homework():
         cls.subject = "MATH"; s.commit()             # retour aux maths : tout redevient possible
         me = client.get("/me", headers=auth(ids["t4a"])).json()
         assert next(c for c in me["classrooms"] if c["id"] == str(cls.id))["measurable"] is True
+    finally:
+        teardown()
+
+
+def test_islamic_education_bank_refuses_batch_approval():
+    """Retours test 2 : la case « approuver aussi les questions non relues par l'IA » ne doit
+    jamais faire passer l'éducation islamique en lot."""
+    from tests.phase_d_fixtures import auth, build, teardown
+    client, ids, s = build()
+    try:
+        seed_subject(s, "ISL")
+        r = client.post("/ops/banks/ISL/approve", json={"include_unchecked": True}, headers=auth(ids["sup"]))
+        assert r.status_code == 409
+        assert client.get("/ops/banks/ISL", headers=auth(ids["sup"])).json()["expert_review"] is True
+        assert not any(it.status != ItemStatus.AI_GENERATED for it in s.execute(select(Item)).scalars()
+                       if (it.provenance or {}).get("subject") == "ISL")
     finally:
         teardown()

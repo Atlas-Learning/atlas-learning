@@ -109,8 +109,12 @@ def super_schools_ep(subject: str = "MATH", ctx: UserContext = Depends(get_conte
         classes = _classes(s, sch.id, subject)
         if not classes and subject != DEFAULT_SUBJECT:
             continue  # une école sans classe de cette matière n'est pas proposée
-        n_students = s.execute(select(func.count()).select_from(Student)
-                               .where(Student.school_id == sch.id, Student.deleted_at.is_(None))).scalar() or 0
+        # élèves des classes de CETTE matière (retours test 2 : le total de l'école s'affichait
+        # sous « 1 class » en arabe)
+        ids: set = set()
+        for c in classes:
+            ids.update(_class_student_ids(s, c.id))
+        n_students = len(ids)
         rows.append({
             "id": str(sch.id), "name": sch.name, "country": sch.country,
             "organization": {"id": str(org.id), "name": org.name} if org else None,
@@ -168,8 +172,19 @@ def super_context_ep(classroom_id: uuid.UUID, student_id: Optional[uuid.UUID] = 
         payload["student"] = {"id": str(st.id), "display_name": student_display_name(st)}
         log_action(s, action="super.open_student", school_id=sch.id, user_id=ctx.user_id,
                    resource_type="student", resource_id=st.id, details={"classroom_id": str(cls.id)})
-    else:
+    elif not _opened_recently(s, ctx.user_id, cls.id):
+        # une ouverture = une ligne (retours test 2 : l'écran appelle ce contexte plusieurs fois)
         log_action(s, action="super.open_classroom", school_id=sch.id, user_id=ctx.user_id,
                    resource_type="classroom", resource_id=cls.id)
     s.commit()
     return payload
+
+
+def _opened_recently(s: Session, user_id, classroom_id, seconds: int = 120) -> bool:
+    from datetime import timedelta
+    from src.models.audit import AuditLog
+    from src.models.base import utcnow
+    return s.execute(select(AuditLog.id).where(
+        AuditLog.action == "super.open_classroom", AuditLog.user_id == user_id,
+        AuditLog.resource_id == classroom_id,
+        AuditLog.created_at >= utcnow() - timedelta(seconds=seconds)).limit(1)).first() is not None

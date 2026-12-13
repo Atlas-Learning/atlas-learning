@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { AppShell, useMe } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
+import { useConfirm } from "@/components/ConfirmDialog";
 import { Button, ErrorPanel, Loading, PageHeader, StatusPill } from "@/components/ui";
 import { BackLink } from "@/components/BackLink";
 import { Card, Field, HistoryList, MembershipList, ShortId } from "@/components/Console";
@@ -23,6 +24,7 @@ export default function ConsolePersonPage({ params }: { params: { id: string } }
 
 function PersonView({ id }: { id: string }) {
   const { t, lang } = useLang();
+  const confirm = useConfirm();
   const me = useMe();
   const [p, setP] = useState<ConsolePerson | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -37,7 +39,7 @@ function PersonView({ id }: { id: string }) {
   const self = me?.email === p.email;
 
   async function lock(locked: boolean) {
-    if (locked && !window.confirm(t("console.lock.confirm"))) return;
+    if (locked && !(await confirm({ body: t("console.lock.confirm"), danger: true }))) return;
     setBusy(true); setActionError(null);
     try {
       setP(await api.consoleLock(id, locked));

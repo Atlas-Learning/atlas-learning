@@ -4,12 +4,14 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AppShell, useMe } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
+import { useConfirm } from "@/components/ConfirmDialog";
 import { MathText } from "@/components/MathText";
 import { Figure } from "@/components/Figure";
 import { Button, ErrorPanel, PageHeader, buttonClass, cx } from "@/components/ui";
 import { BackLink } from "@/components/BackLink";
 import { api } from "@/lib/api";
 import { fill, type DictKey } from "@/lib/i18n";
+import { gradeLabel } from "@/lib/grade";
 import { checkText } from "@/lib/checks";
 import type { GraphNode, ItemFigure, SchoolItemCheck, SchoolItemFormat } from "@/lib/types";
 
@@ -30,6 +32,7 @@ const FORMATS: SchoolItemFormat[] = ["MCQ", "NUMERIC", "SHORT"];
 
 function Builder() {
   const { t, lang } = useLang();
+  const confirm = useConfirm();
   const me = useMe();
   const router = useRouter();
   const search = useSearchParams();
@@ -167,14 +170,19 @@ function Builder() {
     }
   }
 
-  const label = (n: GraphNode) => `${fill(t("profile.grade"), { g: n.grade })} · ${lang === "ar" ? n.label_ar : n.label_en}`;
+  const label = (n: GraphNode) => `${gradeLabel(t, n.grade)} · ${lang === "ar" ? n.label_ar : n.label_en}`;
   const INPUT = "min-h-[44px] w-full rounded-xl bg-white px-4 py-2.5 text-[15px] text-sand-800 ring-1 ring-sand-300 outline-none focus:ring-2 focus:ring-brand-600";
   const LABEL = "mb-2 block text-[15px] font-semibold text-sand-800";
   const canSave = !!schoolId && !!competencyId && !blocking && !busy && editLoaded;
 
   return (
     <div>
-      <div className="mb-6"><BackLink href="/teacher/lessons">{t("library.title")}</BackLink></div>
+      {/* retours test 2 : le lien retour prévient aussi avant d'abandonner un brouillon */}
+      <div className="mb-6"><BackLink onClick={async () => {
+        const dirty = !!(stemEn.trim() || answer.trim() || optionsText.trim() || stemAr.trim());
+        if (dirty && !(await confirm({ body: t("builder.cancel.confirm") }))) return;
+        router.push("/teacher/lessons");
+      }}>{t("library.title")}</BackLink></div>
       <PageHeader title={t(editId ? "builder.title.edit" : "builder.title")} />
       {error && <div className="mb-6"><ErrorPanel detail={error} /></div>}
 
@@ -305,9 +313,9 @@ function Builder() {
           <div className="border-t border-sand-200 pt-6">
             <div className="flex flex-wrap items-center gap-4">
               <Button onClick={save} disabled={!canSave}>{t("builder.save")}</Button>
-              <Button variant="text" onClick={() => {
+              <Button variant="text" onClick={async () => {
                 const dirty = !!(stemEn.trim() || answer.trim() || optionsText.trim() || stemAr.trim());
-                if (dirty && !window.confirm(t("builder.cancel.confirm"))) return;
+                if (dirty && !(await confirm({ body: t("builder.cancel.confirm") }))) return;
                 router.push("/teacher/lessons");
               }}>{t("builder.cancel")}</Button>
             </div>

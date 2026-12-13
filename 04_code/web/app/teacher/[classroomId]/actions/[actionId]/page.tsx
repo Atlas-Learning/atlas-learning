@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AppShell, useMe } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
+import { useConfirm } from "@/components/ConfirmDialog";
 import { Button, ErrorPanel, Legend, Loading, PageHeader, StatusPill, cx } from "@/components/ui";
 import { BackLink } from "@/components/BackLink";
 import { api, ApiError } from "@/lib/api";
@@ -25,6 +26,7 @@ export default function ActionPage({ params }: { params: { classroomId: string; 
 
 function ActionView({ classroomId, actionId }: { classroomId: string; actionId: string }) {
   const { t, lang } = useLang();
+  const confirm = useConfirm();
   const me = useMe();
   const router = useRouter();
   // F2 : le super admin agit comme l'enseignant de la classe (l'API l'autorise, l'ouverture est journalisée).
@@ -70,7 +72,7 @@ function ActionView({ classroomId, actionId }: { classroomId: string; actionId: 
 
   async function taught() {
     // H14 : confirmation ; l'annulation reste possible tant que le re-check n'a pas commencé.
-    if (!window.confirm(t("group.taught.confirm"))) return;
+    if (!(await confirm({ body: t("group.taught.confirm"), confirmLabel: t("group.taught") }))) return;
     setBusy("taught");
     try {
       const r = await api.planActionDone(action!.id);

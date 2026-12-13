@@ -70,7 +70,9 @@ def test_content_level_scan_covers_stem_options_answer():
 def test_suspect_glyphs_detects_encoding_corruption():
     # cas réels trouvés en banque : nombres remplacés par des glyphes grecs/combinants
     assert ar_suspect_glyphs("أي أكبر بين ±̆ أو ±̄؟") == ["±", "\u0306", "\u0304"]
-    assert ar_suspect_glyphs("تحويل 2πα إلى كسر غير صحيح.") == ["π", "α"]
+    # π est une notation admise depuis les banques K-12 (aire du cercle) : la corruption reste
+    # détectée par le glyphe grec voisin
+    assert ar_suspect_glyphs("تحويل 2πα إلى كسر غير صحيح.") == ["α"]
     assert ar_suspect_glyphs("مقارنة بـ ±Ⓒ، الكسر ⅒⅖ هو…") == ["±", "Ⓒ", "⅒", "⅖"]
 
 
@@ -83,7 +85,7 @@ def test_suspect_glyphs_clean_arabic_content_passes():
 
 def test_content_suspect_glyphs_covers_all_fields():
     content = {"stem": "سليم", "options": ["1/2", "±̆"], "answer": "πα"}
-    assert ar_content_suspect_glyphs(content) == ["±", "\u0306", "π", "α"]
+    assert ar_content_suspect_glyphs(content) == ["±", "\u0306", "α"]
     assert ar_content_suspect_glyphs(None) == []
 
 
@@ -108,3 +110,8 @@ if __name__ == "__main__":
         fn()
         print(f"  PASS {fn.__name__}")
     print(f"\n{len(fns)} tests OK")
+
+
+def test_science_notation_is_not_corruption():
+    """Retours test 2 : formules de chimie, racine carrée, π, case vide — notation légitime."""
+    assert ar_suspect_glyphs("الماء H₂O، والتفاعل 2H₂ + O₂ → 2H₂O، و √9 = 3، ومساحة الدائرة π × r²، و 7 + □ = 8") == []

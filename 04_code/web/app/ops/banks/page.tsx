@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
+import { useConfirm } from "@/components/ConfirmDialog";
 import { Button, ErrorPanel, Loading, PageHeader, StatRow, StatusPill, cx } from "@/components/ui";
 import { api, ApiError, type BankDetail, type BankRow } from "@/lib/api";
 import { DICT, fill, type DictKey } from "@/lib/i18n";
@@ -22,6 +23,7 @@ const COUNTRIES = ["AE", "SA", "QA", "OM", "KW", "BH"] as const;
 
 function Banks() {
   const { t, lang } = useLang();
+  const confirm = useConfirm();
   const [banks, setBanks] = useState<BankRow[] | null>(null);
   const [code, setCode] = useState<string | null>(null);
   const [detail, setDetail] = useState<BankDetail | null>(null);
@@ -81,7 +83,7 @@ function Banks() {
 
           {/* Les quatre étapes, dans l'ordre. */}
           <ol className="mb-8 grid gap-4 lg:grid-cols-4">
-            <Step n={1} title={t("banks.step.load")} body={t("banks.step.load.body")}>
+            <Step n={1} title={t("banks.step.load")} body={detail.can_seed ? t("banks.step.load.body") : t("banks.step.load.super")}>
               {detail.can_seed && (
                 <Button variant="secondary" disabled={!!busy} onClick={() => run("seed", async () => {
                   const r = await api.bankSeed(detail.code);
@@ -95,24 +97,31 @@ function Banks() {
                 return fill(t("banks.ai.done"), { ok: r.ok, fix: r.fix });
               })}>{t("banks.ai.run")}</Button>
             </Step>
+            {detail.expert_review ? (
+              <li className="rounded-2xl bg-gold-50 p-5 ring-1 ring-gold-200 lg:col-span-2">
+                <p className="font-semibold text-sand-800">{t("banks.expert.title")}</p>
+                <p className="mt-2 text-[15px] text-sand-700">{t("banks.expert.body")}</p>
+              </li>
+            ) : <>
             <Step n={3} title={t("banks.step.approve")} body={fill(t("banks.step.approve.body"), { ok: sum?.ai_ok ?? 0, fix: sum?.ai_fix ?? 0 })}>
               <label className="mb-3 flex items-start gap-2 text-sm text-sand-800">
                 <input type="checkbox" className="mt-0.5" checked={includeUnchecked} onChange={(e) => setIncludeUnchecked(e.target.checked)} />
                 {t("banks.approve.unchecked")}
               </label>
               <Button disabled={!!busy || toApprove <= 0} onClick={() => run("approve", async () => {
-                if (!window.confirm(fill(t("banks.approve.confirm"), { n: toApprove }))) return "";
+                if (!(await confirm({ body: fill(t("banks.approve.confirm"), { n: toApprove }) }))) return "";
                 const r = await api.bankApprove(detail.code, includeUnchecked);
                 return fill(t("banks.approve.done"), { n: r.approved, s: r.skipped });
               })}>{fill(t("banks.approve"), { n: Math.max(0, toApprove) })}</Button>
             </Step>
             <Step n={4} title={t("banks.step.live")} body={t("banks.step.live.body")}>
               <Button disabled={!!busy || st("human_reviewed") === 0} onClick={() => run("live", async () => {
-                if (!window.confirm(fill(t("banks.live.confirm"), { n: st("human_reviewed") }))) return "";
+                if (!(await confirm({ body: fill(t("banks.live.confirm"), { n: st("human_reviewed") }) }))) return "";
                 const r = await api.bankActivate(detail.code);
                 return fill(t("banks.live.done"), { n: r.activated });
               })}>{fill(t("banks.live"), { n: st("human_reviewed") })}</Button>
             </Step>
+            </>}
           </ol>
 
           {detail.to_fix.length > 0 && (

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
+import { useConfirm } from "@/components/ConfirmDialog";
 import { Button, ErrorPanel, Loading, PageHeader, StatRow, StatusPill, type StatusTone } from "@/components/ui";
 import { BackLink } from "@/components/BackLink";
 import { api, ApiError, type HomeworkDetail, type HomeworkStatus } from "@/lib/api";
@@ -25,6 +26,7 @@ const KEY: Record<HomeworkStatus, DictKey> = { done: "hw.status.done", in_progre
 
 function Detail({ classroomId, homeworkId }: { classroomId: string; homeworkId: string }) {
   const { t, lang } = useLang();
+  const confirm = useConfirm();
   const router = useRouter();
   const [hw, setHw] = useState<HomeworkDetail | null>(null);
   const [canCancel, setCanCancel] = useState(false);
@@ -42,7 +44,7 @@ function Detail({ classroomId, homeworkId }: { classroomId: string; homeworkId: 
   if (!hw) return <Loading label={t("common.loading")} />;
   const skills = hw.competencies.map((c) => (lang === "ar" ? c.label_ar : c.label_en)).join(" · ");
   async function cancel() {
-    if (!window.confirm(t("hw.cancel.confirm"))) return;
+    if (!(await confirm({ body: t("hw.cancel.confirm"), danger: true }))) return;
     try {
       await api.homeworkCancel(homeworkId);
       router.push(`/teacher/${classroomId}/homework`);
@@ -129,7 +131,7 @@ function Detail({ classroomId, homeworkId }: { classroomId: string; homeworkId: 
                   <Link href={`/teacher/${classroomId}/s/${s.student_id}`} className="text-brand-600 hover:underline">{s.display_name}</Link>
                 </td>
                 <td className="py-3 pe-4"><StatusPill tone={TONE[s.status]}>{t(KEY[s.status])}</StatusPill></td>
-                <td className="py-3 text-end tabular-nums text-sand-800">{s.answered ? fill(t("evidence.of"), { a: s.correct, n: s.answered }) : "—"}</td>
+                <td className="py-3 text-end tabular-nums text-sand-800">{s.answered ? fill(t("hw.cell.correct"), { a: s.correct, n: s.answered }) : "—"}</td>
               </tr>
             ))}
           </tbody>

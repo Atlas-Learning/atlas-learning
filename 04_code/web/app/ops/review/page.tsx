@@ -61,12 +61,14 @@ function ReviewView() {
   if (!queue) return <Loading label={t("common.loading")} />;
 
   const items = queue.groups.flatMap((g) => g.items);
+  // Retours test 2 : le titre donne le vrai total de la source (la liste est limitée à 500).
+  const total = Math.max(queue.counts[source] ?? items.length, items.length);
   return (
     <div>
       <PageHeader
         eyebrow={t("review.eyebrow")}
-        title={items.length === 0 ? t("review.headline.none") : fill(t("review.headline"), { n: items.length })}
-        subtitle={t("review.subtitle2")}
+        title={total === 0 ? t("review.headline.none") : fill(t(total === 1 ? "review.headline.one" : "review.headline"), { n: total })}
+        subtitle={items.length < total ? `${t("review.subtitle2")} ${fill(t("review.shown"), { k: items.length })}` : t("review.subtitle2")}
       />
 
       {/* Filtres par source, avec compteurs globaux : un seul actif. */}
@@ -210,7 +212,7 @@ function Detail({ itemId, onChanged }: { itemId: string; onChanged: () => void }
       case "quarantine_template":
         return run(async () => {
           const r = await api.opsTemplateQuarantine(d.template!, reason || undefined);
-          setNotice(t("review.quarantine.result").replace("{n}", String(r.quarantined.length)));
+          setNotice(fill(t("review.quarantine.result"), { n: r.quarantined.length }));
         }, a);
       case "regenerate":
         return run(async () => {

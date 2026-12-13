@@ -231,7 +231,7 @@ def validate_arabic(session: Session, item: Item, *, linguist: str) -> Item:
     if not item.content_ar:
         raise InvalidTransition("Pas de content_ar à valider.")
     ItemContent.model_validate(item.content_ar)
-    errors = ar_fidelity_errors(item.content_en, item.content_ar)
+    errors = ar_fidelity_errors(item.content_en, item.content_ar, (item.provenance or {}).get("subject"))
     if errors:
         raise InvalidTransition(
             "Validation AR refusée — défauts de fidélité EN↔AR : " + " ; ".join(errors)

@@ -9,6 +9,7 @@ import { SubjectTabs } from "@/components/SubjectTabs";
 import { Button, EmptyState, ErrorPanel, Legend, Loading, PageHeader, SHOW_FIRST, ShowAll, StatusPill, Tabs, cx } from "@/components/ui";
 import { api } from "@/lib/api";
 import { fill } from "@/lib/i18n";
+import { gradeLabel } from "@/lib/grade";
 import type { DepartmentReview, DeptAction, DeptRootCause } from "@/lib/types";
 
 // C1 · Revue de département — refonte G4 (maquette v2 « coordinateur-revue-de-departement »). Un niveau, un mois : causes racines communes × classes
@@ -130,7 +131,7 @@ function Review({
   return (
     <>
       <PageHeader
-        eyebrow={`${t("department.grade")} ${grade} · ${t("department.title")}`}
+        eyebrow={`${gradeLabel(t, grade)} · ${t("department.title")}`}
         title={headline}
         subtitle={fill(t("department.summary"), {
           classes: data.classes.length,
@@ -155,7 +156,7 @@ function Review({
       <SubjectTabs subjects={data.subjects} value={subject} onChange={setSubject} />
       {grades.length > 1 && (
         <Tabs
-          tabs={grades.map((g) => ({ key: String(g), label: `${t("department.grade")} ${g}` }))}
+          tabs={grades.map((g) => ({ key: String(g), label: gradeLabel(t, g) }))}
           active={String(grade)}
           onChange={(g) => onGo(Number(g))}
         />

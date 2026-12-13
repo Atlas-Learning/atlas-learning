@@ -1,3 +1,4 @@
+import { translate, type DictKey } from "@/lib/i18n";
 // Client API minimal. Le token Bearer est stocké en localStorage (démo MVP).
 // Toutes les requêtes passent par /api/* (proxy Next → FastAPI), donc same-origin.
 
@@ -63,17 +64,38 @@ import type {
 
 const TOKEN_KEY = "atlas.token";
 
+// Une session par onglet (retours test 2) : l'onglet garde le compte avec lequel il a été ouvert
+// (sessionStorage), même si un autre onglet se connecte avec un autre compte. Un onglet neuf reprend
+// le dernier compte connecté (localStorage). Permet l'enseignant et l'élève côte à côte.
 export function getToken(): string | null {
   if (typeof window === "undefined") return null;
-  return window.localStorage.getItem(TOKEN_KEY);
+  const own = window.sessionStorage.getItem(TOKEN_KEY);
+  if (own) return own;
+  const last = window.localStorage.getItem(TOKEN_KEY);
+  if (last) window.sessionStorage.setItem(TOKEN_KEY, last);
+  return last;
 }
 
 export function setToken(token: string) {
+  window.sessionStorage.setItem(TOKEN_KEY, token);
   window.localStorage.setItem(TOKEN_KEY, token);
 }
 
 export function clearToken() {
+  window.sessionStorage.removeItem(TOKEN_KEY);
   window.localStorage.removeItem(TOKEN_KEY);
+}
+
+/** Retours test 2 : les refus et erreurs serveur (messages techniques en français) deviennent une
+ * phrase claire dans la langue de l'utilisateur. Les erreurs de validation (400, 422) gardent
+ * leur détail, qui dit ce qu'il faut corriger. */
+function friendlyDetail(status: number, raw: string): string {
+  const key = status === 401 ? "error.signin" : status === 403 ? "error.forbidden" : status === 404 ? "error.notfound"
+    : status === 409 ? "error.conflict" : status >= 500 ? "error.server" : null;
+  if (!key) return raw;
+  if (typeof window !== "undefined") console.warn(`API ${status}: ${raw}`);
+  const lang = (typeof window !== "undefined" && window.localStorage.getItem("atlas.lang") === "ar") ? "ar" : "en";
+  return translate(key as DictKey, lang);
 }
 
 export class ApiError extends Error {
@@ -100,7 +122,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     } catch {
       /* ignore */
     }
-    throw new ApiError(res.status, detail);
+    throw new ApiError(res.status, friendlyDetail(res.status, detail));
   }
   if (res.status === 204) return undefined as T;
   return res.json() as Promise<T>;
@@ -777,7 +799,7 @@ export interface BankCompetency extends BankSummary {
 export interface BankDetail {
   code: string; subject: { code: string; name_en: string; name_ar: string }; competencies: BankCompetency[];
   to_fix: { id: string; key: string; status: string; stem_en: string; answer_en: string; stem_ar: string | null; issues: string[] }[];
-  summary: BankSummary; ai_available: boolean; can_seed: boolean;
+  summary: BankSummary; ai_available: boolean; can_seed: boolean; expert_review?: boolean;
 }
 
 // Retours de test · lot E

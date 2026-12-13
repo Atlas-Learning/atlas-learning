@@ -55,8 +55,9 @@ def _graph(s: Session, subject: Optional[str] = None, grade: Optional[int] = Non
     if subject:   # F4 : le plan d'une classe ne porte que sur sa matière
         q = q.where(Competency.subject == subject)
     if grade is not None:   # phase H : bande de niveaux de la classe (pas de cause racine en maternelle pour une 4e)
-        from src.api.session_service import GRADE_BAND_ABOVE, GRADE_BAND_BELOW
-        q = q.where(Competency.grade >= grade - GRADE_BAND_BELOW, Competency.grade <= grade + GRADE_BAND_ABOVE)
+        from src.api.session_service import GRADE_BAND_BELOW
+        # retours test 2 : l'étape manquante d'un plan n'est jamais au-dessus du niveau de la classe
+        q = q.where(Competency.grade >= grade - GRADE_BAND_BELOW, Competency.grade <= grade)
     comps = {c.id: c for c in s.execute(q).scalars()}
     code_of = {cid: c.code for cid, c in comps.items()}
     id_of = {c.code: cid for cid, c in comps.items()}

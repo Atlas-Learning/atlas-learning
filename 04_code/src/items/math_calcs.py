@@ -158,10 +158,10 @@ def missing_operand(n, rng, op="+", hi=20):
     def mk(r):
         if op == "+":
             x, y = r.randint(1, hi // 2), r.randint(1, hi // 2)
-            return R(f"What number makes this true?  {x} + ? = {x + y}", f"ما العدد الذي يجعل العبارة صحيحة؟  {x} + ? = {x + y}",
+            return R(f"What number makes this true?  {x} + □ = {x + y}", f"ما العدد الذي يجعل العبارة صحيحة؟  {x} + □ = {x + y}",
                      y, near(y, [x + y, x, x + 2 * y]))
         x, y = r.randint(2, 10), r.randint(2, 10)
-        return R(f"What number makes this true?  ? × {y} = {x * y}", f"ما العدد الذي يجعل العبارة صحيحة؟  ? × {y} = {x * y}",
+        return R(f"What number makes this true?  □ × {y} = {x * y}", f"ما العدد الذي يجعل العبارة صحيحة؟  □ × {y} = {x * y}",
                  x, near(x, [x * y - y, y, x + y]))
     return _collect(n, rng, mk)
 
@@ -205,7 +205,7 @@ def skip_count(n, rng, steps=(2, 5, 10)):
         seq = [a + st * i for i in range(4)]
         ans = a + st * 4
         return R(f"Count on by {st}s: {', '.join(map(fmt, seq))}, … What comes next?",
-                 f"عُدّ بإضافة {st} في كل مرة: {', '.join(map(fmt, seq))}، … ما العدد التالي؟",
+                 f"عُدّ بإضافة {st} في كل مرة: {'، '.join(map(fmt, seq))}، … ما العدد التالي؟",
                  ans, near(ans, [ans + 1, ans - 1, ans + st]))
     return _collect(n, rng, mk)
 
@@ -305,7 +305,7 @@ def distributive(n, rng):
     def mk(r):
         a, b = r.randint(3, 9), r.randint(6, 9)
         c = r.randint(2, b - 2)
-        return R(f"Complete: {a} × {b} = {a} × {c} + {a} × ?", f"أكمل: {a} × {b} = {a} × {c} + {a} × ?",
+        return R(f"Complete: {a} × {b} = {a} × {c} + {a} × □", f"أكمل: {a} × {b} = {a} × {c} + {a} × □",
                  b - c, near(b - c, [b, c, a]))
     return _collect(n, rng, mk)
 
@@ -540,7 +540,7 @@ def mean_median(n, rng):
         r.shuffle(shuffled)
         ds = ", ".join(map(str, shuffled))
         others = [sum(data) // k, data[k // 2], data[-1] - data[0], data[0]]
-        return R(f"Data: {ds}. What is the {lab[0]}?", f"البيانات: {ds}. ما {lab[1]}؟", ans, near(ans, [o for o in others if o != ans]))
+        return R(f"Data: {ds}. What is the {lab[0]}?", f"البيانات: {ds.replace(', ', '، ')}. ما {lab[1]}؟", ans, near(ans, [o for o in others if o != ans]))
     return _collect(n, rng, mk)
 
 
@@ -849,13 +849,13 @@ def sequences(n, rng, kind="arith"):
             a, d, k = r.randint(-10, 20), r.choice([-5, -3, -2, 2, 3, 4, 5, 7]), r.randint(8, 20)
             ans = a + (k - 1) * d
             seq = ", ".join(fmt(a + i * d) for i in range(4))
-            return R(f"The sequence {seq}, … is arithmetic. What is term number {k}?", f"المتتالية {seq}، … حسابية. ما الحد رقم {k}؟",
+            return R(f"The sequence {seq}, … is arithmetic. What is term number {k}?", f"المتتالية {seq.replace(', ', '، ')}، … حسابية. ما الحد رقم {k}؟",
                      ans, near(ans, [a + k * d, a * k, ans - d], positive=False))
         if kind == "geom":
             a, q, k = r.randint(1, 5), r.choice([2, 3]), r.randint(5, 7)
             ans = a * q ** (k - 1)
             seq = ", ".join(fmt(a * q ** i) for i in range(4))
-            return R(f"The sequence {seq}, … is geometric. What is term number {k}?", f"المتتالية {seq}، … هندسية. ما الحد رقم {k}؟",
+            return R(f"The sequence {seq}, … is geometric. What is term number {k}?", f"المتتالية {seq.replace(', ', '، ')}، … هندسية. ما الحد رقم {k}؟",
                      ans, near(ans, [a * q ** k, a * q * k, ans // q]))
         a, d, k = r.randint(1, 10), r.randint(1, 6), r.randint(5, 20)
         ans = k * (2 * a + (k - 1) * d) // 2 if (k * (2 * a + (k - 1) * d)) % 2 == 0 else None

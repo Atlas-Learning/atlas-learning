@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
+import { useConfirm } from "@/components/ConfirmDialog";
 import { Button, ErrorPanel, Loading, PageHeader, SHOW_FIRST, ShowAll, StatusPill } from "@/components/ui";
 import { SchoolToggles, useAdminSchools } from "@/components/ItConsole";
 import { AUDIT_TEXT } from "@/lib/audit";
@@ -182,6 +183,7 @@ function Row({ label, value }: { label: string; value: string }) {
 
 function StudentData() {
   const { t } = useLang();
+  const confirm = useConfirm();
   const [q, setQ] = useState("");
   const [rows, setRows] = useState<AdminStudentRow[] | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
@@ -192,7 +194,7 @@ function StudentData() {
   }
 
   async function erase(r: AdminStudentRow) {
-    if (!window.confirm(fill(t("it2.student.erase.confirm"), { s: r.label }))) return;
+    if (!(await confirm({ body: fill(t("it2.student.erase.confirm"), { s: r.label }), danger: true }))) return;
     await api.adminStudentErase(r.student_id);
     setRows((all) => (all ?? []).filter((x) => x.student_id !== r.student_id));
     setMsg(t("it2.student.erased"));

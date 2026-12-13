@@ -209,13 +209,14 @@ def build_tenant(s: Session, *, n_students: int, rng: random.Random):
     today = utcnow().date()
     # D2/D6 : suivi du pilote (Q8 : critères `{label, status}` sur l'organisation).
     org = Organization(
-        name="Al Noor Education", domain=DOMAIN, seats=80, stage="pilot",
-        plan_label="Pilot · Grade 4 · fractions", pilot_start=today - timedelta(weeks=6),
+        # retours test 2 : places cohérentes avec la démo (≈ 230 élèves, toutes matières)
+        name="Al Noor Education", domain=DOMAIN, seats=300, stage="pilot",
+        plan_label="Pilot · all subjects K-12", pilot_start=today - timedelta(weeks=6),
         pilot_end=today + timedelta(weeks=4),
         pilot_criteria=[
             {"label": "Every Grade 4 class runs a weekly check-in", "status": "on_track"},
             {"label": "At least 10 loops closed (lesson taught, then re-measured)", "status": "met"},
-            {"label": "Arabic interface used by at least one class", "status": "not_started"},
+            {"label": "Arabic interface used by at least one class", "status": "met"},
         ])
     s.add(org); s.flush()
     alnoor = School(name="Al Noor Academy", organization_id=org.id, country="AE", family_mail_enabled=True)
@@ -235,6 +236,7 @@ def build_tenant(s: Session, *, n_students: int, rng: random.Random):
     _membership(s, _user(s, ACCOUNTS["ped"]), Role.PED_ADMIN, school_id=alnoor.id)
     m_coord = _membership(s, _user(s, ACCOUNTS["coord"]), Role.DEPT_LEAD, school_id=alnoor.id)
     s.add(DeptLeadScope(membership_id=m_coord.id, grade=4))
+    s.add(DeptLeadScope(membership_id=m_coord.id, grade=10))   # retours test 2 : sélecteur 4e / 10e
     _membership(s, _user(s, ACCOUNTS["group"]), Role.GROUP_ADMIN, organization_id=org.id)
     t1 = _user(s, ACCOUNTS["teacher"]); _membership(s, t1, Role.TEACHER, school_id=alnoor.id)
     s.add(TeacherClassroom(user_id=t1.id, classroom_id=cls4b.id))
@@ -380,11 +382,19 @@ def simulate_class(s: Session, *, school: School, cls: Classroom, teacher: AppUs
 
 
 def add_flags(s: Session, teacher: AppUser, school: School, rng: random.Random) -> None:
+    # Signalements cohérents avec la question signalée (retours test 2 : un motif tiré au hasard
+    # ne correspondait pas à la question affichée dans la file de revue).
     items = s.execute(select(Item).where(Item.status == ItemStatus.ACTIVE)).scalars().all()
+    items = [it for it in items if (it.provenance or {}).get("generator") == "deterministic"]
     rng.shuffle(items)
-    for it, reason, comment in ((items[0], ItemFlagReason.SEVERAL_CORRECT, "Two options are equivalent (same value)."),
-                                (items[1], ItemFlagReason.UNCLEAR_WORDING, "Students read 'lowest terms' as 'smallest numbers'.")):
-        review.flag_item(s, it, raised_by=teacher.id, reason=reason, comment=comment, school_id=school.id)
+
+    def first(word: str):
+        return next((it for it in items if word in (it.content_en or {}).get("stem", "").lower()), None)
+    for it, reason, comment in (
+            (first("lowest terms"), ItemFlagReason.UNCLEAR_WORDING, "Students read 'lowest terms' as 'smallest numbers'."),
+            (first("compared to 1/2"), ItemFlagReason.UNCLEAR_WORDING, "The sentence stops at 'is…': several students did not know what to choose.")):
+        if it is not None:
+            review.flag_item(s, it, raised_by=teacher.id, reason=reason, comment=comment, school_id=school.id)
     s.commit()
 
 
@@ -642,6 +652,20 @@ def add_subject_classes(s: Session, school, rng: random.Random, *, n_students: i
         simulate_class(s, school=school, cls=cls, teacher=teacher, students=students, weeks=weeks,
                        latent=latent, closure=closure, code_of=code_of, comps=comps, rng=rng, log=log)
     log(f"Classes par matière : {len(SUBJECT_CLASSES)} classes, {n_students} élèves chacune ({SUBJECT_TEACHER}).")
+    # 4B Science (prof@, élèves de 4B) : deux semaines aussi (retours test 2 : la fiche d'un élève
+    # ouverte depuis cette classe affichait « 0 measured », faute de tout historique en sciences).
+    sci = s.execute(select(Classroom).where(Classroom.school_id == school.id, Classroom.name == "4B Science")).scalar_one_or_none()
+    if sci is not None:
+        t1 = s.execute(select(AppUser).where(AppUser.email == ACCOUNTS["teacher"])).scalar_one()
+        sci_students = [s.get(Student, sid) for sid in s.execute(
+            select(StudentClassroom.student_id).where(StudentClassroom.classroom_id == sci.id)).scalars()]
+        comps, code_of, closure = _graph(s, "SCI")
+        band = [c for cid, c in code_of.items() if 3 <= comps[cid].grade <= 4]
+        roots = sorted(band, key=lambda c: (-len(closure(c)), c))[:2]
+        latent = Latent(sci_students, list(code_of.values()), closure, rng, profiles=list(zip(roots, (0.30, 0.25))),
+                        levels=(1150, 1620, 1820))
+        simulate_class(s, school=school, cls=sci, teacher=t1, students=sci_students, weeks=weeks,
+                       latent=latent, closure=closure, code_of=code_of, comps=comps, rng=rng, log=log)
 
 
 def main(argv: Optional[List[str]] = None) -> dict:
@@ -679,6 +703,11 @@ def main(argv: Optional[List[str]] = None) -> dict:
         add_suspect_exercise(s, t1, alnoor, st4b, rng, log=log)     # après la banque K-12 (géométrie)
         add_lycee(s, alnoor, rng, log=log)
         add_subject_classes(s, alnoor, rng, log=log)
+        # comptes créés avant le début du pilote (retours test 2 : « Created 13 December » pour un
+        # enseignant actif depuis le 2 décembre)
+        since = utcnow() - timedelta(weeks=args.weeks + 1)
+        s.execute(update(AppUser).where(AppUser.email.like("%@demo.atlas")).values(created_at=since))
+        s.commit()
         summary = {
             "organization_id": str(org.id), "school_id": str(alnoor.id), "classroom_id": str(cls4b.id),
             "plans": len(s.execute(select(WeeklyPlan)).scalars().all()),

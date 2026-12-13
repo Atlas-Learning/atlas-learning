@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { AppShell } from "@/components/AppShell";
+import { AppShell, useMe } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
+
 import { EmptyState, ErrorPanel, Loading, PageHeader, buttonClass } from "@/components/ui";
 import { SchoolItemRow } from "@/components/SchoolItemRow";
 import { api } from "@/lib/api";
@@ -22,6 +23,15 @@ export default function LibraryPage() {
 
 function Library() {
   const { t } = useLang();
+  const me = useMe();
+  // Retours test 2 : l'assistant n'apparaît que si l'IA est vraiment utilisable (activée par l'IT
+  // de l'école ET clé Atlas valide) ; sans IA, l'import reste possible pour les fichiers CSV/JSON.
+  const [aiOn, setAiOn] = useState(false);
+  const schoolId = me?.schools?.[0]?.id;
+  useEffect(() => {
+    if (!schoolId) return;
+    api.docImportCaps(schoolId).then((c) => setAiOn(!!c.ai)).catch(() => setAiOn(false));
+  }, [schoolId]);
   const [items, setItems] = useState<SchoolItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const load = () => api.schoolItems().then((r) => setItems(r.items)).catch((e) => setError(e.message));
@@ -38,8 +48,8 @@ function Library() {
         subtitle={t("library.subtitle2")}
         actions={
           <div className="flex flex-wrap gap-3">
-            <Link href="/teacher/assistant" className={buttonClass("secondary")}>{t("library.assistant")}</Link>
-            <Link href="/teacher/imports" className={buttonClass("secondary")}>{t("library.import")}</Link>
+            {aiOn && <Link href="/teacher/assistant" className={buttonClass("secondary")}>{t("library.assistant")}</Link>}
+            <Link href="/teacher/imports" className={buttonClass("secondary")}>{aiOn ? t("library.import") : t("library.import.file")}</Link>
             <Link href="/teacher/lessons/new" className={buttonClass("primary")}>{t("library.new")}</Link>
           </div>
         }

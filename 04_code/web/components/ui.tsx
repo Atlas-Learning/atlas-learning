@@ -1,6 +1,7 @@
 "use client";
 
-import { ButtonHTMLAttributes, ReactNode, RefObject, useEffect } from "react";
+import { ButtonHTMLAttributes, ReactNode, RefObject, useEffect, forwardRef } from "react";
+import Link from "next/link";
 import { useLang } from "@/components/LanguageProvider";
 import { fill } from "@/lib/i18n";
 
@@ -67,18 +68,14 @@ export function buttonClass(variant: Variant = "primary", className?: string) {
   );
 }
 
-export function Button({
-  variant = "primary",
-  className,
-  children,
-  ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
-  return (
-    <button className={buttonClass(variant, className)} {...props}>
-      {children}
-    </button>
-  );
-}
+export const Button = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }>(
+  function Button({ variant = "primary", className, children, ...props }, ref) {
+    return (
+      <button ref={ref} className={buttonClass(variant, className)} {...props}>
+        {children}
+      </button>
+    );
+  });
 
 export function Chip({
   children,
@@ -127,11 +124,24 @@ export function EmptyState({ title, body, icon }: { title: string; body: string;
   );
 }
 
+/** Erreur d'une page (retours test 2) : phrase claire, ton neutre (pas de rouge), retour à
+ * l'accueil du compte. */
 export function ErrorPanel({ detail }: { detail: string }) {
   return (
-    <div className="rounded-2xl border border-danger/20 bg-danger/5 px-5 py-4 text-sm text-danger">
-      {detail}
+    <div className="mx-auto mt-10 max-w-lg rounded-2xl bg-white px-6 py-6 text-center ring-1 ring-sand-200" role="alert">
+      <ErrorPanelBody detail={detail} />
     </div>
+  );
+}
+
+function ErrorPanelBody({ detail }: { detail: string }) {
+  const { t } = useLang();
+  return (
+    <>
+      <h2 className="text-lg font-semibold text-sand-800">{t("error.title")}</h2>
+      <p className="mt-2 text-[15px] text-sand-600">{detail}</p>
+      <Link href="/" className={cx(buttonClass("secondary"), "mt-5")}>{t("error.home")}</Link>
+    </>
   );
 }
 

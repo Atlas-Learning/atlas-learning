@@ -55,7 +55,7 @@ from src.notify import weekly_plan as weekly_plan_mail
 from zoneinfo import ZoneInfo
 from src.api import lesson_service
 from src.models.lesson import MiniLesson
-from src.models.plan import PlanAction, WeeklyPlan
+from src.models.plan import PlanAction, PlanStatus, WeeklyPlan
 from datetime import date
 from src.models.base import CheckInKind, CheckInStatus, ProofOutcome
 from src.models.checkin import CheckIn
@@ -1575,7 +1575,8 @@ def _linguist_checks(it: Item) -> list:
     if not ar:
         return [{"key": k, "ok": None, "blocking": k != "glossary", "detail": None}
                 for k in ("numbers", "stem_numbers", "mcq_structure", "latin_tokens", "glyphs", "glossary")]
-    latin = ar_content_latin_tokens(ar)
+    from src.items.arabic import latin_check_applies
+    latin = ar_content_latin_tokens(ar) if latin_check_applies((it.provenance or {}).get("subject")) else []
     glyphs = ar_content_suspect_glyphs(ar)
     gaps = glossary_gaps(en, ar)
     return [
@@ -1930,15 +1931,19 @@ def close_checkin_ep(checkin_id: uuid.UUID, ctx: UserContext = Depends(get_conte
         raise HTTPException(status_code=403, detail="réservé à l'enseignant de cette classe")
     if ci.status == CheckInStatus.SCHEDULED:
         raise HTTPException(status_code=409, detail="check-in planifié, pas encore démarré")
+    before = checkin_service.progress(s, ci) if ci.kind == CheckInKind.FULL else None
     result = checkin_service.close_checkin(s, ci, by=ctx.user_id)
-    plan_id, proof = None, None
+    plan_id, proof, plan_kept = None, None, False
     if not result["already_closed"]:
-        if ci.kind == CheckInKind.FULL:
+        if before is not None and before["has_plan"] and not before["enough_for_plan"]:
+            plan_kept = True     # trop peu d'élèves : le plan en cours reste (retours test 2)
+        elif ci.kind == CheckInKind.FULL:
             plan_id = str(plan_service.generate_plan_for_checkin(s, ci, by=ctx.user_id).id)   # B2
         elif ci.plan_action_id is not None:
             proof = proof_service.compute_proofs(s, ci, by=ctx.user_id)                    # B4
     s.commit()
-    return {**result, "plan_id": plan_id, "proof": proof, "progress": checkin_service.progress(s, ci)}
+    return {**result, "plan_id": plan_id, "plan_kept": plan_kept, "proof": proof,
+            "progress": checkin_service.progress(s, ci)}
 
 
 @app.post("/checkins/{checkin_id}/start")

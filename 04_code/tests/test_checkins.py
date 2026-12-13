@@ -198,7 +198,7 @@ def test_full_loop_26_students_join_anonymous_progress_and_close():
             p = client.get(f"/checkins/{ci['id']}/progress", headers=_auth(ids[who]))
             assert p.status_code == 200
         p = p.json()
-        assert p["counts"] == {"expected": N_STUDENTS, "joined": N_STUDENTS, "in_progress": N_STUDENTS - 1,
+        assert {k: p["counts"][k] for k in ("expected", "joined", "in_progress", "finished", "absent")} == {"expected": N_STUDENTS, "joined": N_STUDENTS, "in_progress": N_STUDENTS - 1,
                                "finished": 1, "absent": 0}
         assert len(p["tiles"]) == N_STUDENTS
         assert all(tuple(sorted(t)) == tuple(sorted(svc.TILE_KEYS)) for t in p["tiles"])
@@ -243,7 +243,7 @@ def test_targeted_checkin_restricts_to_group_and_competencies():
         assert sess.target_competency_ids == [str(ids["comp_a"])]
         assert client.post("/checkins/join", json={"code": code}, headers=_auth(ids["student_users"][10])).status_code == 403
         p = client.get(f"/checkins/{r.json()['id']}/progress", headers=_auth(ids["teacher"])).json()
-        assert p["counts"] == {"expected": 5, "joined": 1, "in_progress": 1, "finished": 0, "absent": 4}
+        assert {k: p["counts"][k] for k in ("expected", "joined", "in_progress", "finished", "absent")} == {"expected": 5, "joined": 1, "in_progress": 1, "finished": 0, "absent": 4}
         _no_pii(p, ids["students"])
         # targeted sans compétence → 400 ; full avec membres → 400
         assert client.post(f"/classrooms/{ids['cls']}/checkins", json={"kind": "targeted"}, headers=_auth(ids["teacher"])).status_code == 400

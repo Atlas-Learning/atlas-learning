@@ -105,7 +105,8 @@ def bank_detail_ep(code: str, ctx: UserContext = Depends(get_context), s: Sessio
                "issues": ((it.provenance or {}).get("ai_review") or {}).get("issues", [])}
               for it in items if _verdict(it) == "fix" and it.status == ItemStatus.AI_GENERATED]
     return {"code": code, "subject": bank["subject"], "competencies": rows, "to_fix": to_fix,
-            "summary": _summary(items), "ai_available": ai.available(s), "can_seed": is_super(ctx)}
+            "summary": _summary(items), "ai_available": ai.available(s), "can_seed": is_super(ctx),
+            "expert_review": bool(bank["subject"].get("expert_review"))}
 
 
 @router.post("/ops/banks/{code}/seed")
@@ -149,6 +150,10 @@ def bank_approve_ep(code: str, body: BatchIn, ctx: UserContext = Depends(get_con
     human_reviewed). Par défaut seulement celles que l'IA a jugées « ok »."""
     _staff(ctx)
     bank = _bank_or_404(code)
+    # Éducation islamique (`expert_review`) : jamais d'approbation en lot, même partielle — chaque
+    # question est relue une à une par une personne qualifiée (retours test 2).
+    if bank["subject"].get("expert_review"):
+        raise HTTPException(status_code=409, detail="banque à relecture qualifiée : pas d'approbation en lot")
     done, skipped = 0, 0
     for it in _items(s, bank, body.competency_codes):
         if it.status != ItemStatus.AI_GENERATED:

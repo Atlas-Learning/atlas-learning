@@ -99,6 +99,8 @@ function RostersView() {
             <p className="text-[15px] text-sand-500">
               {t("it5.curriculum.shown")} <span className="font-semibold text-sand-800">{frameworkName(cur, cur.curriculum_view, lang, t)}</span>
             </p>
+            {/* retours test 2 : « neutre » ici, « UAE curriculum » chez l'enseignant — on dit pourquoi */}
+            {cur.curriculum_view === "ATLAS" && <p className="mt-2 text-[15px] text-sand-500">{t("curriculum.fw.atlas.note")}</p>}
             {cur.configured_view && cur.configured_view !== cur.curriculum_view && (
               <p className="mt-2 text-[15px] text-gold-700">{t("curriculum.configured.draft")} <span data-ltr>({cur.configured_view})</span></p>
             )}

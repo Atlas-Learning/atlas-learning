@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
+import { fill } from "@/lib/i18n";
 import { Button, Card, Chip, EmptyState, ErrorPanel, Loading, SectionTitle, cx } from "@/components/ui";
 import { api } from "@/lib/api";
 import type { ArCoverage, ArItem } from "@/lib/types";
@@ -58,11 +59,11 @@ function ArabicConsole() {
           <span className="num text-sm font-semibold text-sand-800">
             {coverage.ar_validated}{" "}
             <span className="font-normal text-sand-500">
-              {t("ar.coverage.of").replace("{n}", String(coverage.total_items))}
+              {fill(t("ar.coverage.of"), { n: coverage.total_items })}
             </span>
           </span>
         </div>
-        <div className="h-2.5 w-full overflow-hidden rounded-full bg-sand-100" data-ltr>
+        <div className="h-2.5 w-full overflow-hidden rounded-full bg-sand-100">
           <div className="bar-fill h-full rounded-full bg-mastered" style={{ width: `${pct}%` }} />
         </div>
       </Card>

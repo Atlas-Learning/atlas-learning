@@ -62,10 +62,23 @@ def _class_grade(s: Session, st: Student) -> Optional[int]:
 
 
 def _in_class_this_week(s: Session, student_id: uuid.UUID, root_id: uuid.UUID, today: date) -> bool:
+    """Vrai seulement si le plan EN COURS d'une classe de l'élève (le plus récent, au plus vieux de
+    la semaine passée) le met dans un groupe sur cette étape (retours test 2 : un plan d'une autre
+    semaine, ou d'une autre classe, faisait dire « travaillé en classe cette semaine »)."""
+    from src.models.org import StudentClassroom
     week = week_start_of(today)
-    plans = [p.id for p in s.execute(select(WeeklyPlan).where(WeeklyPlan.status == PlanStatus.ACTIVE,
-                                                              WeeklyPlan.week_start >= week - timedelta(days=7),
-                                                              WeeklyPlan.week_start <= week)).scalars()]
+    class_ids = list(s.execute(select(StudentClassroom.classroom_id)
+                               .where(StudentClassroom.student_id == student_id)).scalars())
+    if not class_ids:
+        return False
+    plans = []
+    for cid in class_ids:
+        latest = s.execute(select(WeeklyPlan).where(WeeklyPlan.status == PlanStatus.ACTIVE,
+                                                    WeeklyPlan.classroom_id == cid,
+                                                    WeeklyPlan.week_start <= week)
+                           .order_by(WeeklyPlan.week_start.desc()).limit(1)).scalar_one_or_none()
+        if latest is not None and latest.week_start >= week - timedelta(days=7):
+            plans.append(latest.id)
     if not plans:
         return False
     for a in s.execute(select(PlanAction).where(PlanAction.plan_id.in_(plans),

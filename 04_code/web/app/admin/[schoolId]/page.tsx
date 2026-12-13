@@ -47,7 +47,9 @@ function Dashboard({ schoolId }: { schoolId: string }) {
   const taught = new Set(data.classes.map((c) => c.grade).filter((g): g is number => g != null));
   const weakest = comps.find((c) => c.n_measured >= MIN_MEASURED && c.grade != null && taught.has(c.grade));
   // H6 : la liste suit le titre (niveaux enseignés) ; « Show all grades » montre le reste
-  const inTaught = comps.filter((c) => c.grade != null && taught.has(c.grade));
+  // Retours test 2 : par défaut, la liste ne montre que les compétences mesurées sur assez d'élèves,
+  // comme le titre ; sinon une compétence à 0 % mesurée sur un seul élève contredisait le titre.
+  const inTaught = comps.filter((c) => c.grade != null && taught.has(c.grade) && c.n_measured >= MIN_MEASURED);
   const listed = all || inTaught.length === 0 ? comps : inTaught;
   const shown = all ? comps : listed.slice(0, SHOW_FIRST);
   const anyEstimated = comps.some((c) => (c.n_estimated ?? 0) > 0);
@@ -81,7 +83,7 @@ function Dashboard({ schoolId }: { schoolId: string }) {
               {shown.map((c) => (
                 <li key={c.code} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_auto]">
                   <span className="text-[15px] text-sand-800">{label(c)}{c.grade != null && <span className="ms-2 text-xs text-sand-500">{t("evidence.col.grade")} {c.grade}</span>}</span>
-                  <span className="col-span-2 row-start-2 h-2.5 overflow-hidden rounded-full bg-sand-100 sm:col-span-1 sm:row-start-auto" data-ltr>
+                  <span className="col-span-2 row-start-2 h-2.5 overflow-hidden rounded-full bg-sand-100 sm:col-span-1 sm:row-start-auto">
                     <span className="block h-full rounded-full bg-teal-500" style={{ width: `${Math.round(c.mastery_rate * 100)}%` }} />
                   </span>
                   <span className="text-end">

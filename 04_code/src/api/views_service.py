@@ -207,7 +207,7 @@ def _attach_standard(entry: dict, competency_code: str, crosswalk: Optional[dict
     return entry
 
 
-def _code_maps(s: Session, subject: Optional[str] = None, grade: Optional[int] = None):
+def _code_maps(s: Session, subject: Optional[str] = None, grade: Optional[int] = None, above: Optional[int] = None):
     """Tables de correspondance des compétences ; `subject` (F4) les limite à une matière — les
     vues de classe ignorent alors d'elles-mêmes les compétences des autres matières. `grade`
     (phase H, maths K-12) les limite à la bande de niveaux de la classe : le diagnostic ne
@@ -217,7 +217,8 @@ def _code_maps(s: Session, subject: Optional[str] = None, grade: Optional[int] =
         q = q.where(Competency.subject == subject)
     if grade is not None:
         from src.api.session_service import GRADE_BAND_ABOVE, GRADE_BAND_BELOW
-        q = q.where(Competency.grade >= grade - GRADE_BAND_BELOW, Competency.grade <= grade + GRADE_BAND_ABOVE)
+        q = q.where(Competency.grade >= grade - GRADE_BAND_BELOW,
+                    Competency.grade <= grade + (GRADE_BAND_ABOVE if above is None else above))
     comps = {c.id: c for c in s.execute(q).scalars()}
     code_of = {cid: c.code for cid, c in comps.items()}
     label_of = {c.code: c.label_en for c in comps.values()}
@@ -285,7 +286,8 @@ def class_gaps(s: Session, classroom_id: uuid.UUID, *, crosswalk=_UNRESOLVED) ->
     if crosswalk is _UNRESOLVED:
         crosswalk = _classroom_curriculum(s, classroom_id)
     subject = _classroom_subject(s, classroom_id)
-    code_of, label_of, hard, label_ar_of = _code_maps(s, subject, _classroom_grade(s, classroom_id))
+    # priorités = mêmes règles que le plan : une étape manquante n'est jamais au-dessus du niveau
+    code_of, label_of, hard, label_ar_of = _code_maps(s, subject, _classroom_grade(s, classroom_id), above=0)
     live = plan_service.live_groups(s, classroom_id, subject)
     plan = live["plan"]
     plan_actions = {}

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { AppShell, useMe, useSignOut } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
+import { useConfirm } from "@/components/ConfirmDialog";
 import { MathText } from "@/components/MathText";
 import { Figure } from "@/components/Figure";
 import { QuestionLayout, SavedNote } from "@/components/QuestionLayout";
@@ -43,6 +44,12 @@ function SessionFlow() {
   const [endTraj, setEndTraj] = useState<Trajectory | null>(null);
 
   const studentId = me?.own_student_id;
+  const confirm = useConfirm();
+  // Pause (retours test 2) : la session reste ouverte côté serveur ; on garde son identifiant pour
+  // proposer « Reprendre » sur l'accueil, à la même question.
+  const PAUSED_KEY = "atlas.session.paused";
+  const [paused, setPaused] = useState<string | null>(null);
+  useEffect(() => { setPaused(window.localStorage.getItem(PAUSED_KEY)); }, [phase]);
 
   // S1 → S2 : une session de check-in déjà ouverte (?session=) démarre sans intro.
   useEffect(() => {
@@ -94,11 +101,31 @@ function SessionFlow() {
 
   function handleNext(next: NextItem) {
     if (next.done) {
+      window.localStorage.removeItem(PAUSED_KEY);
       setPhase("done");
       setItem(null);
     } else {
       setItem(next);
       setSelected("");
+      // reprise (code saisi à nouveau, pause) : la position vient du serveur, pas d'un compteur local
+      if (next.position) setAnswered(next.position - 1);
+    }
+  }
+
+  async function resume() {
+    if (!paused) return;
+    setBusy(true); setError(null);
+    try {
+      const first = await api.nextItem(paused);
+      setSessionId(paused);
+      window.localStorage.removeItem(PAUSED_KEY);
+      handleNext(first);
+      setPhase(first.done ? "done" : "question");
+    } catch {
+      window.localStorage.removeItem(PAUSED_KEY);   // session close ou expirée : on repart de l'accueil
+      setPaused(null);
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -149,6 +176,14 @@ function SessionFlow() {
   if (phase === "intro") {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center py-10 text-center">
+        {/* retours test 2 : l'élève voit son prénom ; un seul bouton principal (rejoindre la classe) */}
+        {me?.display_name && <p className="mb-6 text-xl font-semibold text-sand-800">{fill(t("student.hello"), { name: me.display_name })}</p>}
+        {paused && (
+          <div className="mb-8 flex w-full max-w-xl flex-wrap items-center justify-between gap-3 rounded-2xl bg-white px-6 py-4 text-start ring-1 ring-sand-200">
+            <p className="text-[15px] font-semibold text-sand-800">{t("session.resume.title")}</p>
+            <Button disabled={busy} onClick={resume}>{t("session.resume")}</Button>
+          </div>
+        )}
         <MySequences />
         <MyHomework busy={busy} onStart={startHomework} />
         <h1 className="text-3xl font-semibold text-sand-800 sm:text-4xl">{t("session.start")}</h1>
@@ -234,8 +269,9 @@ function SessionFlow() {
       saved={saved}
       maxItems={item?.max_items}
       fixedLength={item?.fixed_length}
-      onPause={() => {
-        if (!window.confirm(t("session.pause.confirm"))) return;
+      onPause={async () => {
+        if (!(await confirm({ title: t("session.pause.title"), body: t("session.pause.confirm"), confirmLabel: t("session.pause") }))) return;
+        if (sessionId) window.localStorage.setItem(PAUSED_KEY, sessionId);
         setSessionId(null); setItem(null); setAnswered(0); setExitQ(null); setExitChecked(false); setPhase("intro");
       }}
       stem={content?.stem ?? ""}
@@ -345,7 +381,7 @@ function MyHomework({ busy, onStart }: { busy: boolean; onStart: (id: string) =>
               {r.note && <p className="mt-1 text-[15px] text-sand-800" dir="auto">{r.note}</p>}
               {r.reminded && <StatusPill tone="amber" className="mt-2">{t("hw.mine.reminded")}</StatusPill>}
             </div>
-            <Button disabled={busy} onClick={() => onStart(r.id)}>{r.status === "in_progress" ? t("hw.mine.continue") : t("hw.mine.start")}</Button>
+            <Button variant="secondary" disabled={busy} onClick={() => onStart(r.id)}>{r.status === "in_progress" ? t("hw.mine.continue") : t("hw.mine.start")}</Button>
           </li>
         ))}
       </ul>
@@ -377,7 +413,7 @@ function MySequences() {
               </p>
               {r.note && <p className="mt-1 text-[15px] text-sand-800" dir="auto">{r.note}</p>}
             </div>
-            <Link href={`/student/assessment/${r.id}`} className={buttonClass("primary")}>
+            <Link href={`/student/assessment/${r.id}`} className={buttonClass("secondary")}>
               {r.status === "in_progress" ? t("seq.student.continue") : t("seq.student.start")}
             </Link>
           </li>

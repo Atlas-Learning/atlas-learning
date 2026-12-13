@@ -119,14 +119,18 @@ export interface CheckInProgress {
   checkin_id: string;
   kind: "full" | "targeted";
   status: "scheduled" | "open" | "closed";
-  counts: { expected: number; joined: number; in_progress: number; finished: number; absent: number };
+  counts: { expected: number; joined: number; in_progress: number; finished: number; absent: number;
+            took_part?: number; needed_for_plan?: number };
   tiles: { state: "absent" | "in_progress" | "finished"; n_answered: number }[];
+  enough_for_plan?: boolean;
+  has_plan?: boolean;
 }
 export interface CheckInClosed {
   checkin_id: string;
   already_closed: boolean;
   closed_sessions: number;
   plan_id: string | null;
+  plan_kept?: boolean;
   proof: { action_id: string; unlocked: number; unchanged: number; not_rechecked: number } | null;
   progress: CheckInProgress;
 }

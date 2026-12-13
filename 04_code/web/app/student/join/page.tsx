@@ -45,6 +45,13 @@ function JoinView() {
   }
 
   function onKeyDown(index: number, e: React.KeyboardEvent<HTMLInputElement>) {
+    // Retours test 2 : un chiffre tapé remplace celui de la case, sans sélection de texte (la
+    // sélection rendue en gris par certains navigateurs cachait les chiffres).
+    if (/^\d$/.test(e.key)) {
+      e.preventDefault();
+      setFrom(index, e.key);
+      return;
+    }
     if (e.key === "Backspace" && !digits[index] && index > 0) {
       refs.current[index - 1]?.focus();
       setDigits((d) => d.map((x, i) => (i === index - 1 ? "" : x)));
@@ -84,20 +91,20 @@ function JoinView() {
             value={d}
             onChange={(e) => setFrom(i, e.target.value)}
             onKeyDown={(e) => onKeyDown(i, e)}
-            onFocus={(e) => e.target.select()}
             inputMode="numeric"
-            autoComplete="one-time-code"
+            autoComplete="off"
             maxLength={i === 0 ? LEN : 1}
             autoFocus={i === 0}
             aria-label={`${t("checkin.code")} ${i + 1}`}
             className={cx(
-              "num h-20 w-16 rounded-2xl border-2 bg-white text-center text-4xl font-semibold text-sand-800 caret-transparent outline-none selection:bg-transparent selection:text-sand-800 sm:h-24 sm:w-[4.5rem]",
+              "num h-20 w-16 rounded-2xl border-2 bg-white text-center text-4xl font-semibold text-sand-800 caret-transparent outline-none [-webkit-text-fill-color:currentColor] sm:h-24 sm:w-[4.5rem]",
               error ? "border-gold-400" : "border-sand-300 focus:border-brand-600",
             )}
           />
         ))}
       </div>
-      {error && <p className="mt-4 text-[15px] font-medium text-gold-700" role="alert">{error}</p>}
+      {/* place réservée : le message n'aplatit pas la page quand il apparaît */}
+      <p className="mt-4 min-h-[1.5rem] text-[15px] font-medium text-gold-700" role="alert">{error ?? ""}</p>
       <Button className="mt-8 w-full max-w-[12.5rem] py-3.5 text-lg" disabled={code.length !== LEN || busy} onClick={join}>
         {t("join.submit")}
       </Button>

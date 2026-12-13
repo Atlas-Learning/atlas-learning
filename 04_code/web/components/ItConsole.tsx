@@ -205,7 +205,7 @@ export function RosterBody({ d, busy, onSync, failed }: { d: ItData; busy: boole
       {status === "blocked" && (
         <div className="mt-4 rounded-xl bg-gold-50 p-4">
           <p className="text-[15px] font-semibold text-gold-700">{t("it.blocked.title")}</p>
-          <p className="mt-1 text-[15px] text-sand-800">{t("it.blocked.body").replace("{n}", String(pending ?? "?"))}</p>
+          <p className="mt-1 text-[15px] text-sand-800">{fill(t("it.blocked.body"), { n: pending ?? "?" })}</p>
           <Button variant="secondary" className="mt-3" disabled={busy} onClick={() => onSync(true)}>{t("it.blocked.approve")}</Button>
         </div>
       )}

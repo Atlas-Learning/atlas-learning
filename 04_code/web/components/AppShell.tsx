@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useLang } from "@/components/LanguageProvider";
+import { useConfirm } from "@/components/ConfirmDialog";
 import { Loading, cx, useDismiss } from "@/components/ui";
 import { api, ApiError, clearToken, getToken, type SuperContext } from "@/lib/api";
 import type { Me } from "@/lib/types";
@@ -300,10 +301,11 @@ function TopBar({ me }: { me: Me }) {
 
 function AccountMenu({ me, confirmSignOut = false }: { me: Me; confirmSignOut?: boolean }) {
   const { t } = useLang();
+  const confirm = useConfirm();
   const demo = useDemo();
   const rawSignOut = useSignOut();
-  const signOut = () => {
-    if (confirmSignOut && !window.confirm(t("shell.signout.confirm"))) return;
+  const signOut = async () => {
+    if (confirmSignOut && !(await confirm({ body: t("shell.signout.confirm") }))) return;
     rawSignOut();
   };
   const [open, setOpen] = useState(false);
@@ -356,7 +358,9 @@ function ClassSwitcher({ me }: { me: Me }) {
   const { t } = useLang();
   const router = useRouter();
   const pathname = usePathname();
-  const current = currentClassId(me, pathname);
+  // une URL de classe hors de la liste (autre enseignant) : aucune classe sélectionnée à tort
+  const m0 = pathname.match(/^\/teacher\/([0-9a-f-]{36})/);
+  const current = m0 && !me.classrooms.some((c) => c.id === m0[1]) ? null : currentClassId(me, pathname);
   function go(id: string) {
     // Même écran pour la classe choisie : « My class » et fiche élève → classe, le reste → semaine.
     const m = pathname.match(/^\/teacher\/[0-9a-f-]{36}(\/.*)?$/);
@@ -365,10 +369,15 @@ function ClassSwitcher({ me }: { me: Me }) {
   }
   return (
     <div className="relative">
-      <select aria-label={t("shell.class.pick")} value={current ?? ""} onChange={(e) => go(e.target.value)} className={SELECT_CLASS}>
-        {me.classrooms.map((c) => (
-          <option key={c.id} value={c.id}>{fill(t("shell.class"), { name: c.name })}</option>
-        ))}
+      <select aria-label={t("shell.class.pick")} value={current && me.classrooms.some((c) => c.id === current) ? current : ""}
+        onChange={(e) => go(e.target.value)} className={SELECT_CLASS}>
+        {/* classe hors de la liste (URL d'une autre classe) : aucune classe ne paraît choisie à tort */}
+        {!(current && me.classrooms.some((c) => c.id === current)) && <option value="" disabled>{t("shell.class.pick")}</option>}
+        {/* par niveau (maternelle d'abord), puis par nom : « 2A » avant « 10B » */}
+        {[...me.classrooms].sort((a, b) => ((a.grade ?? 99) - (b.grade ?? 99)) || a.name.localeCompare(b.name, undefined, { numeric: true }))
+          .map((c) => (
+            <option key={c.id} value={c.id}>{fill(t("shell.class"), { name: c.name })}</option>
+          ))}
       </select>
       <Chevron />
     </div>

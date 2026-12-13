@@ -45,7 +45,9 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const t = useCallback((key: DictKey) => translate(key, lang), [lang]);
 
   const dir = lang === "ar" ? "rtl" : "ltr";
-  return <Ctx.Provider value={{ lang, dir, setLang, toggle, t }}>{children}</Ctx.Provider>;
+  // Rien n'est rendu avant de connaître la langue choisie : sinon chaque page s'affiche un
+  // instant en anglais (« Loading… » en anglais sur une page arabe, retours test 2).
+  return <Ctx.Provider value={{ lang, dir, setLang, toggle, t }}>{hydrated ? children : null}</Ctx.Provider>;
 }
 
 export function useLang(): LangCtx {

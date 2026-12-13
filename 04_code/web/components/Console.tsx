@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useLang } from "@/components/LanguageProvider";
+import { useConfirm } from "@/components/ConfirmDialog";
 import { Button, SHOW_FIRST, ShowAll, StatusPill } from "@/components/ui";
 import { api, ApiError, type ConsoleHistory, type ConsoleMembership } from "@/lib/api";
 import { AUDIT_TEXT } from "@/lib/audit";
@@ -90,11 +91,12 @@ export function HistoryList({ rows }: { rows: ConsoleHistory[] }) {
 /** Rôles (d'une organisation, d'une école ou d'une personne), avec « Remove » quand c'est permis. */
 export function MembershipList({ rows, show, onChanged }: { rows: ConsoleMembership[]; show: "person" | "scope"; onChanged: () => void }) {
   const { t } = useLang();
+  const confirm = useConfirm();
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   if (rows.length === 0) return <p className="text-[15px] text-sand-500">{t("console.none")}</p>;
   async function revoke(m: ConsoleMembership) {
-    if (!window.confirm(t("console.revoke.confirm"))) return;
+    if (!(await confirm({ body: t("console.revoke.confirm"), danger: true }))) return;
     setBusy(m.id); setError(null);
     try {
       await api.consoleRevoke(m.id);

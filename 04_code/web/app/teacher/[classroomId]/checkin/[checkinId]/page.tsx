@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { BackLink } from "@/components/BackLink";
 import { AppShell, useMe } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
+import { useConfirm } from "@/components/ConfirmDialog";
+import { fill } from "@/lib/i18n";
 import { Button, ErrorPanel, Loading, PageHeader } from "@/components/ui";
 import { ProjectionLayout } from "@/components/ProjectionLayout";
 import { api, ApiError } from "@/lib/api";
@@ -21,6 +23,7 @@ export default function CheckinPage({ params }: { params: { classroomId: string;
 
 function CheckinView({ classroomId, checkinId }: { classroomId: string; checkinId: string }) {
   const { t } = useLang();
+  const confirm = useConfirm();
   const me = useMe();
   const router = useRouter();
   // F2 : le super admin agit comme l'enseignant de la classe (l'API l'autorise, l'ouverture est journalisée).
@@ -29,6 +32,13 @@ function CheckinView({ classroomId, checkinId }: { classroomId: string; checkinI
   const [progress, setProgress] = useState<CheckInProgress | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [fullscreen, setFullscreen] = useState(false);
+  // Échap quitte la projection plein écran (retours test 2)
+  useEffect(() => {
+    if (!fullscreen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setFullscreen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [fullscreen]);
   const [busy, setBusy] = useState(false);
 
   const refresh = useCallback(() => {
@@ -49,10 +59,19 @@ function CheckinView({ classroomId, checkinId }: { classroomId: string; checkinI
   }
 
   async function close() {
+    // Retours test 2 : prévenir avant de fermer un check-in complet où trop peu d'élèves ont répondu.
+    if (progress && progress.kind === "full" && progress.has_plan && progress.enough_for_plan === false) {
+      const ok = await confirm({
+        title: t("checkin.close.few.title"),
+        body: fill(t("checkin.close.few.body"), { a: progress.counts.took_part ?? 0, n: progress.counts.expected, k: progress.counts.needed_for_plan ?? 0 }),
+        confirmLabel: t("checkin.close.few.ok"), cancelLabel: t("checkin.close.few.wait"),
+      });
+      if (!ok) return;
+    }
     setBusy(true);
     try {
       const r = await api.closeCheckin(checkinId);
-      if (r.plan_id) router.push(`/teacher/${classroomId}/week`);
+      if (r.plan_id || r.plan_kept) router.push(`/teacher/${classroomId}/week`);
       else if (r.proof) router.push(`/teacher/${classroomId}/actions/${r.proof.action_id}/proof`);
       else refresh();
     } catch (e) {
@@ -63,7 +82,7 @@ function CheckinView({ classroomId, checkinId }: { classroomId: string; checkinI
   }
 
   async function undoTaught() {
-    if (!info?.plan_action_id || !window.confirm(t("checkin.undo.confirm"))) return;
+    if (!info?.plan_action_id || !(await confirm({ body: t("checkin.undo.confirm") }))) return;
     setBusy(true);
     try {
       await api.planActionUndoDone(info.plan_action_id);

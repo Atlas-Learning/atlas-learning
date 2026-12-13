@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
+import { useConfirm } from "@/components/ConfirmDialog";
 import { BackLink } from "@/components/BackLink";
 import { Figure } from "@/components/Figure";
 import { MathText } from "@/components/MathText";
@@ -30,6 +31,7 @@ type Change = Partial<DocImportExercise> & { key: number; remove_figure?: boolea
 
 function Review() {
   const { t, lang } = useLang();
+  const confirm = useConfirm();
   const router = useRouter();
   const { importId } = useParams<{ importId: string }>();
   const [imp, setImp] = useState<DocImport | null>(null);
@@ -87,7 +89,7 @@ function Review() {
   }
 
   async function discard() {
-    if (!window.confirm(t("import.discard.confirm"))) return;
+    if (!(await confirm({ body: t("import.discard.confirm"), danger: true }))) return;
     await api.docImportDiscard(importId);
     router.push("/teacher/imports");
   }

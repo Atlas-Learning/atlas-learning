@@ -12,6 +12,7 @@ import type { CompetencyMastery, FamilySummary, StudentProfile, UnlockHistory } 
 import { FamilyNextStep } from "@/components/FamilyNextStep";
 import { isEstimatedMastered } from "@/lib/mastery";
 import { fill, type DictKey } from "@/lib/i18n";
+import { gradeLabel } from "@/lib/grade";
 import { formatDate } from "@/lib/format";
 import type { StudentSequenceRecord } from "@/lib/types";
 
@@ -264,7 +265,7 @@ function SkillsAll({ profile }: { profile: StudentProfile }) {
             {items.map((c) => (
               <li key={c.code} className="flex items-baseline justify-between gap-4 border-t border-sand-200 py-2.5 text-[15px]">
                 <span className="text-sand-800">{lang === "ar" ? c.label_ar : c.label_en}</span>
-                {c.grade != null && <span className="shrink-0 text-sm text-sand-500">{fill(t("profile.grade"), { g: c.grade })}</span>}
+                {c.grade != null && <span className="shrink-0 text-sm text-sand-500">{gradeLabel(t, c.grade)}</span>}
               </li>
             ))}
           </ul>

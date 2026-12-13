@@ -2724,6 +2724,7 @@ from src.api.routers import ai_settings as _r_ai_settings  # noqa: E402
 from src.api.routers import requests as _r_requests  # noqa: E402
 from src.api.routers import subject_banks as _r_subject_banks  # noqa: E402
 from src.api.routers import assets as _r_assets  # noqa: E402
+from src.api.routers import doc_imports as _r_doc_imports  # noqa: E402
 
 app.include_router(_r_department.router)
 app.include_router(_r_school.router)
@@ -2741,6 +2742,7 @@ app.include_router(_r_ai_settings.router)
 app.include_router(_r_requests.router)
 app.include_router(_r_subject_banks.router)
 app.include_router(_r_assets.router)
+app.include_router(_r_doc_imports.router)
 
 
 _static = Path(__file__).resolve().parent / "static"

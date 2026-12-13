@@ -1,6 +1,6 @@
 # 12 — Chaîne de l'enseignant : documents → exercices → évaluations (phase I)
 
-Décisions du 2026-12-13, prises avec le fondateur après la phase H (banques de matières). Rien n'est codé à ce stade : ce document fixe le cadre avant le développement.
+Décisions du 2026-12-13, prises avec le fondateur après la phase H (banques de matières). Avancement (2026-12-13) : briques 1 et 2 des figures (I1, I2) et chaîne de dépôt (I3) livrées, voir `04-plan.md`, phase I.
 
 ## Principe
 

@@ -976,7 +976,7 @@ export interface SchoolItem {
   content_en: { stem: string; answer: string; options?: string[]; figure?: ItemFigure | null };
   content_ar: { stem: string; answer: string; options?: string[]; figure?: ItemFigure | null } | null;
   ar_validated: boolean;
-  share_scope: "private" | "department" | null;
+  share_scope: "private" | "department" | "organization" | null;
   owner_school_id: string | null;
   mine: boolean;
   can_edit: boolean;
@@ -993,4 +993,51 @@ export interface ExitQuestion {
   content: { stem: string; options?: string[] };
   language: "en" | "ar";
   counts_in_mastery: false;
+}
+
+// Phase I, I3 : chaîne de dépôt (document → brouillon d'exercices → exercices de l'organisation)
+export interface DocImportExercise {
+  key: number;
+  include: boolean;
+  stem_en: string;
+  stem_ar: string;
+  options: string[];
+  options_ar: string[];
+  answer: string;
+  answer_format: SchoolItemFormat;
+  competency_code: string;
+  mapping: "proposed" | "given" | "matched" | "teacher" | "unmapped";
+  source_language: string;
+  page: number | null;
+  figure_box: number[] | null;
+  figure_alt_en: string;
+  figure_alt_ar: string;
+  figure: ItemFigure | null;
+  duplicate_of: { kind: "item"; id: string } | { kind: "draft"; key: number } | null;
+  checks: SchoolItemCheck[];
+  blocking: boolean;
+  publishable_reason: "missing_text" | "unmapped" | "checks" | null;
+}
+export interface DocImportSummary { total: number; included: number; duplicates: number; unmapped: number; blocking: number; ready: number }
+export interface DocImport {
+  id: string;
+  school_id: string;
+  subject: string;
+  filename: string;
+  method: "structured" | "ai";
+  status: "ready" | "failed" | "published" | "discarded";
+  error: string | null;
+  n_published: number;
+  created_at: string | null;
+  published_at: string | null;
+  summary: DocImportSummary;
+  can_recrop: boolean;
+  exercises?: DocImportExercise[];
+}
+export interface DocImportCaps {
+  structured: boolean;
+  ai: boolean;
+  ai_reason: "disabled_by_it" | "no_key" | null;
+  max_mb: number;
+  formats: { structured: string[]; ai: string[] };
 }

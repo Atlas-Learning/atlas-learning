@@ -10,6 +10,7 @@ import { Button, ErrorPanel, PageHeader, buttonClass, cx } from "@/components/ui
 import { BackLink } from "@/components/BackLink";
 import { api } from "@/lib/api";
 import { fill, type DictKey } from "@/lib/i18n";
+import { checkText } from "@/lib/checks";
 import type { GraphNode, ItemFigure, SchoolItemCheck, SchoolItemFormat } from "@/lib/types";
 
 // E7 · Exercise builder (refonte E2). Compétence obligatoire, format, contrôles automatiques en
@@ -26,16 +27,6 @@ export default function BuilderPage() {
 }
 
 const FORMATS: SchoolItemFormat[] = ["MCQ", "NUMERIC", "SHORT"];
-
-function checkText(c: SchoolItemCheck, t: (k: DictKey) => string): string {
-  const d = c.detail ?? "";
-  if (c.key === "answer_computed" || c.key === "mcq_single_correct") {
-    const detail = c.key === "answer_computed" ? d.split(": ").pop() ?? d : d;
-    return fill(t(`builder.check.${c.key}.${c.status}` as DictKey), { d: detail });
-  }
-  if (c.key === "arabic") return t(`builder.check.arabic.${c.detail === "provided" ? "provided" : "missing"}` as DictKey);
-  return t(`builder.check.${c.key}` as DictKey);
-}
 
 function Builder() {
   const { t, lang } = useLang();
@@ -67,7 +58,7 @@ function Builder() {
   const [stemAr, setStemAr] = useState("");
   const [answer, setAnswer] = useState("");
   const [optionsText, setOptionsText] = useState("");
-  const [share, setShare] = useState<"private" | "department">("private");
+  const [share, setShare] = useState<"private" | "department" | "organization">("private");
   // Phase I : figure de l'énoncé (image déposée), texte alternatif EN et AR.
   const [figure, setFigure] = useState<ItemFigure | null>(null);
   const [figAltAr, setFigAltAr] = useState("");
@@ -91,7 +82,7 @@ function Builder() {
       setAnswer(it.content_en.answer);
       setOptionsText((it.content_en.options ?? []).join("\n"));
       setStemAr(it.content_ar?.stem ?? "");
-      setShare(it.share_scope === "department" ? "department" : "private");
+      setShare(it.share_scope === "department" || it.share_scope === "organization" ? it.share_scope : "private");
       setFigure(it.content_en.figure ?? null);
       setFigAltAr(it.content_ar?.figure?.alt ?? "");
       if (it.owner_school_id) setSchoolId(it.owner_school_id);
@@ -217,8 +208,8 @@ function Builder() {
             </div>
             <div>
               <label htmlFor="b-share" className={LABEL}>{t("builder.share")}</label>
-              <select id="b-share" value={share} onChange={(e) => setShare(e.target.value as "private" | "department")} className={INPUT}>
-                {(["private", "department"] as const).map((v) => <option key={v} value={v}>{t(`builder.share.${v}` as DictKey)}</option>)}
+              <select id="b-share" value={share} onChange={(e) => setShare(e.target.value as "private" | "department" | "organization")} className={INPUT}>
+                {(["private", "department", "organization"] as const).map((v) => <option key={v} value={v}>{t(`builder.share.${v}` as DictKey)}</option>)}
               </select>
               <p className="mt-2 text-sm text-sand-500">{t("builder.share.note")}</p>
             </div>

@@ -1080,6 +1080,55 @@ print(json.dumps({"id": r[0], "en": json.loads(r[1]), "ar": json.loads(r[2]) if 
     }
   });
 
+  // ---------- Phase I, I3 : chaîne de dépôt (CSV, sans IA) ----------
+  await step("I3", async () => {
+    const row = "I3";
+    const csvPath = path.join(OUT, "fiche-4B.csv");
+    fs.writeFileSync(csvPath, [
+      "stem,options,answer,format,skill",
+      "What is 6 x 7?,,42,NUMERIC,MATH.G3.NS.MULT_FACTS",
+      "Which fraction is equivalent to 2/3?,4/6|2/6|3/2,4/6,MCQ,",
+      "What is 6 x 7?,,42,NUMERIC,MATH.G3.NS.MULT_FACTS",
+      "Name the capital city of the country,,Abu Dhabi,SHORT,",
+    ].join("\n"));
+    const o = await open(browser, T.prof, "en", "/teacher/lessons");
+    await o.page.getByRole("link", { name: "Import from a document" }).click();
+    await o.page.waitForURL(/\/teacher\/imports$/, { timeout: 10000 });
+    await o.page.getByText("turned off for this school").waitFor({ timeout: 8000 }).catch(() => undefined);
+    record(row, "« Mes exercices » reste surligné", (await o.page.locator('a[aria-current="page"]', { hasText: "My exercises" }).count()) >= 1);
+    record(row, "réglage IA affiché (désactivé par l'admin IT)", (await o.page.getByText("turned off for this school").count()) >= 1);
+    await o.page.locator("#imp-file").setInputFiles(csvPath);
+    await shot(o.page, "I3-upload-en");
+    await o.page.getByRole("button", { name: "Read the document" }).click();
+    await o.page.waitForURL(/\/teacher\/imports\/[0-9a-f-]{36}$/, { timeout: 20000 });
+    await o.page.waitForTimeout(1200);
+    const url = o.page.url();
+    record(row, "brouillon : 4 exercices", (await o.page.locator("ol > li").count()) === 4);
+    record(row, "doublon signalé et décoché", (await o.page.getByText("Same as another exercise in this document").count()) === 1);
+    record(row, "non rattaché signalé (aucune compétence créée)", (await o.page.getByText("No matching skill in Atlas").count()) === 1);
+    record(row, "rattachement par les mots de l'énoncé", (await o.page.getByText("Skill matched from the wording").count()) >= 1);
+    await inspect(o.page, row, "I3 review en", o.errors);
+    await shot(o.page, "I3-review-en");
+    const ar = await open(browser, T.prof, "ar", url.replace(BASE, ""));
+    await ar.page.waitForTimeout(800);
+    await inspect(ar.page, row, "I3 review ar", ar.errors);
+    await shot(ar.page, "I3-review-ar");
+    await ar.ctx.close();
+    // l'exercice hors sujet reste décoché ; on publie les autres dans l'organisation
+    await o.page.locator("ol > li").nth(3).getByRole("checkbox").uncheck();
+    const pub = o.page.getByRole("button", { name: /Publish \d+ exercises/ });
+    record(row, "2 exercices prêts à publier", /Publish 2 exercises/.test((await pub.textContent()) || ""));
+    await pub.click();
+    await o.page.waitForTimeout(1500);
+    record(row, "publication confirmée", (await o.page.getByText("2 exercises published").count()) === 1);
+    await o.ctx.close();
+    const items = (await api(T.prof, "/school-items")).body.items || [];
+    const mine = items.filter((x) => x.content_en?.stem === "What is 6 x 7?" && x.share_scope === "organization");
+    record(row, "exercice publié (partage organisation)", mine.length === 1);
+    const sister = (await api(await token("prof2@demo.atlas"), "/school-items")).body.items || [];
+    record(row, "visible dans l'école sœur du groupe", sister.some((x) => x.content_en?.stem === "What is 6 x 7?"));
+  });
+
   // ---------- O4 linguiste ----------
   await step("O4", async () => { await bothLangs(browser, T.ling, "/linguist", "O4", "O4-linguist"); });
 

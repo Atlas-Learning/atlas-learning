@@ -206,3 +206,11 @@ captures, et les deux parcours marqués « à la main ».
 - [ ] Juridique : les images déposées restent dans l'organisation (stockage en base pour l'instant, stockage objet aux Émirats avant la production).
 - [ ] Figures générées (I2) : un enseignant juge la lisibilité des 11 figures sur tablette et au vidéoprojecteur ; le linguiste relit les textes alternatifs arabes de `src/items/figure_gen.py` (fonction `_alt`).
 - [ ] En arabe, la barre de fractions se remplit de gauche à droite (comme en anglais) : à confirmer avec des enseignants arabophones.
+
+## Chaîne de dépôt (phase I, I3, 2026-12-13)
+
+- [ ] Un enseignant photographie une vraie page de manuel (anglais, puis arabe) et l'importe, avec l'IA activée par l'admin IT et une clé configurée : exercices trouvés, réponses, rattachement aux compétences, figures découpées.
+- [ ] Même essai avec un PDF de fiche d'exercices et un fichier Word.
+- [ ] Recadrer une figure à la souris et au doigt (tablette).
+- [ ] Un exercice publié en « Mon groupe scolaire » apparaît chez un enseignant de l'école sœur, et pas dans un autre groupe.
+- [ ] Juridique : formulation « aucun entraînement de modèle sur vos documents » avant de l'afficher sur la page conformité.

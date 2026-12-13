@@ -39,7 +39,7 @@ from src.models.plan import PlanAction, PlanActionMember, WeeklyPlan
 from src.models.session import AssessmentSession
 from src.rbac.authz import UserContext, is_super
 
-SHARE_SCOPES = ("private", "department")
+SHARE_SCOPES = ("private", "department", "organization")   # I3 : « organization » = toutes les écoles du groupe
 
 
 def min_responses() -> int:
@@ -81,7 +81,19 @@ def can_see(s: Session, ctx: UserContext, item: Item) -> bool:
         return True
     if item.owner_user_id == ctx.user_id:
         return True
-    return item.share_scope == "department" and item.owner_school_id in author_school_ids(s, ctx)
+    mine = author_school_ids(s, ctx)
+    if item.share_scope == "organization":
+        return item.owner_school_id in org_school_ids(s, mine)
+    return item.share_scope == "department" and item.owner_school_id in mine
+
+
+def org_school_ids(s: Session, school_ids: Set[uuid.UUID]) -> Set[uuid.UUID]:
+    """Écoles des mêmes organisations que `school_ids` (partage « organisation », phase I)."""
+    from src.models.measurement import School
+    if not school_ids:
+        return set()
+    orgs = set(s.execute(select(School.organization_id).where(School.id.in_(list(school_ids)))).scalars())
+    return set(s.execute(select(School.id).where(School.organization_id.in_(list(orgs)))).scalars())
 
 
 def can_edit(ctx: UserContext, item: Item) -> bool:
@@ -270,7 +282,7 @@ def visible_items(s: Session, ctx: UserContext, *, competency_id: Optional[uuid.
     if competency_id is not None:
         q = q.where(Item.competency_id == competency_id)
     if not ctx.has(Role.SUPER_ADMIN, Role.CONTENT_REVIEWER, Role.LINGUIST):
-        schools = author_school_ids(s, ctx)
+        schools = org_school_ids(s, author_school_ids(s, ctx))
         q = q.where(Item.owner_school_id.in_(list(schools)) if schools else Item.owner_user_id == ctx.user_id)
     items = [it for it in s.execute(q.order_by(Item.created_at.desc())).scalars() if can_see(s, ctx, it)]
     return items
@@ -291,9 +303,12 @@ def _eligible_for_student(s: Session, st: Student) -> List[Item]:
     classes = _student_classes(s, st)
     teachers = set(s.execute(select(TeacherClassroom.user_id).where(
         TeacherClassroom.classroom_id.in_(list(classes)))).scalars()) if classes else set()
-    items = s.execute(select(Item).where(Item.origin == ItemOrigin.SCHOOL, Item.owner_school_id == st.school_id,
+    schools = org_school_ids(s, {st.school_id}) if st.school_id else set()
+    items = s.execute(select(Item).where(Item.origin == ItemOrigin.SCHOOL, Item.owner_school_id.in_(list(schools)),
                                          Item.status == ItemStatus.CLASS_USE, Item.deleted_at.is_(None))).scalars()
-    return [it for it in items if it.share_scope == "department" or it.owner_user_id in teachers]
+    return [it for it in items
+            if it.share_scope == "organization"
+            or (it.owner_school_id == st.school_id and (it.share_scope == "department" or it.owner_user_id in teachers))]
 
 
 def _focus_competencies(s: Session, sess: AssessmentSession, st: Student) -> Set[uuid.UUID]:

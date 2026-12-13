@@ -225,6 +225,21 @@ class AnthropicImportClient:
             msg = stream.get_final_message()
         return _text_of(msg)
 
+    def structured(self, *, system: str, content: list, schema: dict, max_tokens: int = 32000) -> str:
+        """Phase I (I3) : lecture d'un document d'enseignant (images, PDF, texte) → JSON imposé."""
+        with self._client.beta.messages.stream(
+            model=self.model,
+            max_tokens=max_tokens,
+            betas=["server-side-fallback-2026-07-01"],
+            fallbacks="default",
+            system=system,
+            thinking={"type": "adaptive"},
+            output_config={"effort": "high", "format": {"type": "json_schema", "schema": schema}},
+            messages=[{"role": "user", "content": content}],
+        ) as stream:
+            msg = stream.get_final_message()
+        return _text_of(msg)
+
     def propose(self, *, instruction: str) -> str:
         with self._client.beta.messages.stream(
             model=self.model,
@@ -270,6 +285,10 @@ class FakeImportClient:
 
     def review(self, *, system: str, instruction: str, schema: dict) -> str:
         self.calls.append({"system": system, "instruction": instruction})
+        return self._response
+
+    def structured(self, *, system: str, content: list, schema: dict, max_tokens: int = 32000) -> str:
+        self.calls.append({"system": system, "content": content})
         return self._response
 
 

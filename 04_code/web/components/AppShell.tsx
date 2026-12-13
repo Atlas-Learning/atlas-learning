@@ -145,6 +145,8 @@ export function activeHref(items: NavItem[], pathname: string): string | null {
     const week = items.find((it) => it.href === `${teacher[1]}/week`);
     if (week) return week.href;
   }
+  // Phase I : l'import de documents relève de « Mes exercices »
+  if (pathname.startsWith("/teacher/imports")) pathname = "/teacher/lessons/imports";
   let best: string | null = null;
   for (const it of items) {
     if (pathname === it.href || pathname.startsWith(it.href + "/")) {

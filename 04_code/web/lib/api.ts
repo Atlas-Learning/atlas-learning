@@ -1,6 +1,7 @@
 // Client API minimal. Le token Bearer est stocké en localStorage (démo MVP).
 // Toutes les requêtes passent par /api/* (proxy Next → FastAPI), donc same-origin.
 
+import type { DocImport, DocImportCaps, DocImportExercise } from "@/lib/types";
 import type {
   ArCoverage,
   ArItem,
@@ -106,11 +107,15 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 /** Phase I : image d'une question (route authentifiée → URL locale du navigateur). */
-export async function fetchAssetUrl(assetId: string): Promise<string> {
+export async function fetchAssetUrlPath(path: string): Promise<string> {
   const token = getToken();
-  const res = await fetch(`/api/assets/${assetId}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  const res = await fetch(`/api${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
   if (!res.ok) throw new ApiError(res.status, res.statusText);
   return URL.createObjectURL(await res.blob());
+}
+
+export async function fetchAssetUrl(assetId: string): Promise<string> {
+  return fetchAssetUrlPath(`/assets/${assetId}`);
 }
 
 export interface Integration {
@@ -335,7 +340,7 @@ export const api = {
     answer: string;
     options?: string[];
     stem_ar?: string;
-    share_scope: "private" | "department";
+    share_scope: "private" | "department" | "organization";
     figure?: ItemFigure;
     figure_alt_ar?: string;
   }) => request<SchoolItem>("/school-items", { method: "POST", body: JSON.stringify(body) }),
@@ -343,6 +348,19 @@ export const api = {
     request<{ items: SchoolItem[]; min_responses: number }>(`/school-items${competencyId ? `?competency_id=${competencyId}` : ""}`),
   assetUpload: (body: { school_id?: string; filename?: string; mime: string; data_base64: string }) =>
     request<{ asset_id: string; mime: string; size: number }>("/assets", { method: "POST", body: JSON.stringify(body) }),
+  // Phase I, I3 : chaîne de dépôt
+  docImportCaps: (schoolId: string) => request<DocImportCaps>(`/doc-imports/capabilities?school_id=${schoolId}`),
+  docImportCreate: (body: { school_id: string; subject: string; filename: string; data_base64: string }) =>
+    request<DocImport>("/doc-imports", { method: "POST", body: JSON.stringify(body) }),
+  docImports: () => request<{ imports: DocImport[] }>("/doc-imports"),
+  docImport: (id: string) => request<DocImport>(`/doc-imports/${id}`),
+  docImportPatch: (id: string, exercises: Partial<DocImportExercise & { remove_figure: boolean }>[]) =>
+    request<DocImport>(`/doc-imports/${id}`, { method: "PATCH", body: JSON.stringify({ exercises }) }),
+  docImportPublish: (id: string, share_scope: "private" | "department" | "organization") =>
+    request<{ created: string[]; skipped: { key: number; reason: string }[] }>(`/doc-imports/${id}/publish`, {
+      method: "POST", body: JSON.stringify({ share_scope }) }),
+  docImportDiscard: (id: string) => request<void>(`/doc-imports/${id}`, { method: "DELETE" }),
+  docImportSourceUrl: (id: string) => fetchAssetUrlPath(`/doc-imports/${id}/source`),
   schoolItemDuplicate: (id: string) => request<SchoolItem>(`/school-items/${id}/duplicate`, { method: "POST" }),
   schoolItemGet: (id: string) => request<SchoolItem>(`/school-items/${id}`),
   itemFlag: (itemId: string, body: { reason: ItemFlagReason; comment?: string }) =>
@@ -382,7 +400,7 @@ export const api = {
     request<HomeworkDetail>(`/homework/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
   homeworkRemind: (id: string) =>
     request<{ reminded: number; reminded_at: string }>(`/homework/${id}/remind`, { method: "POST" }),
-  schoolItemPatch: (id: string, body: { share_scope?: "private" | "department"; stem_en?: string; answer?: string; options?: string[]; stem_ar?: string;
+  schoolItemPatch: (id: string, body: { share_scope?: "private" | "department" | "organization"; stem_en?: string; answer?: string; options?: string[]; stem_ar?: string;
     figure?: ItemFigure | null; clear_figure?: boolean }) =>
     request<SchoolItem>(`/school-items/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
   schoolItemDelete: (id: string) => request<{ deleted: string }>(`/school-items/${id}`, { method: "DELETE" }),

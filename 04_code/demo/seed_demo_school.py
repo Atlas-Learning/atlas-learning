@@ -612,9 +612,12 @@ SUBJECT_CLASSES = [
     ("CHE", 10, "10B Chemistry"), ("PHY", 11, "11A Physics"), ("HSC", 12, "12A Health Sciences"),
 ]
 SUBJECT_TEACHER = "matieres@demo.atlas"
+# Quatre semaines : assez de réponses par compétence pour que des compétences passent « mesurées »
+# (6 réponses directes) — avec deux, toutes les cartes restaient « estimées » (Q32, 2026-12-13).
+SUBJECT_WEEKS = 4
 
 
-def add_subject_classes(s: Session, school, rng: random.Random, *, n_students: int = 12, weeks: int = 2,
+def add_subject_classes(s: Session, school, rng: random.Random, *, n_students: int = 12, weeks: int = SUBJECT_WEEKS,
                         log=print) -> None:
     """Une classe de démo par matière (hors maths et 4B Science, déjà là), avec deux semaines de
     boucle simulée sur la banque de la matière. L'éducation islamique n'a aucune question en mesure

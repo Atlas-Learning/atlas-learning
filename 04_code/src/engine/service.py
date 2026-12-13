@@ -14,11 +14,19 @@ from sqlalchemy.orm import Session, selectinload
 
 from src.engine.elo import Neighbor, confidence, propagate, update_elo
 from src.models.base import ResponseLanguage, utcnow
-from src.models.competency import CompetencyPrerequisite
+from src.models.competency import Competency, CompetencyPrerequisite
 from src.models.item import Item
 from src.models.measurement import Response, StudentCompetencyAbility
 
 ELO_START = 1500.0  # ability initiale (centre de l'échelle) tant que jamais mesurée
+
+
+def start_ability(session: Session, competency_id) -> float:
+    """Niveau de départ d'une compétence jamais mesurée (Q32, 2026-12-13) : sa difficulté de
+    référence dans le graphe, à défaut le centre de l'échelle. Une compétence de 12e ne part plus
+    de 1500 face à des questions à 2200 (ni une compétence de maternelle face à 1100)."""
+    c = session.get(Competency, competency_id)
+    return float(c.difficulty_prior) if c is not None and c.difficulty_prior is not None else ELO_START
 
 
 def _ability(session: Session, student_id, competency_id, school_id) -> StudentCompetencyAbility:
@@ -26,7 +34,7 @@ def _ability(session: Session, student_id, competency_id, school_id) -> StudentC
     if row is None:
         row = StudentCompetencyAbility(
             student_id=student_id, competency_id=competency_id, school_id=school_id,
-            ability_elo=ELO_START, n_direct=0, confidence=0.0,
+            ability_elo=start_ability(session, competency_id), n_direct=0, confidence=0.0,
         )
         session.add(row)
     return row
@@ -126,7 +134,7 @@ def on_response(
             nb_row = session.get(StudentCompetencyAbility, (student_id, nb_comp))
             neighbors.append(Neighbor(
                 competency_id=nb_comp,
-                ability=nb_row.ability_elo if nb_row else ELO_START,
+                ability=nb_row.ability_elo if nb_row else start_ability(session, nb_comp),
                 confidence=nb_row.confidence if nb_row else 0.0,
                 correlation_strength=e.correlation_strength,
                 edge_type=e.edge_type.value,

@@ -28,6 +28,7 @@ from typing import Dict, List, Optional, Set
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from src.engine.service import start_ability
 from src.engine.service import ELO_START
 from src.items import school_checks
 from src.models.base import AnswerFormat, ItemOrigin, ItemStatus, PlanActionStatus, Role, utcnow
@@ -400,7 +401,7 @@ def estimated_difficulty(s: Session, item: Item) -> Optional[dict]:
     abil = []
     for sid, _ in rows:
         ab = s.get(StudentCompetencyAbility, (sid, item.competency_id))
-        abil.append(ab.ability_elo if ab else float(ELO_START))
+        abil.append(ab.ability_elo if ab else float(start_ability(s, item.competency_id)))
     mean_a = sum(abil) / len(abil)
     d = mean_a + 400.0 * math.log10((1 - pc) / pc)
     return {"difficulty": round(d, 1), "success_rate": round(p, 3), "n": len(rows), "mean_ability": round(mean_a, 1)}

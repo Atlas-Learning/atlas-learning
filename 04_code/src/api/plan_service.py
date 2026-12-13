@@ -10,6 +10,7 @@ from typing import Dict, List, Optional
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from src.restitution.mastery import rel as _rel
 from src.audit import log_action
 from src.models.base import (
     CheckInKind, EdgeType, MemberSource, PlanActionKind, PlanActionStatus, PlanConfidence, PlanStatus,
@@ -128,7 +129,7 @@ def generate_plan_for_checkin(s: Session, ci: CheckIn, *, by: Optional[uuid.UUID
         for r in rows:
             if r.competency_id in code_of:
                 abilities.setdefault(str(r.student_id), {})[code_of[r.competency_id]] = Ability(
-                    r.ability_elo, r.confidence, r.n_direct)
+                    _rel(s, r.competency_id, r.ability_elo), r.confidence, r.n_direct)
     drafts = build_plan(abilities, hard, unit, labels_en, labels_ar)
 
     ws = week_start or week_start_of((ensure_utc(ci.closed_at) or utcnow()).date())
@@ -182,7 +183,7 @@ def live_groups(s: Session, classroom_id: uuid.UUID, subject: Optional[str] = No
                            .where(StudentCompetencyAbility.student_id.in_([st.id for st in students]))).scalars():
             if r.competency_id in code_of:
                 abilities.setdefault(str(r.student_id), {})[code_of[r.competency_id]] = Ability(
-                    r.ability_elo, r.confidence, r.n_direct)
+                    _rel(s, r.competency_id, r.ability_elo), r.confidence, r.n_direct)
     drafts = build_plan(abilities, hard, unit, labels_en, labels_ar, max_actions=10 ** 6)
     return {"plan": plan, "drafts": drafts, "unit": unit, "id_of": id_of, "abilities": abilities, "hard": hard}
 
@@ -267,8 +268,8 @@ def action_payload(s: Session, a: PlanAction, *, with_members: bool = True) -> d
         def _root_state(ab):
             if ab is None:
                 return {"state": "unmeasured", "elo": None, "confidence": None}
-            return {"state": mastery.state(ab),           # règle unique (D1)
-                    "elo": round(ab.ability_elo, 1), "confidence": round(ab.confidence, 3)}
+            return {"state": mastery.state(ab, s),           # règle unique (D1)
+                    "elo": round(_rel(s, ab.competency_id, ab.ability_elo), 1), "confidence": round(ab.confidence, 3)}
         out["members"] = [{
             "student_id": str(m.student_id),
             "external_ref": (students.get(m.student_id).external_ref if students.get(m.student_id) else None),

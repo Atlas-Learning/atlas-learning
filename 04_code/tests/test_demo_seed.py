@@ -65,10 +65,10 @@ def test_demo_seed_fills_every_phase_b_screen(demo_db):
         # 4B, 4A, 4C (six semaines au total) + 10A (deux semaines, phase H maths K-12)
         # + une classe par matière (2026-12-13) : deux semaines chacune, sauf l'éducation islamique
         # (aucune question en mesure, relecture qualifiée obligatoire : pas de simulation)
-        from demo.seed_demo_school import SUBJECT_CLASSES
+        from demo.seed_demo_school import SUBJECT_CLASSES, SUBJECT_WEEKS
         n_subject = sum(1 for code, _, _ in SUBJECT_CLASSES if code != "ISL")
-        assert len(active) == 10 + 2 * n_subject and all(p.week_start.weekday() == 0 for p in active)
-        assert len({(p.classroom_id, p.week_start) for p in active}) == 10 + 2 * n_subject  # + 4B Science (2 semaines)
+        assert len(active) == 8 + SUBJECT_WEEKS * (n_subject + 1) and all(p.week_start.weekday() == 0 for p in active)
+        assert len({(p.classroom_id, p.week_start) for p in active}) == 8 + SUBJECT_WEEKS * (n_subject + 1)  # + 4B Science
         actions = s.execute(select(PlanAction)).scalars().all()
         assert actions and any(a.lesson_id for a in actions)
         assert all(s.execute(select(PlanActionMember).where(PlanActionMember.action_id == a.id)).scalars().first() for a in actions)

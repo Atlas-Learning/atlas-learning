@@ -21,6 +21,7 @@ from typing import Dict, List, Optional
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from src.restitution.mastery import rel as _rel, start_elo as _start
 from src.api import checkin_service
 from src.audit import log_action
 from src.engine.service import ELO_START
@@ -88,7 +89,8 @@ def mark_done(s: Session, action: PlanAction, *, by: uuid.UUID) -> "tuple[PlanAc
     now = utcnow()
     for m in members:
         ab = _ability(s, m.student_id, action.root_cause_competency_id)
-        before_elo = ab.ability_elo if ab else ELO_START
+        root_id = action.root_cause_competency_id
+        before_elo = _rel(s, root_id, ab.ability_elo if ab else _start(s, root_id))   # Q32 : niveau relatif
         before_conf = ab.confidence if ab else 0.0
         s.add(Proof(action_id=action.id, student_id=m.student_id, school_id=action.school_id,
                     competency_id=action.root_cause_competency_id, before_elo=before_elo,
@@ -145,7 +147,7 @@ def compute_proofs(s: Session, ci: CheckIn, *, by: Optional[uuid.UUID]) -> Dict:
                 ProofOutcome.NOT_RECHECKED, None, None, None, None)
         else:
             ab = _ability(s, pr.student_id, pr.competency_id)
-            pr.after_elo = ab.ability_elo if ab else ELO_START
+            pr.after_elo = _rel(s, pr.competency_id, ab.ability_elo if ab else _start(s, pr.competency_id))
             pr.after_confidence = ab.confidence if ab else 0.0
             half = ci_half_width(pr.after_confidence)
             pr.ci_low, pr.ci_high = round(pr.after_elo - half, 1), round(pr.after_elo + half, 1)
@@ -169,7 +171,7 @@ def _upstream_hint(s: Session, student_id: uuid.UUID, root_id: uuid.UUID) -> Opt
     for e in s.execute(select(CompetencyPrerequisite).where(CompetencyPrerequisite.edge_type == EdgeType.HARD)).scalars():
         if e.target_id in code_of and e.source_id in code_of:
             hard.setdefault(code_of[e.target_id], []).append(code_of[e.source_id])
-    abilities = {code_of[a.competency_id]: a.ability_elo for a in s.execute(
+    abilities = {code_of[a.competency_id]: _rel(s, a.competency_id, a.ability_elo) for a in s.execute(
         select(StudentCompetencyAbility).where(StudentCompetencyAbility.student_id == student_id)).scalars()
         if a.competency_id in code_of}
     root_code = code_of.get(root_id)

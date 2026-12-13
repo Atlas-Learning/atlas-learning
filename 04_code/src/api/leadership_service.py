@@ -23,6 +23,7 @@ from typing import Dict, List, Optional, Set, Tuple
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from src.restitution.mastery import rel as _rel
 from src.api import activity
 from src.api import subjects_scope as scope
 from src.api import department_service as dept
@@ -256,7 +257,7 @@ def evidence_pack(s: Session, school_id: uuid.UUID, *, since: Optional[date] = N
             c = cell[(g, ab.competency_id)]
             if ab.n_direct > 0 and ab.confidence >= CONFIDENCE_THRESHOLD:
                 c["measured"] += 1
-                c["mastered"] += int(ab.ability_elo >= MASTERY_ELO)
+                c["mastered"] += int(_rel(s, ab.competency_id, ab.ability_elo) >= MASTERY_ELO)
             else:
                 c["estimated"] += 1
     growth = []

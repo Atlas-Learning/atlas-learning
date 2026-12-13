@@ -30,6 +30,7 @@ from src.models.measurement import Response, School, Student, StudentCompetencyA
 from src.models.org import Classroom, Organization, StudentClassroom
 from src.restitution import mastery
 from src.restitution.diagnosis import MASTERY_ELO, diagnose, diagnose_all
+from src.restitution.mastery import rel as _rel
 from src.restitution.scale import DEFAULT_ANCHORS, restitute
 from src.restitution.tutor import explain_diagnosis
 from src.api.display import student_display_name
@@ -370,7 +371,7 @@ def class_digest(s: Session, classroom_id: uuid.UUID, *, days: int = 7,
                 StudentCompetencyAbility.n_direct > 0,
             )
         ).scalars().all()
-        abilities = {code_of[r.competency_id]: r.ability_elo for r in rows if r.competency_id in code_of}
+        abilities = {code_of[r.competency_id]: _rel(s, r.competency_id, r.ability_elo) for r in rows if r.competency_id in code_of}
         recent = {code_of[r.competency_id] for r in rows
                   if r.competency_id in code_of and r.last_measured_at
                   and ensure_utc(r.last_measured_at) >= since}  # SQLite relit naïf → UTC
@@ -459,7 +460,7 @@ def school_overview(s: Session, school_id: uuid.UUID, subject: Optional[str] = N
     for r in rows:
         if r.competency_id not in code_of:      # point 13 : autres matières hors de cette vue
             continue
-        by_comp.setdefault(r.competency_id, []).append(r.ability_elo)
+        by_comp.setdefault(r.competency_id, []).append(_rel(s, r.competency_id, r.ability_elo))
     competencies = [
         _attach_standard(
             {"code": code_of.get(cid, str(cid)), "label": label_of.get(code_of.get(cid), ""),
@@ -534,7 +535,7 @@ def curriculum_coverage(s: Session, school_id: uuid.UUID) -> Optional[dict]:
         by_comp.setdefault(r.competency_id, []).append(r)
     # compétence maîtrisée par la cohorte = ≥ seuil d'élèves mesurés la maîtrisent
     comp_mastered = {
-        cid: (sum(1 for r in rr if _is_mastered(r.ability_elo, r.n_direct, r.confidence)) / len(rr))
+        cid: (sum(1 for r in rr if _is_mastered(_rel(s, r.competency_id, r.ability_elo), r.n_direct, r.confidence)) / len(rr))
              >= COHORT_MASTERY_THRESHOLD
         for cid, rr in by_comp.items()
     }
@@ -601,8 +602,8 @@ def list_students(s: Session, classroom_id: uuid.UUID) -> List[dict]:
             select(StudentCompetencyAbility).where(StudentCompetencyAbility.student_id == st.id)
         ).scalars().all()
         measured = [a for a in abilities if mastery.is_measured(a.n_direct, a.confidence)]
-        mean_elo = round(mean([a.ability_elo for a in measured]), 1) if measured else None
-        n_gaps = sum(1 for a in measured if a.ability_elo < MASTERY_ELO)
+        mean_elo = round(mean([_rel(s, a.competency_id, a.ability_elo) for a in measured]), 1) if measured else None
+        n_gaps = sum(1 for a in measured if _rel(s, a.competency_id, a.ability_elo) < MASTERY_ELO)
         out.append({
             "student_id": str(st.id), "external_ref": st.external_ref or "—",
             "display_name": student_display_name(st) or "—",
@@ -637,7 +638,7 @@ def student_profile(s: Session, student_id: uuid.UUID, subject: Optional[str] = 
     ).scalars().all()
     rows = [r for r in rows if r.competency_id in code_of]     # matière et bande de niveaux de la fiche
 
-    abilities_by_code = {code_of[r.competency_id]: r.ability_elo
+    abilities_by_code = {code_of[r.competency_id]: _rel(s, r.competency_id, r.ability_elo)
                          for r in rows if r.competency_id in code_of}
 
     competencies = []
@@ -649,10 +650,10 @@ def student_profile(s: Session, student_id: uuid.UUID, subject: Optional[str] = 
         competencies.append(_attach_standard({
             "code": code, "label_en": m.get("label_en", code), "label_ar": m.get("label_ar", code),
             "grade": m.get("grade"), "strand": m.get("strand", code),
-            "ability_elo": round(r.ability_elo, 1), "confidence": round(r.confidence, 3),
+            "ability_elo": round(_rel(s, r.competency_id, r.ability_elo), 1), "confidence": round(r.confidence, 3),
             "n_direct": r.n_direct, "measured": mastery.is_measured(r.n_direct, r.confidence),
             # propagation ≠ mesure : jamais « maîtrisé » sans mesure sûre (règle unique, D1)
-            "mastered": _is_mastered(r.ability_elo, r.n_direct, r.confidence),
+            "mastered": _is_mastered(_rel(s, r.competency_id, r.ability_elo), r.n_direct, r.confidence),
         }, code, crosswalk))
     competencies.sort(key=lambda c: (c["grade"] or 0, c["ability_elo"]))
 
@@ -676,7 +677,7 @@ def student_profile(s: Session, student_id: uuid.UUID, subject: Optional[str] = 
     # code (stable). La fiche, l'onglet Famille et le message aux parents lisent diagnoses[0].
     diagnoses.sort(key=lambda d: (d["is_self"], -len(d["chain"]), d["root_cause"], d["gap"]))
 
-    restitution = _overall_restitution(rows)
+    restitution = _overall_restitution(rows, s)
     return {
         "student_id": str(student_id),
         "subject": subject, "subjects": scope.student_subjects(s, student_id),   # point 13
@@ -690,7 +691,7 @@ def student_profile(s: Session, student_id: uuid.UUID, subject: Optional[str] = 
     }
 
 
-def _overall_restitution(rows: List[StudentCompetencyAbility]) -> dict:
+def _overall_restitution(rows: List[StudentCompetencyAbility], s: Session) -> dict:
     """Restitution globale (percentile/niveau/fourchette) pondérée par la confiance."""
     measured = [r for r in rows if r.n_direct > 0]
     pool = measured or list(rows)
@@ -699,9 +700,9 @@ def _overall_restitution(rows: List[StudentCompetencyAbility]) -> dict:
                 "level": None, "is_range": True, "percentile_range": None, "measured": False}
     total_w = sum(r.confidence for r in pool)
     if total_w > 0:
-        ability = sum(r.ability_elo * r.confidence for r in pool) / total_w
+        ability = sum(_rel(s, r.competency_id, r.ability_elo) * r.confidence for r in pool) / total_w
     else:
-        ability = sum(r.ability_elo for r in pool) / len(pool)
+        ability = sum(_rel(s, r.competency_id, r.ability_elo) for r in pool) / len(pool)
     confidence = sum(r.confidence for r in pool) / len(pool)
     rest = restitute(ability, confidence, DEFAULT_ANCHORS)
     return {
@@ -797,7 +798,7 @@ def tutor_explanation(s: Session, student_id: uuid.UUID, gap_code: str) -> dict:
     rows = s.execute(
         select(StudentCompetencyAbility).where(StudentCompetencyAbility.student_id == student_id)
     ).scalars().all()
-    abilities = {code_of[r.competency_id]: r.ability_elo for r in rows if r.competency_id in code_of}
+    abilities = {code_of[r.competency_id]: _rel(s, r.competency_id, r.ability_elo) for r in rows if r.competency_id in code_of}
     if gap_code not in abilities or abilities[gap_code] >= MASTERY_ELO:
         # rien à expliquer : compétence non mesurée, inconnue, ou déjà maîtrisée
         return {"available": False, "competency_code": gap_code}
@@ -874,7 +875,7 @@ def class_matrix(s: Session, classroom_id: uuid.UUID) -> dict:
         cells = {}
         for cid in comp_ids:
             r = by_student.get(sid, {}).get(cid)
-            cells[code_of[cid]] = {"state": state(r), "elo": round(r.ability_elo, 1) if r else None,
+            cells[code_of[cid]] = {"state": state(r, s), "elo": round(_rel(s, r.competency_id, r.ability_elo), 1) if r else None,
                                    "confidence": round(r.confidence, 3) if r else None}
         st = students.get(sid)
         out_students.append({"student_id": str(sid), "external_ref": (st.external_ref if st else None) or "—",

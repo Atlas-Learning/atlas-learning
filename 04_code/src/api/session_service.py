@@ -11,6 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from src.engine.service import start_ability
 from src.audit import log_action
 from src.engine.selection import CompetencyState, ItemRef, select_next
 from src.engine.service import ELO_START, on_response
@@ -150,8 +151,8 @@ def _build(s: Session, session: AssessmentSession):
     def state(cid) -> CompetencyState:
         a = abilities.get(cid)
         if a is None:
-            return CompetencyState(cid, ELO_START, 0.0, 0)
-        return CompetencyState(cid, a.ability_elo, a.confidence, a.n_direct)
+            return CompetencyState(cid, start_ability(s, cid), 0.0, 0, start_ability(s, cid))   # Q32
+        return CompetencyState(cid, a.ability_elo, a.confidence, a.n_direct, start_ability(s, cid))
 
     hard_prereqs = {}
     for e in s.execute(

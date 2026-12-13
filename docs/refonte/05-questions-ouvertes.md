@@ -36,7 +36,16 @@ Ne pas trancher ces points dans le code. Les marquer `[À CLARIFIER]` et les rem
 | Q30 | ~~Motif d'accès et accès temporaire de 8 h pour ouvrir une école (référence console) ?~~ **Tranché le 2026-12-12** : pas de motif ; accès ouvert au super admin, tracé | F2b | — |
 | Q31 | Une école peut-elle brancher sa propre IA (sa clé, son fournisseur) ? Qui porte le traitement des données (accord de sous-traitance, hébergement du fournisseur), quels fournisseurs accepter (Anthropic seul, ou aussi d'autres) et pour quels usages (import de ses documents, propositions d'exercices) ? | F5/F6 | Table `ai_credential` prête (portée `school`), aucun écran `[À CLARIFIER]` |
 
-### Q32 · Seuil de maîtrise et niveau de départ selon la classe (2026-12-13) `[À CLARIFIER]`
+### Q32 · Seuil de maîtrise et niveau de départ selon la classe (2026-12-13) — **tranché le 2026-12-13**
+
+Décision : seuil et départ propres à chaque compétence. Le moteur part de la difficulté de
+référence de la compétence (`engine.service.start_ability`) ; toute la restitution lit un niveau
+relatif (`restitution.mastery.rel`) : « maîtrisé » = niveau ≥ difficulté de la compétence (marge
+nulle, même exigence qu'avant pour les fractions). Le prérequis « clairement échoué » du moteur
+se lit aussi par rapport à la compétence (`CompetencyState.prior`). Test :
+`tests/test_mastery_relative.py`. À recalibrer sur de vraies réponses (marge, `MASTERY_MARGIN`).
+
+Constat d'origine :
 
 Constat en ajoutant une classe par matière : le moteur part de 1 500 points pour chaque élève et
 juge « maîtrisé » à partir de 1 500 (`diagnosis.MASTERY_ELO`, calé sur les fractions de 4e). Or la

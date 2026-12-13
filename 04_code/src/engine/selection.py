@@ -22,6 +22,10 @@ class CompetencyState(NamedTuple):
     ability: float
     confidence: float
     n_direct: int
+    # Q32 (2026-12-13) : difficulté de référence de la compétence (graphe). Avec elle, « prérequis
+    # clairement échoué » se lit par rapport à la compétence (niveau < difficulté − 200) ; sans
+    # elle, l'ancien seuil absolu FAIL_ELO.
+    prior: Optional[float] = None
 
 
 class ItemRef(NamedTuple):
@@ -59,7 +63,9 @@ def pick_competency(
         redirect = None
         for pid in hard_prereqs.get(c.competency_id, []):
             ps = states_by_id.get(pid)
-            if ps is not None and ps.ability < fail_elo:
+            failed = ps is not None and (ps.ability < ps.prior - (1500.0 - fail_elo) if ps.prior is not None
+                                         else ps.ability < fail_elo)
+            if failed:
                 redirect = ps
                 break
         if (redirect is not None and available_competency_ids is not None

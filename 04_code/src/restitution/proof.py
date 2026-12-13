@@ -18,6 +18,7 @@ from typing import List, Optional
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from src.restitution.mastery import rel
 from src.models.base import ensure_utc, utcnow
 from src.models.competency import Competency
 from src.models.measurement import Response, Student, StudentCompetencyAbility
@@ -116,7 +117,7 @@ def proof_surfaces(
         abilities = [r for r in abilities if r.competency_id in code_of]
     by_student: dict = defaultdict(list)
     for r in abilities:
-        by_student[r.student_id].append(r.ability_elo)
+        by_student[r.student_id].append(rel(s, r.competency_id, r.ability_elo))
     bands: dict = defaultdict(int)
     for elos in by_student.values():
         bands[DEFAULT_ANCHORS.level(sum(elos) / len(elos))] += 1
@@ -129,6 +130,6 @@ def proof_surfaces(
         "gains": gains,
         "trajectory": trajectory,
         "n_students_measured": len(by_student),
-        "n_mastered_skills": sum(1 for r in abilities if is_mastered(r.ability_elo, r.n_direct, r.confidence)),
+        "n_mastered_skills": sum(1 for r in abilities if is_mastered(rel(s, r.competency_id, r.ability_elo), r.n_direct, r.confidence)),
         "n_measured_skills": len(abilities),
     }

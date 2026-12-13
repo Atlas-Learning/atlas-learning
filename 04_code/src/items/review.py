@@ -247,12 +247,25 @@ def validate_arabic(session: Session, item: Item, *, linguist: str) -> Item:
     return promote(session, item, ItemStatus.LINGUIST_VALIDATED, reviewer=linguist)
 
 
+def expert_review_required(item: Item) -> bool:
+    """Banques marquées `expert_review` (éducation islamique, décision du 2026-12-13) : pas de
+    voie rapide, la machine à états complète s'applique (revue humaine qualifiée puis linguiste)."""
+    subject = (item.provenance or {}).get("subject")
+    if not subject:
+        return False
+    from src.items import subject_bank
+    return bool(subject_bank.subject_header(subject).get("expert_review"))
+
+
 def activate_with_provisional_arabic(session: Session, item: Item, reviewer: str) -> Item:
     """Décision du 2026-12-13 : une question de banque relue en anglais (human_reviewed) entre en
     mesure avec son arabe PROVISOIRE ; le linguiste le valide ou le corrige ensuite. Passe par la
     machine à états (garde `_active_ready`) ; jamais pour les maths ni les items d'école."""
     if not is_bank_item(item):
         raise InvalidTransition("Arabe provisoire réservé aux questions des banques de matières.")
+    if expert_review_required(item):
+        raise InvalidTransition("Banque sous relecture experte (éducation islamique) : chaque question est validée "
+                                "par un relecteur qualifié puis par le linguiste, sans voie rapide.")
     if not item.content_ar:
         raise InvalidTransition("Pas d'arabe : rien à servir en session arabe.")
     item.ar_provisional = True

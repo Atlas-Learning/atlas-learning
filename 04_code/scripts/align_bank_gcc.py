@@ -48,7 +48,9 @@ REFERENTIAL_KEYWORDS = {
 REFERENTIAL = Path(__file__).resolve().parents[1] / "data" / "referentiel_fractions.json"
 
 # Matières du dataset regroupées sous chaque banque.
-DATASET_SUBJECTS = {"SCI": {"SCI", "PHY", "CHE", "BIO", "ESS"}, "MATH": {"MAT"}}
+DATASET_SUBJECTS = {"SCI": {"SCI", "PHY", "CHE", "BIO", "ESS"}, "MATH": {"MAT"},
+                    # études sociales et éducation morale (« CIV » dans le dataset)
+                    "SOC": {"SOC", "CIV"}}
 
 
 def rows(d: Path, name: str):

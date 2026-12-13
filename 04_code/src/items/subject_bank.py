@@ -31,6 +31,7 @@ import json
 import random
 import uuid
 from dataclasses import dataclass, field
+from functools import lru_cache
 from pathlib import Path
 from typing import Callable, Dict, List, Optional, Tuple
 
@@ -65,6 +66,21 @@ def bank_path(code: str) -> Path:
 def available_banks() -> List[str]:
     """Banques présentes (`SCI.json`), sans leurs fichiers de repères (`SCI.curriculum.json`)."""
     return sorted(p.stem for p in SUBJECTS_DIR.glob("*.json") if "." not in p.stem) if SUBJECTS_DIR.exists() else []
+
+
+@lru_cache(maxsize=64)
+def _subject_header(code: str, mtime: float) -> dict:
+    with open(bank_path(code), encoding="utf-8") as f:
+        return dict(json.load(f).get("subject") or {})
+
+
+def subject_header(code: str) -> dict:
+    """En-tête `subject` d'une banque (code, noms, drapeaux comme `expert_review`), sans la
+    valider ni générer ses questions : lecture rapide, mise en cache tant que le fichier ne change pas."""
+    p = bank_path(code)
+    if not p.exists():
+        return {}
+    return _subject_header(code.upper(), p.stat().st_mtime)
 
 
 def load_bank(code: str) -> dict:
@@ -296,10 +312,107 @@ def _calc_lever(n: int):
     return out
 
 
+def _fmt(x: float) -> str:
+    return str(int(x)) if float(x).is_integer() else (f"{x:.2f}".rstrip("0").rstrip("."))
+
+
+def _simple(cases, stem_fn, ans_fn, unit_en: str, unit_ar: str, wrong_fns):
+    """Calcul à une formule : énoncé, réponse et distracteurs (erreurs typiques) dans l'unité."""
+    out = []
+    for c in cases:
+        ans = ans_fn(*c)
+        wrong = []
+        for w in wrong_fns:
+            v = w(*c)
+            if v != ans and v > 0 and _fmt(v) not in {_fmt(x) for x in wrong}:
+                wrong.append(v)
+        if len(wrong) < 2:
+            continue
+        en, ar = stem_fn(*c)
+        out.append(((en, ar), (f"{_fmt(ans)} {unit_en}", f"{_fmt(ans)} {unit_ar}"),
+                    [(f"{_fmt(v)} {unit_en}", f"{_fmt(v)} {unit_ar}") for v in wrong]))
+    return out
+
+
+# Physique et chimie du lycée (banques PHY, CHE) : réponse calculée par le code.
+def _calc_density(n: int):
+    return _simple([(200, 50), (540, 200), (89, 10), (60, 20), (1000, 400), (78, 10)][:n],
+                   lambda m, v: (f"An object has a mass of {m} g and a volume of {v} cm³. What is its density?",
+                                 f"جسم كتلته {m} غ وحجمه {v} سم³. ما كثافته؟"),
+                   lambda m, v: m / v, "g/cm³", "غ/سم³", [lambda m, v: m * v, lambda m, v: v / m * 10, lambda m, v: m - v])
+
+
+def _calc_force(n: int):
+    return _simple([(5, 2), (10, 3), (1200, 2), (8, 4), (60, 5), (2, 9)][:n],
+                   lambda m, a: (f"A {m} kg object accelerates at {a} m/s². What net force acts on it?",
+                                 f"جسم كتلته {m} كغ يتسارع بمقدار {a} م/ث². ما محصلة القوة المؤثرة فيه؟"),
+                   lambda m, a: m * a, "N", "نيوتن", [lambda m, a: m / a, lambda m, a: m + a, lambda m, a: m * a * 10])
+
+
+def _calc_ohm(n: int):
+    return _simple([(2, 6), (3, 4), (0.5, 20), (4, 3), (1.5, 8), (2, 110)][:n],
+                   lambda i, r: (f"A current of {_fmt(i)} A flows through a {r} Ω resistor. What is the voltage across it?",
+                                 f"يمر تيار شدته {_fmt(i)} أمبير في مقاومة قدرها {r} أوم. ما فرق الجهد بين طرفيها؟"),
+                   lambda i, r: i * r, "V", "فولت", [lambda i, r: r / i, lambda i, r: i + r, lambda i, r: i * r * 2])
+
+
+def _calc_pressure(n: int):
+    return _simple([(100, 2), (600, 3), (50, 0.5), (900, 4.5), (120, 4), (2000, 5)][:n],
+                   lambda f, a: (f"A force of {f} N acts on an area of {_fmt(a)} m². What pressure does it exert?",
+                                 f"قوة مقدارها {f} نيوتن تؤثر في مساحة {_fmt(a)} م². ما الضغط الناتج؟"),
+                   lambda f, a: f / a, "Pa", "باسكال", [lambda f, a: f * a, lambda f, a: f + a, lambda f, a: f / a / 10])
+
+
+def _calc_work(n: int):
+    return _simple([(20, 5), (50, 3), (100, 2), (15, 4), (300, 10), (8, 6)][:n],
+                   lambda f, d: (f"A force of {f} N moves a box {d} m in the direction of the force. How much work is done?",
+                                 f"قوة مقدارها {f} نيوتن تحرّك صندوقًا مسافة {d} م في اتجاهها. ما الشغل المبذول؟"),
+                   lambda f, d: f * d, "J", "جول", [lambda f, d: f / d, lambda f, d: f + d, lambda f, d: f * d * 10])
+
+
+def _calc_power(n: int):
+    return _simple([(600, 10), (1200, 4), (500, 5), (3000, 60), (90, 3), (2400, 8)][:n],
+                   lambda w, t: (f"A machine does {w} J of work in {t} s. What is its power?",
+                                 f"تبذل آلة شغلًا مقداره {w} جول في {t} ث. ما قدرتها؟"),
+                   lambda w, t: w / t, "W", "واط", [lambda w, t: w * t, lambda w, t: w - t, lambda w, t: t / w * 1000])
+
+
+def _calc_kinetic_energy(n: int):
+    return _simple([(2, 3), (4, 5), (10, 2), (1, 6), (50, 4), (6, 10)][:n],
+                   lambda m, v: (f"A {m} kg ball moves at {v} m/s. What is its kinetic energy? (KE = ½mv²)",
+                                 f"كرة كتلتها {m} كغ تتحرك بسرعة {v} م/ث. ما طاقتها الحركية؟ (ط ح = ½ ك ع²)"),
+                   lambda m, v: 0.5 * m * v * v, "J", "جول", [lambda m, v: m * v * v, lambda m, v: 0.5 * m * v, lambda m, v: m * v])
+
+
+_ATOMIC = {"H": 1, "C": 12, "N": 14, "O": 16, "Na": 23, "Cl": 35.5, "Ca": 40, "S": 32}
+
+
+def _calc_molar_mass(n: int):
+    cases = [("H2O", {"H": 2, "O": 1}), ("CO2", {"C": 1, "O": 2}), ("NaCl", {"Na": 1, "Cl": 1}),
+             ("CH4", {"C": 1, "H": 4}), ("NH3", {"N": 1, "H": 3}), ("CaCO3", {"Ca": 1, "C": 1, "O": 3})][:n]
+    out = []
+    for f, atoms in cases:
+        m = sum(_ATOMIC[a] * k for a, k in atoms.items())
+        wrong = sorted({sum(_ATOMIC[a] for a in atoms), m + 16, m * 2} - {m})
+        out.append(((f"What is the molar mass of {f}? (H = 1, C = 12, N = 14, O = 16, Na = 23, Cl = 35.5, Ca = 40)",
+                     f"ما الكتلة المولية للمركب {f}؟ (H = 1، C = 12، N = 14، O = 16، Na = 23، Cl = 35.5، Ca = 40)"),
+                    (f"{_fmt(m)} g/mol", f"{_fmt(m)} غ/مول"),
+                    [(f"{_fmt(w)} g/mol", f"{_fmt(w)} غ/مول") for w in wrong]))
+    return out
+
+
 CALCS: Dict[str, Callable[[int], list]] = {
     "speed": _calc_speed,
     "temperature_change": _calc_temperature_change,
     "lever": _calc_lever,
+    "density": _calc_density,
+    "force": _calc_force,
+    "ohm": _calc_ohm,
+    "pressure": _calc_pressure,
+    "work": _calc_work,
+    "power": _calc_power,
+    "kinetic_energy": _calc_kinetic_energy,
+    "molar_mass": _calc_molar_mass,
 }
 
 

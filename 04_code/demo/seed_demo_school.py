@@ -524,16 +524,22 @@ def add_science(s: Session, school, teacher, students, *, log=print) -> None:
     démo et mise en mesure avec arabe provisoire — par la machine à états, comme en vrai — puis
     une classe « 4B Science » pour le même enseignant et les mêmes élèves que la 4B de maths."""
     from src.items import review as _review
+    from src.items import subject_bank
     from src.items.subject_seed import seed_subject
     rep = seed_subject(s, "SCI", actor="demo")
     # Phase H : maths K-12 (programme des Émirats), chargées après la simulation des six semaines
     # (qui porte sur les fractions) ; mêmes étapes que les sciences, par la machine à états.
     rep_math = seed_subject(s, "MATH", actor="demo")
+    # Toutes les autres matières des Émirats (K-12) : mêmes étapes. L'éducation islamique
+    # (`expert_review`) reste en attente de relecture qualifiée : jamais de voie rapide.
+    others = [c for c in subject_bank.available_banks() if c not in ("SCI", "MATH")]
+    for code in others:
+        seed_subject(s, code, actor="demo")
     reviewer = s.execute(select(AppUser).where(AppUser.email == ACCOUNTS["reviewer"])).scalar_one()
     pending = s.execute(select(Item).where(Item.status == ItemStatus.AI_GENERATED)).scalars().all()
     n_live = 0
     for it in pending:
-        if not _review.is_bank_item(it):
+        if not _review.is_bank_item(it) or _review.expert_review_required(it):
             continue
         _review.approve(s, it, reviewer=str(reviewer.id))
         _review.activate_with_provisional_arabic(s, it, reviewer=str(reviewer.id))
@@ -545,6 +551,7 @@ def add_science(s: Session, school, teacher, students, *, log=print) -> None:
         s.add(StudentClassroom(student_id=st.id, classroom_id=sci.id))
     s.commit()
     log(f"Banques : sciences {rep.competencies_created} et maths K-12 {rep_math.competencies_created} compétences, "
+        f"autres matières : {', '.join(others) or 'aucune'} ; "
         f"{n_live} questions en mesure (arabe provisoire), classe 4B Science.")
 
 

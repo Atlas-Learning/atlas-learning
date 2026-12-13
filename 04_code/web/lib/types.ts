@@ -1007,7 +1007,7 @@ export interface DocImportExercise {
   answer: string;
   answer_format: SchoolItemFormat;
   competency_code: string;
-  mapping: "proposed" | "given" | "matched" | "teacher" | "unmapped";
+  mapping: "proposed" | "given" | "matched" | "teacher" | "unmapped" | "variants";
   source_language: string;
   page: number | null;
   figure_box: number[] | null;

@@ -232,3 +232,7 @@ captures, et les deux parcours marqués « à la main ».
 - [ ] Dictée en anglais et en arabe sur Chrome (ordinateur, Android) et Safari (iPad) ; écriture à la main au doigt et au stylet sur tablette.
 - [ ] Joindre une photo de page de manuel et demander des exercices « dans le même esprit ».
 - [ ] Juridique : la dictée passe par le service vocal du navigateur (données vocales de l'enseignant hors des Émirats). Valider, ou prévoir une transcription hébergée aux Émirats.
+
+## Variantes (phase I, I7, 2026-12-13)
+
+- [ ] Un enseignant fait 5 variantes d'un de ses exercices (PPCM, fractions) et juge si elles ont la même difficulté que l'original.

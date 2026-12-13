@@ -24,6 +24,7 @@ from src.audit import log_action
 from src.models.base import ItemOrigin, Role, utcnow
 from src.models.competency import Competency
 from src.models.item import Item
+from src.models.measurement import School
 from src.models.session import AssessmentSession
 from src.rbac.authz import UserContext, is_super
 
@@ -189,6 +190,38 @@ def _own_session(s: Session, ctx: UserContext, session_id: uuid.UUID) -> Assessm
 class ExitAnswerIn(BaseModel):
     item_id: uuid.UUID
     answer: str
+
+
+class VariantsIn(BaseModel):
+    n: int = 5
+
+
+@router.post("/school-items/{item_id}/variants")
+def school_item_variants_ep(item_id: uuid.UUID, body: VariantsIn, ctx: UserContext = Depends(get_context),
+                            s: Session = Depends(get_db)):
+    """I7 : variantes d'un exercice de maths (nombres changés, réponse recalculée par Atlas), en
+    brouillon relu et publié comme un dépôt (`/doc-imports/{id}`)."""
+    from src.api import doc_import_service as dis
+    from src.items import variants
+    it = s.get(Item, item_id)
+    if it is None or it.origin != ItemOrigin.SCHOOL or it.deleted_at is not None or not svc.can_see(s, ctx, it):
+        raise HTTPException(status_code=404, detail="exercice introuvable")
+    if not svc.can_author(s, ctx, it.owner_school_id):
+        raise HTTPException(status_code=403, detail="réservé aux enseignants de cette école")
+    comp = s.get(Competency, it.competency_id)
+    if comp is None or (comp.subject or "MATH") != "MATH":
+        raise HTTPException(status_code=422, detail="variantes : seulement les exercices de maths dont Atlas calcule la réponse")
+    rows = variants.make(stem_en=it.content_en.get("stem", ""), answer=it.content_en.get("answer", ""),
+                         answer_format=it.answer_format.value, options=it.content_en.get("options"),
+                         stem_ar=(it.content_ar or {}).get("stem"), n=body.n, seed=str(it.id))
+    if not rows:
+        raise HTTPException(status_code=422, detail="Atlas ne calcule pas la réponse de cet exercice : pas de variante possible")
+    imp = dis.create_from_rows(s, ctx, s.get(School, it.owner_school_id),
+                               subject="MATH", filename=f"Variants · {it.content_en.get('stem', '')[:60]}",
+                               method="variants", rows=rows, competency_code=comp.code,
+                               details={"variant_of": str(it.id)})
+    s.commit()
+    return dis.payload(imp)
 
 
 @router.post("/school-items/{item_id}/suspect-ok")

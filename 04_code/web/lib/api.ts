@@ -386,6 +386,8 @@ export const api = {
   docImportSourceUrl: (id: string) => fetchAssetUrlPath(`/doc-imports/${id}/source`),
   schoolItemDuplicate: (id: string) => request<SchoolItem>(`/school-items/${id}/duplicate`, { method: "POST" }),
   schoolItemGet: (id: string) => request<SchoolItem>(`/school-items/${id}`),
+  schoolItemVariants: (id: string, n: number) =>
+    request<DocImport>(`/school-items/${id}/variants`, { method: "POST", body: JSON.stringify({ n }) }),
   schoolItemSuspectOk: (id: string) => request<SchoolItem>(`/school-items/${id}/suspect-ok`, { method: "POST" }),
   itemFlag: (itemId: string, body: { reason: ItemFlagReason; comment?: string }) =>
     request<unknown>(`/items/${itemId}/flags`, { method: "POST", body: JSON.stringify(body) }),

@@ -101,7 +101,9 @@ function Review() {
   return (
     <div className="max-w-4xl">
       <BackLink href="/teacher/imports">{t("import.history")}</BackLink>
-      <PageHeader title={fill(t("import.review.title"), { f: imp.filename })} subtitle={open ? t("import.review.subtitle") : t("import.closed")} />
+      {/* le nom du fichier (souvent latin) est isolé : pas de ponctuation déplacée en arabe */}
+      <PageHeader title={<>{t("import.review.title").split("{f}")[0]}<bdi dir="auto">{imp.filename}</bdi>{t("import.review.title").split("{f}")[1] ?? ""}</>}
+        subtitle={open ? t("import.review.subtitle") : t("import.closed")} />
       <p className="-mt-2 mb-6 text-sm text-sand-600">
         {fill(t("import.summary"), { total: String(s.total), ready: String(s.ready), duplicates: String(s.duplicates), unmapped: String(s.unmapped) })}
       </p>
@@ -158,7 +160,7 @@ function Review() {
                 {e.answer_format === "MCQ" && (
                   <label className="block">
                     <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-sand-500">{t("import.options")}</span>
-                    <textarea dir="ltr" rows={3} value={e.options.join("\n")} disabled={!open}
+                    <textarea dir="ltr" rows={Math.max(3, e.options.length)} value={e.options.join("\n")} disabled={!open}
                       onChange={(ev) => edit(e.key, { options: ev.target.value.split("\n") })} className={INPUT} />
                   </label>
                 )}

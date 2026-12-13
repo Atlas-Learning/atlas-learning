@@ -1279,6 +1279,32 @@ print(json.dumps({"id": r[0], "en": json.loads(r[1]), "ar": json.loads(r[2]) if 
     await api(T.it, `/schools/${school}/settings`, { method: "PATCH", body: JSON.stringify({ ai_import_enabled: false }) });
   });
 
+  // ---------- Phase I, I7 : variantes d'un exercice de maths ----------
+  await step("I7", async () => {
+    const row = "I7";
+    const o = await open(browser, T.prof, "en", "/teacher/lessons");
+    const li = o.page.locator("main ul > li", { hasText: "least common multiple of 6 and 8" }).first();
+    await li.getByRole("button", { name: "More actions" }).click().catch(async () => { await li.locator("button[aria-haspopup=menu]").click(); });
+    record(row, "menu : « Make 5 variants »", (await o.page.getByRole("menuitem", { name: "Make 5 variants" }).count()) === 1);
+    await o.page.getByRole("menuitem", { name: "Make 5 variants" }).click();
+    await o.page.waitForURL(/\/teacher\/imports\/[0-9a-f-]{36}$/, { timeout: 10000 });
+    await o.page.waitForTimeout(800);
+    record(row, "brouillon : 5 variantes", (await o.page.locator("ol > li").count()) === 5);
+    record(row, "réponses recalculées par Atlas", (await o.page.getByText("It matches yours").count()) === 5);
+    await inspect(o.page, row, "I7 variants en", o.errors);
+    await shot(o.page, "I7-variants-en");
+    const url = o.page.url();
+    const ar = await open(browser, T.prof, "ar", url.replace(BASE, ""));
+    await ar.page.waitForTimeout(800);
+    await inspect(ar.page, row, "I7 variants ar", ar.errors);
+    await shot(ar.page, "I7-variants-ar");
+    await ar.ctx.close();
+    await o.page.getByRole("button", { name: /Publish \d+ exercises/ }).click();
+    await o.page.waitForTimeout(1200);
+    record(row, "variantes publiées", (await o.page.getByText("5 exercises published").count()) === 1);
+    await o.ctx.close();
+  });
+
   // ---------- O4 linguiste ----------
   await step("O4", async () => { await bothLangs(browser, T.ling, "/linguist", "O4", "O4-linguist"); });
 

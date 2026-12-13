@@ -157,6 +157,32 @@ def create(s: Session, ctx: UserContext, school: School, *, subject: str, filena
     return imp
 
 
+def create_from_rows(s: Session, ctx: UserContext, school: School, *, subject: str, filename: str, method: str,
+                     rows: List[dict], competency_code: str, details: Optional[dict] = None) -> DocImport:
+    """Brouillon produit par Atlas lui-même (I7 : variantes) : même relecture et publication qu'un
+    dépôt, rattachement imposé à la compétence de l'exercice d'origine."""
+    drafts = []
+    for i, r in enumerate(rows):
+        d = td.normalize(dict(r, competency_code=competency_code), i)
+        d["origin_variant"] = True
+        drafts.append(d)
+    td.map_competencies(drafts, skills(s, subject))
+    for d in drafts:
+        if d["competency_code"]:
+            d["mapping"] = method            # « variants » : même compétence que l'exercice d'origine
+    td.mark_duplicates(drafts, _existing(s, school.organization_id))
+    td.run_checks(drafts, subject)
+    imp = DocImport(organization_id=school.organization_id, school_id=school.id, uploaded_by=ctx.user_id,
+                    subject=subject, filename=filename[:200], mime="text/plain",
+                    sha256=hashlib.sha256(filename.encode("utf-8")).hexdigest(), size=0, method=method,
+                    status="ready", draft=drafts)
+    s.add(imp)
+    s.flush()
+    log_action(s, action=f"doc_import.{method}", school_id=school.id, user_id=ctx.user_id, resource_type="doc_import",
+               resource_id=imp.id, details=dict(details or {}, **td.summary(drafts)))
+    return imp
+
+
 # --- corrections du brouillon ------------------------------------------------------------
 
 EDITABLE = ("include", "stem_en", "stem_ar", "options", "options_ar", "answer", "answer_format", "competency_code",

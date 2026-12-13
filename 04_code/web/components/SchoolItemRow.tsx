@@ -43,12 +43,16 @@ export function SchoolItemRow({ it, onRemoved, onChanged }: { it: SchoolItem; on
   const isAuthor = !!me?.roles.some((r) => r === "teacher" || r === "dept_lead" || r === "super_admin");
   const firstClass = me?.classrooms?.[0]?.id;
   const author = !it.mine && it.author_email ? fill(t("library.by"), { who: it.author_email }) : null;
+  // I7 : variantes possibles quand Atlas calcule la réponse (contrôle « answer_computed » réussi)
+  const canVary = (it.checks ?? []).some((c) => c.key === "answer_computed" && c.status === "ok");
+  const [varyError, setVaryError] = useState<string | null>(null);
   return (
     <li ref={ref} className="relative border-t border-sand-200 py-5 first:border-0">
       <div className="flex items-start gap-4">
         <div className="min-w-0 flex-1">
           <p className="text-[17px] font-semibold leading-relaxed text-sand-800" dir="ltr"><MathText text={it.content_en.stem} /></p>
           <p className="mt-1 text-[15px] text-sand-500">{meta}{author && ` · ${author}`}</p>
+          {varyError && <p className="mt-1 text-sm font-semibold text-gold-700" role="status">{varyError}</p>}
           {it.suspect && it.mine && (
             <SuspectNote sig={it.suspect}>
               <div className="mt-2 flex flex-wrap items-center gap-4">
@@ -91,6 +95,18 @@ export function SchoolItemRow({ it, onRemoved, onChanged }: { it: SchoolItem; on
           <MenuItem onClick={() => { setMenu(false); setPreview(true); }}>{t("library.preview")}</MenuItem>
           {canEditContent && (
             <MenuItem onClick={() => { setMenu(false); router.push(`/teacher/lessons/new?edit=${it.id}`); }}>{t("library.edit")}</MenuItem>
+          )}
+          {isAuthor && canVary && (
+            <MenuItem onClick={async () => {
+              setMenu(false);
+              setVaryError(null);
+              try {
+                const imp = await api.schoolItemVariants(it.id, 5);
+                router.push(`/teacher/imports/${imp.id}`);
+              } catch {
+                setVaryError(t("library.variants.none"));
+              }
+            }}>{t("library.variants")}</MenuItem>
           )}
           {isAuthor && (
             <MenuItem onClick={async () => {

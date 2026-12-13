@@ -195,3 +195,5 @@ captures, et les deux parcours marqués « à la main ».
 - [ ] Un fondateur approuve en lot puis met en mesure ; vérifier dans la démo que « 4B Science » sert les questions en anglais et en arabe (arabe provisoire).
 - [ ] Relecture de l'arabe des 292 questions de sciences par le linguiste (file « Arabic to validate »).
 - [ ] Vérifier le rattachement aux programmes (`data/subjects/SCI.curriculum.json`) pour un pays client, sur le manuel.
+- [ ] Maths K-12 : un enseignant de lycée (G10–G12) passe un check-in de sa classe ; vérifier que les questions et le plan restent à son niveau, et la justesse mathématique de 20 questions tirées au hasard par niveau.
+- [ ] Relecture de l'arabe des 772 questions de maths K-12 (notation mathématique de gauche à droite dans un énoncé arabe, unités « درهم », « سم »).

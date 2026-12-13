@@ -207,12 +207,17 @@ def _attach_standard(entry: dict, competency_code: str, crosswalk: Optional[dict
     return entry
 
 
-def _code_maps(s: Session, subject: Optional[str] = None):
+def _code_maps(s: Session, subject: Optional[str] = None, grade: Optional[int] = None):
     """Tables de correspondance des compétences ; `subject` (F4) les limite à une matière — les
-    vues de classe ignorent alors d'elles-mêmes les compétences des autres matières."""
+    vues de classe ignorent alors d'elles-mêmes les compétences des autres matières. `grade`
+    (phase H, maths K-12) les limite à la bande de niveaux de la classe : le diagnostic ne
+    remonte pas les prérequis sous « classe − 2 » sur la seule foi d'estimations."""
     q = select(Competency)
     if subject:
         q = q.where(Competency.subject == subject)
+    if grade is not None:
+        from src.api.session_service import GRADE_BAND_ABOVE, GRADE_BAND_BELOW
+        q = q.where(Competency.grade >= grade - GRADE_BAND_BELOW, Competency.grade <= grade + GRADE_BAND_ABOVE)
     comps = {c.id: c for c in s.execute(q).scalars()}
     code_of = {cid: c.code for cid, c in comps.items()}
     label_of = {c.code: c.label_en for c in comps.values()}
@@ -224,6 +229,17 @@ def _code_maps(s: Session, subject: Optional[str] = None):
         if e.target_id in code_of and e.source_id in code_of:
             hard.setdefault(code_of[e.target_id], []).append(code_of[e.source_id])
     return code_of, label_of, hard, label_ar_of
+
+
+def _classroom_grade(s: Session, classroom_id: uuid.UUID) -> Optional[int]:
+    cls = s.get(Classroom, classroom_id)
+    return cls.grade if cls is not None else None
+
+
+def _student_grade(s: Session, student_id: uuid.UUID) -> Optional[int]:
+    st = s.get(Student, student_id)
+    cls = s.get(Classroom, st.classroom_id) if st is not None and st.classroom_id else None
+    return cls.grade if cls is not None else None
 
 
 def _classroom_subject(s: Session, classroom_id: uuid.UUID) -> str:
@@ -258,7 +274,7 @@ def class_gaps(s: Session, classroom_id: uuid.UUID, *, crosswalk=_UNRESOLVED) ->
     if crosswalk is _UNRESOLVED:
         crosswalk = _classroom_curriculum(s, classroom_id)
     subject = _classroom_subject(s, classroom_id)
-    code_of, label_of, hard, label_ar_of = _code_maps(s, subject)
+    code_of, label_of, hard, label_ar_of = _code_maps(s, subject, _classroom_grade(s, classroom_id))
     live = plan_service.live_groups(s, classroom_id, subject)
     plan = live["plan"]
     plan_actions = {}
@@ -319,7 +335,7 @@ def class_digest(s: Session, classroom_id: uuid.UUID, *, days: int = 7,
     now = ensure_utc(now) or utcnow()   # naïf accepté (tests) → réinterprété UTC
     since = now - timedelta(days=days)
     crosswalk = _classroom_curriculum(s, classroom_id)   # résolu UNE fois pour tout le digest
-    code_of, label_of, hard, label_ar_of = _code_maps(s, _classroom_subject(s, classroom_id))
+    code_of, label_of, hard, label_ar_of = _code_maps(s, _classroom_subject(s, classroom_id), _classroom_grade(s, classroom_id))
     student_ids = _class_student_ids(s, classroom_id)
 
     # Activité de la semaine.
@@ -577,7 +593,8 @@ def student_profile(s: Session, student_id: uuid.UUID) -> dict:
     st = s.get(Student, student_id)
     # B4 : badge standard par compétence si le tenant a une vue curriculaire
     crosswalk = _curriculum_context(s, st.school_id) if st is not None else None
-    code_of, label_of, hard_codes, label_ar_of = _code_maps(s)
+    # Phase H : la fiche reste dans la bande de niveaux de la classe principale de l'élève.
+    code_of, label_of, hard_codes, label_ar_of = _code_maps(s, None, _student_grade(s, student_id))
     meta = _competency_meta(s)
     rows = s.execute(
         select(StudentCompetencyAbility).where(StudentCompetencyAbility.student_id == student_id)
@@ -737,7 +754,7 @@ def tutor_explanation(s: Session, student_id: uuid.UUID, gap_code: str) -> dict:
 
     Déterministe, sans PII dans la sortie (seulement des libellés de compétences).
     """
-    code_of, label_of, hard, label_ar_of = _code_maps(s)
+    code_of, label_of, hard, label_ar_of = _code_maps(s, None, _student_grade(s, student_id))
     rows = s.execute(
         select(StudentCompetencyAbility).where(StudentCompetencyAbility.student_id == student_id)
     ).scalars().all()
@@ -803,7 +820,7 @@ def class_matrix(s: Session, classroom_id: uuid.UUID) -> dict:
     students = {st.id: st for st in s.execute(select(Student).where(Student.id.in_(student_ids))).scalars()}
     rows = s.execute(select(StudentCompetencyAbility)
                      .where(StudentCompetencyAbility.student_id.in_(student_ids))).scalars().all()
-    code_of, label_of, _, label_ar_of = _code_maps(s, _classroom_subject(s, classroom_id))
+    code_of, label_of, _, label_ar_of = _code_maps(s, _classroom_subject(s, classroom_id), _classroom_grade(s, classroom_id))
     meta = _competency_meta(s)
     comp_ids = sorted({r.competency_id for r in rows if r.competency_id in code_of},
                       key=lambda c: (meta.get(code_of[c], {}).get("grade") or 0, code_of[c]))

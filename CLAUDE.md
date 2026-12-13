@@ -29,7 +29,7 @@ Une refonte est en cours. Sa spec complète est dans `docs/refonte/` : commence 
 4. **Pas de classement d'enseignants.** Aucun endpoint accessible à `ped_admin` ou `group_admin` ne renvoie de résultat agrégé par enseignant. L'usage (adoption) peut être agrégé par classe ou par école, jamais les résultats.
 5. **Mode projection anonyme.** Les endpoints de progression d'un check-in en cours ne renvoient ni nom, ni identifiant d'élève.
 6. **Un item n'entre dans la mesure que par la machine à états** de `src/items/review.py` (`ai_generated → human_reviewed → linguist_validated → active`, `quarantined`). Aucun raccourci, aucun `UPDATE` direct du statut.
-   Exception décidée le 2026-12-13 : une question de **banque de matières** passe `human_reviewed → active` avec un arabe provisoire (`ar_provisional`), par `review.activate_with_provisional_arabic` (garde dans la machine à états, refusée pour les maths et les items d'école). Le linguiste valide ou corrige ensuite cet arabe.
+   Exception décidée le 2026-12-13 : une question de **banque de matières** passe `human_reviewed → active` avec un arabe provisoire (`ar_provisional`), par `review.activate_with_provisional_arabic` (garde dans la machine à états, refusée pour les gabarits de `deterministic.py` et les items d'école). Le linguiste valide ou corrige ensuite cet arabe.
 7. **Isolation tenant.** Chaque nouvel endpoint a un test d'accès croisé entre écoles (voir `tests/test_rbac.py`).
 8. **Migrations réversibles.** Chaque migration passe l'aller-retour upgrade → downgrade → upgrade (`tests/test_migrations.py`). IDs de révision ≤ 32 caractères, une seule tête.
 9. **Pas de rouge pour une lacune.** Sémantique couleur : teal = maîtrisé, ambre = prochaine étape, sable = non mesuré, hachure = estimé.

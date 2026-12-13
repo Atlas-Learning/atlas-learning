@@ -50,10 +50,13 @@ def _class_students(s: Session, classroom_id: uuid.UUID) -> List[Student]:
                           .order_by(Student.id)).scalars())
 
 
-def _graph(s: Session, subject: Optional[str] = None):
+def _graph(s: Session, subject: Optional[str] = None, grade: Optional[int] = None):
     q = select(Competency)
     if subject:   # F4 : le plan d'une classe ne porte que sur sa matière
         q = q.where(Competency.subject == subject)
+    if grade is not None:   # phase H : bande de niveaux de la classe (pas de cause racine en maternelle pour une 4e)
+        from src.api.session_service import GRADE_BAND_ABOVE, GRADE_BAND_BELOW
+        q = q.where(Competency.grade >= grade - GRADE_BAND_BELOW, Competency.grade <= grade + GRADE_BAND_ABOVE)
     comps = {c.id: c for c in s.execute(q).scalars()}
     code_of = {cid: c.code for cid, c in comps.items()}
     id_of = {c.code: cid for cid, c in comps.items()}
@@ -113,7 +116,8 @@ def generate_plan_for_checkin(s: Session, ci: CheckIn, *, by: Optional[uuid.UUID
     précédent de la même (classe, semaine) passe `superseded`. Ne commit pas."""
     if ci.kind != CheckInKind.FULL:
         raise PlanError("seul un check-in `full` génère un plan")
-    code_of, id_of, labels_en, labels_ar, hard = _graph(s, ci.subject or "MATH")
+    cls = s.get(Classroom, ci.classroom_id)
+    code_of, id_of, labels_en, labels_ar, hard = _graph(s, ci.subject or "MATH", cls.grade if cls is not None else None)
     students = _class_students(s, ci.classroom_id)
     unit = unit_codes(s, ci, code_of)
     abilities: Dict[str, Dict[str, Ability]] = {}
@@ -166,7 +170,8 @@ def live_groups(s: Session, classroom_id: uuid.UUID, subject: Optional[str] = No
     4 groupes). L'onglet Priorités, le digest et « Add to this week » lisent tous ce calcul :
     une même compétence affiche partout le même nombre d'élèves."""
     plan = active_plan(s, classroom_id)
-    code_of, id_of, labels_en, labels_ar, hard = _graph(s, subject or "MATH")
+    cls = s.get(Classroom, classroom_id)
+    code_of, id_of, labels_en, labels_ar, hard = _graph(s, subject or "MATH", cls.grade if cls is not None else None)
     students = _class_students(s, classroom_id)
     ci = s.get(CheckIn, plan.source_checkin_id) if plan is not None and plan.source_checkin_id else None
     unit = unit_codes(s, ci, code_of) if ci is not None else sorted(code_of.values())

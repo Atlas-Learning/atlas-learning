@@ -1,0 +1,2383 @@
+{
+ "_note": "Généré par scripts/align_bank_gcc.py depuis le dataset GCC K-12 (12–14 déc. 2026). origin = official | third_party : seules les références officielles s'affichent aux écoles.",
+ "competencies": {
+  "MATH.K.NUM.COUNT": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00011",
+      "kind": "unit"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00013",
+      "kind": "unit"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000062",
+      "kind": "lesson"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000065",
+      "kind": "lesson"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000066",
+      "kind": "lesson"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000068",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "MATH.K.NUM.COMPARE": {
+   "term": 1,
+   "countries": {}
+  },
+  "MATH.K.NUM.NEXT": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00011",
+      "kind": "unit"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00013",
+      "kind": "unit"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000062",
+      "kind": "lesson"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000068",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "MATH.K.NUM.ADD5": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000063",
+      "kind": "lesson"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000065",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "MATH.K.GEO.SHAPES": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00015",
+      "kind": "unit"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000071",
+      "kind": "lesson"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000072",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "MATH.G1.NUM.READ100": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00011",
+      "kind": "unit"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000062",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "MATH.G1.NUM.COMPARE100": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00011",
+      "kind": "unit"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00013",
+      "kind": "unit"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000062",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "MATH.G1.NUM.TENS_ONES": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00013",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G1.NUM.ADDSUB20": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00012",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G1.ALG.MISSING": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00012",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G1.GEO.TIME_HOUR": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00014",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G1.GEO.SHAPES2D": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00015",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G2.NUM.PLACE1000": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 2,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00032",
+      "kind": "unit"
+     },
+     {
+      "grade": 2,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00038",
+      "kind": "unit"
+     },
+     {
+      "grade": 3,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00075",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G2.NUM.ADD2": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 2,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00035",
+      "kind": "unit"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000068",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "MATH.G2.NUM.SUB2": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 2,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00037",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G2.NUM.ADD3": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 2,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00039",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G2.NUM.SUB3": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 2,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00041",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G2.ALG.SKIP": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 2,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00033",
+      "kind": "unit"
+     },
+     {
+      "grade": 2,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00034",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G2.GEO.MONEY": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 2,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00042",
+      "kind": "unit"
+     },
+     {
+      "grade": 2,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00049",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G2.GEO.TIME5": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 2,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00042",
+      "kind": "unit"
+     },
+     {
+      "grade": 2,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00044",
+      "kind": "unit"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000070",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "MATH.G2.GEO.LENGTH": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 2,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00040",
+      "kind": "unit"
+     },
+     {
+      "grade": 2,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00047",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G2.DATA.TABLE": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 2,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00043",
+      "kind": "unit"
+     },
+     {
+      "grade": 2,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00046",
+      "kind": "unit"
+     },
+     {
+      "grade": 3,
+      "term": 3,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000127",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "MATH.G3.NUM.ROUND": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 3,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00075",
+      "kind": "unit"
+     },
+     {
+      "grade": 2,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00032",
+      "kind": "unit"
+     },
+     {
+      "grade": 2,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00038",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G3.NUM.ADDSUB1000": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 3,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00076",
+      "kind": "unit"
+     },
+     {
+      "grade": 3,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00077",
+      "kind": "unit"
+     },
+     {
+      "grade": 3,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00079",
+      "kind": "unit"
+     },
+     {
+      "grade": 2,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00031",
+      "kind": "unit"
+     },
+     {
+      "grade": 2,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00036",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G3.NUM.MULT_GROUPS": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 3,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00078",
+      "kind": "unit"
+     },
+     {
+      "grade": 3,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00081",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G3.NUM.DIV_FACTS": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 3,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00083",
+      "kind": "unit"
+     },
+     {
+      "grade": 3,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00090",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G3.ALG.UNKNOWN_MULT": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 3,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00085",
+      "kind": "unit"
+     },
+     {
+      "grade": 3,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00091",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G3.ALG.DISTRIBUTIVE": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 3,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00082",
+      "kind": "unit"
+     },
+     {
+      "grade": 3,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00091",
+      "kind": "unit"
+     },
+     {
+      "grade": 3,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00092",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G3.GEO.AREA": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 3,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00084",
+      "kind": "unit"
+     },
+     {
+      "grade": 3,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00100",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G3.GEO.PERIMETER": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 3,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00094",
+      "kind": "unit"
+     },
+     {
+      "grade": 3,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00100",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G3.GEO.ELAPSED": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 3,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00095",
+      "kind": "unit"
+     },
+     {
+      "grade": 3,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00096",
+      "kind": "unit"
+     },
+     {
+      "grade": 3,
+      "term": 3,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000125",
+      "kind": "lesson"
+     },
+     {
+      "grade": 4,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00144",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G3.DATA.GRAPHS": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 3,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00096",
+      "kind": "unit"
+     },
+     {
+      "grade": 3,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00097",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G4.NUM.PLACE_MILLION": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 3,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00075",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G4.NUM.ADDSUB_MULTI": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 4,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00135",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G4.NUM.MULT1": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 4,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00137",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G4.NUM.MULT2": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 4,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00138",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G4.NUM.DIV1": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 4,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00139",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G4.ALG.PATTERNS": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 4,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00140",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G4.NUM.DECIMALS": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 4,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00143",
+      "kind": "unit"
+     },
+     {
+      "grade": 4,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00148",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G4.GEO.METRIC": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 4,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00144",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G4.GEO.AREA_MISSING": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 3,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00100",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G4.GEO.ANGLES": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 3,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00099",
+      "kind": "unit"
+     },
+     {
+      "grade": 3,
+      "term": 3,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000126",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "MATH.G5.NUM.POW10": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 4,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00134",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G5.NUM.MULT_MULTI": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 5,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00166",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G5.NUM.DIV2": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 5,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00168",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G5.NUM.DEC_ADDSUB": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 5,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00169",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G5.NUM.DEC_MULDIV": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 5,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00170",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G5.ALG.ORDER_OPS": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 5,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00171",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G5.NUM.FRAC_MULT": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 5,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00174",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G5.NUM.FRAC_DIV_UNIT": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 5,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00174",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G5.GEO.VOLUME": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 5,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00175",
+      "kind": "unit"
+     },
+     {
+      "grade": 4,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00144",
+      "kind": "unit"
+     },
+     {
+      "grade": 6,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00207",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G6.NUM.RATIO": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 6,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00198",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G6.NUM.UNIT_RATE": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 6,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00198",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G6.NUM.PERCENT": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 6,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00199",
+      "kind": "unit"
+     },
+     {
+      "grade": 7,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00247",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G6.NUM.FRAC_DIV": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 5,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00174",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G6.NUM.INTEGERS": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 6,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00202",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G6.ALG.EVALUATE": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 6,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00203",
+      "kind": "unit"
+     },
+     {
+      "grade": 5,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00171",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G6.ALG.ONE_STEP": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 6,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00204",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G6.GEO.AREA_TRI": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 6,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00206",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G6.GEO.SURFACE": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 6,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00207",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G6.DATA.CENTRE": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 6,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00208",
+      "kind": "unit"
+     },
+     {
+      "grade": 6,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00209",
+      "kind": "unit"
+     },
+     {
+      "grade": 6,
+      "term": 3,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000497",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "MATH.G7.NUM.PERCENT_CHANGE": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 7,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00247",
+      "kind": "unit"
+     },
+     {
+      "grade": 6,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00199",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G7.NUM.PROPORTION": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 7,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00246",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G7.NUM.INT_OPS": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 7,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00248",
+      "kind": "unit"
+     },
+     {
+      "grade": 6,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00202",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G7.NUM.RATIONAL": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 7,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00249",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G7.ALG.TWO_STEP": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 6,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00204",
+      "kind": "unit"
+     },
+     {
+      "grade": 8,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000683",
+      "kind": "lesson"
+     },
+     {
+      "grade": 8,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000685",
+      "kind": "lesson"
+     },
+     {
+      "grade": 8,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000687",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "MATH.G7.ALG.SIMPLIFY": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 6,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00203",
+      "kind": "unit"
+     },
+     {
+      "grade": 8,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000683",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "MATH.G7.GEO.CIRCLE": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 8,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000692",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "MATH.G7.GEO.ANGLE_PAIRS": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 8,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000692",
+      "kind": "lesson"
+     },
+     {
+      "grade": 8,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000710",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "MATH.G7.DATA.PROBABILITY": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 8,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000701",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "MATH.G8.NUM.EXPONENTS": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 9,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00303",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G8.NUM.SCI_NOTATION": {
+   "term": 1,
+   "countries": {}
+  },
+  "MATH.G8.NUM.ROOTS": {
+   "term": 1,
+   "countries": {}
+  },
+  "MATH.G8.ALG.BOTH_SIDES": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 9,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00297",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G8.ALG.SLOPE": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 9,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00298",
+      "kind": "unit"
+     },
+     {
+      "grade": 9,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00299",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G8.GEO.PYTHAGORAS": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 8,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000694",
+      "kind": "lesson"
+     },
+     {
+      "grade": 8,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000712",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "MATH.G8.GEO.TRIANGLE_ANGLES": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 8,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000694",
+      "kind": "lesson"
+     },
+     {
+      "grade": 8,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000708",
+      "kind": "lesson"
+     },
+     {
+      "grade": 8,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000709",
+      "kind": "lesson"
+     },
+     {
+      "grade": 8,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000711",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "MATH.G8.GEO.CYLINDER": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 8,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000700",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "MATH.G9.ALG.MULTI_STEP": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 9,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00296",
+      "kind": "unit"
+     },
+     {
+      "grade": 9,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00297",
+      "kind": "unit"
+     },
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00373",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G9.ALG.LINEAR_FN": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 9,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00298",
+      "kind": "unit"
+     },
+     {
+      "grade": 9,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00299",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G9.ALG.LINE_EQ": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 9,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00299",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G9.ALG.INEQUALITY": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 9,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00300",
+      "kind": "unit"
+     },
+     {
+      "grade": 9,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00301",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G9.ALG.SYSTEMS": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 9,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00301",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G9.ALG.EXPAND": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 9,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00302",
+      "kind": "unit"
+     },
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00343",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G9.ALG.FACTOR": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 9,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00302",
+      "kind": "unit"
+     },
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00343",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G9.ALG.RADICALS": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 9,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00303",
+      "kind": "unit"
+     },
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00346",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G10.GEO.TRIANGLES": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00341",
+      "kind": "unit"
+     },
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00359",
+      "kind": "unit"
+     },
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00363",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G10.GEO.SIMILARITY": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00349",
+      "kind": "unit"
+     },
+     {
+      "grade": 11,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00444",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G10.GEO.RIGHT_TRIG": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00353",
+      "kind": "unit"
+     },
+     {
+      "grade": 11,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00447",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G10.GEO.CIRCLES": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00357",
+      "kind": "unit"
+     },
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00358",
+      "kind": "unit"
+     },
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000904",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "MATH.G10.ALG.QUAD_FN": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00347",
+      "kind": "unit"
+     },
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00382",
+      "kind": "unit"
+     },
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000895",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "MATH.G10.ALG.DISCRIMINANT": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00343",
+      "kind": "unit"
+     },
+     {
+      "grade": 9,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00302",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G10.ALG.POLYNOMIALS": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00351",
+      "kind": "unit"
+     },
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00379",
+      "kind": "unit"
+     },
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000898",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "MATH.G10.ALG.MATRICES": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00342",
+      "kind": "unit"
+     },
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000894",
+      "kind": "lesson"
+     },
+     {
+      "grade": 11,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00452",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G10.ALG.SEQUENCES": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00383",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G10.DATA.PROBABILITY": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00365",
+      "kind": "unit"
+     },
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00367",
+      "kind": "unit"
+     },
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000910",
+      "kind": "lesson"
+     },
+     {
+      "grade": 10,
+      "term": 3,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000935",
+      "kind": "lesson"
+     },
+     {
+      "grade": 11,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00460",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G11.ALG.EXP_LOG": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 11,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00446",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G11.ALG.TRIG_VALUES": {
+   "term": 3,
+   "countries": {
+    "AE": [
+     {
+      "grade": 11,
+      "term": 3,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001087",
+      "kind": "lesson"
+     },
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00377",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G11.ALG.TRIG_IDENTITIES": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00380",
+      "kind": "unit"
+     },
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00385",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G11.ALG.SERIES": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00383",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G11.ALG.VECTORS": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 11,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00457",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G11.ALG.COMPLEX": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 11,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00458",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G11.DATA.COUNTING": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 11,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00460",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G11.CALC.LIMITS": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 11,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00461",
+      "kind": "unit"
+     },
+     {
+      "grade": 11,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00462",
+      "kind": "unit"
+     },
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00506",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G12.CALC.DERIVATIVE": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00506",
+      "kind": "unit"
+     },
+     {
+      "grade": 11,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00461",
+      "kind": "unit"
+     },
+     {
+      "grade": 11,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00462",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G12.CALC.CHAIN": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00506",
+      "kind": "unit"
+     },
+     {
+      "grade": 11,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00461",
+      "kind": "unit"
+     },
+     {
+      "grade": 11,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00462",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G12.CALC.TANGENT": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00506",
+      "kind": "unit"
+     },
+     {
+      "grade": 11,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00461",
+      "kind": "unit"
+     },
+     {
+      "grade": 11,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00462",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G12.CALC.EXTREMA": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 11,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00461",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "MATH.G12.CALC.INTEGRAL": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00506",
+      "kind": "unit"
+     },
+     {
+      "grade": 11,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00461",
+      "kind": "unit"
+     },
+     {
+      "grade": 11,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00462",
+      "kind": "unit"
+     }
+    ]
+   }
+  }
+ }
+}

@@ -340,7 +340,7 @@ function latestEmailTo(addr) {
       if (await more.count()) { await more.click(); await page.waitForTimeout(400); }
       const t2 = await page.evaluate(() => document.body.innerText);
       record(row, `P1 ${lang} · « See more » : compétences en cours et acquis`, lang === "en" ? /Skills being strengthened/.test(t2) : /مهارات قيد التعزيز/.test(t2));
-      record(row, `P1 ${lang} · ni centile ni « SAT » côté parent`, !/\bSAT\b|percentile|\d+(st|nd|rd|th)\b|سات|المئين/.test(t + t2));
+      record(row, `P1 ${lang} · ni centile ni « SAT » côté parent`, !/\bSAT\b|percentile|\d+(st|nd|rd|th)\b|(^|[\s«(])سات([\s».,)]|$)|المئين/.test(t + t2));
       await inspect(page, row, `P1 mobile ${lang}`, errors);
       await shot(page, `P1-family-mobile-${lang}`);
       await ctx.close();

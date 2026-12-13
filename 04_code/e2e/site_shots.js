@@ -68,7 +68,8 @@ async function pickStudent(browser) {
     try {
       await page.goto(`${BASE}/student`, { waitUntil: "networkidle" });
       await clickLabel(page, "session.begin", "en");
-      const choices = (await page.locator("main button").count()) - 1; // moins « Submit »
+      // boutons de réponse seulement (ni « Pause » ni « Submit »)
+      const choices = await page.locator("main button.rounded-2xl.border-2").count();
       if (choices === 4) return email;
     } finally {
       await ctx.close();

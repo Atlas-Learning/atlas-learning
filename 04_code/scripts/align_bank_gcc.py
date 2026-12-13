@@ -24,7 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.items import subject_bank  # noqa: E402
 
 # Matières du dataset regroupées sous chaque banque.
-DATASET_SUBJECTS = {"SCI": {"SCI", "PHY", "CHE", "BIO", "ESS"}}
+DATASET_SUBJECTS = {"SCI": {"SCI", "PHY", "CHE", "BIO", "ESS"}, "MATH": {"MAT"}}
 
 
 def rows(d: Path, name: str):
@@ -37,13 +37,16 @@ def main() -> None:
     ap.add_argument("--dataset", required=True)
     ap.add_argument("--subject", required=True)
     ap.add_argument("--write", action="store_true")
+    ap.add_argument("--countries", help="pays retenus, ex. AE ou AE,SA (défaut : les six)")
     a = ap.parse_args()
     d = Path(a.dataset)
     with open(subject_bank.bank_path(a.subject), encoding="utf-8") as f:
         bank = json.load(f)
     subjects = DATASET_SUBJECTS.get(a.subject.upper(), {a.subject.upper()})
-    units = [u for u in rows(d, "units.csv") if u["subject_id"] in subjects]
-    lessons = [x for x in rows(d, "lessons.csv") if x["subject_id"] in subjects]
+    countries = set(a.countries.upper().split(",")) if a.countries else None
+    keep = (lambda r: r["subject_id"] in subjects and (countries is None or r["country_id"] in countries))
+    units = [u for u in rows(d, "units.csv") if keep(u)]
+    lessons = [x for x in rows(d, "lessons.csv") if keep(x)]
     out, unmatched = {}, []
     for c in bank["competencies"]:
         kws = c.get("keywords_ar") or []

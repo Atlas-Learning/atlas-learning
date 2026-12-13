@@ -457,6 +457,9 @@ def add_science(s: Session, school, teacher, students, *, log=print) -> None:
     from src.items import review as _review
     from src.items.subject_seed import seed_subject
     rep = seed_subject(s, "SCI", actor="demo")
+    # Phase H : maths K-12 (programme des Émirats), chargées après la simulation des six semaines
+    # (qui porte sur les fractions) ; mêmes étapes que les sciences, par la machine à états.
+    rep_math = seed_subject(s, "MATH", actor="demo")
     reviewer = s.execute(select(AppUser).where(AppUser.email == ACCOUNTS["reviewer"])).scalar_one()
     pending = s.execute(select(Item).where(Item.status == ItemStatus.AI_GENERATED)).scalars().all()
     n_live = 0
@@ -472,7 +475,8 @@ def add_science(s: Session, school, teacher, students, *, log=print) -> None:
     for st in students:
         s.add(StudentClassroom(student_id=st.id, classroom_id=sci.id))
     s.commit()
-    log(f"Sciences : {rep.competencies_created} compétences, {n_live} questions en mesure (arabe provisoire), classe 4B Science.")
+    log(f"Banques : sciences {rep.competencies_created} et maths K-12 {rep_math.competencies_created} compétences, "
+        f"{n_live} questions en mesure (arabe provisoire), classe 4B Science.")
 
 
 def main(argv: Optional[List[str]] = None) -> dict:

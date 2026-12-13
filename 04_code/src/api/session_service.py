@@ -84,6 +84,39 @@ def _seen_item_ids(s: Session, session_id) -> set:
     return set(rows)
 
 
+GRADE_BAND_BELOW, GRADE_BAND_ABOVE = 2, 1
+
+
+def session_grade(s: Session, session: AssessmentSession) -> Optional[int]:
+    """Niveau de référence d'une session : la classe du check-in, sinon celle du devoir, sinon
+    la classe principale de l'élève. None si inconnu (pas de filtre)."""
+    from src.models.checkin import CheckIn
+    from src.models.homework import Homework
+    from src.models.measurement import Student
+    from src.models.org import Classroom
+    cls_id = None
+    if session.checkin_id:
+        ci = s.get(CheckIn, session.checkin_id)
+        cls_id = ci.classroom_id if ci else None
+    if cls_id is None and session.homework_id:
+        hw = s.get(Homework, session.homework_id)
+        cls_id = hw.classroom_id if hw else None
+    if cls_id is None:
+        st = s.get(Student, session.student_id)
+        cls_id = st.classroom_id if st else None
+    cls = s.get(Classroom, cls_id) if cls_id else None
+    return cls.grade if cls is not None and cls.grade is not None else None
+
+
+def grade_band_ids(s: Session, session: AssessmentSession) -> Optional[set]:
+    g = session_grade(s, session)
+    if g is None:
+        return None
+    return set(s.execute(select(Competency.id).where(
+        Competency.subject == (session.subject or "MATH"),
+        Competency.grade >= g - GRADE_BAND_BELOW, Competency.grade <= g + GRADE_BAND_ABOVE)).scalars())
+
+
 def _build(s: Session, session: AssessmentSession):
     """Construit candidats, états, items, prérequis HARD pour la sélection."""
     items_db = active_pool(s)
@@ -106,6 +139,12 @@ def _build(s: Session, session: AssessmentSession):
     if session.target_competency_ids:
         targets = {uuid.UUID(c) if isinstance(c, str) else c for c in session.target_competency_ids}
         candidate_ids &= targets
+    else:
+        # Phase H (maths K-12) : sans compétences visées, la session reste dans la bande de niveaux
+        # de la classe — deux niveaux en dessous, un au-dessus (une 4e : G2–G5).
+        band = grade_band_ids(s, session)
+        if band is not None:
+            candidate_ids &= band
 
     abilities = {
         a.competency_id: a

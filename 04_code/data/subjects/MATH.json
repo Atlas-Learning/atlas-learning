@@ -1,0 +1,3391 @@
+{
+ "_note": "Banque de maths K-12, programme du ministère de l'Éducation des Émirats (décision du 2026-12-13). Rédigée par l'IA à partir du dataset GCC (unités du MoE par classe et trimestre). Questions produites par les générateurs de src/items/math_calcs.py ; arabe PROVISOIRE. Les compétences de fractions G2–G5 du référentiel restent celles de src/items/deterministic.py (external_competencies). Correction ici, puis scripts/seed_subject.py --subject MATH.",
+ "subject": {
+  "code": "MATH",
+  "name_en": "Mathematics",
+  "name_ar": "الرياضيات"
+ },
+ "external_competencies": [
+  "MATH.G3.NS.MULT_FACTS",
+  "MATH.G4.NS.FACTORS",
+  "MATH.G4.NS.LCM",
+  "MATH.G4.NS.GCD",
+  "MATH.G3.NF.UNIT_FRACTION",
+  "MATH.G4.NF.SIMPLIFY_FRACTION",
+  "MATH.G5.NF.ADD_UNLIKE_FULL",
+  "MATH.G2.NS.EQUAL_SHARES",
+  "MATH.G5.NF.IMPROPER_TO_MIXED"
+ ],
+ "competencies": [
+  {
+   "code": "MATH.K.NUM.COUNT",
+   "grade": 0,
+   "term": 1,
+   "level": 1,
+   "domain": "number",
+   "label_en": "Count objects up to 10",
+   "label_ar": "عدّ الأشياء حتى 10",
+   "keywords_ar": [
+    "العد",
+    "الأعداد"
+   ]
+  },
+  {
+   "code": "MATH.K.NUM.COMPARE",
+   "grade": 0,
+   "term": 1,
+   "level": 1,
+   "domain": "number",
+   "label_en": "Compare numbers up to 10",
+   "label_ar": "مقارنة الأعداد حتى 10",
+   "keywords_ar": [
+    "مقارنة"
+   ]
+  },
+  {
+   "code": "MATH.K.NUM.NEXT",
+   "grade": 0,
+   "term": 2,
+   "level": 1,
+   "domain": "number",
+   "label_en": "Say the number just before or after (to 20)",
+   "label_ar": "تحديد العدد السابق والتالي حتى 20",
+   "keywords_ar": [
+    "الأعداد"
+   ]
+  },
+  {
+   "code": "MATH.K.NUM.ADD5",
+   "grade": 0,
+   "term": 2,
+   "level": 1,
+   "domain": "number",
+   "label_en": "Add within 5",
+   "label_ar": "الجمع ضمن 5",
+   "keywords_ar": [
+    "الجمع"
+   ]
+  },
+  {
+   "code": "MATH.K.GEO.SHAPES",
+   "grade": 0,
+   "term": 2,
+   "level": 1,
+   "domain": "geometry",
+   "label_en": "Name flat shapes by their sides",
+   "label_ar": "تسمية الأشكال المستوية من أضلاعها",
+   "keywords_ar": [
+    "الأشكال",
+    "الهندسة"
+   ]
+  },
+  {
+   "code": "MATH.G1.NUM.READ100",
+   "grade": 1,
+   "term": 1,
+   "level": 1,
+   "domain": "number",
+   "label_en": "Read and order numbers to 100",
+   "label_ar": "قراءة الأعداد حتى 100 وترتيبها",
+   "keywords_ar": [
+    "قراءة وكتابة الأعداد"
+   ]
+  },
+  {
+   "code": "MATH.G1.NUM.COMPARE100",
+   "grade": 1,
+   "term": 1,
+   "level": 1,
+   "domain": "number",
+   "label_en": "Compare two-digit numbers",
+   "label_ar": "مقارنة الأعداد المكونة من رقمين",
+   "keywords_ar": [
+    "قراءة وكتابة الأعداد",
+    "نظام عد العشرات"
+   ]
+  },
+  {
+   "code": "MATH.G1.NUM.TENS_ONES",
+   "grade": 1,
+   "term": 1,
+   "level": 1,
+   "domain": "number",
+   "label_en": "Count tens and ones",
+   "label_ar": "عدّ العشرات والآحاد",
+   "keywords_ar": [
+    "نظام عد العشرات"
+   ]
+  },
+  {
+   "code": "MATH.G1.NUM.ADDSUB20",
+   "grade": 1,
+   "term": 1,
+   "level": 1,
+   "domain": "number",
+   "label_en": "Add and subtract within 20",
+   "label_ar": "الجمع والطرح ضمن 20",
+   "keywords_ar": [
+    "العمليات والتفكير الجبري"
+   ]
+  },
+  {
+   "code": "MATH.G1.ALG.MISSING",
+   "grade": 1,
+   "term": 1,
+   "level": 2,
+   "domain": "algebra",
+   "label_en": "Find the missing number in an addition",
+   "label_ar": "إيجاد العدد الناقص في عملية جمع",
+   "keywords_ar": [
+    "العمليات والتفكير الجبري"
+   ]
+  },
+  {
+   "code": "MATH.G1.GEO.TIME_HOUR",
+   "grade": 1,
+   "term": 1,
+   "level": 1,
+   "domain": "geometry",
+   "label_en": "Tell time to the hour",
+   "label_ar": "قراءة الوقت بالساعات",
+   "keywords_ar": [
+    "القياس والبيانات"
+   ]
+  },
+  {
+   "code": "MATH.G1.GEO.SHAPES2D",
+   "grade": 1,
+   "term": 1,
+   "level": 1,
+   "domain": "geometry",
+   "label_en": "Describe 2-D shapes",
+   "label_ar": "وصف الأشكال ثنائية الأبعاد",
+   "keywords_ar": [
+    "الهندسة"
+   ]
+  },
+  {
+   "code": "MATH.G2.NUM.PLACE1000",
+   "grade": 2,
+   "term": 1,
+   "level": 1,
+   "domain": "number",
+   "label_en": "Use place value to 1,000",
+   "label_ar": "استخدام القيمة المكانية حتى 1000",
+   "keywords_ar": [
+    "القيمة المكانية"
+   ]
+  },
+  {
+   "code": "MATH.G2.NUM.ADD2",
+   "grade": 2,
+   "term": 1,
+   "level": 1,
+   "domain": "number",
+   "label_en": "Add two-digit numbers",
+   "label_ar": "جمع الأعداد المكونة من رقمين",
+   "keywords_ar": [
+    "جمع الأعداد المكونة من رقمين"
+   ]
+  },
+  {
+   "code": "MATH.G2.NUM.SUB2",
+   "grade": 2,
+   "term": 1,
+   "level": 1,
+   "domain": "number",
+   "label_en": "Subtract two-digit numbers",
+   "label_ar": "طرح الأعداد المكونة من رقمين",
+   "keywords_ar": [
+    "طرح الأعداد المكونة من رقمين"
+   ]
+  },
+  {
+   "code": "MATH.G2.NUM.ADD3",
+   "grade": 2,
+   "term": 1,
+   "level": 2,
+   "domain": "number",
+   "label_en": "Add three-digit numbers",
+   "label_ar": "جمع الأعداد المكونة من ثلاثة أرقام",
+   "keywords_ar": [
+    "جمع الأعداد المكونة من ثلاثة أرقام"
+   ]
+  },
+  {
+   "code": "MATH.G2.NUM.SUB3",
+   "grade": 2,
+   "term": 1,
+   "level": 2,
+   "domain": "number",
+   "label_en": "Subtract three-digit numbers",
+   "label_ar": "طرح الأعداد المكونة من ثلاثة أرقام",
+   "keywords_ar": [
+    "طرح الأعداد المكونة من ثلاثة أرقام"
+   ]
+  },
+  {
+   "code": "MATH.G2.ALG.SKIP",
+   "grade": 2,
+   "term": 1,
+   "level": 1,
+   "domain": "algebra",
+   "label_en": "Skip-count by 2s, 5s, 10s and 100s",
+   "label_ar": "العد القفزي بالاثنينات والخمسات والعشرات والمئات",
+   "keywords_ar": [
+    "أنماط الأعداد",
+    "الأنماط العددية"
+   ]
+  },
+  {
+   "code": "MATH.G2.GEO.MONEY",
+   "grade": 2,
+   "term": 1,
+   "level": 1,
+   "domain": "geometry",
+   "label_en": "Count money in dirhams",
+   "label_ar": "عدّ النقود بالدرهم",
+   "keywords_ar": [
+    "الأموال",
+    "قياس الأموال"
+   ]
+  },
+  {
+   "code": "MATH.G2.GEO.TIME5",
+   "grade": 2,
+   "term": 1,
+   "level": 2,
+   "domain": "geometry",
+   "label_en": "Tell and add time to 5 minutes",
+   "label_ar": "قراءة الوقت وإضافة الدقائق",
+   "keywords_ar": [
+    "الوقت"
+   ]
+  },
+  {
+   "code": "MATH.G2.GEO.LENGTH",
+   "grade": 2,
+   "term": 1,
+   "level": 1,
+   "domain": "geometry",
+   "label_en": "Convert metres and centimetres",
+   "label_ar": "التحويل بين الأمتار والسنتيمترات",
+   "keywords_ar": [
+    "الأطوال المترية",
+    "قياس ومقارنة الأ"
+   ]
+  },
+  {
+   "code": "MATH.G2.DATA.TABLE",
+   "grade": 2,
+   "term": 1,
+   "level": 1,
+   "domain": "data",
+   "label_en": "Read a data table",
+   "label_ar": "قراءة جدول بيانات",
+   "keywords_ar": [
+    "تحليل البيانات"
+   ]
+  },
+  {
+   "code": "MATH.G3.NUM.ROUND",
+   "grade": 3,
+   "term": 1,
+   "level": 1,
+   "domain": "number",
+   "label_en": "Round to the nearest 10 or 100",
+   "label_ar": "التقريب إلى أقرب عشرة أو مئة",
+   "keywords_ar": [
+    "القيمة المكانية"
+   ]
+  },
+  {
+   "code": "MATH.G3.NUM.ADDSUB1000",
+   "grade": 3,
+   "term": 1,
+   "level": 1,
+   "domain": "number",
+   "label_en": "Add and subtract within 1,000 fluently",
+   "label_ar": "الجمع والطرح ضمن 1000 بطلاقة",
+   "keywords_ar": [
+    "الجمع",
+    "الطرح",
+    "Use Place Value"
+   ]
+  },
+  {
+   "code": "MATH.G3.NUM.MULT_GROUPS",
+   "grade": 3,
+   "term": 1,
+   "level": 1,
+   "domain": "number",
+   "label_en": "Understand multiplication as equal groups",
+   "label_ar": "فهم الضرب كمجموعات متساوية",
+   "keywords_ar": [
+    "فهم الضرب",
+    "مفاهيم الضرب"
+   ]
+  },
+  {
+   "code": "MATH.G3.NUM.DIV_FACTS",
+   "grade": 3,
+   "term": 1,
+   "level": 1,
+   "domain": "number",
+   "label_en": "Divide within 100",
+   "label_ar": "القسمة ضمن 100",
+   "keywords_ar": [
+    "فهم القسمة",
+    "استخدام الضرب ل"
+   ]
+  },
+  {
+   "code": "MATH.G3.ALG.UNKNOWN_MULT",
+   "grade": 3,
+   "term": 1,
+   "level": 2,
+   "domain": "algebra",
+   "label_en": "Find the unknown in a multiplication",
+   "label_ar": "إيجاد المجهول في عملية ضرب",
+   "keywords_ar": [
+    "الخواص والمعادلات",
+    "أنماط الضرب"
+   ]
+  },
+  {
+   "code": "MATH.G3.ALG.DISTRIBUTIVE",
+   "grade": 3,
+   "term": 1,
+   "level": 2,
+   "domain": "algebra",
+   "label_en": "Use the distributive property to multiply",
+   "label_ar": "استخدام خاصية التوزيع في الضرب",
+   "keywords_ar": [
+    "الخواص",
+    "Use Properties"
+   ]
+  },
+  {
+   "code": "MATH.G3.GEO.AREA",
+   "grade": 3,
+   "term": 1,
+   "level": 1,
+   "domain": "geometry",
+   "label_en": "Find the area of a rectangle",
+   "label_ar": "إيجاد مساحة المستطيل",
+   "keywords_ar": [
+    "المساحة",
+    "Connect Area"
+   ]
+  },
+  {
+   "code": "MATH.G3.GEO.PERIMETER",
+   "grade": 3,
+   "term": 1,
+   "level": 1,
+   "domain": "geometry",
+   "label_en": "Find the perimeter of a rectangle",
+   "label_ar": "إيجاد محيط المستطيل",
+   "keywords_ar": [
+    "المحيط"
+   ]
+  },
+  {
+   "code": "MATH.G3.GEO.ELAPSED",
+   "grade": 3,
+   "term": 1,
+   "level": 2,
+   "domain": "geometry",
+   "label_en": "Find elapsed time",
+   "label_ar": "إيجاد الزمن المنقضي",
+   "keywords_ar": [
+    "القياس"
+   ]
+  },
+  {
+   "code": "MATH.G3.DATA.GRAPHS",
+   "grade": 3,
+   "term": 1,
+   "level": 1,
+   "domain": "data",
+   "label_en": "Interpret data in tables and graphs",
+   "label_ar": "تفسير البيانات في الجداول والتمثيلات",
+   "keywords_ar": [
+    "تمثيل البيانات",
+    "Measurement and Data"
+   ]
+  },
+  {
+   "code": "MATH.G4.NUM.PLACE_MILLION",
+   "grade": 4,
+   "term": 1,
+   "level": 1,
+   "domain": "number",
+   "label_en": "Use place value to one million",
+   "label_ar": "استخدام القيمة المكانية حتى المليون",
+   "keywords_ar": [
+    "القيمة المكانية"
+   ]
+  },
+  {
+   "code": "MATH.G4.NUM.ADDSUB_MULTI",
+   "grade": 4,
+   "term": 1,
+   "level": 1,
+   "domain": "number",
+   "label_en": "Add and subtract multi-digit whole numbers",
+   "label_ar": "جمع الأعداد الكلية متعددة الأرقام وطرحها",
+   "keywords_ar": [
+    "جمع الأعداد الكلية وطرحها"
+   ]
+  },
+  {
+   "code": "MATH.G4.NUM.MULT1",
+   "grade": 4,
+   "term": 1,
+   "level": 1,
+   "domain": "number",
+   "label_en": "Multiply by a one-digit number",
+   "label_ar": "الضرب في عدد مكون من رقم واحد",
+   "keywords_ar": [
+    "الضرب في الأعداد المكونة من رقم واحد"
+   ]
+  },
+  {
+   "code": "MATH.G4.NUM.MULT2",
+   "grade": 4,
+   "term": 1,
+   "level": 2,
+   "domain": "number",
+   "label_en": "Multiply two two-digit numbers",
+   "label_ar": "ضرب عددين مكونين من رقمين",
+   "keywords_ar": [
+    "الضرب في الأعداد المكونة من رقمين"
+   ]
+  },
+  {
+   "code": "MATH.G4.NUM.DIV1",
+   "grade": 4,
+   "term": 1,
+   "level": 2,
+   "domain": "number",
+   "label_en": "Divide by a one-digit number",
+   "label_ar": "القسمة على عدد مكون من رقم واحد",
+   "keywords_ar": [
+    "القسمة على عدد مكون من رقم واحد"
+   ]
+  },
+  {
+   "code": "MATH.G4.ALG.PATTERNS",
+   "grade": 4,
+   "term": 1,
+   "level": 1,
+   "domain": "algebra",
+   "label_en": "Extend number patterns from a rule",
+   "label_ar": "إكمال الأنماط العددية من قاعدة",
+   "keywords_ar": [
+    "الأنماط والمتابعات"
+   ]
+  },
+  {
+   "code": "MATH.G4.NUM.DECIMALS",
+   "grade": 4,
+   "term": 2,
+   "level": 2,
+   "domain": "number",
+   "label_en": "Write tenths and hundredths as decimals",
+   "label_ar": "كتابة الأعشار والأجزاء من مئة في صورة أعداد عشرية",
+   "keywords_ar": [
+    "الكسور والأعداد العشرية"
+   ]
+  },
+  {
+   "code": "MATH.G4.GEO.METRIC",
+   "grade": 4,
+   "term": 1,
+   "level": 1,
+   "domain": "geometry",
+   "label_en": "Convert metric units",
+   "label_ar": "التحويل بين الوحدات المترية",
+   "keywords_ar": [
+    "القياس المتري"
+   ]
+  },
+  {
+   "code": "MATH.G4.GEO.AREA_MISSING",
+   "grade": 4,
+   "term": 1,
+   "level": 2,
+   "domain": "geometry",
+   "label_en": "Find a missing side from area",
+   "label_ar": "إيجاد ضلع ناقص من المساحة",
+   "keywords_ar": [
+    "المحيط والمساحة"
+   ]
+  },
+  {
+   "code": "MATH.G4.GEO.ANGLES",
+   "grade": 4,
+   "term": 1,
+   "level": 2,
+   "domain": "geometry",
+   "label_en": "Find unknown angles on a line and in a right angle",
+   "label_ar": "إيجاد الزوايا المجهولة على مستقيم وفي زاوية قائمة",
+   "keywords_ar": [
+    "الهندسة"
+   ]
+  },
+  {
+   "code": "MATH.G5.NUM.POW10",
+   "grade": 5,
+   "term": 1,
+   "level": 1,
+   "domain": "number",
+   "label_en": "Multiply and divide by powers of 10",
+   "label_ar": "الضرب والقسمة على قوى العدد 10",
+   "keywords_ar": [
+    "القيمة المكانية"
+   ]
+  },
+  {
+   "code": "MATH.G5.NUM.MULT_MULTI",
+   "grade": 5,
+   "term": 1,
+   "level": 2,
+   "domain": "number",
+   "label_en": "Multiply multi-digit whole numbers",
+   "label_ar": "ضرب الأعداد الكلية متعددة الأرقام",
+   "keywords_ar": [
+    "ضرب الأعداد الكلية"
+   ]
+  },
+  {
+   "code": "MATH.G5.NUM.DIV2",
+   "grade": 5,
+   "term": 1,
+   "level": 2,
+   "domain": "number",
+   "label_en": "Divide by a two-digit number",
+   "label_ar": "القسمة على عدد مكون من رقمين",
+   "keywords_ar": [
+    "القسمة على عدد مكون من رقمين"
+   ]
+  },
+  {
+   "code": "MATH.G5.NUM.DEC_ADDSUB",
+   "grade": 5,
+   "term": 1,
+   "level": 1,
+   "domain": "number",
+   "label_en": "Add and subtract decimals",
+   "label_ar": "جمع الكسور العشرية وطرحها",
+   "keywords_ar": [
+    "جمع الكسور العشرية وطرحها"
+   ]
+  },
+  {
+   "code": "MATH.G5.NUM.DEC_MULDIV",
+   "grade": 5,
+   "term": 1,
+   "level": 2,
+   "domain": "number",
+   "label_en": "Multiply and divide decimals",
+   "label_ar": "ضرب الكسور العشرية وقسمتها",
+   "keywords_ar": [
+    "ضرب الكسور العشرية وقسمتها"
+   ]
+  },
+  {
+   "code": "MATH.G5.ALG.ORDER_OPS",
+   "grade": 5,
+   "term": 1,
+   "level": 2,
+   "domain": "algebra",
+   "label_en": "Use the order of operations",
+   "label_ar": "استخدام ترتيب العمليات",
+   "keywords_ar": [
+    "التعابير والأنماط"
+   ]
+  },
+  {
+   "code": "MATH.G5.NUM.FRAC_MULT",
+   "grade": 5,
+   "term": 1,
+   "level": 2,
+   "domain": "number",
+   "label_en": "Multiply fractions",
+   "label_ar": "ضرب الكسور",
+   "keywords_ar": [
+    "ضرب الكسور وقسمتها"
+   ]
+  },
+  {
+   "code": "MATH.G5.NUM.FRAC_DIV_UNIT",
+   "grade": 5,
+   "term": 1,
+   "level": 2,
+   "domain": "number",
+   "label_en": "Divide with unit fractions",
+   "label_ar": "القسمة مع كسور الوحدة",
+   "keywords_ar": [
+    "ضرب الكسور وقسمتها"
+   ]
+  },
+  {
+   "code": "MATH.G5.GEO.VOLUME",
+   "grade": 5,
+   "term": 1,
+   "level": 1,
+   "domain": "geometry",
+   "label_en": "Find the volume of a box",
+   "label_ar": "إيجاد حجم متوازي المستطيلات",
+   "keywords_ar": [
+    "القياس",
+    "الحجم"
+   ]
+  },
+  {
+   "code": "MATH.G6.NUM.RATIO",
+   "grade": 6,
+   "term": 1,
+   "level": 1,
+   "domain": "number",
+   "label_en": "Find equivalent ratios",
+   "label_ar": "إيجاد النسب المتكافئة",
+   "keywords_ar": [
+    "النسب والمعدلات"
+   ]
+  },
+  {
+   "code": "MATH.G6.NUM.UNIT_RATE",
+   "grade": 6,
+   "term": 1,
+   "level": 1,
+   "domain": "number",
+   "label_en": "Find a unit rate",
+   "label_ar": "إيجاد معدل الوحدة",
+   "keywords_ar": [
+    "النسب والمعدلات"
+   ]
+  },
+  {
+   "code": "MATH.G6.NUM.PERCENT",
+   "grade": 6,
+   "term": 1,
+   "level": 1,
+   "domain": "number",
+   "label_en": "Find a percent of a number",
+   "label_ar": "إيجاد نسبة مئوية من عدد",
+   "keywords_ar": [
+    "النسب المئوية"
+   ]
+  },
+  {
+   "code": "MATH.G6.NUM.FRAC_DIV",
+   "grade": 6,
+   "term": 1,
+   "level": 2,
+   "domain": "number",
+   "label_en": "Divide fractions by fractions",
+   "label_ar": "قسمة الكسور على الكسور",
+   "keywords_ar": [
+    "ضرب الكسور وقسمتها"
+   ]
+  },
+  {
+   "code": "MATH.G6.NUM.INTEGERS",
+   "grade": 6,
+   "term": 1,
+   "level": 1,
+   "domain": "number",
+   "label_en": "Compare integers and find absolute value",
+   "label_ar": "مقارنة الأعداد الصحيحة وإيجاد القيمة المطلقة",
+   "keywords_ar": [
+    "الأعداد الصحيحة والمستوى الإحداثي"
+   ]
+  },
+  {
+   "code": "MATH.G6.ALG.EVALUATE",
+   "grade": 6,
+   "term": 1,
+   "level": 1,
+   "domain": "algebra",
+   "label_en": "Evaluate algebraic expressions",
+   "label_ar": "إيجاد قيمة العبارات الجبرية",
+   "keywords_ar": [
+    "التعابير"
+   ]
+  },
+  {
+   "code": "MATH.G6.ALG.ONE_STEP",
+   "grade": 6,
+   "term": 1,
+   "level": 1,
+   "domain": "algebra",
+   "label_en": "Solve one-step equations",
+   "label_ar": "حل المعادلات ذات الخطوة الواحدة",
+   "keywords_ar": [
+    "المعادلات"
+   ]
+  },
+  {
+   "code": "MATH.G6.GEO.AREA_TRI",
+   "grade": 6,
+   "term": 1,
+   "level": 2,
+   "domain": "geometry",
+   "label_en": "Find the area of triangles and parallelograms",
+   "label_ar": "إيجاد مساحة المثلثات ومتوازيات الأضلاع",
+   "keywords_ar": [
+    "المساحة"
+   ]
+  },
+  {
+   "code": "MATH.G6.GEO.SURFACE",
+   "grade": 6,
+   "term": 1,
+   "level": 2,
+   "domain": "geometry",
+   "label_en": "Find the surface area of a box",
+   "label_ar": "إيجاد المساحة الكلية لمتوازي المستطيلات",
+   "keywords_ar": [
+    "الحجم ومساحة السطح"
+   ]
+  },
+  {
+   "code": "MATH.G6.DATA.CENTRE",
+   "grade": 6,
+   "term": 1,
+   "level": 1,
+   "domain": "data",
+   "label_en": "Find mean, median, mode and range",
+   "label_ar": "إيجاد الوسط والوسيط والمنوال والمدى",
+   "keywords_ar": [
+    "مقاييس إحصائية",
+    "العروض الإحصائية"
+   ]
+  },
+  {
+   "code": "MATH.G7.NUM.PERCENT_CHANGE",
+   "grade": 7,
+   "term": 1,
+   "level": 2,
+   "domain": "number",
+   "label_en": "Solve percent problems: discounts, VAT, increases",
+   "label_ar": "حل مسائل النسب المئوية: الخصم والضريبة والزيادة",
+   "keywords_ar": [
+    "النسب المئوية"
+   ]
+  },
+  {
+   "code": "MATH.G7.NUM.PROPORTION",
+   "grade": 7,
+   "term": 1,
+   "level": 1,
+   "domain": "number",
+   "label_en": "Solve proportions",
+   "label_ar": "حل التناسبات",
+   "keywords_ar": [
+    "النسب والاستدلال التناسبي"
+   ]
+  },
+  {
+   "code": "MATH.G7.NUM.INT_OPS",
+   "grade": 7,
+   "term": 1,
+   "level": 1,
+   "domain": "number",
+   "label_en": "Add, subtract, multiply and divide integers",
+   "label_ar": "العمليات الأربع على الأعداد الصحيحة",
+   "keywords_ar": [
+    "الأعداد الصحيحة"
+   ]
+  },
+  {
+   "code": "MATH.G7.NUM.RATIONAL",
+   "grade": 7,
+   "term": 1,
+   "level": 2,
+   "domain": "number",
+   "label_en": "Add and subtract rational numbers",
+   "label_ar": "جمع الأعداد النسبية وطرحها",
+   "keywords_ar": [
+    "الأعداد النسبية"
+   ]
+  },
+  {
+   "code": "MATH.G7.ALG.TWO_STEP",
+   "grade": 7,
+   "term": 2,
+   "level": 2,
+   "domain": "algebra",
+   "label_en": "Solve two-step equations",
+   "label_ar": "حل المعادلات ذات الخطوتين",
+   "keywords_ar": [
+    "المعادلات"
+   ]
+  },
+  {
+   "code": "MATH.G7.ALG.SIMPLIFY",
+   "grade": 7,
+   "term": 2,
+   "level": 1,
+   "domain": "algebra",
+   "label_en": "Simplify expressions with like terms",
+   "label_ar": "تبسيط العبارات بجمع الحدود المتشابهة",
+   "keywords_ar": [
+    "التعابير"
+   ]
+  },
+  {
+   "code": "MATH.G7.GEO.CIRCLE",
+   "grade": 7,
+   "term": 2,
+   "level": 2,
+   "domain": "geometry",
+   "label_en": "Find the circumference and area of a circle",
+   "label_ar": "إيجاد محيط الدائرة ومساحتها",
+   "keywords_ar": [
+    "الدائرة",
+    "الهندسة"
+   ]
+  },
+  {
+   "code": "MATH.G7.GEO.ANGLE_PAIRS",
+   "grade": 7,
+   "term": 2,
+   "level": 1,
+   "domain": "geometry",
+   "label_en": "Use angle relationships",
+   "label_ar": "استخدام العلاقات بين الزوايا",
+   "keywords_ar": [
+    "الهندسة",
+    "الزوايا"
+   ]
+  },
+  {
+   "code": "MATH.G7.DATA.PROBABILITY",
+   "grade": 7,
+   "term": 2,
+   "level": 1,
+   "domain": "data",
+   "label_en": "Find the probability of a simple event",
+   "label_ar": "إيجاد احتمال حدث بسيط",
+   "keywords_ar": [
+    "الاحتمال"
+   ]
+  },
+  {
+   "code": "MATH.G8.NUM.EXPONENTS",
+   "grade": 8,
+   "term": 1,
+   "level": 2,
+   "domain": "number",
+   "label_en": "Use the laws of exponents",
+   "label_ar": "استخدام قوانين الأسس",
+   "keywords_ar": [
+    "الأسس"
+   ]
+  },
+  {
+   "code": "MATH.G8.NUM.SCI_NOTATION",
+   "grade": 8,
+   "term": 1,
+   "level": 2,
+   "domain": "number",
+   "label_en": "Write numbers in scientific notation",
+   "label_ar": "كتابة الأعداد بالصيغة العلمية",
+   "keywords_ar": [
+    "الصيغة العلمية"
+   ]
+  },
+  {
+   "code": "MATH.G8.NUM.ROOTS",
+   "grade": 8,
+   "term": 1,
+   "level": 1,
+   "domain": "number",
+   "label_en": "Find square and cube roots",
+   "label_ar": "إيجاد الجذور التربيعية والتكعيبية",
+   "keywords_ar": [
+    "الجذور"
+   ]
+  },
+  {
+   "code": "MATH.G8.ALG.BOTH_SIDES",
+   "grade": 8,
+   "term": 1,
+   "level": 2,
+   "domain": "algebra",
+   "label_en": "Solve equations with variables on both sides",
+   "label_ar": "حل المعادلات التي فيها متغيرات في الطرفين",
+   "keywords_ar": [
+    "المعادلات الخطية"
+   ]
+  },
+  {
+   "code": "MATH.G8.ALG.SLOPE",
+   "grade": 8,
+   "term": 1,
+   "level": 2,
+   "domain": "algebra",
+   "label_en": "Find the slope between two points",
+   "label_ar": "إيجاد الميل بين نقطتين",
+   "keywords_ar": [
+    "الدوال الخطية"
+   ]
+  },
+  {
+   "code": "MATH.G8.GEO.PYTHAGORAS",
+   "grade": 8,
+   "term": 2,
+   "level": 2,
+   "domain": "geometry",
+   "label_en": "Use the Pythagorean theorem",
+   "label_ar": "استخدام نظرية فيثاغورس",
+   "keywords_ar": [
+    "فيثاغورس"
+   ]
+  },
+  {
+   "code": "MATH.G8.GEO.TRIANGLE_ANGLES",
+   "grade": 8,
+   "term": 2,
+   "level": 1,
+   "domain": "geometry",
+   "label_en": "Find angles in triangles",
+   "label_ar": "إيجاد الزوايا في المثلثات",
+   "keywords_ar": [
+    "المثلثات"
+   ]
+  },
+  {
+   "code": "MATH.G8.GEO.CYLINDER",
+   "grade": 8,
+   "term": 2,
+   "level": 2,
+   "domain": "geometry",
+   "label_en": "Find the volume of a cylinder",
+   "label_ar": "إيجاد حجم الأسطوانة",
+   "keywords_ar": [
+    "الحجم"
+   ]
+  },
+  {
+   "code": "MATH.G9.ALG.MULTI_STEP",
+   "grade": 9,
+   "term": 1,
+   "level": 2,
+   "domain": "algebra",
+   "label_en": "Solve multi-step linear equations",
+   "label_ar": "حل المعادلات الخطية متعددة الخطوات",
+   "keywords_ar": [
+    "المعادلات الخطية",
+    "التعابير والمعادلات والدوال"
+   ]
+  },
+  {
+   "code": "MATH.G9.ALG.LINEAR_FN",
+   "grade": 9,
+   "term": 1,
+   "level": 1,
+   "domain": "algebra",
+   "label_en": "Read slope, intercept and values of a linear function",
+   "label_ar": "قراءة الميل والمقطع وقيم الدالة الخطية",
+   "keywords_ar": [
+    "الدوال الخطية"
+   ]
+  },
+  {
+   "code": "MATH.G9.ALG.LINE_EQ",
+   "grade": 9,
+   "term": 1,
+   "level": 2,
+   "domain": "algebra",
+   "label_en": "Write the equation of a line",
+   "label_ar": "كتابة معادلة مستقيم",
+   "keywords_ar": [
+    "معادلات الدوال الخطية"
+   ]
+  },
+  {
+   "code": "MATH.G9.ALG.INEQUALITY",
+   "grade": 9,
+   "term": 1,
+   "level": 2,
+   "domain": "algebra",
+   "label_en": "Solve linear inequalities",
+   "label_ar": "حل المتباينات الخطية",
+   "keywords_ar": [
+    "المتباينات الخطية"
+   ]
+  },
+  {
+   "code": "MATH.G9.ALG.SYSTEMS",
+   "grade": 9,
+   "term": 2,
+   "level": 2,
+   "domain": "algebra",
+   "label_en": "Solve systems of two linear equations",
+   "label_ar": "حل أنظمة المعادلات الخطية",
+   "keywords_ar": [
+    "أنظمة المعادلات"
+   ]
+  },
+  {
+   "code": "MATH.G9.ALG.EXPAND",
+   "grade": 9,
+   "term": 2,
+   "level": 1,
+   "domain": "algebra",
+   "label_en": "Multiply binomials",
+   "label_ar": "ضرب ذوات الحدين",
+   "keywords_ar": [
+    "التعابير والمعادلات التربيعية"
+   ]
+  },
+  {
+   "code": "MATH.G9.ALG.FACTOR",
+   "grade": 9,
+   "term": 2,
+   "level": 2,
+   "domain": "algebra",
+   "label_en": "Solve quadratics by factoring",
+   "label_ar": "حل المعادلات التربيعية بالتحليل",
+   "keywords_ar": [
+    "التعابير والمعادلات التربيعية"
+   ]
+  },
+  {
+   "code": "MATH.G9.ALG.RADICALS",
+   "grade": 9,
+   "term": 2,
+   "level": 2,
+   "domain": "algebra",
+   "label_en": "Simplify radicals",
+   "label_ar": "تبسيط الجذور",
+   "keywords_ar": [
+    "الأسس والتعابير الجذرية"
+   ]
+  },
+  {
+   "code": "MATH.G10.GEO.TRIANGLES",
+   "grade": 10,
+   "term": 1,
+   "level": 2,
+   "domain": "geometry",
+   "label_en": "Use relationships in triangles",
+   "label_ar": "استخدام العلاقات في المثلثات",
+   "keywords_ar": [
+    "العلاقات في المثل",
+    "علاقات المثلثات",
+    "المثلثات المتطابقة"
+   ]
+  },
+  {
+   "code": "MATH.G10.GEO.SIMILARITY",
+   "grade": 10,
+   "term": 1,
+   "level": 2,
+   "domain": "geometry",
+   "label_en": "Use similarity to find lengths",
+   "label_ar": "استخدام التشابه لإيجاد الأطوال",
+   "keywords_ar": [
+    "التشابه",
+    "Similarity"
+   ]
+  },
+  {
+   "code": "MATH.G10.GEO.RIGHT_TRIG",
+   "grade": 10,
+   "term": 1,
+   "level": 2,
+   "domain": "geometry",
+   "label_en": "Use trigonometry in right triangles",
+   "label_ar": "استخدام حساب المثلثات في المثلث القائم",
+   "keywords_ar": [
+    "المثلثات قا",
+    "Right Triangles"
+   ]
+  },
+  {
+   "code": "MATH.G10.GEO.CIRCLES",
+   "grade": 10,
+   "term": 1,
+   "level": 3,
+   "domain": "geometry",
+   "label_en": "Use angles and arcs in circles",
+   "label_ar": "استخدام الزوايا والأقواس في الدوائر",
+   "keywords_ar": [
+    "الدوائر",
+    "Circles"
+   ]
+  },
+  {
+   "code": "MATH.G10.ALG.QUAD_FN",
+   "grade": 10,
+   "term": 1,
+   "level": 2,
+   "domain": "algebra",
+   "label_en": "Find the vertex and axis of a parabola",
+   "label_ar": "إيجاد رأس القطع المكافئ ومحور تماثله",
+   "keywords_ar": [
+    "الدوال التربيعية",
+    "الدوال والعلاقات التربيعية",
+    "Quadratic Functions"
+   ]
+  },
+  {
+   "code": "MATH.G10.ALG.DISCRIMINANT",
+   "grade": 10,
+   "term": 1,
+   "level": 2,
+   "domain": "algebra",
+   "label_en": "Use the discriminant",
+   "label_ar": "استخدام المميز",
+   "keywords_ar": [
+    "التعابير والمعادلات التربيعية"
+   ]
+  },
+  {
+   "code": "MATH.G10.ALG.POLYNOMIALS",
+   "grade": 10,
+   "term": 1,
+   "level": 2,
+   "domain": "algebra",
+   "label_en": "Evaluate polynomials",
+   "label_ar": "إيجاد قيم كثيرات الحدود",
+   "keywords_ar": [
+    "كثيرات الحدود",
+    "Polynomials"
+   ]
+  },
+  {
+   "code": "MATH.G10.ALG.MATRICES",
+   "grade": 10,
+   "term": 1,
+   "level": 2,
+   "domain": "algebra",
+   "label_en": "Find the determinant of a 2×2 matrix",
+   "label_ar": "إيجاد محدد مصفوفة 2×2",
+   "keywords_ar": [
+    "المصفوفات"
+   ]
+  },
+  {
+   "code": "MATH.G10.ALG.SEQUENCES",
+   "grade": 10,
+   "term": 1,
+   "level": 2,
+   "domain": "algebra",
+   "label_en": "Find terms of arithmetic and geometric sequences",
+   "label_ar": "إيجاد حدود المتتاليات الحسابية والهندسية",
+   "keywords_ar": [
+    "المتتاليات والمتسلسلات"
+   ]
+  },
+  {
+   "code": "MATH.G10.DATA.PROBABILITY",
+   "grade": 10,
+   "term": 1,
+   "level": 2,
+   "domain": "data",
+   "label_en": "Find compound probabilities",
+   "label_ar": "إيجاد الاحتمالات المركبة",
+   "keywords_ar": [
+    "الاحتمالات",
+    "Probability"
+   ]
+  },
+  {
+   "code": "MATH.G11.ALG.EXP_LOG",
+   "grade": 11,
+   "term": 1,
+   "level": 2,
+   "domain": "algebra",
+   "label_en": "Evaluate logarithms and solve exponential equations",
+   "label_ar": "إيجاد قيم اللوغاريتمات وحل المعادلات الأسية",
+   "keywords_ar": [
+    "الدوال الأسية واللوغاريتمية"
+   ]
+  },
+  {
+   "code": "MATH.G11.ALG.TRIG_VALUES",
+   "grade": 11,
+   "term": 1,
+   "level": 2,
+   "domain": "algebra",
+   "label_en": "Find exact values of trigonometric functions",
+   "label_ar": "إيجاد القيم الدقيقة للدوال المثلثية",
+   "keywords_ar": [
+    "الدوال المثلثية"
+   ]
+  },
+  {
+   "code": "MATH.G11.ALG.TRIG_IDENTITIES",
+   "grade": 11,
+   "term": 1,
+   "level": 3,
+   "domain": "algebra",
+   "label_en": "Use the Pythagorean identity",
+   "label_ar": "استخدام المتطابقة المثلثية الأساسية",
+   "keywords_ar": [
+    "المتطابقات والمعادلات المثلثية"
+   ]
+  },
+  {
+   "code": "MATH.G11.ALG.SERIES",
+   "grade": 11,
+   "term": 1,
+   "level": 2,
+   "domain": "algebra",
+   "label_en": "Find the sum of an arithmetic series",
+   "label_ar": "إيجاد مجموع متسلسلة حسابية",
+   "keywords_ar": [
+    "المتتاليات والمتسلسلات"
+   ]
+  },
+  {
+   "code": "MATH.G11.ALG.VECTORS",
+   "grade": 11,
+   "term": 1,
+   "level": 2,
+   "domain": "algebra",
+   "label_en": "Add vectors and find their magnitude",
+   "label_ar": "جمع المتجهات وإيجاد أطوالها",
+   "keywords_ar": [
+    "المتجهات"
+   ]
+  },
+  {
+   "code": "MATH.G11.ALG.COMPLEX",
+   "grade": 11,
+   "term": 1,
+   "level": 3,
+   "domain": "algebra",
+   "label_en": "Calculate with complex numbers",
+   "label_ar": "إجراء العمليات على الأعداد المركبة",
+   "keywords_ar": [
+    "الأعداد المركبة"
+   ]
+  },
+  {
+   "code": "MATH.G11.DATA.COUNTING",
+   "grade": 11,
+   "term": 1,
+   "level": 2,
+   "domain": "data",
+   "label_en": "Count with combinations and permutations",
+   "label_ar": "العد باستخدام التوافيق والتباديل",
+   "keywords_ar": [
+    "الإحصاء والاحتمالات"
+   ]
+  },
+  {
+   "code": "MATH.G11.CALC.LIMITS",
+   "grade": 11,
+   "term": 1,
+   "level": 3,
+   "domain": "calculus",
+   "label_en": "Find limits of functions",
+   "label_ar": "إيجاد نهايات الدوال",
+   "keywords_ar": [
+    "التفاضل والتكامل",
+    "الدوال من منظور حساب التفاضل"
+   ]
+  },
+  {
+   "code": "MATH.G12.CALC.DERIVATIVE",
+   "grade": 12,
+   "term": 1,
+   "level": 2,
+   "domain": "calculus",
+   "label_en": "Differentiate polynomials",
+   "label_ar": "اشتقاق كثيرات الحدود",
+   "keywords_ar": [
+    "التفاضل والتكامل",
+    "تمهيدات لحساب التفاضل"
+   ]
+  },
+  {
+   "code": "MATH.G12.CALC.CHAIN",
+   "grade": 12,
+   "term": 1,
+   "level": 3,
+   "domain": "calculus",
+   "label_en": "Use the chain rule",
+   "label_ar": "استخدام قاعدة السلسلة",
+   "keywords_ar": [
+    "التفاضل والتكامل"
+   ]
+  },
+  {
+   "code": "MATH.G12.CALC.TANGENT",
+   "grade": 12,
+   "term": 1,
+   "level": 2,
+   "domain": "calculus",
+   "label_en": "Find the slope of a tangent",
+   "label_ar": "إيجاد ميل المماس",
+   "keywords_ar": [
+    "التفاضل والتكامل"
+   ]
+  },
+  {
+   "code": "MATH.G12.CALC.EXTREMA",
+   "grade": 12,
+   "term": 1,
+   "level": 2,
+   "domain": "calculus",
+   "label_en": "Find the minimum of a quadratic function",
+   "label_ar": "إيجاد القيمة الصغرى لدالة تربيعية",
+   "keywords_ar": [
+    "الدوال من منظور حساب التفاضل"
+   ]
+  },
+  {
+   "code": "MATH.G12.CALC.INTEGRAL",
+   "grade": 12,
+   "term": 1,
+   "level": 3,
+   "domain": "calculus",
+   "label_en": "Evaluate definite integrals of polynomials",
+   "label_ar": "حساب التكاملات المحددة لكثيرات الحدود",
+   "keywords_ar": [
+    "التفاضل والتكامل"
+   ]
+  }
+ ],
+ "prerequisites": [
+  {
+   "source": "MATH.K.NUM.COUNT",
+   "target": "MATH.K.NUM.COMPARE",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.K.NUM.COUNT",
+   "target": "MATH.K.NUM.NEXT",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.K.NUM.COUNT",
+   "target": "MATH.K.NUM.ADD5",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.K.NUM.NEXT",
+   "target": "MATH.G1.NUM.READ100",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.K.NUM.COMPARE",
+   "target": "MATH.G1.NUM.COMPARE100",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G1.NUM.READ100",
+   "target": "MATH.G1.NUM.TENS_ONES",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.K.NUM.ADD5",
+   "target": "MATH.G1.NUM.ADDSUB20",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G1.NUM.ADDSUB20",
+   "target": "MATH.G1.ALG.MISSING",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G1.NUM.TENS_ONES",
+   "target": "MATH.G2.NUM.PLACE1000",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G1.NUM.ADDSUB20",
+   "target": "MATH.G2.NUM.ADD2",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G1.NUM.ADDSUB20",
+   "target": "MATH.G2.NUM.SUB2",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G2.NUM.ADD2",
+   "target": "MATH.G2.NUM.ADD3",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G2.NUM.SUB2",
+   "target": "MATH.G2.NUM.SUB3",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G2.NUM.PLACE1000",
+   "target": "MATH.G2.NUM.ADD3",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G2.NUM.PLACE1000",
+   "target": "MATH.G3.NUM.ROUND",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G2.NUM.ADD3",
+   "target": "MATH.G3.NUM.ADDSUB1000",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G2.NUM.SUB3",
+   "target": "MATH.G3.NUM.ADDSUB1000",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G2.ALG.SKIP",
+   "target": "MATH.G3.NUM.MULT_GROUPS",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G3.NUM.MULT_GROUPS",
+   "target": "MATH.G3.NS.MULT_FACTS",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G3.NS.MULT_FACTS",
+   "target": "MATH.G3.NUM.DIV_FACTS",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G3.NS.MULT_FACTS",
+   "target": "MATH.G3.ALG.UNKNOWN_MULT",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G3.NS.MULT_FACTS",
+   "target": "MATH.G3.ALG.DISTRIBUTIVE",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G3.NUM.ROUND",
+   "target": "MATH.G4.NUM.PLACE_MILLION",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G3.NUM.ADDSUB1000",
+   "target": "MATH.G4.NUM.ADDSUB_MULTI",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G4.NUM.PLACE_MILLION",
+   "target": "MATH.G4.NUM.ADDSUB_MULTI",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G3.ALG.DISTRIBUTIVE",
+   "target": "MATH.G4.NUM.MULT1",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G4.NUM.MULT1",
+   "target": "MATH.G4.NUM.MULT2",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G3.NUM.DIV_FACTS",
+   "target": "MATH.G4.NUM.DIV1",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G4.NUM.MULT1",
+   "target": "MATH.G4.NUM.DIV1",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G2.ALG.SKIP",
+   "target": "MATH.G4.ALG.PATTERNS",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G3.NF.UNIT_FRACTION",
+   "target": "MATH.G4.NUM.DECIMALS",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G4.NUM.PLACE_MILLION",
+   "target": "MATH.G5.NUM.POW10",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G4.NUM.DECIMALS",
+   "target": "MATH.G5.NUM.POW10",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G4.NUM.MULT2",
+   "target": "MATH.G5.NUM.MULT_MULTI",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G4.NUM.DIV1",
+   "target": "MATH.G5.NUM.DIV2",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G4.NUM.DECIMALS",
+   "target": "MATH.G5.NUM.DEC_ADDSUB",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G5.NUM.DEC_ADDSUB",
+   "target": "MATH.G5.NUM.DEC_MULDIV",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G5.NUM.POW10",
+   "target": "MATH.G5.NUM.DEC_MULDIV",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G4.ALG.PATTERNS",
+   "target": "MATH.G5.ALG.ORDER_OPS",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G4.NF.SIMPLIFY_FRACTION",
+   "target": "MATH.G5.NUM.FRAC_MULT",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G5.NUM.FRAC_MULT",
+   "target": "MATH.G5.NUM.FRAC_DIV_UNIT",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G5.NUM.FRAC_DIV_UNIT",
+   "target": "MATH.G6.NUM.FRAC_DIV",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G4.NS.GCD",
+   "target": "MATH.G6.NUM.RATIO",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G6.NUM.RATIO",
+   "target": "MATH.G6.NUM.UNIT_RATE",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G5.NUM.DEC_MULDIV",
+   "target": "MATH.G6.NUM.PERCENT",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G6.NUM.RATIO",
+   "target": "MATH.G6.NUM.PERCENT",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G1.NUM.COMPARE100",
+   "target": "MATH.G6.NUM.INTEGERS",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G5.ALG.ORDER_OPS",
+   "target": "MATH.G6.ALG.EVALUATE",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G1.ALG.MISSING",
+   "target": "MATH.G6.ALG.ONE_STEP",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G3.ALG.UNKNOWN_MULT",
+   "target": "MATH.G6.ALG.ONE_STEP",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G6.NUM.PERCENT",
+   "target": "MATH.G7.NUM.PERCENT_CHANGE",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G6.NUM.RATIO",
+   "target": "MATH.G7.NUM.PROPORTION",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G6.NUM.INTEGERS",
+   "target": "MATH.G7.NUM.INT_OPS",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G7.NUM.INT_OPS",
+   "target": "MATH.G7.NUM.RATIONAL",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G6.ALG.ONE_STEP",
+   "target": "MATH.G7.ALG.TWO_STEP",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G6.ALG.EVALUATE",
+   "target": "MATH.G7.ALG.SIMPLIFY",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G7.NUM.INT_OPS",
+   "target": "MATH.G7.ALG.TWO_STEP",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G7.NUM.INT_OPS",
+   "target": "MATH.G8.NUM.EXPONENTS",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G8.NUM.EXPONENTS",
+   "target": "MATH.G8.NUM.SCI_NOTATION",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G3.NS.MULT_FACTS",
+   "target": "MATH.G8.NUM.ROOTS",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G7.ALG.TWO_STEP",
+   "target": "MATH.G8.ALG.BOTH_SIDES",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G7.ALG.SIMPLIFY",
+   "target": "MATH.G8.ALG.BOTH_SIDES",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G7.NUM.RATIONAL",
+   "target": "MATH.G8.ALG.SLOPE",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G8.NUM.ROOTS",
+   "target": "MATH.G8.GEO.PYTHAGORAS",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G8.ALG.BOTH_SIDES",
+   "target": "MATH.G9.ALG.MULTI_STEP",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G8.ALG.SLOPE",
+   "target": "MATH.G9.ALG.LINEAR_FN",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G9.ALG.LINEAR_FN",
+   "target": "MATH.G9.ALG.LINE_EQ",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G8.ALG.BOTH_SIDES",
+   "target": "MATH.G9.ALG.INEQUALITY",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G9.ALG.MULTI_STEP",
+   "target": "MATH.G9.ALG.SYSTEMS",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G7.ALG.SIMPLIFY",
+   "target": "MATH.G9.ALG.EXPAND",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G9.ALG.EXPAND",
+   "target": "MATH.G9.ALG.FACTOR",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G4.NS.FACTORS",
+   "target": "MATH.G9.ALG.FACTOR",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G8.NUM.ROOTS",
+   "target": "MATH.G9.ALG.RADICALS",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G8.GEO.TRIANGLE_ANGLES",
+   "target": "MATH.G10.GEO.TRIANGLES",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G7.NUM.PROPORTION",
+   "target": "MATH.G10.GEO.SIMILARITY",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G8.GEO.PYTHAGORAS",
+   "target": "MATH.G10.GEO.RIGHT_TRIG",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G10.GEO.SIMILARITY",
+   "target": "MATH.G10.GEO.RIGHT_TRIG",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G7.GEO.CIRCLE",
+   "target": "MATH.G10.GEO.CIRCLES",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G9.ALG.FACTOR",
+   "target": "MATH.G10.ALG.QUAD_FN",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G9.ALG.FACTOR",
+   "target": "MATH.G10.ALG.DISCRIMINANT",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G9.ALG.EXPAND",
+   "target": "MATH.G10.ALG.POLYNOMIALS",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G8.NUM.EXPONENTS",
+   "target": "MATH.G10.ALG.POLYNOMIALS",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G9.ALG.SYSTEMS",
+   "target": "MATH.G10.ALG.MATRICES",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G4.ALG.PATTERNS",
+   "target": "MATH.G10.ALG.SEQUENCES",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G9.ALG.LINEAR_FN",
+   "target": "MATH.G10.ALG.SEQUENCES",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G7.DATA.PROBABILITY",
+   "target": "MATH.G10.DATA.PROBABILITY",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G8.NUM.EXPONENTS",
+   "target": "MATH.G11.ALG.EXP_LOG",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G10.GEO.RIGHT_TRIG",
+   "target": "MATH.G11.ALG.TRIG_VALUES",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G11.ALG.TRIG_VALUES",
+   "target": "MATH.G11.ALG.TRIG_IDENTITIES",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G8.GEO.PYTHAGORAS",
+   "target": "MATH.G11.ALG.TRIG_IDENTITIES",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G10.ALG.SEQUENCES",
+   "target": "MATH.G11.ALG.SERIES",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G8.GEO.PYTHAGORAS",
+   "target": "MATH.G11.ALG.VECTORS",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G9.ALG.RADICALS",
+   "target": "MATH.G11.ALG.COMPLEX",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G10.ALG.DISCRIMINANT",
+   "target": "MATH.G11.ALG.COMPLEX",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G10.DATA.PROBABILITY",
+   "target": "MATH.G11.DATA.COUNTING",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G10.ALG.POLYNOMIALS",
+   "target": "MATH.G11.CALC.LIMITS",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G9.ALG.FACTOR",
+   "target": "MATH.G11.CALC.LIMITS",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G11.CALC.LIMITS",
+   "target": "MATH.G12.CALC.DERIVATIVE",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G12.CALC.DERIVATIVE",
+   "target": "MATH.G12.CALC.CHAIN",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G12.CALC.DERIVATIVE",
+   "target": "MATH.G12.CALC.TANGENT",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G9.ALG.LINEAR_FN",
+   "target": "MATH.G12.CALC.TANGENT",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G12.CALC.DERIVATIVE",
+   "target": "MATH.G12.CALC.EXTREMA",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G10.ALG.QUAD_FN",
+   "target": "MATH.G12.CALC.EXTREMA",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G12.CALC.DERIVATIVE",
+   "target": "MATH.G12.CALC.INTEGRAL",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.K.GEO.SHAPES",
+   "target": "MATH.G1.GEO.SHAPES2D",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G1.GEO.TIME_HOUR",
+   "target": "MATH.G2.GEO.TIME5",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G2.GEO.TIME5",
+   "target": "MATH.G3.GEO.ELAPSED",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G2.NUM.ADD2",
+   "target": "MATH.G2.GEO.MONEY",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G2.GEO.LENGTH",
+   "target": "MATH.G3.GEO.PERIMETER",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G3.NS.MULT_FACTS",
+   "target": "MATH.G3.GEO.AREA",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G3.GEO.AREA",
+   "target": "MATH.G4.GEO.AREA_MISSING",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G3.NUM.DIV_FACTS",
+   "target": "MATH.G4.GEO.AREA_MISSING",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G2.GEO.LENGTH",
+   "target": "MATH.G4.GEO.METRIC",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G1.GEO.SHAPES2D",
+   "target": "MATH.G4.GEO.ANGLES",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G3.GEO.AREA",
+   "target": "MATH.G5.GEO.VOLUME",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G4.NUM.MULT1",
+   "target": "MATH.G5.GEO.VOLUME",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G3.GEO.AREA",
+   "target": "MATH.G6.GEO.AREA_TRI",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G5.GEO.VOLUME",
+   "target": "MATH.G6.GEO.SURFACE",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G6.GEO.AREA_TRI",
+   "target": "MATH.G6.GEO.SURFACE",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G5.NUM.DEC_MULDIV",
+   "target": "MATH.G7.GEO.CIRCLE",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G4.GEO.ANGLES",
+   "target": "MATH.G7.GEO.ANGLE_PAIRS",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G7.GEO.ANGLE_PAIRS",
+   "target": "MATH.G8.GEO.TRIANGLE_ANGLES",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G7.GEO.CIRCLE",
+   "target": "MATH.G8.GEO.CYLINDER",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G5.GEO.VOLUME",
+   "target": "MATH.G8.GEO.CYLINDER",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G2.DATA.TABLE",
+   "target": "MATH.G3.DATA.GRAPHS",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G3.DATA.GRAPHS",
+   "target": "MATH.G6.DATA.CENTRE",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G5.NUM.DIV2",
+   "target": "MATH.G6.DATA.CENTRE",
+   "type": "HARD"
+  },
+  {
+   "source": "MATH.G4.NF.SIMPLIFY_FRACTION",
+   "target": "MATH.G7.DATA.PROBABILITY",
+   "type": "HARD"
+  }
+ ],
+ "templates": {
+  "MATH.K.NUM.COUNT": [
+   {
+    "kind": "calc",
+    "fn": "count_objects",
+    "n": 7,
+    "params": {
+     "max": 10
+    }
+   }
+  ],
+  "MATH.K.NUM.COMPARE": [
+   {
+    "kind": "calc",
+    "fn": "compare_two",
+    "n": 7,
+    "params": {
+     "lo": 1,
+     "hi": 10
+    }
+   }
+  ],
+  "MATH.K.NUM.NEXT": [
+   {
+    "kind": "calc",
+    "fn": "next_number",
+    "n": 7,
+    "params": {
+     "lo": 1,
+     "hi": 20
+    }
+   }
+  ],
+  "MATH.K.NUM.ADD5": [
+   {
+    "kind": "calc",
+    "fn": "arith",
+    "n": 7,
+    "params": {
+     "op": "+",
+     "a": [
+      1,
+      3
+     ],
+     "b": [
+      1,
+      2
+     ]
+    }
+   }
+  ],
+  "MATH.K.GEO.SHAPES": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Which shape has 3 sides?",
+       "أي شكل له 3 أضلاع؟"
+      ],
+      "a": [
+       "Triangle",
+       "المثلث"
+      ],
+      "wrong": [
+       [
+        "Square",
+        "المربع"
+       ],
+       [
+        "Circle",
+        "الدائرة"
+       ],
+       [
+        "Rectangle",
+        "المستطيل"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which shape has no corners?",
+       "أي شكل ليس له رؤوس؟"
+      ],
+      "a": [
+       "Circle",
+       "الدائرة"
+      ],
+      "wrong": [
+       [
+        "Triangle",
+        "المثلث"
+       ],
+       [
+        "Square",
+        "المربع"
+       ],
+       [
+        "Rectangle",
+        "المستطيل"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which shape has 4 equal sides?",
+       "أي شكل له 4 أضلاع متساوية؟"
+      ],
+      "a": [
+       "Square",
+       "المربع"
+      ],
+      "wrong": [
+       [
+        "Triangle",
+        "المثلث"
+       ],
+       [
+        "Circle",
+        "الدائرة"
+       ],
+       [
+        "Pentagon",
+        "الشكل الخماسي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How many corners does a rectangle have?",
+       "كم رأسًا للمستطيل؟"
+      ],
+      "a": [
+       "4",
+       "4"
+      ],
+      "wrong": [
+       [
+        "3",
+        "3"
+       ],
+       [
+        "5",
+        "5"
+       ],
+       [
+        "0",
+        "0"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How many sides does a pentagon have?",
+       "كم ضلعًا للشكل الخماسي؟"
+      ],
+      "a": [
+       "5",
+       "5"
+      ],
+      "wrong": [
+       [
+        "4",
+        "4"
+       ],
+       [
+        "6",
+        "6"
+       ],
+       [
+        "3",
+        "3"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How many sides does a hexagon have?",
+       "كم ضلعًا للشكل السداسي؟"
+      ],
+      "a": [
+       "6",
+       "6"
+      ],
+      "wrong": [
+       [
+        "5",
+        "5"
+       ],
+       [
+        "8",
+        "8"
+       ],
+       [
+        "4",
+        "4"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "MATH.G1.NUM.READ100": [
+   {
+    "kind": "calc",
+    "fn": "next_number",
+    "n": 7,
+    "params": {
+     "lo": 10,
+     "hi": 100
+    }
+   }
+  ],
+  "MATH.G1.NUM.COMPARE100": [
+   {
+    "kind": "calc",
+    "fn": "compare_two",
+    "n": 7,
+    "params": {
+     "lo": 10,
+     "hi": 99
+    }
+   }
+  ],
+  "MATH.G1.NUM.TENS_ONES": [
+   {
+    "kind": "calc",
+    "fn": "place_value",
+    "n": 7,
+    "params": {
+     "digits": 2,
+     "ask": "tens"
+    }
+   }
+  ],
+  "MATH.G1.NUM.ADDSUB20": [
+   {
+    "kind": "calc",
+    "fn": "arith",
+    "n": 5,
+    "params": {
+     "op": "+",
+     "a": [
+      2,
+      10
+     ],
+     "b": [
+      2,
+      9
+     ]
+    }
+   },
+   {
+    "kind": "calc",
+    "fn": "arith",
+    "n": 5,
+    "params": {
+     "op": "-",
+     "a": [
+      10,
+      20
+     ],
+     "b": [
+      2,
+      9
+     ]
+    }
+   }
+  ],
+  "MATH.G1.ALG.MISSING": [
+   {
+    "kind": "calc",
+    "fn": "missing_operand",
+    "n": 7,
+    "params": {
+     "op": "+",
+     "hi": 20
+    }
+   }
+  ],
+  "MATH.G1.GEO.TIME_HOUR": [
+   {
+    "kind": "calc",
+    "fn": "clock_after",
+    "n": 6,
+    "params": {
+     "step": 60
+    }
+   }
+  ],
+  "MATH.G1.GEO.SHAPES2D": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Which shape has 4 sides and 4 right angles but sides of two different lengths?",
+       "أي شكل له 4 أضلاع و4 زوايا قائمة وضلعان بطولين مختلفين؟"
+      ],
+      "a": [
+       "Rectangle",
+       "المستطيل"
+      ],
+      "wrong": [
+       [
+        "Square",
+        "المربع"
+       ],
+       [
+        "Triangle",
+        "المثلث"
+       ],
+       [
+        "Circle",
+        "الدائرة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A pizza is cut into 2 equal parts. What is each part called?",
+       "قُطعت بيتزا إلى جزأين متساويين. ماذا يسمى كل جزء؟"
+      ],
+      "a": [
+       "A half",
+       "نصف"
+      ],
+      "wrong": [
+       [
+        "A quarter",
+        "ربع"
+       ],
+       [
+        "A third",
+        "ثلث"
+       ],
+       [
+        "A whole",
+        "كامل"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which shape can roll?",
+       "أي شكل يمكن أن يتدحرج؟"
+      ],
+      "a": [
+       "A sphere",
+       "الكرة"
+      ],
+      "wrong": [
+       [
+        "A cube",
+        "المكعب"
+       ],
+       [
+        "A pyramid",
+        "الهرم"
+       ],
+       [
+        "A box",
+        "الصندوق"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How many faces does a cube have?",
+       "كم وجهًا للمكعب؟"
+      ],
+      "a": [
+       "6",
+       "6"
+      ],
+      "wrong": [
+       [
+        "4",
+        "4"
+       ],
+       [
+        "8",
+        "8"
+       ],
+       [
+        "12",
+        "12"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "MATH.G2.NUM.PLACE1000": [
+   {
+    "kind": "calc",
+    "fn": "place_value",
+    "n": 7,
+    "params": {
+     "digits": 3
+    }
+   }
+  ],
+  "MATH.G2.NUM.ADD2": [
+   {
+    "kind": "calc",
+    "fn": "arith",
+    "n": 7,
+    "params": {
+     "op": "+",
+     "a": [
+      11,
+      89
+     ],
+     "b": [
+      11,
+      89
+     ]
+    }
+   }
+  ],
+  "MATH.G2.NUM.SUB2": [
+   {
+    "kind": "calc",
+    "fn": "arith",
+    "n": 7,
+    "params": {
+     "op": "-",
+     "a": [
+      30,
+      99
+     ],
+     "b": [
+      11,
+      69
+     ]
+    }
+   }
+  ],
+  "MATH.G2.NUM.ADD3": [
+   {
+    "kind": "calc",
+    "fn": "arith",
+    "n": 7,
+    "params": {
+     "op": "+",
+     "a": [
+      101,
+      899
+     ],
+     "b": [
+      101,
+      499
+     ]
+    }
+   }
+  ],
+  "MATH.G2.NUM.SUB3": [
+   {
+    "kind": "calc",
+    "fn": "arith",
+    "n": 7,
+    "params": {
+     "op": "-",
+     "a": [
+      300,
+      999
+     ],
+     "b": [
+      101,
+      299
+     ]
+    }
+   }
+  ],
+  "MATH.G2.ALG.SKIP": [
+   {
+    "kind": "calc",
+    "fn": "skip_count",
+    "n": 7,
+    "params": {
+     "steps": [
+      2,
+      5,
+      10,
+      100
+     ]
+    }
+   }
+  ],
+  "MATH.G2.GEO.MONEY": [
+   {
+    "kind": "calc",
+    "fn": "money_total",
+    "n": 7
+   }
+  ],
+  "MATH.G2.GEO.TIME5": [
+   {
+    "kind": "calc",
+    "fn": "clock_after",
+    "n": 7,
+    "params": {
+     "step": 5
+    }
+   }
+  ],
+  "MATH.G2.GEO.LENGTH": [
+   {
+    "kind": "calc",
+    "fn": "convert_units",
+    "n": 7,
+    "params": {
+     "pairs": [
+      "m_cm"
+     ],
+     "hi": 9
+    }
+   }
+  ],
+  "MATH.G2.DATA.TABLE": [
+   {
+    "kind": "calc",
+    "fn": "data_table",
+    "n": 7
+   }
+  ],
+  "MATH.G3.NUM.ROUND": [
+   {
+    "kind": "calc",
+    "fn": "round_to",
+    "n": 4,
+    "params": {
+     "digits": 3,
+     "to": 10
+    }
+   },
+   {
+    "kind": "calc",
+    "fn": "round_to",
+    "n": 4,
+    "params": {
+     "digits": 3,
+     "to": 100
+    }
+   }
+  ],
+  "MATH.G3.NUM.ADDSUB1000": [
+   {
+    "kind": "calc",
+    "fn": "arith",
+    "n": 4,
+    "params": {
+     "op": "+",
+     "a": [
+      150,
+      650
+     ],
+     "b": [
+      120,
+      349
+     ]
+    }
+   },
+   {
+    "kind": "calc",
+    "fn": "arith",
+    "n": 4,
+    "params": {
+     "op": "-",
+     "a": [
+      400,
+      999
+     ],
+     "b": [
+      120,
+      399
+     ]
+    }
+   }
+  ],
+  "MATH.G3.NUM.MULT_GROUPS": [
+   {
+    "kind": "calc",
+    "fn": "equal_groups",
+    "n": 7
+   }
+  ],
+  "MATH.G3.NUM.DIV_FACTS": [
+   {
+    "kind": "calc",
+    "fn": "arith",
+    "n": 7,
+    "params": {
+     "op": "/",
+     "a": [
+      2,
+      10
+     ],
+     "b": [
+      2,
+      10
+     ]
+    }
+   }
+  ],
+  "MATH.G3.ALG.UNKNOWN_MULT": [
+   {
+    "kind": "calc",
+    "fn": "missing_operand",
+    "n": 7,
+    "params": {
+     "op": "x"
+    }
+   }
+  ],
+  "MATH.G3.ALG.DISTRIBUTIVE": [
+   {
+    "kind": "calc",
+    "fn": "distributive",
+    "n": 7
+   }
+  ],
+  "MATH.G3.GEO.AREA": [
+   {
+    "kind": "calc",
+    "fn": "area_perimeter",
+    "n": 7,
+    "params": {
+     "ask": "area"
+    }
+   }
+  ],
+  "MATH.G3.GEO.PERIMETER": [
+   {
+    "kind": "calc",
+    "fn": "area_perimeter",
+    "n": 7,
+    "params": {
+     "ask": "perimeter"
+    }
+   }
+  ],
+  "MATH.G3.GEO.ELAPSED": [
+   {
+    "kind": "calc",
+    "fn": "elapsed_time",
+    "n": 7
+   }
+  ],
+  "MATH.G3.DATA.GRAPHS": [
+   {
+    "kind": "calc",
+    "fn": "data_table",
+    "n": 7
+   }
+  ],
+  "MATH.G4.NUM.PLACE_MILLION": [
+   {
+    "kind": "calc",
+    "fn": "place_value",
+    "n": 7,
+    "params": {
+     "digits": 6
+    }
+   }
+  ],
+  "MATH.G4.NUM.ADDSUB_MULTI": [
+   {
+    "kind": "calc",
+    "fn": "arith",
+    "n": 4,
+    "params": {
+     "op": "+",
+     "a": [
+      1000,
+      9999
+     ],
+     "b": [
+      1000,
+      8999
+     ]
+    }
+   },
+   {
+    "kind": "calc",
+    "fn": "arith",
+    "n": 4,
+    "params": {
+     "op": "-",
+     "a": [
+      5000,
+      9999
+     ],
+     "b": [
+      1000,
+      4999
+     ]
+    }
+   }
+  ],
+  "MATH.G4.NUM.MULT1": [
+   {
+    "kind": "calc",
+    "fn": "arith",
+    "n": 7,
+    "params": {
+     "op": "x",
+     "a": [
+      12,
+      999
+     ],
+     "b": [
+      2,
+      9
+     ]
+    }
+   }
+  ],
+  "MATH.G4.NUM.MULT2": [
+   {
+    "kind": "calc",
+    "fn": "arith",
+    "n": 7,
+    "params": {
+     "op": "x",
+     "a": [
+      11,
+      99
+     ],
+     "b": [
+      11,
+      99
+     ]
+    }
+   }
+  ],
+  "MATH.G4.NUM.DIV1": [
+   {
+    "kind": "calc",
+    "fn": "arith",
+    "n": 7,
+    "params": {
+     "op": "/",
+     "a": [
+      2,
+      9
+     ],
+     "b": [
+      11,
+      99
+     ]
+    }
+   }
+  ],
+  "MATH.G4.ALG.PATTERNS": [
+   {
+    "kind": "calc",
+    "fn": "pattern_rule",
+    "n": 7
+   }
+  ],
+  "MATH.G4.NUM.DECIMALS": [
+   {
+    "kind": "calc",
+    "fn": "decimal_from_fraction",
+    "n": 7
+   }
+  ],
+  "MATH.G4.GEO.METRIC": [
+   {
+    "kind": "calc",
+    "fn": "convert_units",
+    "n": 7,
+    "params": {
+     "pairs": [
+      "km_m",
+      "kg_g",
+      "l_ml",
+      "m_cm"
+     ],
+     "hi": 9
+    }
+   }
+  ],
+  "MATH.G4.GEO.AREA_MISSING": [
+   {
+    "kind": "calc",
+    "fn": "area_perimeter",
+    "n": 7,
+    "params": {
+     "missing": true
+    }
+   }
+  ],
+  "MATH.G4.GEO.ANGLES": [
+   {
+    "kind": "calc",
+    "fn": "angles",
+    "n": 7,
+    "params": {
+     "kinds": [
+      "straight",
+      "right"
+     ]
+    }
+   }
+  ],
+  "MATH.G5.NUM.POW10": [
+   {
+    "kind": "calc",
+    "fn": "powers_of_ten",
+    "n": 7
+   }
+  ],
+  "MATH.G5.NUM.MULT_MULTI": [
+   {
+    "kind": "calc",
+    "fn": "arith",
+    "n": 7,
+    "params": {
+     "op": "x",
+     "a": [
+      101,
+      999
+     ],
+     "b": [
+      11,
+      99
+     ]
+    }
+   }
+  ],
+  "MATH.G5.NUM.DIV2": [
+   {
+    "kind": "calc",
+    "fn": "arith",
+    "n": 7,
+    "params": {
+     "op": "/",
+     "a": [
+      11,
+      40
+     ],
+     "b": [
+      11,
+      60
+     ]
+    }
+   }
+  ],
+  "MATH.G5.NUM.DEC_ADDSUB": [
+   {
+    "kind": "calc",
+    "fn": "decimal_arith",
+    "n": 4,
+    "params": {
+     "op": "+"
+    }
+   },
+   {
+    "kind": "calc",
+    "fn": "decimal_arith",
+    "n": 4,
+    "params": {
+     "op": "-"
+    }
+   }
+  ],
+  "MATH.G5.NUM.DEC_MULDIV": [
+   {
+    "kind": "calc",
+    "fn": "decimal_arith",
+    "n": 4,
+    "params": {
+     "op": "x"
+    }
+   },
+   {
+    "kind": "calc",
+    "fn": "decimal_arith",
+    "n": 4,
+    "params": {
+     "op": "/"
+    }
+   }
+  ],
+  "MATH.G5.ALG.ORDER_OPS": [
+   {
+    "kind": "calc",
+    "fn": "order_ops",
+    "n": 7
+   }
+  ],
+  "MATH.G5.NUM.FRAC_MULT": [
+   {
+    "kind": "calc",
+    "fn": "fraction_mult",
+    "n": 4,
+    "params": {
+     "whole": true
+    }
+   },
+   {
+    "kind": "calc",
+    "fn": "fraction_mult",
+    "n": 4
+   }
+  ],
+  "MATH.G5.NUM.FRAC_DIV_UNIT": [
+   {
+    "kind": "calc",
+    "fn": "fraction_div",
+    "n": 7,
+    "params": {
+     "unit": true
+    }
+   }
+  ],
+  "MATH.G5.GEO.VOLUME": [
+   {
+    "kind": "calc",
+    "fn": "volume_prism",
+    "n": 7
+   }
+  ],
+  "MATH.G6.NUM.RATIO": [
+   {
+    "kind": "calc",
+    "fn": "ratio_missing",
+    "n": 7
+   }
+  ],
+  "MATH.G6.NUM.UNIT_RATE": [
+   {
+    "kind": "calc",
+    "fn": "unit_rate",
+    "n": 7
+   }
+  ],
+  "MATH.G6.NUM.PERCENT": [
+   {
+    "kind": "calc",
+    "fn": "percent_of",
+    "n": 7
+   }
+  ],
+  "MATH.G6.NUM.FRAC_DIV": [
+   {
+    "kind": "calc",
+    "fn": "fraction_div",
+    "n": 7,
+    "params": {
+     "unit": false
+    }
+   }
+  ],
+  "MATH.G6.NUM.INTEGERS": [
+   {
+    "kind": "calc",
+    "fn": "integers_compare",
+    "n": 7
+   }
+  ],
+  "MATH.G6.ALG.EVALUATE": [
+   {
+    "kind": "calc",
+    "fn": "evaluate_expr",
+    "n": 7
+   }
+  ],
+  "MATH.G6.ALG.ONE_STEP": [
+   {
+    "kind": "calc",
+    "fn": "one_step_eq",
+    "n": 7
+   }
+  ],
+  "MATH.G6.GEO.AREA_TRI": [
+   {
+    "kind": "calc",
+    "fn": "area_triangle",
+    "n": 7
+   }
+  ],
+  "MATH.G6.GEO.SURFACE": [
+   {
+    "kind": "calc",
+    "fn": "volume_prism",
+    "n": 7,
+    "params": {
+     "surface": true
+    }
+   }
+  ],
+  "MATH.G6.DATA.CENTRE": [
+   {
+    "kind": "calc",
+    "fn": "mean_median",
+    "n": 8
+   }
+  ],
+  "MATH.G7.NUM.PERCENT_CHANGE": [
+   {
+    "kind": "calc",
+    "fn": "percent_change",
+    "n": 8
+   }
+  ],
+  "MATH.G7.NUM.PROPORTION": [
+   {
+    "kind": "calc",
+    "fn": "ratio_missing",
+    "n": 7
+   }
+  ],
+  "MATH.G7.NUM.INT_OPS": [
+   {
+    "kind": "calc",
+    "fn": "integer_ops",
+    "n": 8
+   }
+  ],
+  "MATH.G7.NUM.RATIONAL": [
+   {
+    "kind": "calc",
+    "fn": "rational_ops",
+    "n": 7
+   }
+  ],
+  "MATH.G7.ALG.TWO_STEP": [
+   {
+    "kind": "calc",
+    "fn": "two_step_eq",
+    "n": 7
+   }
+  ],
+  "MATH.G7.ALG.SIMPLIFY": [
+   {
+    "kind": "calc",
+    "fn": "simplify_expr",
+    "n": 7
+   }
+  ],
+  "MATH.G7.GEO.CIRCLE": [
+   {
+    "kind": "calc",
+    "fn": "circle",
+    "n": 7
+   }
+  ],
+  "MATH.G7.GEO.ANGLE_PAIRS": [
+   {
+    "kind": "calc",
+    "fn": "angles",
+    "n": 7,
+    "params": {
+     "kinds": [
+      "straight",
+      "right",
+      "vertical"
+     ]
+    }
+   }
+  ],
+  "MATH.G7.DATA.PROBABILITY": [
+   {
+    "kind": "calc",
+    "fn": "probability_simple",
+    "n": 7
+   }
+  ],
+  "MATH.G8.NUM.EXPONENTS": [
+   {
+    "kind": "calc",
+    "fn": "exponent_laws",
+    "n": 8
+   }
+  ],
+  "MATH.G8.NUM.SCI_NOTATION": [
+   {
+    "kind": "calc",
+    "fn": "sci_notation",
+    "n": 7
+   }
+  ],
+  "MATH.G8.NUM.ROOTS": [
+   {
+    "kind": "calc",
+    "fn": "square_roots",
+    "n": 7
+   }
+  ],
+  "MATH.G8.ALG.BOTH_SIDES": [
+   {
+    "kind": "calc",
+    "fn": "two_step_eq",
+    "n": 7,
+    "params": {
+     "both_sides": true
+    }
+   }
+  ],
+  "MATH.G8.ALG.SLOPE": [
+   {
+    "kind": "calc",
+    "fn": "slope_two_points",
+    "n": 7
+   }
+  ],
+  "MATH.G8.GEO.PYTHAGORAS": [
+   {
+    "kind": "calc",
+    "fn": "pythagoras",
+    "n": 7
+   }
+  ],
+  "MATH.G8.GEO.TRIANGLE_ANGLES": [
+   {
+    "kind": "calc",
+    "fn": "angles",
+    "n": 7,
+    "params": {
+     "kinds": [
+      "triangle",
+      "exterior"
+     ]
+    }
+   }
+  ],
+  "MATH.G8.GEO.CYLINDER": [
+   {
+    "kind": "calc",
+    "fn": "circle",
+    "n": 7,
+    "params": {
+     "cylinder": true
+    }
+   }
+  ],
+  "MATH.G9.ALG.MULTI_STEP": [
+   {
+    "kind": "calc",
+    "fn": "two_step_eq",
+    "n": 7,
+    "params": {
+     "distribute": true
+    }
+   }
+  ],
+  "MATH.G9.ALG.LINEAR_FN": [
+   {
+    "kind": "calc",
+    "fn": "linear_function",
+    "n": 8
+   }
+  ],
+  "MATH.G9.ALG.LINE_EQ": [
+   {
+    "kind": "calc",
+    "fn": "line_through_points",
+    "n": 7
+   }
+  ],
+  "MATH.G9.ALG.INEQUALITY": [
+   {
+    "kind": "calc",
+    "fn": "linear_ineq",
+    "n": 7
+   }
+  ],
+  "MATH.G9.ALG.SYSTEMS": [
+   {
+    "kind": "calc",
+    "fn": "systems_2x2",
+    "n": 7
+   }
+  ],
+  "MATH.G9.ALG.EXPAND": [
+   {
+    "kind": "calc",
+    "fn": "expand_binomial",
+    "n": 7
+   }
+  ],
+  "MATH.G9.ALG.FACTOR": [
+   {
+    "kind": "calc",
+    "fn": "factor_quadratic",
+    "n": 7
+   }
+  ],
+  "MATH.G9.ALG.RADICALS": [
+   {
+    "kind": "calc",
+    "fn": "simplify_radical",
+    "n": 7
+   }
+  ],
+  "MATH.G10.GEO.TRIANGLES": [
+   {
+    "kind": "calc",
+    "fn": "angles",
+    "n": 7,
+    "params": {
+     "kinds": [
+      "triangle",
+      "exterior"
+     ]
+    }
+   }
+  ],
+  "MATH.G10.GEO.SIMILARITY": [
+   {
+    "kind": "calc",
+    "fn": "similarity",
+    "n": 7
+   }
+  ],
+  "MATH.G10.GEO.RIGHT_TRIG": [
+   {
+    "kind": "calc",
+    "fn": "right_trig",
+    "n": 7
+   }
+  ],
+  "MATH.G10.GEO.CIRCLES": [
+   {
+    "kind": "calc",
+    "fn": "circle_arcs",
+    "n": 7
+   }
+  ],
+  "MATH.G10.ALG.QUAD_FN": [
+   {
+    "kind": "calc",
+    "fn": "quadratic_vertex",
+    "n": 7
+   }
+  ],
+  "MATH.G10.ALG.DISCRIMINANT": [
+   {
+    "kind": "calc",
+    "fn": "discriminant",
+    "n": 6
+   }
+  ],
+  "MATH.G10.ALG.POLYNOMIALS": [
+   {
+    "kind": "calc",
+    "fn": "poly_remainder",
+    "n": 7
+   }
+  ],
+  "MATH.G10.ALG.MATRICES": [
+   {
+    "kind": "calc",
+    "fn": "matrix_det2",
+    "n": 7
+   }
+  ],
+  "MATH.G10.ALG.SEQUENCES": [
+   {
+    "kind": "calc",
+    "fn": "sequences",
+    "n": 4,
+    "params": {
+     "kind": "arith"
+    }
+   },
+   {
+    "kind": "calc",
+    "fn": "sequences",
+    "n": 4,
+    "params": {
+     "kind": "geom"
+    }
+   }
+  ],
+  "MATH.G10.DATA.PROBABILITY": [
+   {
+    "kind": "calc",
+    "fn": "probability_compound",
+    "n": 6
+   }
+  ],
+  "MATH.G11.ALG.EXP_LOG": [
+   {
+    "kind": "calc",
+    "fn": "logs",
+    "n": 8
+   }
+  ],
+  "MATH.G11.ALG.TRIG_VALUES": [
+   {
+    "kind": "calc",
+    "fn": "trig_values",
+    "n": 8
+   }
+  ],
+  "MATH.G11.ALG.TRIG_IDENTITIES": [
+   {
+    "kind": "calc",
+    "fn": "trig_identity",
+    "n": 7
+   }
+  ],
+  "MATH.G11.ALG.SERIES": [
+   {
+    "kind": "calc",
+    "fn": "sequences",
+    "n": 7,
+    "params": {
+     "kind": "sum"
+    }
+   }
+  ],
+  "MATH.G11.ALG.VECTORS": [
+   {
+    "kind": "calc",
+    "fn": "vectors",
+    "n": 7
+   }
+  ],
+  "MATH.G11.ALG.COMPLEX": [
+   {
+    "kind": "calc",
+    "fn": "complex_numbers",
+    "n": 7
+   }
+  ],
+  "MATH.G11.DATA.COUNTING": [
+   {
+    "kind": "calc",
+    "fn": "combinatorics",
+    "n": 7
+   }
+  ],
+  "MATH.G11.CALC.LIMITS": [
+   {
+    "kind": "calc",
+    "fn": "limits",
+    "n": 7
+   }
+  ],
+  "MATH.G12.CALC.DERIVATIVE": [
+   {
+    "kind": "calc",
+    "fn": "derivative",
+    "n": 7,
+    "params": {
+     "kind": "power"
+    }
+   }
+  ],
+  "MATH.G12.CALC.CHAIN": [
+   {
+    "kind": "calc",
+    "fn": "derivative",
+    "n": 7,
+    "params": {
+     "kind": "chain"
+    }
+   }
+  ],
+  "MATH.G12.CALC.TANGENT": [
+   {
+    "kind": "calc",
+    "fn": "derivative",
+    "n": 7,
+    "params": {
+     "kind": "tangent"
+    }
+   }
+  ],
+  "MATH.G12.CALC.EXTREMA": [
+   {
+    "kind": "calc",
+    "fn": "extrema",
+    "n": 7
+   }
+  ],
+  "MATH.G12.CALC.INTEGRAL": [
+   {
+    "kind": "calc",
+    "fn": "integral",
+    "n": 7
+   }
+  ]
+ }
+}

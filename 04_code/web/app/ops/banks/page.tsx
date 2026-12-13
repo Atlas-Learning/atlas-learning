@@ -144,7 +144,7 @@ function Banks() {
 
           {Array.from(byGrade.entries()).sort((a, b) => a[0] - b[0]).map(([g, rows]) => (
             <section key={g} className="mb-6 rounded-2xl bg-white p-6 ring-1 ring-sand-200">
-              <h2 className="text-lg font-semibold text-sand-800">{fill(t("profile.grade"), { g })}</h2>
+              <h2 className="text-lg font-semibold text-sand-800">{g === 0 ? t("banks.grade.kg") : fill(t("profile.grade"), { g })}</h2>
               <div className="overflow-x-auto">
                 <table className="mt-2 w-full text-[15px]">
                   <thead>

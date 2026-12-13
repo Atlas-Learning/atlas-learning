@@ -28,6 +28,7 @@ avec les réponses des élèves.
 from __future__ import annotations
 
 import json
+import random
 import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -117,9 +118,12 @@ def validate_bank(bank: dict) -> None:
         if not str(c["code"]).startswith(sub["code"] + "."):
             raise BankError(f"compétence {c['code']} : le code doit commencer par {sub['code']}.")
     edges = bank.get("prerequisites") or []
-    graph: Dict[str, List[str]] = {c: [] for c in known}
+    # Compétences existantes hors banque (ex. référentiel des fractions) : autorisées comme
+    # extrémités de prérequis ; leur présence en base est vérifiée au chargement.
+    external = set(bank.get("external_competencies") or [])
+    graph: Dict[str, List[str]] = {c: [] for c in known | external}
     for e in edges:
-        if e.get("source") not in known or e.get("target") not in known:
+        if e.get("source") not in known | external or e.get("target") not in known | external:
             raise BankError(f"prérequis inconnu : {e}")
         if e.get("type", "HARD") not in ("HARD", "SOFT"):
             raise BankError(f"prérequis {e} : type HARD ou SOFT")
@@ -316,10 +320,16 @@ def generate(bank: dict) -> List[BankItem]:
             elif kind == "order":
                 rows = _gen_order(t, where)
             else:
-                fn = CALCS.get(t.get("fn", ""))
-                if fn is None:
-                    raise BankError(f"{where} : calcul inconnu {t.get('fn')!r} (connus : {', '.join(CALCS)})")
-                rows = fn(int(t.get("n", 4)))
+                from src.items import math_calcs
+                name = t.get("fn", "")
+                if name in CALCS:
+                    rows = CALCS[name](int(t.get("n", 4)))
+                elif name in math_calcs.CALCS:
+                    # graine fixe par compétence et gabarit : mêmes questions à chaque génération
+                    rng = random.Random(f"{code}#{ti}")
+                    rows = math_calcs.CALCS[name](int(t.get("n", 6)), rng, **(t.get("params") or {}))
+                else:
+                    raise BankError(f"{where} : calcul inconnu {name!r}")
             for qi, (stem, correct, wrong) in enumerate(rows[: int(t.get("max", 12))]):
                 rank += 1
                 en, ar = _mcq(stem, correct, wrong, salt=rank + ti)

@@ -85,9 +85,18 @@ def seed_subject(s: Session, code: str, *, actor: str = "subject_bank", dry_run:
     s.flush()
 
     ids = {code_: comp.id for code_, comp in by_code.items()}
+    # Compétences existantes hors banque (référentiel) : les prérequis qui les touchent ne sont
+    # posés que si elles existent en base.
+    ext = bank.get("external_competencies") or []
+    if ext:
+        for c in s.execute(select(Competency).where(Competency.code.in_(ext))).scalars():
+            ids.setdefault(c.code, c.id)
+    bank_codes = {c["code"] for c in bank["competencies"]}
     existing = {(e.source_id, e.target_id): e for e in s.execute(select(CompetencyPrerequisite).where(
-        CompetencyPrerequisite.target_id.in_(list(ids.values())))).scalars()}
+        CompetencyPrerequisite.target_id.in_(list(ids.values())) | CompetencyPrerequisite.source_id.in_(list(ids.values())))).scalars()}
     for e in bank.get("prerequisites") or []:
+        if e["source"] not in ids or e["target"] not in ids:
+            continue                      # compétence externe absente de cette base
         key = (ids[e["source"]], ids[e["target"]])
         et = EdgeType(e.get("type", "HARD"))
         if key in existing:
@@ -99,7 +108,7 @@ def seed_subject(s: Session, code: str, *, actor: str = "subject_bank", dry_run:
         rep.edges_created += 1
     s.flush()
 
-    current = _current_versions(s, list(ids))
+    current = _current_versions(s, [c for c in ids if c in bank_codes])
     new: List[GeneratedItem] = []
     for it in sb.generate(bank):
         rep.keys.append(it.template_key)

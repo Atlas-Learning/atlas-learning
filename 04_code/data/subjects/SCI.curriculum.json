@@ -2020,6 +2020,1111 @@
      }
     ]
    }
+  },
+  "SCI.K.LIFE.BODY": {
+   "term": 1,
+   "countries": {}
+  },
+  "SCI.K.LIFE.ANIMALS": {
+   "term": 1,
+   "countries": {
+    "SA": [
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-SA-00074",
+      "kind": "unit"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-SA-000215",
+      "kind": "lesson"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-SA-000216",
+      "kind": "lesson"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-SA-000228",
+      "kind": "lesson"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-SA-000230",
+      "kind": "lesson"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-SA-000231",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SCI.K.LIFE.PLANTS": {
+   "term": 2,
+   "countries": {
+    "OM": [
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-OM-00001",
+      "kind": "unit"
+     }
+    ],
+    "SA": [
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-SA-00073",
+      "kind": "unit"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-SA-000212",
+      "kind": "lesson"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-SA-000213",
+      "kind": "lesson"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-SA-000214",
+      "kind": "lesson"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-SA-000223",
+      "kind": "lesson"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-SA-000225",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SCI.K.EARTH.WEATHER": {
+   "term": 2,
+   "countries": {
+    "SA": [
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-SA-00075",
+      "kind": "unit"
+     },
+     {
+      "grade": 1,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-SA-00079",
+      "kind": "unit"
+     },
+     {
+      "grade": 1,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-SA-00082",
+      "kind": "unit"
+     },
+     {
+      "grade": 1,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-SA-00086",
+      "kind": "unit"
+     },
+     {
+      "grade": 1,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-SA-000239",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SCI.G1.LIFE.ANIMAL_PARTS": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00017",
+      "kind": "unit"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000074",
+      "kind": "lesson"
+     },
+     {
+      "grade": 2,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00052",
+      "kind": "unit"
+     }
+    ],
+    "OM": [
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-OM-000033",
+      "kind": "lesson"
+     }
+    ],
+    "SA": [
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-SA-00074",
+      "kind": "unit"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-SA-000215",
+      "kind": "lesson"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-SA-000216",
+      "kind": "lesson"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-SA-000228",
+      "kind": "lesson"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-SA-000230",
+      "kind": "lesson"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-SA-000231",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SCI.G1.LIFE.GROWTH": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00017",
+      "kind": "unit"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000074",
+      "kind": "lesson"
+     }
+    ],
+    "OM": [
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-OM-000033",
+      "kind": "lesson"
+     }
+    ],
+    "SA": [
+     {
+      "grade": 2,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-SA-000562",
+      "kind": "lesson"
+     },
+     {
+      "grade": 2,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-SA-000568",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SCI.G1.EARTH.SKY": {
+   "term": 1,
+   "countries": {
+    "SA": [
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-SA-00075",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "SCI.G1.MAT.SOLIDS_LIQUIDS": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 2,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00059",
+      "kind": "unit"
+     }
+    ],
+    "OM": [
+     {
+      "grade": 1,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-OM-00003",
+      "kind": "unit"
+     }
+    ],
+    "SA": [
+     {
+      "grade": 1,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-SA-00080",
+      "kind": "unit"
+     },
+     {
+      "grade": 1,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-SA-00081",
+      "kind": "unit"
+     },
+     {
+      "grade": 1,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-SA-000242",
+      "kind": "lesson"
+     },
+     {
+      "grade": 1,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-SA-000244",
+      "kind": "lesson"
+     },
+     {
+      "grade": 2,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-SA-000588",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SCI.G1.PHYS.PUSH_PULL": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 2,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00058",
+      "kind": "unit"
+     }
+    ],
+    "OM": [
+     {
+      "grade": 1,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-OM-00002",
+      "kind": "unit"
+     }
+    ],
+    "SA": [
+     {
+      "grade": 1,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-SA-00083",
+      "kind": "unit"
+     },
+     {
+      "grade": 1,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-SA-00084",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "SCI.G2.LIFE.HABITATS": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 2,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00053",
+      "kind": "unit"
+     }
+    ],
+    "SA": [
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-SA-00074",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "SCI.G2.LIFE.PLANTS_SEEDS": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 2,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00051",
+      "kind": "unit"
+     }
+    ],
+    "OM": [
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-OM-00001",
+      "kind": "unit"
+     }
+    ],
+    "SA": [
+     {
+      "grade": 2,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-SA-00164",
+      "kind": "unit"
+     },
+     {
+      "grade": 2,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-SA-00165",
+      "kind": "unit"
+     },
+     {
+      "grade": 2,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-SA-000561",
+      "kind": "lesson"
+     },
+     {
+      "grade": 2,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-SA-000564",
+      "kind": "lesson"
+     },
+     {
+      "grade": 2,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-SA-000565",
+      "kind": "lesson"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-SA-00073",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "SCI.G2.EARTH.LANDFORMS": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 2,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00055",
+      "kind": "unit"
+     },
+     {
+      "grade": 2,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00056",
+      "kind": "unit"
+     }
+    ],
+    "SA": [
+     {
+      "grade": 2,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-SA-00170",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "SCI.G2.MAT.HEAT_COOL": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 2,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00059",
+      "kind": "unit"
+     }
+    ],
+    "SA": [
+     {
+      "grade": 2,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-SA-000588",
+      "kind": "lesson"
+     },
+     {
+      "grade": 1,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-SA-000244",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SCI.G2.PHYS.MOTION": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 2,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00058",
+      "kind": "unit"
+     }
+    ],
+    "SA": [
+     {
+      "grade": 1,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-SA-00083",
+      "kind": "unit"
+     },
+     {
+      "grade": 1,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-SA-00084",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "SCI.G7.PHYS.NEWTON_LAWS": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 7,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00250",
+      "kind": "unit"
+     }
+    ],
+    "SA": [
+     {
+      "grade": 7,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-SA-002615",
+      "kind": "lesson"
+     },
+     {
+      "grade": 7,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-SA-002631",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SCI.G7.MAT.PARTICLES": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 7,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00251",
+      "kind": "unit"
+     },
+     {
+      "grade": 7,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000608",
+      "kind": "lesson"
+     },
+     {
+      "grade": 7,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000610",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SCI.G7.MAT.DENSITY": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 7,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00253",
+      "kind": "unit"
+     },
+     {
+      "grade": 7,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000612",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SCI.G7.MAT.CHEM_CHANGES": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 7,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000613",
+      "kind": "lesson"
+     },
+     {
+      "grade": 7,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000614",
+      "kind": "lesson"
+     }
+    ],
+    "SA": [
+     {
+      "grade": 7,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-SA-002619",
+      "kind": "lesson"
+     },
+     {
+      "grade": 7,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-SA-002634",
+      "kind": "lesson"
+     },
+     {
+      "grade": 6,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-SA-002088",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SCI.G7.EARTH.WEATHERING": {
+   "term": 3,
+   "countries": {
+    "AE": [
+     {
+      "grade": 7,
+      "term": 3,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000617",
+      "kind": "lesson"
+     },
+     {
+      "grade": 7,
+      "term": 3,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000618",
+      "kind": "lesson"
+     }
+    ],
+    "SA": [
+     {
+      "grade": 7,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-SA-002626",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SCI.G8.PHYS.HEAT_TRANSFER": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 8,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00276",
+      "kind": "unit"
+     },
+     {
+      "grade": 8,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000716",
+      "kind": "lesson"
+     },
+     {
+      "grade": 8,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000717",
+      "kind": "lesson"
+     },
+     {
+      "grade": 8,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000718",
+      "kind": "lesson"
+     }
+    ],
+    "OM": [
+     {
+      "grade": 7,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-OM-000505",
+      "kind": "lesson"
+     }
+    ],
+    "QA": [
+     {
+      "grade": 8,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-QA-00153",
+      "kind": "unit"
+     }
+    ],
+    "SA": [
+     {
+      "grade": 8,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-SA-00941",
+      "kind": "unit"
+     },
+     {
+      "grade": 8,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-SA-00945",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "SCI.G8.MAT.BONDS": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 8,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00277",
+      "kind": "unit"
+     },
+     {
+      "grade": 8,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000719",
+      "kind": "lesson"
+     },
+     {
+      "grade": 8,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000720",
+      "kind": "lesson"
+     },
+     {
+      "grade": 8,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000721",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SCI.G8.MAT.REACTIONS": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 8,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00278",
+      "kind": "unit"
+     },
+     {
+      "grade": 8,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000722",
+      "kind": "lesson"
+     },
+     {
+      "grade": 8,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000723",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SCI.G8.PHYS.CIRCUITS": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 8,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000725",
+      "kind": "lesson"
+     },
+     {
+      "grade": 8,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000726",
+      "kind": "lesson"
+     }
+    ],
+    "OM": [
+     {
+      "grade": 9,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-OM-000712",
+      "kind": "lesson"
+     }
+    ],
+    "QA": [
+     {
+      "grade": 7,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-QA-00118",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "SCI.G8.LIFE.HUMAN_SYSTEMS": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 8,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000730",
+      "kind": "lesson"
+     },
+     {
+      "grade": 8,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000732",
+      "kind": "lesson"
+     },
+     {
+      "grade": 8,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000733",
+      "kind": "lesson"
+     },
+     {
+      "grade": 8,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000735",
+      "kind": "lesson"
+     },
+     {
+      "grade": 9,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00285",
+      "kind": "unit"
+     },
+     {
+      "grade": 9,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00286",
+      "kind": "unit"
+     }
+    ],
+    "OM": [
+     {
+      "grade": 8,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-OM-00064",
+      "kind": "unit"
+     },
+     {
+      "grade": 8,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-OM-000617",
+      "kind": "lesson"
+     },
+     {
+      "grade": 8,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-OM-000620",
+      "kind": "lesson"
+     }
+    ],
+    "QA": [
+     {
+      "grade": 8,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-QA-00157",
+      "kind": "unit"
+     },
+     {
+      "grade": 8,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-QA-00158",
+      "kind": "unit"
+     }
+    ],
+    "SA": [
+     {
+      "grade": 8,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-SA-003177",
+      "kind": "lesson"
+     }
+    ]
+   }
   }
  }
 }

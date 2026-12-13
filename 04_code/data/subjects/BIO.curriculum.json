@@ -1,0 +1,561 @@
+{
+ "_note": "Généré par scripts/align_bank_gcc.py depuis le dataset GCC K-12 (12–14 déc. 2026). origin = official | third_party : seules les références officielles s'affichent aux écoles.",
+ "competencies": {
+  "BIO.G9.CHEM.BIOMOLECULES": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 9,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00282",
+      "kind": "unit"
+     },
+     {
+      "grade": 9,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000763",
+      "kind": "lesson"
+     },
+     {
+      "grade": 9,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000764",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "BIO.G9.CELL.STRUCTURE": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 9,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00283",
+      "kind": "unit"
+     },
+     {
+      "grade": 9,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000765",
+      "kind": "lesson"
+     },
+     {
+      "grade": 9,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000767",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "BIO.G9.CELL.TRANSPORT": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 9,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000766",
+      "kind": "lesson"
+     },
+     {
+      "grade": 9,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000768",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "BIO.G9.PLANT.STRUCTURE": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 9,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00284",
+      "kind": "unit"
+     },
+     {
+      "grade": 9,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000769",
+      "kind": "lesson"
+     },
+     {
+      "grade": 9,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000770",
+      "kind": "lesson"
+     },
+     {
+      "grade": 9,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000771",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "BIO.G9.BODY.CIRC_RESP": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 9,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00286",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "BIO.G9.BODY.DIGEST_ENDO": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 9,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00285",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "BIO.G10.CELL.DIVISION": {
+   "term": 1,
+   "countries": {}
+  },
+  "BIO.G10.GEN.MENDEL": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000848",
+      "kind": "lesson"
+     },
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000855",
+      "kind": "lesson"
+     },
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000859",
+      "kind": "lesson"
+     },
+     {
+      "grade": 11,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00414",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "BIO.G10.GEN.COMPLEX": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000847",
+      "kind": "lesson"
+     },
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000849",
+      "kind": "lesson"
+     },
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000854",
+      "kind": "lesson"
+     },
+     {
+      "grade": 11,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00413",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "BIO.G10.GEN.DNA": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000850",
+      "kind": "lesson"
+     },
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000851",
+      "kind": "lesson"
+     },
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000853",
+      "kind": "lesson"
+     },
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000856",
+      "kind": "lesson"
+     },
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000859",
+      "kind": "lesson"
+     },
+     {
+      "grade": 11,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00414",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "BIO.G10.BODY.NERVOUS": {
+   "term": 3,
+   "countries": {
+    "AE": [
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000860",
+      "kind": "lesson"
+     },
+     {
+      "grade": 10,
+      "term": 3,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000861",
+      "kind": "lesson"
+     },
+     {
+      "grade": 10,
+      "term": 3,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000862",
+      "kind": "lesson"
+     },
+     {
+      "grade": 10,
+      "term": 3,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000863",
+      "kind": "lesson"
+     },
+     {
+      "grade": 9,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00287",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "BIO.G10.BODY.SKELETAL_MUSCULAR": {
+   "term": 2,
+   "countries": {}
+  },
+  "BIO.G11.ENERGY.PHOTOSYNTHESIS": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 11,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00417",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "BIO.G11.ENERGY.RESPIRATION": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 11,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00417",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "BIO.G11.ECO.POPULATION": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 11,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00415",
+      "kind": "unit"
+     },
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001136",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "BIO.G11.BODY.IMMUNE": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 11,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00416",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "BIO.G11.GEN.MUTATIONS": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 11,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00414",
+      "kind": "unit"
+     },
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000852",
+      "kind": "lesson"
+     },
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000859",
+      "kind": "lesson"
+     },
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001138",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "BIO.G12.ECO.COMMUNITIES": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001136",
+      "kind": "lesson"
+     },
+     {
+      "grade": 11,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00415",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "BIO.G12.ECO.BIODIVERSITY": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001134",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "BIO.G12.GEN.HUMAN_GENETICS": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001127",
+      "kind": "lesson"
+     },
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001131",
+      "kind": "lesson"
+     },
+     {
+      "grade": 11,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00413",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "BIO.G12.GEN.GENE_EXPRESSION": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001133",
+      "kind": "lesson"
+     },
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001137",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "BIO.G12.GEN.BIOTECH": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001128",
+      "kind": "lesson"
+     }
+    ]
+   }
+  }
+ }
+}

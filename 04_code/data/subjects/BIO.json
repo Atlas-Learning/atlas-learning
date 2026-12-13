@@ -1,0 +1,5067 @@
+{
+ "_note": "Banque de biologie G9–G12, programme du ministère de l'Éducation des Émirats (décision du 2026-12-13). Rédigée par l'IA à partir du dataset GCC (titres d'unités et de leçons du MoE) et de connaissances générales, sans expert humain. Arabe PROVISOIRE : à valider par le linguiste. Toute correction se fait ici, puis scripts/seed_subject.py --subject BIO crée les nouvelles versions.",
+ "subject": {
+  "code": "BIO",
+  "name_en": "Biology",
+  "name_ar": "الأحياء"
+ },
+ "competencies": [
+  {
+   "code": "BIO.G9.CHEM.BIOMOLECULES",
+   "grade": 9,
+   "term": 1,
+   "level": 1,
+   "domain": "biochemistry",
+   "label_en": "Describe water and the large molecules of life",
+   "label_ar": "وصف الماء والجزيئات الحيوية الكبيرة",
+   "keywords_ar": [
+    "الكيمياء في علم الأحياء",
+    "الماء والمحاليل",
+    "العناصر الأساسية اللازمة للحياة"
+   ]
+  },
+  {
+   "code": "BIO.G9.CELL.STRUCTURE",
+   "grade": 9,
+   "term": 1,
+   "level": 1,
+   "domain": "cells",
+   "label_en": "Identify cell organelles and their functions",
+   "label_ar": "تحديد عضيات الخلية ووظائفها",
+   "keywords_ar": [
+    "تركيب الخلية ووظائفها",
+    "التراكيب والعضيات",
+    "اكتشاف الخلية ونظرية الخلية"
+   ]
+  },
+  {
+   "code": "BIO.G9.CELL.TRANSPORT",
+   "grade": 9,
+   "term": 1,
+   "level": 2,
+   "domain": "cells",
+   "label_en": "Explain the plasma membrane and cellular transport",
+   "label_ar": "تفسير الغشاء البلازمي والنقل الخلوي",
+   "keywords_ar": [
+    "الغشاء البلازمي",
+    "النقل الخلوي"
+   ]
+  },
+  {
+   "code": "BIO.G9.PLANT.STRUCTURE",
+   "grade": 9,
+   "term": 1,
+   "level": 2,
+   "domain": "plants",
+   "label_en": "Describe plant tissues, organs and hormones",
+   "label_ar": "وصف أنسجة النبات وأعضائه وهرموناته",
+   "keywords_ar": [
+    "تركيب النبات ووظائفه",
+    "الجذور والسيقان والأوراق",
+    "هرمونات النباتات واستجاباتها",
+    "الخلايا والأنسجة النباتية"
+   ]
+  },
+  {
+   "code": "BIO.G9.BODY.CIRC_RESP",
+   "grade": 9,
+   "term": 2,
+   "level": 2,
+   "domain": "human body",
+   "label_en": "Explain the circulatory, respiratory and excretory systems",
+   "label_ar": "تفسير الجهاز الدوري والجهاز التنفسي والجهاز الإخراجي",
+   "keywords_ar": [
+    "الجهاز التنفسي والجهاز الإخراجي",
+    "الجهاز التنفسي"
+   ]
+  },
+  {
+   "code": "BIO.G9.BODY.DIGEST_ENDO",
+   "grade": 9,
+   "term": 3,
+   "level": 2,
+   "domain": "human body",
+   "label_en": "Explain the digestive and endocrine systems",
+   "label_ar": "تفسير الجهاز الهضمي وجهاز الغدد الصماء",
+   "keywords_ar": [
+    "الجهاز الهضمي وجهاز الغدد الصماء",
+    "الجهاز الهضمي"
+   ]
+  },
+  {
+   "code": "BIO.G10.CELL.DIVISION",
+   "grade": 10,
+   "term": 1,
+   "level": 2,
+   "domain": "cells",
+   "label_en": "Compare mitosis and meiosis",
+   "label_ar": "المقارنة بين الانقسام المتساوي والانقسام المنصّف",
+   "keywords_ar": [
+    "التكاثر الخلوي",
+    "الانقسام المتساوي",
+    "الانقسام المنصف"
+   ]
+  },
+  {
+   "code": "BIO.G10.GEN.MENDEL",
+   "grade": 10,
+   "term": 1,
+   "level": 2,
+   "domain": "genetics",
+   "label_en": "Apply Mendel's laws using Punnett squares",
+   "label_ar": "تطبيق قوانين مندل باستخدام مربع بانيت",
+   "keywords_ar": [
+    "الانماط الاساسية للوراثة البشرية",
+    "علم الوراثة"
+   ]
+  },
+  {
+   "code": "BIO.G10.GEN.COMPLEX",
+   "grade": 10,
+   "term": 2,
+   "level": 3,
+   "domain": "genetics",
+   "label_en": "Analyse complex inheritance: incomplete dominance, codominance, multiple alleles and sex-linked traits",
+   "label_ar": "تحليل أنماط الوراثة المعقدة: السيادة غير التامة والسيادة المشتركة وتعدد الأليلات والصفات المرتبطة بالجنس",
+   "keywords_ar": [
+    "الانماط الوراثية المعقدة",
+    "الوراثة المعقدة والوراثة البشرية",
+    "تحديد الجنس وتعطيل الكروموسومات"
+   ]
+  },
+  {
+   "code": "BIO.G10.GEN.DNA",
+   "grade": 10,
+   "term": 2,
+   "level": 3,
+   "domain": "genetics",
+   "label_en": "Describe DNA structure, replication and protein synthesis",
+   "label_ar": "وصف تركيب DNA وتضاعفه وبناء البروتين",
+   "keywords_ar": [
+    "DNA و RNA",
+    "تناسخ DNA",
+    "الوراثة الجزيئية"
+   ]
+  },
+  {
+   "code": "BIO.G10.BODY.NERVOUS",
+   "grade": 10,
+   "term": 3,
+   "level": 2,
+   "domain": "human body",
+   "label_en": "Explain the nervous system, nerve impulses, senses and homeostasis",
+   "label_ar": "تفسير الجهاز العصبي والسيال العصبي والحواس والاتزان الداخلي",
+   "keywords_ar": [
+    "الجهاز العصبي",
+    "الحواس",
+    "الإتزان الداخلي"
+   ]
+  },
+  {
+   "code": "BIO.G10.BODY.SKELETAL_MUSCULAR",
+   "grade": 10,
+   "term": 2,
+   "level": 1,
+   "domain": "human body",
+   "label_en": "Describe the skin, skeletal and muscular systems",
+   "label_ar": "وصف الجهاز الغشائي (الجلد) والجهاز الهيكلي والجهاز العضلي",
+   "keywords_ar": [
+    "الجهاز الغشائي والهيكلي والعظمي"
+   ]
+  },
+  {
+   "code": "BIO.G11.ENERGY.PHOTOSYNTHESIS",
+   "grade": 11,
+   "term": 1,
+   "level": 2,
+   "domain": "cellular energy",
+   "label_en": "Explain the stages of photosynthesis",
+   "label_ar": "تفسير مراحل عملية البناء الضوئي",
+   "keywords_ar": [
+    "الطاقة الخلوية"
+   ]
+  },
+  {
+   "code": "BIO.G11.ENERGY.RESPIRATION",
+   "grade": 11,
+   "term": 1,
+   "level": 3,
+   "domain": "cellular energy",
+   "label_en": "Explain cellular respiration and fermentation",
+   "label_ar": "تفسير التنفس الخلوي والتخمر",
+   "keywords_ar": [
+    "الطاقة الخلوية",
+    "التنفس الخلوي"
+   ]
+  },
+  {
+   "code": "BIO.G11.ECO.POPULATION",
+   "grade": 11,
+   "term": 2,
+   "level": 2,
+   "domain": "ecology",
+   "label_en": "Describe population density, growth and carrying capacity",
+   "label_ar": "وصف كثافة الجماعات الأحيائية ونموها والقدرة الاستيعابية",
+   "keywords_ar": [
+    "علم بيئة الجماعات الأحيائية",
+    "علم البيئة والجمعات الاحيائية"
+   ]
+  },
+  {
+   "code": "BIO.G11.BODY.IMMUNE",
+   "grade": 11,
+   "term": 2,
+   "level": 2,
+   "domain": "human body",
+   "label_en": "Explain how the immune system defends the body",
+   "label_ar": "تفسير كيف يدافع جهاز المناعة عن الجسم",
+   "keywords_ar": [
+    "جهاز المناعة",
+    "المناعة"
+   ]
+  },
+  {
+   "code": "BIO.G11.GEN.MUTATIONS",
+   "grade": 11,
+   "term": 3,
+   "level": 3,
+   "domain": "genetics",
+   "label_en": "Classify mutations and describe gene regulation",
+   "label_ar": "تصنيف الطفرات ووصف تنظيم عمل الجينات",
+   "keywords_ar": [
+    "الطفرات وقواعد الجينات",
+    "الطفرات وتنظيم الجينات",
+    "علم الوراثة الجزيئية"
+   ]
+  },
+  {
+   "code": "BIO.G12.ECO.COMMUNITIES",
+   "grade": 12,
+   "term": 1,
+   "level": 2,
+   "domain": "ecology",
+   "label_en": "Describe community interactions, energy flow and ecological succession",
+   "label_ar": "وصف العلاقات في المجتمعات الأحيائية وانتقال الطاقة والتعاقب البيئي",
+   "keywords_ar": [
+    "علم البيئة والجمعات الاحيائية",
+    "علم بيئة الجماعات الأحيائية"
+   ]
+  },
+  {
+   "code": "BIO.G12.ECO.BIODIVERSITY",
+   "grade": 12,
+   "term": 1,
+   "level": 2,
+   "domain": "ecology",
+   "label_en": "Explain biodiversity, its threats and its conservation",
+   "label_ar": "تفسير التنوع الأحيائي ومهدداته والمحافظة عليه",
+   "keywords_ar": [
+    "التنوع الأحيائي والمحافظة عليه",
+    "التنوع الأحيائي"
+   ]
+  },
+  {
+   "code": "BIO.G12.GEN.HUMAN_GENETICS",
+   "grade": 12,
+   "term": 1,
+   "level": 3,
+   "domain": "genetics",
+   "label_en": "Interpret pedigrees, karyotypes and chromosomal disorders",
+   "label_ar": "تفسير سجلات النسب والطرز الكروموسومية والاضطرابات الكروموسومية",
+   "keywords_ar": [
+    "الكروموسومات والوراثة البشرية",
+    "الوراثة المعقدة والوراثة البشرية"
+   ]
+  },
+  {
+   "code": "BIO.G12.GEN.GENE_EXPRESSION",
+   "grade": 12,
+   "term": 1,
+   "level": 3,
+   "domain": "genetics",
+   "label_en": "Decode genetic information from mRNA to protein",
+   "label_ar": "فك شيفرة المعلومات الوراثية من mRNA إلى البروتين",
+   "keywords_ar": [
+    "الـ DNA، والـ RNA، والبروتين",
+    "علم الوراثة الجزئية"
+   ]
+  },
+  {
+   "code": "BIO.G12.GEN.BIOTECH",
+   "grade": 12,
+   "term": 2,
+   "level": 3,
+   "domain": "genetics",
+   "label_en": "Explain the tools of genetic engineering and biotechnology",
+   "label_ar": "تفسير أدوات الهندسة الوراثية والتقنية الحيوية",
+   "keywords_ar": [
+    "علم الوراثة والتقنيات الحيوية",
+    "تقنيات حديثة في علم الوراثة"
+   ]
+  }
+ ],
+ "external_competencies": [
+  "SCI.G6.LIFE.CELLS",
+  "SCI.G6.LIFE.BODY_SYSTEMS",
+  "SCI.G5.LIFE.ECOSYSTEMS"
+ ],
+ "prerequisites": [
+  {
+   "source": "BIO.G9.CHEM.BIOMOLECULES",
+   "target": "BIO.G9.CELL.STRUCTURE",
+   "type": "SOFT"
+  },
+  {
+   "source": "BIO.G9.CELL.STRUCTURE",
+   "target": "BIO.G9.CELL.TRANSPORT",
+   "type": "HARD"
+  },
+  {
+   "source": "BIO.G9.CELL.STRUCTURE",
+   "target": "BIO.G9.PLANT.STRUCTURE",
+   "type": "HARD"
+  },
+  {
+   "source": "BIO.G9.CELL.TRANSPORT",
+   "target": "BIO.G9.BODY.CIRC_RESP",
+   "type": "SOFT"
+  },
+  {
+   "source": "BIO.G9.CHEM.BIOMOLECULES",
+   "target": "BIO.G9.BODY.DIGEST_ENDO",
+   "type": "SOFT"
+  },
+  {
+   "source": "BIO.G9.CELL.STRUCTURE",
+   "target": "BIO.G10.CELL.DIVISION",
+   "type": "HARD"
+  },
+  {
+   "source": "BIO.G10.CELL.DIVISION",
+   "target": "BIO.G10.GEN.MENDEL",
+   "type": "HARD"
+  },
+  {
+   "source": "BIO.G10.GEN.MENDEL",
+   "target": "BIO.G10.GEN.COMPLEX",
+   "type": "HARD"
+  },
+  {
+   "source": "BIO.G9.CHEM.BIOMOLECULES",
+   "target": "BIO.G10.GEN.DNA",
+   "type": "HARD"
+  },
+  {
+   "source": "BIO.G10.CELL.DIVISION",
+   "target": "BIO.G10.GEN.DNA",
+   "type": "SOFT"
+  },
+  {
+   "source": "BIO.G9.BODY.DIGEST_ENDO",
+   "target": "BIO.G10.BODY.NERVOUS",
+   "type": "SOFT"
+  },
+  {
+   "source": "BIO.G9.CELL.STRUCTURE",
+   "target": "BIO.G10.BODY.SKELETAL_MUSCULAR",
+   "type": "SOFT"
+  },
+  {
+   "source": "BIO.G9.CELL.STRUCTURE",
+   "target": "BIO.G11.ENERGY.PHOTOSYNTHESIS",
+   "type": "HARD"
+  },
+  {
+   "source": "BIO.G9.PLANT.STRUCTURE",
+   "target": "BIO.G11.ENERGY.PHOTOSYNTHESIS",
+   "type": "SOFT"
+  },
+  {
+   "source": "BIO.G11.ENERGY.PHOTOSYNTHESIS",
+   "target": "BIO.G11.ENERGY.RESPIRATION",
+   "type": "SOFT"
+  },
+  {
+   "source": "BIO.G9.BODY.CIRC_RESP",
+   "target": "BIO.G11.BODY.IMMUNE",
+   "type": "SOFT"
+  },
+  {
+   "source": "BIO.G10.GEN.DNA",
+   "target": "BIO.G11.GEN.MUTATIONS",
+   "type": "HARD"
+  },
+  {
+   "source": "BIO.G11.ECO.POPULATION",
+   "target": "BIO.G12.ECO.COMMUNITIES",
+   "type": "HARD"
+  },
+  {
+   "source": "BIO.G12.ECO.COMMUNITIES",
+   "target": "BIO.G12.ECO.BIODIVERSITY",
+   "type": "HARD"
+  },
+  {
+   "source": "BIO.G10.GEN.COMPLEX",
+   "target": "BIO.G12.GEN.HUMAN_GENETICS",
+   "type": "HARD"
+  },
+  {
+   "source": "BIO.G10.CELL.DIVISION",
+   "target": "BIO.G12.GEN.HUMAN_GENETICS",
+   "type": "SOFT"
+  },
+  {
+   "source": "BIO.G10.GEN.DNA",
+   "target": "BIO.G12.GEN.GENE_EXPRESSION",
+   "type": "HARD"
+  },
+  {
+   "source": "BIO.G11.GEN.MUTATIONS",
+   "target": "BIO.G12.GEN.GENE_EXPRESSION",
+   "type": "SOFT"
+  },
+  {
+   "source": "BIO.G10.GEN.DNA",
+   "target": "BIO.G12.GEN.BIOTECH",
+   "type": "HARD"
+  },
+  {
+   "source": "BIO.G12.GEN.GENE_EXPRESSION",
+   "target": "BIO.G12.GEN.BIOTECH",
+   "type": "SOFT"
+  },
+  {
+   "source": "SCI.G6.LIFE.CELLS",
+   "target": "BIO.G9.CELL.STRUCTURE",
+   "type": "SOFT"
+  },
+  {
+   "source": "SCI.G6.LIFE.BODY_SYSTEMS",
+   "target": "BIO.G9.BODY.CIRC_RESP",
+   "type": "SOFT"
+  },
+  {
+   "source": "SCI.G5.LIFE.ECOSYSTEMS",
+   "target": "BIO.G11.ECO.POPULATION",
+   "type": "SOFT"
+  }
+ ],
+ "templates": {
+  "BIO.G9.CHEM.BIOMOLECULES": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which of these molecules is {category}?",
+     "أيٌّ من الجزيئات الآتية {category}؟"
+    ],
+    "per_group": 2,
+    "groups": {
+     "carb": {
+      "label": [
+       "a carbohydrate",
+       "من الكربوهيدرات"
+      ],
+      "members": [
+       [
+        "glucose",
+        "الجلوكوز"
+       ],
+       [
+        "starch",
+        "النشا"
+       ],
+       [
+        "cellulose",
+        "السليلوز"
+       ],
+       [
+        "glycogen",
+        "الجلايكوجين"
+       ]
+      ]
+     },
+     "lipid": {
+      "label": [
+       "a lipid",
+       "من الدهون (الليبيدات)"
+      ],
+      "members": [
+       [
+        "cholesterol",
+        "الكوليسترول"
+       ],
+       [
+        "a phospholipid",
+        "الدهون المفسفرة"
+       ],
+       [
+        "a triglyceride",
+        "الدهون الثلاثية"
+       ],
+       [
+        "wax",
+        "الشمع"
+       ]
+      ]
+     },
+     "protein": {
+      "label": [
+       "a protein",
+       "من البروتينات"
+      ],
+      "members": [
+       [
+        "haemoglobin",
+        "الهيموجلوبين"
+       ],
+       [
+        "keratin",
+        "الكيراتين"
+       ],
+       [
+        "amylase (an enzyme)",
+        "الأميليز (إنزيم)"
+       ],
+       [
+        "collagen",
+        "الكولاجين"
+       ]
+      ]
+     },
+     "nucleic": {
+      "label": [
+       "a nucleic acid",
+       "من الأحماض النووية"
+      ],
+      "members": [
+       [
+        "DNA",
+        "DNA"
+       ],
+       [
+        "RNA",
+        "RNA"
+       ]
+      ]
+     }
+    }
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "What are the building blocks (monomers) of proteins?",
+       "ما الوحدات البنائية (المونومرات) للبروتينات؟"
+      ],
+      "a": [
+       "amino acids",
+       "الأحماض الأمينية"
+      ],
+      "wrong": [
+       [
+        "nucleotides",
+        "النيوكليوتيدات"
+       ],
+       [
+        "monosaccharides",
+        "السكريات الأحادية"
+       ],
+       [
+        "fatty acids",
+        "الأحماض الدهنية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Because water molecules are polar, water can…",
+       "لأن جزيئات الماء قطبية، يستطيع الماء…"
+      ],
+      "a": [
+       "dissolve many ionic and polar substances",
+       "إذابة كثير من المواد الأيونية والقطبية"
+      ],
+      "wrong": [
+       [
+        "dissolve oils easily",
+        "إذابة الزيوت بسهولة"
+       ],
+       [
+        "form no hydrogen bonds",
+        "ألّا يكوّن أي روابط هيدروجينية"
+       ],
+       [
+        "boil at a very low temperature",
+        "الغليان عند درجة حرارة منخفضة جدًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Enzymes speed up chemical reactions in cells by…",
+       "تُسرّع الإنزيمات التفاعلات الكيميائية في الخلايا عن طريق…"
+      ],
+      "a": [
+       "lowering the activation energy",
+       "خفض طاقة التنشيط"
+      ],
+      "wrong": [
+       [
+        "raising the activation energy",
+        "رفع طاقة التنشيط"
+       ],
+       [
+        "being used up in the reaction",
+        "استهلاكها في التفاعل"
+       ],
+       [
+        "raising the temperature of the cell",
+        "رفع درجة حرارة الخلية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the pH of pure water at 25 °C?",
+       "ما الرقم الهيدروجيني (pH) للماء النقي عند 25 °س؟"
+      ],
+      "a": [
+       "7",
+       "7"
+      ],
+      "wrong": [
+       [
+        "0",
+        "0"
+       ],
+       [
+        "1",
+        "1"
+       ],
+       [
+        "14",
+        "14"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "BIO.G9.CELL.STRUCTURE": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Which organelle releases energy from food by cellular respiration?",
+       "أي عضية تُحرّر الطاقة من الغذاء بعملية التنفس الخلوي؟"
+      ],
+      "a": [
+       "the mitochondrion",
+       "الميتوكوندريا"
+      ],
+      "wrong": [
+       [
+        "the ribosome",
+        "الرايبوسوم"
+       ],
+       [
+        "the Golgi apparatus",
+        "جهاز جولجي"
+       ],
+       [
+        "the vacuole",
+        "الفجوة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Where in the cell are proteins made?",
+       "أين تُصنع البروتينات في الخلية؟"
+      ],
+      "a": [
+       "on ribosomes",
+       "في الرايبوسومات"
+      ],
+      "wrong": [
+       [
+        "in lysosomes",
+        "في الأجسام المحللة"
+       ],
+       [
+        "in the vacuole",
+        "في الفجوة"
+       ],
+       [
+        "in the cell wall",
+        "في الجدار الخلوي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which structure contains most of the cell's DNA and controls its activities?",
+       "أي تركيب يحتوي على معظم DNA الخلية ويتحكم في أنشطتها؟"
+      ],
+      "a": [
+       "the nucleus",
+       "النواة"
+      ],
+      "wrong": [
+       [
+        "the cytoplasm",
+        "السيتوبلازم"
+       ],
+       [
+        "the vacuole",
+        "الفجوة"
+       ],
+       [
+        "the cell membrane",
+        "الغشاء الخلوي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Where does photosynthesis take place in a plant cell?",
+       "أين تحدث عملية البناء الضوئي في الخلية النباتية؟"
+      ],
+      "a": [
+       "in the chloroplasts",
+       "في البلاستيدات الخضراء"
+      ],
+      "wrong": [
+       [
+        "in the mitochondria",
+        "في الميتوكوندريا"
+       ],
+       [
+        "in the nucleus",
+        "في النواة"
+       ],
+       [
+        "on the ribosomes",
+        "في الرايبوسومات"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which organelle modifies, sorts and packages proteins for transport?",
+       "أي عضية تعدّل البروتينات وتفرزها وتغلّفها لنقلها؟"
+      ],
+      "a": [
+       "the Golgi apparatus",
+       "جهاز جولجي"
+      ],
+      "wrong": [
+       [
+        "the lysosome",
+        "الجسم المحلل"
+       ],
+       [
+        "the centriole",
+        "المريكز"
+       ],
+       [
+        "the chloroplast",
+        "البلاستيدة الخضراء"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which organelle contains digestive enzymes that break down worn-out cell parts?",
+       "أي عضية تحتوي على إنزيمات هاضمة تحلل أجزاء الخلية التالفة؟"
+      ],
+      "a": [
+       "the lysosome",
+       "الجسم المحلل"
+      ],
+      "wrong": [
+       [
+        "the ribosome",
+        "الرايبوسوم"
+       ],
+       [
+        "the nucleolus",
+        "النوية"
+       ],
+       [
+        "the chloroplast",
+        "البلاستيدة الخضراء"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which structure is found in plant cells but not in animal cells?",
+       "أي تركيب يوجد في الخلايا النباتية ولا يوجد في الخلايا الحيوانية؟"
+      ],
+      "a": [
+       "the cell wall",
+       "الجدار الخلوي"
+      ],
+      "wrong": [
+       [
+        "the cell membrane",
+        "الغشاء الخلوي"
+       ],
+       [
+        "the mitochondrion",
+        "الميتوكوندريا"
+       ],
+       [
+        "the ribosome",
+        "الرايبوسوم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Prokaryotic cells, such as bacteria, do not have…",
+       "الخلايا بدائية النواة، مثل البكتيريا، لا تحتوي على…"
+      ],
+      "a": [
+       "a membrane-bound nucleus",
+       "نواة محاطة بغشاء"
+      ],
+      "wrong": [
+       [
+        "ribosomes",
+        "رايبوسومات"
+       ],
+       [
+        "a cell membrane",
+        "غشاء خلوي"
+       ],
+       [
+        "DNA",
+        "DNA"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which statement is part of the cell theory?",
+       "أي عبارة جزء من نظرية الخلية؟"
+      ],
+      "a": [
+       "all living things are made of one or more cells",
+       "تتكوّن جميع المخلوقات الحية من خلية واحدة أو أكثر"
+      ],
+      "wrong": [
+       [
+        "cells can form from non-living matter",
+        "يمكن أن تنشأ الخلايا من مادة غير حية"
+       ],
+       [
+        "only animals are made of cells",
+        "الحيوانات وحدها تتكوّن من خلايا"
+       ],
+       [
+        "cells are the largest units of life",
+        "الخلايا هي أكبر وحدات الحياة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Who first observed and named cells, in a thin slice of cork in 1665?",
+       "من أول من شاهد الخلايا وسمّاها في شريحة رقيقة من الفلين عام 1665؟"
+      ],
+      "a": [
+       "Robert Hooke",
+       "روبرت هوك"
+      ],
+      "wrong": [
+       [
+        "Anton van Leeuwenhoek",
+        "أنطوني فان ليفنهوك"
+       ],
+       [
+        "Theodor Schwann",
+        "تيودور شفان"
+       ],
+       [
+        "Gregor Mendel",
+        "جريجور مندل"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "BIO.G9.CELL.TRANSPORT": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "The plasma membrane is made mainly of…",
+       "يتكوّن الغشاء البلازمي أساسًا من…"
+      ],
+      "a": [
+       "a phospholipid bilayer",
+       "طبقتين من الدهون المفسفرة"
+      ],
+      "wrong": [
+       [
+        "cellulose",
+        "السليلوز"
+       ],
+       [
+        "a single layer of protein",
+        "طبقة واحدة من البروتين"
+       ],
+       [
+        "starch",
+        "النشا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Diffusion is the movement of particles…",
+       "الانتشار هو حركة الجسيمات…"
+      ],
+      "a": [
+       "from high concentration to low concentration",
+       "من التركيز الأعلى إلى التركيز الأقل"
+      ],
+      "wrong": [
+       [
+        "from low concentration to high concentration",
+        "من التركيز الأقل إلى التركيز الأعلى"
+       ],
+       [
+        "only when the cell uses ATP",
+        "فقط عندما تستهلك الخلية ATP"
+       ],
+       [
+        "only for water molecules",
+        "لجزيئات الماء فقط"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Osmosis is…",
+       "الخاصية الأسموزية هي…"
+      ],
+      "a": [
+       "the diffusion of water across a selectively permeable membrane",
+       "انتشار الماء عبر غشاء اختياري النفاذية"
+      ],
+      "wrong": [
+       [
+        "the movement of glucose using energy",
+        "نقل الجلوكوز باستخدام الطاقة"
+       ],
+       [
+        "the engulfing of large particles",
+        "ابتلاع الجسيمات الكبيرة"
+       ],
+       [
+        "the diffusion of salt through a cell wall",
+        "انتشار الملح عبر الجدار الخلوي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A red blood cell is placed in pure water (a hypotonic solution). What happens to it?",
+       "وُضعت خلية دم حمراء في ماء نقي (محلول منخفض التركيز). ماذا يحدث لها؟"
+      ],
+      "a": [
+       "it swells and may burst",
+       "تنتفخ وقد تنفجر"
+      ],
+      "wrong": [
+       [
+        "it shrinks",
+        "تنكمش"
+       ],
+       [
+        "it does not change",
+        "لا تتغير"
+       ],
+       [
+        "it grows a cell wall",
+        "يتكوّن لها جدار خلوي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Active transport…",
+       "النقل النشط…"
+      ],
+      "a": [
+       "uses energy (ATP) to move substances against their concentration gradient",
+       "يستخدم الطاقة (ATP) لنقل المواد عكس منحدر التركيز"
+      ],
+      "wrong": [
+       [
+        "needs no energy",
+        "لا يحتاج إلى طاقة"
+       ],
+       [
+        "only moves substances down their concentration gradient",
+        "ينقل المواد مع منحدر التركيز فقط"
+       ],
+       [
+        "only moves water",
+        "ينقل الماء فقط"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A cell takes in a large particle by surrounding it with its membrane. This is called…",
+       "تُدخل الخلية جسيمًا كبيرًا بإحاطته بغشائها. يُسمّى ذلك…"
+      ],
+      "a": [
+       "endocytosis",
+       "الإدخال الخلوي"
+      ],
+      "wrong": [
+       [
+        "exocytosis",
+        "الإخراج الخلوي"
+       ],
+       [
+        "osmosis",
+        "الخاصية الأسموزية"
+       ],
+       [
+        "simple diffusion",
+        "الانتشار البسيط"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Facilitated diffusion moves substances…",
+       "ينقل الانتشار الميسّر المواد…"
+      ],
+      "a": [
+       "through transport proteins without using ATP",
+       "عبر بروتينات ناقلة دون استهلاك ATP"
+      ],
+      "wrong": [
+       [
+        "through protein pumps that use ATP",
+        "عبر مضخات بروتينية تستهلك ATP"
+       ],
+       [
+        "inside vesicles",
+        "داخل حويصلات"
+       ],
+       [
+        "against the concentration gradient",
+        "عكس منحدر التركيز"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The fluid mosaic model describes the plasma membrane as…",
+       "يصف نموذج الفسيفساء السائلة الغشاء البلازمي بأنه…"
+      ],
+      "a": [
+       "a flexible bilayer in which lipids and proteins move",
+       "طبقة ثنائية مرنة تتحرك فيها الدهون والبروتينات"
+      ],
+      "wrong": [
+       [
+        "a rigid wall of cellulose",
+        "جدار صلب من السليلوز"
+       ],
+       [
+        "a fixed layer of DNA",
+        "طبقة ثابتة من DNA"
+       ],
+       [
+        "a stack of chloroplast membranes",
+        "مجموعة من أغشية البلاستيدات الخضراء"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "BIO.G9.PLANT.STRUCTURE": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Which tissue carries water and minerals up from the roots?",
+       "أي نسيج ينقل الماء والأملاح المعدنية من الجذور إلى أعلى؟"
+      ],
+      "a": [
+       "xylem",
+       "الخشب"
+      ],
+      "wrong": [
+       [
+        "phloem",
+        "اللحاء"
+       ],
+       [
+        "epidermis",
+        "البشرة"
+       ],
+       [
+        "meristem",
+        "النسيج المرستيمي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which tissue carries sugars made in the leaves to other parts of the plant?",
+       "أي نسيج ينقل السكريات المصنوعة في الأوراق إلى أجزاء النبات الأخرى؟"
+      ],
+      "a": [
+       "phloem",
+       "اللحاء"
+      ],
+      "wrong": [
+       [
+        "xylem",
+        "الخشب"
+       ],
+       [
+        "epidermis",
+        "البشرة"
+       ],
+       [
+        "root hairs",
+        "الشعيرات الجذرية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Through which openings do leaves exchange gases?",
+       "عبر أي فتحات تتبادل الأوراق الغازات؟"
+      ],
+      "a": [
+       "stomata",
+       "الثغور"
+      ],
+      "wrong": [
+       [
+        "root hairs",
+        "الشعيرات الجذرية"
+       ],
+       [
+        "xylem vessels",
+        "أوعية الخشب"
+       ],
+       [
+        "the cuticle",
+        "الطبقة الشمعية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which cells open and close the stomata?",
+       "أي خلايا تفتح الثغور وتغلقها؟"
+      ],
+      "a": [
+       "guard cells",
+       "الخلايا الحارسة"
+      ],
+      "wrong": [
+       [
+        "root hair cells",
+        "خلايا الشعيرات الجذرية"
+       ],
+       [
+        "companion cells",
+        "الخلايا المرافقة"
+       ],
+       [
+        "cork cells",
+        "خلايا الفلين"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In which tissue do plant cells divide to produce growth?",
+       "في أي نسيج تنقسم الخلايا النباتية لإحداث النمو؟"
+      ],
+      "a": [
+       "meristem",
+       "النسيج المرستيمي"
+      ],
+      "wrong": [
+       [
+        "xylem",
+        "الخشب"
+       ],
+       [
+        "phloem",
+        "اللحاء"
+       ],
+       [
+        "epidermis",
+        "البشرة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which waxy layer on leaves reduces water loss?",
+       "ما الطبقة الشمعية على الأوراق التي تقلل فقدان الماء؟"
+      ],
+      "a": [
+       "the cuticle",
+       "الكيوتيكل (الطبقة الشمعية)"
+      ],
+      "wrong": [
+       [
+        "the stomata",
+        "الثغور"
+       ],
+       [
+        "the xylem",
+        "الخشب"
+       ],
+       [
+        "the mesophyll",
+        "النسيج الوسطي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which plant hormone makes stems bend toward light?",
+       "أي هرمون نباتي يجعل السيقان تنحني نحو الضوء؟"
+      ],
+      "a": [
+       "auxin",
+       "الأوكسين"
+      ],
+      "wrong": [
+       [
+        "ethylene",
+        "الإيثيلين"
+       ],
+       [
+        "abscisic acid",
+        "حمض الأبسيسيك"
+       ],
+       [
+        "cytokinin",
+        "السيتوكاينين"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which plant hormone is a gas that ripens fruit?",
+       "أي هرمون نباتي غازي يُنضج الثمار؟"
+      ],
+      "a": [
+       "ethylene",
+       "الإيثيلين"
+      ],
+      "wrong": [
+       [
+        "auxin",
+        "الأوكسين"
+       ],
+       [
+        "cytokinin",
+        "السيتوكاينين"
+       ],
+       [
+        "gibberellin",
+        "الجبرلين"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Roots grow downward in response to gravity. This response is called…",
+       "تنمو الجذور إلى أسفل استجابةً للجاذبية. تُسمّى هذه الاستجابة…"
+      ],
+      "a": [
+       "positive gravitropism",
+       "الانتحاء الأرضي الموجب"
+      ],
+      "wrong": [
+       [
+        "phototropism",
+        "الانتحاء الضوئي"
+       ],
+       [
+        "thigmotropism",
+        "الانتحاء اللمسي"
+       ],
+       [
+        "negative gravitropism",
+        "الانتحاء الأرضي السالب"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "BIO.G9.BODY.CIRC_RESP": [
+   {
+    "kind": "order",
+    "stem": [
+     "Blood flows through the heart and lungs in a fixed order. Where does blood go right after the {item}?",
+     "يسري الدم في القلب والرئتين بترتيب محدد. إلى أين يذهب الدم مباشرة بعد {item}؟"
+    ],
+    "sequence": [
+     [
+      "right atrium",
+      "الأذين الأيمن"
+     ],
+     [
+      "right ventricle",
+      "البطين الأيمن"
+     ],
+     [
+      "lungs",
+      "الرئتين"
+     ],
+     [
+      "left atrium",
+      "الأذين الأيسر"
+     ],
+     [
+      "left ventricle",
+      "البطين الأيسر"
+     ],
+     [
+      "aorta",
+      "الأبهر"
+     ]
+    ]
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Which blood vessels carry blood away from the heart?",
+       "أي أوعية دموية تنقل الدم بعيدًا عن القلب؟"
+      ],
+      "a": [
+       "arteries",
+       "الشرايين"
+      ],
+      "wrong": [
+       [
+        "veins",
+        "الأوردة"
+       ],
+       [
+        "capillaries",
+        "الشعيرات الدموية"
+       ],
+       [
+        "lymph vessels",
+        "الأوعية الليمفاوية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Where does gas exchange take place in the lungs?",
+       "أين يحدث تبادل الغازات في الرئتين؟"
+      ],
+      "a": [
+       "in the alveoli",
+       "في الحويصلات الهوائية"
+      ],
+      "wrong": [
+       [
+        "in the bronchi",
+        "في الشعب الهوائية"
+       ],
+       [
+        "in the trachea",
+        "في القصبة الهوائية"
+       ],
+       [
+        "in the larynx",
+        "في الحنجرة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which blood cells carry oxygen?",
+       "أي خلايا الدم تنقل الأكسجين؟"
+      ],
+      "a": [
+       "red blood cells",
+       "خلايا الدم الحمراء"
+      ],
+      "wrong": [
+       [
+        "white blood cells",
+        "خلايا الدم البيضاء"
+       ],
+       [
+        "platelets",
+        "الصفائح الدموية"
+       ],
+       [
+        "lymphocytes",
+        "الخلايا الليمفاوية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the main job of platelets?",
+       "ما الوظيفة الرئيسة للصفائح الدموية؟"
+      ],
+      "a": [
+       "helping blood to clot",
+       "المساعدة على تخثر الدم"
+      ],
+      "wrong": [
+       [
+        "carrying oxygen",
+        "نقل الأكسجين"
+       ],
+       [
+        "making antibodies",
+        "صنع الأجسام المضادة"
+       ],
+       [
+        "digesting food",
+        "هضم الغذاء"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the functional unit of the kidney?",
+       "ما الوحدة الوظيفية في الكلية؟"
+      ],
+      "a": [
+       "the nephron",
+       "النفرون"
+      ],
+      "wrong": [
+       [
+        "the neuron",
+        "الخلية العصبية"
+       ],
+       [
+        "the alveolus",
+        "الحويصلة الهوائية"
+       ],
+       [
+        "the villus",
+        "الخملة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which muscle contracts and flattens to help you breathe in?",
+       "أي عضلة تنقبض وتتسطّح لتساعدك على الشهيق؟"
+      ],
+      "a": [
+       "the diaphragm",
+       "الحجاب الحاجز"
+      ],
+      "wrong": [
+       [
+        "the biceps",
+        "العضلة ذات الرأسين"
+       ],
+       [
+        "the heart muscle",
+        "عضلة القلب"
+       ],
+       [
+        "the stomach wall",
+        "جدار المعدة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which chamber of the heart pumps oxygen-rich blood to the whole body?",
+       "أي حجرة من حجرات القلب تضخ الدم الغني بالأكسجين إلى الجسم كله؟"
+      ],
+      "a": [
+       "the left ventricle",
+       "البطين الأيسر"
+      ],
+      "wrong": [
+       [
+        "the right ventricle",
+        "البطين الأيمن"
+       ],
+       [
+        "the right atrium",
+        "الأذين الأيمن"
+       ],
+       [
+        "the left atrium",
+        "الأذين الأيسر"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "BIO.G9.BODY.DIGEST_ENDO": [
+   {
+    "kind": "order",
+    "stem": [
+     "Food passes through the digestive tract in a fixed order. Where does it go right after the {item}?",
+     "يمر الغذاء في القناة الهضمية بترتيب محدد. إلى أين ينتقل مباشرة بعد {item}؟"
+    ],
+    "sequence": [
+     [
+      "mouth",
+      "الفم"
+     ],
+     [
+      "oesophagus",
+      "المريء"
+     ],
+     [
+      "stomach",
+      "المعدة"
+     ],
+     [
+      "small intestine",
+      "الأمعاء الدقيقة"
+     ],
+     [
+      "large intestine",
+      "الأمعاء الغليظة"
+     ]
+    ]
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Where are most nutrients absorbed into the blood?",
+       "أين يُمتص معظم الغذاء المهضوم إلى الدم؟"
+      ],
+      "a": [
+       "in the small intestine",
+       "في الأمعاء الدقيقة"
+      ],
+      "wrong": [
+       [
+        "in the stomach",
+        "في المعدة"
+       ],
+       [
+        "in the large intestine",
+        "في الأمعاء الغليظة"
+       ],
+       [
+        "in the oesophagus",
+        "في المريء"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which enzyme in saliva begins the digestion of starch?",
+       "أي إنزيم في اللعاب يبدأ هضم النشا؟"
+      ],
+      "a": [
+       "amylase",
+       "الأميليز"
+      ],
+      "wrong": [
+       [
+        "pepsin",
+        "الببسين"
+       ],
+       [
+        "lipase",
+        "الليبيز"
+       ],
+       [
+        "trypsin",
+        "التربسين"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which enzyme begins protein digestion in the stomach?",
+       "أي إنزيم يبدأ هضم البروتين في المعدة؟"
+      ],
+      "a": [
+       "pepsin",
+       "الببسين"
+      ],
+      "wrong": [
+       [
+        "amylase",
+        "الأميليز"
+       ],
+       [
+        "lipase",
+        "الليبيز"
+       ],
+       [
+        "maltase",
+        "المالتيز"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which organ makes bile?",
+       "أي عضو يُنتج العصارة الصفراوية؟"
+      ],
+      "a": [
+       "the liver",
+       "الكبد"
+      ],
+      "wrong": [
+       [
+        "the gallbladder",
+        "المرارة"
+       ],
+       [
+        "the pancreas",
+        "البنكرياس"
+       ],
+       [
+        "the stomach",
+        "المعدة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What are the finger-like projections that increase the absorbing surface of the small intestine called?",
+       "ماذا تُسمّى البروزات الإصبعية التي تزيد مساحة سطح الامتصاص في الأمعاء الدقيقة؟"
+      ],
+      "a": [
+       "villi",
+       "الخملات"
+      ],
+      "wrong": [
+       [
+        "alveoli",
+        "الحويصلات الهوائية"
+       ],
+       [
+        "nephrons",
+        "النفرونات"
+       ],
+       [
+        "cilia",
+        "الأهداب"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which hormone lowers the level of glucose in the blood?",
+       "أي هرمون يخفض مستوى الجلوكوز في الدم؟"
+      ],
+      "a": [
+       "insulin",
+       "الإنسولين"
+      ],
+      "wrong": [
+       [
+        "glucagon",
+        "الجلوكاجون"
+       ],
+       [
+        "adrenaline",
+        "الأدرينالين"
+       ],
+       [
+        "thyroxine",
+        "الثيروكسين"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which gland is often called the master gland because it controls many other glands?",
+       "أي غدة تُسمّى غالبًا الغدة الرئيسة لأنها تتحكم في غدد كثيرة أخرى؟"
+      ],
+      "a": [
+       "the pituitary gland",
+       "الغدة النخامية"
+      ],
+      "wrong": [
+       [
+        "the thyroid gland",
+        "الغدة الدرقية"
+       ],
+       [
+        "the adrenal gland",
+        "الغدة الكظرية"
+       ],
+       [
+        "the pancreas",
+        "البنكرياس"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which hormone prepares the body for 'fight or flight'?",
+       "أي هرمون يُهيّئ الجسم لاستجابة «الكر أو الفر»؟"
+      ],
+      "a": [
+       "adrenaline",
+       "الأدرينالين"
+      ],
+      "wrong": [
+       [
+        "insulin",
+        "الإنسولين"
+       ],
+       [
+        "melatonin",
+        "الميلاتونين"
+       ],
+       [
+        "growth hormone",
+        "هرمون النمو"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "BIO.G10.CELL.DIVISION": [
+   {
+    "kind": "order",
+    "stem": [
+     "In mitosis, which phase comes right after {item}?",
+     "في الانقسام المتساوي، أي طور يأتي مباشرة بعد {item}؟"
+    ],
+    "sequence": [
+     [
+      "prophase",
+      "الطور التمهيدي"
+     ],
+     [
+      "metaphase",
+      "الطور الاستوائي"
+     ],
+     [
+      "anaphase",
+      "الطور الانفصالي"
+     ],
+     [
+      "telophase",
+      "الطور النهائي"
+     ]
+    ],
+    "first_stem": [
+     "What is the first phase of mitosis?",
+     "ما الطور الأول في الانقسام المتساوي؟"
+    ]
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Mitosis followed by cytokinesis produces…",
+       "ينتج عن الانقسام المتساوي متبوعًا بانقسام السيتوبلازم…"
+      ],
+      "a": [
+       "two genetically identical diploid cells",
+       "خليتان متطابقتان وراثيًا ثنائيتا المجموعة الكروموسومية"
+      ],
+      "wrong": [
+       [
+        "four haploid cells",
+        "أربع خلايا أحادية المجموعة الكروموسومية"
+       ],
+       [
+        "two haploid cells",
+        "خليتان أحاديتا المجموعة الكروموسومية"
+       ],
+       [
+        "four genetically different diploid cells",
+        "أربع خلايا ثنائية المجموعة الكروموسومية مختلفة وراثيًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Meiosis produces…",
+       "ينتج عن الانقسام المنصّف…"
+      ],
+      "a": [
+       "four haploid cells",
+       "أربع خلايا أحادية المجموعة الكروموسومية"
+      ],
+      "wrong": [
+       [
+        "two genetically identical diploid cells",
+        "خليتان متطابقتان وراثيًا ثنائيتا المجموعة الكروموسومية"
+       ],
+       [
+        "two diploid cells",
+        "خليتان ثنائيتا المجموعة الكروموسومية"
+       ],
+       [
+        "four diploid cells",
+        "أربع خلايا ثنائية المجموعة الكروموسومية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A human body cell has 46 chromosomes. How many chromosomes does a human egg or sperm cell have?",
+       "تحتوي الخلية الجسمية في الإنسان على 46 كروموسومًا. كم كروموسومًا في البويضة أو الحيوان المنوي؟"
+      ],
+      "a": [
+       "23",
+       "23"
+      ],
+      "wrong": [
+       [
+        "46",
+        "46"
+       ],
+       [
+        "92",
+        "92"
+       ],
+       [
+        "12",
+        "12"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "When does crossing over take place?",
+       "متى يحدث العبور الجيني؟"
+      ],
+      "a": [
+       "in prophase I of meiosis",
+       "في الطور التمهيدي الأول من الانقسام المنصّف"
+      ],
+      "wrong": [
+       [
+        "in anaphase of mitosis",
+        "في الطور الانفصالي من الانقسام المتساوي"
+       ],
+       [
+        "in the G1 stage of interphase",
+        "في المرحلة G1 من الطور البيني"
+       ],
+       [
+        "in telophase II of meiosis",
+        "في الطور النهائي الثاني من الانقسام المنصّف"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "When is a cell's DNA copied?",
+       "متى يتضاعف DNA الخلية؟"
+      ],
+      "a": [
+       "in the S stage of interphase",
+       "في المرحلة S من الطور البيني"
+      ],
+      "wrong": [
+       [
+        "in prophase",
+        "في الطور التمهيدي"
+       ],
+       [
+        "in metaphase",
+        "في الطور الاستوائي"
+       ],
+       [
+        "during cytokinesis",
+        "أثناء انقسام السيتوبلازم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the division of the cytoplasm at the end of cell division called?",
+       "ماذا يُسمّى انقسام السيتوبلازم في نهاية الانقسام الخلوي؟"
+      ],
+      "a": [
+       "cytokinesis",
+       "انقسام السيتوبلازم"
+      ],
+      "wrong": [
+       [
+        "interphase",
+        "الطور البيني"
+       ],
+       [
+        "crossing over",
+        "العبور الجيني"
+       ],
+       [
+        "replication",
+        "التضاعف"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "BIO.G10.GEN.MENDEL": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "In pea plants, tall (T) is dominant over short (t). What fraction of the offspring of Tt × Tt are tall?",
+       "في نبات البازلاء، صفة الطول (T) سائدة على صفة القصر (t). ما نسبة الأفراد الطوال في نسل التزاوج Tt × Tt؟"
+      ],
+      "a": [
+       "3/4",
+       "3/4"
+      ],
+      "wrong": [
+       [
+        "1/4",
+        "1/4"
+       ],
+       [
+        "1/2",
+        "1/2"
+       ],
+       [
+        "1",
+        "1"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Tall (T) is dominant over short (t). What is the probability that an offspring of Tt × tt is short?",
+       "صفة الطول (T) سائدة على صفة القصر (t). ما احتمال أن يكون أحد أفراد نسل التزاوج Tt × tt قصيرًا؟"
+      ],
+      "a": [
+       "1/2",
+       "1/2"
+      ],
+      "wrong": [
+       [
+        "1/4",
+        "1/4"
+       ],
+       [
+        "3/4",
+        "3/4"
+       ],
+       [
+        "0",
+        "0"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the genotype ratio of the offspring of Aa × Aa?",
+       "ما نسبة الطرز الجينية في نسل التزاوج Aa × Aa؟"
+      ],
+      "a": [
+       "1 AA : 2 Aa : 1 aa",
+       "1 AA : 2 Aa : 1 aa"
+      ],
+      "wrong": [
+       [
+        "3 AA : 1 aa",
+        "3 AA : 1 aa"
+       ],
+       [
+        "1 AA : 1 aa",
+        "1 AA : 1 aa"
+       ],
+       [
+        "2 AA : 1 Aa : 1 aa",
+        "2 AA : 1 Aa : 1 aa"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the phenotype ratio of the offspring of a dihybrid cross AaBb × AaBb?",
+       "ما نسبة الطرز الشكلية في نسل التزاوج ثنائي الصفة AaBb × AaBb؟"
+      ],
+      "a": [
+       "9 : 3 : 3 : 1",
+       "9 : 3 : 3 : 1"
+      ],
+      "wrong": [
+       [
+        "3 : 1",
+        "3 : 1"
+       ],
+       [
+        "1 : 2 : 1",
+        "1 : 2 : 1"
+       ],
+       [
+        "1 : 1 : 1 : 1",
+        "1 : 1 : 1 : 1"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "An organism with two different alleles for a trait (such as Aa) is…",
+       "الفرد الذي يحمل أليلين مختلفين لصفة ما (مثل Aa) يكون…"
+      ],
+      "a": [
+       "heterozygous",
+       "متغاير الجينات"
+      ],
+      "wrong": [
+       [
+        "homozygous dominant",
+        "متماثل الجينات سائدًا"
+       ],
+       [
+        "homozygous recessive",
+        "متماثل الجينات متنحيًا"
+       ],
+       [
+        "haploid",
+        "أحادي المجموعة الكروموسومية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The observable form of a trait, such as purple flowers, is called the…",
+       "يُسمّى الشكل الظاهري للصفة، مثل الأزهار الأرجوانية…"
+      ],
+      "a": [
+       "phenotype",
+       "الطراز الشكلي"
+      ],
+      "wrong": [
+       [
+        "genotype",
+        "الطراز الجيني"
+       ],
+       [
+        "allele",
+        "الأليل"
+       ],
+       [
+        "gamete",
+        "المشيج"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Mendel's law of segregation states that…",
+       "ينص قانون مندل لانعزال الصفات على أن…"
+      ],
+      "a": [
+       "the two alleles for a trait separate when gametes form",
+       "أليلي الصفة ينفصلان عند تكوين الأمشاج"
+      ],
+      "wrong": [
+       [
+        "alleles always blend in the offspring",
+        "الأليلات تمتزج دائمًا في النسل"
+       ],
+       [
+        "dominant alleles disappear after one generation",
+        "الأليلات السائدة تختفي بعد جيل واحد"
+       ],
+       [
+        "offspring are always identical to their parents",
+        "النسل يكون دائمًا مطابقًا للآباء"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In a test cross, an organism showing the dominant trait is crossed with one that is…",
+       "في التزاوج الاختباري، يُزاوج فرد يُظهر الصفة السائدة مع فرد…"
+      ],
+      "a": [
+       "homozygous recessive",
+       "متماثل الجينات متنحٍّ"
+      ],
+      "wrong": [
+       [
+        "homozygous dominant",
+        "متماثل الجينات سائد"
+       ],
+       [
+        "heterozygous",
+        "متغاير الجينات"
+       ],
+       [
+        "of unknown genotype",
+        "طرازه الجيني غير معروف"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "BIO.G10.GEN.COMPLEX": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "A red-flowered plant crossed with a white-flowered plant gives only pink-flowered offspring. This is…",
+       "نتج عن تزاوج نبات أحمر الأزهار مع نبات أبيض الأزهار نسل كله وردي الأزهار. هذا مثال على…"
+      ],
+      "a": [
+       "incomplete dominance",
+       "السيادة غير التامة"
+      ],
+      "wrong": [
+       [
+        "codominance",
+        "السيادة المشتركة"
+       ],
+       [
+        "complete dominance",
+        "السيادة التامة"
+       ],
+       [
+        "sex-linked inheritance",
+        "الوراثة المرتبطة بالجنس"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Roan cattle have both red hairs and white hairs on their coat. This is…",
+       "للأبقار الرمادية المحمرّة شعر أحمر وشعر أبيض معًا. هذا مثال على…"
+      ],
+      "a": [
+       "codominance",
+       "السيادة المشتركة"
+      ],
+      "wrong": [
+       [
+        "incomplete dominance",
+        "السيادة غير التامة"
+       ],
+       [
+        "polygenic inheritance",
+        "الوراثة متعددة الجينات"
+       ],
+       [
+        "sex-linked inheritance",
+        "الوراثة المرتبطة بالجنس"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A person with blood type AB shows…",
+       "الشخص الذي فصيلة دمه AB يُظهر…"
+      ],
+      "a": [
+       "codominance of the Iᴬ and Iᴮ alleles",
+       "سيادة مشتركة بين الأليلين Iᴬ وIᴮ"
+      ],
+      "wrong": [
+       [
+        "incomplete dominance of the i allele",
+        "سيادة غير تامة للأليل i"
+       ],
+       [
+        "a recessive Iᴬ allele",
+        "أليل Iᴬ متنحيًا"
+       ],
+       [
+        "sex-linked inheritance",
+        "وراثة مرتبطة بالجنس"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "One parent is IᴬIᴬ and the other is ii. What blood type will their children have?",
+       "أحد الأبوين IᴬIᴬ والآخر ii. ما فصيلة دم أبنائهما؟"
+      ],
+      "a": [
+       "type A",
+       "الفصيلة A"
+      ],
+      "wrong": [
+       [
+        "type B",
+        "الفصيلة B"
+       ],
+       [
+        "type AB",
+        "الفصيلة AB"
+       ],
+       [
+        "type O",
+        "الفصيلة O"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Colour blindness is X-linked recessive. A carrier mother (XᴮXᵇ) and a father with normal vision (XᴮY) have a son. What is the probability that he is colour-blind?",
+       "عمى الألوان صفة متنحية مرتبطة بالكروموسوم X. أم حاملة للصفة (XᴮXᵇ) وأب سليم الإبصار (XᴮY) أنجبا ابنًا. ما احتمال أن يكون مصابًا بعمى الألوان؟"
+      ],
+      "a": [
+       "1/2",
+       "1/2"
+      ],
+      "wrong": [
+       [
+        "1/4",
+        "1/4"
+       ],
+       [
+        "0",
+        "0"
+       ],
+       [
+        "1",
+        "1"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "X-linked recessive disorders are more common in males because males…",
+       "الاضطرابات المتنحية المرتبطة بالكروموسوم X أكثر شيوعًا في الذكور لأن الذكور…"
+      ],
+      "a": [
+       "have only one X chromosome",
+       "لديهم كروموسوم X واحد فقط"
+      ],
+      "wrong": [
+       [
+        "have two X chromosomes",
+        "لديهم كروموسومان X"
+       ],
+       [
+        "inherit their X chromosome from their father",
+        "يرثون الكروموسوم X من الأب"
+       ],
+       [
+        "have no autosomes",
+        "ليس لديهم كروموسومات جسمية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In humans, the sex of a baby is determined by…",
+       "في الإنسان، يُحدَّد جنس المولود بواسطة…"
+      ],
+      "a": [
+       "whether the father's sperm carries an X or a Y chromosome",
+       "حمل الحيوان المنوي من الأب كروموسوم X أو Y"
+      ],
+      "wrong": [
+       [
+        "whether the mother's egg carries an X or a Y chromosome",
+        "حمل بويضة الأم كروموسوم X أو Y"
+       ],
+       [
+        "the temperature during pregnancy",
+        "درجة الحرارة أثناء الحمل"
+       ],
+       [
+        "the number of autosomes",
+        "عدد الكروموسومات الجسمية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Traits such as human height and skin colour, controlled by many genes, show…",
+       "الصفات مثل طول الإنسان ولون بشرته، التي تتحكم فيها جينات كثيرة، تُظهر…"
+      ],
+      "a": [
+       "polygenic inheritance",
+       "الوراثة متعددة الجينات"
+      ],
+      "wrong": [
+       [
+        "codominance",
+        "السيادة المشتركة"
+       ],
+       [
+        "single-gene inheritance",
+        "الوراثة أحادية الجين"
+       ],
+       [
+        "sex-linked inheritance",
+        "الوراثة المرتبطة بالجنس"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "BIO.G10.GEN.DNA": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "In DNA, adenine always pairs with…",
+       "في جزيء DNA، يرتبط الأدينين دائمًا بـ…"
+      ],
+      "a": [
+       "thymine",
+       "الثايمين"
+      ],
+      "wrong": [
+       [
+        "guanine",
+        "الجوانين"
+       ],
+       [
+        "cytosine",
+        "السايتوسين"
+       ],
+       [
+        "uracil",
+        "اليوراسيل"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A DNA molecule is 30% adenine. What percentage is cytosine?",
+       "نسبة الأدينين في جزيء DNA تساوي 30%. ما نسبة السايتوسين؟"
+      ],
+      "a": [
+       "20 %",
+       "20 %"
+      ],
+      "wrong": [
+       [
+        "30 %",
+        "30 %"
+       ],
+       [
+        "40 %",
+        "40 %"
+       ],
+       [
+        "70 %",
+        "70 %"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the shape of a DNA molecule?",
+       "ما شكل جزيء DNA؟"
+      ],
+      "a": [
+       "a double helix",
+       "حلزون مزدوج"
+      ],
+      "wrong": [
+       [
+        "a single straight strand",
+        "سلسلة مفردة مستقيمة"
+       ],
+       [
+        "a triple helix",
+        "حلزون ثلاثي"
+       ],
+       [
+        "a flat sheet",
+        "صفيحة مستوية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "DNA replication is semi-conservative. This means each new DNA molecule has…",
+       "تضاعف DNA شبه محافظ. هذا يعني أن كل جزيء DNA جديد يحتوي على…"
+      ],
+      "a": [
+       "one original strand and one new strand",
+       "سلسلة أصلية وسلسلة جديدة"
+      ],
+      "wrong": [
+       [
+        "two new strands",
+        "سلسلتين جديدتين"
+       ],
+       [
+        "two original strands",
+        "سلسلتين أصليتين"
+       ],
+       [
+        "random pieces of both strands",
+        "قطع عشوائية من السلسلتين"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the complementary DNA strand to 5'-ATGC-3'?",
+       "ما سلسلة DNA المكمّلة للسلسلة 5'-ATGC-3'؟"
+      ],
+      "a": [
+       "3'-TACG-5'",
+       "3'-TACG-5'"
+      ],
+      "wrong": [
+       [
+        "3'-UACG-5'",
+        "3'-UACG-5'"
+       ],
+       [
+        "3'-ATGC-5'",
+        "3'-ATGC-5'"
+       ],
+       [
+        "3'-GCAT-5'",
+        "3'-GCAT-5'"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which base does RNA contain in place of thymine?",
+       "ما القاعدة النيتروجينية التي يحتويها RNA بدلًا من الثايمين؟"
+      ],
+      "a": [
+       "uracil",
+       "اليوراسيل"
+      ],
+      "wrong": [
+       [
+        "adenine",
+        "الأدينين"
+       ],
+       [
+        "guanine",
+        "الجوانين"
+       ],
+       [
+        "cytosine",
+        "السايتوسين"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What does transcription produce?",
+       "ماذا ينتج عن عملية النسخ؟"
+      ],
+      "a": [
+       "an mRNA copy of a gene",
+       "نسخة mRNA من الجين"
+      ],
+      "wrong": [
+       [
+        "a protein from mRNA",
+        "بروتين من mRNA"
+       ],
+       [
+        "a copy of the whole DNA molecule",
+        "نسخة من جزيء DNA كاملًا"
+       ],
+       [
+        "amino acids from sugars",
+        "أحماض أمينية من السكريات"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Where in the cell does translation take place?",
+       "أين تحدث عملية الترجمة في الخلية؟"
+      ],
+      "a": [
+       "on ribosomes",
+       "في الرايبوسومات"
+      ],
+      "wrong": [
+       [
+        "in the nucleus",
+        "في النواة"
+       ],
+       [
+        "in the Golgi apparatus",
+        "في جهاز جولجي"
+       ],
+       [
+        "in lysosomes",
+        "في الأجسام المحللة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How many nucleotides make up one codon?",
+       "كم نيوكليوتيدًا يكوّن الكودون الواحد؟"
+      ],
+      "a": [
+       "three",
+       "ثلاثة"
+      ],
+      "wrong": [
+       [
+        "two",
+        "اثنان"
+       ],
+       [
+        "four",
+        "أربعة"
+       ],
+       [
+        "one",
+        "واحد"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "BIO.G10.BODY.NERVOUS": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "What is the basic unit of the nervous system?",
+       "ما الوحدة الأساسية في الجهاز العصبي؟"
+      ],
+      "a": [
+       "the neuron",
+       "الخلية العصبية (العصبون)"
+      ],
+      "wrong": [
+       [
+        "the nephron",
+        "النفرون"
+       ],
+       [
+        "the alveolus",
+        "الحويصلة الهوائية"
+       ],
+       [
+        "the villus",
+        "الخملة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which part of a neuron carries impulses away from the cell body?",
+       "أي جزء من الخلية العصبية ينقل السيال العصبي بعيدًا عن جسم الخلية؟"
+      ],
+      "a": [
+       "the axon",
+       "المحور"
+      ],
+      "wrong": [
+       [
+        "a dendrite",
+        "الزائدة الشجيرية"
+       ],
+       [
+        "the nucleus",
+        "النواة"
+       ],
+       [
+        "the synapse",
+        "التشابك العصبي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the small gap between two neurons called?",
+       "ماذا تُسمّى الفجوة الصغيرة بين خليتين عصبيتين؟"
+      ],
+      "a": [
+       "a synapse",
+       "التشابك العصبي"
+      ],
+      "wrong": [
+       [
+        "an axon",
+        "المحور"
+       ],
+       [
+        "a myelin sheath",
+        "الغلاف الميليني"
+       ],
+       [
+        "a dendrite",
+        "الزائدة الشجيرية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which part of the brain controls balance and coordination?",
+       "أي جزء من الدماغ يتحكم في الاتزان وتناسق الحركة؟"
+      ],
+      "a": [
+       "the cerebellum",
+       "المخيخ"
+      ],
+      "wrong": [
+       [
+        "the cerebrum",
+        "المخ"
+       ],
+       [
+        "the medulla oblongata",
+        "النخاع المستطيل"
+       ],
+       [
+        "the hypothalamus",
+        "تحت المهاد"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The central nervous system is made up of…",
+       "يتكوّن الجهاز العصبي المركزي من…"
+      ],
+      "a": [
+       "the brain and the spinal cord",
+       "الدماغ والحبل الشوكي"
+      ],
+      "wrong": [
+       [
+        "the brain only",
+        "الدماغ فقط"
+       ],
+       [
+        "the nerves of the arms and legs",
+        "أعصاب الذراعين والساقين"
+       ],
+       [
+        "the heart and the brain",
+        "القلب والدماغ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "At the start of an action potential, which ions rush into the neuron?",
+       "عند بدء جهد الفعل، أي أيونات تندفع إلى داخل الخلية العصبية؟"
+      ],
+      "a": [
+       "sodium ions (Na⁺)",
+       "أيونات الصوديوم (Na⁺)"
+      ],
+      "wrong": [
+       [
+        "potassium ions (K⁺)",
+        "أيونات البوتاسيوم (K⁺)"
+       ],
+       [
+        "chloride ions (Cl⁻)",
+        "أيونات الكلوريد (Cl⁻)"
+       ],
+       [
+        "hydrogen ions (H⁺)",
+        "أيونات الهيدروجين (H⁺)"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Pulling your hand quickly away from a hot object is…",
+       "سحب يدك بسرعة بعيدًا عن جسم ساخن هو…"
+      ],
+      "a": [
+       "a reflex that passes through the spinal cord",
+       "فعل منعكس يمر بالحبل الشوكي"
+      ],
+      "wrong": [
+       [
+        "a learned behaviour controlled by the cerebellum only",
+        "سلوك متعلّم يتحكم فيه المخيخ فقط"
+       ],
+       [
+        "a response controlled by hormones",
+        "استجابة تتحكم فيها الهرمونات"
+       ],
+       [
+        "a slow, voluntary decision",
+        "قرار إرادي بطيء"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which cells in the retina allow us to see colours?",
+       "أي خلايا في الشبكية تمكّننا من رؤية الألوان؟"
+      ],
+      "a": [
+       "cones",
+       "المخاريط"
+      ],
+      "wrong": [
+       [
+        "rods",
+        "العصي"
+       ],
+       [
+        "hair cells of the cochlea",
+        "الخلايا الشعرية في القوقعة"
+       ],
+       [
+        "taste buds",
+        "براعم التذوق"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Homeostasis means…",
+       "الاتزان الداخلي يعني…"
+      ],
+      "a": [
+       "keeping internal conditions stable",
+       "المحافظة على ثبات الظروف الداخلية للجسم"
+      ],
+      "wrong": [
+       [
+        "growing in size",
+        "الزيادة في الحجم"
+       ],
+       [
+        "producing offspring",
+        "إنتاج النسل"
+       ],
+       [
+        "breaking down food",
+        "تحليل الغذاء"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "BIO.G10.BODY.SKELETAL_MUSCULAR": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Which type of muscle makes up the walls of the heart?",
+       "أي نوع من العضلات يكوّن جدران القلب؟"
+      ],
+      "a": [
+       "cardiac muscle",
+       "العضلات القلبية"
+      ],
+      "wrong": [
+       [
+        "skeletal muscle",
+        "العضلات الهيكلية"
+       ],
+       [
+        "smooth muscle",
+        "العضلات الملساء"
+       ],
+       [
+        "tendon tissue",
+        "نسيج الأوتار"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which type of muscle is found in the walls of the stomach and blood vessels?",
+       "أي نوع من العضلات يوجد في جدران المعدة والأوعية الدموية؟"
+      ],
+      "a": [
+       "smooth muscle",
+       "العضلات الملساء"
+      ],
+      "wrong": [
+       [
+        "skeletal muscle",
+        "العضلات الهيكلية"
+       ],
+       [
+        "cardiac muscle",
+        "العضلات القلبية"
+       ],
+       [
+        "tendon tissue",
+        "نسيج الأوتار"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What connects a muscle to a bone?",
+       "ما الذي يربط العضلة بالعظم؟"
+      ],
+      "a": [
+       "a tendon",
+       "الوتر"
+      ],
+      "wrong": [
+       [
+        "a ligament",
+        "الرباط"
+       ],
+       [
+        "cartilage",
+        "الغضروف"
+       ],
+       [
+        "skin",
+        "الجلد"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Where are blood cells produced?",
+       "أين تُنتج خلايا الدم؟"
+      ],
+      "a": [
+       "in the red bone marrow",
+       "في نخاع العظم الأحمر"
+      ],
+      "wrong": [
+       [
+        "in the yellow bone marrow",
+        "في نخاع العظم الأصفر"
+       ],
+       [
+        "in the cartilage",
+        "في الغضروف"
+       ],
+       [
+        "in the tendons",
+        "في الأوتار"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the outer layer of the skin called?",
+       "ماذا تُسمّى الطبقة الخارجية من الجلد؟"
+      ],
+      "a": [
+       "the epidermis",
+       "البشرة"
+      ],
+      "wrong": [
+       [
+        "the dermis",
+        "الأدمة"
+       ],
+       [
+        "the fatty layer",
+        "الطبقة الدهنية"
+       ],
+       [
+        "the muscle layer",
+        "الطبقة العضلية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which pigment in the skin helps protect it from ultraviolet radiation?",
+       "أي صبغة في الجلد تساعد على حمايته من الأشعة فوق البنفسجية؟"
+      ],
+      "a": [
+       "melanin",
+       "الميلانين"
+      ],
+      "wrong": [
+       [
+        "keratin",
+        "الكيراتين"
+       ],
+       [
+        "haemoglobin",
+        "الهيموجلوبين"
+       ],
+       [
+        "chlorophyll",
+        "الكلوروفيل"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which mineral is stored mainly in bones?",
+       "أي معدن يُخزَّن أساسًا في العظام؟"
+      ],
+      "a": [
+       "calcium",
+       "الكالسيوم"
+      ],
+      "wrong": [
+       [
+        "sodium",
+        "الصوديوم"
+       ],
+       [
+        "iron",
+        "الحديد"
+       ],
+       [
+        "iodine",
+        "اليود"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What type of joint is the shoulder?",
+       "ما نوع مفصل الكتف؟"
+      ],
+      "a": [
+       "a ball-and-socket joint",
+       "مفصل كروي حُقّي"
+      ],
+      "wrong": [
+       [
+        "a hinge joint",
+        "مفصل رزّي"
+       ],
+       [
+        "a pivot joint",
+        "مفصل محوري"
+       ],
+       [
+        "a fixed joint",
+        "مفصل ثابت"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A skeletal muscle contracts when…",
+       "تنقبض العضلة الهيكلية عندما…"
+      ],
+      "a": [
+       "actin and myosin filaments slide past each other",
+       "تنزلق خيوط الأكتين والميوسين بعضها على بعض"
+      ],
+      "wrong": [
+       [
+        "the bones become shorter",
+        "تقصر العظام"
+       ],
+       [
+        "the tendons stretch longer",
+        "تطول الأوتار"
+       ],
+       [
+        "the muscle pushes on the bone",
+        "تدفع العضلة العظم"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "BIO.G11.ENERGY.PHOTOSYNTHESIS": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "What are the products of photosynthesis?",
+       "ما نواتج عملية البناء الضوئي؟"
+      ],
+      "a": [
+       "glucose and oxygen",
+       "الجلوكوز والأكسجين"
+      ],
+      "wrong": [
+       [
+        "carbon dioxide and water",
+        "ثاني أكسيد الكربون والماء"
+       ],
+       [
+        "glucose and carbon dioxide",
+        "الجلوكوز وثاني أكسيد الكربون"
+       ],
+       [
+        "oxygen and water only",
+        "الأكسجين والماء فقط"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Where do the light-dependent reactions take place?",
+       "أين تحدث التفاعلات المعتمدة على الضوء؟"
+      ],
+      "a": [
+       "in the thylakoid membranes",
+       "في أغشية الثايلاكويدات"
+      ],
+      "wrong": [
+       [
+        "in the stroma",
+        "في اللحمة (الستروما)"
+       ],
+       [
+        "in the mitochondrial matrix",
+        "في حشوة الميتوكوندريا"
+       ],
+       [
+        "in the cytoplasm",
+        "في السيتوبلازم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Where does the Calvin cycle take place?",
+       "أين تحدث حلقة كالفن؟"
+      ],
+      "a": [
+       "in the stroma",
+       "في اللحمة (الستروما)"
+      ],
+      "wrong": [
+       [
+        "in the thylakoid membranes",
+        "في أغشية الثايلاكويدات"
+       ],
+       [
+        "in the nucleus",
+        "في النواة"
+       ],
+       [
+        "on the cristae",
+        "على الأعراف"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Where does the oxygen released by photosynthesis come from?",
+       "من أين يأتي الأكسجين الذي ينطلق في البناء الضوئي؟"
+      ],
+      "a": [
+       "from water molecules that are split",
+       "من تحلل جزيئات الماء"
+      ],
+      "wrong": [
+       [
+        "from carbon dioxide",
+        "من ثاني أكسيد الكربون"
+       ],
+       [
+        "from glucose",
+        "من الجلوكوز"
+       ],
+       [
+        "from chlorophyll",
+        "من الكلوروفيل"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which pigment absorbs light energy for photosynthesis?",
+       "أي صبغة تمتص الطاقة الضوئية للبناء الضوئي؟"
+      ],
+      "a": [
+       "chlorophyll",
+       "الكلوروفيل"
+      ],
+      "wrong": [
+       [
+        "haemoglobin",
+        "الهيموجلوبين"
+       ],
+       [
+        "melanin",
+        "الميلانين"
+       ],
+       [
+        "keratin",
+        "الكيراتين"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which gas is fixed into sugars during the Calvin cycle?",
+       "أي غاز يُثبَّت في السكريات أثناء حلقة كالفن؟"
+      ],
+      "a": [
+       "carbon dioxide",
+       "ثاني أكسيد الكربون"
+      ],
+      "wrong": [
+       [
+        "oxygen",
+        "الأكسجين"
+       ],
+       [
+        "nitrogen",
+        "النيتروجين"
+       ],
+       [
+        "hydrogen",
+        "الهيدروجين"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which energy carriers made in the light reactions are used in the Calvin cycle?",
+       "ما نواقل الطاقة الناتجة في التفاعلات الضوئية والمستخدمة في حلقة كالفن؟"
+      ],
+      "a": [
+       "ATP + NADPH",
+       "ATP + NADPH"
+      ],
+      "wrong": [
+       [
+        "ATP + FADH₂",
+        "ATP + FADH₂"
+       ],
+       [
+        "NADH + CO₂",
+        "NADH + CO₂"
+       ],
+       [
+        "ADP + NADP⁺",
+        "ADP + NADP⁺"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Leaves look green because chlorophyll mainly…",
+       "تبدو الأوراق خضراء لأن الكلوروفيل…"
+      ],
+      "a": [
+       "reflects green light",
+       "يعكس الضوء الأخضر"
+      ],
+      "wrong": [
+       [
+        "absorbs green light",
+        "يمتص الضوء الأخضر"
+       ],
+       [
+        "reflects red light",
+        "يعكس الضوء الأحمر"
+       ],
+       [
+        "absorbs no light",
+        "لا يمتص أي ضوء"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "BIO.G11.ENERGY.RESPIRATION": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Where does glycolysis take place?",
+       "أين يحدث التحلل السكري (الجلايكوليسيس)؟"
+      ],
+      "a": [
+       "in the cytoplasm",
+       "في السيتوبلازم"
+      ],
+      "wrong": [
+       [
+        "in the mitochondrial matrix",
+        "في حشوة الميتوكوندريا"
+       ],
+       [
+        "on the inner mitochondrial membrane",
+        "على الغشاء الداخلي للميتوكوندريا"
+       ],
+       [
+        "in the chloroplast",
+        "في البلاستيدة الخضراء"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Where does the Krebs cycle take place?",
+       "أين تحدث حلقة كريبس؟"
+      ],
+      "a": [
+       "in the mitochondrial matrix",
+       "في حشوة الميتوكوندريا"
+      ],
+      "wrong": [
+       [
+        "in the cytoplasm",
+        "في السيتوبلازم"
+       ],
+       [
+        "in the thylakoids",
+        "في الثايلاكويدات"
+       ],
+       [
+        "in the nucleus",
+        "في النواة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the final electron acceptor in the electron transport chain?",
+       "ما المستقبل النهائي للإلكترونات في سلسلة نقل الإلكترونات؟"
+      ],
+      "a": [
+       "oxygen",
+       "الأكسجين"
+      ],
+      "wrong": [
+       [
+        "carbon dioxide",
+        "ثاني أكسيد الكربون"
+       ],
+       [
+        "glucose",
+        "الجلوكوز"
+       ],
+       [
+        "water",
+        "الماء"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Glycolysis splits one glucose molecule into two molecules of…",
+       "يحلل التحلل السكري جزيء جلوكوز واحدًا إلى جزيئين من…"
+      ],
+      "a": [
+       "pyruvate",
+       "البيروفات"
+      ],
+      "wrong": [
+       [
+        "acetyl-CoA",
+        "أسيتيل مرافق الإنزيم A"
+       ],
+       [
+        "ethanol",
+        "الإيثانول"
+       ],
+       [
+        "citric acid",
+        "حمض الستريك"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Muscle cells carry out lactic acid fermentation when…",
+       "تقوم خلايا العضلات بتخمر حمض اللاكتيك عندما…"
+      ],
+      "a": [
+       "oxygen is in short supply",
+       "يقل الأكسجين المتوافر"
+      ],
+      "wrong": [
+       [
+        "there is too much oxygen",
+        "يزداد الأكسجين كثيرًا"
+       ],
+       [
+        "there is no glucose at all",
+        "لا يتوافر أي جلوكوز"
+       ],
+       [
+        "the body is at rest",
+        "يكون الجسم في راحة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What does alcoholic fermentation by yeast produce?",
+       "ماذا ينتج عن التخمر الكحولي في الخميرة؟"
+      ],
+      "a": [
+       "ethanol and carbon dioxide",
+       "الإيثانول وثاني أكسيد الكربون"
+      ],
+      "wrong": [
+       [
+        "lactic acid only",
+        "حمض اللاكتيك فقط"
+       ],
+       [
+        "oxygen and glucose",
+        "الأكسجين والجلوكوز"
+       ],
+       [
+        "water and oxygen",
+        "الماء والأكسجين"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which stage of aerobic respiration produces the most ATP?",
+       "أي مرحلة من مراحل التنفس الهوائي تنتج أكبر كمية من ATP؟"
+      ],
+      "a": [
+       "the electron transport chain",
+       "سلسلة نقل الإلكترونات"
+      ],
+      "wrong": [
+       [
+        "glycolysis",
+        "التحلل السكري"
+       ],
+       [
+        "the Krebs cycle",
+        "حلقة كريبس"
+       ],
+       [
+        "fermentation",
+        "التخمر"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the net number of ATP molecules made by glycolysis from one glucose molecule?",
+       "ما صافي عدد جزيئات ATP الناتجة من التحلل السكري لجزيء جلوكوز واحد؟"
+      ],
+      "a": [
+       "2",
+       "2"
+      ],
+      "wrong": [
+       [
+        "36",
+        "36"
+       ],
+       [
+        "4",
+        "4"
+       ],
+       [
+        "0",
+        "0"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "BIO.G11.ECO.POPULATION": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "600 gazelles live in a 30 km² reserve. What is their population density?",
+       "يعيش 600 غزال في محمية مساحتها 30 كم². ما الكثافة السكانية لهذه الجماعة؟"
+      ],
+      "a": [
+       "20 per km²",
+       "20 لكل كم²"
+      ],
+      "wrong": [
+       [
+        "18000 per km²",
+        "18000 لكل كم²"
+       ],
+       [
+        "0.05 per km²",
+        "0.05 لكل كم²"
+       ],
+       [
+        "630 per km²",
+        "630 لكل كم²"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A population of 1000 has 80 births, 30 deaths and 10 emigrants in a year, with no immigrants. What is the population at the end of the year?",
+       "جماعة عدد أفرادها 1000 سُجّل فيها خلال عام 80 ولادة و30 وفاة وهجرة 10 أفراد إلى خارجها دون هجرة إليها. كم يصبح عدد أفرادها في نهاية العام؟"
+      ],
+      "a": [
+       "1040",
+       "1040"
+      ],
+      "wrong": [
+       [
+        "1110",
+        "1110"
+       ],
+       [
+        "1050",
+        "1050"
+       ],
+       [
+        "960",
+        "960"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The largest population that an environment can support over a long time is its…",
+       "أكبر عدد من الأفراد يمكن أن تُعيله البيئة لمدة طويلة هو…"
+      ],
+      "a": [
+       "carrying capacity",
+       "القدرة الاستيعابية"
+      ],
+      "wrong": [
+       [
+        "biotic potential",
+        "الجهد الحيوي"
+       ],
+       [
+        "population density",
+        "الكثافة السكانية"
+       ],
+       [
+        "birth rate",
+        "معدل المواليد"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What shape is the curve of logistic population growth?",
+       "ما شكل منحنى النمو اللوجستي للجماعة؟"
+      ],
+      "a": [
+       "S-shaped",
+       "على شكل حرف S"
+      ],
+      "wrong": [
+       [
+        "J-shaped",
+        "على شكل حرف J"
+       ],
+       [
+        "a straight falling line",
+        "خط مستقيم هابط"
+       ],
+       [
+        "U-shaped",
+        "على شكل حرف U"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What shape is the curve of exponential population growth?",
+       "ما شكل منحنى النمو الأسي للجماعة؟"
+      ],
+      "a": [
+       "J-shaped",
+       "على شكل حرف J"
+      ],
+      "wrong": [
+       [
+        "S-shaped",
+        "على شكل حرف S"
+       ],
+       [
+        "bell-shaped",
+        "على شكل جرس"
+       ],
+       [
+        "a flat line",
+        "خط أفقي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which of these is a density-dependent limiting factor?",
+       "أيٌّ مما يلي عامل محدد يعتمد على الكثافة؟"
+      ],
+      "a": [
+       "disease",
+       "الأمراض"
+      ],
+      "wrong": [
+       [
+        "a flood",
+        "الفيضان"
+       ],
+       [
+        "a volcanic eruption",
+        "ثوران بركاني"
+       ],
+       [
+        "a severe frost",
+        "صقيع شديد"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Individuals that gather in groups around resources such as water show which distribution?",
+       "الأفراد الذين يتجمعون في مجموعات حول الموارد مثل الماء يُظهرون أي نمط توزيع؟"
+      ],
+      "a": [
+       "clumped",
+       "متجمّع"
+      ],
+      "wrong": [
+       [
+        "uniform",
+        "منتظم"
+       ],
+       [
+        "random",
+        "عشوائي"
+       ],
+       [
+        "linear",
+        "خطي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "An age-structure diagram with a very wide base shows a population that is…",
+       "مخطط التركيب العمري ذو القاعدة العريضة جدًا يدل على جماعة…"
+      ],
+      "a": [
+       "growing quickly",
+       "تنمو بسرعة"
+      ],
+      "wrong": [
+       [
+        "shrinking",
+        "يتناقص عددها"
+       ],
+       [
+        "stable",
+        "مستقرة"
+       ],
+       [
+        "made only of old individuals",
+        "كل أفرادها كبار السن"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "BIO.G11.BODY.IMMUNE": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Which proteins made by B cells bind to specific antigens?",
+       "ما البروتينات التي تنتجها الخلايا البائية وترتبط بمولدات ضد محددة؟"
+      ],
+      "a": [
+       "antibodies",
+       "الأجسام المضادة"
+      ],
+      "wrong": [
+       [
+        "antigens",
+        "مولدات الضد"
+       ],
+       [
+        "enzymes",
+        "الإنزيمات"
+       ],
+       [
+        "hormones",
+        "الهرمونات"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A molecule on the surface of a pathogen that the immune system recognises is called…",
+       "يُسمّى الجزيء الموجود على سطح المسبب المرضي الذي يتعرّف عليه جهاز المناعة…"
+      ],
+      "a": [
+       "an antigen",
+       "مولد الضد"
+      ],
+      "wrong": [
+       [
+        "an antibody",
+        "جسمًا مضادًا"
+       ],
+       [
+        "histamine",
+        "الهستامين"
+       ],
+       [
+        "a hormone",
+        "هرمونًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The skin and mucous membranes are part of…",
+       "الجلد والأغشية المخاطية جزء من…"
+      ],
+      "a": [
+       "innate (nonspecific) immunity",
+       "المناعة الفطرية (غير المتخصصة)"
+      ],
+      "wrong": [
+       [
+        "acquired (specific) immunity",
+        "المناعة المكتسبة (المتخصصة)"
+       ],
+       [
+        "antibody-mediated immunity only",
+        "المناعة بالأجسام المضادة فقط"
+       ],
+       [
+        "vaccination",
+        "التطعيم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Vaccines protect the body by…",
+       "تحمي اللقاحات الجسم عن طريق…"
+      ],
+      "a": [
+       "causing memory cells to form without causing the disease",
+       "تحفيز تكوين خلايا ذاكرة دون الإصابة بالمرض"
+      ],
+      "wrong": [
+       [
+        "killing every bacterium in the body",
+        "قتل كل البكتيريا في الجسم"
+       ],
+       [
+        "replacing the white blood cells",
+        "استبدال خلايا الدم البيضاء"
+       ],
+       [
+        "acting as antibiotics",
+        "العمل كمضادات حيوية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which cells does HIV attack?",
+       "أي خلايا يهاجمها فيروس نقص المناعة البشرية (HIV)؟"
+      ],
+      "a": [
+       "helper T cells",
+       "الخلايا التائية المساعدة"
+      ],
+      "wrong": [
+       [
+        "red blood cells",
+        "خلايا الدم الحمراء"
+       ],
+       [
+        "platelets",
+        "الصفائح الدموية"
+       ],
+       [
+        "nerve cells",
+        "الخلايا العصبية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Antibiotics are used to treat infections caused by…",
+       "تُستخدم المضادات الحيوية لعلاج الأمراض التي تسببها…"
+      ],
+      "a": [
+       "bacteria",
+       "البكتيريا"
+      ],
+      "wrong": [
+       [
+        "viruses",
+        "الفيروسات"
+       ],
+       [
+        "allergies",
+        "الحساسية"
+       ],
+       [
+        "vitamin deficiency",
+        "نقص الفيتامينات"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which white blood cells engulf and digest pathogens?",
+       "أي خلايا الدم البيضاء تبتلع المسببات المرضية وتهضمها؟"
+      ],
+      "a": [
+       "phagocytes such as macrophages",
+       "الخلايا البلعمية مثل البلاعم الكبيرة"
+      ],
+      "wrong": [
+       [
+        "red blood cells",
+        "خلايا الدم الحمراء"
+       ],
+       [
+        "platelets",
+        "الصفائح الدموية"
+       ],
+       [
+        "neurons",
+        "الخلايا العصبية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In which organ do T cells mature?",
+       "في أي عضو تنضج الخلايا التائية؟"
+      ],
+      "a": [
+       "the thymus",
+       "الغدة الزعترية"
+      ],
+      "wrong": [
+       [
+        "the spleen",
+        "الطحال"
+       ],
+       [
+        "the tonsils",
+        "اللوزتين"
+       ],
+       [
+        "the liver",
+        "الكبد"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "An overreaction of the immune system to a harmless substance such as pollen is…",
+       "الاستجابة المفرطة لجهاز المناعة تجاه مادة غير ضارة مثل حبوب اللقاح هي…"
+      ],
+      "a": [
+       "an allergy",
+       "الحساسية"
+      ],
+      "wrong": [
+       [
+        "a vaccination",
+        "التطعيم"
+       ],
+       [
+        "an immunodeficiency",
+        "نقص المناعة"
+       ],
+       [
+        "a bacterial infection",
+        "عدوى بكتيرية"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "BIO.G11.GEN.MUTATIONS": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "A change in a single base of DNA is called…",
+       "يُسمّى التغيّر في قاعدة نيتروجينية واحدة من DNA…"
+      ],
+      "a": [
+       "a point mutation",
+       "طفرة نقطية"
+      ],
+      "wrong": [
+       [
+        "nondisjunction",
+        "عدم الانفصال"
+       ],
+       [
+        "a chromosomal translocation",
+        "انتقالًا كروموسوميًا"
+       ],
+       [
+        "a chromosomal deletion",
+        "حذفًا كروموسوميًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Inserting a single extra nucleotide into a gene usually causes…",
+       "إضافة نيوكليوتيد واحد إلى جين تسبب عادةً…"
+      ],
+      "a": [
+       "a frameshift mutation",
+       "طفرة إزاحة الإطار"
+      ],
+      "wrong": [
+       [
+        "a silent mutation",
+        "طفرة صامتة"
+       ],
+       [
+        "nondisjunction",
+        "عدم الانفصال"
+       ],
+       [
+        "a translocation",
+        "انتقالًا كروموسوميًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A mutation that changes a codon into a stop codon is…",
+       "الطفرة التي تحوّل كودونًا إلى كودون توقف هي…"
+      ],
+      "a": [
+       "a nonsense mutation",
+       "طفرة عديمة المعنى"
+      ],
+      "wrong": [
+       [
+        "a silent mutation",
+        "طفرة صامتة"
+       ],
+       [
+        "a missense mutation",
+        "طفرة خاطئة المعنى"
+       ],
+       [
+        "a translocation",
+        "انتقال كروموسومي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A silent mutation is a base change that…",
+       "الطفرة الصامتة هي تغيّر في قاعدة…"
+      ],
+      "a": [
+       "does not change the amino acid coded for",
+       "لا يغيّر الحمض الأميني المشفَّر"
+      ],
+      "wrong": [
+       [
+        "adds an extra chromosome",
+        "يضيف كروموسومًا زائدًا"
+       ],
+       [
+        "always stops translation",
+        "يوقف الترجمة دائمًا"
+       ],
+       [
+        "shifts the reading frame",
+        "يزيح إطار القراءة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A factor such as UV light or X-rays that can cause mutations is called…",
+       "يُسمّى العامل مثل الأشعة فوق البنفسجية أو الأشعة السينية الذي يمكن أن يسبب طفرات…"
+      ],
+      "a": [
+       "a mutagen",
+       "مُطفّرًا"
+      ],
+      "wrong": [
+       [
+        "an antigen",
+        "مولد ضد"
+       ],
+       [
+        "an enzyme",
+        "إنزيمًا"
+       ],
+       [
+        "a hormone",
+        "هرمونًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In bacteria, the genes of the lac operon are switched on when…",
+       "في البكتيريا، تُنشَّط جينات أوبرون اللاكتوز عندما…"
+      ],
+      "a": [
+       "lactose is present",
+       "يتوافر اللاكتوز"
+      ],
+      "wrong": [
+       [
+        "lactose is absent",
+        "لا يتوافر اللاكتوز"
+       ],
+       [
+        "the repressor is bound to the operator",
+        "يرتبط البروتين الكابح بالمشغّل"
+       ],
+       [
+        "the cell has no RNA polymerase",
+        "لا يوجد في الخلية إنزيم بلمرة RNA"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Down syndrome is caused by…",
+       "تنتج متلازمة داون عن…"
+      ],
+      "a": [
+       "an extra copy of chromosome 21",
+       "نسخة إضافية من الكروموسوم 21"
+      ],
+      "wrong": [
+       [
+        "a missing X chromosome",
+        "فقدان كروموسوم X"
+       ],
+       [
+        "a point mutation in the haemoglobin gene",
+        "طفرة نقطية في جين الهيموجلوبين"
+       ],
+       [
+        "an extra Y chromosome",
+        "كروموسوم Y إضافي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Sickle-cell disease is caused by…",
+       "ينتج مرض فقر الدم المنجلي عن…"
+      ],
+      "a": [
+       "a point mutation in the haemoglobin gene",
+       "طفرة نقطية في جين الهيموجلوبين"
+      ],
+      "wrong": [
+       [
+        "an extra copy of chromosome 21",
+        "نسخة إضافية من الكروموسوم 21"
+       ],
+       [
+        "a missing X chromosome",
+        "فقدان كروموسوم X"
+       ],
+       [
+        "an extra Y chromosome",
+        "كروموسوم Y إضافي"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "BIO.G12.ECO.COMMUNITIES": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Producers in a food chain store 10000 kJ. Using the 10% rule, how much energy reaches the secondary consumers?",
+       "تختزن المنتجات في سلسلة غذائية 10000 كيلوجول. باستخدام قاعدة 10%، ما مقدار الطاقة التي تصل إلى المستهلكات الثانوية؟"
+      ],
+      "a": [
+       "100 kJ",
+       "100 كيلوجول"
+      ],
+      "wrong": [
+       [
+        "1000 kJ",
+        "1000 كيلوجول"
+       ],
+       [
+        "10 kJ",
+        "10 كيلوجول"
+       ],
+       [
+        "5000 kJ",
+        "5000 كيلوجول"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A clownfish and a sea anemone both benefit from living together. This relationship is…",
+       "تستفيد سمكة المهرج وشقائق النعمان كلتاهما من العيش معًا. هذه العلاقة هي…"
+      ],
+      "a": [
+       "mutualism",
+       "تبادل المنفعة"
+      ],
+      "wrong": [
+       [
+        "commensalism",
+        "التعايش"
+       ],
+       [
+        "parasitism",
+        "التطفل"
+       ],
+       [
+        "competition",
+        "التنافس"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Barnacles living on a whale benefit while the whale is neither helped nor harmed. This relationship is…",
+       "تستفيد البرنقيلات التي تعيش على الحوت بينما لا يستفيد الحوت ولا يتضرر. هذه العلاقة هي…"
+      ],
+      "a": [
+       "commensalism",
+       "التعايش"
+      ],
+      "wrong": [
+       [
+        "mutualism",
+        "تبادل المنفعة"
+       ],
+       [
+        "parasitism",
+        "التطفل"
+       ],
+       [
+        "predation",
+        "الافتراس"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A tick feeding on a camel's blood is an example of…",
+       "القُرادة التي تتغذى على دم الجمل مثال على…"
+      ],
+      "a": [
+       "parasitism",
+       "التطفل"
+      ],
+      "wrong": [
+       [
+        "mutualism",
+        "تبادل المنفعة"
+       ],
+       [
+        "commensalism",
+        "التعايش"
+       ],
+       [
+        "competition",
+        "التنافس"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Life gradually returns to bare rock formed by cooled lava. This is…",
+       "تعود الحياة تدريجيًا إلى صخور جرداء تكوّنت من حمم بركانية متصلبة. هذا…"
+      ],
+      "a": [
+       "primary succession",
+       "تعاقب أولي"
+      ],
+      "wrong": [
+       [
+        "secondary succession",
+        "تعاقب ثانوي"
+       ],
+       [
+        "a climax community",
+        "مجتمع ذروة"
+       ],
+       [
+        "eutrophication",
+        "إثراء غذائي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which organisms are usually the first to colonise bare rock?",
+       "ما المخلوقات التي تستعمر الصخور الجرداء أولًا عادةً؟"
+      ],
+      "a": [
+       "lichens",
+       "الأشنات"
+      ],
+      "wrong": [
+       [
+        "tall trees",
+        "الأشجار الطويلة"
+       ],
+       [
+        "large mammals",
+        "الثدييات الكبيرة"
+       ],
+       [
+        "flowering shrubs",
+        "الشجيرات الزهرية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Organisms that break down dead matter and return nutrients to the soil are…",
+       "المخلوقات التي تحلل المواد الميتة وتعيد المغذيات إلى التربة هي…"
+      ],
+      "a": [
+       "decomposers",
+       "المحللات"
+      ],
+      "wrong": [
+       [
+        "producers",
+        "المنتجات"
+       ],
+       [
+        "herbivores",
+        "آكلات الأعشاب"
+       ],
+       [
+        "carnivores",
+        "آكلات اللحوم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Most of the UAE belongs to which biome?",
+       "إلى أي منطقة حيوية (منطقة أحيائية) تنتمي معظم أراضي دولة الإمارات؟"
+      ],
+      "a": [
+       "desert",
+       "الصحراء"
+      ],
+      "wrong": [
+       [
+        "tundra",
+        "التندرا"
+       ],
+       [
+        "tropical rainforest",
+        "الغابات المطيرة الاستوائية"
+       ],
+       [
+        "taiga",
+        "التايجا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which organisms carry out most nitrogen fixation?",
+       "ما المخلوقات التي تقوم بمعظم عمليات تثبيت النيتروجين؟"
+      ],
+      "a": [
+       "bacteria",
+       "البكتيريا"
+      ],
+      "wrong": [
+       [
+        "animals",
+        "الحيوانات"
+       ],
+       [
+        "fungi",
+        "الفطريات"
+       ],
+       [
+        "plant leaves",
+        "أوراق النباتات"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "BIO.G12.ECO.BIODIVERSITY": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "What are the three levels of biodiversity?",
+       "ما المستويات الثلاثة للتنوع الأحيائي؟"
+      ],
+      "a": [
+       "genetic, species and ecosystem diversity",
+       "التنوع الجيني وتنوع الأنواع وتنوع النظم البيئية"
+      ],
+      "wrong": [
+       [
+        "cell, tissue and organ diversity",
+        "تنوع الخلايا والأنسجة والأعضاء"
+       ],
+       [
+        "producer, consumer and decomposer diversity",
+        "تنوع المنتجات والمستهلكات والمحللات"
+       ],
+       [
+        "kingdom, phylum and class diversity",
+        "تنوع الممالك والشعب والطوائف"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the greatest current threat to biodiversity worldwide?",
+       "ما أكبر خطر يهدد التنوع الأحيائي في العالم حاليًا؟"
+      ],
+      "a": [
+       "habitat loss",
+       "فقدان الموائل"
+      ],
+      "wrong": [
+       [
+        "meteor impacts",
+        "ارتطام النيازك"
+       ],
+       [
+        "seasonal changes",
+        "تغيّر الفصول"
+       ],
+       [
+        "photosynthesis",
+        "البناء الضوئي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A species brought into a new area that spreads and harms native species is…",
+       "النوع الذي يُدخل إلى منطقة جديدة فينتشر ويضر الأنواع المحلية هو…"
+      ],
+      "a": [
+       "an invasive species",
+       "نوع غازٍ"
+      ],
+      "wrong": [
+       [
+        "an endemic species",
+        "نوع مستوطن"
+       ],
+       [
+        "a keystone species",
+        "نوع أساسي (مفتاحي)"
+       ],
+       [
+        "a pioneer species",
+        "نوع رائد"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A species whose removal greatly changes the whole ecosystem is…",
+       "النوع الذي تؤدي إزالته إلى تغيّر كبير في النظام البيئي كله هو…"
+      ],
+      "a": [
+       "a keystone species",
+       "نوع أساسي (مفتاحي)"
+      ],
+      "wrong": [
+       [
+        "an invasive species",
+        "نوع غازٍ"
+       ],
+       [
+        "a pioneer species",
+        "نوع رائد"
+       ],
+       [
+        "an introduced species",
+        "نوع مُدخل"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Breeding Arabian oryx in protected areas and then releasing them into the wild is an example of…",
+       "إكثار المها العربي في المحميات ثم إطلاقه في البرية مثال على…"
+      ],
+      "a": [
+       "a reintroduction programme",
+       "برنامج إعادة توطين"
+      ],
+      "wrong": [
+       [
+        "habitat fragmentation",
+        "تجزئة الموائل"
+       ],
+       [
+        "overexploitation",
+        "الاستغلال المفرط"
+       ],
+       [
+        "biological magnification",
+        "التضخم الحيوي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Biological magnification means that the concentration of a toxin…",
+       "التضخم الحيوي يعني أن تركيز المادة السامة…"
+      ],
+      "a": [
+       "increases at higher trophic levels",
+       "يزداد في المستويات الغذائية الأعلى"
+      ],
+      "wrong": [
+       [
+        "decreases at higher trophic levels",
+        "يقل في المستويات الغذائية الأعلى"
+       ],
+       [
+        "is the same at every trophic level",
+        "يتساوى في جميع المستويات الغذائية"
+       ],
+       [
+        "is found only in producers",
+        "يوجد في المنتجات فقط"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Fertiliser running off into a lake causes a rapid growth of algae. This process is called…",
+       "تسرّب الأسمدة إلى بحيرة يسبب نموًا سريعًا للطحالب. تُسمّى هذه العملية…"
+      ],
+      "a": [
+       "eutrophication",
+       "الإثراء الغذائي"
+      ],
+      "wrong": [
+       [
+        "acid rain",
+        "الأمطار الحمضية"
+       ],
+       [
+        "ozone depletion",
+        "استنزاف الأوزون"
+       ],
+       [
+        "desertification",
+        "التصحر"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A species found naturally in only one geographic area is…",
+       "النوع الذي يوجد طبيعيًا في منطقة جغرافية واحدة فقط هو…"
+      ],
+      "a": [
+       "endemic",
+       "مستوطن"
+      ],
+      "wrong": [
+       [
+        "invasive",
+        "غازٍ"
+       ],
+       [
+        "introduced",
+        "مُدخل"
+       ],
+       [
+        "migratory",
+        "مهاجر"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "BIO.G12.GEN.HUMAN_GENETICS": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "In a pedigree, what does a filled-in square represent?",
+       "في سجل النسب، ماذا يمثّل المربع المظلّل؟"
+      ],
+      "a": [
+       "an affected male",
+       "ذكرًا مصابًا"
+      ],
+      "wrong": [
+       [
+        "an affected female",
+        "أنثى مصابة"
+       ],
+       [
+        "an unaffected male",
+        "ذكرًا غير مصاب"
+       ],
+       [
+        "a carrier female",
+        "أنثى حاملة للصفة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A karyotype is…",
+       "الطراز الكروموسومي (الكاريوتايب) هو…"
+      ],
+      "a": [
+       "an image of a person's chromosomes arranged in pairs",
+       "صورة لكروموسومات الشخص مرتبة في أزواج"
+      ],
+      "wrong": [
+       [
+        "a family tree",
+        "شجرة العائلة"
+       ],
+       [
+        "the sequence of bases in one gene",
+        "تسلسل القواعد في جين واحد"
+       ],
+       [
+        "a Punnett square",
+        "مربع بانيت"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the failure of chromosomes to separate properly during meiosis called?",
+       "ماذا يُسمّى فشل الكروموسومات في الانفصال بصورة صحيحة أثناء الانقسام المنصّف؟"
+      ],
+      "a": [
+       "nondisjunction",
+       "عدم الانفصال"
+      ],
+      "wrong": [
+       [
+        "crossing over",
+        "العبور الجيني"
+       ],
+       [
+        "replication",
+        "التضاعف"
+       ],
+       [
+        "transcription",
+        "النسخ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which karyotype shows Turner syndrome?",
+       "أي طراز كروموسومي يدل على متلازمة تيرنر؟"
+      ],
+      "a": [
+       "45, X",
+       "45, X"
+      ],
+      "wrong": [
+       [
+        "47, XXY",
+        "47, XXY"
+       ],
+       [
+        "47, XX, +21",
+        "47, XX, +21"
+       ],
+       [
+        "46, XY",
+        "46, XY"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which karyotype shows Klinefelter syndrome?",
+       "أي طراز كروموسومي يدل على متلازمة كلاينفلتر؟"
+      ],
+      "a": [
+       "47, XXY",
+       "47, XXY"
+      ],
+      "wrong": [
+       [
+        "45, X",
+        "45, X"
+       ],
+       [
+        "47, XX, +21",
+        "47, XX, +21"
+       ],
+       [
+        "46, XX",
+        "46, XX"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How many chromosomes are in a normal human body cell?",
+       "كم كروموسومًا في الخلية الجسمية الطبيعية للإنسان؟"
+      ],
+      "a": [
+       "46",
+       "46"
+      ],
+      "wrong": [
+       [
+        "23",
+        "23"
+       ],
+       [
+        "44",
+        "44"
+       ],
+       [
+        "48",
+        "48"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Two parents without a recessive disorder have a child who has it. The parents must both be…",
+       "أبوان غير مصابين باضطراب متنحٍّ أنجبا طفلًا مصابًا به. لا بد أن يكون كلا الأبوين…"
+      ],
+      "a": [
+       "carriers (heterozygous)",
+       "حاملين للصفة (متغايري الجينات)"
+      ],
+      "wrong": [
+       [
+        "homozygous dominant",
+        "متماثلي الجينات سائدين"
+       ],
+       [
+        "homozygous recessive",
+        "متماثلي الجينات متنحيين"
+       ],
+       [
+        "affected by the disorder",
+        "مصابين بالاضطراب"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Cystic fibrosis is autosomal recessive. Two carriers have a child. What is the probability that the child has cystic fibrosis?",
+       "التليف الكيسي صفة متنحية على كروموسوم جسمي. أنجب أبوان حاملان للصفة طفلًا. ما احتمال إصابة الطفل بالتليف الكيسي؟"
+      ],
+      "a": [
+       "1/4",
+       "1/4"
+      ],
+      "wrong": [
+       [
+        "1/2",
+        "1/2"
+       ],
+       [
+        "3/4",
+        "3/4"
+       ],
+       [
+        "0",
+        "0"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Huntington's disease is autosomal dominant. One parent is heterozygous and the other is unaffected. What is the probability that a child is affected?",
+       "مرض هنتنغتون صفة سائدة على كروموسوم جسمي. أحد الأبوين متغاير الجينات والآخر غير مصاب. ما احتمال إصابة الطفل؟"
+      ],
+      "a": [
+       "1/2",
+       "1/2"
+      ],
+      "wrong": [
+       [
+        "1/4",
+        "1/4"
+       ],
+       [
+        "3/4",
+        "3/4"
+       ],
+       [
+        "1",
+        "1"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "BIO.G12.GEN.GENE_EXPRESSION": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Which codon is the start codon for translation?",
+       "ما كودون البدء في عملية الترجمة؟"
+      ],
+      "a": [
+       "AUG",
+       "AUG"
+      ],
+      "wrong": [
+       [
+        "UAA",
+        "UAA"
+       ],
+       [
+        "UGA",
+        "UGA"
+       ],
+       [
+        "GGG",
+        "GGG"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the tRNA anticodon that pairs with the mRNA codon AUG?",
+       "ما الكودون المضاد في tRNA الذي يرتبط بالكودون AUG في mRNA؟"
+      ],
+      "a": [
+       "UAC",
+       "UAC"
+      ],
+      "wrong": [
+       [
+        "TAC",
+        "TAC"
+       ],
+       [
+        "AUG",
+        "AUG"
+       ],
+       [
+        "CAU",
+        "CAU"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A DNA template strand has the triplet TAC. What mRNA codon is transcribed from it?",
+       "تحتوي السلسلة القالب في DNA على الثلاثية TAC. ما كودون mRNA المنسوخ منها؟"
+      ],
+      "a": [
+       "AUG",
+       "AUG"
+      ],
+      "wrong": [
+       [
+        "ATG",
+        "ATG"
+       ],
+       [
+        "UAC",
+        "UAC"
+       ],
+       [
+        "TAC",
+        "TAC"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The coding region of an mRNA has 300 nucleotides, not counting the stop codon. How many amino acids does it code for?",
+       "تحتوي المنطقة المشفِّرة في جزيء mRNA على 300 نيوكليوتيد دون احتساب كودون التوقف. كم حمضًا أمينيًا تشفّر؟"
+      ],
+      "a": [
+       "100",
+       "100"
+      ],
+      "wrong": [
+       [
+        "300",
+        "300"
+       ],
+       [
+        "900",
+        "900"
+       ],
+       [
+        "150",
+        "150"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which sections are removed from pre-mRNA before it leaves the nucleus?",
+       "ما الأجزاء التي تُزال من mRNA الأولي قبل خروجه من النواة؟"
+      ],
+      "a": [
+       "introns",
+       "الإنترونات"
+      ],
+      "wrong": [
+       [
+        "exons",
+        "الإكسونات"
+       ],
+       [
+        "codons",
+        "الكودونات"
+       ],
+       [
+        "ribosomes",
+        "الرايبوسومات"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which molecule carries amino acids to the ribosome?",
+       "ما الجزيء الذي ينقل الأحماض الأمينية إلى الرايبوسوم؟"
+      ],
+      "a": [
+       "tRNA",
+       "tRNA"
+      ],
+      "wrong": [
+       [
+        "mRNA",
+        "mRNA"
+       ],
+       [
+        "rRNA",
+        "rRNA"
+       ],
+       [
+        "DNA",
+        "DNA"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How many different codons are there in the genetic code?",
+       "كم كودونًا مختلفًا في الشيفرة الوراثية؟"
+      ],
+      "a": [
+       "64",
+       "64"
+      ],
+      "wrong": [
+       [
+        "20",
+        "20"
+       ],
+       [
+        "16",
+        "16"
+       ],
+       [
+        "4",
+        "4"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How many different amino acids are commonly used to build proteins?",
+       "كم حمضًا أمينيًا مختلفًا يُستخدم عادةً في بناء البروتينات؟"
+      ],
+      "a": [
+       "20",
+       "20"
+      ],
+      "wrong": [
+       [
+        "64",
+        "64"
+       ],
+       [
+        "4",
+        "4"
+       ],
+       [
+        "46",
+        "46"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "BIO.G12.GEN.BIOTECH": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Which enzymes cut DNA at specific base sequences?",
+       "ما الإنزيمات التي تقطع DNA عند تسلسلات محددة من القواعد؟"
+      ],
+      "a": [
+       "restriction enzymes",
+       "إنزيمات القطع"
+      ],
+      "wrong": [
+       [
+        "DNA ligase",
+        "إنزيم الربط (الليجيز)"
+       ],
+       [
+        "DNA polymerase",
+        "إنزيم بلمرة DNA"
+       ],
+       [
+        "amylase",
+        "الأميليز"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which enzyme joins pieces of DNA together?",
+       "أي إنزيم يربط قطع DNA معًا؟"
+      ],
+      "a": [
+       "DNA ligase",
+       "إنزيم الربط (الليجيز)"
+      ],
+      "wrong": [
+       [
+        "a restriction enzyme",
+        "إنزيم قطع"
+       ],
+       [
+        "helicase",
+        "إنزيم الهيليكيز"
+       ],
+       [
+        "pepsin",
+        "الببسين"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which technique separates DNA fragments by size?",
+       "أي تقنية تفصل قطع DNA حسب حجمها؟"
+      ],
+      "a": [
+       "gel electrophoresis",
+       "الفصل الكهربائي الهلامي"
+      ],
+      "wrong": [
+       [
+        "the polymerase chain reaction (PCR)",
+        "تفاعل البلمرة المتسلسل (PCR)"
+       ],
+       [
+        "cloning",
+        "الاستنساخ"
+       ],
+       [
+        "karyotyping",
+        "تحضير الطراز الكروموسومي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In gel electrophoresis, smaller DNA fragments…",
+       "في الفصل الكهربائي الهلامي، قطع DNA الأصغر…"
+      ],
+      "a": [
+       "move farther from the wells",
+       "تتحرك مسافة أبعد عن الآبار"
+      ],
+      "wrong": [
+       [
+        "move a shorter distance",
+        "تتحرك مسافة أقصر"
+       ],
+       [
+        "move the same distance as large fragments",
+        "تتحرك المسافة نفسها التي تتحركها القطع الكبيرة"
+       ],
+       [
+        "do not move",
+        "لا تتحرك"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The polymerase chain reaction (PCR) is used to…",
+       "يُستخدم تفاعل البلمرة المتسلسل (PCR) من أجل…"
+      ],
+      "a": [
+       "make many copies of a piece of DNA",
+       "عمل نسخ كثيرة من قطعة DNA"
+      ],
+      "wrong": [
+       [
+        "cut DNA into fragments",
+        "قطع DNA إلى أجزاء"
+       ],
+       [
+        "separate proteins by size",
+        "فصل البروتينات حسب حجمها"
+       ],
+       [
+        "join DNA fragments",
+        "ربط قطع DNA"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which small circular DNA molecule from bacteria is often used as a vector?",
+       "ما جزيء DNA الحلقي الصغير في البكتيريا الذي يُستخدم غالبًا ناقلًا؟"
+      ],
+      "a": [
+       "a plasmid",
+       "البلازميد"
+      ],
+      "wrong": [
+       [
+        "a ribosome",
+        "الرايبوسوم"
+       ],
+       [
+        "a mitochondrion",
+        "الميتوكوندريا"
+       ],
+       [
+        "a centromere",
+        "القطعة المركزية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Bacteria engineered to make human insulin are an example of…",
+       "البكتيريا المعدّلة لإنتاج الإنسولين البشري مثال على…"
+      ],
+      "a": [
+       "recombinant DNA technology",
+       "تقنية DNA المعاد تركيبه"
+      ],
+      "wrong": [
+       [
+        "natural selection",
+        "الانتخاب الطبيعي"
+       ],
+       [
+        "mitosis",
+        "الانقسام المتساوي"
+       ],
+       [
+        "selective breeding",
+        "التهجين الانتقائي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "An organism that contains genes from another species is…",
+       "المخلوق الذي يحتوي على جينات من نوع آخر هو…"
+      ],
+      "a": [
+       "transgenic",
+       "مخلوق مُعدّل وراثيًا (عابر للجينات)"
+      ],
+      "wrong": [
+       [
+        "a clone",
+        "نسخة مستنسخة"
+       ],
+       [
+        "a hybrid of two breeds",
+        "هجين بين سلالتين"
+       ],
+       [
+        "haploid",
+        "أحادي المجموعة الكروموسومية"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,663 @@
+{
+ "_note": "Généré par scripts/align_bank_gcc.py depuis le dataset GCC K-12 (12–14 déc. 2026). origin = official | third_party : seules les références officielles s'affichent aux écoles.",
+ "competencies": {
+  "PHY.G9.MEAS.SI_UNITS": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 9,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00304",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "PHY.G9.MECH.MOTION": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 9,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00305",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "PHY.G9.MECH.ACCELERATION": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 9,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00306",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "PHY.G9.MECH.NEWTON": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 9,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00307",
+      "kind": "unit"
+     },
+     {
+      "grade": 9,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00308",
+      "kind": "unit"
+     },
+     {
+      "grade": 9,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000797",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "PHY.G9.MECH.WEIGHT_THIRD_LAW": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 9,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000798",
+      "kind": "lesson"
+     },
+     {
+      "grade": 9,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000799",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "PHY.G9.WAVES.VIBRATIONS": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 9,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00309",
+      "kind": "unit"
+     },
+     {
+      "grade": 9,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00310",
+      "kind": "unit"
+     },
+     {
+      "grade": 9,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000803",
+      "kind": "lesson"
+     },
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00392",
+      "kind": "unit"
+     },
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000945",
+      "kind": "lesson"
+     },
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000952",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "PHY.G10.WAVES.SOUND": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00392",
+      "kind": "unit"
+     },
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000944",
+      "kind": "lesson"
+     },
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000945",
+      "kind": "lesson"
+     },
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000953",
+      "kind": "lesson"
+     },
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000955",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "PHY.G10.OPTICS.REFLECTION": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00390",
+      "kind": "unit"
+     },
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000937",
+      "kind": "lesson"
+     },
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000942",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "PHY.G10.OPTICS.REFRACTION": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00390",
+      "kind": "unit"
+     },
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000947",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "PHY.G10.ELEC.STATIC": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00394",
+      "kind": "unit"
+     },
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000958",
+      "kind": "lesson"
+     },
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000961",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "PHY.G10.ELEC.CIRCUITS": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00394",
+      "kind": "unit"
+     },
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000964",
+      "kind": "lesson"
+     },
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000967",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "PHY.G10.ELEC.MAGNETISM": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00394",
+      "kind": "unit"
+     },
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000949",
+      "kind": "lesson"
+     },
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000959",
+      "kind": "lesson"
+     },
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000970",
+      "kind": "lesson"
+     },
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000973",
+      "kind": "lesson"
+     },
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000976",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "PHY.G11.MECH.PROJECTILE": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 11,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00465",
+      "kind": "unit"
+     },
+     {
+      "grade": 11,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00467",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "PHY.G11.MECH.WORK_ENERGY": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 11,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00463",
+      "kind": "unit"
+     },
+     {
+      "grade": 11,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00471",
+      "kind": "unit"
+     },
+     {
+      "grade": 11,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00481",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "PHY.G11.MECH.ENERGY_CONSERVATION": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 11,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00468",
+      "kind": "unit"
+     },
+     {
+      "grade": 11,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00472",
+      "kind": "unit"
+     },
+     {
+      "grade": 11,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00482",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "PHY.G11.MECH.MOMENTUM": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 11,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00466",
+      "kind": "unit"
+     },
+     {
+      "grade": 11,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00473",
+      "kind": "unit"
+     },
+     {
+      "grade": 11,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00483",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "PHY.G11.MECH.CIRCULAR_GRAVITY": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 11,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00474",
+      "kind": "unit"
+     },
+     {
+      "grade": 11,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00477",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "PHY.G11.MECH.ROTATION": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 11,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00475",
+      "kind": "unit"
+     },
+     {
+      "grade": 11,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00476",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "PHY.G12.ELEC.CHARGE": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001198",
+      "kind": "lesson"
+     },
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001213",
+      "kind": "lesson"
+     },
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001214",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "PHY.G12.ELEC.COULOMB": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001199",
+      "kind": "lesson"
+     },
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001200",
+      "kind": "lesson"
+     },
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001215",
+      "kind": "lesson"
+     },
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001216",
+      "kind": "lesson"
+     },
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001217",
+      "kind": "lesson"
+     },
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001219",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "PHY.G12.OPTICS.MIRRORS_LENSES": {
+   "term": 1,
+   "countries": {}
+  },
+  "PHY.G12.OPTICS.WAVE_NATURE": {
+   "term": 1,
+   "countries": {}
+  },
+  "PHY.G12.THERMO.THERMAL_ENERGY": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 12,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00513",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "PHY.G12.THERMO.FLUIDS": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 12,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00514",
+      "kind": "unit"
+     }
+    ]
+   }
+  }
+ }
+}

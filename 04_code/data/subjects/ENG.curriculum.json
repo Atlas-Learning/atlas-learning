@@ -1,0 +1,657 @@
+{
+ "_note": "Généré par scripts/align_bank_gcc.py depuis le dataset GCC K-12 (12–14 déc. 2026). origin = official | third_party : seules les références officielles s'affichent aux écoles.",
+ "competencies": {
+  "ENG.K.PHONICS.LETTERS": {
+   "term": 1,
+   "countries": {}
+  },
+  "ENG.K.PHONICS.INITIAL": {
+   "term": 1,
+   "countries": {}
+  },
+  "ENG.K.PHONICS.ALPHABET": {
+   "term": 2,
+   "countries": {}
+  },
+  "ENG.K.VOCAB.WORDS": {
+   "term": 2,
+   "countries": {}
+  },
+  "ENG.G1.PHONICS.CVC": {
+   "term": 1,
+   "countries": {}
+  },
+  "ENG.G1.GRAMMAR.PRONOUNS": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000035",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ENG.G1.GRAMMAR.BE": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000040",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ENG.G1.GRAMMAR.DEMONSTRATIVES": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000045",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ENG.G2.PHONICS.DIGRAPHS": {
+   "term": 1,
+   "countries": {}
+  },
+  "ENG.G2.VOCAB.SIGHT": {
+   "term": 1,
+   "countries": {}
+  },
+  "ENG.G2.GRAMMAR.PLURALS": {
+   "term": 2,
+   "countries": {}
+  },
+  "ENG.G2.WRITING.CAPITALS": {
+   "term": 2,
+   "countries": {}
+  },
+  "ENG.G3.GRAMMAR.PRESENT": {
+   "term": 1,
+   "countries": {}
+  },
+  "ENG.G3.GRAMMAR.PAST": {
+   "term": 2,
+   "countries": {}
+  },
+  "ENG.G3.VOCAB.OPPOSITES": {
+   "term": 1,
+   "countries": {}
+  },
+  "ENG.G3.READING.DETAIL": {
+   "term": 2,
+   "countries": {}
+  },
+  "ENG.G4.GRAMMAR.POS": {
+   "term": 1,
+   "countries": {}
+  },
+  "ENG.G4.GRAMMAR.CONTINUOUS": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 5,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000260",
+      "kind": "lesson"
+     },
+     {
+      "grade": 5,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000281",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ENG.G4.VOCAB.SYNONYMS": {
+   "term": 2,
+   "countries": {}
+  },
+  "ENG.G4.READING.MAINIDEA": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 5,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000247",
+      "kind": "lesson"
+     },
+     {
+      "grade": 5,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000256",
+      "kind": "lesson"
+     },
+     {
+      "grade": 5,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000265",
+      "kind": "lesson"
+     },
+     {
+      "grade": 5,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000277",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ENG.G5.GRAMMAR.FREQUENCY": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 5,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000260",
+      "kind": "lesson"
+     },
+     {
+      "grade": 5,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000269",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ENG.G5.GRAMMAR.THEREIS": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 5,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000252",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ENG.G5.WRITING.APOSTROPHE": {
+   "term": 2,
+   "countries": {}
+  },
+  "ENG.G5.READING.INFERENCE": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 5,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000247",
+      "kind": "lesson"
+     },
+     {
+      "grade": 5,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000256",
+      "kind": "lesson"
+     },
+     {
+      "grade": 5,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000265",
+      "kind": "lesson"
+     },
+     {
+      "grade": 5,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000277",
+      "kind": "lesson"
+     },
+     {
+      "grade": 6,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000397",
+      "kind": "lesson"
+     },
+     {
+      "grade": 6,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000438",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ENG.G6.GRAMMAR.COMPARE": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 6,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000410",
+      "kind": "lesson"
+     },
+     {
+      "grade": 6,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000411",
+      "kind": "lesson"
+     },
+     {
+      "grade": 6,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000432",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ENG.G6.GRAMMAR.QUESTIONS": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 6,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000401",
+      "kind": "lesson"
+     },
+     {
+      "grade": 6,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000402",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ENG.G6.GRAMMAR.MODALS": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 6,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000409",
+      "kind": "lesson"
+     },
+     {
+      "grade": 6,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000422",
+      "kind": "lesson"
+     },
+     {
+      "grade": 6,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000423",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ENG.G6.GRAMMAR.ADVERBS": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 6,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000421",
+      "kind": "lesson"
+     },
+     {
+      "grade": 5,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000269",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ENG.G6.READING.TEXTTYPES": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 6,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000405",
+      "kind": "lesson"
+     },
+     {
+      "grade": 6,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000417",
+      "kind": "lesson"
+     },
+     {
+      "grade": 6,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000428",
+      "kind": "lesson"
+     },
+     {
+      "grade": 6,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000429",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ENG.G7.GRAMMAR.PASTNEG": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 7,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000575",
+      "kind": "lesson"
+     },
+     {
+      "grade": 7,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000579",
+      "kind": "lesson"
+     },
+     {
+      "grade": 7,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000587",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ENG.G7.GRAMMAR.RELATIVE": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 7,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000591",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ENG.G7.GRAMMAR.PREPOSITIONS": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 7,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000584",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ENG.G7.READING.CONTEXT": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 7,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000573",
+      "kind": "lesson"
+     },
+     {
+      "grade": 7,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000581",
+      "kind": "lesson"
+     },
+     {
+      "grade": 7,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000589",
+      "kind": "lesson"
+     },
+     {
+      "grade": 6,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000397",
+      "kind": "lesson"
+     },
+     {
+      "grade": 6,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000438",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ENG.G8.GRAMMAR.PERFECT": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 7,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000579",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ENG.G8.GRAMMAR.PASTCONT": {
+   "term": 1,
+   "countries": {}
+  },
+  "ENG.G8.GRAMMAR.VERBPATTERNS": {
+   "term": 2,
+   "countries": {}
+  },
+  "ENG.G8.VOCAB.AFFIXES": {
+   "term": 2,
+   "countries": {}
+  },
+  "ENG.G8.READING.PURPOSE": {
+   "term": 3,
+   "countries": {
+    "AE": [
+     {
+      "grade": 7,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000573",
+      "kind": "lesson"
+     },
+     {
+      "grade": 7,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000581",
+      "kind": "lesson"
+     },
+     {
+      "grade": 7,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000589",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ENG.G9.GRAMMAR.PASSIVE": {
+   "term": 1,
+   "countries": {}
+  },
+  "ENG.G9.GRAMMAR.CONDITIONALS": {
+   "term": 1,
+   "countries": {}
+  },
+  "ENG.G9.GRAMMAR.CONNECTORS": {
+   "term": 2,
+   "countries": {}
+  },
+  "ENG.G9.VOCAB.PHRASAL": {
+   "term": 2,
+   "countries": {}
+  },
+  "ENG.G10.GRAMMAR.REPORTED": {
+   "term": 1,
+   "countries": {}
+  },
+  "ENG.G10.GRAMMAR.HYPOTHETICAL": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 9,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000774",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ENG.G10.LIT.FIGURATIVE": {
+   "term": 1,
+   "countries": {}
+  },
+  "ENG.G10.READING.STRUCTURE": {
+   "term": 2,
+   "countries": {}
+  },
+  "ENG.G11.GRAMMAR.CONDITIONAL3": {
+   "term": 1,
+   "countries": {}
+  },
+  "ENG.G11.GRAMMAR.MODALPERFECT": {
+   "term": 2,
+   "countries": {}
+  },
+  "ENG.G11.LIT.SOUNDDEVICES": {
+   "term": 1,
+   "countries": {}
+  },
+  "ENG.G11.WRITING.REGISTER": {
+   "term": 2,
+   "countries": {}
+  },
+  "ENG.G12.GRAMMAR.INVERSION": {
+   "term": 1,
+   "countries": {}
+  },
+  "ENG.G12.GRAMMAR.PARTICIPLE": {
+   "term": 1,
+   "countries": {}
+  },
+  "ENG.G12.READING.RHETORIC": {
+   "term": 2,
+   "countries": {}
+  },
+  "ENG.G12.LIT.NARRATIVE": {
+   "term": 2,
+   "countries": {}
+  }
+ }
+}

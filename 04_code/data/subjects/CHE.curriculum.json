@@ -1,0 +1,588 @@
+{
+ "_note": "Généré par scripts/align_bank_gcc.py depuis le dataset GCC K-12 (12–14 déc. 2026). origin = official | third_party : seules les références officielles s'affichent aux écoles.",
+ "competencies": {
+  "CHE.G10.ATOM.ELECTRONS": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00325",
+      "kind": "unit"
+     },
+     {
+      "grade": 10,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00329",
+      "kind": "unit"
+     },
+     {
+      "grade": 11,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00418",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "CHE.G10.ATOM.PERIODIC": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00326",
+      "kind": "unit"
+     },
+     {
+      "grade": 10,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00330",
+      "kind": "unit"
+     },
+     {
+      "grade": 11,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00419",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "CHE.G10.BOND.IONIC": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00327",
+      "kind": "unit"
+     },
+     {
+      "grade": 10,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00331",
+      "kind": "unit"
+     },
+     {
+      "grade": 11,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00420",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "CHE.G10.BOND.COVALENT": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00328",
+      "kind": "unit"
+     },
+     {
+      "grade": 10,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00332",
+      "kind": "unit"
+     },
+     {
+      "grade": 11,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00421",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "CHE.G10.REACT.REACTIONS": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 10,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00333",
+      "kind": "unit"
+     },
+     {
+      "grade": 11,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00422",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "CHE.G10.STOICH.MOLE": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 10,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00334",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "CHE.G11.STOICH.STOICHIOMETRY": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 11,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00428",
+      "kind": "unit"
+     },
+     {
+      "grade": 10,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00335",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "CHE.G11.SOL.SOLUTIONS": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 11,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00429",
+      "kind": "unit"
+     },
+     {
+      "grade": 10,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00338",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "CHE.G11.MATTER.GASES": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 10,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00336",
+      "kind": "unit"
+     },
+     {
+      "grade": 10,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00337",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "CHE.G11.REDOX.REDOX": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 11,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00424",
+      "kind": "unit"
+     },
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00498",
+      "kind": "unit"
+     },
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001151",
+      "kind": "lesson"
+     },
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001152",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "CHE.G11.ORG.HYDROCARBONS": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 11,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00426",
+      "kind": "unit"
+     },
+     {
+      "grade": 11,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00427",
+      "kind": "unit"
+     },
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00501",
+      "kind": "unit"
+     },
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001160",
+      "kind": "lesson"
+     },
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001161",
+      "kind": "lesson"
+     },
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001162",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "CHE.G11.ORG.FUNCTIONAL_GROUPS": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 11,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00427",
+      "kind": "unit"
+     },
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00502",
+      "kind": "unit"
+     },
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001166",
+      "kind": "lesson"
+     },
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001167",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "CHE.G12.ACID.ACIDS_BASES": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00497",
+      "kind": "unit"
+     },
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001147",
+      "kind": "lesson"
+     },
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001148",
+      "kind": "lesson"
+     },
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001149",
+      "kind": "lesson"
+     },
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001150",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "CHE.G12.EQUIL.EQUILIBRIUM": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00496",
+      "kind": "unit"
+     },
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001144",
+      "kind": "lesson"
+     },
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001145",
+      "kind": "lesson"
+     },
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001146",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "CHE.G12.THERMO.ENERGY": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00495",
+      "kind": "unit"
+     },
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001141",
+      "kind": "lesson"
+     },
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001142",
+      "kind": "lesson"
+     },
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001143",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "CHE.G12.ELECTRO.CELLS": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00499",
+      "kind": "unit"
+     },
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001153",
+      "kind": "lesson"
+     },
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001154",
+      "kind": "lesson"
+     },
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001155",
+      "kind": "lesson"
+     },
+     {
+      "grade": 11,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00425",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "CHE.G12.NUCLEAR.NUCLEAR": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00500",
+      "kind": "unit"
+     },
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001156",
+      "kind": "lesson"
+     },
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001157",
+      "kind": "lesson"
+     },
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001158",
+      "kind": "lesson"
+     },
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001159",
+      "kind": "lesson"
+     }
+    ]
+   }
+  }
+ }
+}

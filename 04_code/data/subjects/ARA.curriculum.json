@@ -1,0 +1,466 @@
+{
+ "_note": "Généré par scripts/align_bank_gcc.py depuis le dataset GCC K-12 (12–14 déc. 2026). origin = official | third_party : seules les références officielles s'affichent aux écoles.",
+ "competencies": {
+  "ARA.K.LETTERS.NAMES": {
+   "term": 1,
+   "countries": {}
+  },
+  "ARA.K.LETTERS.INITIAL": {
+   "term": 2,
+   "countries": {}
+  },
+  "ARA.K.LETTERS.ORDER": {
+   "term": 2,
+   "countries": {}
+  },
+  "ARA.K.LETTERS.DOTS": {
+   "term": 3,
+   "countries": {}
+  },
+  "ARA.G1.LETTERS.POSITION": {
+   "term": 1,
+   "countries": {}
+  },
+  "ARA.G1.SPELLING.SHORTVOWELS": {
+   "term": 1,
+   "countries": {}
+  },
+  "ARA.G1.SPELLING.LONGVOWELS": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000001",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ARA.G1.SPELLING.SUKUNSHADDA": {
+   "term": 3,
+   "countries": {}
+  },
+  "ARA.G2.SPELLING.TANWEEN": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 2,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000086",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ARA.G2.SPELLING.TAA": {
+   "term": 2,
+   "countries": {}
+  },
+  "ARA.G2.GRAMMAR.WORDTYPES": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 2,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000085",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ARA.G2.GRAMMAR.VERBTENSE": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 2,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000091",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ARA.G3.SPELLING.SUNMOON": {
+   "term": 1,
+   "countries": {}
+  },
+  "ARA.G3.GRAMMAR.NUMBER": {
+   "term": 1,
+   "countries": {}
+  },
+  "ARA.G3.GRAMMAR.PRONOUNS": {
+   "term": 2,
+   "countries": {}
+  },
+  "ARA.G3.GRAMMAR.DEMONSTRATIVES": {
+   "term": 3,
+   "countries": {}
+  },
+  "ARA.G4.GRAMMAR.VERBS3": {
+   "term": 1,
+   "countries": {}
+  },
+  "ARA.G4.GRAMMAR.PHRASE": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 4,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000149",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ARA.G4.GRAMMAR.SENTENCETYPE": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 4,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000163",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ARA.G4.VOCAB.ROOTS": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 4,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000140",
+      "kind": "lesson"
+     },
+     {
+      "grade": 4,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000146",
+      "kind": "lesson"
+     },
+     {
+      "grade": 4,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000181",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ARA.G5.GRAMMAR.SUBJPRED": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 5,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000246",
+      "kind": "lesson"
+     },
+     {
+      "grade": 4,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000163",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ARA.G5.GRAMMAR.RELATIVE": {
+   "term": 2,
+   "countries": {}
+  },
+  "ARA.G5.GRAMMAR.FAEL": {
+   "term": 2,
+   "countries": {}
+  },
+  "ARA.G5.VOCAB.SYNANT": {
+   "term": 3,
+   "countries": {}
+  },
+  "ARA.G6.GRAMMAR.KANA": {
+   "term": 1,
+   "countries": {}
+  },
+  "ARA.G6.GRAMMAR.INNA": {
+   "term": 2,
+   "countries": {}
+  },
+  "ARA.G6.GRAMMAR.NAAT": {
+   "term": 2,
+   "countries": {}
+  },
+  "ARA.G6.SPELLING.HAMZAWASL": {
+   "term": 1,
+   "countries": {}
+  },
+  "ARA.G7.GRAMMAR.HAL": {
+   "term": 1,
+   "countries": {}
+  },
+  "ARA.G7.GRAMMAR.TAMYIZ": {
+   "term": 2,
+   "countries": {}
+  },
+  "ARA.G7.SPELLING.MIDHAMZA": {
+   "term": 2,
+   "countries": {}
+  },
+  "ARA.G7.MORPH.VERBTYPES": {
+   "term": 3,
+   "countries": {}
+  },
+  "ARA.G8.GRAMMAR.FIVENOUNS": {
+   "term": 1,
+   "countries": {}
+  },
+  "ARA.G8.GRAMMAR.DUALPLURAL": {
+   "term": 1,
+   "countries": {}
+  },
+  "ARA.G8.GRAMMAR.OBJECTS": {
+   "term": 2,
+   "countries": {}
+  },
+  "ARA.G8.SPELLING.FINALHAMZA": {
+   "term": 3,
+   "countries": {}
+  },
+  "ARA.G9.MORPH.MIZAN": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 9,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000757",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ARA.G9.MORPH.PARTICIPLES": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 9,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000758",
+      "kind": "lesson"
+     },
+     {
+      "grade": 9,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000759",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ARA.G9.RHETORIC.TASHBIH": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 9,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000760",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ARA.G9.GRAMMAR.MABNI": {
+   "term": 3,
+   "countries": {}
+  },
+  "ARA.G10.GRAMMAR.FIVEVERBS": {
+   "term": 1,
+   "countries": {}
+  },
+  "ARA.G10.GRAMMAR.MAMNU": {
+   "term": 2,
+   "countries": {}
+  },
+  "ARA.G10.GRAMMAR.PRONOUNCASE": {
+   "term": 3,
+   "countries": {
+    "AE": [
+     {
+      "grade": 10,
+      "term": 3,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000844",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ARA.G10.GRAMMAR.TAQDIM": {
+   "term": 3,
+   "countries": {
+    "AE": [
+     {
+      "grade": 10,
+      "term": 3,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000846",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ARA.G10.RHETORIC.ISTIARA": {
+   "term": 2,
+   "countries": {}
+  },
+  "ARA.G11.RHETORIC.KINAYA": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 11,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001027",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ARA.G11.MORPH.DERIVED": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 11,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001024",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ARA.G11.GRAMMAR.KADA": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 11,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001032",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ARA.G11.GRAMMAR.BADAL": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 11,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001030",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ARA.G11.GRAMMAR.NIDA": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 11,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001031",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ARA.G12.GRAMMAR.SHART": {
+   "term": 1,
+   "countries": {}
+  },
+  "ARA.G12.GRAMMAR.STYLES": {
+   "term": 2,
+   "countries": {}
+  },
+  "ARA.G12.RHETORIC.BADI": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 11,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001029",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ARA.G12.PROSODY.METERS": {
+   "term": 3,
+   "countries": {}
+  },
+  "ARA.G12.VOCAB.LEXICON": {
+   "term": 1,
+   "countries": {}
+  }
+ }
+}

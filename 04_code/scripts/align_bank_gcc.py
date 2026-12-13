@@ -53,6 +53,16 @@ DATASET_SUBJECTS = {"SCI": {"SCI", "PHY", "CHE", "BIO", "ESS"}, "MATH": {"MAT"},
                     "SOC": {"SOC", "CIV"}}
 
 
+_STOP = {"the", "and", "with", "from", "that", "this", "their", "about", "into", "using", "use", "know", "tell",
+         "what", "how", "they", "them", "for", "are", "can", "its", "when", "why", "who", "simple", "basic"}
+
+
+def _words(text: str) -> set:
+    import re
+    return {w[:-1] if w.endswith("s") and len(w) > 4 else w
+            for w in re.findall(r"[a-z]+", (text or "").lower()) if len(w) > 3 and w not in _STOP}
+
+
 def rows(d: Path, name: str):
     with open(d / name, encoding="utf-8-sig") as f:
         return list(csv.DictReader(f))
@@ -81,6 +91,7 @@ def main() -> None:
     keep = (lambda r: r["subject_id"] in subjects and (countries is None or r["country_id"] in countries))
     units = [u for u in rows(d, "units.csv") if keep(u)]
     lessons = [x for x in rows(d, "lessons.csv") if keep(x)]
+    outcomes = [o for o in rows(d, "learning_outcomes.csv") if keep(o)]
     out, unmatched = {}, []
     for c in bank["competencies"]:
         kws = c.get("keywords_ar") or []
@@ -105,6 +116,17 @@ def main() -> None:
                                               "kind": "unit" if src is units else "lesson"})
                 if r["term"].isdigit() and r["grade_num"] == g:
                     terms[int(r["term"])] += 1
+        # Objectifs officiels (cadre IA des Émirats, `learning_outcomes.csv`, en anglais) : même
+        # classe, au moins deux mots porteurs en commun avec le libellé anglais de la compétence.
+        if not refs and outcomes:
+            words = _words(c.get("label_en", ""))
+            for r in outcomes:
+                gnum = r["grade_num"] or ("0" if r.get("grade_band") == "KG" else "")
+                if gnum != g or len(words & _words(r["learning_outcome"])) < 2:
+                    continue
+                refs[r["country_id"]].append({"grade": int(g), "term": None,
+                                              "title": r["learning_outcome"][:160] if r["source_origin"] == "official" else None,
+                                              "origin": r["source_origin"], "ref": r["lo_id"], "kind": "outcome"})
         if not refs:
             unmatched.append(c["code"])
         for k in refs:   # la classe visée d'abord

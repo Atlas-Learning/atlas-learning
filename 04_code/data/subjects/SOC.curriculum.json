@@ -1,0 +1,1684 @@
+{
+ "_note": "Généré par scripts/align_bank_gcc.py depuis le dataset GCC K-12 (12–14 déc. 2026). origin = official | third_party : seules les références officielles s'affichent aux écoles.",
+ "competencies": {
+  "SOC.K.NATIONAL.SYMBOLS": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00020",
+      "kind": "unit"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000080",
+      "kind": "lesson"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000081",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SOC.K.COMMUNITY.FAMILY": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00003",
+      "kind": "unit"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00019",
+      "kind": "unit"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000030",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SOC.K.COMMUNITY.HELPERS": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000025",
+      "kind": "lesson"
+     },
+     {
+      "grade": 1,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00021",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "SOC.K.MORAL.KINDNESS": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000026",
+      "kind": "lesson"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000028",
+      "kind": "lesson"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000029",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SOC.G1.NATIONAL.EMIRATES": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00020",
+      "kind": "unit"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000078",
+      "kind": "lesson"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000079",
+      "kind": "lesson"
+     },
+     {
+      "grade": 2,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000105",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SOC.G1.NATIONAL.OCCASIONS": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000080",
+      "kind": "lesson"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000081",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SOC.G1.COMMUNITY.FAMILY_NEIGHBOURS": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00003",
+      "kind": "unit"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00019",
+      "kind": "unit"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000077",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SOC.G1.ECONOMICS.JOBS_TRANSPORT": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 1,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00021",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "SOC.G1.MORAL.FAIRNESS": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00002",
+      "kind": "unit"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000027",
+      "kind": "lesson"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000028",
+      "kind": "lesson"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000031",
+      "kind": "lesson"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000032",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SOC.G2.HISTORY.BEFORE_UNION": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 2,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00064",
+      "kind": "unit"
+     },
+     {
+      "grade": 2,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000104",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SOC.G2.NATIONAL.UNION": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 2,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00064",
+      "kind": "unit"
+     },
+     {
+      "grade": 2,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000105",
+      "kind": "lesson"
+     },
+     {
+      "grade": 2,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000106",
+      "kind": "lesson"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000079",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SOC.G2.GEOGRAPHY.CONTINENTS": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 2,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00062",
+      "kind": "unit"
+     },
+     {
+      "grade": 2,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000100",
+      "kind": "lesson"
+     },
+     {
+      "grade": 2,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000101",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SOC.G2.MAP.DIRECTIONS": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 2,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000100",
+      "kind": "lesson"
+     },
+     {
+      "grade": 2,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000102",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SOC.G3.NATIONAL.HERITAGE": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 3,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00118",
+      "kind": "unit"
+     },
+     {
+      "grade": 4,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00159",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "SOC.G3.GEOGRAPHY.ENVIRONMENT": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 3,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00117",
+      "kind": "unit"
+     },
+     {
+      "grade": 4,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000211",
+      "kind": "lesson"
+     },
+     {
+      "grade": 4,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000236",
+      "kind": "lesson"
+     },
+     {
+      "grade": 4,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000237",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SOC.G3.GEOGRAPHY.CLIMATE": {
+   "term": 3,
+   "countries": {
+    "AE": [
+     {
+      "grade": 3,
+      "term": 3,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000139",
+      "kind": "lesson"
+     },
+     {
+      "grade": 4,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000238",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SOC.G3.MAP.KEY": {
+   "term": 2,
+   "countries": {}
+  },
+  "SOC.G3.ECONOMICS.NEEDS_WANTS": {
+   "term": 3,
+   "countries": {
+    "AE": [
+     {
+      "grade": 3,
+      "term": 3,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000136",
+      "kind": "lesson"
+     },
+     {
+      "grade": 3,
+      "term": 3,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000137",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SOC.G4.HISTORY.BEFORE_UNION": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 4,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00157",
+      "kind": "unit"
+     },
+     {
+      "grade": 4,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000240",
+      "kind": "lesson"
+     },
+     {
+      "grade": 4,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000241",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SOC.G4.GEOGRAPHY.UAE_LOCATION": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 4,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00156",
+      "kind": "unit"
+     },
+     {
+      "grade": 4,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000235",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SOC.G4.MAP.LATLONG": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 4,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000234",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SOC.G4.GEOGRAPHY.LANDFORMS": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 4,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000236",
+      "kind": "lesson"
+     },
+     {
+      "grade": 4,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000237",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SOC.G4.MORAL.EMPATHY": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 4,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00124",
+      "kind": "unit"
+     },
+     {
+      "grade": 4,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000186",
+      "kind": "lesson"
+     },
+     {
+      "grade": 4,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000198",
+      "kind": "lesson"
+     },
+     {
+      "grade": 4,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000201",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SOC.G5.HISTORY.ANCIENT_UAE": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 5,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00181",
+      "kind": "unit"
+     },
+     {
+      "grade": 5,
+      "term": 3,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000317",
+      "kind": "lesson"
+     },
+     {
+      "grade": 4,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00159",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "SOC.G5.HISTORY.MUSLIM_SCHOLARS": {
+   "term": 3,
+   "countries": {
+    "AE": [
+     {
+      "grade": 5,
+      "term": 3,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000315",
+      "kind": "lesson"
+     },
+     {
+      "grade": 5,
+      "term": 3,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000319",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SOC.G5.CIVICS.UNION_SPIRIT": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 5,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00182",
+      "kind": "unit"
+     },
+     {
+      "grade": 4,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000241",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SOC.G5.GEOGRAPHY.VEGETATION": {
+   "term": 3,
+   "countries": {
+    "AE": [
+     {
+      "grade": 5,
+      "term": 3,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000316",
+      "kind": "lesson"
+     },
+     {
+      "grade": 4,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000238",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SOC.G6.HISTORY.ERAS": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 6,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00222",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "SOC.G6.CIVICS.CITIZENSHIP": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 6,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00223",
+      "kind": "unit"
+     },
+     {
+      "grade": 7,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00258",
+      "kind": "unit"
+     },
+     {
+      "grade": 7,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000548",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SOC.G6.MAP.GEO_SOURCES": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 6,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00224",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "SOC.G6.ECONOMICS.BUDGET": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 7,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000563",
+      "kind": "lesson"
+     },
+     {
+      "grade": 7,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000564",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SOC.G6.GEOGRAPHY.GCC": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 7,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00255",
+      "kind": "unit"
+     },
+     {
+      "grade": 7,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00256",
+      "kind": "unit"
+     },
+     {
+      "grade": 7,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00257",
+      "kind": "unit"
+     },
+     {
+      "grade": 7,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000621",
+      "kind": "lesson"
+     },
+     {
+      "grade": 7,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000622",
+      "kind": "lesson"
+     },
+     {
+      "grade": 7,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000623",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SOC.G7.GEOGRAPHY.ARABIAN_PENINSULA": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 7,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00255",
+      "kind": "unit"
+     },
+     {
+      "grade": 7,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00256",
+      "kind": "unit"
+     },
+     {
+      "grade": 7,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00257",
+      "kind": "unit"
+     },
+     {
+      "grade": 7,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000620",
+      "kind": "lesson"
+     },
+     {
+      "grade": 7,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000621",
+      "kind": "lesson"
+     },
+     {
+      "grade": 7,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000622",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SOC.G7.HISTORY.ARABIA_ISLAM": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 7,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00257",
+      "kind": "unit"
+     },
+     {
+      "grade": 7,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000623",
+      "kind": "lesson"
+     },
+     {
+      "grade": 7,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000624",
+      "kind": "lesson"
+     },
+     {
+      "grade": 7,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000626",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SOC.G7.MAP.GIS_GPS": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 7,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000631",
+      "kind": "lesson"
+     },
+     {
+      "grade": 7,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000634",
+      "kind": "lesson"
+     },
+     {
+      "grade": 7,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000637",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SOC.G7.MORAL.DIGITAL": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 7,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00236",
+      "kind": "unit"
+     },
+     {
+      "grade": 7,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000569",
+      "kind": "lesson"
+     },
+     {
+      "grade": 7,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000570",
+      "kind": "lesson"
+     },
+     {
+      "grade": 7,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000571",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SOC.G7.CIVICS.NATIONAL_IDENTITY": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 7,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00258",
+      "kind": "unit"
+     },
+     {
+      "grade": 7,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000628",
+      "kind": "lesson"
+     },
+     {
+      "grade": 7,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000629",
+      "kind": "lesson"
+     },
+     {
+      "grade": 7,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000630",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SOC.G8.HISTORY.ISLAMIC_STATES": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 8,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000736",
+      "kind": "lesson"
+     },
+     {
+      "grade": 8,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000737",
+      "kind": "lesson"
+     },
+     {
+      "grade": 8,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000738",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SOC.G8.ECONOMICS.DIVERSIFICATION": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 8,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00281",
+      "kind": "unit"
+     },
+     {
+      "grade": 8,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000740",
+      "kind": "lesson"
+     },
+     {
+      "grade": 8,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000741",
+      "kind": "lesson"
+     },
+     {
+      "grade": 8,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000742",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SOC.G8.CIVICS.GOVERNANCE": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 8,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000651",
+      "kind": "lesson"
+     },
+     {
+      "grade": 8,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000652",
+      "kind": "lesson"
+     },
+     {
+      "grade": 8,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000655",
+      "kind": "lesson"
+     },
+     {
+      "grade": 8,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000658",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SOC.G8.MORAL.DIVERSITY": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 8,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00266",
+      "kind": "unit"
+     },
+     {
+      "grade": 8,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00269",
+      "kind": "unit"
+     },
+     {
+      "grade": 8,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000642",
+      "kind": "lesson"
+     },
+     {
+      "grade": 8,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000645",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SOC.G9.GEOGRAPHY.ARAB_WORLD": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 9,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00312",
+      "kind": "unit"
+     },
+     {
+      "grade": 9,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000813",
+      "kind": "lesson"
+     },
+     {
+      "grade": 9,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000814",
+      "kind": "lesson"
+     },
+     {
+      "grade": 9,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000815",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SOC.G9.HISTORY.OTTOMAN_ARAB": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 9,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00313",
+      "kind": "unit"
+     },
+     {
+      "grade": 9,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000810",
+      "kind": "lesson"
+     },
+     {
+      "grade": 9,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000816",
+      "kind": "lesson"
+     },
+     {
+      "grade": 9,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00316",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "SOC.G9.CIVICS.CONSTITUTION": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 9,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00311",
+      "kind": "unit"
+     },
+     {
+      "grade": 9,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000809",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SOC.G9.ECONOMICS.TRADE": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 9,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00314",
+      "kind": "unit"
+     },
+     {
+      "grade": 9,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000818",
+      "kind": "lesson"
+     },
+     {
+      "grade": 9,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000819",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SOC.G9.MORAL.HUMAN_FRATERNITY": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 9,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00288",
+      "kind": "unit"
+     },
+     {
+      "grade": 9,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000811",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SOC.G10.HISTORY.UNION_IDEA": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00405",
+      "kind": "unit"
+     },
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00407",
+      "kind": "unit"
+     },
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000987",
+      "kind": "lesson"
+     },
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000989",
+      "kind": "lesson"
+     },
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000990",
+      "kind": "lesson"
+     },
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000991",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SOC.G10.GEOGRAPHY.CLIMATE_ZONES": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 9,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000815",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SOC.G10.ECONOMICS.ENERGY": {
+   "term": 3,
+   "countries": {
+    "AE": [
+     {
+      "grade": 10,
+      "term": 3,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00408",
+      "kind": "unit"
+     },
+     {
+      "grade": 10,
+      "term": 3,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001000",
+      "kind": "lesson"
+     },
+     {
+      "grade": 10,
+      "term": 3,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001003",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SOC.G11.GEOGRAPHY.WATER_FOOD": {
+   "term": 3,
+   "countries": {
+    "AE": [
+     {
+      "grade": 11,
+      "term": 3,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001088",
+      "kind": "lesson"
+     },
+     {
+      "grade": 11,
+      "term": 3,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001092",
+      "kind": "lesson"
+     },
+     {
+      "grade": 11,
+      "term": 3,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001093",
+      "kind": "lesson"
+     },
+     {
+      "grade": 11,
+      "term": 3,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001099",
+      "kind": "lesson"
+     },
+     {
+      "grade": 11,
+      "term": 3,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001104",
+      "kind": "lesson"
+     },
+     {
+      "grade": 11,
+      "term": 3,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001106",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SOC.G11.CIVICS.DIGITAL_RIGHTS": {
+   "term": 3,
+   "countries": {
+    "AE": [
+     {
+      "grade": 11,
+      "term": 3,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001094",
+      "kind": "lesson"
+     },
+     {
+      "grade": 11,
+      "term": 3,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001095",
+      "kind": "lesson"
+     },
+     {
+      "grade": 11,
+      "term": 3,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001105",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SOC.G11.ECONOMICS.KNOWLEDGE_ECONOMY": {
+   "term": 3,
+   "countries": {
+    "AE": [
+     {
+      "grade": 11,
+      "term": 3,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001095",
+      "kind": "lesson"
+     },
+     {
+      "grade": 11,
+      "term": 3,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001098",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SOC.G11.HISTORY.WORLD_20C": {
+   "term": 2,
+   "countries": {}
+  },
+  "SOC.G12.ECONOMICS.PERSONAL_FINANCE": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00504",
+      "kind": "unit"
+     },
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001175",
+      "kind": "lesson"
+     },
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001178",
+      "kind": "lesson"
+     },
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001180",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SOC.G12.MORAL.INTEGRITY": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00503",
+      "kind": "unit"
+     },
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001169",
+      "kind": "lesson"
+     },
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001170",
+      "kind": "lesson"
+     },
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001171",
+      "kind": "lesson"
+     },
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001174",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "SOC.G12.GEOGRAPHY.SUSTAINABILITY": {
+   "term": 2,
+   "countries": {}
+  }
+ }
+}

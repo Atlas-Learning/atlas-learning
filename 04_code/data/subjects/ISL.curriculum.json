@@ -1,0 +1,825 @@
+{
+ "_note": "Généré par scripts/align_bank_gcc.py depuis le dataset GCC K-12 (12–14 déc. 2026). origin = official | third_party : seules les références officielles s'affichent aux écoles.",
+ "competencies": {
+  "ISL.K.WORSHIP.PILLARS": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000053",
+      "kind": "lesson"
+     },
+     {
+      "grade": 1,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00009",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "ISL.K.MANNERS.DAILY": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000058",
+      "kind": "lesson"
+     },
+     {
+      "grade": 1,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00009",
+      "kind": "unit"
+     }
+    ]
+   }
+  },
+  "ISL.K.SEERAH.PROPHET": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000055",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ISL.K.QURAN.INTRO": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000051",
+      "kind": "lesson"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000054",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ISL.G1.WORSHIP.WUDU": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000060",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ISL.G1.WORSHIP.PILLARS_ISLAM": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000053",
+      "kind": "lesson"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000058",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ISL.G1.SEERAH.BIRTH": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000055",
+      "kind": "lesson"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000057",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ISL.G1.MANNERS.HONESTY_MERCY": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000052",
+      "kind": "lesson"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000061",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ISL.G2.BELIEFS.PILLARS_FAITH": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 2,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00028",
+      "kind": "unit"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000050",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ISL.G2.WORSHIP.PURITY": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 2,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00029",
+      "kind": "unit"
+     },
+     {
+      "grade": 1,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000060",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ISL.G2.WORSHIP.PRAYER_TIMES": {
+   "term": 2,
+   "countries": {}
+  },
+  "ISL.G2.WORSHIP.FASTING": {
+   "term": 2,
+   "countries": {}
+  },
+  "ISL.G3.WORSHIP.RAKAHS": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 3,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "U-AE-00073",
+      "kind": "unit"
+     },
+     {
+      "grade": 4,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000222",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ISL.G3.WORSHIP.PRAYER_STEPS": {
+   "term": 1,
+   "countries": {}
+  },
+  "ISL.G3.QURAN.FACTS": {
+   "term": 2,
+   "countries": {}
+  },
+  "ISL.G3.MANNERS.FAMILY_NEIGHBOURS": {
+   "term": 3,
+   "countries": {
+    "AE": [
+     {
+      "grade": 3,
+      "term": 3,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000113",
+      "kind": "lesson"
+     },
+     {
+      "grade": 3,
+      "term": 3,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000115",
+      "kind": "lesson"
+     },
+     {
+      "grade": 3,
+      "term": 3,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000120",
+      "kind": "lesson"
+     },
+     {
+      "grade": 3,
+      "term": 3,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000122",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ISL.G4.BELIEFS.BOOKS": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 4,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000219",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ISL.G4.SEERAH.DAWAH": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 4,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000217",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ISL.G4.PROPHETS.STORIES": {
+   "term": 2,
+   "countries": {}
+  },
+  "ISL.G4.MANNERS.HOME_NEWS": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 4,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000213",
+      "kind": "lesson"
+     },
+     {
+      "grade": 4,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000221",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ISL.G5.WORSHIP.FRIDAY": {
+   "term": 3,
+   "countries": {
+    "AE": [
+     {
+      "grade": 5,
+      "term": 3,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000283",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ISL.G5.HISTORY.CALIPHS": {
+   "term": 3,
+   "countries": {
+    "AE": [
+     {
+      "grade": 5,
+      "term": 3,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000286",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ISL.G5.BELIEFS.NAMES_OF_ALLAH": {
+   "term": 3,
+   "countries": {
+    "AE": [
+     {
+      "grade": 5,
+      "term": 3,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000290",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ISL.G5.MANNERS.ROAD": {
+   "term": 3,
+   "countries": {
+    "AE": [
+     {
+      "grade": 5,
+      "term": 3,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000284",
+      "kind": "lesson"
+     },
+     {
+      "grade": 5,
+      "term": 3,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000289",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ISL.G6.SEERAH.HIJRA": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 6,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000461",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ISL.G6.HISTORY.HIJRI_CALENDAR": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 6,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000476",
+      "kind": "lesson"
+     },
+     {
+      "grade": 6,
+      "term": 3,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000493",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ISL.G6.SEERAH.BADR_UHUD": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 6,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000463",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ISL.G6.MANNERS.MOSQUE": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 6,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000459",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ISL.G7.WORSHIP.TAYAMMUM_FITRA": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 7,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000601",
+      "kind": "lesson"
+     },
+     {
+      "grade": 7,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000606",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ISL.G7.SEERAH.KHANDAQ": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 7,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000607",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ISL.G7.VALUES.REPENTANCE": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 7,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000600",
+      "kind": "lesson"
+     },
+     {
+      "grade": 7,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000603",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ISL.G7.BELIEFS.ANGELS_LAST_DAY": {
+   "term": 1,
+   "countries": {}
+  },
+  "ISL.G8.WORSHIP.UMRAH": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 8,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000669",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ISL.G8.SEERAH.CONQUEST": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 8,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000667",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ISL.G8.HADITH.HOLY_MOSQUES": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 8,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000666",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ISL.G9.WORSHIP.ZAKAT": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 9,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000780",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ISL.G9.WORSHIP.HAJJ": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 9,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000784",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ISL.G9.SEERAH.FAREWELL": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 9,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000785",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ISL.G10.QURAN.MAKKI_MADANI": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000867",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ISL.G10.QURAN.COMPILATION": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000868",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ISL.G10.HISTORY.SCHOLARS": {
+   "term": 3,
+   "countries": {
+    "AE": [
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000873",
+      "kind": "lesson"
+     },
+     {
+      "grade": 10,
+      "term": 3,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000886",
+      "kind": "lesson"
+     },
+     {
+      "grade": 10,
+      "term": 3,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000890",
+      "kind": "lesson"
+     },
+     {
+      "grade": 9,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000790",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ISL.G10.PROPHETS.KAHF_MUSA": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000865",
+      "kind": "lesson"
+     },
+     {
+      "grade": 10,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000866",
+      "kind": "lesson"
+     },
+     {
+      "grade": 10,
+      "term": 3,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000885",
+      "kind": "lesson"
+     },
+     {
+      "grade": 10,
+      "term": 3,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-000891",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ISL.G11.FIQH.SOURCES": {
+   "term": 1,
+   "countries": {}
+  },
+  "ISL.G11.VALUES.DIALOGUE": {
+   "term": 1,
+   "countries": {}
+  },
+  "ISL.G11.FIQH.CONTRACTS": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 12,
+      "term": 2,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001194",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ISL.G11.HISTORY.CIVILISATION": {
+   "term": 1,
+   "countries": {}
+  },
+  "ISL.G12.FIQH.MAQASID": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001191",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ISL.G12.VALUES.MODERATION": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001184",
+      "kind": "lesson"
+     }
+    ]
+   }
+  },
+  "ISL.G12.QURAN.TAFSIR": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 12,
+      "term": 1,
+      "title": null,
+      "origin": "third_party",
+      "ref": "L-AE-001183",
+      "kind": "lesson"
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,1090 @@
+{
+ "_note": "Généré par scripts/align_bank_gcc.py depuis le dataset GCC K-12 (12–14 déc. 2026). origin = official | third_party : seules les références officielles s'affichent aux écoles.",
+ "competencies": {
+  "ICT.K.DEVICES.PARTS": {
+   "term": 1,
+   "countries": {}
+  },
+  "ICT.K.DIGITAL_CITIZENSHIP.SAFE_USE": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 0,
+      "term": null,
+      "title": "Explain safe actions when using digital tools",
+      "origin": "official",
+      "ref": "LO0006",
+      "kind": "outcome"
+     }
+    ]
+   }
+  },
+  "ICT.K.AI_CONCEPTS.AI_AROUND": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 0,
+      "term": null,
+      "title": "Identify that humans make AI tools to help do simple tasks",
+      "origin": "official",
+      "ref": "LO0001",
+      "kind": "outcome"
+     },
+     {
+      "grade": 0,
+      "term": null,
+      "title": "Describe how AI tools help people and families",
+      "origin": "official",
+      "ref": "LO0008",
+      "kind": "outcome"
+     }
+    ]
+   }
+  },
+  "ICT.K.AI_ETHICS.HUMANS_MACHINES": {
+   "term": 3,
+   "countries": {
+    "AE": [
+     {
+      "grade": 0,
+      "term": null,
+      "title": "Identify that people have feelings and machines do not",
+      "origin": "official",
+      "ref": "LO0004",
+      "kind": "outcome"
+     }
+    ]
+   }
+  },
+  "ICT.G1.DEVICES.INPUT_OUTPUT": {
+   "term": 1,
+   "countries": {}
+  },
+  "ICT.G1.DIGITAL_CITIZENSHIP.PRIVATE_INFO": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 1,
+      "term": null,
+      "title": "Identify personal information that should be kept private",
+      "origin": "official",
+      "ref": "LO0032",
+      "kind": "outcome"
+     }
+    ]
+   }
+  },
+  "ICT.G1.ALGORITHMS.SEQUENCE": {
+   "term": 2,
+   "countries": {}
+  },
+  "ICT.G1.AI_CONCEPTS.PATTERNS": {
+   "term": 3,
+   "countries": {
+    "AE": [
+     {
+      "grade": 1,
+      "term": null,
+      "title": "Explain that AI systems follow the instructions given by humans. # Appendices Appendix I: Curriculum Framework Structure",
+      "origin": "official",
+      "ref": "LO0011",
+      "kind": "outcome"
+     },
+     {
+      "grade": 1,
+      "term": null,
+      "title": "Identify that AI finds patterns by grouping things by size, colour, or shape",
+      "origin": "official",
+      "ref": "LO0013",
+      "kind": "outcome"
+     },
+     {
+      "grade": 1,
+      "term": null,
+      "title": "Identify that AI learns from many examples to find patterns",
+      "origin": "official",
+      "ref": "LO0014",
+      "kind": "outcome"
+     },
+     {
+      "grade": 1,
+      "term": null,
+      "title": "Explain that people help AI learn what is fair",
+      "origin": "official",
+      "ref": "LO0026",
+      "kind": "outcome"
+     },
+     {
+      "grade": 1,
+      "term": null,
+      "title": "Identify how humans help smart machines learn and improve",
+      "origin": "official",
+      "ref": "LO0028",
+      "kind": "outcome"
+     }
+    ]
+   }
+  },
+  "ICT.G2.ALGORITHMS.CLEAR_INSTRUCTIONS": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 2,
+      "term": null,
+      "title": "Identify how unclear instructions can cause machines to make mistakes",
+      "origin": "official",
+      "ref": "LO0046",
+      "kind": "outcome"
+     },
+     {
+      "grade": 2,
+      "term": null,
+      "title": "Explain that humans write clear instructions to guide how AI should behave",
+      "origin": "official",
+      "ref": "LO0053",
+      "kind": "outcome"
+     }
+    ]
+   }
+  },
+  "ICT.G2.DIGITAL_CITIZENSHIP.KIND_SAFE": {
+   "term": 2,
+   "countries": {}
+  },
+  "ICT.G2.AI_CONCEPTS.DATA_PATTERNS": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 2,
+      "term": null,
+      "title": "Describe how AI recognises pictures, sounds, or words by finding patterns in data",
+      "origin": "official",
+      "ref": "LO0050",
+      "kind": "outcome"
+     }
+    ]
+   }
+  },
+  "ICT.G2.AI_ETHICS.HUMANS_IN_CHARGE": {
+   "term": 3,
+   "countries": {
+    "AE": [
+     {
+      "grade": 2,
+      "term": null,
+      "title": "Demonstrate how humans and AI can work together to complete a task while keeping humans in charge",
+      "origin": "official",
+      "ref": "LO0055",
+      "kind": "outcome"
+     }
+    ]
+   }
+  },
+  "ICT.G3.ALGORITHMS.LOOPS": {
+   "term": 1,
+   "countries": {}
+  },
+  "ICT.G3.CYBERSECURITY.PASSWORDS": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 3,
+      "term": null,
+      "title": "Describe how to keep personal information private and safe when using AI or online tools",
+      "origin": "official",
+      "ref": "LO0079",
+      "kind": "outcome"
+     }
+    ]
+   }
+  },
+  "ICT.G3.AI_CONCEPTS.LEARN_FROM_DATA": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 3,
+      "term": null,
+      "title": "Explain that some AI systems learn from examples instead of following fixed instructions",
+      "origin": "official",
+      "ref": "LO0073",
+      "kind": "outcome"
+     },
+     {
+      "grade": 3,
+      "term": null,
+      "title": "Explain how people can improve AI fairness by providing more complete and diverse examples",
+      "origin": "official",
+      "ref": "LO0076",
+      "kind": "outcome"
+     },
+     {
+      "grade": 3,
+      "term": null,
+      "title": "Describe how AI learns from large amounts of data to improve its performance",
+      "origin": "official",
+      "ref": "LO0080",
+      "kind": "outcome"
+     }
+    ]
+   }
+  },
+  "ICT.G3.AI_ETHICS.BIAS_JUDGEMENT": {
+   "term": 3,
+   "countries": {
+    "AE": [
+     {
+      "grade": 3,
+      "term": null,
+      "title": "Explain that AI does not have the ability to make moral choices like humans",
+      "origin": "official",
+      "ref": "LO0074",
+      "kind": "outcome"
+     },
+     {
+      "grade": 3,
+      "term": null,
+      "title": "Explain how bias can cause AI to give incorrect or unfair outputs",
+      "origin": "official",
+      "ref": "LO0077",
+      "kind": "outcome"
+     },
+     {
+      "grade": 3,
+      "term": null,
+      "title": "Discuss situations where human judgement is needed to review or correct AI outputs",
+      "origin": "official",
+      "ref": "LO0078",
+      "kind": "outcome"
+     }
+    ]
+   }
+  },
+  "ICT.G4.PROGRAMMING.IF_THEN": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 4,
+      "term": null,
+      "title": "Explain that AI uses sets of rules to make different choices in different situations",
+      "origin": "official",
+      "ref": "LO0093",
+      "kind": "outcome"
+     },
+     {
+      "grade": 4,
+      "term": null,
+      "title": "Describe how simple AI decisions are made using “if– then” rules",
+      "origin": "official",
+      "ref": "LO0095",
+      "kind": "outcome"
+     },
+     {
+      "grade": 4,
+      "term": null,
+      "title": "Identify situations where AI should or should not be used to make decisions",
+      "origin": "official",
+      "ref": "LO0098",
+      "kind": "outcome"
+     },
+     {
+      "grade": 4,
+      "term": null,
+      "title": "Explain why humans make rules to ensure AI behaves fairly and safely",
+      "origin": "official",
+      "ref": "LO0102",
+      "kind": "outcome"
+     }
+    ]
+   }
+  },
+  "ICT.G4.DATA.TABLES_CHARTS": {
+   "term": 2,
+   "countries": {}
+  },
+  "ICT.G4.AI_CONCEPTS.MACHINE_LEARNING": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 4,
+      "term": null,
+      "title": "Describe how AI uses environmental data to monitor nature, predict weather, and reduce waste",
+      "origin": "official",
+      "ref": "LO0081",
+      "kind": "outcome"
+     },
+     {
+      "grade": 4,
+      "term": null,
+      "title": "Define machine learning",
+      "origin": "official",
+      "ref": "LO0094",
+      "kind": "outcome"
+     },
+     {
+      "grade": 4,
+      "term": null,
+      "title": "Explain how AI uses past data patterns to generate predictions",
+      "origin": "official",
+      "ref": "LO0096",
+      "kind": "outcome"
+     }
+    ]
+   }
+  },
+  "ICT.G4.AI_ETHICS.SAFE_AI_USE": {
+   "term": 3,
+   "countries": {
+    "AE": [
+     {
+      "grade": 4,
+      "term": null,
+      "title": "Improve the AI tool by refining it based on evaluation results and feedback",
+      "origin": "official",
+      "ref": "LO0091",
+      "kind": "outcome"
+     },
+     {
+      "grade": 4,
+      "term": null,
+      "title": "Identify situations where AI should or should not be used to make decisions",
+      "origin": "official",
+      "ref": "LO0098",
+      "kind": "outcome"
+     },
+     {
+      "grade": 4,
+      "term": null,
+      "title": "Describe why people, not AI, should decide what is ethical and fair",
+      "origin": "official",
+      "ref": "LO0099",
+      "kind": "outcome"
+     },
+     {
+      "grade": 4,
+      "term": null,
+      "title": "Describe how to use AI tools safely by checking results first",
+      "origin": "official",
+      "ref": "LO0101",
+      "kind": "outcome"
+     }
+    ]
+   }
+  },
+  "ICT.G5.PROGRAMMING.VARIABLES_LOOPS": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 5,
+      "term": null,
+      "title": "Explain how algorithms guide AI behaviour through ordered and repeated steps",
+      "origin": "official",
+      "ref": "LO0126",
+      "kind": "outcome"
+     }
+    ]
+   }
+  },
+  "ICT.G5.DATA.BINARY": {
+   "term": 2,
+   "countries": {}
+  },
+  "ICT.G5.AI_CONCEPTS.NEURAL_NETWORKS": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 5,
+      "term": null,
+      "title": "Describe how AI systems use data to recognise patterns and classify information",
+      "origin": "official",
+      "ref": "LO0127",
+      "kind": "outcome"
+     },
+     {
+      "grade": 5,
+      "term": null,
+      "title": "Identify the main parts of a neural network",
+      "origin": "official",
+      "ref": "LO0128",
+      "kind": "outcome"
+     }
+    ]
+   }
+  },
+  "ICT.G5.CYBERSECURITY.ONLINE_SAFETY": {
+   "term": 3,
+   "countries": {
+    "AE": [
+     {
+      "grade": 5,
+      "term": null,
+      "title": "Identify the difference between real and AI-generated content",
+      "origin": "official",
+      "ref": "LO0104",
+      "kind": "outcome"
+     },
+     {
+      "grade": 5,
+      "term": null,
+      "title": "Describe how AI can help detect online threats but can also create new safety and privacy risks",
+      "origin": "official",
+      "ref": "LO0106",
+      "kind": "outcome"
+     }
+    ]
+   }
+  },
+  "ICT.G6.PROGRAMMING.PYTHON_BASICS": {
+   "term": 1,
+   "countries": {}
+  },
+  "ICT.G6.NETWORKS.INTERNET": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 6,
+      "term": null,
+      "title": "Explain the AI solution, how it works, and why it is useful through a refined project presentation",
+      "origin": "official",
+      "ref": "LO0141",
+      "kind": "outcome"
+     }
+    ]
+   }
+  },
+  "ICT.G6.AI_CONCEPTS.SUPERVISED_UNSUPERVISED": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 6,
+      "term": null,
+      "title": "Describe how labelled data is used to train AI systems through supervised learning",
+      "origin": "official",
+      "ref": "LO0156",
+      "kind": "outcome"
+     }
+    ]
+   }
+  },
+  "ICT.G6.AI_ETHICS.RESPONSIBLE_AI": {
+   "term": 3,
+   "countries": {}
+  },
+  "ICT.G7.PROGRAMMING.LISTS_FUNCTIONS": {
+   "term": 1,
+   "countries": {}
+  },
+  "ICT.G7.CYBERSECURITY.THREATS": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 7,
+      "term": null,
+      "title": "Identify ways to detect AI-generated or manipulated media",
+      "origin": "official",
+      "ref": "LO0175",
+      "kind": "outcome"
+     }
+    ]
+   }
+  },
+  "ICT.G7.AI_CONCEPTS.LEARNING_TYPES": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 7,
+      "term": null,
+      "title": "Differentiate between supervised, unsupervised, and reinforcement learning in AI systems",
+      "origin": "official",
+      "ref": "LO0180",
+      "kind": "outcome"
+     }
+    ]
+   }
+  },
+  "ICT.G7.AI_ETHICS.MEDIA_FAIRNESS": {
+   "term": 3,
+   "countries": {
+    "AE": [
+     {
+      "grade": 7,
+      "term": null,
+      "title": "Differentiate between accuracy and fairness in AI systems",
+      "origin": "official",
+      "ref": "LO0171",
+      "kind": "outcome"
+     },
+     {
+      "grade": 7,
+      "term": null,
+      "title": "Identify ways to detect AI-generated or manipulated media",
+      "origin": "official",
+      "ref": "LO0175",
+      "kind": "outcome"
+     },
+     {
+      "grade": 7,
+      "term": null,
+      "title": "Examine how accuracy is used to evaluate AI models",
+      "origin": "official",
+      "ref": "LO0183",
+      "kind": "outcome"
+     }
+    ]
+   }
+  },
+  "ICT.G8.DATA.SPREADSHEETS": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 8,
+      "term": null,
+      "title": "Analyse how missing, incorrect, or inconsistent data can introduce errors or bias during AI model training",
+      "origin": "official",
+      "ref": "LO0216",
+      "kind": "outcome"
+     }
+    ]
+   }
+  },
+  "ICT.G8.AI_CONCEPTS.MODEL_EVALUATION": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 8,
+      "term": null,
+      "title": "Explain how generative AI models create new content by learning patterns from existing data",
+      "origin": "official",
+      "ref": "LO0197",
+      "kind": "outcome"
+     },
+     {
+      "grade": 8,
+      "term": null,
+      "title": "Explain the core stages in building an AI system (problem definition, data collection, training, evaluation, and deployment)",
+      "origin": "official",
+      "ref": "LO0200",
+      "kind": "outcome"
+     },
+     {
+      "grade": 8,
+      "term": null,
+      "title": "Analyse how missing, incorrect, or inconsistent data can introduce errors or bias during AI model training",
+      "origin": "official",
+      "ref": "LO0216",
+      "kind": "outcome"
+     },
+     {
+      "grade": 8,
+      "term": null,
+      "title": "Explain why AI models must be tested using new data",
+      "origin": "official",
+      "ref": "LO0218",
+      "kind": "outcome"
+     },
+     {
+      "grade": 8,
+      "term": null,
+      "title": "Explain how precision measures how accurate an AI model’s positive predictions are",
+      "origin": "official",
+      "ref": "LO0220",
+      "kind": "outcome"
+     },
+     {
+      "grade": 8,
+      "term": null,
+      "title": "Explain how recall measures how well an AI model identifies all relevant cases",
+      "origin": "official",
+      "ref": "LO0221",
+      "kind": "outcome"
+     }
+    ]
+   }
+  },
+  "ICT.G8.AI_CONCEPTS.GENERATIVE_AI": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 8,
+      "term": null,
+      "title": "Explain how generative AI models create new content by learning patterns from existing data",
+      "origin": "official",
+      "ref": "LO0197",
+      "kind": "outcome"
+     },
+     {
+      "grade": 8,
+      "term": null,
+      "title": "Compare multiple outputs generated by a generative AI tool to identify patterns, similarities, and differences",
+      "origin": "official",
+      "ref": "LO0199",
+      "kind": "outcome"
+     }
+    ]
+   }
+  },
+  "ICT.G8.AI_ETHICS.ACCOUNTABILITY": {
+   "term": 3,
+   "countries": {
+    "AE": [
+     {
+      "grade": 8,
+      "term": null,
+      "title": "Describe protections that help prevent discrimination in AI systems",
+      "origin": "official",
+      "ref": "LO0189",
+      "kind": "outcome"
+     }
+    ]
+   }
+  },
+  "ICT.G9.ALGORITHMS.LOGIC_PROBABILITY": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 9,
+      "term": null,
+      "title": "Analyse how different factors, including data quality, system design, and human decisions, affect AI performance and outcomes",
+      "origin": "official",
+      "ref": "LO0222",
+      "kind": "outcome"
+     },
+     {
+      "grade": 9,
+      "term": null,
+      "title": "Explain how logic-based AI systems use rules and reasoning for decision-making",
+      "origin": "official",
+      "ref": "LO0224",
+      "kind": "outcome"
+     },
+     {
+      "grade": 9,
+      "term": null,
+      "title": "Explain how optimisation-based AI systems use objectives and constraints for solution selection",
+      "origin": "official",
+      "ref": "LO0225",
+      "kind": "outcome"
+     },
+     {
+      "grade": 9,
+      "term": null,
+      "title": "Explain how probability is used in algorithmic decision-making",
+      "origin": "official",
+      "ref": "LO0229",
+      "kind": "outcome"
+     },
+     {
+      "grade": 9,
+      "term": null,
+      "title": "Analyse simple algorithmic decision processes involving logic, data, and probability",
+      "origin": "official",
+      "ref": "LO0230",
+      "kind": "outcome"
+     },
+     {
+      "grade": 9,
+      "term": null,
+      "title": "Explain how constraints shape optimisation decisions in AI systems",
+      "origin": "official",
+      "ref": "LO0234",
+      "kind": "outcome"
+     }
+    ]
+   }
+  },
+  "ICT.G9.AI_CONCEPTS.LLM_PROMPTING": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 9,
+      "term": null,
+      "title": "Identify the core capabilities of large language models (LLMs)",
+      "origin": "official",
+      "ref": "LO0236",
+      "kind": "outcome"
+     },
+     {
+      "grade": 9,
+      "term": null,
+      "title": "Identify the key limitations of large language models (LLMs)",
+      "origin": "official",
+      "ref": "LO0237",
+      "kind": "outcome"
+     },
+     {
+      "grade": 9,
+      "term": null,
+      "title": "Write clear prompts for accurate, safe, and relevant LLM outputs",
+      "origin": "official",
+      "ref": "LO0239",
+      "kind": "outcome"
+     }
+    ]
+   }
+  },
+  "ICT.G9.DATA.DATASET_QUALITY": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 9,
+      "term": null,
+      "title": "Analyse how different factors, including data quality, system design, and human decisions, affect AI performance and outcomes",
+      "origin": "official",
+      "ref": "LO0222",
+      "kind": "outcome"
+     },
+     {
+      "grade": 9,
+      "term": null,
+      "title": "Analyse the characteristics of real datasets (size, completeness, balance, and relevance) used in AI systems",
+      "origin": "official",
+      "ref": "LO0227",
+      "kind": "outcome"
+     }
+    ]
+   }
+  },
+  "ICT.G9.AI_ETHICS.ACADEMIC_INTEGRITY": {
+   "term": 3,
+   "countries": {}
+  },
+  "ICT.G10.AI_CONCEPTS.DEEP_LEARNING": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 10,
+      "term": null,
+      "title": "Explain the relationship between neural networks and deep learning",
+      "origin": "official",
+      "ref": "LO0257",
+      "kind": "outcome"
+     },
+     {
+      "grade": 10,
+      "term": null,
+      "title": "Explain how neural networks process data through layered structures",
+      "origin": "official",
+      "ref": "LO0258",
+      "kind": "outcome"
+     },
+     {
+      "grade": 10,
+      "term": null,
+      "title": "Analyse how neural network structure (layers and connections) influences performance",
+      "origin": "official",
+      "ref": "LO0259",
+      "kind": "outcome"
+     },
+     {
+      "grade": 10,
+      "term": null,
+      "title": "Examine the limitations of neural networks",
+      "origin": "official",
+      "ref": "LO0260",
+      "kind": "outcome"
+     },
+     {
+      "grade": 10,
+      "term": null,
+      "title": "Explain how AI tools accelerate scientific research through data analysis, modelling, and simulation",
+      "origin": "official",
+      "ref": "LO0276",
+      "kind": "outcome"
+     }
+    ]
+   }
+  },
+  "ICT.G10.PROGRAMMING.PYTHON_DATA": {
+   "term": 2,
+   "countries": {}
+  },
+  "ICT.G10.AI_CONCEPTS.AI_APPLICATIONS": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 10,
+      "term": null,
+      "title": "Evaluate the strengths of AI tools, including output reliability, in academic and real-world contexts",
+      "origin": "official",
+      "ref": "LO0262",
+      "kind": "outcome"
+     },
+     {
+      "grade": 10,
+      "term": null,
+      "title": "Evaluate the limitations of different AI tools in academic and real-world contexts",
+      "origin": "official",
+      "ref": "LO0263",
+      "kind": "outcome"
+     },
+     {
+      "grade": 10,
+      "term": null,
+      "title": "Use AI tools for managing tasks, including planning, organisation, productivity, and communication",
+      "origin": "official",
+      "ref": "LO0267",
+      "kind": "outcome"
+     },
+     {
+      "grade": 10,
+      "term": null,
+      "title": "Evaluate the trade-offs of using AI in healthcare services",
+      "origin": "official",
+      "ref": "LO0275",
+      "kind": "outcome"
+     }
+    ]
+   }
+  },
+  "ICT.G10.AI_ETHICS.HUMAN_AI_COLLAB": {
+   "term": 3,
+   "countries": {
+    "AE": [
+     {
+      "grade": 10,
+      "term": null,
+      "title": "Evaluate the trade-offs of human–AI collaboration for efficiency, safety, and decision-making",
+      "origin": "official",
+      "ref": "LO0273",
+      "kind": "outcome"
+     },
+     {
+      "grade": 10,
+      "term": null,
+      "title": "Analyse the trade-offs of human–AI collaboration in shaping public discourse",
+      "origin": "official",
+      "ref": "LO0279",
+      "kind": "outcome"
+     }
+    ]
+   }
+  },
+  "ICT.G11.CYBERSECURITY.AI_SECURITY": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 11,
+      "term": null,
+      "title": "Explain how AI is used in cybersecurity threat management, including detection, prevention, and response",
+      "origin": "official",
+      "ref": "LO0304",
+      "kind": "outcome"
+     },
+     {
+      "grade": 11,
+      "term": null,
+      "title": "Analyse how AI is used in fraud detection",
+      "origin": "official",
+      "ref": "LO0306",
+      "kind": "outcome"
+     },
+     {
+      "grade": 11,
+      "term": null,
+      "title": "Explain how different countries regulate AI in response to national strategic priorities",
+      "origin": "official",
+      "ref": "LO0310",
+      "kind": "outcome"
+     }
+    ]
+   }
+  },
+  "ICT.G11.AI_ETHICS.FAIRNESS_EXPLAINABILITY": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 11,
+      "term": null,
+      "title": "Analyse how bias in system design affects fairness in AI systems",
+      "origin": "official",
+      "ref": "LO0294",
+      "kind": "outcome"
+     },
+     {
+      "grade": 11,
+      "term": null,
+      "title": "Analyse how bias in training data affects fairness in AI systems",
+      "origin": "official",
+      "ref": "LO0295",
+      "kind": "outcome"
+     },
+     {
+      "grade": 11,
+      "term": null,
+      "title": "Analyse how interactions between users and AI systems can reveal design weaknesses",
+      "origin": "official",
+      "ref": "LO0299",
+      "kind": "outcome"
+     },
+     {
+      "grade": 11,
+      "term": null,
+      "title": "Analyse how explainability in AI systems supports accountable AI use",
+      "origin": "official",
+      "ref": "LO0312",
+      "kind": "outcome"
+     }
+    ]
+   }
+  },
+  "ICT.G11.DATA.PRIVACY_PROTECTION": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 11,
+      "term": null,
+      "title": "Analyse how bias in training data affects fairness in AI systems",
+      "origin": "official",
+      "ref": "LO0295",
+      "kind": "outcome"
+     },
+     {
+      "grade": 11,
+      "term": null,
+      "title": "Explain how personal data is protected in AI systems using guidelines and policies",
+      "origin": "official",
+      "ref": "LO0314",
+      "kind": "outcome"
+     },
+     {
+      "grade": 11,
+      "term": null,
+      "title": "Evaluate the risks to the public when AI systems lack data protection safeguards",
+      "origin": "official",
+      "ref": "LO0315",
+      "kind": "outcome"
+     }
+    ]
+   }
+  },
+  "ICT.G11.AI_CONCEPTS.PROMPT_ENGINEERING": {
+   "term": 3,
+   "countries": {
+    "AE": [
+     {
+      "grade": 11,
+      "term": null,
+      "title": "Develop a final AI solution by modifying or combining existing solutions based on feasibility and performance evidence",
+      "origin": "official",
+      "ref": "LO0321",
+      "kind": "outcome"
+     },
+     {
+      "grade": 11,
+      "term": null,
+      "title": "Improve the AI solution by refining prompts for clarity, ethical compliance, and usefulness",
+      "origin": "official",
+      "ref": "LO0324",
+      "kind": "outcome"
+     }
+    ]
+   }
+  },
+  "ICT.G12.ALGORITHMS.EFFICIENCY": {
+   "term": 1,
+   "countries": {}
+  },
+  "ICT.G12.AI_ETHICS.GOVERNANCE": {
+   "term": 1,
+   "countries": {
+    "AE": [
+     {
+      "grade": 12,
+      "term": null,
+      "title": "Identify key international principles for ethical and responsible AI",
+      "origin": "official",
+      "ref": "LO0332",
+      "kind": "outcome"
+     },
+     {
+      "grade": 12,
+      "term": null,
+      "title": "Analyse how AI rules are established within national and international governance frameworks",
+      "origin": "official",
+      "ref": "LO0347",
+      "kind": "outcome"
+     },
+     {
+      "grade": 12,
+      "term": null,
+      "title": "Analyse how data governance affects accountability in AI systems",
+      "origin": "official",
+      "ref": "LO0351",
+      "kind": "outcome"
+     },
+     {
+      "grade": 12,
+      "term": null,
+      "title": "Evaluate the role of AI auditing in ensuring responsible and trustworthy AI systems",
+      "origin": "official",
+      "ref": "LO0353",
+      "kind": "outcome"
+     }
+    ]
+   }
+  },
+  "ICT.G12.AI_CONCEPTS.AI_SOCIETY": {
+   "term": 2,
+   "countries": {
+    "AE": [
+     {
+      "grade": 12,
+      "term": null,
+      "title": "Analyse how AI is transforming key UAE sectors, including energy and government services",
+      "origin": "official",
+      "ref": "LO0344",
+      "kind": "outcome"
+     }
+    ]
+   }
+  },
+  "ICT.G12.AI_ETHICS.CRITICAL_JUDGEMENT": {
+   "term": 3,
+   "countries": {
+    "AE": [
+     {
+      "grade": 12,
+      "term": null,
+      "title": "Explain why critical thinking is essential when using AI systems",
+      "origin": "official",
+      "ref": "LO0335",
+      "kind": "outcome"
+     },
+     {
+      "grade": 12,
+      "term": null,
+      "title": "Assess the appropriateness of AI-generated outputs or recommendations using moral reasoning",
+      "origin": "official",
+      "ref": "LO0336",
+      "kind": "outcome"
+     }
+    ]
+   }
+  }
+ }
+}

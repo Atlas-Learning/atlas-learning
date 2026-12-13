@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
+import { BackLink } from "@/components/BackLink";
 import { useLang } from "@/components/LanguageProvider";
 import { Button, cx } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
@@ -69,6 +70,8 @@ function JoinView() {
   }
 
   return (
+    <div>
+    <BackLink href="/student">{t("join.back")}</BackLink>
     <div className="flex min-h-[60vh] flex-col items-center justify-center py-10 text-center">
       <h1 className="text-3xl font-semibold text-sand-800 sm:text-4xl">{t("join.title")}</h1>
       <p className="mt-3 text-lg text-sand-500">{t("join.body")}</p>
@@ -88,7 +91,7 @@ function JoinView() {
             autoFocus={i === 0}
             aria-label={`${t("checkin.code")} ${i + 1}`}
             className={cx(
-              "num h-20 w-16 rounded-2xl border-2 bg-white text-center text-4xl font-semibold text-sand-800 outline-none sm:h-24 sm:w-[4.5rem]",
+              "num h-20 w-16 rounded-2xl border-2 bg-white text-center text-4xl font-semibold text-sand-800 caret-transparent outline-none selection:bg-transparent selection:text-sand-800 sm:h-24 sm:w-[4.5rem]",
               error ? "border-gold-400" : "border-sand-300 focus:border-brand-600",
             )}
           />
@@ -98,6 +101,7 @@ function JoinView() {
       <Button className="mt-8 w-full max-w-[12.5rem] py-3.5 text-lg" disabled={code.length !== LEN || busy} onClick={join}>
         {t("join.submit")}
       </Button>
+    </div>
     </div>
   );
 }

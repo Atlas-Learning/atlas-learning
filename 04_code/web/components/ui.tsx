@@ -1,6 +1,6 @@
 "use client";
 
-import { ButtonHTMLAttributes, ReactNode } from "react";
+import { ButtonHTMLAttributes, ReactNode, RefObject, useEffect } from "react";
 import { useLang } from "@/components/LanguageProvider";
 import { fill } from "@/lib/i18n";
 
@@ -366,4 +366,24 @@ export function StatRow({ items }: { items: { value: ReactNode; label: ReactNode
       ))}
     </div>
   );
+}
+
+
+/** H11 (retours test 2026-12) : un menu ouvert se ferme avec Échap ou un clic à côté. */
+export function useDismiss(ref: RefObject<HTMLElement | null>, open: boolean, close: () => void) {
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent | TouchEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) close();
+    };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("touchstart", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("touchstart", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [ref, open, close]);
 }

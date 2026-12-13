@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useLang } from "@/components/LanguageProvider";
-import { Button, Spinner, cx } from "@/components/ui";
+import { Button, Spinner } from "@/components/ui";
 import { api } from "@/lib/api";
 import type { RemediationPreview } from "@/lib/types";
 
@@ -12,19 +12,49 @@ import type { RemediationPreview } from "@/lib/types";
  */
 export function RemediationModal({
   competencyCode,
+  classroomId,
+  studentId,
   onClose,
 }: {
   competencyCode: string;
+  classroomId: string;
+  studentId: string;
   onClose: () => void;
 }) {
   const { t, lang, dir } = useLang();
   const [preview, setPreview] = useState<RemediationPreview | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [assigned, setAssigned] = useState(false);
+  const [assigned, setAssigned] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  // H17 : Échap ferme la fenêtre, comme « Close » et un clic à côté.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  // H17 : « Assign » crée un VRAI devoir de 5 questions pour cet élève sur l'étape manquante
+  // (avant : le bouton ne faisait que changer de libellé, rien n'arrivait chez l'élève).
+  async function assign() {
+    if (!preview?.competency_id) return;
+    setBusy(true); setError(null);
+    try {
+      const due = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10);
+      const hw = await api.homeworkCreate(classroomId, {
+        competency_ids: [preview.competency_id], n_questions: 5, due_on: due, student_ids: [studentId],
+      });
+      setAssigned(hw.id);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
 
   useEffect(() => {
     setPreview(null);
-    setAssigned(false);
+    setAssigned(null);
     api
       .remediation(competencyCode, lang)
       .then(setPreview)
@@ -79,39 +109,31 @@ export function RemediationModal({
 
           {preview?.available && preview.content && (
             <div>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-sand-400">
-                {t("remediation.preview")}
-              </p>
-              <div className="rounded-xl border border-sand-200 p-4">
+              <p className="mb-2 text-sm text-sand-500">{t("remediation.preview.note")}</p>
+              <div className="rounded-xl bg-sand-50 p-4">
                 <p className="text-base font-medium text-sand-800">{preview.content.stem}</p>
                 {Array.isArray(preview.content.options) && (
-                  <div className="mt-3 grid grid-cols-2 gap-2">
-                    {preview.content.options.map((o, i) => (
-                      <span
-                        key={i}
-                        className="num rounded-lg border border-sand-200 bg-sand-25 px-3 py-2 text-center text-sm text-sand-700"
-                      >
-                        {o}
-                      </span>
-                    ))}
-                  </div>
+                  <ul className="mt-2 list-disc ps-5 text-sm text-sand-800">
+                    {preview.content.options.map((o, i) => <li key={i} className="num">{o}</li>)}
+                  </ul>
                 )}
               </div>
             </div>
           )}
         </div>
 
+        {assigned && (
+          <p className="mt-4 text-sm text-sand-800">
+            {t("remediation.assigned.note")}{" "}
+            <a href={`/teacher/${classroomId}/homework/${assigned}`} className="font-semibold text-brand-600 hover:underline">{t("remediation.assigned.open")}</a>
+          </p>
+        )}
         <div className="mt-6 flex justify-end gap-2">
-          <Button variant="outline" onClick={onClose}>
+          <Button variant="secondary" onClick={onClose}>
             {t("common.close")}
           </Button>
-          {preview?.available && (
-            <Button
-              variant={assigned ? "primary" : "accent"}
-              disabled={assigned}
-              onClick={() => setAssigned(true)}
-              className={cx(assigned && "bg-mastered hover:bg-mastered")}
-            >
+          {preview?.available && preview.competency_id && (
+            <Button disabled={!!assigned || busy} onClick={assign}>
               {assigned ? t("remediation.assigned") : t("remediation.assign")}
             </Button>
           )}

@@ -54,6 +54,26 @@ def _ability(s: Session, student_id: uuid.UUID, competency_id: uuid.UUID) -> Opt
     return s.get(StudentCompetencyAbility, (student_id, competency_id))
 
 
+def undo_done(s: Session, action: PlanAction, *, by: uuid.UUID) -> PlanAction:
+    """H14 (retours test 2026-12) : annule « Mark as taught » tant que le re-check n'a pas
+    commencé — le re-check planifié et les preuves « avant » sont retirés, l'action redevient
+    proposée. Après le début du re-check, les réponses comptent : plus d'annulation."""
+    if action.status != PlanActionStatus.DONE:
+        raise ProofError("l'action n'est pas marquée comme enseignée")
+    rechecks = list(s.execute(select(CheckIn).where(CheckIn.plan_action_id == action.id)).scalars())
+    if any(c.status != CheckInStatus.SCHEDULED for c in rechecks):
+        raise ProofError("le re-check a commencé : on ne peut plus annuler")
+    for c in rechecks:
+        s.delete(c)
+    for p in s.execute(select(Proof).where(Proof.action_id == action.id)).scalars():
+        s.delete(p)
+    action.status, action.done_at = PlanActionStatus.PROPOSED, None
+    s.flush()
+    log_action(s, action="plan_action.undo_done", school_id=action.school_id, user_id=by,
+               resource_type="plan_action", resource_id=action.id)
+    return action
+
+
 def mark_done(s: Session, action: PlanAction, *, by: uuid.UUID) -> "tuple[PlanAction, CheckIn]":
     """Fige les before_* des membres actifs sur la cause racine et planifie le re-check ciblé.
     Ne commit pas. Une action faite ou abandonnée ne se refait pas (ProofError)."""

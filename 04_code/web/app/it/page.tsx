@@ -34,7 +34,7 @@ function SetupView() {
       {it.error === "action" && <p className="mb-4 text-[15px] text-gold-700" role="alert">{t("it.syncerror")}</p>}
       <ol className="divide-y divide-sand-200 rounded-2xl bg-white px-6 ring-1 ring-sand-200">
         <Step n={1} state={st.sso} title={t("it5.sso.title")}><SsoBody sso={d.sso} /></Step>
-        <Step n={2} state={st.roster} title={t("it1.roster.title")}><RosterBody d={d} busy={it.busy} onSync={it.sync} /></Step>
+        <Step n={2} state={st.roster} title={t("it1.roster.title")}><RosterBody d={d} busy={it.busy} onSync={it.sync} failed={it.error === "action"} /></Step>
         <Step n={3} state={st.domains} title={t("it1.domains.title")}><DomainsBody warnings={d.warnings} /></Step>
         <Step n={4} state={st.parents} title={t("it1.parents.title")}>
           <ParentsBody done={st.parents === "done"} busy={it.busy} onInvite={it.inviteParents} />

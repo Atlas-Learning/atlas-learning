@@ -58,9 +58,16 @@ function AISettings() {
             <StatusPill tone={tone(st.key.status)}>{t(`ai.status.${st.key.status}` as "ai.status.valid")}</StatusPill>
             <span className="text-sm text-sand-500">{t(`ai.provider.${st.key.provider}` as "ai.provider.anthropic")} · <span dir="ltr">{st.key.model ?? st.default_model}</span></span>
           </div>
-          {st.key.last_checked_at && <p className="mt-2 text-sm text-sand-500">{fill(t("ai.checked"), { d: formatDate(st.key.last_checked_at, lang) })}</p>}
-          {!st.key.readable ? <p className="mt-2 text-sm text-sand-800">{t("ai.unreadable")}</p>
-            : st.key.last_error && <p className="mt-2 text-sm text-sand-800">{t(`ai.err.${st.key.last_error}` as DictKey)}</p>}
+          {/* H21 : « vérifiée le … » seulement si la vérification a abouti ; sinon « dernier essai ». */}
+          {st.key.last_checked_at && (
+            <p className="mt-2 text-sm text-sand-500">
+              {fill(t(st.key.status === "unverified" ? "ai.tried" : "ai.checked"), { d: formatDate(st.key.last_checked_at, lang) })}
+            </p>
+          )}
+          {!st.key.readable ? <p className="mt-2 text-sm font-semibold text-gold-700" role="alert">{t("ai.unreadable")}</p>
+            : st.key.last_error && (
+              <p className="mt-2 text-sm font-semibold text-gold-700" role="alert">{t(`ai.err.${st.key.last_error}` as DictKey)}</p>
+            )}
           <div className="mt-4 flex flex-wrap gap-3">
             <Button variant="secondary" disabled={busy} onClick={() => run(() => api.aiCheck())}>{t("ai.check")}</Button>
             {!editing && <Button variant="secondary" disabled={busy} onClick={() => setEditing(true)}>{t("ai.replace")}</Button>}

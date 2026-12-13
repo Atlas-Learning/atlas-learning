@@ -211,7 +211,11 @@ function StudentData() {
               <Button variant="text" onClick={async () => download(`atlas-student-${r.student_id}.json`, await api.adminStudentExport(r.student_id))}>
                 {t("it2.student.export")}
               </Button>
-              <Button variant="text" onClick={() => erase(r)}>{t("it2.student.erase")}</Button>
+              {/* H20 : action destructive, séparée d'« Export » et marquée comme telle */}
+              <button onClick={() => erase(r)}
+                className="ms-4 min-h-[44px] rounded-xl px-3 text-sm font-semibold text-gold-700 ring-1 ring-inset ring-gold-300 hover:bg-gold-50">
+                {t("it2.student.erase")}
+              </button>
             </li>
           ))}
         </ul>

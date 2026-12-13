@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AppShell, useMe, useSuperContext } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
-import { Button, ErrorPanel, Legend, Loading, MasteryPill, PageHeader, SHOW_FIRST, ShowAll, Swatch, Tabs, cx, type SwatchKind } from "@/components/ui";
+import { Button, ErrorPanel, Legend, Loading, MasteryPill, PageHeader, SHOW_FIRST, ShowAll, Swatch, Tabs, cx, useDismiss, type SwatchKind } from "@/components/ui";
 import { BackLink } from "@/components/BackLink";
 import { TutorExplain } from "@/components/TutorExplain";
 import { RemediationModal } from "@/components/RemediationModal";
@@ -118,7 +118,8 @@ function ProfileView({ classroomId, studentId }: { classroomId: string; studentI
 
       {remediate && (
         <div dir={dir}>
-          <RemediationModal competencyCode={remediate} onClose={() => setRemediate(null)} />
+          <RemediationModal competencyCode={remediate} classroomId={classroomId} studentId={studentId}
+            onClose={() => setRemediate(null)} />
         </div>
       )}
     </div>
@@ -274,6 +275,8 @@ function GuardiansSection({ studentId }: { studentId: string }) {
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [menu, setMenu] = useState<string | null>(null);
+  const menuRef = useRef<HTMLUListElement>(null);
+  useDismiss(menuRef, menu !== null, useCallback(() => setMenu(null), []));
 
   async function load() {
     try {
@@ -311,7 +314,7 @@ function GuardiansSection({ studentId }: { studentId: string }) {
       <h2 className="text-lg font-semibold text-sand-800">{t("guardians.title2")}</h2>
       <p className="mb-4 mt-1 text-[15px] text-sand-500">{t("guardians.hint")}</p>
       {guardians.length > 0 && (
-        <ul className="mb-5">
+        <ul className="mb-5" ref={menuRef}>
           {guardians.map((g) => (
             <li key={g.user_id} className="relative flex min-h-[52px] items-center justify-between gap-3 border-t border-sand-200 py-2">
               <span className="text-[15px] font-semibold text-sand-800" data-ltr>{g.email}</span>

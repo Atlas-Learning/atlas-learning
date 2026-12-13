@@ -773,13 +773,13 @@ def remediation_preview(s: Session, competency_code: str, lang: str = "en") -> d
         return {"available": False, "competency_code": competency_code}
     items = [it for it in active_pool(s) if it.competency_id == comp.id]
     if not items:
-        return {"available": False, "competency_code": competency_code,
+        return {"available": False, "competency_code": competency_code, "competency_id": str(comp.id),
                 "competency_label_en": comp.label_en, "competency_label_ar": comp.label_ar}
     it = items[0]
     content = it.content_ar if (lang == "ar" and it.content_ar) else it.content_en
     public = {k: v for k, v in (content or {}).items() if k != "answer"}
     return {
-        "available": True, "competency_code": competency_code,
+        "available": True, "competency_code": competency_code, "competency_id": str(comp.id),
         "competency_label_en": comp.label_en, "competency_label_ar": comp.label_ar,
         "item_id": str(it.id), "answer_format": it.answer_format.value,
         "content": public,

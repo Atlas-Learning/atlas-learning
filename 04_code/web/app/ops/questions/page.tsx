@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { AppShell } from "@/components/AppShell";
+import Link from "next/link";
+import { AppShell, useMe } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
 import { Button, ErrorPanel, Loading, PageHeader, cx } from "@/components/ui";
 import { api, ApiError, type QuestionCoverage, type QuestionDraft, type QuestionSkill, type SuperSubject } from "@/lib/api";
@@ -19,6 +20,8 @@ export default function QuestionsPage() {
 
 function QuestionsView() {
   const { t, lang } = useLang();
+  const me = useMe();
+  const isSuper = me?.roles.includes("super_admin") ?? false;
   const [subjects, setSubjects] = useState<SuperSubject[] | null>(null);
   const [subject, setSubject] = useState<string | null>(null);
   const [cov, setCov] = useState<QuestionCoverage | null>(null);
@@ -61,7 +64,13 @@ function QuestionsView() {
     <div>
       <PageHeader eyebrow={t("q.eyebrow")} title={t("q.title")} subtitle={t("q.subtitle")} />
       {subjects.length === 0 ? (
-        <p className="text-[15px] text-sand-500">{t("q.nosubject")}</p>
+        <div>
+          <p className="text-[15px] text-sand-500">{t("q.nosubject")}</p>
+          {isSuper && <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-[15px]">
+            <Link href="/super" className="font-semibold text-brand-600 hover:underline">{t("q.go.subject")}</Link>
+            <Link href="/super/imports" className="font-semibold text-brand-600 hover:underline">{t("nav.imports")}</Link>
+          </div>}
+        </div>
       ) : (
         <>
           <div className="mb-6 flex flex-wrap gap-2" role="radiogroup" aria-label={t("imp.subject")}>

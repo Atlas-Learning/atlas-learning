@@ -157,8 +157,10 @@ function latestEmailTo(addr) {
     record(row, "S1 · rejoindre par code (AR) ouvre la session", !!sessA);
     // S2 : répondre à deux questions dans l'UI (AR) : points, maths LTR, pas de minuteur
     await s1.page.waitForTimeout(800);
-    const dots = await s1.page.locator("[data-ltr] > span.rounded-full").count();
-    record(row, "S2 · progression en points", dots >= 6, `${dots} points`);
+    const dots = await s1.page.locator("div.mb-8 span.h-3.w-3.rounded-full").count();
+    record(row, "S2 · progression en points (15 au plus en check-in, H9)", dots === 15, `${dots} points`);
+    record(row, "S2 · « Question k of 15 at most » affiché",
+      await s1.page.evaluate(() => /15/.test(document.body.innerText) && /(at most|على الأكثر)/.test(document.body.innerText)));
     const bdiLtr = await s1.page.locator("bdi[dir=ltr]").count();
     const stemText = await s1.page.locator("main h1").first().innerText().catch(() => "");
     record(row, "S2 · maths isolées en LTR dans l'énoncé arabe", bdiLtr > 0 || !/\d\/\d/.test(stemText), `${bdiLtr} bdi · «${stemText.slice(0, 60)}»`);
@@ -292,8 +294,8 @@ function latestEmailTo(addr) {
       // G5 : l'action vit dans « More actions » du détail de l'item
       await p.page.getByRole("button", { name: (ready.stem_en || "").slice(0, 30) }).first().click().catch(() => {});
       await p.page.waitForTimeout(700);
-      await p.page.getByRole("button", { name: "More actions" }).click().catch(() => {});
-      record(row, "E3 · « Bring into measurement » dans « More actions »", (await p.page.getByRole("menuitem", { name: "Bring into measurement" }).count()) > 0);
+      // retours test H23 : c'est désormais l'action principale de l'item d'école prêt
+      record(row, "E3 · « Bring into measurement » proposé", (await p.page.getByRole("button", { name: "Bring into measurement" }).count()) > 0);
       const r = await api(T.rev, `/items/${ready.item_id}/transition`, { method: "POST", body: JSON.stringify({ target: "human_reviewed" }) });
       record(row, "E3 · « faire entrer en mesure » → human_reviewed", r.status === 200 && r.body.status === "human_reviewed", r.status);
       await p.ctx.close();
@@ -319,7 +321,8 @@ function latestEmailTo(addr) {
     await bothLangs(browser, T.admin, `/admin/${school}/classes`, row, "D2-classes", async (page, lang) => {
       if (lang !== "en") return;
       const t = await page.evaluate(() => document.body.innerText);
-      record(row, "D2 · sièges, offre, fin de pilote, statuts", /Student seats/.test(t) && /Pilot ends/.test(t) && /Active this month|Active this quarter|Inactive/.test(t));
+      record(row, "D2 · sièges, offre, fin de pilote, statuts", /Student seats|Seats used across/.test(t) && /Pilot ends/.test(t) && /Active this month|Active this quarter|Inactive/.test(t));
+      record(row, "D2 · places : contrat du groupe et élèves de l'école (H4)", /Seats used across .+ \(2 schools\)\. This school: \d+ students/.test(t), t.match(/Seats used[^\n]*/)?.[0]);
       record(row, "D2 · aucun résultat par classe", !/mastery|Avg\. level|unlock/i.test(t.split("Classes and licences")[1] || t));
     });
   });
@@ -650,6 +653,119 @@ function latestEmailTo(addr) {
     await bothLangs(browser, T.ops, "/super/ai", row, "F6b-ai-set");
     const del = await api(T.ops, "/super/ai", { method: "DELETE" });
     record(row, "F6b · clé supprimée", del.status === 200 && del.body.key === null);
+  });
+
+  // ---------- Retours du test des 11 rôles (2026-12), lots A et B ----------
+  await step("H", async () => {
+    const row = "H";
+    // H2 : priorités et plan donnent les mêmes nombres
+    const gaps = (await api(T.prof, `/classrooms/${cls}/gaps`)).body.gaps || [];
+    const plan = (await api(T.prof, `/classrooms/${cls}/plan`)).body;
+    const nOf = Object.fromEntries((plan.actions || []).map((a) => [a.root_cause.code, a.n_members]));
+    const inPlan = gaps.filter((g) => g.in_plan);
+    record(row, "H2 · priorités = groupes du plan", inPlan.length > 0 && inPlan.every((g) => g.student_count === nOf[g.root_cause]),
+      inPlan.map((g) => `${g.student_count}/${nOf[g.root_cause]}`).join(" "));
+    record(row, "H3 · priorité hors plan : raison donnée", gaps.filter((g) => !g.in_plan).every((g) => !!g.not_in_plan_reason));
+
+    // H11/H12 : menu compte — Échap le ferme, la page ne remonte pas
+    const m = await open(browser, T.prof, "en", `/teacher/${cls}/week`);
+    await m.page.waitForTimeout(800);
+    await m.page.evaluate(() => window.scrollTo(0, 400));
+    const y0 = await m.page.evaluate(() => window.scrollY);
+    await m.page.getByRole("button", { name: /Account/i }).first().click().catch(() => {});
+    await m.page.waitForTimeout(300);
+    const y1 = await m.page.evaluate(() => window.scrollY);
+    const opened = await m.page.getByRole("menu").count();
+    await m.page.keyboard.press("Escape");
+    await m.page.waitForTimeout(200);
+    record(row, "H11 · menu compte : Échap le ferme", opened > 0 && (await m.page.getByRole("menu").count()) === 0);
+    record(row, "H12 · ouvrir le menu ne remonte pas la page", y0 === 0 || Math.abs(y1 - y0) < 5, `${y0} → ${y1}`);
+    await m.ctx.close();
+
+    // H13 : projection de la leçon d'un groupe
+    const act = (plan.actions || []).find((a) => a.lesson_id && a.status === "proposed");
+    if (act) {
+      const g = await open(browser, T.prof, "en", `/teacher/${cls}/actions/${act.id}`);
+      await g.page.waitForTimeout(800);
+      await g.page.getByRole("button", { name: "Project lesson" }).click().catch(() => {});
+      await g.page.waitForTimeout(500);
+      record(row, "H13 · « Project lesson » ouvre la projection", (await g.page.getByRole("dialog").count()) === 1);
+      await shot(g.page, "H13-projection-en");
+      await g.page.keyboard.press("Escape");
+      await g.page.waitForTimeout(300);
+      record(row, "H13 · Échap quitte la projection", (await g.page.getByRole("dialog").count()) === 0);
+      await g.ctx.close();
+    }
+
+    // H15 : chiffres visibles dans les cases du code élève
+    const stu = await token("eleve05@demo.atlas");
+    const j = await open(browser, stu, "en", "/student/join");
+    await j.page.waitForTimeout(600);
+    await j.page.keyboard.type("1234");
+    await j.page.waitForTimeout(300);
+    const vals = await j.page.locator("input[inputmode=numeric]").evaluateAll((els) => els.map((e) => e.value).join(""));
+    const selBg = await j.page.locator("input[inputmode=numeric]").first().evaluate((e) => getComputedStyle(e, "::selection").backgroundColor);
+    record(row, "H15 · code saisi visible", vals === "1234" && /rgba\(0, 0, 0, 0\)|transparent/.test(selBg), `${vals} · ${selBg}`);
+    record(row, "H35 · retour sur « Join »", (await j.page.getByRole("link", { name: "Back to home" }).count()) > 0);
+    await shot(j.page, "H15-join-code-en");
+    await j.ctx.close();
+
+    // H17 : « Assign to student » crée un vrai devoir pour l'élève
+    const studs = (await api(T.prof, `/classrooms/${cls}/students`)).body.students || [];
+    const target = studs.find((x) => x.n_measured > 0) || studs[0];
+    const pr = await open(browser, T.prof, "en", `/teacher/${cls}/s/${target.student_id}`);
+    await pr.page.waitForTimeout(900);
+    const before = ((await api(T.prof, `/classrooms/${cls}/homework`)).body.homework || []).length;
+    await pr.page.getByRole("button", { name: "Start targeted practice" }).first().click().catch(() => {});
+    await pr.page.waitForTimeout(900);
+    const assignBtn = pr.page.getByRole("button", { name: "Assign to student" });
+    if (await assignBtn.count()) {
+      await assignBtn.click();
+      await pr.page.waitForTimeout(900);
+      const after = ((await api(T.prof, `/classrooms/${cls}/homework`)).body.homework || []).length;
+      record(row, "H17 · « Assign to student » crée un devoir", after === before + 1, `${before} → ${after}`);
+      await shot(pr.page, "H17-assigned-en");
+      await pr.page.keyboard.press("Escape");
+      await pr.page.waitForTimeout(300);
+      record(row, "H17 · Échap ferme la fenêtre", (await pr.page.getByText("Targeted practice").count()) <= 1);
+    } else {
+      record(row, "H17 · « Assign to student » proposé", false, "pas d'exercice disponible");
+    }
+    await pr.ctx.close();
+
+    // H14 : « Mark as taught » → re-check, puis « Undo » le remet au plan
+    const act2 = (plan.actions || []).find((a) => a.status === "proposed" && a.n_members > 0 && (!act || a.id !== act.id)) || act;
+    if (act2) {
+      const tg = await open(browser, T.prof, "en", `/teacher/${cls}/actions/${act2.id}`);
+      await tg.page.waitForTimeout(800);
+      await tg.page.getByRole("button", { name: "Mark as taught" }).click().catch(() => {});
+      await tg.page.waitForURL(/\/checkin\//, { timeout: 10000 }).catch(() => {});
+      await tg.page.waitForTimeout(700);
+      record(row, "H14 · re-check : lien retour au groupe", (await tg.page.getByRole("link", { name: "Back to the group" }).count()) > 0);
+      await tg.page.getByRole("button", { name: /Undo/ }).click().catch(() => {});
+      await tg.page.waitForURL(/\/actions\//, { timeout: 10000 }).catch(() => {});
+      await tg.page.waitForTimeout(500);
+      const st = (await api(T.prof, `/plan-actions/${act2.id}`)).body.status;
+      record(row, "H14 · « Undo taught » remet l'action au plan", st === "proposed", st);
+      await tg.ctx.close();
+    }
+
+    // H24 : formulaire de traduction (plus de JSON brut)
+    const lq = (await api(T.ling, "/linguist/queue")).body.items || [];
+    const noAr = lq.find((x) => !x.content_ar);
+    const l = await open(browser, T.ling, "en", "/linguist");
+    await l.page.waitForTimeout(900);
+    if (noAr) {
+      await l.page.getByRole("button", { name: "Add a translation" }).first().click().catch(() => {});
+      await l.page.waitForTimeout(300);
+      record(row, "H24 · traduction : formulaire, pas de JSON", (await l.page.locator("textarea.font-mono").count()) === 0
+        && (await l.page.getByLabel("Question in Arabic").count()) > 0);
+      await shot(l.page, "H24-linguist-form-en");
+    }
+    await l.ctx.close();
+    await bothLangs(browser, T.prof, `/teacher/${cls}`, row, "H-myclass");
+    await bothLangs(browser, T.it, "/it/rosters", row, "H-it-rosters");
+    await bothLangs(browser, T.it, "/it/notifications", row, "H-it-notifications");
   });
 
   // ---------- O4 linguiste ----------

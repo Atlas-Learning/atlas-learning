@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { useLang } from "@/components/LanguageProvider";
-import { StatusPill, type StatusTone } from "@/components/ui";
+import { StatusPill, useDismiss, type StatusTone } from "@/components/ui";
 import { api } from "@/lib/api";
 import { fill, type DictKey } from "@/lib/i18n";
 import type { SchoolItem } from "@/lib/types";
@@ -20,6 +20,8 @@ const STATUS_TONE: Record<SchoolItem["status"], StatusTone> = {
 export function SchoolItemRow({ it, onRemoved }: { it: SchoolItem; onRemoved?: () => void }) {
   const { t, lang } = useLang();
   const [menu, setMenu] = useState(false);
+  const ref = useRef<HTMLLIElement>(null);
+  useDismiss(ref, menu, useCallback(() => setMenu(false), []));
   const st = it.stats;
   const pct = Math.min(100, Math.round((st.n_responses / Math.max(1, st.min_responses)) * 100));
   const meta = [
@@ -29,7 +31,7 @@ export function SchoolItemRow({ it, onRemoved }: { it: SchoolItem; onRemoved?: (
   ].filter(Boolean).join(" · ");
   const canRemove = it.status === "class_use" && it.can_edit && !!onRemoved;
   return (
-    <li className="relative border-t border-sand-200 py-5 first:border-0">
+    <li ref={ref} className="relative border-t border-sand-200 py-5 first:border-0">
       <div className="flex items-start gap-4">
         <div className="min-w-0 flex-1">
           <p className="text-[17px] font-semibold leading-relaxed text-sand-800" dir="ltr">{it.content_en.stem}</p>

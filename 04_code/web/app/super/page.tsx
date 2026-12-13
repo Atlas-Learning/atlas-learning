@@ -97,6 +97,7 @@ function SuperView() {
             {shownSchools.map((s) => (
               <li key={s.id}>
                 <button onClick={() => go({ school: s.id })} aria-pressed={s.id === schoolId}
+                  aria-label={[s.name, s.organization?.name, s.country].filter(Boolean).join(" · ")}
                   className={cx("h-full w-full rounded-2xl bg-white px-5 py-4 text-start transition-colors",
                     s.id === schoolId ? "bg-brand-50 ring-2 ring-brand-600" : "ring-1 ring-sand-200 hover:ring-brand-300")}>
                   <span className="block text-[17px] font-semibold text-sand-800">{s.name}</span>

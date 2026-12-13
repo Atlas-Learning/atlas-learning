@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AppShell, useMe } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
-import { Button, EmptyState, ErrorPanel, Loading, PageHeader, StatusPill, cx } from "@/components/ui";
+import { Button, EmptyState, ErrorPanel, Loading, PageHeader, StatusPill, cx, useDismiss } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
 import type { ReviewAction, ReviewDetail, ReviewEntry, ReviewQueue, ReviewSource } from "@/lib/types";
 import { fill, translate, type DictKey } from "@/lib/i18n";
@@ -97,6 +97,7 @@ function ReviewView() {
                 <button
                   onClick={() => setSelected(e.item_id)}
                   aria-pressed={selected === e.item_id}
+                  aria-label={`${e.stem_en} · ${statusLabel(t, e.status) ?? ""}`}
                   className={cx(
                     "w-full rounded-2xl bg-white px-5 py-4 text-start transition-colors",
                     selected === e.item_id ? "ring-2 ring-brand-600 bg-brand-50" : "ring-1 ring-sand-200 hover:ring-brand-300",
@@ -147,7 +148,7 @@ const FLAG_REASON: Record<string, DictKey> = {
 };
 
 // Action principale selon l'état de l'item ; tout le reste va dans « More actions ».
-const PRIMARY_ORDER: ReviewAction[] = ["activate", "approve", "rehabilitate", "regenerate"];
+const PRIMARY_ORDER: ReviewAction[] = ["activate", "approve", "promote_school", "rehabilitate", "regenerate"];
 
 function Detail({ itemId, onChanged }: { itemId: string; onChanged: () => void }) {
   const { t } = useLang();
@@ -361,8 +362,10 @@ function Detail({ itemId, onChanged }: { itemId: string; onChanged: () => void }
 function MoreActions({ children }: { children: React.ReactNode }) {
   const { t } = useLang();
   const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useDismiss(ref, open, useCallback(() => setOpen(false), []));
   return (
-    <div className="relative" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOpen(false); }}>
+    <div ref={ref} className="relative" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOpen(false); }}>
       <button
         type="button"
         aria-haspopup="menu"

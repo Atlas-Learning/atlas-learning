@@ -53,26 +53,21 @@ function WeeklyPlan() {
   if (!schools || schools.length === 0) return null;
 
   const val = (s: SchoolMailSettings, k: "plan_mail_weekday" | "plan_mail_hour") => (k in (drafts[s.id] ?? {}) ? drafts[s.id][k] : s[k]);
-  const set = (id: string, k: "plan_mail_weekday" | "plan_mail_hour", v: number | null) => {
-    setState(null);
+  // H20 (retours test 2026-12) : comme les interrupteurs, un choix s'enregistre aussitôt.
+  const set = async (id: string, k: "plan_mail_weekday" | "plan_mail_hour", v: number | null) => {
     setDrafts((d) => ({ ...d, [id]: { ...(d[id] ?? {}), [k]: v } }));
-  };
-  const day = (d: number) => t(`mail.day.${d}` as DictKey);
-  const hour = (h: number) => `${String(h).padStart(2, "0")}:00`;
-
-  async function save() {
     setState("saving");
     try {
-      for (const [id, d] of Object.entries(drafts)) {
-        const r = await api.schoolSettingsPatch(id, d as Record<string, never>);
-        setSchools((all) => (all ?? []).map((x) => (x.id === id ? { ...x, ...r, id: x.id, name: x.name } : x)));
-      }
-      setDrafts({});
+      const r = await api.schoolSettingsPatch(id, { [k]: v } as Record<string, never>);
+      setSchools((all) => (all ?? []).map((x) => (x.id === id ? { ...x, ...r, id: x.id, name: x.name } : x)));
+      setDrafts((d) => { const n = { ...d }; delete n[id]; return n; });
       setState("saved");
     } catch {
       setState("error");
     }
-  }
+  };
+  const day = (d: number) => t(`mail.day.${d}` as DictKey);
+  const hour = (h: number) => `${String(h).padStart(2, "0")}:00`;
 
   const effective = schools.map((s) => `${day(s.effective.weekday)} ${hour(s.effective.hour)}`);
   const same = effective.every((e) => e === effective[0]);
@@ -122,7 +117,6 @@ function WeeklyPlan() {
         </table>
       </div>
       <div className="mt-5 flex flex-wrap items-center gap-4">
-        <Button disabled={Object.keys(drafts).length === 0 || state === "saving"} onClick={save}>{t("it5.save")}</Button>
         <p className="text-[15px] text-sand-500" role="status">
           {state === "saved" ? t("mail.saved") : state === "error" ? t("mail.error")
             : same ? fill(t("it5.weekly.now"), { when: effective[0], tz: schools[0].effective.timezone }) : null}

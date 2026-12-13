@@ -68,6 +68,8 @@ function ActionView({ classroomId, actionId }: { classroomId: string; actionId: 
   };
 
   async function taught() {
+    // H14 : confirmation ; l'annulation reste possible tant que le re-check n'a pas commencé.
+    if (!window.confirm(t("group.taught.confirm"))) return;
     setBusy("taught");
     try {
       const r = await api.planActionDone(action!.id);
@@ -83,7 +85,16 @@ function ActionView({ classroomId, actionId }: { classroomId: string; actionId: 
     : t("group.sub.nolesson");
 
   return (
-    <div className={cx(projecting && "projection")}>
+    <div>
+      {/* H13 (retours test 2026-12) : vraie projection de la leçon, plein écran, gros caractères. */}
+      {projecting && lesson && (
+        <LessonProjection
+          title={useAr ? lesson.title_ar ?? lesson.title_en : lesson.title_en}
+          steps={lesson.steps.map((st) => ({ kind: t(`group.step.${st.kind}` as DictKey), body: useAr && st.body_ar ? st.body_ar : st.body_en,
+            rtl: !!(useAr && st.body_ar), minutes: st.minutes }))}
+          onExit={() => setProjecting(false)}
+        />
+      )}
       <div className="mb-6 print:hidden"><BackLink href={`/teacher/${classroomId}/week`}>{t("week.title")}</BackLink></div>
       <PageHeader
         title={fill(t("group.headline"), { skill: label(action.root_cause), n: active.length })}
@@ -177,7 +188,7 @@ function ActionView({ classroomId, actionId }: { classroomId: string; actionId: 
           </div>
           {lesson && lang === "ar" && !useAr && <p className="mb-2 text-sm text-sand-500">{t("group.lesson.noar")}</p>}
           {lesson && (
-            <ol className={cx(projecting && "text-lg")}>
+            <ol>
               {lesson.steps.map((st, i) => (
                 <li key={i} className="grid grid-cols-[2rem_1fr_auto] gap-x-3 border-t border-sand-200 py-4">
                   <span className="text-lg font-semibold text-sand-500 tabular-nums">{i + 1}</span>
@@ -255,5 +266,49 @@ function SchoolExercises({ competencyId }: { competencyId: string }) {
         </ul>
       )}
     </section>
+  );
+}
+
+
+function LessonProjection({ title, steps, onExit }: {
+  title: string; steps: { kind: string; body: string; rtl: boolean; minutes: number }[]; onExit: () => void;
+}) {
+  const { t } = useLang();
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    const el = document.documentElement;
+    el.requestFullscreen?.().catch(() => undefined);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onExit();
+      if (e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === " ") setI((x) => Math.min(x + 1, steps.length - 1));
+      if (e.key === "ArrowLeft" || e.key === "ArrowUp") setI((x) => Math.max(x - 1, 0));
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      if (document.fullscreenElement) document.exitFullscreen?.().catch(() => undefined);
+    };
+  }, [onExit, steps.length]);
+  const st = steps[i];
+  return (
+    <div role="dialog" aria-modal="true" aria-label={title} className="fixed inset-0 z-50 flex flex-col bg-white px-10 py-8">
+      <div className="flex items-center justify-between gap-6">
+        <p className="text-2xl font-semibold text-sand-500">{title}</p>
+        <Button variant="secondary" onClick={onExit}>{t("checkin.exit")}</Button>
+      </div>
+      {st && (
+        <div className="flex flex-1 flex-col justify-center">
+          <p className="text-2xl font-semibold text-brand-600">{i + 1} / {steps.length} · {st.kind} · {st.minutes} {t("group.lesson.min")}</p>
+          <p className="mt-6 max-w-5xl text-4xl font-semibold leading-snug text-sand-800 sm:text-5xl" dir={st.rtl ? "rtl" : "ltr"}>{st.body}</p>
+        </div>
+      )}
+      <div className="flex items-center justify-between gap-4">
+        <Button variant="secondary" disabled={i === 0} onClick={() => setI((x) => Math.max(x - 1, 0))}>{t("projection.prev")}</Button>
+        <div className="flex gap-2" aria-hidden>
+          {steps.map((_, k) => <span key={k} className={cx("h-3 w-3 rounded-full", k === i ? "bg-brand-600" : "bg-sand-200")} />)}
+        </div>
+        <Button disabled={i === steps.length - 1} onClick={() => setI((x) => Math.min(x + 1, steps.length - 1))}>{t("projection.next")}</Button>
+      </div>
+    </div>
   );
 }

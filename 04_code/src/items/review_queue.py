@@ -68,19 +68,35 @@ def validation_errors(item: Item) -> List[str]:
     return errs
 
 
+def needs_arabic(item: Item) -> bool:
+    """H23 (retours test 2026-12) : UNE définition pour la file de la linguiste et le compteur
+    « Arabic to validate » — arabe non validé d'une question déjà relue (ou en service), pas
+    d'un brouillon IA pas encore relu ni d'un exercice d'école resté en classe."""
+    return (not item.ar_validated and item.deleted_at is None
+            and item.status in (ItemStatus.HUMAN_REVIEWED, ItemStatus.LINGUIST_VALIDATED, ItemStatus.ACTIVE))
+
+
+def school_item_ready(item: Item) -> bool:
+    """H22 : un exercice d'école n'entre dans la file Atlas que PARTAGÉ au département et après le
+    seuil de réponses (Q7). « Only me » reste chez son auteur, jamais relu par Atlas."""
+    from src.api.school_items_service import min_responses
+    return (item.origin == ItemOrigin.SCHOOL and item.status == ItemStatus.CLASS_USE
+            and (item.share_scope or "private") == "department" and (item.n_responses or 0) >= min_responses())
+
+
 def item_sources(item: Item, open_flags: List[ItemFlag]) -> List[str]:
     out: List[str] = []
     if open_flags:
         out.append("flag")
     if validation_errors(item):
         out.append("validation")
-    if item.origin == ItemOrigin.SCHOOL:
-        out.append("school")
+    if item.origin == ItemOrigin.SCHOOL and (item.status != ItemStatus.CLASS_USE or school_item_ready(item)):
+        out.append("school")     # en revue, ou prêt à y entrer (partagé + seuil) ; « Only me » jamais
     if item.origin == ItemOrigin.IMPORT and item.status == ItemStatus.AI_GENERATED:
         out.append("import")
     if item.origin in (ItemOrigin.AUTHORED, ItemOrigin.AI_PROPOSED) and item.status == ItemStatus.AI_GENERATED:
         out.append("new")
-    if item.status == ItemStatus.HUMAN_REVIEWED and not item.ar_validated:
+    if needs_arabic(item):
         out.append("arabic")
     return out
 
@@ -98,10 +114,8 @@ def allowed_actions(ctx: UserContext, item: Item, open_flags: int) -> List[str]:
         return acts
     if item.status == ItemStatus.AI_GENERATED and not is_own_question(item, ctx):
         acts.append("approve")
-    if item.status == ItemStatus.CLASS_USE:
-        from src.api.school_items_service import min_responses
-        if (item.n_responses or 0) >= min_responses():
-            acts.append("promote_school")             # E3 : entrée en revue après le seuil Q7
+    if school_item_ready(item):
+        acts.append("promote_school")                 # E3 : entrée en revue après le seuil Q7 (partagé)
     if item.status == ItemStatus.ACTIVE:
         acts.append("quarantine")
     acts.append("reject")

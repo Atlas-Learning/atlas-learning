@@ -1,10 +1,10 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useLang } from "@/components/LanguageProvider";
-import { Loading, cx } from "@/components/ui";
+import { Loading, cx, useDismiss } from "@/components/ui";
 import { api, ApiError, clearToken, getToken, type SuperContext } from "@/lib/api";
 import type { Me } from "@/lib/types";
 import { DictKey, fill } from "@/lib/i18n";
@@ -300,8 +300,10 @@ function AccountMenu({ me }: { me: Me }) {
   const demo = useDemo();
   const signOut = useSignOut();
   const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useDismiss(ref, open, useCallback(() => setOpen(false), []));
   return (
-    <div className="relative">
+    <div className="relative" ref={ref}>
       <button
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="menu"
@@ -421,7 +423,7 @@ function Sidebar({ me }: { me: Me }) {
       {/* Bureau : barre latérale fixe. */}
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-e border-sand-200 bg-white px-4 py-6 md:flex">
         <div className="px-2"><Brand /></div>
-        <nav className="mt-8 flex-1 space-y-6 overflow-y-auto">
+        <nav className="mt-6 min-h-0 flex-1 space-y-5 overflow-y-auto pe-1">
           {sections.map((sec, i) => (
             <div key={i}>
               {label(sec.label) && <p className="mb-2 px-3 text-sm text-sand-500">{label(sec.label)}</p>}

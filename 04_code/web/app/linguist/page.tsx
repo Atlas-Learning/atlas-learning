@@ -82,17 +82,35 @@ function Queue() {
   );
 }
 
-// Sérialise le champ AR (stem + options + answer) en texte éditable, et re-parse à la sauvegarde.
-function toDraft(it: LinguistItem): string {
-  const ar = it.content_ar ?? { stem: "", options: it.content_en.options ?? [], answer: it.content_en.answer ?? "" };
-  return JSON.stringify(ar, null, 2);
+// H24 (retours test 2026-12) : un vrai formulaire (énoncé, options, réponse) à la place du JSON brut.
+type ArDraft = { stem: string; options: string[]; answer: string };
+function toDraft(it: LinguistItem): ArDraft {
+  const en = it.content_en;
+  const ar = it.content_ar;
+  const enOpts = en.options ?? [];
+  const opts = enOpts.map((o, i) => (ar?.options?.[i] as string | undefined) ?? "");
+  // la bonne réponse arabe = l'option au même rang que la bonne réponse anglaise
+  const idx = enOpts.indexOf(String(en.answer ?? ""));
+  return {
+    stem: (ar?.stem as string | undefined) ?? "",
+    options: opts,
+    answer: enOpts.length ? (idx >= 0 ? String(idx) : "0") : String(ar?.answer ?? en.answer ?? ""),
+  };
+}
+function fromDraft(it: LinguistItem, d: ArDraft): Record<string, unknown> {
+  const enOpts = it.content_en.options ?? [];
+  if (enOpts.length) {
+    const options = d.options.map((o, i) => o.trim() || enOpts[i]);
+    return { stem: d.stem.trim(), options, answer: options[Number(d.answer)] ?? options[0] };
+  }
+  return { stem: d.stem.trim(), answer: d.answer.trim() };
 }
 
 function Row({ item, onChanged }: { item: LinguistItem; onChanged: () => void }) {
   const { t } = useLang();
   const [local, setLocal] = useState<LinguistItem>(item);
   const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState(() => toDraft(item));
+  const [draft, setDraft] = useState<ArDraft>(() => toDraft(item));
   const [flagOpen, setFlagOpen] = useState(false);
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState<"save" | "validate" | "flag" | null>(null);
@@ -102,8 +120,7 @@ function Row({ item, onChanged }: { item: LinguistItem; onChanged: () => void })
     setBusy("save");
     setErr(null);
     try {
-      const parsed = JSON.parse(draft) as Record<string, unknown>;
-      const updated = await api.linguistEditArabic(local.item_id, parsed);
+      const updated = await api.linguistEditArabic(local.item_id, fromDraft(local, draft));
       setLocal(updated);
       setDraft(toDraft(updated));
       setEditing(false);
@@ -168,13 +185,34 @@ function Row({ item, onChanged }: { item: LinguistItem; onChanged: () => void })
             )}
           </div>
           {editing ? (
-            <textarea
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              dir="rtl"
-              rows={6}
-              className="mt-2 w-full rounded-xl border border-sand-300 bg-white p-3 font-mono text-sm outline-none focus:border-brand-600"
-            />
+            <div className="mt-2 space-y-3">
+              <label className="block text-sm text-sand-500">{t("ling.form.stem")}
+                <textarea value={draft.stem} onChange={(e) => setDraft({ ...draft, stem: e.target.value })} dir="rtl" rows={3}
+                  className="mt-1 w-full rounded-xl border border-sand-300 bg-white p-3 text-[15px] text-sand-800 outline-none focus:border-brand-600" />
+              </label>
+              {(local.content_en.options ?? []).length > 0 ? (
+                <fieldset>
+                  <legend className="text-sm text-sand-500">{t("ling.form.options")}</legend>
+                  {(local.content_en.options ?? []).map((enOpt, i) => (
+                    <div key={i} className="mt-2 flex items-center gap-3">
+                      <input type="radio" name={`ans-${local.item_id}`} checked={draft.answer === String(i)}
+                        aria-label={`${t("ling.form.correct")} ${i + 1}`}
+                        onChange={() => setDraft({ ...draft, answer: String(i) })} className="h-5 w-5 accent-brand-600" />
+                      <input value={draft.options[i] ?? ""} dir="rtl" placeholder={enOpt} aria-label={`${t("ling.form.option")} ${i + 1} (${enOpt})`}
+                        onChange={(e) => { const options = [...draft.options]; options[i] = e.target.value; setDraft({ ...draft, options }); }}
+                        className="min-h-[40px] flex-1 rounded-xl border border-sand-300 bg-white px-3 text-[15px] text-sand-800 outline-none focus:border-brand-600" />
+                      <span className="w-24 truncate text-sm text-sand-500" dir="ltr">{enOpt}</span>
+                    </div>
+                  ))}
+                  <p className="mt-2 text-sm text-sand-500">{t("ling.form.options.help")}</p>
+                </fieldset>
+              ) : (
+                <label className="block text-sm text-sand-500">{t("ling.answer")}
+                  <input value={draft.answer} dir="rtl" onChange={(e) => setDraft({ ...draft, answer: e.target.value })}
+                    className="mt-1 min-h-[40px] w-full rounded-xl border border-sand-300 bg-white px-3 text-[15px] text-sand-800 outline-none focus:border-brand-600" />
+                </label>
+              )}
+            </div>
           ) : local.content_ar ? (
             <>
               <p className="mt-2 text-[15px] font-semibold text-sand-800" dir="rtl">{local.content_ar.stem}</p>

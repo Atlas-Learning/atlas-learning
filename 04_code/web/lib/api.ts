@@ -443,6 +443,8 @@ export const api = {
   planActionMembers: (actionId: string, add: string[], remove: string[]) =>
     request<PlanAction>(`/plan-actions/${actionId}/members`, { method: "PATCH", body: JSON.stringify({ add, remove }) }),
   planActionDismiss: (actionId: string) => request<PlanAction>(`/plan-actions/${actionId}/dismiss`, { method: "POST" }),
+  planActionUndoDone: (actionId: string) =>
+    request<PlanAction>(`/plan-actions/${actionId}/undo-done`, { method: "POST" }),
   planActionDone: (actionId: string) =>
     request<{ action: PlanAction; recheck: CheckInInfo }>(`/plan-actions/${actionId}/done`, { method: "POST" }),
   planActionProof: (actionId: string) => request<ProofCardData>(`/plan-actions/${actionId}/proof`),

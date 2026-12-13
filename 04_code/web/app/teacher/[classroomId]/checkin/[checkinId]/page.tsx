@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { BackLink } from "@/components/BackLink";
 import { AppShell, useMe } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
 import { Button, ErrorPanel, Loading, PageHeader } from "@/components/ui";
@@ -61,6 +62,18 @@ function CheckinView({ classroomId, checkinId }: { classroomId: string; checkinI
     }
   }
 
+  async function undoTaught() {
+    if (!info?.plan_action_id || !window.confirm(t("checkin.undo.confirm"))) return;
+    setBusy(true);
+    try {
+      await api.planActionUndoDone(info.plan_action_id);
+      router.push(`/teacher/${classroomId}/actions/${info.plan_action_id}`);
+    } catch (e) {
+      setError(e instanceof ApiError ? e.detail : (e as Error).message);
+      setBusy(false);
+    }
+  }
+
   if (error) return <ErrorPanel detail={error} />;
   if (!info) return <Loading label={t("common.loading")} />;
 
@@ -69,12 +82,21 @@ function CheckinView({ classroomId, checkinId }: { classroomId: string; checkinI
     : isTeacher ? (info.kind === "full" ? t("checkin.close.full") : t("checkin.close.targeted")) : undefined;
   return (
     <div>
+      {/* H14/H35 : retour au groupe (re-check) ou à la semaine (check-in complet) */}
+      <div className="mb-4">
+        <BackLink href={info.plan_action_id ? `/teacher/${classroomId}/actions/${info.plan_action_id}` : `/teacher/${classroomId}/week`}>
+          {info.plan_action_id ? t("checkin.back.group") : t("nav.week")}
+        </BackLink>
+      </div>
       <PageHeader
         title={title}
         subtitle={subtitle}
         actions={
           <>
             {info.status === "open" && <Button variant="secondary" onClick={() => setFullscreen(true)}>{t("checkin.project")}</Button>}
+            {isTeacher && info.status === "scheduled" && info.plan_action_id && (
+              <Button variant="text" onClick={undoTaught} disabled={busy}>{t("checkin.undo")}</Button>
+            )}
             {isTeacher && info.status === "scheduled" && <Button onClick={start} disabled={busy}>{t("checkin.start")}</Button>}
             {isTeacher && info.status === "open" && <Button onClick={close} disabled={busy}>{t("checkin.close")}</Button>}
           </>

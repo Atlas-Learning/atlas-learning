@@ -140,7 +140,7 @@ export function ParentsBody({ done, busy, onInvite }: { done: boolean; busy: boo
 }
 
 /** Source de roster : la source active est signalée, « Sync now » est la seule action pleine. */
-export function RosterBody({ d, busy, onSync }: { d: ItData; busy: boolean; onSync: (force?: boolean) => void }) {
+export function RosterBody({ d, busy, onSync, failed }: { d: ItData; busy: boolean; onSync: (force?: boolean) => void; failed?: boolean }) {
   const { t, lang } = useLang();
   const provider = d.integration?.integration?.provider;
   const status = d.integration?.integration?.status;
@@ -148,25 +148,31 @@ export function RosterBody({ d, busy, onSync }: { d: ItData; busy: boolean; onSy
   const pending = d.runs.find((r) => r.status === "blocked")?.pending_deactivations;
   return (
     <div>
-      <div className="flex flex-wrap gap-2" role="list">
-        {ROSTER_SOURCES.map((src) => (
-          <span
-            key={src.key}
-            role="listitem"
-            aria-current={provider === src.key ? "true" : undefined}
-            className={cx(
-              "rounded-xl border px-4 py-2.5 text-[15px]",
-              provider === src.key ? "border-2 border-brand-600 bg-brand-50 font-semibold text-brand-600" : "border-sand-300 bg-white text-sand-800",
-            )}
-          >
-            {src.label}
-          </span>
-        ))}
-      </div>
-      <div className="mt-4 flex flex-wrap items-center gap-4">
-        <Button disabled={busy} onClick={() => onSync(false)}>{busy ? t("it.syncing") : t("it.sync")}</Button>
-        {warnings.length === 0 && <p className="text-[15px] text-sand-500">{t("it1.roster.ok")}</p>}
-      </div>
+      {/* H19 (retours test 2026-12) : la source n'est pas un choix cliquable — Atlas la branche ;
+          sans source, les classes sont gérées à la main et « Sync now » n'a pas de sens. */}
+      {provider ? (
+        <p className="text-[15px] text-sand-800">
+          {t("it1.roster.connected")}{" "}
+          <span className="font-semibold">{ROSTER_SOURCES.find((x) => x.key === provider)?.label ?? provider}</span>
+        </p>
+      ) : (
+        <p className="text-[15px] text-sand-800">{t("it1.roster.manual")}</p>
+      )}
+      <p className="mt-1 text-sm text-sand-500">
+        {fill(t("it1.roster.available"), { list: ROSTER_SOURCES.filter((x) => x.key !== provider).map((x) => x.label).join(", ") })}
+      </p>
+      {provider && (
+        <div className="mt-4 flex flex-wrap items-center gap-4">
+          <Button disabled={busy} onClick={() => onSync(false)}>{busy ? t("it.syncing") : t("it.sync")}</Button>
+          {failed ? (
+            <p className="text-[15px] font-semibold text-gold-700" role="alert">{t("it.syncerror")}</p>
+          ) : !d.warnings?.last_run ? (
+            <p className="text-[15px] text-sand-500">{t("it.noruns")}</p>
+          ) : warnings.length === 0 ? (
+            <p className="text-[15px] text-sand-500">{t("it1.roster.ok")}</p>
+          ) : null}
+        </div>
+      )}
       {d.warnings?.last_run && (
         <p className="mt-3 text-sm tabular-nums text-sand-500">
           {fill(t("it1.roster.last"), {

@@ -561,6 +561,7 @@ export interface CurriculumSettings {
 export interface RemediationPreview {
   available: boolean;
   competency_code: string;
+  competency_id?: string;
   competency_label_en?: string;
   competency_label_ar?: string;
   item_id?: string;

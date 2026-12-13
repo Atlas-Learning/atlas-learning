@@ -188,13 +188,6 @@ function Builder() {
             <textarea id="b-stem" value={stemEn} onChange={(e) => setStemEn(e.target.value)} rows={3} dir="ltr" className={INPUT} />
           </div>
 
-          {format === "MCQ" && (
-            <div>
-              <label htmlFor="b-options" className={LABEL}>{t("builder.options")}</label>
-              <textarea id="b-options" value={optionsText} onChange={(e) => setOptionsText(e.target.value)} rows={4} dir="ltr" className={cx(INPUT, "tabular-nums")} />
-            </div>
-          )}
-
           <div className="grid gap-6 sm:grid-cols-2">
             <div>
               <p className={LABEL}>{t("builder.format")}</p>
@@ -223,6 +216,13 @@ function Builder() {
             </div>
           </div>
 
+          {format === "MCQ" && (
+            <div>
+              <label htmlFor="b-options" className={LABEL}>{t("builder.options")}</label>
+              <textarea id="b-options" value={optionsText} onChange={(e) => setOptionsText(e.target.value)} rows={4} dir="ltr" className={cx(INPUT, "tabular-nums")} />
+            </div>
+          )}
+
           <div>
             <label htmlFor="b-ar" className={LABEL}>{t("builder.stem.ar2")}</label>
             <textarea id="b-ar" value={stemAr} onChange={(e) => setStemAr(e.target.value)} rows={3} dir="rtl" className={INPUT} />
@@ -232,8 +232,19 @@ function Builder() {
           <div className="border-t border-sand-200 pt-6">
             <div className="flex flex-wrap items-center gap-4">
               <Button onClick={save} disabled={!canSave}>{t("builder.save")}</Button>
-              <Button variant="text" onClick={() => router.push("/teacher/lessons")}>{t("builder.cancel")}</Button>
+              <Button variant="text" onClick={() => {
+                const dirty = !!(stemEn.trim() || answer.trim() || optionsText.trim() || stemAr.trim());
+                if (dirty && !window.confirm(t("builder.cancel.confirm"))) return;
+                router.push("/teacher/lessons");
+              }}>{t("builder.cancel")}</Button>
             </div>
+            {/* H18 : dire ce qui manque quand « Save » est grisé */}
+            {!canSave && !busy && (
+              <p className="mt-3 text-sm text-sand-500">
+                {!competencyId ? t("builder.missing.skill") : !stemEn.trim() ? t("builder.missing.stem")
+                  : !answer.trim() ? t("builder.missing.answer") : blocking ? t("builder.missing.checks") : !schoolId ? t("builder.missing.school") : null}
+              </p>
+            )}
             {blocking && checks.length > 0 && <p className="mt-3 text-sm text-gold-700">{t("builder.error.blocking")}</p>}
             <p className="mt-4 text-[15px] text-sand-500">{t("builder.use.now")} {fill(t("builder.use.later"), { n: minResponses })}</p>
           </div>

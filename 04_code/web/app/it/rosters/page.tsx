@@ -60,8 +60,7 @@ function RostersView() {
       <PageHeader eyebrow={d.integration?.organization.name} title={t("it5.rosters")} />
       <div className="space-y-6">
         <ItCard title={t("it1.roster.title")} state={st.roster}>
-          {it.error === "action" && <p className="mb-3 text-[15px] text-gold-700" role="alert">{t("it.syncerror")}</p>}
-          <RosterBody d={d} busy={it.busy} onSync={it.sync} />
+          <RosterBody d={d} busy={it.busy} onSync={it.sync} failed={it.error === "action"} />
         </ItCard>
 
         <ItCard title={t("it.runs")}>

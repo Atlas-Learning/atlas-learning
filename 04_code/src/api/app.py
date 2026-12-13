@@ -1623,9 +1623,9 @@ def linguist_queue(limit: int = 100, ctx: UserContext = Depends(get_context),
     Mime `scripts/review_items.py ar-pending` : items non validés, priorité aux traductions
     dont la fidélité math est douteuse. Tri secondaire par contenu (déterministe)."""
     require_linguist(ctx)
-    items = list(s.execute(
+    items = [it for it in s.execute(
         select(Item).where(Item.ar_validated.is_(False), Item.deleted_at.is_(None))
-    ).scalars())
+    ).scalars() if review_queue.needs_arabic(it)]   # H23 : même définition que la file de revue
     # Flaggés en tête (ar_math_broken via provenance), puis ordre stable par item_id.
     items.sort(key=lambda it: (not bool((it.provenance or {}).get("ar_math_broken")), str(it.id)))
     payload = [_linguist_queue_payload(it) for it in items[: min(max(limit, 1), 500)]]
@@ -2028,6 +2028,22 @@ def plan_action_done_ep(action_id: uuid.UUID, ctx: UserContext = Depends(get_con
     s.commit()
     return {"action": plan_service.action_payload(s, a),
             "recheck": checkin_service.checkin_payload(recheck, with_code=True)}
+
+
+@app.post("/plan-actions/{action_id}/undo-done")
+def plan_action_undo_done_ep(action_id: uuid.UUID, ctx: UserContext = Depends(get_context),
+                             s: Session = Depends(get_db)):
+    """H14 : annuler « Mark as taught » tant que le re-check n'a pas commencé."""
+    a, plan = _get_action(s, action_id)
+    if not can_run_checkin(ctx, plan.classroom_id):
+        raise HTTPException(status_code=403, detail="réservé à l'enseignant de cette classe")
+    try:
+        proof_service.undo_done(s, a, by=ctx.user_id)
+    except proof_service.ProofError as e:
+        s.rollback()
+        raise HTTPException(status_code=409, detail=str(e))
+    s.commit()
+    return plan_service.action_payload(s, a)
 
 
 @app.get("/plan-actions/{action_id}/proof")

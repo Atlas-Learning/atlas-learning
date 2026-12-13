@@ -1,0 +1,9173 @@
+{
+ "_note": "Banque d'éducation islamique K-12, programme du ministère de l'Éducation des Émirats (décision du 2026-12-13). Rédigée par l'IA à partir du dataset GCC (unités et leçons du MoE par classe et trimestre) et de faits de base largement admis, sans citation de verset ni de hadith, sans question de divergence entre écoles. MATIÈRE SENSIBLE : `expert_review` impose la relecture de chaque question par un relecteur qualifié en éducation islamique, puis par le linguiste, avant toute mesure (aucune voie rapide). Arabe PROVISOIRE. Toute correction se fait ici, puis scripts/seed_subject.py --subject ISL crée les nouvelles versions.",
+ "subject": {
+  "code": "ISL",
+  "name_en": "Islamic Education",
+  "name_ar": "التربية الإسلامية",
+  "expert_review": true
+ },
+ "competencies": [
+  {
+   "code": "ISL.K.WORSHIP.PILLARS",
+   "grade": 0,
+   "term": 1,
+   "level": 1,
+   "domain": "worship",
+   "label_en": "Name the five pillars of Islam",
+   "label_ar": "تسمية أركان الإسلام الخمسة",
+   "keywords_ar": [
+    "أركان الإسلام",
+    "أحب ربي"
+   ]
+  },
+  {
+   "code": "ISL.K.MANNERS.DAILY",
+   "grade": 0,
+   "term": 1,
+   "level": 1,
+   "domain": "manners",
+   "label_en": "Use the right Islamic words and manners in daily life",
+   "label_ar": "استعمال الأذكار والآداب الإسلامية في الحياة اليومية",
+   "keywords_ar": [
+    "الآداب",
+    "أحب ربي",
+    "دعاء النوم"
+   ]
+  },
+  {
+   "code": "ISL.K.SEERAH.PROPHET",
+   "grade": 0,
+   "term": 2,
+   "level": 1,
+   "domain": "seerah",
+   "label_en": "Know basic facts about Prophet Muhammad (peace be upon him)",
+   "label_ar": "معرفة معلومات أساسية عن النبي محمد ﷺ",
+   "keywords_ar": [
+    "مولد الرسول",
+    "الرسول محمد",
+    "السيرة النبوية"
+   ]
+  },
+  {
+   "code": "ISL.K.QURAN.INTRO",
+   "grade": 0,
+   "term": 2,
+   "level": 1,
+   "domain": "quran_sciences",
+   "label_en": "Know that the Quran is the book of Allah and name its first and last surahs",
+   "label_ar": "معرفة أن القرآن الكريم كتاب الله وتسمية أول سورة فيه وآخر سورة",
+   "keywords_ar": [
+    "القرآن الكريم",
+    "سورة الفاتحة",
+    "سورة الإخلاص"
+   ]
+  },
+  {
+   "code": "ISL.G1.WORSHIP.WUDU",
+   "grade": 1,
+   "term": 1,
+   "level": 1,
+   "domain": "worship",
+   "label_en": "Put the steps of wudu in order",
+   "label_ar": "ترتيب خطوات الوضوء",
+   "keywords_ar": [
+    "الوضوء",
+    "أحكام العبادات"
+   ]
+  },
+  {
+   "code": "ISL.G1.WORSHIP.PILLARS_ISLAM",
+   "grade": 1,
+   "term": 1,
+   "level": 1,
+   "domain": "worship",
+   "label_en": "Tell the five pillars of Islam apart from other good deeds",
+   "label_ar": "تمييز أركان الإسلام الخمسة من غيرها من الأعمال الصالحة",
+   "keywords_ar": [
+    "أركان الإسلام",
+    "الحديث الشريف"
+   ]
+  },
+  {
+   "code": "ISL.G1.SEERAH.BIRTH",
+   "grade": 1,
+   "term": 1,
+   "level": 1,
+   "domain": "seerah",
+   "label_en": "Know the story of the birth and childhood of the Prophet (peace be upon him)",
+   "label_ar": "معرفة قصة مولد النبي ﷺ وطفولته",
+   "keywords_ar": [
+    "مولد الرسول محمد صلى الله عليه وسلم",
+    "السيرة النبوية والشخصيات",
+    "سورة الفيل"
+   ]
+  },
+  {
+   "code": "ISL.G1.MANNERS.HONESTY_MERCY",
+   "grade": 1,
+   "term": 1,
+   "level": 1,
+   "domain": "manners",
+   "label_en": "Recognise honesty and kindness to animals",
+   "label_ar": "التعرّف على الصدق والرحمة بالحيوان",
+   "keywords_ar": [
+    "الصدق طريق الجنة",
+    "الرحمة بالحيوان"
+   ]
+  },
+  {
+   "code": "ISL.G2.BELIEFS.PILLARS_FAITH",
+   "grade": 2,
+   "term": 1,
+   "level": 1,
+   "domain": "beliefs",
+   "label_en": "Name the six pillars of faith and tell them apart from the pillars of Islam",
+   "label_ar": "تسمية أركان الإيمان الستة وتمييزها من أركان الإسلام",
+   "keywords_ar": [
+    "إيماني يهديني",
+    "العقيدة الإسلامية"
+   ]
+  },
+  {
+   "code": "ISL.G2.WORSHIP.PURITY",
+   "grade": 2,
+   "term": 1,
+   "level": 1,
+   "domain": "worship",
+   "label_en": "Know what breaks wudu and keep clean as Islam teaches",
+   "label_ar": "معرفة نواقض الوضوء والمحافظة على النظافة كما يعلّمنا الإسلام",
+   "keywords_ar": [
+    "أنا مسلم طاهر",
+    "الوضوء"
+   ]
+  },
+  {
+   "code": "ISL.G2.WORSHIP.PRAYER_TIMES",
+   "grade": 2,
+   "term": 2,
+   "level": 1,
+   "domain": "worship",
+   "label_en": "Name the five daily prayers in order and know their times",
+   "label_ar": "تسمية الصلوات الخمس بالترتيب ومعرفة أوقاتها",
+   "keywords_ar": [
+    "الصلاة",
+    "أهمية الصلاة المفروضة وأدائها"
+   ]
+  },
+  {
+   "code": "ISL.G2.WORSHIP.FASTING",
+   "grade": 2,
+   "term": 2,
+   "level": 1,
+   "domain": "worship",
+   "label_en": "Describe fasting in Ramadan",
+   "label_ar": "وصف صيام شهر رمضان",
+   "keywords_ar": [
+    "الصيام",
+    "رمضان"
+   ]
+  },
+  {
+   "code": "ISL.G3.WORSHIP.RAKAHS",
+   "grade": 3,
+   "term": 1,
+   "level": 1,
+   "domain": "worship",
+   "label_en": "Know the number of rak'as of each obligatory prayer and the qibla",
+   "label_ar": "معرفة عدد ركعات كل صلاة مفروضة والقبلة",
+   "keywords_ar": [
+    "أنا مسلم عابد",
+    "أهمية الصلاة المفروضة وأدائها"
+   ]
+  },
+  {
+   "code": "ISL.G3.WORSHIP.PRAYER_STEPS",
+   "grade": 3,
+   "term": 1,
+   "level": 2,
+   "domain": "worship",
+   "label_en": "Put the movements of a rak'a of prayer in order",
+   "label_ar": "ترتيب أفعال الركعة في الصلاة",
+   "keywords_ar": [
+    "فرائض الصلاة وسننها",
+    "أحكام الصلاة الصحيحة"
+   ]
+  },
+  {
+   "code": "ISL.G3.QURAN.FACTS",
+   "grade": 3,
+   "term": 2,
+   "level": 1,
+   "domain": "quran_sciences",
+   "label_en": "Know basic facts about the Holy Quran",
+   "label_ar": "معرفة حقائق أساسية عن القرآن الكريم",
+   "keywords_ar": [
+    "القرآن الكريم",
+    "الوحي الإلهي"
+   ]
+  },
+  {
+   "code": "ISL.G3.MANNERS.FAMILY_NEIGHBOURS",
+   "grade": 3,
+   "term": 3,
+   "level": 1,
+   "domain": "manners",
+   "label_en": "Show kindness to parents, relatives and neighbours",
+   "label_ar": "الإحسان إلى الوالدين والأقارب والجيران",
+   "keywords_ar": [
+    "صلة الأرحام",
+    "النبي محمد صلى الله عليه وسلم يحب جيرانه",
+    "التعاون",
+    "التراحم"
+   ]
+  },
+  {
+   "code": "ISL.G4.BELIEFS.BOOKS",
+   "grade": 4,
+   "term": 1,
+   "level": 1,
+   "domain": "beliefs",
+   "label_en": "Match the revealed books to the prophets who received them",
+   "label_ar": "ربط الكتب السماوية بالأنبياء الذين أُنزلت عليهم",
+   "keywords_ar": [
+    "الإيمان بالكتب السماوية"
+   ]
+  },
+  {
+   "code": "ISL.G4.SEERAH.DAWAH",
+   "grade": 4,
+   "term": 1,
+   "level": 2,
+   "domain": "seerah",
+   "label_en": "Describe the beginning of revelation and of the call to Islam",
+   "label_ar": "وصف بدء الوحي وبدء الدعوة إلى الإسلام",
+   "keywords_ar": [
+    "بدء الدعوة إلى الإسلام",
+    "السيرة النبوية"
+   ]
+  },
+  {
+   "code": "ISL.G4.PROPHETS.STORIES",
+   "grade": 4,
+   "term": 2,
+   "level": 1,
+   "domain": "prophets",
+   "label_en": "Match prophets to key facts from their stories",
+   "label_ar": "ربط الأنبياء بأحداث رئيسة من قصصهم",
+   "keywords_ar": [
+    "موسى نبي الله",
+    "الأنبياء",
+    "قصص الأنبياء"
+   ]
+  },
+  {
+   "code": "ISL.G4.MANNERS.HOME_NEWS",
+   "grade": 4,
+   "term": 1,
+   "level": 1,
+   "domain": "manners",
+   "label_en": "Follow the manners of entering a home and of checking news",
+   "label_ar": "الالتزام بآداب دخول المنزل والتثبّت من الأخبار",
+   "keywords_ar": [
+    "آداب دخول المنزل والخروج منه",
+    "التثبت من الأخبار"
+   ]
+  },
+  {
+   "code": "ISL.G5.WORSHIP.FRIDAY",
+   "grade": 5,
+   "term": 3,
+   "level": 1,
+   "domain": "worship",
+   "label_en": "Know the basics of the Friday prayer",
+   "label_ar": "معرفة أساسيات صلاة الجمعة",
+   "keywords_ar": [
+    "صلاة الجمعة"
+   ]
+  },
+  {
+   "code": "ISL.G5.HISTORY.CALIPHS",
+   "grade": 5,
+   "term": 3,
+   "level": 2,
+   "domain": "islamic_history",
+   "label_en": "Name the four rightly guided caliphs in order and know their titles",
+   "label_ar": "تسمية الخلفاء الراشدين الأربعة بالترتيب ومعرفة ألقابهم",
+   "keywords_ar": [
+    "عمر بن الخطاب",
+    "الخلفاء الراشدون",
+    "السيرة والشخصيات"
+   ]
+  },
+  {
+   "code": "ISL.G5.BELIEFS.NAMES_OF_ALLAH",
+   "grade": 5,
+   "term": 3,
+   "level": 1,
+   "domain": "beliefs",
+   "label_en": "Match some of the beautiful names of Allah to their meanings",
+   "label_ar": "ربط بعض أسماء الله الحسنى بمعانيها",
+   "keywords_ar": [
+    "الله الحكم العدل",
+    "الخلاق العليم",
+    "المغيث الحليم",
+    "الله الرحمن"
+   ]
+  },
+  {
+   "code": "ISL.G5.MANNERS.ROAD",
+   "grade": 5,
+   "term": 3,
+   "level": 1,
+   "domain": "manners",
+   "label_en": "Follow the manners of the road and show true courage",
+   "label_ar": "الالتزام بآداب الطريق وإظهار الشجاعة الحقيقية",
+   "keywords_ar": [
+    "آداب الطريق",
+    "الشجاعة"
+   ]
+  },
+  {
+   "code": "ISL.G6.SEERAH.HIJRA",
+   "grade": 6,
+   "term": 1,
+   "level": 1,
+   "domain": "seerah",
+   "label_en": "Describe the Hijra and the building of the community in Madinah",
+   "label_ar": "وصف الهجرة النبوية وبناء المجتمع في المدينة المنورة",
+   "keywords_ar": [
+    "الحياة في المدينة المنورة بعد الهجرة",
+    "الهجرة"
+   ]
+  },
+  {
+   "code": "ISL.G6.HISTORY.HIJRI_CALENDAR",
+   "grade": 6,
+   "term": 2,
+   "level": 1,
+   "domain": "islamic_history",
+   "label_en": "Put the Hijri months in order and place the two Eids",
+   "label_ar": "ترتيب الأشهر الهجرية وتحديد موعد العيدين",
+   "keywords_ar": [
+    "التقويم الهجري",
+    "صيام التطوع"
+   ]
+  },
+  {
+   "code": "ISL.G6.SEERAH.BADR_UHUD",
+   "grade": 6,
+   "term": 2,
+   "level": 2,
+   "domain": "seerah",
+   "label_en": "Know the key facts and lessons of the battles of Badr and Uhud",
+   "label_ar": "معرفة أبرز أحداث غزوتي بدر وأحد ودروسهما",
+   "keywords_ar": [
+    "غزوة بدر الكبرى",
+    "غزوة أحد"
+   ]
+  },
+  {
+   "code": "ISL.G6.MANNERS.MOSQUE",
+   "grade": 6,
+   "term": 1,
+   "level": 1,
+   "domain": "manners",
+   "label_en": "Follow the manners of the mosque",
+   "label_ar": "الالتزام بآداب المسجد",
+   "keywords_ar": [
+    "آداب المسجد"
+   ]
+  },
+  {
+   "code": "ISL.G7.WORSHIP.TAYAMMUM_FITRA",
+   "grade": 7,
+   "term": 1,
+   "level": 1,
+   "domain": "worship",
+   "label_en": "Know when tayammum replaces wudu and the practices of natural cleanliness (sunan al-fitra)",
+   "label_ar": "معرفة متى يحلّ التيمم محلّ الوضوء، وسنن الفطرة",
+   "keywords_ar": [
+    "التيمم والمسح على الخفين",
+    "سنن الفطرة"
+   ]
+  },
+  {
+   "code": "ISL.G7.SEERAH.KHANDAQ",
+   "grade": 7,
+   "term": 1,
+   "level": 2,
+   "domain": "seerah",
+   "label_en": "Know the key facts of the Battle of al-Khandaq (al-Ahzab)",
+   "label_ar": "معرفة أبرز أحداث غزوة الخندق (الأحزاب)",
+   "keywords_ar": [
+    "غزوة الأحزاب"
+   ]
+  },
+  {
+   "code": "ISL.G7.VALUES.REPENTANCE",
+   "grade": 7,
+   "term": 1,
+   "level": 1,
+   "domain": "values",
+   "label_en": "Know the meaning and conditions of sincere repentance (tawbah)",
+   "label_ar": "معرفة معنى التوبة الصادقة وشروطها",
+   "keywords_ar": [
+    "التوبة فرصة العمر",
+    "مراقبة الله تعالى"
+   ]
+  },
+  {
+   "code": "ISL.G7.BELIEFS.ANGELS_LAST_DAY",
+   "grade": 7,
+   "term": 1,
+   "level": 2,
+   "domain": "beliefs",
+   "label_en": "Know basic beliefs about the angels and the Last Day",
+   "label_ar": "معرفة أساسيات الإيمان بالملائكة واليوم الآخر",
+   "keywords_ar": [
+    "البعث والنشور",
+    "الإيمان بالغيب"
+   ]
+  },
+  {
+   "code": "ISL.G8.WORSHIP.UMRAH",
+   "grade": 8,
+   "term": 2,
+   "level": 1,
+   "domain": "worship",
+   "label_en": "Put the rites of Umrah in order and know their basic rules",
+   "label_ar": "ترتيب مناسك العمرة ومعرفة أحكامها الأساسية",
+   "keywords_ar": [
+    "أحكام العمرة"
+   ]
+  },
+  {
+   "code": "ISL.G8.SEERAH.CONQUEST",
+   "grade": 8,
+   "term": 2,
+   "level": 2,
+   "domain": "seerah",
+   "label_en": "Order the main events of the Madinan period and describe the conquest of Makkah",
+   "label_ar": "ترتيب أبرز أحداث العهد المدني ووصف فتح مكة",
+   "keywords_ar": [
+    "فتح مكة",
+    "صلح الحديبية"
+   ]
+  },
+  {
+   "code": "ISL.G8.HADITH.HOLY_MOSQUES",
+   "grade": 8,
+   "term": 2,
+   "level": 1,
+   "domain": "islamic_history",
+   "label_en": "Know the three holiest mosques in Islam",
+   "label_ar": "معرفة أقدس المساجد الثلاثة في الإسلام",
+   "keywords_ar": [
+    "أقدس بيوت الله"
+   ]
+  },
+  {
+   "code": "ISL.G9.WORSHIP.ZAKAT",
+   "grade": 9,
+   "term": 1,
+   "level": 2,
+   "domain": "worship",
+   "label_en": "Know the basic rules of zakat and calculate zakat on savings",
+   "label_ar": "معرفة الأحكام الأساسية للزكاة وحساب زكاة المال المدّخر",
+   "keywords_ar": [
+    "الزكاة في الإسلام"
+   ]
+  },
+  {
+   "code": "ISL.G9.WORSHIP.HAJJ",
+   "grade": 9,
+   "term": 1,
+   "level": 2,
+   "domain": "worship",
+   "label_en": "Put the main stages of Hajj in order and know its basic facts",
+   "label_ar": "ترتيب أبرز مراحل الحج ومعرفة حقائقه الأساسية",
+   "keywords_ar": [
+    "الحج",
+    "وأذن في الناس بالحج"
+   ]
+  },
+  {
+   "code": "ISL.G9.SEERAH.FAREWELL",
+   "grade": 9,
+   "term": 1,
+   "level": 2,
+   "domain": "seerah",
+   "label_en": "Describe the Farewell Hajj and the passing of the Prophet (peace be upon him)",
+   "label_ar": "وصف حجة الوداع ووفاة النبي ﷺ",
+   "keywords_ar": [
+    "حجة الوداع ووفاة النبي ﷺ"
+   ]
+  },
+  {
+   "code": "ISL.G10.QURAN.MAKKI_MADANI",
+   "grade": 10,
+   "term": 1,
+   "level": 2,
+   "domain": "quran_sciences",
+   "label_en": "Tell Makki from Madani surahs and their features",
+   "label_ar": "التمييز بين السور المكية والمدنية وخصائص كل منهما",
+   "keywords_ar": [
+    "القرآن المكي والمدني"
+   ]
+  },
+  {
+   "code": "ISL.G10.QURAN.COMPILATION",
+   "grade": 10,
+   "term": 1,
+   "level": 2,
+   "domain": "quran_sciences",
+   "label_en": "Describe the stages in which the Quran was collected and written",
+   "label_ar": "وصف مراحل جمع القرآن الكريم وتدوينه",
+   "keywords_ar": [
+    "مراحل جمع القرآن"
+   ]
+  },
+  {
+   "code": "ISL.G10.HISTORY.SCHOLARS",
+   "grade": 10,
+   "term": 3,
+   "level": 2,
+   "domain": "islamic_history",
+   "label_en": "Know the great imams of fiqh and hadith",
+   "label_ar": "التعرّف على كبار أئمة الفقه والحديث",
+   "keywords_ar": [
+    "المدارس الفقهية",
+    "جهود العلماء في حفظ السنة النبوية",
+    "الإمام مسلم"
+   ]
+  },
+  {
+   "code": "ISL.G10.PROPHETS.KAHF_MUSA",
+   "grade": 10,
+   "term": 3,
+   "level": 2,
+   "domain": "prophets",
+   "label_en": "Draw key facts and lessons from the stories of Surah al-Kahf and of Prophet Musa",
+   "label_ar": "استخلاص أبرز أحداث ودروس قصص سورة الكهف وقصة نبي الله موسى",
+   "keywords_ar": [
+    "أصحاب الكهف",
+    "ذو القرنين الرجل الصالح",
+    "موسى نبي الله",
+    "سورة الكهف"
+   ]
+  },
+  {
+   "code": "ISL.G11.FIQH.SOURCES",
+   "grade": 11,
+   "term": 1,
+   "level": 2,
+   "domain": "fiqh",
+   "label_en": "Know the agreed sources of Islamic legislation and their order",
+   "label_ar": "معرفة مصادر التشريع الإسلامي المتفق عليها وترتيبها",
+   "keywords_ar": [
+    "مصادر التشريع الإسلامي",
+    "العقل والنقل"
+   ]
+  },
+  {
+   "code": "ISL.G11.VALUES.DIALOGUE",
+   "grade": 11,
+   "term": 1,
+   "level": 1,
+   "domain": "values",
+   "label_en": "Apply the etiquette of respectful dialogue",
+   "label_ar": "تطبيق آداب الحوار",
+   "keywords_ar": [
+    "أدب الحوار"
+   ]
+  },
+  {
+   "code": "ISL.G11.FIQH.CONTRACTS",
+   "grade": 11,
+   "term": 1,
+   "level": 2,
+   "domain": "fiqh",
+   "label_en": "Know the basic Islamic rules of financial dealings",
+   "label_ar": "معرفة الأحكام الأساسية للمعاملات المالية في الإسلام",
+   "keywords_ar": [
+    "العقود المالية في الإسلام",
+    "البيوع المحرمة"
+   ]
+  },
+  {
+   "code": "ISL.G11.HISTORY.CIVILISATION",
+   "grade": 11,
+   "term": 1,
+   "level": 1,
+   "domain": "islamic_history",
+   "label_en": "Match Muslim scholars to their contributions to civilisation",
+   "label_ar": "ربط علماء المسلمين بإسهاماتهم في الحضارة",
+   "keywords_ar": [
+    "التفكير العلمي",
+    "الحضارة الإسلامية",
+    "اللغة والثقافة العربية"
+   ]
+  },
+  {
+   "code": "ISL.G12.FIQH.MAQASID",
+   "grade": 12,
+   "term": 1,
+   "level": 2,
+   "domain": "fiqh",
+   "label_en": "Link rulings to the five essential objectives (maqasid) of Islamic law",
+   "label_ar": "ربط الأحكام بمقاصد الشريعة الخمسة",
+   "keywords_ar": [
+    "مقاصد التشريع الخمسة"
+   ]
+  },
+  {
+   "code": "ISL.G12.VALUES.MODERATION",
+   "grade": 12,
+   "term": 1,
+   "level": 1,
+   "domain": "values",
+   "label_en": "Tell moderation (wasatiyyah) from extremism",
+   "label_ar": "التمييز بين الوسطية والتطرّف",
+   "keywords_ar": [
+    "الإسلام ينبذ التطرف",
+    "يسر الإسلام",
+    "التسامح"
+   ]
+  },
+  {
+   "code": "ISL.G12.QURAN.TAFSIR",
+   "grade": 12,
+   "term": 1,
+   "level": 2,
+   "domain": "quran_sciences",
+   "label_en": "Know the main methods of Quranic exegesis (tafsir)",
+   "label_ar": "معرفة أبرز مناهج تفسير القرآن الكريم",
+   "keywords_ar": [
+    "مناهج المفسرين"
+   ]
+  }
+ ],
+ "prerequisites": [
+  {
+   "source": "ISL.K.WORSHIP.PILLARS",
+   "target": "ISL.G1.WORSHIP.PILLARS_ISLAM",
+   "type": "HARD"
+  },
+  {
+   "source": "ISL.G1.WORSHIP.PILLARS_ISLAM",
+   "target": "ISL.G2.BELIEFS.PILLARS_FAITH",
+   "type": "SOFT"
+  },
+  {
+   "source": "ISL.K.MANNERS.DAILY",
+   "target": "ISL.G1.MANNERS.HONESTY_MERCY",
+   "type": "SOFT"
+  },
+  {
+   "source": "ISL.K.SEERAH.PROPHET",
+   "target": "ISL.G1.SEERAH.BIRTH",
+   "type": "HARD"
+  },
+  {
+   "source": "ISL.K.QURAN.INTRO",
+   "target": "ISL.G3.QURAN.FACTS",
+   "type": "HARD"
+  },
+  {
+   "source": "ISL.G1.WORSHIP.WUDU",
+   "target": "ISL.G2.WORSHIP.PURITY",
+   "type": "HARD"
+  },
+  {
+   "source": "ISL.G1.WORSHIP.PILLARS_ISLAM",
+   "target": "ISL.G2.WORSHIP.PRAYER_TIMES",
+   "type": "SOFT"
+  },
+  {
+   "source": "ISL.G1.WORSHIP.PILLARS_ISLAM",
+   "target": "ISL.G2.WORSHIP.FASTING",
+   "type": "SOFT"
+  },
+  {
+   "source": "ISL.G2.WORSHIP.PRAYER_TIMES",
+   "target": "ISL.G3.WORSHIP.RAKAHS",
+   "type": "HARD"
+  },
+  {
+   "source": "ISL.G1.WORSHIP.WUDU",
+   "target": "ISL.G3.WORSHIP.PRAYER_STEPS",
+   "type": "SOFT"
+  },
+  {
+   "source": "ISL.G3.WORSHIP.RAKAHS",
+   "target": "ISL.G3.WORSHIP.PRAYER_STEPS",
+   "type": "SOFT"
+  },
+  {
+   "source": "ISL.G1.MANNERS.HONESTY_MERCY",
+   "target": "ISL.G3.MANNERS.FAMILY_NEIGHBOURS",
+   "type": "SOFT"
+  },
+  {
+   "source": "ISL.G2.BELIEFS.PILLARS_FAITH",
+   "target": "ISL.G4.BELIEFS.BOOKS",
+   "type": "HARD"
+  },
+  {
+   "source": "ISL.G4.BELIEFS.BOOKS",
+   "target": "ISL.G4.PROPHETS.STORIES",
+   "type": "SOFT"
+  },
+  {
+   "source": "ISL.G1.SEERAH.BIRTH",
+   "target": "ISL.G4.SEERAH.DAWAH",
+   "type": "HARD"
+  },
+  {
+   "source": "ISL.G3.MANNERS.FAMILY_NEIGHBOURS",
+   "target": "ISL.G4.MANNERS.HOME_NEWS",
+   "type": "SOFT"
+  },
+  {
+   "source": "ISL.G3.WORSHIP.PRAYER_STEPS",
+   "target": "ISL.G5.WORSHIP.FRIDAY",
+   "type": "HARD"
+  },
+  {
+   "source": "ISL.G4.SEERAH.DAWAH",
+   "target": "ISL.G5.HISTORY.CALIPHS",
+   "type": "SOFT"
+  },
+  {
+   "source": "ISL.G2.BELIEFS.PILLARS_FAITH",
+   "target": "ISL.G5.BELIEFS.NAMES_OF_ALLAH",
+   "type": "SOFT"
+  },
+  {
+   "source": "ISL.G4.MANNERS.HOME_NEWS",
+   "target": "ISL.G5.MANNERS.ROAD",
+   "type": "SOFT"
+  },
+  {
+   "source": "ISL.G4.SEERAH.DAWAH",
+   "target": "ISL.G6.SEERAH.HIJRA",
+   "type": "HARD"
+  },
+  {
+   "source": "ISL.G6.SEERAH.HIJRA",
+   "target": "ISL.G6.HISTORY.HIJRI_CALENDAR",
+   "type": "SOFT"
+  },
+  {
+   "source": "ISL.G2.WORSHIP.FASTING",
+   "target": "ISL.G6.HISTORY.HIJRI_CALENDAR",
+   "type": "SOFT"
+  },
+  {
+   "source": "ISL.G6.SEERAH.HIJRA",
+   "target": "ISL.G6.SEERAH.BADR_UHUD",
+   "type": "HARD"
+  },
+  {
+   "source": "ISL.G5.MANNERS.ROAD",
+   "target": "ISL.G6.MANNERS.MOSQUE",
+   "type": "SOFT"
+  },
+  {
+   "source": "ISL.G2.WORSHIP.PURITY",
+   "target": "ISL.G7.WORSHIP.TAYAMMUM_FITRA",
+   "type": "HARD"
+  },
+  {
+   "source": "ISL.G6.SEERAH.BADR_UHUD",
+   "target": "ISL.G7.SEERAH.KHANDAQ",
+   "type": "HARD"
+  },
+  {
+   "source": "ISL.G5.BELIEFS.NAMES_OF_ALLAH",
+   "target": "ISL.G7.VALUES.REPENTANCE",
+   "type": "SOFT"
+  },
+  {
+   "source": "ISL.G2.BELIEFS.PILLARS_FAITH",
+   "target": "ISL.G7.BELIEFS.ANGELS_LAST_DAY",
+   "type": "HARD"
+  },
+  {
+   "source": "ISL.G6.MANNERS.MOSQUE",
+   "target": "ISL.G8.HADITH.HOLY_MOSQUES",
+   "type": "SOFT"
+  },
+  {
+   "source": "ISL.G8.HADITH.HOLY_MOSQUES",
+   "target": "ISL.G8.WORSHIP.UMRAH",
+   "type": "SOFT"
+  },
+  {
+   "source": "ISL.G3.WORSHIP.PRAYER_STEPS",
+   "target": "ISL.G8.WORSHIP.UMRAH",
+   "type": "SOFT"
+  },
+  {
+   "source": "ISL.G7.SEERAH.KHANDAQ",
+   "target": "ISL.G8.SEERAH.CONQUEST",
+   "type": "HARD"
+  },
+  {
+   "source": "ISL.G6.HISTORY.HIJRI_CALENDAR",
+   "target": "ISL.G8.SEERAH.CONQUEST",
+   "type": "SOFT"
+  },
+  {
+   "source": "ISL.G1.WORSHIP.PILLARS_ISLAM",
+   "target": "ISL.G9.WORSHIP.ZAKAT",
+   "type": "SOFT"
+  },
+  {
+   "source": "ISL.G8.WORSHIP.UMRAH",
+   "target": "ISL.G9.WORSHIP.HAJJ",
+   "type": "HARD"
+  },
+  {
+   "source": "ISL.G8.SEERAH.CONQUEST",
+   "target": "ISL.G9.SEERAH.FAREWELL",
+   "type": "HARD"
+  },
+  {
+   "source": "ISL.G3.QURAN.FACTS",
+   "target": "ISL.G10.QURAN.MAKKI_MADANI",
+   "type": "HARD"
+  },
+  {
+   "source": "ISL.G6.SEERAH.HIJRA",
+   "target": "ISL.G10.QURAN.MAKKI_MADANI",
+   "type": "SOFT"
+  },
+  {
+   "source": "ISL.G3.QURAN.FACTS",
+   "target": "ISL.G10.QURAN.COMPILATION",
+   "type": "SOFT"
+  },
+  {
+   "source": "ISL.G5.HISTORY.CALIPHS",
+   "target": "ISL.G10.QURAN.COMPILATION",
+   "type": "HARD"
+  },
+  {
+   "source": "ISL.G5.HISTORY.CALIPHS",
+   "target": "ISL.G10.HISTORY.SCHOLARS",
+   "type": "SOFT"
+  },
+  {
+   "source": "ISL.G4.PROPHETS.STORIES",
+   "target": "ISL.G10.PROPHETS.KAHF_MUSA",
+   "type": "HARD"
+  },
+  {
+   "source": "ISL.G10.HISTORY.SCHOLARS",
+   "target": "ISL.G11.FIQH.SOURCES",
+   "type": "SOFT"
+  },
+  {
+   "source": "ISL.G4.MANNERS.HOME_NEWS",
+   "target": "ISL.G11.VALUES.DIALOGUE",
+   "type": "SOFT"
+  },
+  {
+   "source": "ISL.G9.WORSHIP.ZAKAT",
+   "target": "ISL.G11.FIQH.CONTRACTS",
+   "type": "SOFT"
+  },
+  {
+   "source": "ISL.G5.HISTORY.CALIPHS",
+   "target": "ISL.G11.HISTORY.CIVILISATION",
+   "type": "SOFT"
+  },
+  {
+   "source": "ISL.G11.FIQH.SOURCES",
+   "target": "ISL.G12.FIQH.MAQASID",
+   "type": "HARD"
+  },
+  {
+   "source": "ISL.G11.VALUES.DIALOGUE",
+   "target": "ISL.G12.VALUES.MODERATION",
+   "type": "SOFT"
+  },
+  {
+   "source": "ISL.G10.QURAN.MAKKI_MADANI",
+   "target": "ISL.G12.QURAN.TAFSIR",
+   "type": "SOFT"
+  },
+  {
+   "source": "ISL.G10.QURAN.COMPILATION",
+   "target": "ISL.G12.QURAN.TAFSIR",
+   "type": "SOFT"
+  }
+ ],
+ "templates": {
+  "ISL.K.WORSHIP.PILLARS": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "How many pillars does Islam have?",
+       "كم عدد أركان الإسلام؟"
+      ],
+      "a": [
+       "5",
+       "5"
+      ],
+      "wrong": [
+       [
+        "3",
+        "3"
+       ],
+       [
+        "4",
+        "4"
+       ],
+       [
+        "6",
+        "6"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which pillar of Islam do Muslims do five times every day?",
+       "أيّ ركن من أركان الإسلام يؤديه المسلم خمس مرات كل يوم؟"
+      ],
+      "a": [
+       "Prayer (Salah)",
+       "الصلاة"
+      ],
+      "wrong": [
+       [
+        "Fasting in Ramadan",
+        "صوم رمضان"
+       ],
+       [
+        "Hajj",
+        "الحج"
+       ],
+       [
+        "Zakat",
+        "الزكاة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In which month do Muslims fast?",
+       "في أيّ شهر يصوم المسلمون؟"
+      ],
+      "a": [
+       "Ramadan",
+       "رمضان"
+      ],
+      "wrong": [
+       [
+        "Shawwal",
+        "شوال"
+       ],
+       [
+        "Rajab",
+        "رجب"
+       ],
+       [
+        "Muharram",
+        "محرم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which pillar of Islam is a journey to Makkah to visit the Kaaba?",
+       "أيّ ركن من أركان الإسلام هو رحلة إلى مكة المكرمة لزيارة الكعبة؟"
+      ],
+      "a": [
+       "Hajj",
+       "الحج"
+      ],
+      "wrong": [
+       [
+        "Prayer (Salah)",
+        "الصلاة"
+       ],
+       [
+        "Fasting in Ramadan",
+        "صوم رمضان"
+       ],
+       [
+        "Zakat",
+        "الزكاة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which pillar of Islam means giving part of our money to people in need?",
+       "أيّ ركن من أركان الإسلام يعني إعطاء جزء من المال للمحتاجين؟"
+      ],
+      "a": [
+       "Zakat",
+       "الزكاة"
+      ],
+      "wrong": [
+       [
+        "Hajj",
+        "الحج"
+       ],
+       [
+        "Fasting in Ramadan",
+        "صوم رمضان"
+       ],
+       [
+        "Prayer (Salah)",
+        "الصلاة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the first pillar of Islam?",
+       "ما الركن الأول من أركان الإسلام؟"
+      ],
+      "a": [
+       "The two testimonies of faith (Shahada)",
+       "الشهادتان"
+      ],
+      "wrong": [
+       [
+        "Hajj",
+        "الحج"
+       ],
+       [
+        "Fasting in Ramadan",
+        "صوم رمضان"
+       ],
+       [
+        "Zakat",
+        "الزكاة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In which city is the Kaaba?",
+       "في أيّ مدينة تقع الكعبة المشرفة؟"
+      ],
+      "a": [
+       "Makkah",
+       "مكة المكرمة"
+      ],
+      "wrong": [
+       [
+        "Madinah",
+        "المدينة المنورة"
+       ],
+       [
+        "Jeddah",
+        "جدة"
+       ],
+       [
+        "Taif",
+        "الطائف"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ISL.K.MANNERS.DAILY": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "What do we say before we start eating?",
+       "ماذا نقول قبل أن نبدأ الأكل؟"
+      ],
+      "a": [
+       "\"Bismillah\" (In the name of Allah)",
+       "بسم الله"
+      ],
+      "wrong": [
+       [
+        "\"Alhamdulillah\" (Praise be to Allah)",
+        "الحمد لله"
+       ],
+       [
+        "\"As-salamu alaykum\" (Peace be upon you)",
+        "السلام عليكم"
+       ],
+       [
+        "\"Wa alaykum as-salam\" (And peace be upon you)",
+        "وعليكم السلام"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What do we say when we finish eating?",
+       "ماذا نقول عندما ننتهي من الأكل؟"
+      ],
+      "a": [
+       "\"Alhamdulillah\" (Praise be to Allah)",
+       "الحمد لله"
+      ],
+      "wrong": [
+       [
+        "\"Bismillah\" (In the name of Allah)",
+        "بسم الله"
+       ],
+       [
+        "\"As-salamu alaykum\" (Peace be upon you)",
+        "السلام عليكم"
+       ],
+       [
+        "\"Wa alaykum as-salam\" (And peace be upon you)",
+        "وعليكم السلام"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What do we say when we meet other Muslims?",
+       "ماذا نقول عندما نلتقي بالمسلمين؟"
+      ],
+      "a": [
+       "\"As-salamu alaykum\" (Peace be upon you)",
+       "السلام عليكم"
+      ],
+      "wrong": [
+       [
+        "\"Alhamdulillah\" (Praise be to Allah)",
+        "الحمد لله"
+       ],
+       [
+        "\"Bismillah\" (In the name of Allah)",
+        "بسم الله"
+       ],
+       [
+        "\"In sha Allah\" (If Allah wills)",
+        "إن شاء الله"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How do we reply when someone says \"As-salamu alaykum\"?",
+       "بماذا نردّ على من يقول لنا: السلام عليكم؟"
+      ],
+      "a": [
+       "\"Wa alaykum as-salam\" (And peace be upon you)",
+       "وعليكم السلام"
+      ],
+      "wrong": [
+       [
+        "\"Bismillah\" (In the name of Allah)",
+        "بسم الله"
+       ],
+       [
+        "\"Alhamdulillah\" (Praise be to Allah)",
+        "الحمد لله"
+       ],
+       [
+        "\"In sha Allah\" (If Allah wills)",
+        "إن شاء الله"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What do we say after we sneeze?",
+       "ماذا نقول بعد أن نعطس؟"
+      ],
+      "a": [
+       "\"Alhamdulillah\" (Praise be to Allah)",
+       "الحمد لله"
+      ],
+      "wrong": [
+       [
+        "\"Bismillah\" (In the name of Allah)",
+        "بسم الله"
+       ],
+       [
+        "\"As-salamu alaykum\" (Peace be upon you)",
+        "السلام عليكم"
+       ],
+       [
+        "\"Wa alaykum as-salam\" (And peace be upon you)",
+        "وعليكم السلام"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What do we say when we plan to do something in the future?",
+       "ماذا نقول عندما ننوي أن نفعل شيئًا في المستقبل؟"
+      ],
+      "a": [
+       "\"In sha Allah\" (If Allah wills)",
+       "إن شاء الله"
+      ],
+      "wrong": [
+       [
+        "\"Alhamdulillah\" (Praise be to Allah)",
+        "الحمد لله"
+       ],
+       [
+        "\"Wa alaykum as-salam\" (And peace be upon you)",
+        "وعليكم السلام"
+       ],
+       [
+        "\"As-salamu alaykum\" (Peace be upon you)",
+        "السلام عليكم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which of these is good manners when eating?",
+       "أيّ مما يلي من آداب الأكل؟"
+      ],
+      "a": [
+       "Eating with the right hand",
+       "الأكل باليد اليمنى"
+      ],
+      "wrong": [
+       [
+        "Throwing food on the floor",
+        "رمي الطعام على الأرض"
+       ],
+       [
+        "Eating while running around",
+        "الأكل أثناء الجري"
+       ],
+       [
+        "Taking food from a friend's plate without asking",
+        "أخذ الطعام من صحن الصديق دون استئذان"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What can we say to thank someone who helps us?",
+       "ماذا نقول لنشكر من يساعدنا؟"
+      ],
+      "a": [
+       "\"Jazak Allahu khayran\" (May Allah reward you with good)",
+       "جزاك الله خيرًا"
+      ],
+      "wrong": [
+       [
+        "\"Bismillah\" (In the name of Allah)",
+        "بسم الله"
+       ],
+       [
+        "\"Wa alaykum as-salam\" (And peace be upon you)",
+        "وعليكم السلام"
+       ],
+       [
+        "\"Allahu Akbar\" (Allah is the Greatest)",
+        "الله أكبر"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ISL.K.SEERAH.PROPHET": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Who is the last prophet sent by Allah?",
+       "من خاتم الأنبياء الذين أرسلهم الله تعالى؟"
+      ],
+      "a": [
+       "Muhammad (peace be upon him)",
+       "محمد ﷺ"
+      ],
+      "wrong": [
+       [
+        "Nuh (Noah)",
+        "نوح عليه السلام"
+       ],
+       [
+        "Ibrahim (Abraham)",
+        "إبراهيم عليه السلام"
+       ],
+       [
+        "Musa (Moses)",
+        "موسى عليه السلام"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In which city was Prophet Muhammad (peace be upon him) born?",
+       "في أيّ مدينة وُلد النبي محمد ﷺ؟"
+      ],
+      "a": [
+       "Makkah",
+       "مكة المكرمة"
+      ],
+      "wrong": [
+       [
+        "Madinah",
+        "المدينة المنورة"
+       ],
+       [
+        "Taif",
+        "الطائف"
+       ],
+       [
+        "Jeddah",
+        "جدة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What was the name of the mother of Prophet Muhammad (peace be upon him)?",
+       "ما اسم أمّ النبي محمد ﷺ؟"
+      ],
+      "a": [
+       "Aminah bint Wahb",
+       "آمنة بنت وهب"
+      ],
+      "wrong": [
+       [
+        "Halimah al-Sa'diyyah",
+        "حليمة السعدية"
+       ],
+       [
+        "Khadijah bint Khuwaylid",
+        "خديجة بنت خويلد"
+       ],
+       [
+        "Fatimah al-Zahra",
+        "فاطمة الزهراء"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What was the name of the father of Prophet Muhammad (peace be upon him)?",
+       "ما اسم أبي النبي محمد ﷺ؟"
+      ],
+      "a": [
+       "Abdullah ibn Abd al-Muttalib",
+       "عبد الله بن عبد المطلب"
+      ],
+      "wrong": [
+       [
+        "Abu Talib",
+        "أبو طالب"
+       ],
+       [
+        "Abd al-Muttalib",
+        "عبد المطلب"
+       ],
+       [
+        "Hamzah",
+        "حمزة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Who was the grandfather of Prophet Muhammad (peace be upon him)?",
+       "من جدّ النبي محمد ﷺ؟"
+      ],
+      "a": [
+       "Abd al-Muttalib",
+       "عبد المطلب"
+      ],
+      "wrong": [
+       [
+        "Abu Talib",
+        "أبو طالب"
+       ],
+       [
+        "Abdullah",
+        "عبد الله"
+       ],
+       [
+        "Hamzah",
+        "حمزة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What do Muslims say after the name of Prophet Muhammad?",
+       "ماذا يقول المسلم بعد ذكر اسم النبي محمد؟"
+      ],
+      "a": [
+       "\"Sallallahu alayhi wa sallam\" (peace and blessings be upon him)",
+       "صلى الله عليه وسلم"
+      ],
+      "wrong": [
+       [
+        "\"Alhamdulillah\" (Praise be to Allah)",
+        "الحمد لله"
+       ],
+       [
+        "\"In sha Allah\" (If Allah wills)",
+        "إن شاء الله"
+       ],
+       [
+        "\"Bismillah\" (In the name of Allah)",
+        "بسم الله"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "By which title was Prophet Muhammad (peace be upon him) known among his people before Islam?",
+       "بأيّ لقب عُرف النبي محمد ﷺ بين قومه قبل البعثة؟"
+      ],
+      "a": [
+       "Al-Sadiq al-Amin (the truthful, the trustworthy)",
+       "الصادق الأمين"
+      ],
+      "wrong": [
+       [
+        "Al-Faruq",
+        "الفاروق"
+       ],
+       [
+        "Dhun-Nurayn",
+        "ذو النورين"
+       ],
+       [
+        "Sayf Allah (the Sword of Allah)",
+        "سيف الله"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ISL.K.QURAN.INTRO": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "What is the holy book of Muslims?",
+       "ما الكتاب المقدّس عند المسلمين؟"
+      ],
+      "a": [
+       "The Holy Quran",
+       "القرآن الكريم"
+      ],
+      "wrong": [
+       [
+        "A storybook",
+        "كتاب قصص"
+       ],
+       [
+        "A dictionary",
+        "معجم"
+       ],
+       [
+        "An atlas",
+        "أطلس"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "To which prophet was the Quran revealed?",
+       "على أيّ نبي أُنزل القرآن الكريم؟"
+      ],
+      "a": [
+       "Muhammad (peace be upon him)",
+       "محمد ﷺ"
+      ],
+      "wrong": [
+       [
+        "Musa (Moses)",
+        "موسى عليه السلام"
+       ],
+       [
+        "Isa (Jesus)",
+        "عيسى عليه السلام"
+       ],
+       [
+        "Nuh (Noah)",
+        "نوح عليه السلام"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which angel brought the Quran to Prophet Muhammad (peace be upon him)?",
+       "أيّ ملك نزل بالقرآن الكريم على النبي محمد ﷺ؟"
+      ],
+      "a": [
+       "Jibril (Gabriel)",
+       "جبريل عليه السلام"
+      ],
+      "wrong": [
+       [
+        "Mika'il (Michael)",
+        "ميكائيل عليه السلام"
+       ],
+       [
+        "Israfil",
+        "إسرافيل عليه السلام"
+       ],
+       [
+        "Malik",
+        "مالك عليه السلام"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In which language was the Quran revealed?",
+       "بأيّ لغة نزل القرآن الكريم؟"
+      ],
+      "a": [
+       "Arabic",
+       "اللغة العربية"
+      ],
+      "wrong": [
+       [
+        "English",
+        "اللغة الإنجليزية"
+       ],
+       [
+        "French",
+        "اللغة الفرنسية"
+       ],
+       [
+        "Chinese",
+        "اللغة الصينية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the first surah in the Quran?",
+       "ما أول سورة في المصحف؟"
+      ],
+      "a": [
+       "Al-Fatiha",
+       "سورة الفاتحة"
+      ],
+      "wrong": [
+       [
+        "An-Nas",
+        "سورة الناس"
+       ],
+       [
+        "Al-Ikhlas",
+        "سورة الإخلاص"
+       ],
+       [
+        "Al-Fil",
+        "سورة الفيل"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the last surah in the Quran?",
+       "ما آخر سورة في المصحف؟"
+      ],
+      "a": [
+       "An-Nas",
+       "سورة الناس"
+      ],
+      "wrong": [
+       [
+        "Al-Fatiha",
+        "سورة الفاتحة"
+       ],
+       [
+        "Al-Baqarah",
+        "سورة البقرة"
+       ],
+       [
+        "Al-Fil",
+        "سورة الفيل"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What do we do before we start reciting the Quran?",
+       "ماذا نفعل قبل أن نبدأ تلاوة القرآن الكريم؟"
+      ],
+      "a": [
+       "We seek refuge in Allah from Satan (isti'adha)",
+       "نستعيذ بالله من الشيطان الرجيم"
+      ],
+      "wrong": [
+       [
+        "We clap our hands",
+        "نصفّق بأيدينا"
+       ],
+       [
+        "We say \"Wa alaykum as-salam\"",
+        "نقول: وعليكم السلام"
+       ],
+       [
+        "We sing a song",
+        "نغنّي أنشودة"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ISL.G1.WORSHIP.WUDU": [
+   {
+    "kind": "order",
+    "stem": [
+     "In wudu, what comes right after {item}?",
+     "في الوضوء، ما الذي يأتي مباشرة بعد {item}؟"
+    ],
+    "sequence": [
+     [
+      "washing the hands",
+      "غسل الكفين"
+     ],
+     [
+      "rinsing the mouth",
+      "المضمضة"
+     ],
+     [
+      "rinsing the nose",
+      "الاستنشاق"
+     ],
+     [
+      "washing the face",
+      "غسل الوجه"
+     ],
+     [
+      "washing the arms up to the elbows",
+      "غسل اليدين إلى المرفقين"
+     ],
+     [
+      "wiping the head",
+      "مسح الرأس"
+     ],
+     [
+      "wiping the ears",
+      "مسح الأذنين"
+     ],
+     [
+      "washing the feet up to the ankles",
+      "غسل الرجلين إلى الكعبين"
+     ]
+    ],
+    "first_stem": [
+     "After making the intention and saying \"Bismillah\", what is the first step of wudu?",
+     "بعد النية والتسمية، ما أول خطوة في الوضوء؟"
+    ]
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Before which act of worship must a Muslim make wudu?",
+       "قبل أيّ عبادة يجب على المسلم أن يتوضأ؟"
+      ],
+      "a": [
+       "Prayer (Salah)",
+       "الصلاة"
+      ],
+      "wrong": [
+       [
+        "Fasting",
+        "الصيام"
+       ],
+       [
+        "Giving charity",
+        "الصدقة"
+       ],
+       [
+        "Visiting relatives",
+        "صلة الأرحام"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What do we use to make wudu?",
+       "بماذا نتوضأ؟"
+      ],
+      "a": [
+       "Clean water",
+       "الماء الطاهر"
+      ],
+      "wrong": [
+       [
+        "Milk",
+        "الحليب"
+       ],
+       [
+        "Juice",
+        "العصير"
+       ],
+       [
+        "Perfume",
+        "العطر"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ISL.G1.WORSHIP.PILLARS_ISLAM": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which of these is {category}?",
+     "أيّ مما يلي {category}؟"
+    ],
+    "per_group": 5,
+    "groups": {
+     "pillar": {
+      "label": [
+       "one of the five pillars of Islam",
+       "ركن من أركان الإسلام الخمسة"
+      ],
+      "members": [
+       [
+        "The two testimonies of faith (Shahada)",
+        "الشهادتان"
+       ],
+       [
+        "Prayer (Salah)",
+        "الصلاة"
+       ],
+       [
+        "Zakat",
+        "الزكاة"
+       ],
+       [
+        "Fasting in Ramadan",
+        "صوم رمضان"
+       ],
+       [
+        "Hajj",
+        "الحج"
+       ]
+      ]
+     },
+     "other": {
+      "label": [
+       "a good deed that is not one of the five pillars of Islam",
+       "عمل صالح ليس من أركان الإسلام الخمسة"
+      ],
+      "members": [
+       [
+        "Smiling at others",
+        "التبسّم في وجوه الناس"
+       ],
+       [
+        "Visiting a sick person",
+        "زيارة المريض"
+       ],
+       [
+        "Removing harmful things from the road",
+        "إماطة الأذى عن الطريق"
+       ],
+       [
+        "Helping a friend with homework",
+        "مساعدة صديق في واجبه"
+       ],
+       [
+        "Planting a tree",
+        "غرس شجرة"
+       ]
+      ]
+     }
+    }
+   }
+  ],
+  "ISL.G1.SEERAH.BIRTH": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "In which year was Prophet Muhammad (peace be upon him) born?",
+       "في أيّ عام وُلد النبي محمد ﷺ؟"
+      ],
+      "a": [
+       "The Year of the Elephant",
+       "عام الفيل"
+      ],
+      "wrong": [
+       [
+        "The Year of Sadness",
+        "عام الحزن"
+       ],
+       [
+        "The year of the Hijra",
+        "عام الهجرة"
+       ],
+       [
+        "The Year of Delegations",
+        "عام الوفود"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In which Hijri month was Prophet Muhammad (peace be upon him) born?",
+       "في أيّ شهر هجري وُلد النبي محمد ﷺ؟"
+      ],
+      "a": [
+       "Rabi' al-Awwal",
+       "ربيع الأول"
+      ],
+      "wrong": [
+       [
+        "Shawwal",
+        "شوال"
+       ],
+       [
+        "Dhul-Hijjah",
+        "ذو الحجة"
+       ],
+       [
+        "Rajab",
+        "رجب"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "When did the Prophet's father, Abdullah, pass away?",
+       "متى تُوفّي عبد الله والد النبي ﷺ؟"
+      ],
+      "a": [
+       "Before the Prophet was born",
+       "قبل أن يولد النبي ﷺ"
+      ],
+      "wrong": [
+       [
+        "When the Prophet was 40 years old",
+        "عندما كان عمر النبي ﷺ 40 سنة"
+       ],
+       [
+        "After the Hijra",
+        "بعد الهجرة"
+       ],
+       [
+        "When the Prophet was 25 years old",
+        "عندما كان عمر النبي ﷺ 25 سنة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which woman from the tribe of Banu Sa'd nursed the Prophet (peace be upon him) in the desert?",
+       "من المرأة من بني سعد التي أرضعت النبي ﷺ في البادية؟"
+      ],
+      "a": [
+       "Halimah al-Sa'diyyah",
+       "حليمة السعدية"
+      ],
+      "wrong": [
+       [
+        "Aminah bint Wahb",
+        "آمنة بنت وهب"
+       ],
+       [
+        "Khadijah bint Khuwaylid",
+        "خديجة بنت خويلد"
+       ],
+       [
+        "Aisha bint Abi Bakr",
+        "عائشة بنت أبي بكر"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How old was the Prophet (peace be upon him) when his mother Aminah passed away?",
+       "كم كان عمر النبي ﷺ عندما تُوفّيت أمه آمنة؟"
+      ],
+      "a": [
+       "6 years old",
+       "6 سنوات"
+      ],
+      "wrong": [
+       [
+        "16 years old",
+        "16 سنة"
+       ],
+       [
+        "25 years old",
+        "25 سنة"
+       ],
+       [
+        "40 years old",
+        "40 سنة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Who took care of the Prophet (peace be upon him) after his mother passed away?",
+       "من كفل النبي ﷺ بعد وفاة أمه؟"
+      ],
+      "a": [
+       "His grandfather Abd al-Muttalib",
+       "جده عبد المطلب"
+      ],
+      "wrong": [
+       [
+        "Abu Bakr al-Siddiq",
+        "أبو بكر الصديق رضي الله عنه"
+       ],
+       [
+        "Zayd ibn Harithah",
+        "زيد بن حارثة رضي الله عنه"
+       ],
+       [
+        "Umar ibn al-Khattab",
+        "عمر بن الخطاب رضي الله عنه"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Who took care of the Prophet (peace be upon him) after his grandfather passed away?",
+       "من كفل النبي ﷺ بعد وفاة جده؟"
+      ],
+      "a": [
+       "His uncle Abu Talib",
+       "عمه أبو طالب"
+      ],
+      "wrong": [
+       [
+        "Abu Bakr al-Siddiq",
+        "أبو بكر الصديق رضي الله عنه"
+       ],
+       [
+        "Umar ibn al-Khattab",
+        "عمر بن الخطاب رضي الله عنه"
+       ],
+       [
+        "Uthman ibn Affan",
+        "عثمان بن عفان رضي الله عنه"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The Year of the Elephant is named after an army that came with an elephant to destroy what?",
+       "سُمّي عام الفيل باسم جيش جاء بفيل ليهدم ماذا؟"
+      ],
+      "a": [
+       "The Kaaba",
+       "الكعبة المشرفة"
+      ],
+      "wrong": [
+       [
+        "A market in Makkah",
+        "سوقًا في مكة"
+       ],
+       [
+        "The city of Madinah",
+        "المدينة المنورة"
+       ],
+       [
+        "The well of Zamzam",
+        "بئر زمزم"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ISL.G1.MANNERS.HONESTY_MERCY": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which of these is {category}?",
+     "أيّ مما يلي {category}؟"
+    ],
+    "per_group": 3,
+    "groups": {
+     "honest": {
+      "label": [
+       "an honest action",
+       "تصرّف صادق"
+      ],
+      "members": [
+       [
+        "Admitting that you broke a cup",
+        "الاعتراف بأنك كسرت الكوب"
+       ],
+       [
+        "Returning extra change to the shopkeeper",
+        "إرجاع الباقي الزائد إلى البائع"
+       ],
+       [
+        "Giving back a pencil you found to its owner",
+        "إعادة قلم وجدته إلى صاحبه"
+       ]
+      ]
+     },
+     "dishonest": {
+      "label": [
+       "a dishonest action",
+       "تصرّف غير صادق"
+      ],
+      "members": [
+       [
+        "Copying a friend's answers in a test",
+        "نقل إجابات صديقك في الاختبار"
+       ],
+       [
+        "Saying you did your homework when you did not",
+        "القول إنك أنجزت واجبك وأنت لم تنجزه"
+       ],
+       [
+        "Blaming your brother for something you did",
+        "اتهام أخيك بشيء فعلته أنت"
+       ]
+      ]
+     }
+    }
+   },
+   {
+    "kind": "classify",
+    "stem": [
+     "Which of these is {category}?",
+     "أيّ مما يلي {category}؟"
+    ],
+    "per_group": 3,
+    "groups": {
+     "kind": {
+      "label": [
+       "being kind to animals",
+       "رحمة بالحيوان"
+      ],
+      "members": [
+       [
+        "Giving water to a thirsty cat",
+        "سقي قطة عطشى"
+       ],
+       [
+        "Putting out food for birds",
+        "وضع الطعام للطيور"
+       ],
+       [
+        "Giving a pet clean food and water",
+        "تقديم الطعام والماء النظيفين للحيوان الأليف"
+       ]
+      ]
+     },
+     "unkind": {
+      "label": [
+       "being unkind to animals",
+       "قسوة على الحيوان"
+      ],
+      "members": [
+       [
+        "Throwing stones at a dog",
+        "رمي كلب بالحجارة"
+       ],
+       [
+        "Pulling a cat's tail",
+        "شدّ ذيل قطة"
+       ],
+       [
+        "Frightening animals for fun",
+        "إخافة الحيوانات للتسلية"
+       ]
+      ]
+     }
+    }
+   }
+  ],
+  "ISL.G2.BELIEFS.PILLARS_FAITH": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which of these is {category}?",
+     "أيّ مما يلي {category}؟"
+    ],
+    "per_group": 4,
+    "groups": {
+     "islam": {
+      "label": [
+       "a pillar of Islam",
+       "ركن من أركان الإسلام"
+      ],
+      "members": [
+       [
+        "The two testimonies of faith (Shahada)",
+        "الشهادتان"
+       ],
+       [
+        "Prayer (Salah)",
+        "الصلاة"
+       ],
+       [
+        "Zakat",
+        "الزكاة"
+       ],
+       [
+        "Fasting in Ramadan",
+        "صوم رمضان"
+       ],
+       [
+        "Hajj",
+        "الحج"
+       ]
+      ]
+     },
+     "iman": {
+      "label": [
+       "a pillar of faith (iman)",
+       "ركن من أركان الإيمان"
+      ],
+      "members": [
+       [
+        "Belief in Allah",
+        "الإيمان بالله"
+       ],
+       [
+        "Belief in the angels",
+        "الإيمان بالملائكة"
+       ],
+       [
+        "Belief in the revealed books",
+        "الإيمان بالكتب السماوية"
+       ],
+       [
+        "Belief in the messengers",
+        "الإيمان بالرسل"
+       ],
+       [
+        "Belief in the Last Day",
+        "الإيمان باليوم الآخر"
+       ],
+       [
+        "Belief in divine decree (qadar)",
+        "الإيمان بالقدر خيره وشره"
+       ]
+      ]
+     }
+    }
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "How many pillars of faith (iman) are there?",
+       "كم عدد أركان الإيمان؟"
+      ],
+      "a": [
+       "6",
+       "6"
+      ],
+      "wrong": [
+       [
+        "4",
+        "4"
+       ],
+       [
+        "5",
+        "5"
+       ],
+       [
+        "7",
+        "7"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which angel brought the revelation from Allah to the prophets?",
+       "أيّ ملك كان ينزل بالوحي من الله تعالى على الأنبياء؟"
+      ],
+      "a": [
+       "Jibril (Gabriel)",
+       "جبريل عليه السلام"
+      ],
+      "wrong": [
+       [
+        "Mika'il (Michael)",
+        "ميكائيل عليه السلام"
+       ],
+       [
+        "Israfil",
+        "إسرافيل عليه السلام"
+       ],
+       [
+        "Malik",
+        "مالك عليه السلام"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ISL.G2.WORSHIP.PURITY": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which of these {category}?",
+     "أيّ مما يلي {category}؟"
+    ],
+    "per_group": 3,
+    "groups": {
+     "breaks": {
+      "label": [
+       "breaks wudu",
+       "ينقض الوضوء"
+      ],
+      "members": [
+       [
+        "Urinating",
+        "خروج البول"
+       ],
+       [
+        "Passing stool",
+        "خروج الغائط"
+       ],
+       [
+        "Passing wind",
+        "خروج الريح"
+       ]
+      ]
+     },
+     "not": {
+      "label": [
+       "does not break wudu",
+       "لا ينقض الوضوء"
+      ],
+      "members": [
+       [
+        "Drinking water",
+        "شرب الماء"
+       ],
+       [
+        "Walking to the mosque",
+        "المشي إلى المسجد"
+       ],
+       [
+        "Reading a book",
+        "قراءة كتاب"
+       ],
+       [
+        "Putting on shoes",
+        "لبس الحذاء"
+       ]
+      ]
+     }
+    }
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Islam teaches us to keep clean. Which of these is a good habit?",
+       "يعلّمنا الإسلام النظافة. أيّ مما يلي عادة حسنة؟"
+      ],
+      "a": [
+       "Washing hands before and after eating",
+       "غسل اليدين قبل الأكل وبعده"
+      ],
+      "wrong": [
+       [
+        "Eating with dirty hands",
+        "الأكل بيدين متسختين"
+       ],
+       [
+        "Leaving rubbish on the floor",
+        "ترك القمامة على الأرض"
+       ],
+       [
+        "Wearing dirty clothes",
+        "لبس الملابس المتسخة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the small stick that Muslims use to clean their teeth called?",
+       "ما اسم العود الصغير الذي ينظّف به المسلم أسنانه؟"
+      ],
+      "a": [
+       "Siwak",
+       "السواك"
+      ],
+      "wrong": [
+       [
+        "Misbaha (prayer beads)",
+        "المسبحة"
+       ],
+       [
+        "Sajjadah (prayer mat)",
+        "السجادة"
+       ],
+       [
+        "Mushaf (copy of the Quran)",
+        "المصحف"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What should a Muslim do after using the toilet?",
+       "ماذا يفعل المسلم بعد قضاء الحاجة؟"
+      ],
+      "a": [
+       "Clean himself well and wash his hands",
+       "يتنظّف جيدًا ويغسل يديه"
+      ],
+      "wrong": [
+       [
+        "Leave without washing",
+        "يخرج دون أن يغتسل أو يغسل يديه"
+       ],
+       [
+        "Wipe his hands on the wall",
+        "يمسح يديه بالجدار"
+       ],
+       [
+        "Only change his clothes",
+        "يغيّر ملابسه فقط"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ISL.G2.WORSHIP.PRAYER_TIMES": [
+   {
+    "kind": "order",
+    "stem": [
+     "Which daily prayer comes right after {item}?",
+     "أيّ صلاة مفروضة تأتي مباشرة بعد صلاة {item}؟"
+    ],
+    "sequence": [
+     [
+      "Fajr",
+      "الفجر"
+     ],
+     [
+      "Dhuhr",
+      "الظهر"
+     ],
+     [
+      "Asr",
+      "العصر"
+     ],
+     [
+      "Maghrib",
+      "المغرب"
+     ],
+     [
+      "Isha",
+      "العشاء"
+     ]
+    ],
+    "first_stem": [
+     "Which obligatory prayer is prayed at dawn?",
+     "أيّ صلاة مفروضة تُصلّى عند الفجر؟"
+    ]
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Which prayer is prayed just after sunset?",
+       "أيّ صلاة تُصلّى بعد غروب الشمس مباشرة؟"
+      ],
+      "a": [
+       "Maghrib",
+       "المغرب"
+      ],
+      "wrong": [
+       [
+        "Fajr",
+        "الفجر"
+       ],
+       [
+        "Dhuhr",
+        "الظهر"
+       ],
+       [
+        "Asr",
+        "العصر"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which prayer is the last of the five daily prayers, prayed at night?",
+       "أيّ صلاة هي آخر الصلوات الخمس، وتُصلّى في الليل؟"
+      ],
+      "a": [
+       "Isha",
+       "العشاء"
+      ],
+      "wrong": [
+       [
+        "Fajr",
+        "الفجر"
+       ],
+       [
+        "Dhuhr",
+        "الظهر"
+       ],
+       [
+        "Asr",
+        "العصر"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which prayer is prayed after midday, when the sun has passed its highest point?",
+       "أيّ صلاة تُصلّى بعد زوال الشمس عن وسط السماء؟"
+      ],
+      "a": [
+       "Dhuhr",
+       "الظهر"
+      ],
+      "wrong": [
+       [
+        "Fajr",
+        "الفجر"
+       ],
+       [
+        "Maghrib",
+        "المغرب"
+       ],
+       [
+        "Isha",
+        "العشاء"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How many obligatory prayers does a Muslim pray every day?",
+       "كم صلاة مفروضة يصلّي المسلم كل يوم؟"
+      ],
+      "a": [
+       "5",
+       "5"
+      ],
+      "wrong": [
+       [
+        "3",
+        "3"
+       ],
+       [
+        "7",
+        "7"
+       ],
+       [
+        "10",
+        "10"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the call to prayer called?",
+       "ما اسم النداء الذي يُدعى به إلى الصلاة؟"
+      ],
+      "a": [
+       "The Adhan",
+       "الأذان"
+      ],
+      "wrong": [
+       [
+        "The Khutbah (sermon)",
+        "الخطبة"
+       ],
+       [
+        "Du'a (supplication)",
+        "الدعاء"
+       ],
+       [
+        "Tasbih (glorifying Allah)",
+        "التسبيح"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ISL.G2.WORSHIP.FASTING": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "In which Hijri month is fasting obligatory for Muslims?",
+       "في أيّ شهر هجري فُرض الصيام على المسلمين؟"
+      ],
+      "a": [
+       "Ramadan",
+       "رمضان"
+      ],
+      "wrong": [
+       [
+        "Sha'ban",
+        "شعبان"
+       ],
+       [
+        "Shawwal",
+        "شوال"
+       ],
+       [
+        "Rajab",
+        "رجب"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A fasting person stops eating and drinking from…",
+       "يمتنع الصائم عن الأكل والشرب من…"
+      ],
+      "a": [
+       "dawn (Fajr) until sunset (Maghrib)",
+       "طلوع الفجر إلى غروب الشمس"
+      ],
+      "wrong": [
+       [
+        "sunrise until noon",
+        "شروق الشمس إلى الظهر"
+       ],
+       [
+        "noon until night",
+        "الظهر إلى الليل"
+       ],
+       [
+        "sunset until midnight",
+        "غروب الشمس إلى منتصف الليل"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the meal eaten before dawn in Ramadan called?",
+       "ما اسم الوجبة التي تؤكل قبل الفجر في رمضان؟"
+      ],
+      "a": [
+       "Suhur",
+       "السحور"
+      ],
+      "wrong": [
+       [
+        "Iftar",
+        "الإفطار"
+       ],
+       [
+        "Walimah",
+        "الوليمة"
+       ],
+       [
+        "Lunch",
+        "الغداء"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the meal that breaks the fast at sunset called?",
+       "ما اسم الوجبة التي يُفطر عليها الصائم عند الغروب؟"
+      ],
+      "a": [
+       "Iftar",
+       "الإفطار"
+      ],
+      "wrong": [
+       [
+        "Suhur",
+        "السحور"
+       ],
+       [
+        "Walimah",
+        "الوليمة"
+       ],
+       [
+        "Breakfast at sunrise",
+        "فطور الصباح"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which celebration comes right after the month of Ramadan?",
+       "أيّ عيد يأتي مباشرة بعد شهر رمضان؟"
+      ],
+      "a": [
+       "Eid al-Fitr",
+       "عيد الفطر"
+      ],
+      "wrong": [
+       [
+        "Eid al-Adha",
+        "عيد الأضحى"
+       ],
+       [
+        "The Hijri New Year",
+        "رأس السنة الهجرية"
+       ],
+       [
+        "The Day of Arafah",
+        "يوم عرفة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In which month is Laylat al-Qadr (the Night of Decree)?",
+       "في أيّ شهر تكون ليلة القدر؟"
+      ],
+      "a": [
+       "Ramadan",
+       "رمضان"
+      ],
+      "wrong": [
+       [
+        "Muharram",
+        "محرم"
+       ],
+       [
+        "Rajab",
+        "رجب"
+       ],
+       [
+        "Dhul-Hijjah",
+        "ذو الحجة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In which month did the revelation of the Quran begin?",
+       "في أيّ شهر بدأ نزول القرآن الكريم؟"
+      ],
+      "a": [
+       "Ramadan",
+       "رمضان"
+      ],
+      "wrong": [
+       [
+        "Rajab",
+        "رجب"
+       ],
+       [
+        "Muharram",
+        "محرم"
+       ],
+       [
+        "Shawwal",
+        "شوال"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which of these is a good deed in Ramadan?",
+       "أيّ مما يلي من الأعمال الصالحة في رمضان؟"
+      ],
+      "a": [
+       "Giving food to people who are fasting",
+       "إطعام الصائمين"
+      ],
+      "wrong": [
+       [
+        "Wasting food at iftar",
+        "إهدار الطعام عند الإفطار"
+       ],
+       [
+        "Shouting at others",
+        "الصراخ في وجه الآخرين"
+       ],
+       [
+        "Missing the prayers",
+        "تضييع الصلوات"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ISL.G3.WORSHIP.RAKAHS": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "How many rak'as does the obligatory Fajr prayer have?",
+       "كم ركعة في صلاة الفجر المفروضة؟"
+      ],
+      "a": [
+       "2",
+       "2"
+      ],
+      "wrong": [
+       [
+        "3",
+        "3"
+       ],
+       [
+        "4",
+        "4"
+       ],
+       [
+        "1",
+        "1"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How many rak'as does the obligatory Dhuhr prayer have?",
+       "كم ركعة في صلاة الظهر المفروضة؟"
+      ],
+      "a": [
+       "4",
+       "4"
+      ],
+      "wrong": [
+       [
+        "2",
+        "2"
+       ],
+       [
+        "3",
+        "3"
+       ],
+       [
+        "5",
+        "5"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How many rak'as does the obligatory Asr prayer have?",
+       "كم ركعة في صلاة العصر المفروضة؟"
+      ],
+      "a": [
+       "4",
+       "4"
+      ],
+      "wrong": [
+       [
+        "2",
+        "2"
+       ],
+       [
+        "3",
+        "3"
+       ],
+       [
+        "5",
+        "5"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How many rak'as does the obligatory Maghrib prayer have?",
+       "كم ركعة في صلاة المغرب المفروضة؟"
+      ],
+      "a": [
+       "3",
+       "3"
+      ],
+      "wrong": [
+       [
+        "2",
+        "2"
+       ],
+       [
+        "4",
+        "4"
+       ],
+       [
+        "5",
+        "5"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How many rak'as does the obligatory Isha prayer have?",
+       "كم ركعة في صلاة العشاء المفروضة؟"
+      ],
+      "a": [
+       "4",
+       "4"
+      ],
+      "wrong": [
+       [
+        "2",
+        "2"
+       ],
+       [
+        "3",
+        "3"
+       ],
+       [
+        "5",
+        "5"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which obligatory prayer has 3 rak'as?",
+       "أيّ صلاة مفروضة عدد ركعاتها 3؟"
+      ],
+      "a": [
+       "Maghrib",
+       "المغرب"
+      ],
+      "wrong": [
+       [
+        "Fajr",
+        "الفجر"
+       ],
+       [
+        "Dhuhr",
+        "الظهر"
+       ],
+       [
+        "Isha",
+        "العشاء"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which obligatory prayer has 2 rak'as?",
+       "أيّ صلاة مفروضة عدد ركعاتها 2؟"
+      ],
+      "a": [
+       "Fajr",
+       "الفجر"
+      ],
+      "wrong": [
+       [
+        "Maghrib",
+        "المغرب"
+       ],
+       [
+        "Asr",
+        "العصر"
+       ],
+       [
+        "Isha",
+        "العشاء"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How many obligatory rak'as does a Muslim pray in one day altogether?",
+       "كم عدد ركعات الصلوات المفروضة في اليوم والليلة؟"
+      ],
+      "a": [
+       "17",
+       "17"
+      ],
+      "wrong": [
+       [
+        "12",
+        "12"
+       ],
+       [
+        "15",
+        "15"
+       ],
+       [
+        "20",
+        "20"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which direction do Muslims face when they pray?",
+       "إلى أيّ جهة يتّجه المسلمون في صلاتهم؟"
+      ],
+      "a": [
+       "The Kaaba in Makkah (the qibla)",
+       "الكعبة المشرفة في مكة (القبلة)"
+      ],
+      "wrong": [
+       [
+        "The Prophet's Mosque in Madinah",
+        "المسجد النبوي في المدينة"
+       ],
+       [
+        "Mount Uhud",
+        "جبل أحد"
+       ],
+       [
+        "The rising sun",
+        "الشمس عند شروقها"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ISL.G3.WORSHIP.PRAYER_STEPS": [
+   {
+    "kind": "order",
+    "stem": [
+     "In the first rak'a of prayer, what comes right after {item}?",
+     "في الركعة الأولى من الصلاة، ما الذي يأتي مباشرة بعد {item}؟"
+    ],
+    "sequence": [
+     [
+      "the opening takbir (saying \"Allahu Akbar\")",
+      "تكبيرة الإحرام"
+     ],
+     [
+      "standing and reciting Al-Fatiha and some Quran",
+      "القيام وقراءة الفاتحة وما تيسّر من القرآن"
+     ],
+     [
+      "bowing (ruku')",
+      "الركوع"
+     ],
+     [
+      "rising from bowing",
+      "الرفع من الركوع"
+     ],
+     [
+      "the first prostration (sujud)",
+      "السجدة الأولى"
+     ],
+     [
+      "sitting between the two prostrations",
+      "الجلوس بين السجدتين"
+     ],
+     [
+      "the second prostration",
+      "السجدة الثانية"
+     ]
+    ],
+    "first_stem": [
+     "How does a Muslim begin the prayer?",
+     "بماذا يبدأ المسلم صلاته؟"
+    ]
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "How does a Muslim end the prayer?",
+       "بماذا يختم المسلم صلاته؟"
+      ],
+      "a": [
+       "With the taslim (saying \"As-salamu alaykum\")",
+       "بالتسليم"
+      ],
+      "wrong": [
+       [
+        "With the opening takbir",
+        "بتكبيرة الإحرام"
+       ],
+       [
+        "With bowing",
+        "بالركوع"
+       ],
+       [
+        "With reciting Al-Fatiha",
+        "بقراءة الفاتحة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In which position of the prayer does the forehead touch the ground?",
+       "في أيّ هيئة من الصلاة تلامس الجبهة الأرض؟"
+      ],
+      "a": [
+       "Prostration (sujud)",
+       "السجود"
+      ],
+      "wrong": [
+       [
+        "Bowing (ruku')",
+        "الركوع"
+       ],
+       [
+        "Standing (qiyam)",
+        "القيام"
+       ],
+       [
+        "Rising from bowing",
+        "الرفع من الركوع"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ISL.G3.QURAN.FACTS": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "How many surahs are there in the Quran?",
+       "كم عدد سور القرآن الكريم؟"
+      ],
+      "a": [
+       "114",
+       "114"
+      ],
+      "wrong": [
+       [
+        "99",
+        "99"
+       ],
+       [
+        "100",
+        "100"
+       ],
+       [
+        "124",
+        "124"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the longest surah in the Quran?",
+       "ما أطول سورة في القرآن الكريم؟"
+      ],
+      "a": [
+       "Al-Baqarah",
+       "سورة البقرة"
+      ],
+      "wrong": [
+       [
+        "Al-Fatiha",
+        "سورة الفاتحة"
+       ],
+       [
+        "Al-Kawthar",
+        "سورة الكوثر"
+       ],
+       [
+        "An-Nas",
+        "سورة الناس"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Into how many parts (juz') is the Quran divided?",
+       "إلى كم جزءًا يُقسَّم القرآن الكريم؟"
+      ],
+      "a": [
+       "30",
+       "30"
+      ],
+      "wrong": [
+       [
+        "10",
+        "10"
+       ],
+       [
+        "40",
+        "40"
+       ],
+       [
+        "114",
+        "114"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which surah is called \"Umm al-Kitab\" (the Mother of the Book)?",
+       "أيّ سورة تُسمّى «أمّ الكتاب»؟"
+      ],
+      "a": [
+       "Al-Fatiha",
+       "سورة الفاتحة"
+      ],
+      "wrong": [
+       [
+        "Al-Baqarah",
+        "سورة البقرة"
+       ],
+       [
+        "Al-Ikhlas",
+        "سورة الإخلاص"
+       ],
+       [
+        "Al-Kahf",
+        "سورة الكهف"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which surah of the Quran does not begin with \"Bismillah\"?",
+       "أيّ سورة في القرآن الكريم لا تبدأ بالبسملة؟"
+      ],
+      "a": [
+       "At-Tawbah",
+       "سورة التوبة"
+      ],
+      "wrong": [
+       [
+        "Al-Fatiha",
+        "سورة الفاتحة"
+       ],
+       [
+        "Al-Baqarah",
+        "سورة البقرة"
+       ],
+       [
+        "Yasin",
+        "سورة يس"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which surah is named after the mother of Prophet Isa (peace be upon him)?",
+       "أيّ سورة سُمّيت باسم أمّ نبي الله عيسى عليه السلام؟"
+      ],
+      "a": [
+       "Maryam",
+       "سورة مريم"
+      ],
+      "wrong": [
+       [
+        "An-Nisa",
+        "سورة النساء"
+       ],
+       [
+        "Al-Kahf",
+        "سورة الكهف"
+       ],
+       [
+        "Yusuf",
+        "سورة يوسف"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which surah tells the story of Prophet Yusuf (peace be upon him) from beginning to end?",
+       "أيّ سورة تروي قصة نبي الله يوسف عليه السلام من أولها إلى آخرها؟"
+      ],
+      "a": [
+       "Yusuf",
+       "سورة يوسف"
+      ],
+      "wrong": [
+       [
+        "Maryam",
+        "سورة مريم"
+       ],
+       [
+        "Al-Kahf",
+        "سورة الكهف"
+       ],
+       [
+        "Al-Fil",
+        "سورة الفيل"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Over about how many years was the Quran revealed?",
+       "في كم سنة تقريبًا نزل القرآن الكريم؟"
+      ],
+      "a": [
+       "About 23 years",
+       "نحو 23 سنة"
+      ],
+      "wrong": [
+       [
+        "1 year",
+        "سنة واحدة"
+       ],
+       [
+        "About 5 years",
+        "نحو 5 سنوات"
+       ],
+       [
+        "About 63 years",
+        "نحو 63 سنة"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ISL.G3.MANNERS.FAMILY_NEIGHBOURS": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which of these is {category}?",
+     "أيّ مما يلي {category}؟"
+    ],
+    "per_group": 4,
+    "groups": {
+     "good": {
+      "label": [
+       "kindness to family and neighbours",
+       "إحسان إلى الأهل والجيران"
+      ],
+      "members": [
+       [
+        "Helping your mother set the table",
+        "مساعدة أمك في تجهيز المائدة"
+       ],
+       [
+        "Visiting your grandparents",
+        "زيارة جدّك وجدّتك"
+       ],
+       [
+        "Sharing food with a neighbour",
+        "إهداء الطعام إلى الجار"
+       ],
+       [
+        "Asking about a sick neighbour",
+        "السؤال عن الجار المريض"
+       ]
+      ]
+     },
+     "bad": {
+      "label": [
+       "harm or neglect towards family and neighbours",
+       "إساءة إلى الأهل والجيران"
+      ],
+      "members": [
+       [
+        "Making loud noise that disturbs neighbours at night",
+        "إحداث ضجيج يزعج الجيران ليلًا"
+       ],
+       [
+        "Leaving rubbish at a neighbour's door",
+        "ترك القمامة أمام باب الجار"
+       ],
+       [
+        "Refusing to help your parents",
+        "رفض مساعدة الوالدين"
+       ],
+       [
+        "Shouting at your grandmother",
+        "الصراخ في وجه الجدّة"
+       ]
+      ]
+     }
+    }
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Keeping in touch with relatives and visiting them is called…",
+       "التواصل مع الأقارب وزيارتهم يُسمّى…"
+      ],
+      "a": [
+       "Silat al-rahim (keeping family ties)",
+       "صلة الرحم"
+      ],
+      "wrong": [
+       [
+        "Zakat",
+        "الزكاة"
+       ],
+       [
+        "Tayammum",
+        "التيمم"
+       ],
+       [
+        "I'tikaf",
+        "الاعتكاف"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Your parents call you while you are playing. What should you do?",
+       "ناداك والداك وأنت تلعب. ماذا تفعل؟"
+      ],
+      "a": [
+       "Answer them politely and go to them",
+       "أجيبهما بأدب وأذهب إليهما"
+      ],
+      "wrong": [
+       [
+        "Pretend you did not hear",
+        "أتظاهر بأنني لم أسمع"
+       ],
+       [
+        "Shout back at them",
+        "أردّ عليهما بصوت مرتفع"
+       ],
+       [
+        "Keep playing and ignore them",
+        "أستمر في اللعب وأتجاهلهما"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which of these shows cooperation (ta'awun) at school?",
+       "أيّ مما يلي يُظهر التعاون في المدرسة؟"
+      ],
+      "a": [
+       "Helping a classmate carry heavy books",
+       "مساعدة زميل في حمل كتب ثقيلة"
+      ],
+      "wrong": [
+       [
+        "Hiding a classmate's bag",
+        "إخفاء حقيبة زميل"
+       ],
+       [
+        "Laughing at a classmate's mistake",
+        "الضحك من خطأ زميل"
+       ],
+       [
+        "Refusing to share in group work",
+        "رفض المشاركة في العمل الجماعي"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ISL.G4.BELIEFS.BOOKS": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "To which prophet was the Quran revealed?",
+       "على أيّ نبي أُنزل القرآن الكريم؟"
+      ],
+      "a": [
+       "Muhammad (peace be upon him)",
+       "محمد ﷺ"
+      ],
+      "wrong": [
+       [
+        "Musa (Moses)",
+        "موسى عليه السلام"
+       ],
+       [
+        "Isa (Jesus)",
+        "عيسى عليه السلام"
+       ],
+       [
+        "Dawud (David)",
+        "داود عليه السلام"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "To which prophet was the Torah (Tawrah) revealed?",
+       "على أيّ نبي أُنزلت التوراة؟"
+      ],
+      "a": [
+       "Musa (Moses)",
+       "موسى عليه السلام"
+      ],
+      "wrong": [
+       [
+        "Isa (Jesus)",
+        "عيسى عليه السلام"
+       ],
+       [
+        "Dawud (David)",
+        "داود عليه السلام"
+       ],
+       [
+        "Muhammad (peace be upon him)",
+        "محمد ﷺ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "To which prophet was the Injil (Gospel) revealed?",
+       "على أيّ نبي أُنزل الإنجيل؟"
+      ],
+      "a": [
+       "Isa (Jesus)",
+       "عيسى عليه السلام"
+      ],
+      "wrong": [
+       [
+        "Musa (Moses)",
+        "موسى عليه السلام"
+       ],
+       [
+        "Dawud (David)",
+        "داود عليه السلام"
+       ],
+       [
+        "Muhammad (peace be upon him)",
+        "محمد ﷺ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "To which prophet was the Zabur (Psalms) revealed?",
+       "على أيّ نبي أُنزل الزبور؟"
+      ],
+      "a": [
+       "Dawud (David)",
+       "داود عليه السلام"
+      ],
+      "wrong": [
+       [
+        "Musa (Moses)",
+        "موسى عليه السلام"
+       ],
+       [
+        "Isa (Jesus)",
+        "عيسى عليه السلام"
+       ],
+       [
+        "Muhammad (peace be upon him)",
+        "محمد ﷺ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What was revealed to Prophet Ibrahim (peace be upon him)?",
+       "ماذا أُنزل على نبي الله إبراهيم عليه السلام؟"
+      ],
+      "a": [
+       "The Scrolls (Suhuf)",
+       "الصحف"
+      ],
+      "wrong": [
+       [
+        "The Zabur",
+        "الزبور"
+       ],
+       [
+        "The Injil",
+        "الإنجيل"
+       ],
+       [
+        "The Torah",
+        "التوراة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which is the last of the revealed books?",
+       "ما آخر الكتب السماوية نزولًا؟"
+      ],
+      "a": [
+       "The Quran",
+       "القرآن الكريم"
+      ],
+      "wrong": [
+       [
+        "The Torah",
+        "التوراة"
+       ],
+       [
+        "The Injil",
+        "الإنجيل"
+       ],
+       [
+        "The Zabur",
+        "الزبور"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Belief in the revealed books is one of the pillars of what?",
+       "الإيمان بالكتب السماوية ركن من أركان ماذا؟"
+      ],
+      "a": [
+       "Faith (iman)",
+       "الإيمان"
+      ],
+      "wrong": [
+       [
+        "Prayer",
+        "الصلاة"
+       ],
+       [
+        "Wudu",
+        "الوضوء"
+       ],
+       [
+        "Hajj",
+        "الحج"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ISL.G4.SEERAH.DAWAH": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Where did the first revelation come to Prophet Muhammad (peace be upon him)?",
+       "أين نزل الوحي أول مرة على النبي محمد ﷺ؟"
+      ],
+      "a": [
+       "The Cave of Hira",
+       "غار حراء"
+      ],
+      "wrong": [
+       [
+        "The Cave of Thawr",
+        "غار ثور"
+       ],
+       [
+        "Mount Uhud",
+        "جبل أحد"
+       ],
+       [
+        "The Quba Mosque",
+        "مسجد قباء"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How old was the Prophet (peace be upon him) when the revelation began?",
+       "كم كان عمر النبي ﷺ عندما بدأ نزول الوحي؟"
+      ],
+      "a": [
+       "40 years old",
+       "40 سنة"
+      ],
+      "wrong": [
+       [
+        "25 years old",
+        "25 سنة"
+       ],
+       [
+        "30 years old",
+        "30 سنة"
+       ],
+       [
+        "63 years old",
+        "63 سنة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The first verses of the Quran to be revealed are from which surah?",
+       "من أيّ سورة كانت أول آيات نزلت من القرآن الكريم؟"
+      ],
+      "a": [
+       "Al-Alaq",
+       "سورة العلق"
+      ],
+      "wrong": [
+       [
+        "Al-Baqarah",
+        "سورة البقرة"
+       ],
+       [
+        "An-Nas",
+        "سورة الناس"
+       ],
+       [
+        "Al-Kawthar",
+        "سورة الكوثر"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Who was the first person to believe in the message of the Prophet (peace be upon him)?",
+       "من أول من آمن برسالة النبي ﷺ؟"
+      ],
+      "a": [
+       "Khadijah bint Khuwaylid",
+       "خديجة بنت خويلد رضي الله عنها"
+      ],
+      "wrong": [
+       [
+        "Aisha bint Abi Bakr",
+        "عائشة بنت أبي بكر رضي الله عنها"
+       ],
+       [
+        "Fatimah al-Zahra",
+        "فاطمة الزهراء رضي الله عنها"
+       ],
+       [
+        "Halimah al-Sa'diyyah",
+        "حليمة السعدية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Who was the first boy to accept Islam?",
+       "من أول من أسلم من الصبيان؟"
+      ],
+      "a": [
+       "Ali ibn Abi Talib",
+       "علي بن أبي طالب رضي الله عنه"
+      ],
+      "wrong": [
+       [
+        "Zayd ibn Harithah",
+        "زيد بن حارثة رضي الله عنه"
+       ],
+       [
+        "Abu Bakr al-Siddiq",
+        "أبو بكر الصديق رضي الله عنه"
+       ],
+       [
+        "Uthman ibn Affan",
+        "عثمان بن عفان رضي الله عنه"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Who was the first free adult man to accept Islam?",
+       "من أول من أسلم من الرجال الأحرار؟"
+      ],
+      "a": [
+       "Abu Bakr al-Siddiq",
+       "أبو بكر الصديق رضي الله عنه"
+      ],
+      "wrong": [
+       [
+        "Umar ibn al-Khattab",
+        "عمر بن الخطاب رضي الله عنه"
+       ],
+       [
+        "Uthman ibn Affan",
+        "عثمان بن عفان رضي الله عنه"
+       ],
+       [
+        "Ali ibn Abi Talib",
+        "علي بن أبي طالب رضي الله عنه"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In whose house did the early Muslims meet in secret to learn Islam?",
+       "في أيّ دار كان المسلمون الأوائل يجتمعون سرًّا لتعلّم الإسلام؟"
+      ],
+      "a": [
+       "Dar al-Arqam (the house of al-Arqam ibn Abi al-Arqam)",
+       "دار الأرقم بن أبي الأرقم"
+      ],
+      "wrong": [
+       [
+        "The Cave of Thawr",
+        "غار ثور"
+       ],
+       [
+        "The Quba Mosque",
+        "مسجد قباء"
+       ],
+       [
+        "Mount Uhud",
+        "جبل أحد"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "For about how long was the call to Islam kept secret at the beginning?",
+       "كم استمرت الدعوة السرّية إلى الإسلام تقريبًا؟"
+      ],
+      "a": [
+       "About 3 years",
+       "نحو 3 سنوات"
+      ],
+      "wrong": [
+       [
+        "About 10 years",
+        "نحو 10 سنوات"
+       ],
+       [
+        "About 13 years",
+        "نحو 13 سنة"
+       ],
+       [
+        "About 23 years",
+        "نحو 23 سنة"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ISL.G4.PROPHETS.STORIES": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Who was the first human being created by Allah?",
+       "من أول إنسان خلقه الله تعالى؟"
+      ],
+      "a": [
+       "Adam",
+       "آدم عليه السلام"
+      ],
+      "wrong": [
+       [
+        "Nuh (Noah)",
+        "نوح عليه السلام"
+       ],
+       [
+        "Ibrahim (Abraham)",
+        "إبراهيم عليه السلام"
+       ],
+       [
+        "Idris",
+        "إدريس عليه السلام"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which prophet built the ark by the command of Allah?",
+       "أيّ نبي صنع السفينة بأمر الله تعالى؟"
+      ],
+      "a": [
+       "Nuh (Noah)",
+       "نوح عليه السلام"
+      ],
+      "wrong": [
+       [
+        "Ibrahim (Abraham)",
+        "إبراهيم عليه السلام"
+       ],
+       [
+        "Musa (Moses)",
+        "موسى عليه السلام"
+       ],
+       [
+        "Yunus (Jonah)",
+        "يونس عليه السلام"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which prophet raised the foundations of the Kaaba with his son Ismail?",
+       "أيّ نبي رفع قواعد الكعبة مع ابنه إسماعيل؟"
+      ],
+      "a": [
+       "Ibrahim (Abraham)",
+       "إبراهيم عليه السلام"
+      ],
+      "wrong": [
+       [
+        "Nuh (Noah)",
+        "نوح عليه السلام"
+       ],
+       [
+        "Musa (Moses)",
+        "موسى عليه السلام"
+       ],
+       [
+        "Yusuf (Joseph)",
+        "يوسف عليه السلام"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which prophet was saved by Allah from the fire?",
+       "أيّ نبي نجّاه الله تعالى من النار؟"
+      ],
+      "a": [
+       "Ibrahim (Abraham)",
+       "إبراهيم عليه السلام"
+      ],
+      "wrong": [
+       [
+        "Musa (Moses)",
+        "موسى عليه السلام"
+       ],
+       [
+        "Nuh (Noah)",
+        "نوح عليه السلام"
+       ],
+       [
+        "Yunus (Jonah)",
+        "يونس عليه السلام"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which prophet was swallowed by a big fish (whale)?",
+       "أيّ نبي التقمه الحوت؟"
+      ],
+      "a": [
+       "Yunus (Jonah)",
+       "يونس عليه السلام"
+      ],
+      "wrong": [
+       [
+        "Yusuf (Joseph)",
+        "يوسف عليه السلام"
+       ],
+       [
+        "Ayyub (Job)",
+        "أيوب عليه السلام"
+       ],
+       [
+        "Nuh (Noah)",
+        "نوح عليه السلام"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which prophet was thrown into a well by his brothers and later looked after the stores of Egypt?",
+       "أيّ نبي ألقاه إخوته في البئر ثم صار أمينًا على خزائن مصر؟"
+      ],
+      "a": [
+       "Yusuf (Joseph)",
+       "يوسف عليه السلام"
+      ],
+      "wrong": [
+       [
+        "Yunus (Jonah)",
+        "يونس عليه السلام"
+       ],
+       [
+        "Musa (Moses)",
+        "موسى عليه السلام"
+       ],
+       [
+        "Harun (Aaron)",
+        "هارون عليه السلام"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which prophet is known for his great patience during a long illness?",
+       "أيّ نبي اشتُهر بالصبر العظيم على المرض الطويل؟"
+      ],
+      "a": [
+       "Ayyub (Job)",
+       "أيوب عليه السلام"
+      ],
+      "wrong": [
+       [
+        "Sulayman (Solomon)",
+        "سليمان عليه السلام"
+       ],
+       [
+        "Dawud (David)",
+        "داود عليه السلام"
+       ],
+       [
+        "Nuh (Noah)",
+        "نوح عليه السلام"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which prophet understood the speech of the ants and the birds?",
+       "أيّ نبي فهم كلام النمل والطير؟"
+      ],
+      "a": [
+       "Sulayman (Solomon)",
+       "سليمان عليه السلام"
+      ],
+      "wrong": [
+       [
+        "Musa (Moses)",
+        "موسى عليه السلام"
+       ],
+       [
+        "Yunus (Jonah)",
+        "يونس عليه السلام"
+       ],
+       [
+        "Nuh (Noah)",
+        "نوح عليه السلام"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which prophet's staff turned into a snake by the will of Allah?",
+       "أيّ نبي تحوّلت عصاه إلى حيّة بإذن الله تعالى؟"
+      ],
+      "a": [
+       "Musa (Moses)",
+       "موسى عليه السلام"
+      ],
+      "wrong": [
+       [
+        "Isa (Jesus)",
+        "عيسى عليه السلام"
+       ],
+       [
+        "Yusuf (Joseph)",
+        "يوسف عليه السلام"
+       ],
+       [
+        "Nuh (Noah)",
+        "نوح عليه السلام"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which prophet was born to Maryam without a father?",
+       "أيّ نبي وُلد لمريم من غير أب؟"
+      ],
+      "a": [
+       "Isa (Jesus)",
+       "عيسى عليه السلام"
+      ],
+      "wrong": [
+       [
+        "Yahya (John)",
+        "يحيى عليه السلام"
+       ],
+       [
+        "Musa (Moses)",
+        "موسى عليه السلام"
+       ],
+       [
+        "Yusuf (Joseph)",
+        "يوسف عليه السلام"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ISL.G4.MANNERS.HOME_NEWS": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Before entering someone else's house, what should you do?",
+       "ماذا تفعل قبل أن تدخل بيت غيرك؟"
+      ],
+      "a": [
+       "Knock or ring and ask permission",
+       "أطرق الباب أو أقرع الجرس وأستأذن"
+      ],
+      "wrong": [
+       [
+        "Open the door and walk in",
+        "أفتح الباب وأدخل"
+       ],
+       [
+        "Look through the window",
+        "أنظر من النافذة"
+       ],
+       [
+        "Climb over the wall",
+        "أتسلّق السور"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "You ask permission to enter three times and nobody answers. What should you do?",
+       "استأذنت في الدخول ثلاث مرات ولم يُجبك أحد. ماذا تفعل؟"
+      ],
+      "a": [
+       "Go back and come another time",
+       "أرجع وأعود في وقت آخر"
+      ],
+      "wrong": [
+       [
+        "Keep knocking loudly",
+        "أستمر في الطرق بقوة"
+       ],
+       [
+        "Open the door and go in",
+        "أفتح الباب وأدخل"
+       ],
+       [
+        "Wait and look through the window",
+        "أنتظر وأنظر من النافذة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which greeting do we say when we enter a home?",
+       "ما التحية التي نقولها عند دخول البيت؟"
+      ],
+      "a": [
+       "\"As-salamu alaykum\" (Peace be upon you)",
+       "السلام عليكم"
+      ],
+      "wrong": [
+       [
+        "\"Jazak Allahu khayran\"",
+        "جزاك الله خيرًا"
+       ],
+       [
+        "\"Ameen\"",
+        "آمين"
+       ],
+       [
+        "\"In sha Allah\" (If Allah wills)",
+        "إن شاء الله"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which of these is good manners inside your own home?",
+       "أيّ مما يلي من الآداب داخل بيتك؟"
+      ],
+      "a": [
+       "Asking permission before entering your parents' room",
+       "الاستئذان قبل دخول غرفة الوالدين"
+      ],
+      "wrong": [
+       [
+        "Entering your parents' room without knocking",
+        "دخول غرفة الوالدين دون طرق الباب"
+       ],
+       [
+        "Shouting from room to room",
+        "الصراخ من غرفة إلى أخرى"
+       ],
+       [
+        "Taking your siblings' things without asking",
+        "أخذ أغراض إخوتك دون استئذان"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "You receive a message saying school is closed tomorrow. What should you do first?",
+       "وصلتك رسالة تقول إن المدرسة مغلقة غدًا. ماذا تفعل أولًا؟"
+      ],
+      "a": [
+       "Check it with the school or another trusted source",
+       "أتأكّد منها عن طريق المدرسة أو مصدر موثوق"
+      ],
+      "wrong": [
+       [
+        "Send it to everyone at once",
+        "أرسلها إلى الجميع فورًا"
+       ],
+       [
+        "Add more details to it",
+        "أضيف إليها تفاصيل أخرى"
+       ],
+       [
+        "Believe it without checking",
+        "أصدّقها دون تأكّد"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Why does Islam teach us to check news before sharing it?",
+       "لماذا يعلّمنا الإسلام التثبّت من الأخبار قبل نشرها؟"
+      ],
+      "a": [
+       "So that we do not spread false news that harms others",
+       "حتى لا ننشر أخبارًا كاذبة تؤذي الآخرين"
+      ],
+      "wrong": [
+       [
+        "So that we can share news faster",
+        "حتى ننشر الأخبار بسرعة أكبر"
+       ],
+       [
+        "So that we can add our own opinion",
+        "حتى نضيف إليها رأينا"
+       ],
+       [
+        "So that we become famous",
+        "حتى نصبح مشهورين"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A friend tells you a rumour about a classmate. What is the right thing to do?",
+       "أخبرك صديق بإشاعة عن زميل لكما. ما التصرّف الصحيح؟"
+      ],
+      "a": [
+       "Do not repeat it unless you know it is true",
+       "لا أكرّرها ما لم أتأكّد من صحتها"
+      ],
+      "wrong": [
+       [
+        "Tell the whole class",
+        "أخبر الصف كله"
+       ],
+       [
+        "Post it online",
+        "أنشرها على الإنترنت"
+       ],
+       [
+        "Add more to the story",
+        "أزيد على القصة"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ISL.G5.WORSHIP.FRIDAY": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "On which day of the week do Muslims pray the Jumu'ah prayer together?",
+       "في أيّ يوم من أيام الأسبوع يصلّي المسلمون صلاة الجمعة جماعة؟"
+      ],
+      "a": [
+       "Friday",
+       "يوم الجمعة"
+      ],
+      "wrong": [
+       [
+        "Saturday",
+        "يوم السبت"
+       ],
+       [
+        "Monday",
+        "يوم الاثنين"
+       ],
+       [
+        "Thursday",
+        "يوم الخميس"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How many rak'as does the Friday prayer have?",
+       "كم ركعة في صلاة الجمعة؟"
+      ],
+      "a": [
+       "2",
+       "2"
+      ],
+      "wrong": [
+       [
+        "3",
+        "3"
+       ],
+       [
+        "4",
+        "4"
+       ],
+       [
+        "1",
+        "1"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "On Friday, the Friday prayer takes the place of which prayer?",
+       "تحلّ صلاة الجمعة يوم الجمعة محلّ أيّ صلاة؟"
+      ],
+      "a": [
+       "Dhuhr",
+       "الظهر"
+      ],
+      "wrong": [
+       [
+        "Fajr",
+        "الفجر"
+       ],
+       [
+        "Asr",
+        "العصر"
+       ],
+       [
+        "Maghrib",
+        "المغرب"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What comes before the Friday prayer?",
+       "ماذا يسبق صلاة الجمعة؟"
+      ],
+      "a": [
+       "Two sermons (khutbahs) given by the imam",
+       "خطبتان يلقيهما الإمام"
+      ],
+      "wrong": [
+       [
+        "The Eid takbirs",
+        "تكبيرات العيد"
+       ],
+       [
+        "The tarawih prayer",
+        "صلاة التراويح"
+       ],
+       [
+        "The rain prayer",
+        "صلاة الاستسقاء"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What should worshippers do during the Friday sermon?",
+       "ماذا يفعل المصلّون أثناء خطبة الجمعة؟"
+      ],
+      "a": [
+       "Listen quietly",
+       "ينصتون بهدوء"
+      ],
+      "wrong": [
+       [
+        "Talk with friends",
+        "يتحدثون مع أصدقائهم"
+       ],
+       [
+        "Play with their phones",
+        "يلعبون بهواتفهم"
+       ],
+       [
+        "Walk around the mosque",
+        "يتجوّلون في المسجد"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which is a recommended way to prepare for the Friday prayer?",
+       "أيّ مما يلي من آداب الاستعداد لصلاة الجمعة؟"
+      ],
+      "a": [
+       "Taking a bath (ghusl), wearing clean clothes and going early",
+       "الاغتسال ولبس الثياب النظيفة والتبكير"
+      ],
+      "wrong": [
+       [
+        "Arriving after the sermon has ended",
+        "الحضور بعد انتهاء الخطبة"
+       ],
+       [
+        "Wearing dirty clothes",
+        "لبس الثياب المتسخة"
+       ],
+       [
+        "Running and pushing to reach the front",
+        "الجري ودفع الناس للوصول إلى الصف الأول"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Where is the Friday prayer held?",
+       "أين تُقام صلاة الجمعة؟"
+      ],
+      "a": [
+       "In the mosque, in congregation",
+       "في المسجد جماعة"
+      ],
+      "wrong": [
+       [
+        "At home, alone",
+        "في البيت منفردًا"
+       ],
+       [
+        "In the market",
+        "في السوق"
+       ],
+       [
+        "Anywhere, alone",
+        "في أيّ مكان منفردًا"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ISL.G5.HISTORY.CALIPHS": [
+   {
+    "kind": "order",
+    "stem": [
+     "Which rightly guided caliph came right after {item}?",
+     "أيّ خليفة راشد جاء مباشرة بعد {item}؟"
+    ],
+    "sequence": [
+     [
+      "Abu Bakr al-Siddiq",
+      "أبو بكر الصديق رضي الله عنه"
+     ],
+     [
+      "Umar ibn al-Khattab",
+      "عمر بن الخطاب رضي الله عنه"
+     ],
+     [
+      "Uthman ibn Affan",
+      "عثمان بن عفان رضي الله عنه"
+     ],
+     [
+      "Ali ibn Abi Talib",
+      "علي بن أبي طالب رضي الله عنه"
+     ]
+    ],
+    "first_stem": [
+     "Who was the first rightly guided caliph?",
+     "من أول الخلفاء الراشدين؟"
+    ]
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Which caliph was known as al-Siddiq?",
+       "أيّ خليفة لُقّب بالصدّيق؟"
+      ],
+      "a": [
+       "Abu Bakr al-Siddiq",
+       "أبو بكر الصديق رضي الله عنه"
+      ],
+      "wrong": [
+       [
+        "Umar ibn al-Khattab",
+        "عمر بن الخطاب رضي الله عنه"
+       ],
+       [
+        "Uthman ibn Affan",
+        "عثمان بن عفان رضي الله عنه"
+       ],
+       [
+        "Ali ibn Abi Talib",
+        "علي بن أبي طالب رضي الله عنه"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which caliph was known as al-Faruq?",
+       "أيّ خليفة لُقّب بالفاروق؟"
+      ],
+      "a": [
+       "Umar ibn al-Khattab",
+       "عمر بن الخطاب رضي الله عنه"
+      ],
+      "wrong": [
+       [
+        "Abu Bakr al-Siddiq",
+        "أبو بكر الصديق رضي الله عنه"
+       ],
+       [
+        "Uthman ibn Affan",
+        "عثمان بن عفان رضي الله عنه"
+       ],
+       [
+        "Ali ibn Abi Talib",
+        "علي بن أبي طالب رضي الله عنه"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which caliph was called Dhun-Nurayn (the one with two lights)?",
+       "أيّ خليفة لُقّب بذي النورين؟"
+      ],
+      "a": [
+       "Uthman ibn Affan",
+       "عثمان بن عفان رضي الله عنه"
+      ],
+      "wrong": [
+       [
+        "Abu Bakr al-Siddiq",
+        "أبو بكر الصديق رضي الله عنه"
+       ],
+       [
+        "Umar ibn al-Khattab",
+        "عمر بن الخطاب رضي الله عنه"
+       ],
+       [
+        "Ali ibn Abi Talib",
+        "علي بن أبي طالب رضي الله عنه"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which caliph was the cousin of the Prophet (peace be upon him)?",
+       "أيّ خليفة كان ابن عمّ النبي ﷺ؟"
+      ],
+      "a": [
+       "Ali ibn Abi Talib",
+       "علي بن أبي طالب رضي الله عنه"
+      ],
+      "wrong": [
+       [
+        "Abu Bakr al-Siddiq",
+        "أبو بكر الصديق رضي الله عنه"
+       ],
+       [
+        "Umar ibn al-Khattab",
+        "عمر بن الخطاب رضي الله عنه"
+       ],
+       [
+        "Uthman ibn Affan",
+        "عثمان بن عفان رضي الله عنه"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which caliph began dating events by the Hijri calendar?",
+       "أيّ خليفة بدأ التأريخ بالتقويم الهجري؟"
+      ],
+      "a": [
+       "Umar ibn al-Khattab",
+       "عمر بن الخطاب رضي الله عنه"
+      ],
+      "wrong": [
+       [
+        "Abu Bakr al-Siddiq",
+        "أبو بكر الصديق رضي الله عنه"
+       ],
+       [
+        "Uthman ibn Affan",
+        "عثمان بن عفان رضي الله عنه"
+       ],
+       [
+        "Ali ibn Abi Talib",
+        "علي بن أبي طالب رضي الله عنه"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ISL.G5.BELIEFS.NAMES_OF_ALLAH": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "What does Allah's name al-Khaliq mean?",
+       "ما معنى اسم الله تعالى «الخالق»؟"
+      ],
+      "a": [
+       "The One who created all things",
+       "الذي أوجد جميع المخلوقات"
+      ],
+      "wrong": [
+       [
+        "The One who provides all creatures with what they need",
+        "الذي يعطي المخلوقات ما تحتاج إليه من رزق"
+       ],
+       [
+        "The One who hears everything",
+        "الذي يسمع كل شيء"
+       ],
+       [
+        "The One who is perfectly just and wrongs no one",
+        "الذي يحكم بالحق ولا يظلم أحدًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What does Allah's name al-Razzaq mean?",
+       "ما معنى اسم الله تعالى «الرزّاق»؟"
+      ],
+      "a": [
+       "The One who provides all creatures with what they need",
+       "الذي يعطي المخلوقات ما تحتاج إليه من رزق"
+      ],
+      "wrong": [
+       [
+        "The One who created all things",
+        "الذي أوجد جميع المخلوقات"
+       ],
+       [
+        "The One who sees everything",
+        "الذي يرى كل شيء"
+       ],
+       [
+        "The One who forgives sins",
+        "الذي يغفر الذنوب"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What does Allah's name al-Sami' mean?",
+       "ما معنى اسم الله تعالى «السميع»؟"
+      ],
+      "a": [
+       "The One who hears everything",
+       "الذي يسمع كل شيء"
+      ],
+      "wrong": [
+       [
+        "The One who sees everything",
+        "الذي يرى كل شيء"
+       ],
+       [
+        "The One who provides all creatures with what they need",
+        "الذي يعطي المخلوقات ما تحتاج إليه من رزق"
+       ],
+       [
+        "The One who knows everything",
+        "الذي يعلم كل شيء"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What does Allah's name al-Basir mean?",
+       "ما معنى اسم الله تعالى «البصير»؟"
+      ],
+      "a": [
+       "The One who sees everything",
+       "الذي يرى كل شيء"
+      ],
+      "wrong": [
+       [
+        "The One who hears everything",
+        "الذي يسمع كل شيء"
+       ],
+       [
+        "The One who created all things",
+        "الذي أوجد جميع المخلوقات"
+       ],
+       [
+        "The One who is perfectly just and wrongs no one",
+        "الذي يحكم بالحق ولا يظلم أحدًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What does Allah's name al-Adl mean?",
+       "ما معنى اسم الله تعالى «العدل»؟"
+      ],
+      "a": [
+       "The One who is perfectly just and wrongs no one",
+       "الذي يحكم بالحق ولا يظلم أحدًا"
+      ],
+      "wrong": [
+       [
+        "The One who provides all creatures with what they need",
+        "الذي يعطي المخلوقات ما تحتاج إليه من رزق"
+       ],
+       [
+        "The One who hears everything",
+        "الذي يسمع كل شيء"
+       ],
+       [
+        "The One who created all things",
+        "الذي أوجد جميع المخلوقات"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What does Allah's name al-Rahman mean?",
+       "ما معنى اسم الله تعالى «الرحمن»؟"
+      ],
+      "a": [
+       "The One whose mercy covers everything",
+       "الذي وسعت رحمته كل شيء"
+      ],
+      "wrong": [
+       [
+        "The One who sees everything",
+        "الذي يرى كل شيء"
+       ],
+       [
+        "The One who provides all creatures with what they need",
+        "الذي يعطي المخلوقات ما تحتاج إليه من رزق"
+       ],
+       [
+        "The One who is perfectly just and wrongs no one",
+        "الذي يحكم بالحق ولا يظلم أحدًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What does Allah's name al-Alim mean?",
+       "ما معنى اسم الله تعالى «العليم»؟"
+      ],
+      "a": [
+       "The One who knows everything",
+       "الذي يعلم كل شيء"
+      ],
+      "wrong": [
+       [
+        "The One who provides all creatures with what they need",
+        "الذي يعطي المخلوقات ما تحتاج إليه من رزق"
+       ],
+       [
+        "The One who created all things",
+        "الذي أوجد جميع المخلوقات"
+       ],
+       [
+        "The One who sees everything",
+        "الذي يرى كل شيء"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What does Allah's name al-Ghafur mean?",
+       "ما معنى اسم الله تعالى «الغفور»؟"
+      ],
+      "a": [
+       "The One who forgives sins",
+       "الذي يغفر الذنوب"
+      ],
+      "wrong": [
+       [
+        "The One who sees everything",
+        "الذي يرى كل شيء"
+       ],
+       [
+        "The One who created all things",
+        "الذي أوجد جميع المخلوقات"
+       ],
+       [
+        "The One who is perfectly just and wrongs no one",
+        "الذي يحكم بالحق ولا يظلم أحدًا"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ISL.G5.MANNERS.ROAD": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which of these is {category}?",
+     "أيّ مما يلي {category}؟"
+    ],
+    "per_group": 4,
+    "groups": {
+     "good": {
+      "label": [
+       "good manners on the road",
+       "من آداب الطريق"
+      ],
+      "members": [
+       [
+        "Removing something harmful from the path",
+        "إماطة الأذى عن الطريق"
+       ],
+       [
+        "Returning the greeting of passers-by",
+        "ردّ السلام على المارّة"
+       ],
+       [
+        "Helping an elderly person cross the street",
+        "مساعدة كبير السنّ على عبور الشارع"
+       ],
+       [
+        "Using the pedestrian crossing",
+        "العبور من ممرّ المشاة"
+       ]
+      ]
+     },
+     "bad": {
+      "label": [
+       "bad behaviour on the road",
+       "سلوك خاطئ في الطريق"
+      ],
+      "members": [
+       [
+        "Throwing rubbish from a car window",
+        "رمي القمامة من نافذة السيارة"
+       ],
+       [
+        "Blocking the pavement with bicycles",
+        "إغلاق الرصيف بالدرّاجات"
+       ],
+       [
+        "Shouting at passers-by",
+        "الصراخ على المارّة"
+       ],
+       [
+        "Writing on public walls",
+        "الكتابة على الجدران العامة"
+       ]
+      ]
+     }
+    }
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Which of these is an example of true courage?",
+       "أيّ مما يلي مثال على الشجاعة الحقيقية؟"
+      ],
+      "a": [
+       "Telling the truth and admitting a mistake",
+       "قول الحق والاعتراف بالخطأ"
+      ],
+      "wrong": [
+       [
+        "Bullying a younger child",
+        "التنمّر على طفل أصغر"
+       ],
+       [
+        "Fighting to show strength",
+        "العراك لإظهار القوة"
+       ],
+       [
+        "Taking dangerous risks to show off",
+        "المخاطرة الخطرة للتباهي"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ISL.G6.SEERAH.HIJRA": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "The Prophet's Hijra (peace be upon him) was a journey…",
+       "كانت هجرة النبي ﷺ رحلة…"
+      ],
+      "a": [
+       "from Makkah to Madinah",
+       "من مكة المكرمة إلى المدينة المنورة"
+      ],
+      "wrong": [
+       [
+        "from Madinah to Makkah",
+        "من المدينة المنورة إلى مكة المكرمة"
+       ],
+       [
+        "from Makkah to Taif",
+        "من مكة المكرمة إلى الطائف"
+       ],
+       [
+        "from Madinah to Khaybar",
+        "من المدينة المنورة إلى خيبر"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Who travelled with the Prophet (peace be upon him) on the Hijra?",
+       "من رافق النبي ﷺ في هجرته؟"
+      ],
+      "a": [
+       "Abu Bakr al-Siddiq",
+       "أبو بكر الصديق رضي الله عنه"
+      ],
+      "wrong": [
+       [
+        "Umar ibn al-Khattab",
+        "عمر بن الخطاب رضي الله عنه"
+       ],
+       [
+        "Uthman ibn Affan",
+        "عثمان بن عفان رضي الله عنه"
+       ],
+       [
+        "Bilal ibn Rabah",
+        "بلال بن رباح رضي الله عنه"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In which cave did the Prophet (peace be upon him) and his companion hide during the Hijra?",
+       "في أيّ غار اختبأ النبي ﷺ وصاحبه أثناء الهجرة؟"
+      ],
+      "a": [
+       "The Cave of Thawr",
+       "غار ثور"
+      ],
+      "wrong": [
+       [
+        "The Cave of Hira",
+        "غار حراء"
+       ],
+       [
+        "A cave in Mount Uhud",
+        "غار في جبل أحد"
+       ],
+       [
+        "A cave in Taif",
+        "غار في الطائف"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Who slept in the Prophet's bed on the night of the Hijra?",
+       "من نام في فراش النبي ﷺ ليلة الهجرة؟"
+      ],
+      "a": [
+       "Ali ibn Abi Talib",
+       "علي بن أبي طالب رضي الله عنه"
+      ],
+      "wrong": [
+       [
+        "Abu Bakr al-Siddiq",
+        "أبو بكر الصديق رضي الله عنه"
+       ],
+       [
+        "Umar ibn al-Khattab",
+        "عمر بن الخطاب رضي الله عنه"
+       ],
+       [
+        "Zayd ibn Harithah",
+        "زيد بن حارثة رضي الله عنه"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What was the first mosque built by the Prophet (peace be upon him) during the Hijra?",
+       "ما أول مسجد بناه النبي ﷺ في طريق هجرته؟"
+      ],
+      "a": [
+       "The Quba Mosque",
+       "مسجد قباء"
+      ],
+      "wrong": [
+       [
+        "The Prophet's Mosque",
+        "المسجد النبوي"
+       ],
+       [
+        "Al-Masjid al-Haram",
+        "المسجد الحرام"
+       ],
+       [
+        "Al-Masjid al-Aqsa",
+        "المسجد الأقصى"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What was Madinah called before the Hijra?",
+       "ما الاسم الذي كانت تُعرف به المدينة المنورة قبل الهجرة؟"
+      ],
+      "a": [
+       "Yathrib",
+       "يثرب"
+      ],
+      "wrong": [
+       [
+        "Taif",
+        "الطائف"
+       ],
+       [
+        "Khaybar",
+        "خيبر"
+       ],
+       [
+        "Tabuk",
+        "تبوك"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What were the Muslims of Madinah who welcomed and supported the emigrants called?",
+       "ماذا سُمّي مسلمو المدينة الذين استقبلوا المهاجرين ونصروهم؟"
+      ],
+      "a": [
+       "The Ansar",
+       "الأنصار"
+      ],
+      "wrong": [
+       [
+        "The Muhajirun",
+        "المهاجرون"
+       ],
+       [
+        "The Quraysh",
+        "قريش"
+       ],
+       [
+        "The Ahzab",
+        "الأحزاب"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What were the Muslims who emigrated from Makkah to Madinah called?",
+       "ماذا سُمّي المسلمون الذين هاجروا من مكة إلى المدينة؟"
+      ],
+      "a": [
+       "The Muhajirun",
+       "المهاجرون"
+      ],
+      "wrong": [
+       [
+        "The Ansar",
+        "الأنصار"
+       ],
+       [
+        "The Ahzab",
+        "الأحزاب"
+       ],
+       [
+        "The Quraysh",
+        "قريش"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What bond did the Prophet (peace be upon him) establish between the Muhajirun and the Ansar?",
+       "ما الرابطة التي أقامها النبي ﷺ بين المهاجرين والأنصار؟"
+      ],
+      "a": [
+       "Brotherhood (al-mu'akhah)",
+       "المؤاخاة"
+      ],
+      "wrong": [
+       [
+        "Separate markets",
+        "أسواق منفصلة"
+       ],
+       [
+        "A wall between their homes",
+        "سور بين بيوتهم"
+       ],
+       [
+        "A rivalry in trade",
+        "منافسة في التجارة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The Hijri calendar starts from which event?",
+       "يبدأ التقويم الهجري من أيّ حدث؟"
+      ],
+      "a": [
+       "The Hijra",
+       "الهجرة النبوية"
+      ],
+      "wrong": [
+       [
+        "The birth of the Prophet",
+        "مولد النبي ﷺ"
+       ],
+       [
+        "The first revelation",
+        "نزول الوحي أول مرة"
+       ],
+       [
+        "The conquest of Makkah",
+        "فتح مكة"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ISL.G6.HISTORY.HIJRI_CALENDAR": [
+   {
+    "kind": "order",
+    "stem": [
+     "In the Hijri calendar, which month comes right after {item}?",
+     "في التقويم الهجري، أيّ شهر يأتي مباشرة بعد {item}؟"
+    ],
+    "sequence": [
+     [
+      "Muharram",
+      "محرم"
+     ],
+     [
+      "Safar",
+      "صفر"
+     ],
+     [
+      "Rabi' al-Awwal",
+      "ربيع الأول"
+     ],
+     [
+      "Rabi' al-Akhir",
+      "ربيع الآخر"
+     ],
+     [
+      "Jumada al-Ula",
+      "جمادى الأولى"
+     ],
+     [
+      "Jumada al-Akhirah",
+      "جمادى الآخرة"
+     ],
+     [
+      "Rajab",
+      "رجب"
+     ],
+     [
+      "Sha'ban",
+      "شعبان"
+     ],
+     [
+      "Ramadan",
+      "رمضان"
+     ],
+     [
+      "Shawwal",
+      "شوال"
+     ],
+     [
+      "Dhul-Qa'dah",
+      "ذو القعدة"
+     ],
+     [
+      "Dhul-Hijjah",
+      "ذو الحجة"
+     ]
+    ],
+    "max": 8
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "What is the first month of the Hijri year?",
+       "ما الشهر الأول في السنة الهجرية؟"
+      ],
+      "a": [
+       "Muharram",
+       "محرم"
+      ],
+      "wrong": [
+       [
+        "Ramadan",
+        "رمضان"
+       ],
+       [
+        "Safar",
+        "صفر"
+       ],
+       [
+        "Dhul-Hijjah",
+        "ذو الحجة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the last month of the Hijri year?",
+       "ما الشهر الأخير في السنة الهجرية؟"
+      ],
+      "a": [
+       "Dhul-Hijjah",
+       "ذو الحجة"
+      ],
+      "wrong": [
+       [
+        "Shawwal",
+        "شوال"
+       ],
+       [
+        "Ramadan",
+        "رمضان"
+       ],
+       [
+        "Dhul-Qa'dah",
+        "ذو القعدة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In which month is Eid al-Fitr?",
+       "في أيّ شهر يكون عيد الفطر؟"
+      ],
+      "a": [
+       "Shawwal",
+       "شوال"
+      ],
+      "wrong": [
+       [
+        "Ramadan",
+        "رمضان"
+       ],
+       [
+        "Dhul-Hijjah",
+        "ذو الحجة"
+       ],
+       [
+        "Muharram",
+        "محرم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In which month is Eid al-Adha?",
+       "في أيّ شهر يكون عيد الأضحى؟"
+      ],
+      "a": [
+       "Dhul-Hijjah",
+       "ذو الحجة"
+      ],
+      "wrong": [
+       [
+        "Shawwal",
+        "شوال"
+       ],
+       [
+        "Ramadan",
+        "رمضان"
+       ],
+       [
+        "Muharram",
+        "محرم"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ISL.G6.SEERAH.BADR_UHUD": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "In which Hijri year did the Battle of Badr take place?",
+       "في أيّ سنة هجرية وقعت غزوة بدر؟"
+      ],
+      "a": [
+       "2 AH",
+       "السنة 2 للهجرة"
+      ],
+      "wrong": [
+       [
+        "1 AH",
+        "السنة 1 للهجرة"
+       ],
+       [
+        "5 AH",
+        "السنة 5 للهجرة"
+       ],
+       [
+        "8 AH",
+        "السنة 8 للهجرة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In which month did the Battle of Badr take place?",
+       "في أيّ شهر وقعت غزوة بدر؟"
+      ],
+      "a": [
+       "Ramadan",
+       "رمضان"
+      ],
+      "wrong": [
+       [
+        "Shawwal",
+        "شوال"
+       ],
+       [
+        "Muharram",
+        "محرم"
+       ],
+       [
+        "Dhul-Hijjah",
+        "ذو الحجة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What was the outcome of the Battle of Badr?",
+       "ما نتيجة غزوة بدر؟"
+      ],
+      "a": [
+       "The Muslims were victorious",
+       "انتصر المسلمون"
+      ],
+      "wrong": [
+       [
+        "The Muslims were defeated",
+        "هُزم المسلمون"
+       ],
+       [
+        "No fighting took place",
+        "لم يقع قتال"
+       ],
+       [
+        "It ended with the Treaty of al-Hudaybiyah",
+        "انتهت بصلح الحديبية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In which Hijri year did the Battle of Uhud take place?",
+       "في أيّ سنة هجرية وقعت غزوة أحد؟"
+      ],
+      "a": [
+       "3 AH",
+       "السنة 3 للهجرة"
+      ],
+      "wrong": [
+       [
+        "2 AH",
+        "السنة 2 للهجرة"
+       ],
+       [
+        "5 AH",
+        "السنة 5 للهجرة"
+       ],
+       [
+        "8 AH",
+        "السنة 8 للهجرة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Near which city is Mount Uhud?",
+       "بالقرب من أيّ مدينة يقع جبل أحد؟"
+      ],
+      "a": [
+       "Madinah",
+       "المدينة المنورة"
+      ],
+      "wrong": [
+       [
+        "Makkah",
+        "مكة المكرمة"
+       ],
+       [
+        "Taif",
+        "الطائف"
+       ],
+       [
+        "Khaybar",
+        "خيبر"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What did some of the archers do that changed the course of the Battle of Uhud?",
+       "ماذا فعل بعض الرماة فغيّر مجرى غزوة أحد؟"
+      ],
+      "a": [
+       "They left their positions on the hill",
+       "تركوا مواقعهم على الجبل"
+      ],
+      "wrong": [
+       [
+        "They arrived late from Madinah",
+        "تأخّروا في الوصول من المدينة"
+       ],
+       [
+        "They refused to go out to the battle",
+        "رفضوا الخروج إلى المعركة"
+       ],
+       [
+        "They changed sides",
+        "انضمّوا إلى الطرف الآخر"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which uncle of the Prophet (peace be upon him) was martyred at Uhud?",
+       "أيّ عمّ من أعمام النبي ﷺ استُشهد في غزوة أحد؟"
+      ],
+      "a": [
+       "Hamzah ibn Abd al-Muttalib",
+       "حمزة بن عبد المطلب رضي الله عنه"
+      ],
+      "wrong": [
+       [
+        "Abu Talib",
+        "أبو طالب"
+       ],
+       [
+        "Al-Abbas ibn Abd al-Muttalib",
+        "العباس بن عبد المطلب رضي الله عنه"
+       ],
+       [
+        "Ja'far ibn Abi Talib",
+        "جعفر بن أبي طالب رضي الله عنه"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is a main lesson of the Battle of Uhud?",
+       "ما أبرز دروس غزوة أحد؟"
+      ],
+      "a": [
+       "The importance of obeying the leader's orders",
+       "أهمية طاعة أوامر القائد"
+      ],
+      "wrong": [
+       [
+        "Plans are not needed",
+        "لا حاجة إلى التخطيط"
+       ],
+       [
+        "Each soldier should act alone",
+        "يتصرّف كل جندي وحده"
+       ],
+       [
+        "Gathering spoils comes first",
+        "جمع الغنائم أولًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which of these battles happened first?",
+       "أيّ هذه الغزوات وقعت أولًا؟"
+      ],
+      "a": [
+       "The Battle of Badr",
+       "غزوة بدر"
+      ],
+      "wrong": [
+       [
+        "The Battle of Uhud",
+        "غزوة أحد"
+       ],
+       [
+        "The Battle of al-Khandaq",
+        "غزوة الخندق"
+       ],
+       [
+        "The conquest of Makkah",
+        "فتح مكة"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ISL.G6.MANNERS.MOSQUE": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which of these is {category}?",
+     "أيّ مما يلي {category}؟"
+    ],
+    "per_group": 4,
+    "groups": {
+     "good": {
+      "label": [
+       "good manners in the mosque",
+       "من آداب المسجد"
+      ],
+      "members": [
+       [
+        "Entering with the right foot",
+        "الدخول بالقدم اليمنى"
+       ],
+       [
+        "Keeping your voice low",
+        "خفض الصوت"
+       ],
+       [
+        "Wearing clean clothes",
+        "لبس الثياب النظيفة"
+       ],
+       [
+        "Putting your phone on silent",
+        "إسكات الهاتف"
+       ]
+      ]
+     },
+     "bad": {
+      "label": [
+       "bad behaviour in the mosque",
+       "سلوك خاطئ في المسجد"
+      ],
+      "members": [
+       [
+        "Talking loudly on the phone",
+        "التحدّث بصوت مرتفع في الهاتف"
+       ],
+       [
+        "Running and playing during the prayer",
+        "الجري واللعب أثناء الصلاة"
+       ],
+       [
+        "Walking in front of someone who is praying",
+        "المرور أمام المصلّي"
+       ],
+       [
+        "Stepping over people's shoulders to reach the front",
+        "تخطّي رقاب الناس للوصول إلى الصف الأول"
+       ]
+      ]
+     }
+    }
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "What is the two-rak'a prayer offered on entering the mosque, before sitting down, called?",
+       "ما اسم الركعتين اللتين يصلّيهما المسلم عند دخول المسجد قبل أن يجلس؟"
+      ],
+      "a": [
+       "Tahiyyat al-masjid (greeting the mosque)",
+       "تحية المسجد"
+      ],
+      "wrong": [
+       [
+        "Salat al-Eid",
+        "صلاة العيد"
+       ],
+       [
+        "Salat al-Janazah",
+        "صلاة الجنازة"
+       ],
+       [
+        "Salat al-Istisqa' (rain prayer)",
+        "صلاة الاستسقاء"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ISL.G7.WORSHIP.TAYAMMUM_FITRA": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "When may a Muslim make tayammum instead of wudu?",
+       "متى يجوز للمسلم أن يتيمّم بدل الوضوء؟"
+      ],
+      "a": [
+       "When there is no water, or using water would cause harm",
+       "عند فقد الماء أو خوف الضرر من استعماله"
+      ],
+      "wrong": [
+       [
+        "Whenever he is in a hurry",
+        "كلما كان مستعجلًا"
+       ],
+       [
+        "When he does not feel like using water",
+        "إذا لم يرغب في استعمال الماء"
+       ],
+       [
+        "Only on Fridays",
+        "يوم الجمعة فقط"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is used for tayammum?",
+       "بماذا يكون التيمم؟"
+      ],
+      "a": [
+       "Clean earth (soil)",
+       "الصعيد الطاهر (التراب)"
+      ],
+      "wrong": [
+       [
+        "Perfume",
+        "العطر"
+       ],
+       [
+        "Milk",
+        "الحليب"
+       ],
+       [
+        "Oil",
+        "الزيت"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which parts of the body are wiped in tayammum?",
+       "ما الأعضاء التي تُمسح في التيمم؟"
+      ],
+      "a": [
+       "The face and the hands",
+       "الوجه والكفّان"
+      ],
+      "wrong": [
+       [
+        "The head and the feet",
+        "الرأس والرجلان"
+       ],
+       [
+        "The ears and the neck",
+        "الأذنان والرقبة"
+       ],
+       [
+        "The feet only",
+        "الرجلان فقط"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "kind": "classify",
+    "stem": [
+     "Which of these is {category}?",
+     "أيّ مما يلي {category}؟"
+    ],
+    "per_group": 5,
+    "groups": {
+     "fitra": {
+      "label": [
+       "one of the sunan al-fitra (practices of natural cleanliness)",
+       "من سنن الفطرة"
+      ],
+      "members": [
+       [
+        "Clipping the nails",
+        "قصّ الأظفار"
+       ],
+       [
+        "Trimming the moustache",
+        "قصّ الشارب"
+       ],
+       [
+        "Using the siwak",
+        "السواك"
+       ],
+       [
+        "Plucking the armpit hair",
+        "نتف الإبط"
+       ],
+       [
+        "Washing the finger joints",
+        "غسل البراجم"
+       ]
+      ]
+     },
+     "not": {
+      "label": [
+       "not one of the sunan al-fitra",
+       "ليس من سنن الفطرة"
+      ],
+      "members": [
+       [
+        "Letting the nails grow very long",
+        "إطالة الأظفار كثيرًا"
+       ],
+       [
+        "Leaving the teeth unclean",
+        "ترك الأسنان دون تنظيف"
+       ],
+       [
+        "Leaving dirt on the hands",
+        "ترك الأوساخ على اليدين"
+       ]
+      ]
+     }
+    },
+    "ask": [
+     "fitra"
+    ]
+   }
+  ],
+  "ISL.G7.SEERAH.KHANDAQ": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "In which Hijri year did the Battle of al-Khandaq take place?",
+       "في أيّ سنة هجرية وقعت غزوة الخندق؟"
+      ],
+      "a": [
+       "5 AH",
+       "السنة 5 للهجرة"
+      ],
+      "wrong": [
+       [
+        "2 AH",
+        "السنة 2 للهجرة"
+       ],
+       [
+        "3 AH",
+        "السنة 3 للهجرة"
+       ],
+       [
+        "8 AH",
+        "السنة 8 للهجرة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which companion suggested digging the trench?",
+       "أيّ صحابي أشار بحفر الخندق؟"
+      ],
+      "a": [
+       "Salman al-Farisi",
+       "سلمان الفارسي رضي الله عنه"
+      ],
+      "wrong": [
+       [
+        "Abu Bakr al-Siddiq",
+        "أبو بكر الصديق رضي الله عنه"
+       ],
+       [
+        "Khalid ibn al-Walid",
+        "خالد بن الوليد رضي الله عنه"
+       ],
+       [
+        "Bilal ibn Rabah",
+        "بلال بن رباح رضي الله عنه"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What did the Muslims dig to defend Madinah?",
+       "ماذا حفر المسلمون للدفاع عن المدينة المنورة؟"
+      ],
+      "a": [
+       "A trench",
+       "خندقًا"
+      ],
+      "wrong": [
+       [
+        "A well",
+        "بئرًا"
+       ],
+       [
+        "A tunnel",
+        "نفقًا"
+       ],
+       [
+        "A canal for ships",
+        "قناة للسفن"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Why is this battle also called the Battle of al-Ahzab (the Confederates)?",
+       "لماذا تُسمّى هذه الغزوة أيضًا غزوة الأحزاب؟"
+      ],
+      "a": [
+       "Because many tribes joined together against Madinah",
+       "لأن قبائل كثيرة تحزّبت واجتمعت على المدينة"
+      ],
+      "wrong": [
+       [
+        "Because it was fought at sea",
+        "لأنها كانت في البحر"
+       ],
+       [
+        "Because it took place in Makkah",
+        "لأنها وقعت في مكة"
+       ],
+       [
+        "Because it was named after a mountain",
+        "لأنها سُمّيت باسم جبل"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which city was besieged in the Battle of al-Khandaq?",
+       "أيّ مدينة حوصرت في غزوة الخندق؟"
+      ],
+      "a": [
+       "Madinah",
+       "المدينة المنورة"
+      ],
+      "wrong": [
+       [
+        "Makkah",
+        "مكة المكرمة"
+       ],
+       [
+        "Taif",
+        "الطائف"
+       ],
+       [
+        "Khaybar",
+        "خيبر"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How did the siege end?",
+       "كيف انتهى الحصار؟"
+      ],
+      "a": [
+       "A strong wind blew and the attacking armies withdrew",
+       "هبّت ريح شديدة فانسحبت جيوش الأحزاب"
+      ],
+      "wrong": [
+       [
+        "The Muslims marched to Makkah",
+        "سار المسلمون إلى مكة"
+       ],
+       [
+        "The attackers filled in the trench and entered",
+        "ردم المهاجمون الخندق ودخلوا المدينة"
+       ],
+       [
+        "A treaty was signed in Makkah",
+        "عُقد صلح في مكة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What did the Prophet (peace be upon him) do while the trench was being dug?",
+       "ماذا فعل النبي ﷺ أثناء حفر الخندق؟"
+      ],
+      "a": [
+       "He dug and carried earth with his companions",
+       "شارك أصحابه في الحفر ونقل التراب"
+      ],
+      "wrong": [
+       [
+        "He watched from his house",
+        "كان يراقب من بيته"
+       ],
+       [
+        "He travelled to Makkah",
+        "سافر إلى مكة"
+       ],
+       [
+        "He left Madinah",
+        "خرج من المدينة"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ISL.G7.VALUES.REPENTANCE": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "What is tawbah (repentance)?",
+       "ما التوبة؟"
+      ],
+      "a": [
+       "Turning back to Allah by regretting a sin and leaving it",
+       "الرجوع إلى الله تعالى بالندم على الذنب وتركه"
+      ],
+      "wrong": [
+       [
+        "Repeating a sin",
+        "تكرار الذنب"
+       ],
+       [
+        "Hiding mistakes from people only",
+        "إخفاء الأخطاء عن الناس فقط"
+       ],
+       [
+        "Blaming others for your mistakes",
+        "لوم الآخرين على أخطائك"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A person who repents sincerely must feel…",
+       "يجب على التائب توبة صادقة أن يشعر…"
+      ],
+      "a": [
+       "true regret for the sin",
+       "بالندم الصادق على الذنب"
+      ],
+      "wrong": [
+       [
+        "proud of the sin",
+        "بالفخر بالذنب"
+       ],
+       [
+        "nothing at all",
+        "بلا شيء"
+       ],
+       [
+        "happy to repeat it",
+        "بالرغبة في تكراره"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A person who repents sincerely must, straight away…",
+       "يجب على التائب توبة صادقة أن يبادر إلى…"
+      ],
+      "a": [
+       "stop the sin",
+       "الإقلاع عن الذنب"
+      ],
+      "wrong": [
+       [
+        "delay stopping until old age",
+        "تأجيل تركه إلى الكِبَر"
+       ],
+       [
+        "tell everyone about it",
+        "إخبار الجميع به"
+       ],
+       [
+        "do it one last time",
+        "فعله مرة أخيرة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "About the future, a person who repents sincerely…",
+       "في المستقبل، التائب توبة صادقة…"
+      ],
+      "a": [
+       "firmly decides not to return to the sin",
+       "يعزم عزمًا صادقًا على ألّا يعود إلى الذنب"
+      ],
+      "wrong": [
+       [
+        "plans to return to it later",
+        "يخطّط للعودة إليه لاحقًا"
+       ],
+       [
+        "does not care",
+        "لا يبالي"
+       ],
+       [
+        "waits to see what happens",
+        "ينتظر ما يحدث"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "If a sin harmed another person, for example by taking their belongings, sincere repentance also requires…",
+       "إذا كان الذنب يتعلّق بحق إنسان، كأخذ شيء من ممتلكاته، فالتوبة الصادقة تتطلّب أيضًا…"
+      ],
+      "a": [
+       "returning their right to them or asking their forgiveness",
+       "ردّ الحق إليه أو طلب مسامحته"
+      ],
+      "wrong": [
+       [
+        "keeping the belongings",
+        "الاحتفاظ بالممتلكات"
+       ],
+       [
+        "giving the belongings to someone else",
+        "إعطاء الممتلكات لشخص آخر"
+       ],
+       [
+        "forgetting about it",
+        "نسيان الأمر"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which name of Allah means the One who accepts repentance again and again?",
+       "أيّ اسم من أسماء الله تعالى يعني الذي يقبل توبة عباده مرة بعد مرة؟"
+      ],
+      "a": [
+       "Al-Tawwab",
+       "التوّاب"
+      ],
+      "wrong": [
+       [
+        "Al-Razzaq",
+        "الرزّاق"
+       ],
+       [
+        "Al-Khaliq",
+        "الخالق"
+       ],
+       [
+        "Al-Basir",
+        "البصير"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "When should a Muslim repent?",
+       "متى ينبغي للمسلم أن يتوب؟"
+      ],
+      "a": [
+       "As soon as possible after making a mistake",
+       "في أسرع وقت بعد الوقوع في الخطأ"
+      ],
+      "wrong": [
+       [
+        "Only once a year",
+        "مرة واحدة في السنة فقط"
+       ],
+       [
+        "Only when he is old",
+        "عندما يكبر فقط"
+       ],
+       [
+        "Never, because mistakes do not matter",
+        "لا يتوب أبدًا لأن الأخطاء لا تهمّ"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ISL.G7.BELIEFS.ANGELS_LAST_DAY": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "From what did Allah create the angels?",
+       "ممّ خلق الله تعالى الملائكة؟"
+      ],
+      "a": [
+       "Light",
+       "النور"
+      ],
+      "wrong": [
+       [
+        "Clay",
+        "الطين"
+       ],
+       [
+        "Fire",
+        "النار"
+       ],
+       [
+        "Water",
+        "الماء"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which angel is entrusted with the rain?",
+       "أيّ ملك موكّل بالمطر؟"
+      ],
+      "a": [
+       "Mika'il (Michael)",
+       "ميكائيل عليه السلام"
+      ],
+      "wrong": [
+       [
+        "Jibril (Gabriel)",
+        "جبريل عليه السلام"
+       ],
+       [
+        "Israfil",
+        "إسرافيل عليه السلام"
+       ],
+       [
+        "Malik",
+        "مالك عليه السلام"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which angel will blow the trumpet?",
+       "أيّ ملك موكّل بالنفخ في الصور؟"
+      ],
+      "a": [
+       "Israfil",
+       "إسرافيل عليه السلام"
+      ],
+      "wrong": [
+       [
+        "Jibril (Gabriel)",
+        "جبريل عليه السلام"
+       ],
+       [
+        "Mika'il (Michael)",
+        "ميكائيل عليه السلام"
+       ],
+       [
+        "Malik",
+        "مالك عليه السلام"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which angel is the keeper of the Hellfire?",
+       "أيّ ملك هو خازن النار؟"
+      ],
+      "a": [
+       "Malik",
+       "مالك عليه السلام"
+      ],
+      "wrong": [
+       [
+        "Ridwan",
+        "رضوان عليه السلام"
+       ],
+       [
+        "Jibril (Gabriel)",
+        "جبريل عليه السلام"
+       ],
+       [
+        "Israfil",
+        "إسرافيل عليه السلام"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Do the angels ever disobey Allah?",
+       "هل يعصي الملائكة الله تعالى؟"
+      ],
+      "a": [
+       "No, they always obey Allah",
+       "لا، بل يطيعون الله تعالى دائمًا"
+      ],
+      "wrong": [
+       [
+        "Yes, often",
+        "نعم، كثيرًا"
+       ],
+       [
+        "Only at night",
+        "في الليل فقط"
+       ],
+       [
+        "Only when they are tired",
+        "عندما يتعبون فقط"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which of these is another name for the Last Day?",
+       "أيّ مما يلي اسم آخر لليوم الآخر؟"
+      ],
+      "a": [
+       "The Day of Judgement (Yawm al-Din)",
+       "يوم الدين"
+      ],
+      "wrong": [
+       [
+        "The Day of Arafah",
+        "يوم عرفة"
+       ],
+       [
+        "The Day of Tarwiyah",
+        "يوم التروية"
+       ],
+       [
+        "The day of Eid",
+        "يوم العيد"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What happens on the Day of Resurrection?",
+       "ماذا يحدث يوم القيامة؟"
+      ],
+      "a": [
+       "People are brought back to life and their deeds are judged",
+       "يُبعث الناس ويُحاسَبون على أعمالهم"
+      ],
+      "wrong": [
+       [
+        "Nothing happens",
+        "لا يحدث شيء"
+       ],
+       [
+        "Only animals are judged",
+        "تُحاسَب الحيوانات فقط"
+       ],
+       [
+        "People live on Earth for ever",
+        "يعيش الناس على الأرض إلى الأبد"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ISL.G8.WORSHIP.UMRAH": [
+   {
+    "kind": "order",
+    "stem": [
+     "In Umrah, which main rite comes after {item}?",
+     "في العمرة، أيّ منسك رئيس يأتي بعد {item}؟"
+    ],
+    "sequence": [
+     [
+      "entering ihram at the miqat",
+      "الإحرام من الميقات"
+     ],
+     [
+      "tawaf: going 7 times around the Kaaba",
+      "الطواف حول الكعبة سبعة أشواط"
+     ],
+     [
+      "sa'i: going 7 times between Safa and Marwah",
+      "السعي بين الصفا والمروة سبعة أشواط"
+     ],
+     [
+      "shaving or shortening the hair",
+      "الحلق أو التقصير"
+     ]
+    ],
+    "first_stem": [
+     "What is the first rite of Umrah?",
+     "ما أول مناسك العمرة؟"
+    ]
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "How many circuits around the Kaaba make up the tawaf?",
+       "كم شوطًا يطوف المسلم حول الكعبة في الطواف؟"
+      ],
+      "a": [
+       "7",
+       "7"
+      ],
+      "wrong": [
+       [
+        "3",
+        "3"
+       ],
+       [
+        "5",
+        "5"
+       ],
+       [
+        "10",
+        "10"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Where does each circuit of tawaf begin?",
+       "من أين يبدأ كل شوط من أشواط الطواف؟"
+      ],
+      "a": [
+       "At the corner of the Black Stone",
+       "من ركن الحجر الأسود"
+      ],
+      "wrong": [
+       [
+        "At the Yemeni Corner",
+        "من الركن اليماني"
+       ],
+       [
+        "At Safa",
+        "من الصفا"
+       ],
+       [
+        "At the well of Zamzam",
+        "من بئر زمزم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "During tawaf, on which side of the pilgrim is the Kaaba?",
+       "أثناء الطواف، في أيّ جهة من الطائف تكون الكعبة؟"
+      ],
+      "a": [
+       "On the left",
+       "عن يساره"
+      ],
+      "wrong": [
+       [
+        "On the right",
+        "عن يمينه"
+       ],
+       [
+        "Behind him",
+        "خلفه"
+       ],
+       [
+        "Always in front of him",
+        "أمامه دائمًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Where does the sa'i begin?",
+       "من أين يبدأ السعي؟"
+      ],
+      "a": [
+       "At Safa",
+       "من الصفا"
+      ],
+      "wrong": [
+       [
+        "At Marwah",
+        "من المروة"
+       ],
+       [
+        "At Mina",
+        "من منى"
+       ],
+       [
+        "At Arafah",
+        "من عرفة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Where does the sa'i end?",
+       "أين ينتهي السعي؟"
+      ],
+      "a": [
+       "At Marwah",
+       "عند المروة"
+      ],
+      "wrong": [
+       [
+        "At Safa",
+        "عند الصفا"
+       ],
+       [
+        "At Mina",
+        "عند منى"
+       ],
+       [
+        "At Muzdalifah",
+        "عند مزدلفة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How does Umrah differ from Hajj in its timing?",
+       "بماذا تختلف العمرة عن الحج من حيث الوقت؟"
+      ],
+      "a": [
+       "Umrah can be performed in any month, while Hajj has fixed days in Dhul-Hijjah",
+       "تؤدّى العمرة في أيّ شهر، أما الحج فله أيام محددة في ذي الحجة"
+      ],
+      "wrong": [
+       [
+        "Umrah can only be performed in Ramadan",
+        "لا تؤدّى العمرة إلا في رمضان"
+       ],
+       [
+        "Hajj can be performed in any month",
+        "يؤدّى الحج في أيّ شهر"
+       ],
+       [
+        "Both can only be performed on Fridays",
+        "لا يؤدّيان إلا يوم الجمعة"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ISL.G8.SEERAH.CONQUEST": [
+   {
+    "kind": "order",
+    "stem": [
+     "Which of these events came right after {item}?",
+     "أيّ هذه الأحداث جاء مباشرة بعد {item}؟"
+    ],
+    "sequence": [
+     [
+      "the Hijra to Madinah",
+      "الهجرة إلى المدينة"
+     ],
+     [
+      "the Battle of Badr",
+      "غزوة بدر"
+     ],
+     [
+      "the Battle of Uhud",
+      "غزوة أحد"
+     ],
+     [
+      "the Battle of al-Khandaq",
+      "غزوة الخندق"
+     ],
+     [
+      "the Treaty of al-Hudaybiyah",
+      "صلح الحديبية"
+     ],
+     [
+      "the conquest of Makkah",
+      "فتح مكة"
+     ],
+     [
+      "the Farewell Hajj",
+      "حجة الوداع"
+     ]
+    ],
+    "first_stem": [
+     "Which of these events happened first?",
+     "أيّ هذه الأحداث وقع أولًا؟"
+    ]
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "In which Hijri year was Makkah conquered?",
+       "في أيّ سنة هجرية كان فتح مكة؟"
+      ],
+      "a": [
+       "8 AH",
+       "السنة 8 للهجرة"
+      ],
+      "wrong": [
+       [
+        "2 AH",
+        "السنة 2 للهجرة"
+       ],
+       [
+        "5 AH",
+        "السنة 5 للهجرة"
+       ],
+       [
+        "10 AH",
+        "السنة 10 للهجرة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In which month was Makkah conquered?",
+       "في أيّ شهر كان فتح مكة؟"
+      ],
+      "a": [
+       "Ramadan",
+       "رمضان"
+      ],
+      "wrong": [
+       [
+        "Shawwal",
+        "شوال"
+       ],
+       [
+        "Muharram",
+        "محرم"
+       ],
+       [
+        "Dhul-Hijjah",
+        "ذو الحجة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How did the Prophet (peace be upon him) treat the people of Makkah after the conquest?",
+       "كيف عامل النبي ﷺ أهل مكة بعد الفتح؟"
+      ],
+      "a": [
+       "He pardoned them",
+       "عفا عنهم"
+      ],
+      "wrong": [
+       [
+        "He expelled them from Makkah",
+        "أخرجهم من مكة"
+       ],
+       [
+        "He took their homes",
+        "أخذ بيوتهم"
+       ],
+       [
+        "He refused to speak to them",
+        "رفض أن يكلّمهم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What did the Prophet (peace be upon him) do at the Kaaba after the conquest?",
+       "ماذا فعل النبي ﷺ في الكعبة بعد الفتح؟"
+      ],
+      "a": [
+       "He removed the idols from it",
+       "أزال الأصنام منها"
+      ],
+      "wrong": [
+       [
+        "He built a new Kaaba",
+        "بنى كعبة جديدة"
+       ],
+       [
+        "He closed it for ever",
+        "أغلقها إلى الأبد"
+       ],
+       [
+        "He moved the Black Stone to Madinah",
+        "نقل الحجر الأسود إلى المدينة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which companion gave the call to prayer from the top of the Kaaba on the day of the conquest?",
+       "أيّ صحابي أذّن فوق الكعبة يوم الفتح؟"
+      ],
+      "a": [
+       "Bilal ibn Rabah",
+       "بلال بن رباح رضي الله عنه"
+      ],
+      "wrong": [
+       [
+        "Abu Bakr al-Siddiq",
+        "أبو بكر الصديق رضي الله عنه"
+       ],
+       [
+        "Salman al-Farisi",
+        "سلمان الفارسي رضي الله عنه"
+       ],
+       [
+        "Khalid ibn al-Walid",
+        "خالد بن الوليد رضي الله عنه"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ISL.G8.HADITH.HOLY_MOSQUES": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "In which city is al-Masjid al-Haram?",
+       "في أيّ مدينة يقع المسجد الحرام؟"
+      ],
+      "a": [
+       "Makkah",
+       "مكة المكرمة"
+      ],
+      "wrong": [
+       [
+        "Madinah",
+        "المدينة المنورة"
+       ],
+       [
+        "Al-Quds (Jerusalem)",
+        "القدس"
+       ],
+       [
+        "Taif",
+        "الطائف"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In which city is the Prophet's Mosque?",
+       "في أيّ مدينة يقع المسجد النبوي؟"
+      ],
+      "a": [
+       "Madinah",
+       "المدينة المنورة"
+      ],
+      "wrong": [
+       [
+        "Makkah",
+        "مكة المكرمة"
+       ],
+       [
+        "Al-Quds (Jerusalem)",
+        "القدس"
+       ],
+       [
+        "Taif",
+        "الطائف"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In which city is al-Masjid al-Aqsa?",
+       "في أيّ مدينة يقع المسجد الأقصى؟"
+      ],
+      "a": [
+       "Al-Quds (Jerusalem)",
+       "القدس"
+      ],
+      "wrong": [
+       [
+        "Makkah",
+        "مكة المكرمة"
+       ],
+       [
+        "Madinah",
+        "المدينة المنورة"
+       ],
+       [
+        "Taif",
+        "الطائف"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which mosque contains the Kaaba?",
+       "أيّ مسجد تقع فيه الكعبة المشرفة؟"
+      ],
+      "a": [
+       "Al-Masjid al-Haram",
+       "المسجد الحرام"
+      ],
+      "wrong": [
+       [
+        "The Prophet's Mosque",
+        "المسجد النبوي"
+       ],
+       [
+        "Al-Masjid al-Aqsa",
+        "المسجد الأقصى"
+       ],
+       [
+        "The Quba Mosque",
+        "مسجد قباء"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which mosque was the first qibla of the Muslims?",
+       "أيّ مسجد كان القبلة الأولى للمسلمين؟"
+      ],
+      "a": [
+       "Al-Masjid al-Aqsa",
+       "المسجد الأقصى"
+      ],
+      "wrong": [
+       [
+        "The Prophet's Mosque",
+        "المسجد النبوي"
+       ],
+       [
+        "The Quba Mosque",
+        "مسجد قباء"
+       ],
+       [
+        "A mosque in Taif",
+        "مسجد في الطائف"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "On the Night Journey (al-Isra'), the Prophet (peace be upon him) was taken from al-Masjid al-Haram to which mosque?",
+       "في رحلة الإسراء، أُسري بالنبي ﷺ من المسجد الحرام إلى أيّ مسجد؟"
+      ],
+      "a": [
+       "Al-Masjid al-Aqsa",
+       "المسجد الأقصى"
+      ],
+      "wrong": [
+       [
+        "The Prophet's Mosque",
+        "المسجد النبوي"
+       ],
+       [
+        "The Quba Mosque",
+        "مسجد قباء"
+       ],
+       [
+        "A mosque in Taif",
+        "مسجد في الطائف"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which of these mosques did the Prophet (peace be upon him) build with his companions after arriving in Madinah?",
+       "أيّ هذه المساجد بناه النبي ﷺ مع أصحابه في المدينة بعد وصوله إليها؟"
+      ],
+      "a": [
+       "The Prophet's Mosque",
+       "المسجد النبوي"
+      ],
+      "wrong": [
+       [
+        "Al-Masjid al-Haram",
+        "المسجد الحرام"
+       ],
+       [
+        "Al-Masjid al-Aqsa",
+        "المسجد الأقصى"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ISL.G9.WORSHIP.ZAKAT": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "What is the rate of zakat on money that reaches the nisab and is kept for a full year?",
+       "ما مقدار زكاة المال الذي بلغ النصاب وحال عليه الحول؟"
+      ],
+      "a": [
+       "2.5%",
+       "2.5%"
+      ],
+      "wrong": [
+       [
+        "5%",
+        "5%"
+       ],
+       [
+        "10%",
+        "10%"
+       ],
+       [
+        "20%",
+        "20%"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Ahmed has saved 4000 dirhams for a full Hijri year, and this is above the nisab. How much zakat must Ahmed pay?",
+       "ادّخر أحمد 4000 درهم مدة سنة هجرية كاملة، وهذا المبلغ فوق النصاب. كم درهمًا يُخرج زكاةً؟"
+      ],
+      "a": [
+       "100 dirhams",
+       "100 درهم"
+      ],
+      "wrong": [
+       [
+        "400 dirhams",
+        "400 درهم"
+       ],
+       [
+        "40 dirhams",
+        "40 درهم"
+       ],
+       [
+        "200 dirhams",
+        "200 درهم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Mariam has saved 10000 dirhams for a full Hijri year, and this is above the nisab. How much zakat must Mariam pay?",
+       "ادّخر مريم 10000 درهم مدة سنة هجرية كاملة، وهذا المبلغ فوق النصاب. كم درهمًا يُخرج زكاةً؟"
+      ],
+      "a": [
+       "250 dirhams",
+       "250 درهم"
+      ],
+      "wrong": [
+       [
+        "1000 dirhams",
+        "1000 درهم"
+       ],
+       [
+        "25 dirhams",
+        "25 درهم"
+       ],
+       [
+        "500 dirhams",
+        "500 درهم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Khalid has saved 20000 dirhams for a full Hijri year, and this is above the nisab. How much zakat must Khalid pay?",
+       "ادّخر خالد 20000 درهم مدة سنة هجرية كاملة، وهذا المبلغ فوق النصاب. كم درهمًا يُخرج زكاةً؟"
+      ],
+      "a": [
+       "500 dirhams",
+       "500 درهم"
+      ],
+      "wrong": [
+       [
+        "2000 dirhams",
+        "2000 درهم"
+       ],
+       [
+        "50 dirhams",
+        "50 درهم"
+       ],
+       [
+        "250 dirhams",
+        "250 درهم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How long must money be owned before zakat is due on it?",
+       "كم يجب أن تمضي من مدة على المال حتى تجب فيه الزكاة؟"
+      ],
+      "a": [
+       "One full Hijri (lunar) year",
+       "سنة هجرية كاملة (الحول)"
+      ],
+      "wrong": [
+       [
+        "One week",
+        "أسبوع واحد"
+       ],
+       [
+        "One month",
+        "شهر واحد"
+       ],
+       [
+        "Ten years",
+        "عشر سنوات"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the minimum amount of wealth on which zakat becomes due called?",
+       "ما اسم أقل مقدار من المال تجب فيه الزكاة؟"
+      ],
+      "a": [
+       "The nisab",
+       "النصاب"
+      ],
+      "wrong": [
+       [
+        "The hawl",
+        "الحول"
+       ],
+       [
+        "Sadaqah",
+        "الصدقة"
+       ],
+       [
+        "Waqf",
+        "الوقف"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How many categories of people may receive zakat?",
+       "كم عدد أصناف مستحقّي الزكاة؟"
+      ],
+      "a": [
+       "8",
+       "8"
+      ],
+      "wrong": [
+       [
+        "4",
+        "4"
+       ],
+       [
+        "5",
+        "5"
+       ],
+       [
+        "10",
+        "10"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which of these may receive zakat?",
+       "أيّ مما يلي من مستحقّي الزكاة؟"
+      ],
+      "a": [
+       "The poor and the needy",
+       "الفقراء والمساكين"
+      ],
+      "wrong": [
+       [
+        "A wealthy merchant",
+        "تاجر غني"
+       ],
+       [
+        "A rich neighbour",
+        "جار غني"
+       ],
+       [
+        "Someone who wants it for luxuries",
+        "من يريدها للكماليات"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "When is zakat al-fitr given?",
+       "متى تُخرج زكاة الفطر؟"
+      ],
+      "a": [
+       "Before the Eid al-Fitr prayer",
+       "قبل صلاة عيد الفطر"
+      ],
+      "wrong": [
+       [
+        "After Eid al-Adha",
+        "بعد عيد الأضحى"
+       ],
+       [
+        "At the start of Muharram",
+        "في بداية شهر محرم"
+       ],
+       [
+        "During Hajj",
+        "أثناء الحج"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which of these is a benefit of zakat for society?",
+       "أيّ مما يلي من فوائد الزكاة للمجتمع؟"
+      ],
+      "a": [
+       "It helps the poor and spreads care among people",
+       "تساعد الفقراء وتنشر التراحم بين الناس"
+      ],
+      "wrong": [
+       [
+        "It makes the rich richer",
+        "تزيد الأغنياء غنى"
+       ],
+       [
+        "It increases selfishness",
+        "تزيد الأنانية"
+       ],
+       [
+        "It ends trade",
+        "توقف التجارة"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ISL.G9.WORSHIP.HAJJ": [
+   {
+    "kind": "order",
+    "stem": [
+     "During Hajj, what comes right after {item}?",
+     "في الحج، ما الذي يأتي مباشرة بعد {item}؟"
+    ],
+    "sequence": [
+     [
+      "staying in Mina on the Day of Tarwiyah (8 Dhul-Hijjah)",
+      "المبيت بمنى يوم التروية (8 ذي الحجة)"
+     ],
+     [
+      "standing at Arafah (9 Dhul-Hijjah)",
+      "الوقوف بعرفة (9 ذي الحجة)"
+     ],
+     [
+      "spending the night at Muzdalifah",
+      "المبيت بمزدلفة"
+     ],
+     [
+      "stoning Jamrat al-Aqabah (10 Dhul-Hijjah)",
+      "رمي جمرة العقبة (10 ذي الحجة)"
+     ]
+    ],
+    "first_stem": [
+     "What do pilgrims do on the 8th of Dhul-Hijjah, the Day of Tarwiyah?",
+     "ماذا يفعل الحجاج في اليوم الثامن من ذي الحجة، يوم التروية؟"
+    ]
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "In which month do the main rites of Hajj take place?",
+       "في أيّ شهر تؤدّى مناسك الحج الرئيسة؟"
+      ],
+      "a": [
+       "Dhul-Hijjah",
+       "ذو الحجة"
+      ],
+      "wrong": [
+       [
+        "Ramadan",
+        "رمضان"
+       ],
+       [
+        "Muharram",
+        "محرم"
+       ],
+       [
+        "Rajab",
+        "رجب"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which rite of Hajj is so important that there is no Hajj without it?",
+       "ما المنسك الذي لا يصحّ الحج من دونه لعظم مكانته؟"
+      ],
+      "a": [
+       "Standing at Arafah",
+       "الوقوف بعرفة"
+      ],
+      "wrong": [
+       [
+        "Visiting Madinah",
+        "زيارة المدينة المنورة"
+       ],
+       [
+        "Drinking Zamzam water",
+        "الشرب من ماء زمزم"
+       ],
+       [
+        "Buying gifts in Makkah",
+        "شراء الهدايا في مكة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "On which day is Eid al-Adha?",
+       "في أيّ يوم يكون عيد الأضحى؟"
+      ],
+      "a": [
+       "10 Dhul-Hijjah",
+       "10 ذي الحجة"
+      ],
+      "wrong": [
+       [
+        "1 Shawwal",
+        "1 شوال"
+       ],
+       [
+        "9 Dhul-Hijjah",
+        "9 ذي الحجة"
+       ],
+       [
+        "1 Muharram",
+        "1 محرم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How many pebbles do pilgrims throw at Jamrat al-Aqabah on the Day of Eid?",
+       "كم حصاة يرمي الحاج في جمرة العقبة يوم العيد؟"
+      ],
+      "a": [
+       "7",
+       "7"
+      ],
+      "wrong": [
+       [
+        "3",
+        "3"
+       ],
+       [
+        "5",
+        "5"
+       ],
+       [
+        "10",
+        "10"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How many times in a lifetime is Hajj obligatory for a Muslim who is able?",
+       "كم مرة يجب الحج في العمر على المسلم المستطيع؟"
+      ],
+      "a": [
+       "Once",
+       "مرة واحدة"
+      ],
+      "wrong": [
+       [
+        "Every year",
+        "كل سنة"
+       ],
+       [
+        "Twice",
+        "مرتين"
+       ],
+       [
+        "Five times",
+        "خمس مرات"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the last rite pilgrims do before leaving Makkah?",
+       "ما آخر ما يفعله الحاج قبل مغادرة مكة؟"
+      ],
+      "a": [
+       "The farewell tawaf (tawaf al-wada')",
+       "طواف الوداع"
+      ],
+      "wrong": [
+       [
+        "Standing at Arafah",
+        "الوقوف بعرفة"
+       ],
+       [
+        "Spending the night at Muzdalifah",
+        "المبيت بمزدلفة"
+       ],
+       [
+        "Entering ihram",
+        "الإحرام"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ISL.G9.SEERAH.FAREWELL": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "In which Hijri year was the Farewell Hajj?",
+       "في أيّ سنة هجرية كانت حجة الوداع؟"
+      ],
+      "a": [
+       "10 AH",
+       "السنة 10 للهجرة"
+      ],
+      "wrong": [
+       [
+        "2 AH",
+        "السنة 2 للهجرة"
+       ],
+       [
+        "6 AH",
+        "السنة 6 للهجرة"
+       ],
+       [
+        "8 AH",
+        "السنة 8 للهجرة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How many times did the Prophet (peace be upon him) perform Hajj after the Hijra?",
+       "كم مرة حجّ النبي ﷺ بعد الهجرة؟"
+      ],
+      "a": [
+       "Once",
+       "مرة واحدة"
+      ],
+      "wrong": [
+       [
+        "Twice",
+        "مرتين"
+       ],
+       [
+        "Three times",
+        "ثلاث مرات"
+       ],
+       [
+        "Every year",
+        "كل سنة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "During which event did the Prophet (peace be upon him) give his famous Farewell Sermon?",
+       "في أيّ حدث ألقى النبي ﷺ خطبة الوداع؟"
+      ],
+      "a": [
+       "The Farewell Hajj",
+       "حجة الوداع"
+      ],
+      "wrong": [
+       [
+        "The Battle of Badr",
+        "غزوة بدر"
+       ],
+       [
+        "The Hijra",
+        "الهجرة"
+       ],
+       [
+        "The Treaty of al-Hudaybiyah",
+        "صلح الحديبية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which value did the Prophet (peace be upon him) stress in the Farewell Sermon?",
+       "أيّ قيمة أكّدها النبي ﷺ في خطبة الوداع؟"
+      ],
+      "a": [
+       "The sanctity of people's lives, property and honour",
+       "حرمة دماء الناس وأموالهم وأعراضهم"
+      ],
+      "wrong": [
+       [
+        "Seeking fame",
+        "طلب الشهرة"
+       ],
+       [
+        "Collecting wealth",
+        "جمع المال"
+       ],
+       [
+        "Building palaces",
+        "بناء القصور"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In which Hijri year did the Prophet (peace be upon him) pass away?",
+       "في أيّ سنة هجرية تُوفّي النبي ﷺ؟"
+      ],
+      "a": [
+       "11 AH",
+       "السنة 11 للهجرة"
+      ],
+      "wrong": [
+       [
+        "10 AH",
+        "السنة 10 للهجرة"
+       ],
+       [
+        "13 AH",
+        "السنة 13 للهجرة"
+       ],
+       [
+        "23 AH",
+        "السنة 23 للهجرة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How old was the Prophet (peace be upon him) when he passed away?",
+       "كم كان عمر النبي ﷺ عند وفاته؟"
+      ],
+      "a": [
+       "63 years old",
+       "63 سنة"
+      ],
+      "wrong": [
+       [
+        "40 years old",
+        "40 سنة"
+       ],
+       [
+        "53 years old",
+        "53 سنة"
+       ],
+       [
+        "70 years old",
+        "70 سنة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In which city did the Prophet (peace be upon him) pass away, and where is he buried?",
+       "في أيّ مدينة تُوفّي النبي ﷺ ودُفن؟"
+      ],
+      "a": [
+       "Madinah",
+       "المدينة المنورة"
+      ],
+      "wrong": [
+       [
+        "Makkah",
+        "مكة المكرمة"
+       ],
+       [
+        "Taif",
+        "الطائف"
+       ],
+       [
+        "Al-Quds (Jerusalem)",
+        "القدس"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Who became the first caliph after the Prophet (peace be upon him) passed away?",
+       "من تولّى الخلافة أولًا بعد وفاة النبي ﷺ؟"
+      ],
+      "a": [
+       "Abu Bakr al-Siddiq",
+       "أبو بكر الصديق رضي الله عنه"
+      ],
+      "wrong": [
+       [
+        "Umar ibn al-Khattab",
+        "عمر بن الخطاب رضي الله عنه"
+       ],
+       [
+        "Uthman ibn Affan",
+        "عثمان بن عفان رضي الله عنه"
+       ],
+       [
+        "Ali ibn Abi Talib",
+        "علي بن أبي طالب رضي الله عنه"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ISL.G10.QURAN.MAKKI_MADANI": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which of these surahs is {category}?",
+     "أيّ هذه السور {category}؟"
+    ],
+    "per_group": 3,
+    "groups": {
+     "makki": {
+      "label": [
+       "Makki",
+       "مكية"
+      ],
+      "members": [
+       [
+        "Al-Alaq",
+        "سورة العلق"
+       ],
+       [
+        "Maryam",
+        "سورة مريم"
+       ],
+       [
+        "Al-Mulk",
+        "سورة الملك"
+       ],
+       [
+        "Ta-Ha",
+        "سورة طه"
+       ],
+       [
+        "Al-Muddaththir",
+        "سورة المدثر"
+       ]
+      ]
+     },
+     "madani": {
+      "label": [
+       "Madani",
+       "مدنية"
+      ],
+      "members": [
+       [
+        "Al-Baqarah",
+        "سورة البقرة"
+       ],
+       [
+        "An-Nisa",
+        "سورة النساء"
+       ],
+       [
+        "An-Nur",
+        "سورة النور"
+       ],
+       [
+        "Al Imran",
+        "سورة آل عمران"
+       ],
+       [
+        "Al-Ahzab",
+        "سورة الأحزاب"
+       ]
+      ]
+     }
+    }
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "According to the best-known definition, a Makki surah is one that was revealed…",
+       "بحسب التعريف الأشهر، السورة المكية هي التي نزلت…"
+      ],
+      "a": [
+       "before the Hijra",
+       "قبل الهجرة"
+      ],
+      "wrong": [
+       [
+        "after the Hijra",
+        "بعد الهجرة"
+       ],
+       [
+        "only inside the Kaaba",
+        "داخل الكعبة فقط"
+       ],
+       [
+        "only during Ramadan",
+        "في رمضان فقط"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "According to the best-known definition, a Madani surah is one that was revealed…",
+       "بحسب التعريف الأشهر، السورة المدنية هي التي نزلت…"
+      ],
+      "a": [
+       "after the Hijra",
+       "بعد الهجرة"
+      ],
+      "wrong": [
+       [
+        "before the Hijra",
+        "قبل الهجرة"
+       ],
+       [
+        "only in the Prophet's Mosque",
+        "في المسجد النبوي فقط"
+       ],
+       [
+        "only during Hajj",
+        "في الحج فقط"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which feature is common in Makki surahs?",
+       "أيّ مما يلي من خصائص السور المكية الغالبة؟"
+      ],
+      "a": [
+       "A focus on belief in Allah and the Hereafter, often in short verses",
+       "التركيز على الإيمان بالله واليوم الآخر، مع قصر الآيات غالبًا"
+      ],
+      "wrong": [
+       [
+        "Detailed rules of inheritance",
+        "تفصيل أحكام المواريث"
+       ],
+       [
+        "Detailed rules of trade and debts",
+        "تفصيل أحكام التجارة والديون"
+       ],
+       [
+        "Long verses on family law",
+        "آيات طويلة في أحكام الأسرة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which feature is common in Madani surahs?",
+       "أيّ مما يلي من خصائص السور المدنية الغالبة؟"
+      ],
+      "a": [
+       "Detailed rulings for society, such as inheritance and family matters",
+       "تفصيل أحكام المجتمع، كالمواريث وشؤون الأسرة"
+      ],
+      "wrong": [
+       [
+        "No rulings at all",
+        "خلوّها من الأحكام"
+       ],
+       [
+        "Only very short verses",
+        "آيات قصيرة جدًّا فقط"
+       ],
+       [
+        "Only stories of past nations",
+        "قصص الأمم السابقة فقط"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Why is it useful to know whether a surah is Makki or Madani?",
+       "ما فائدة معرفة المكي والمدني؟"
+      ],
+      "a": [
+       "It helps to understand the stages of revelation and how rulings were given gradually",
+       "تساعد على فهم مراحل نزول الوحي والتدرّج في التشريع"
+      ],
+      "wrong": [
+       [
+        "It tells us how long each surah is",
+        "تبيّن طول كل سورة"
+       ],
+       [
+        "It shows which surahs may be skipped",
+        "تبيّن السور التي يجوز تركها"
+       ],
+       [
+        "It decides the colour of the mushaf",
+        "تحدّد لون المصحف"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ISL.G10.QURAN.COMPILATION": [
+   {
+    "kind": "order",
+    "stem": [
+     "Which stage in the writing of the Quran came right after {item}?",
+     "أيّ مرحلة من مراحل جمع القرآن الكريم جاءت مباشرة بعد {item}؟"
+    ],
+    "sequence": [
+     [
+      "writing it down in the Prophet's lifetime",
+      "كتابته في عهد النبي ﷺ"
+     ],
+     [
+      "gathering it into one collection under Abu Bakr",
+      "جمعه في مصحف واحد في عهد أبي بكر رضي الله عنه"
+     ],
+     [
+      "copying one standard mushaf and sending copies to the regions under Uthman",
+      "نسخ مصحف واحد وإرسال نسخه إلى الأمصار في عهد عثمان رضي الله عنه"
+     ]
+    ],
+    "first_stem": [
+     "At which stage was the Quran first written down?",
+     "في أيّ مرحلة كُتب القرآن الكريم أول مرة؟"
+    ]
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Which companion led the collection of the Quran in the time of Abu Bakr?",
+       "أيّ صحابي تولّى جمع القرآن الكريم في عهد أبي بكر رضي الله عنه؟"
+      ],
+      "a": [
+       "Zayd ibn Thabit",
+       "زيد بن ثابت رضي الله عنه"
+      ],
+      "wrong": [
+       [
+        "Khalid ibn al-Walid",
+        "خالد بن الوليد رضي الله عنه"
+       ],
+       [
+        "Bilal ibn Rabah",
+        "بلال بن رباح رضي الله عنه"
+       ],
+       [
+        "Salman al-Farisi",
+        "سلمان الفارسي رضي الله عنه"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which event led Abu Bakr to collect the Quran into one collection?",
+       "ما الحدث الذي دفع أبا بكر رضي الله عنه إلى جمع القرآن الكريم؟"
+      ],
+      "a": [
+       "Many memorisers of the Quran were killed in the Battle of al-Yamamah",
+       "استشهاد كثير من حفظة القرآن في معركة اليمامة"
+      ],
+      "wrong": [
+       [
+        "The conquest of Makkah",
+        "فتح مكة"
+       ],
+       [
+        "The Battle of Badr",
+        "غزوة بدر"
+       ],
+       [
+        "The Hijra",
+        "الهجرة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Who suggested to Abu Bakr that the Quran should be collected?",
+       "من أشار على أبي بكر رضي الله عنه بجمع القرآن الكريم؟"
+      ],
+      "a": [
+       "Umar ibn al-Khattab",
+       "عمر بن الخطاب رضي الله عنه"
+      ],
+      "wrong": [
+       [
+        "Uthman ibn Affan",
+        "عثمان بن عفان رضي الله عنه"
+       ],
+       [
+        "Ali ibn Abi Talib",
+        "علي بن أبي طالب رضي الله عنه"
+       ],
+       [
+        "Khalid ibn al-Walid",
+        "خالد بن الوليد رضي الله عنه"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which caliph united the Muslims on one standard mushaf and sent copies of it to the regions?",
+       "أيّ خليفة جمع المسلمين على مصحف واحد وأرسل نسخه إلى الأمصار؟"
+      ],
+      "a": [
+       "Uthman ibn Affan",
+       "عثمان بن عفان رضي الله عنه"
+      ],
+      "wrong": [
+       [
+        "Abu Bakr al-Siddiq",
+        "أبو بكر الصديق رضي الله عنه"
+       ],
+       [
+        "Umar ibn al-Khattab",
+        "عمر بن الخطاب رضي الله عنه"
+       ],
+       [
+        "Ali ibn Abi Talib",
+        "علي بن أبي طالب رضي الله عنه"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In the Prophet's lifetime, the Quran was written on…",
+       "في عهد النبي ﷺ، كُتب القرآن الكريم على…"
+      ],
+      "a": [
+       "materials such as parchment, palm stalks and flat stones",
+       "الرقاع والعُسُب واللِّخاف ونحوها"
+      ],
+      "wrong": [
+       [
+        "printed paper",
+        "الورق المطبوع"
+       ],
+       [
+        "computers",
+        "أجهزة الحاسوب"
+       ],
+       [
+        "sheets of glass",
+        "ألواح الزجاج"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What were the companions who wrote down the revelation for the Prophet (peace be upon him) called?",
+       "ماذا سُمّي الصحابة الذين كانوا يكتبون الوحي للنبي ﷺ؟"
+      ],
+      "a": [
+       "The scribes of revelation (kuttab al-wahy)",
+       "كتّاب الوحي"
+      ],
+      "wrong": [
+       [
+        "The muezzins",
+        "المؤذّنون"
+       ],
+       [
+        "The judges",
+        "القضاة"
+       ],
+       [
+        "The merchants",
+        "التجّار"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ISL.G10.HISTORY.SCHOLARS": [
+   {
+    "kind": "order",
+    "stem": [
+     "Which of the four imams of fiqh was born right after {item}?",
+     "أيّ الأئمة الأربعة وُلد مباشرة بعد {item}؟"
+    ],
+    "sequence": [
+     [
+      "Imam Abu Hanifah",
+      "الإمام أبي حنيفة"
+     ],
+     [
+      "Imam Malik ibn Anas",
+      "الإمام مالك بن أنس"
+     ],
+     [
+      "Imam al-Shafi'i",
+      "الإمام الشافعي"
+     ],
+     [
+      "Imam Ahmad ibn Hanbal",
+      "الإمام أحمد بن حنبل"
+     ]
+    ],
+    "first_stem": [
+     "Which of the four imams of fiqh was born first?",
+     "أيّ الأئمة الأربعة وُلد أولًا؟"
+    ]
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Who wrote the book al-Muwatta'?",
+       "من مؤلّف كتاب «الموطّأ»؟"
+      ],
+      "a": [
+       "Imam Malik ibn Anas",
+       "الإمام مالك بن أنس"
+      ],
+      "wrong": [
+       [
+        "Imam al-Bukhari",
+        "الإمام البخاري"
+       ],
+       [
+        "Imam al-Shafi'i",
+        "الإمام الشافعي"
+       ],
+       [
+        "Imam Abu Hanifah",
+        "الإمام أبو حنيفة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Who compiled the large hadith collection known as al-Musnad?",
+       "من صاحب كتاب «المسند» في الحديث؟"
+      ],
+      "a": [
+       "Imam Ahmad ibn Hanbal",
+       "الإمام أحمد بن حنبل"
+      ],
+      "wrong": [
+       [
+        "Imam Malik ibn Anas",
+        "الإمام مالك بن أنس"
+       ],
+       [
+        "Imam Abu Hanifah",
+        "الإمام أبو حنيفة"
+       ],
+       [
+        "Imam al-Nawawi",
+        "الإمام النووي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In which city did Imam Malik live and teach?",
+       "في أيّ مدينة عاش الإمام مالك ودرّس؟"
+      ],
+      "a": [
+       "Madinah",
+       "المدينة المنورة"
+      ],
+      "wrong": [
+       [
+        "Baghdad",
+        "بغداد"
+       ],
+       [
+        "Kufa",
+        "الكوفة"
+       ],
+       [
+        "Cairo",
+        "القاهرة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In which city did Imam al-Shafi'i spend his last years?",
+       "في أيّ مدينة قضى الإمام الشافعي آخر سنوات حياته؟"
+      ],
+      "a": [
+       "Cairo (Egypt)",
+       "القاهرة (مصر)"
+      ],
+      "wrong": [
+       [
+        "Madinah",
+        "المدينة المنورة"
+       ],
+       [
+        "Kufa",
+        "الكوفة"
+       ],
+       [
+        "Damascus",
+        "دمشق"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In which city did Imam Abu Hanifah mainly live and teach?",
+       "في أيّ مدينة عاش الإمام أبو حنيفة ودرّس في أغلب حياته؟"
+      ],
+      "a": [
+       "Kufa",
+       "الكوفة"
+      ],
+      "wrong": [
+       [
+        "Madinah",
+        "المدينة المنورة"
+       ],
+       [
+        "Cairo",
+        "القاهرة"
+       ],
+       [
+        "Damascus",
+        "دمشق"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Imam Muslim, the compiler of Sahih Muslim, came from which city?",
+       "من أيّ مدينة كان الإمام مسلم صاحب «صحيح مسلم»؟"
+      ],
+      "a": [
+       "Nishapur",
+       "نيسابور"
+      ],
+      "wrong": [
+       [
+        "Bukhara",
+        "بخارى"
+       ],
+       [
+        "Madinah",
+        "المدينة المنورة"
+       ],
+       [
+        "Cairo",
+        "القاهرة"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ISL.G10.PROPHETS.KAHF_MUSA": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Which surah tells the story of the young believers who slept in a cave?",
+       "أيّ سورة تروي قصة الفتية المؤمنين الذين ناموا في الكهف؟"
+      ],
+      "a": [
+       "Al-Kahf",
+       "سورة الكهف"
+      ],
+      "wrong": [
+       [
+        "Yusuf",
+        "سورة يوسف"
+       ],
+       [
+        "Maryam",
+        "سورة مريم"
+       ],
+       [
+        "Al-Fil",
+        "سورة الفيل"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which righteous man built a barrier against Ya'juj and Ma'juj (Gog and Magog)?",
+       "أيّ رجل صالح بنى السدّ في وجه يأجوج ومأجوج؟"
+      ],
+      "a": [
+       "Dhul-Qarnayn",
+       "ذو القرنين"
+      ],
+      "wrong": [
+       [
+        "Luqman",
+        "لقمان"
+       ],
+       [
+        "Al-Khidr",
+        "الخضر"
+       ],
+       [
+        "Talut",
+        "طالوت"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In Surah al-Kahf, Prophet Musa (peace be upon him) travelled to learn from which righteous servant of Allah?",
+       "في سورة الكهف، رحل نبي الله موسى عليه السلام ليتعلّم من أيّ عبد صالح؟"
+      ],
+      "a": [
+       "Al-Khidr",
+       "الخضر"
+      ],
+      "wrong": [
+       [
+        "Dhul-Qarnayn",
+        "ذو القرنين"
+       ],
+       [
+        "Luqman",
+        "لقمان"
+       ],
+       [
+        "Harun (Aaron)",
+        "هارون عليه السلام"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Who was the brother of Prophet Musa (peace be upon him) who supported him in his mission?",
+       "من أخو نبي الله موسى عليه السلام الذي آزره في دعوته؟"
+      ],
+      "a": [
+       "Harun (Aaron)",
+       "هارون عليه السلام"
+      ],
+      "wrong": [
+       [
+        "Yusuf (Joseph)",
+        "يوسف عليه السلام"
+       ],
+       [
+        "Yahya (John)",
+        "يحيى عليه السلام"
+       ],
+       [
+        "Ismail (Ishmael)",
+        "إسماعيل عليه السلام"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which ruler did Prophet Musa (peace be upon him) call to believe in Allah?",
+       "أيّ حاكم دعاه نبي الله موسى عليه السلام إلى الإيمان بالله؟"
+      ],
+      "a": [
+       "Pharaoh (Fir'awn)",
+       "فرعون"
+      ],
+      "wrong": [
+       [
+        "Abraha",
+        "أبرهة"
+       ],
+       [
+        "Dhul-Qarnayn",
+        "ذو القرنين"
+       ],
+       [
+        "Talut",
+        "طالوت"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What happened when Prophet Musa (peace be upon him) struck the sea with his staff, by the command of Allah?",
+       "ماذا حدث عندما ضرب نبي الله موسى عليه السلام البحر بعصاه بأمر الله تعالى؟"
+      ],
+      "a": [
+       "The sea parted and the believers crossed safely",
+       "انفلق البحر وعبره المؤمنون بسلام"
+      ],
+      "wrong": [
+       [
+        "The sea turned into ice",
+        "تحوّل البحر إلى جليد"
+       ],
+       [
+        "The sea dried up for a whole year",
+        "جفّ البحر سنة كاملة"
+       ],
+       [
+        "Nothing happened",
+        "لم يحدث شيء"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is a main lesson of the story of the People of the Cave?",
+       "ما أبرز دروس قصة أصحاب الكهف؟"
+      ],
+      "a": [
+       "Holding firmly to faith and trusting in Allah",
+       "الثبات على الإيمان والتوكّل على الله"
+      ],
+      "wrong": [
+       [
+        "Sleeping is better than working",
+        "النوم أفضل من العمل"
+       ],
+       [
+        "Avoiding all people for ever",
+        "اعتزال الناس جميعًا إلى الأبد"
+       ],
+       [
+        "Caves are places of worship",
+        "الكهوف أماكن للعبادة"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ISL.G11.FIQH.SOURCES": [
+   {
+    "kind": "order",
+    "stem": [
+     "In the order of the agreed sources of Islamic legislation, which comes right after {item}?",
+     "في ترتيب مصادر التشريع الإسلامي المتفق عليها، أيّ مصدر يأتي مباشرة بعد {item}؟"
+    ],
+    "sequence": [
+     [
+      "the Quran",
+      "القرآن الكريم"
+     ],
+     [
+      "the Sunnah",
+      "السنة النبوية"
+     ],
+     [
+      "ijma' (scholarly consensus)",
+      "الإجماع"
+     ],
+     [
+      "qiyas (analogy)",
+      "القياس"
+     ]
+    ],
+    "first_stem": [
+     "What is the first source of Islamic legislation?",
+     "ما المصدر الأول من مصادر التشريع الإسلامي؟"
+    ]
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "What is ijma'?",
+       "ما الإجماع؟"
+      ],
+      "a": [
+       "The agreement of the qualified scholars (mujtahids) of the ummah, after the Prophet's time, on a ruling",
+       "اتفاق المجتهدين من الأمة بعد وفاة النبي ﷺ على حكم شرعي"
+      ],
+      "wrong": [
+       [
+        "The opinion of a single scholar",
+        "رأي عالم واحد"
+       ],
+       [
+        "A vote of all the people",
+        "تصويت جميع الناس"
+       ],
+       [
+        "Comparing two cases that share a reason",
+        "إلحاق مسألة بأخرى لعلّة مشتركة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is qiyas?",
+       "ما القياس؟"
+      ],
+      "a": [
+       "Giving a new case the ruling of an original case because they share the same reason ('illah)",
+       "إلحاق مسألة لا نصّ فيها بمسألة منصوص عليها لاشتراكهما في العلّة"
+      ],
+      "wrong": [
+       [
+        "The agreement of the scholars",
+        "اتفاق العلماء"
+       ],
+       [
+        "Following local customs",
+        "اتباع عادات البلد"
+       ],
+       [
+        "A saying of the Prophet",
+        "قول من أقوال النبي ﷺ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The Sunnah is made up of the Prophet's sayings, his actions and his…",
+       "تتكوّن السنة النبوية من أقوال النبي ﷺ وأفعاله و…"
+      ],
+      "a": [
+       "tacit approvals (taqrir)",
+       "تقريراته"
+      ],
+      "wrong": [
+       [
+        "dreams of later people",
+        "أحلام الناس بعده"
+       ],
+       [
+        "local customs",
+        "العادات المحلية"
+       ],
+       [
+        "poems about him",
+        "القصائد في مدحه"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A companion did something in front of the Prophet (peace be upon him), and the Prophet did not object. What type of Sunnah is this?",
+       "فعل صحابي أمرًا أمام النبي ﷺ فلم يُنكره عليه. ما نوع هذه السنة؟"
+      ],
+      "a": [
+       "A tacit approval (sunnah taqririyyah)",
+       "سنة تقريرية"
+      ],
+      "wrong": [
+       [
+        "A saying (sunnah qawliyyah)",
+        "سنة قولية"
+       ],
+       [
+        "An action of the Prophet (sunnah fi'liyyah)",
+        "سنة فعلية"
+       ],
+       [
+        "Ijma' (consensus)",
+        "إجماع"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ISL.G11.VALUES.DIALOGUE": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which of these is {category}?",
+     "أيّ مما يلي {category}؟"
+    ],
+    "per_group": 4,
+    "groups": {
+     "good": {
+      "label": [
+       "good etiquette in dialogue",
+       "من آداب الحوار"
+      ],
+      "members": [
+       [
+        "Listening until the other person finishes",
+        "الإنصات حتى ينتهي المحاور من كلامه"
+       ],
+       [
+        "Using polite words",
+        "استعمال الألفاظ المهذّبة"
+       ],
+       [
+        "Supporting your opinion with evidence",
+        "دعم الرأي بالدليل"
+       ],
+       [
+        "Accepting the truth even when the other side is right",
+        "قبول الحق ولو جاء من المحاور"
+       ]
+      ]
+     },
+     "bad": {
+      "label": [
+       "poor etiquette in dialogue",
+       "مخالفة لآداب الحوار"
+      ],
+      "members": [
+       [
+        "Interrupting the other person",
+        "مقاطعة المحاور"
+       ],
+       [
+        "Mocking the other person",
+        "السخرية من المحاور"
+       ],
+       [
+        "Raising your voice to win the argument",
+        "رفع الصوت للتغلّب في النقاش"
+       ],
+       [
+        "Attacking the person instead of the idea",
+        "مهاجمة الشخص بدل مناقشة الفكرة"
+       ]
+      ]
+     }
+    }
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "During a discussion, you realise your classmate's evidence is correct. What should you do?",
+       "أثناء نقاش، أدركت أن دليل زميلك صحيح. ماذا تفعل؟"
+      ],
+      "a": [
+       "Accept it and thank them",
+       "أقبله وأشكره"
+      ],
+      "wrong": [
+       [
+        "Insist on your view anyway",
+        "أصرّ على رأيي مع ذلك"
+       ],
+       [
+        "Change the subject",
+        "أغيّر الموضوع"
+       ],
+       [
+        "Make fun of their idea",
+        "أسخر من فكرته"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ISL.G11.FIQH.CONTRACTS": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Which contract transfers ownership of an item in exchange for a price?",
+       "أيّ عقد ينقل ملكية سلعة مقابل ثمن؟"
+      ],
+      "a": [
+       "Sale (bay')",
+       "البيع"
+      ],
+      "wrong": [
+       [
+        "Rent (ijarah)",
+        "الإجارة"
+       ],
+       [
+        "Gift (hibah)",
+        "الهبة"
+       ],
+       [
+        "Loan (qard)",
+        "القرض"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which contract gives the use of something for a fee, for a set time?",
+       "أيّ عقد يُملّك منفعة شيء مقابل أجرة مدة معلومة؟"
+      ],
+      "a": [
+       "Rent (ijarah)",
+       "الإجارة"
+      ],
+      "wrong": [
+       [
+        "Sale (bay')",
+        "البيع"
+       ],
+       [
+        "Gift (hibah)",
+        "الهبة"
+       ],
+       [
+        "Loan (qard)",
+        "القرض"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Giving something to someone without asking for anything in return is…",
+       "إعطاء شيء لشخص دون طلب مقابل يُسمّى…"
+      ],
+      "a": [
+       "Gift (hibah)",
+       "الهبة"
+      ],
+      "wrong": [
+       [
+        "Sale (bay')",
+        "البيع"
+       ],
+       [
+        "Rent (ijarah)",
+        "الإجارة"
+       ],
+       [
+        "Loan (qard)",
+        "القرض"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Giving money to someone who will pay back the same amount later is…",
+       "إعطاء مال لشخص على أن يردّ مثله لاحقًا يُسمّى…"
+      ],
+      "a": [
+       "Loan (qard)",
+       "القرض"
+      ],
+      "wrong": [
+       [
+        "Sale (bay')",
+        "البيع"
+       ],
+       [
+        "Rent (ijarah)",
+        "الإجارة"
+       ],
+       [
+        "Gift (hibah)",
+        "الهبة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What does Islam forbid in loans?",
+       "ماذا يحرّم الإسلام في القروض؟"
+      ],
+      "a": [
+       "Charging interest (riba)",
+       "أخذ الربا (الفائدة)"
+      ],
+      "wrong": [
+       [
+        "Writing the debt down",
+        "كتابة الدَّين"
+       ],
+       [
+        "Having witnesses",
+        "الإشهاد عليه"
+       ],
+       [
+        "Repaying on time",
+        "السداد في الموعد"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which of these is a basic condition of a valid contract?",
+       "أيّ مما يلي شرط أساسي لصحة العقد؟"
+      ],
+      "a": [
+       "The free consent of both parties",
+       "التراضي بين الطرفين"
+      ],
+      "wrong": [
+       [
+        "One side forcing the other",
+        "إكراه أحد الطرفين للآخر"
+       ],
+       [
+        "Hiding defects in the goods",
+        "إخفاء عيوب السلعة"
+       ],
+       [
+        "Leaving the price unknown",
+        "جهالة الثمن"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Why does Islam encourage writing debts down?",
+       "لماذا حثّ الإسلام على كتابة الديون؟"
+      ],
+      "a": [
+       "To protect people's rights and prevent disputes",
+       "لحفظ الحقوق ومنع النزاع"
+      ],
+      "wrong": [
+       [
+        "To make debts larger",
+        "لزيادة الديون"
+       ],
+       [
+        "To avoid paying them back",
+        "للتهرّب من سدادها"
+       ],
+       [
+        "Because it is required only for gifts",
+        "لأنها واجبة في الهبات فقط"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Selling goods while hiding a defect from the buyer is…",
+       "بيع سلعة مع إخفاء عيبها عن المشتري…"
+      ],
+      "a": [
+       "cheating (ghish), which is forbidden",
+       "غشّ محرّم"
+      ],
+      "wrong": [
+       [
+        "allowed if the profit is small",
+        "جائز إذا كان الربح قليلًا"
+       ],
+       [
+        "a form of charity",
+        "نوع من الصدقة"
+       ],
+       [
+        "recommended in trade",
+        "مستحب في التجارة"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ISL.G11.HISTORY.CIVILISATION": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Which scholar is known as a founder of algebra?",
+       "أيّ عالم يُعدّ من مؤسّسي علم الجبر؟"
+      ],
+      "a": [
+       "Al-Khwarizmi",
+       "الخوارزمي"
+      ],
+      "wrong": [
+       [
+        "Ibn Sina",
+        "ابن سينا"
+       ],
+       [
+        "Ibn Battuta",
+        "ابن بطوطة"
+       ],
+       [
+        "Al-Idrisi",
+        "الإدريسي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which scholar wrote \"The Canon of Medicine\" (al-Qanun fi al-Tibb)?",
+       "أيّ عالم ألّف كتاب «القانون في الطب»؟"
+      ],
+      "a": [
+       "Ibn Sina",
+       "ابن سينا"
+      ],
+      "wrong": [
+       [
+        "Al-Khwarizmi",
+        "الخوارزمي"
+       ],
+       [
+        "Ibn Khaldun",
+        "ابن خلدون"
+       ],
+       [
+        "Al-Idrisi",
+        "الإدريسي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which scholar from al-Andalus is famous for surgery and for designing surgical tools?",
+       "أيّ عالم أندلسي اشتُهر بالجراحة وابتكار أدواتها؟"
+      ],
+      "a": [
+       "Al-Zahrawi",
+       "الزهراوي"
+      ],
+      "wrong": [
+       [
+        "Ibn Battuta",
+        "ابن بطوطة"
+       ],
+       [
+        "Al-Khwarizmi",
+        "الخوارزمي"
+       ],
+       [
+        "Ibn Khaldun",
+        "ابن خلدون"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which scholar is famous for his work on optics and how we see?",
+       "أيّ عالم اشتُهر بأبحاثه في علم البصريات وكيفية الإبصار؟"
+      ],
+      "a": [
+       "Ibn al-Haytham",
+       "ابن الهيثم"
+      ],
+      "wrong": [
+       [
+        "Ibn Battuta",
+        "ابن بطوطة"
+       ],
+       [
+        "Ibn Khaldun",
+        "ابن خلدون"
+       ],
+       [
+        "Al-Zahrawi",
+        "الزهراوي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which geographer drew a famous world map in the 12th century CE?",
+       "أيّ جغرافي رسم خريطة شهيرة للعالم في القرن 12 الميلادي؟"
+      ],
+      "a": [
+       "Al-Idrisi",
+       "الإدريسي"
+      ],
+      "wrong": [
+       [
+        "Ibn Sina",
+        "ابن سينا"
+       ],
+       [
+        "Al-Zahrawi",
+        "الزهراوي"
+       ],
+       [
+        "Al-Khwarizmi",
+        "الخوارزمي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which traveller from Morocco journeyed across Africa and Asia and recorded his travels?",
+       "أيّ رحّالة مغربي جاب أفريقيا وآسيا ودوّن رحلاته؟"
+      ],
+      "a": [
+       "Ibn Battuta",
+       "ابن بطوطة"
+      ],
+      "wrong": [
+       [
+        "Al-Khwarizmi",
+        "الخوارزمي"
+       ],
+       [
+        "Ibn al-Haytham",
+        "ابن الهيثم"
+       ],
+       [
+        "Ibn Sina",
+        "ابن سينا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which scholar wrote al-Muqaddimah, an early study of society and history?",
+       "أيّ عالم ألّف «المقدّمة» في دراسة المجتمع والتاريخ؟"
+      ],
+      "a": [
+       "Ibn Khaldun",
+       "ابن خلدون"
+      ],
+      "wrong": [
+       [
+        "Al-Zahrawi",
+        "الزهراوي"
+       ],
+       [
+        "Ibn al-Haytham",
+        "ابن الهيثم"
+       ],
+       [
+        "Al-Idrisi",
+        "الإدريسي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In which city was the House of Wisdom (Bayt al-Hikmah), a famous centre of learning and translation?",
+       "في أيّ مدينة كان «بيت الحكمة»، المركز الشهير للعلم والترجمة؟"
+      ],
+      "a": [
+       "Baghdad",
+       "بغداد"
+      ],
+      "wrong": [
+       [
+        "Cordoba",
+        "قرطبة"
+       ],
+       [
+        "Cairo",
+        "القاهرة"
+       ],
+       [
+        "Damascus",
+        "دمشق"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ISL.G12.FIQH.MAQASID": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "How many essential objectives (al-daruriyyat al-khams) of Islamic law are usually taught?",
+       "كم عدد الضروريات التي تُدرَّس عادةً بوصفها مقاصد الشريعة؟"
+      ],
+      "a": [
+       "5",
+       "5"
+      ],
+      "wrong": [
+       [
+        "3",
+        "3"
+       ],
+       [
+        "4",
+        "4"
+       ],
+       [
+        "7",
+        "7"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Forbidding alcohol and drugs mainly serves which objective?",
+       "تحريم الخمر والمخدرات يحقّق أساسًا أيّ مقصد؟"
+      ],
+      "a": [
+       "Preserving the mind (intellect)",
+       "حفظ العقل"
+      ],
+      "wrong": [
+       [
+        "Preserving wealth",
+        "حفظ المال"
+       ],
+       [
+        "Preserving lineage (the family)",
+        "حفظ النسل"
+       ],
+       [
+        "Preserving religion",
+        "حفظ الدين"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Forbidding theft and fraud mainly serves which objective?",
+       "تحريم السرقة والغش يحقّق أساسًا أيّ مقصد؟"
+      ],
+      "a": [
+       "Preserving wealth",
+       "حفظ المال"
+      ],
+      "wrong": [
+       [
+        "Preserving the mind (intellect)",
+        "حفظ العقل"
+       ],
+       [
+        "Preserving lineage (the family)",
+        "حفظ النسل"
+       ],
+       [
+        "Preserving life",
+        "حفظ النفس"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Forbidding killing and requiring care for health mainly serves which objective?",
+       "تحريم القتل والأمر بالمحافظة على الصحة يحقّقان أساسًا أيّ مقصد؟"
+      ],
+      "a": [
+       "Preserving life",
+       "حفظ النفس"
+      ],
+      "wrong": [
+       [
+        "Preserving wealth",
+        "حفظ المال"
+       ],
+       [
+        "Preserving the mind (intellect)",
+        "حفظ العقل"
+       ],
+       [
+        "Preserving lineage (the family)",
+        "حفظ النسل"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Encouraging marriage and protecting the family mainly serves which objective?",
+       "الحثّ على الزواج وحماية الأسرة يحقّقان أساسًا أيّ مقصد؟"
+      ],
+      "a": [
+       "Preserving lineage (the family)",
+       "حفظ النسل"
+      ],
+      "wrong": [
+       [
+        "Preserving wealth",
+        "حفظ المال"
+       ],
+       [
+        "Preserving the mind (intellect)",
+        "حفظ العقل"
+       ],
+       [
+        "Preserving life",
+        "حفظ النفس"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Establishing acts of worship and teaching the faith mainly serves which objective?",
+       "إقامة العبادات وتعليم العقيدة يحقّقان أساسًا أيّ مقصد؟"
+      ],
+      "a": [
+       "Preserving religion",
+       "حفظ الدين"
+      ],
+      "wrong": [
+       [
+        "Preserving wealth",
+        "حفظ المال"
+       ],
+       [
+        "Preserving life",
+        "حفظ النفس"
+       ],
+       [
+        "Preserving lineage (the family)",
+        "حفظ النسل"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Encouraging people to seek knowledge mainly serves which objective?",
+       "الحثّ على طلب العلم يحقّق أساسًا أيّ مقصد؟"
+      ],
+      "a": [
+       "Preserving the mind (intellect)",
+       "حفظ العقل"
+      ],
+      "wrong": [
+       [
+        "Preserving wealth",
+        "حفظ المال"
+       ],
+       [
+        "Preserving lineage (the family)",
+        "حفظ النسل"
+       ],
+       [
+        "Preserving life",
+        "حفظ النفس"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Writing down debts and contracts mainly serves which objective?",
+       "توثيق الديون والعقود بالكتابة يحقّق أساسًا أيّ مقصد؟"
+      ],
+      "a": [
+       "Preserving wealth",
+       "حفظ المال"
+      ],
+      "wrong": [
+       [
+        "Preserving religion",
+        "حفظ الدين"
+       ],
+       [
+        "Preserving the mind (intellect)",
+        "حفظ العقل"
+       ],
+       [
+        "Preserving lineage (the family)",
+        "حفظ النسل"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ISL.G12.VALUES.MODERATION": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which of these is {category}?",
+     "أيّ مما يلي {category}؟"
+    ],
+    "per_group": 4,
+    "groups": {
+     "moderate": {
+      "label": [
+       "an example of moderation (wasatiyyah)",
+       "مثال على الوسطية"
+      ],
+      "members": [
+       [
+        "Balancing worship with study and family duties",
+        "الموازنة بين العبادة والدراسة وواجبات الأسرة"
+       ],
+       [
+        "Respecting people who hold a different opinion",
+        "احترام من يخالفك الرأي"
+       ],
+       [
+        "Taking religious knowledge from qualified scholars",
+        "أخذ العلم الشرعي عن العلماء المؤهَّلين"
+       ],
+       [
+        "Being gentle when giving advice",
+        "الرفق عند تقديم النصيحة"
+       ]
+      ]
+     },
+     "extreme": {
+      "label": [
+       "an example of extremism",
+       "مثال على التطرّف"
+      ],
+      "members": [
+       [
+        "Forcing your opinion on others harshly",
+        "فرض الرأي على الآخرين بقسوة"
+       ],
+       [
+        "Judging people's faith without knowledge",
+        "الحكم على إيمان الناس بغير علم"
+       ],
+       [
+        "Taking religious rulings from unknown online sources",
+        "أخذ الفتاوى من مصادر مجهولة على الإنترنت"
+       ],
+       [
+        "Hating people because they think differently",
+        "كراهية الناس لاختلاف آرائهم"
+       ]
+      ]
+     }
+    }
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Islam is described as a religion of…",
+       "يوصف الإسلام بأنه دين…"
+      ],
+      "a": [
+       "moderation and ease",
+       "الوسطية واليسر"
+      ],
+      "wrong": [
+       [
+        "harshness and hardship",
+        "الشدّة والمشقّة"
+       ],
+       [
+        "carelessness about duties",
+        "التهاون في الواجبات"
+       ],
+       [
+        "isolation from society",
+        "العزلة عن المجتمع"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Whom should a Muslim ask about a religious ruling?",
+       "من يسأل المسلم عن حكم شرعي؟"
+      ],
+      "a": [
+       "A qualified, trusted scholar or an official fatwa authority",
+       "عالمًا مؤهَّلًا موثوقًا أو جهة إفتاء رسمية"
+      ],
+      "wrong": [
+       [
+        "An unknown account on social media",
+        "حسابًا مجهولًا على وسائل التواصل"
+       ],
+       [
+        "Anyone who speaks confidently",
+        "أيّ شخص يتكلّم بثقة"
+       ],
+       [
+        "A friend who guesses",
+        "صديقًا يخمّن الإجابة"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ISL.G12.QURAN.TAFSIR": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Explaining a verse of the Quran by another verse is a form of…",
+       "تفسير آية من القرآن الكريم بآية أخرى من…"
+      ],
+      "a": [
+       "tafsir by transmission (bil-ma'thur)",
+       "التفسير بالمأثور"
+      ],
+      "wrong": [
+       [
+        "tafsir by opinion (bil-ra'y)",
+        "التفسير بالرأي"
+       ],
+       [
+        "qiyas",
+        "القياس"
+       ],
+       [
+        "tajwid",
+        "التجويد"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Explaining a verse with an authentic hadith of the Prophet (peace be upon him) is a form of…",
+       "تفسير آية بحديث صحيح عن النبي ﷺ من…"
+      ],
+      "a": [
+       "tafsir by transmission (bil-ma'thur)",
+       "التفسير بالمأثور"
+      ],
+      "wrong": [
+       [
+        "tafsir by opinion (bil-ra'y)",
+        "التفسير بالرأي"
+       ],
+       [
+        "ijma'",
+        "الإجماع"
+       ],
+       [
+        "tajwid",
+        "التجويد"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Explaining verses through sound reasoning based on the Arabic language and the rules set by scholars is called…",
+       "تفسير الآيات بالاجتهاد السليم المبنيّ على اللغة العربية وقواعد العلماء يُسمّى…"
+      ],
+      "a": [
+       "praiseworthy tafsir by opinion (bil-ra'y al-mahmud)",
+       "التفسير بالرأي المحمود"
+      ],
+      "wrong": [
+       [
+        "tafsir by transmission (bil-ma'thur)",
+        "التفسير بالمأثور"
+       ],
+       [
+        "ijma'",
+        "الإجماع"
+       ],
+       [
+        "tajwid",
+        "التجويد"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "According to scholars, what is the best way to explain the Quran?",
+       "ما أفضل طرق تفسير القرآن الكريم عند العلماء؟"
+      ],
+      "a": [
+       "Explaining the Quran by the Quran",
+       "تفسير القرآن بالقرآن"
+      ],
+      "wrong": [
+       [
+        "Personal opinion without knowledge",
+        "الرأي الشخصي بغير علم"
+       ],
+       [
+        "Guessing the meaning",
+        "تخمين المعنى"
+       ],
+       [
+        "Popular stories with no source",
+        "القصص الشائعة بلا مصدر"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Who wrote the famous tafsir \"Jami' al-Bayan\"?",
+       "من مؤلّف التفسير المشهور «جامع البيان»؟"
+      ],
+      "a": [
+       "Al-Tabari",
+       "الطبري"
+      ],
+      "wrong": [
+       [
+        "Ibn Kathir",
+        "ابن كثير"
+       ],
+       [
+        "Al-Bukhari",
+        "البخاري"
+       ],
+       [
+        "Ibn Khaldun",
+        "ابن خلدون"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which scholar wrote the well-known tafsir based largely on transmitted reports, \"Tafsir al-Quran al-Azim\"?",
+       "أيّ عالم ألّف التفسير المشهور القائم على المأثور «تفسير القرآن العظيم»؟"
+      ],
+      "a": [
+       "Ibn Kathir",
+       "ابن كثير"
+      ],
+      "wrong": [
+       [
+        "Al-Tabari",
+        "الطبري"
+       ],
+       [
+        "Ibn Sina",
+        "ابن سينا"
+       ],
+       [
+        "Al-Khwarizmi",
+        "الخوارزمي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the ruling on explaining the Quran without knowledge?",
+       "ما حكم تفسير القرآن الكريم بغير علم؟"
+      ],
+      "a": [
+       "It is forbidden",
+       "محرّم"
+      ],
+      "wrong": [
+       [
+        "It is recommended",
+        "مستحب"
+       ],
+       [
+        "It is required of everyone",
+        "واجب على كل أحد"
+       ],
+       [
+        "It is allowed for anyone",
+        "جائز لكل أحد"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which knowledge must a mufassir (interpreter of the Quran) have?",
+       "ما العلوم التي يجب أن يُلمّ بها المفسّر؟"
+      ],
+      "a": [
+       "The Arabic language, the Sunnah and the occasions of revelation",
+       "اللغة العربية والسنة النبوية وأسباب النزول"
+      ],
+      "wrong": [
+       [
+        "Only modern science",
+        "العلوم الحديثة فقط"
+       ],
+       [
+        "Only poetry",
+        "الشعر فقط"
+       ],
+       [
+        "No special knowledge",
+        "لا يحتاج إلى علم خاص"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

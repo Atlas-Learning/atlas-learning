@@ -7510,28 +7510,80 @@
   ],
   "ISL.G10.QURAN.COMPILATION": [
    {
-    "kind": "order",
-    "stem": [
-     "Which stage in the writing of the Quran came right after {item}?",
-     "أيّ مرحلة من مراحل جمع القرآن الكريم جاءت مباشرة بعد {item}؟"
-    ],
-    "sequence": [
-     [
-      "writing it down in the Prophet's lifetime",
-      "كتابته في عهد النبي ﷺ"
-     ],
-     [
-      "gathering it into one collection under Abu Bakr",
-      "جمعه في مصحف واحد في عهد أبي بكر رضي الله عنه"
-     ],
-     [
-      "copying one standard mushaf and sending copies to the regions under Uthman",
-      "نسخ مصحف واحد وإرسال نسخه إلى الأمصار في عهد عثمان رضي الله عنه"
-     ]
-    ],
-    "first_stem": [
-     "At which stage was the Quran first written down?",
-     "في أيّ مرحلة كُتب القرآن الكريم أول مرة؟"
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "At which stage was the Quran first written down?",
+       "في أيّ مرحلة كُتب القرآن الكريم أول مرة؟"
+      ],
+      "a": [
+       "In the lifetime of the Prophet (peace be upon him)",
+       "في عهد النبي ﷺ"
+      ],
+      "wrong": [
+       [
+        "In the time of Abu Bakr",
+        "في عهد أبي بكر رضي الله عنه"
+       ],
+       [
+        "In the time of Uthman",
+        "في عهد عثمان رضي الله عنه"
+       ],
+       [
+        "A century after the Hijra",
+        "بعد الهجرة بقرن"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What was done with the Quran in the time of Abu Bakr?",
+       "ماذا تمّ في جمع القرآن الكريم في عهد أبي بكر رضي الله عنه؟"
+      ],
+      "a": [
+       "It was gathered into one collection",
+       "جُمع في مصحف واحد"
+      ],
+      "wrong": [
+       [
+        "It was revealed for the first time",
+        "نزل أول مرة"
+       ],
+       [
+        "It was printed by machine",
+        "طُبع بالآلات"
+       ],
+       [
+        "It was divided into 114 books",
+        "قُسّم إلى 114 كتابًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What was done with the Quran in the time of Uthman?",
+       "ماذا تمّ في جمع القرآن الكريم في عهد عثمان رضي الله عنه؟"
+      ],
+      "a": [
+       "One standard mushaf was copied and copies were sent to the regions",
+       "نُسخ مصحف واحد وأُرسلت نسخه إلى الأمصار"
+      ],
+      "wrong": [
+       [
+        "It was written down for the first time",
+        "كُتب أول مرة"
+       ],
+       [
+        "It was printed by machine",
+        "طُبع بالآلات"
+       ],
+       [
+        "It was revealed for the first time",
+        "نزل أول مرة"
+       ]
+      ]
+     }
     ]
    },
    {

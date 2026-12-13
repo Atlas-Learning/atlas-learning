@@ -1,0 +1,1936 @@
+{
+ "_note": "Banque de sciences de la santé (option G11–G12), programme du ministère de l'Éducation des Émirats. Rédigée par l'IA à partir de connaissances générales (repères de l'OMS, secourisme de niveau scolaire), sans expert humain et sans dataset d'unités pour cette matière ; aucun conseil médical au-delà des premiers secours. Arabe PROVISOIRE : à valider par le linguiste. Toute correction se fait ici, puis scripts/seed_subject.py --subject HSC crée les nouvelles versions.",
+ "subject": {
+  "code": "HSC",
+  "name_en": "Health Sciences",
+  "name_ar": "العلوم الصحية"
+ },
+ "competencies": [
+  {
+   "code": "HSC.G11.BODY.SYSTEMS",
+   "grade": 11,
+   "term": 1,
+   "level": 1,
+   "domain": "body",
+   "label_en": "Identify the organs of the main body systems",
+   "label_ar": "تحديد أعضاء أجهزة الجسم الرئيسة",
+   "keywords_ar": [
+    "أجهزة جسم الإنسان",
+    "تشريح جسم الإنسان",
+    "وظائف الأعضاء"
+   ]
+  },
+  {
+   "code": "HSC.G11.BODY.FUNCTIONS",
+   "grade": 11,
+   "term": 1,
+   "level": 2,
+   "domain": "body",
+   "label_en": "Explain the functions of key cells and organs",
+   "label_ar": "شرح وظائف الخلايا والأعضاء الرئيسة",
+   "keywords_ar": [
+    "وظائف الأعضاء",
+    "الدم ومكوناته",
+    "الهضم والإخراج"
+   ]
+  },
+  {
+   "code": "HSC.G11.NUTR.SCIENCE",
+   "grade": 11,
+   "term": 2,
+   "level": 2,
+   "domain": "nutrition",
+   "label_en": "Link nutrients to their roles and deficiency diseases",
+   "label_ar": "ربط العناصر الغذائية بوظائفها وأمراض نقصها",
+   "keywords_ar": [
+    "علم التغذية",
+    "أمراض سوء التغذية",
+    "الفيتامينات والمعادن"
+   ]
+  },
+  {
+   "code": "HSC.G11.VITAL.SIGNS",
+   "grade": 11,
+   "term": 2,
+   "level": 2,
+   "domain": "clinical",
+   "label_en": "Know normal vital signs and how they are measured",
+   "label_ar": "معرفة القيم الطبيعية للعلامات الحيوية وطرق قياسها",
+   "keywords_ar": [
+    "العلامات الحيوية",
+    "قياس ضغط الدم",
+    "درجة حرارة الجسم"
+   ]
+  },
+  {
+   "code": "HSC.G11.DISEASE.TYPES",
+   "grade": 11,
+   "term": 3,
+   "level": 2,
+   "domain": "disease",
+   "label_en": "Classify diseases and their causes",
+   "label_ar": "تصنيف الأمراض ومسبباتها",
+   "keywords_ar": [
+    "الأمراض المعدية وغير المعدية",
+    "مسببات الأمراض",
+    "الأمراض المزمنة"
+   ]
+  },
+  {
+   "code": "HSC.G12.DISEASE.IMMUNITY",
+   "grade": 12,
+   "term": 1,
+   "level": 2,
+   "domain": "disease",
+   "label_en": "Explain immunity, vaccination and infection control",
+   "label_ar": "شرح المناعة والتطعيم ومكافحة العدوى",
+   "keywords_ar": [
+    "المناعة والتطعيم",
+    "الوقاية من الأمراض",
+    "مكافحة العدوى"
+   ]
+  },
+  {
+   "code": "HSC.G12.NUTR.ENERGY",
+   "grade": 12,
+   "term": 1,
+   "level": 3,
+   "domain": "nutrition",
+   "label_en": "Calculate energy balance and interpret adult BMI",
+   "label_ar": "حساب توازن الطاقة وتفسير مؤشر كتلة الجسم لدى البالغين",
+   "keywords_ar": [
+    "مؤشر كتلة الجسم",
+    "توازن الطاقة",
+    "الاحتياجات الغذائية"
+   ]
+  },
+  {
+   "code": "HSC.G12.FIRSTAID.EMERGENCY",
+   "grade": 12,
+   "term": 2,
+   "level": 2,
+   "domain": "first_aid",
+   "label_en": "Respond to common first aid emergencies",
+   "label_ar": "التصرّف في حالات الإسعاف الأولي الشائعة",
+   "keywords_ar": [
+    "الإسعافات الأولية",
+    "حالات الطوارئ",
+    "إنقاذ الحياة"
+   ]
+  },
+  {
+   "code": "HSC.G12.PUBLIC.HEALTH",
+   "grade": 12,
+   "term": 3,
+   "level": 3,
+   "domain": "public_health",
+   "label_en": "Explain public health ideas and measures",
+   "label_ar": "شرح مفاهيم الصحة العامة وإجراءاتها",
+   "keywords_ar": [
+    "الصحة العامة",
+    "علم الأوبئة",
+    "الصحة المجتمعية"
+   ]
+  },
+  {
+   "code": "HSC.G12.CAREERS.HEALTH",
+   "grade": 12,
+   "term": 3,
+   "level": 1,
+   "domain": "careers",
+   "label_en": "Match health careers to their roles",
+   "label_ar": "ربط المهن الصحية بأدوارها",
+   "keywords_ar": [
+    "المهن الصحية",
+    "الفريق الصحي",
+    "التخصصات الصحية"
+   ]
+  }
+ ],
+ "prerequisites": [
+  {
+   "source": "HSC.G11.BODY.SYSTEMS",
+   "target": "HSC.G11.BODY.FUNCTIONS",
+   "type": "HARD"
+  },
+  {
+   "source": "HSC.G11.BODY.FUNCTIONS",
+   "target": "HSC.G11.VITAL.SIGNS",
+   "type": "SOFT"
+  },
+  {
+   "source": "HSC.G11.BODY.FUNCTIONS",
+   "target": "HSC.G11.NUTR.SCIENCE",
+   "type": "SOFT"
+  },
+  {
+   "source": "HSC.G11.NUTR.SCIENCE",
+   "target": "HSC.G12.NUTR.ENERGY",
+   "type": "HARD"
+  },
+  {
+   "source": "HSC.G11.DISEASE.TYPES",
+   "target": "HSC.G12.DISEASE.IMMUNITY",
+   "type": "HARD"
+  },
+  {
+   "source": "HSC.G11.DISEASE.TYPES",
+   "target": "HSC.G12.PUBLIC.HEALTH",
+   "type": "HARD"
+  },
+  {
+   "source": "HSC.G12.DISEASE.IMMUNITY",
+   "target": "HSC.G12.PUBLIC.HEALTH",
+   "type": "SOFT"
+  },
+  {
+   "source": "HSC.G11.VITAL.SIGNS",
+   "target": "HSC.G12.FIRSTAID.EMERGENCY",
+   "type": "SOFT"
+  },
+  {
+   "source": "HSC.G11.BODY.SYSTEMS",
+   "target": "HSC.G12.CAREERS.HEALTH",
+   "type": "SOFT"
+  }
+ ],
+ "templates": {
+  "HSC.G11.BODY.SYSTEMS": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which organ is {category}?",
+     "أيّ عضو {category}؟"
+    ],
+    "per_group": 2,
+    "groups": {
+     "circ": {
+      "label": [
+       "part of the circulatory system",
+       "جزء من الجهاز الدوري"
+      ],
+      "members": [
+       [
+        "the heart",
+        "القلب"
+       ],
+       [
+        "the arteries",
+        "الشرايين"
+       ]
+      ]
+     },
+     "resp": {
+      "label": [
+       "part of the respiratory system",
+       "جزء من الجهاز التنفسي"
+      ],
+      "members": [
+       [
+        "the lungs",
+        "الرئتان"
+       ],
+       [
+        "the trachea",
+        "القصبة الهوائية"
+       ]
+      ]
+     },
+     "dig": {
+      "label": [
+       "part of the digestive system",
+       "جزء من الجهاز الهضمي"
+      ],
+      "members": [
+       [
+        "the stomach",
+        "المعدة"
+       ],
+       [
+        "the small intestine",
+        "الأمعاء الدقيقة"
+       ]
+      ]
+     },
+     "nerv": {
+      "label": [
+       "part of the nervous system",
+       "جزء من الجهاز العصبي"
+      ],
+      "members": [
+       [
+        "the brain",
+        "الدماغ"
+       ],
+       [
+        "the spinal cord",
+        "الحبل الشوكي"
+       ]
+      ]
+     },
+     "urin": {
+      "label": [
+       "part of the urinary system",
+       "جزء من الجهاز البولي"
+      ],
+      "members": [
+       [
+        "the kidneys",
+        "الكليتان"
+       ],
+       [
+        "the bladder",
+        "المثانة"
+       ]
+      ]
+     }
+    }
+   }
+  ],
+  "HSC.G11.BODY.FUNCTIONS": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "What is the main job of red blood cells?",
+       "ما الوظيفة الرئيسة لخلايا الدم الحمراء؟"
+      ],
+      "a": [
+       "Carrying oxygen",
+       "نقل الأكسجين"
+      ],
+      "wrong": [
+       [
+        "Fighting infection",
+        "مكافحة العدوى"
+       ],
+       [
+        "Helping blood to clot",
+        "المساعدة على تخثّر الدم"
+       ],
+       [
+        "Digesting fats",
+        "هضم الدهون"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the main job of white blood cells?",
+       "ما الوظيفة الرئيسة لخلايا الدم البيضاء؟"
+      ],
+      "a": [
+       "Defending the body against pathogens",
+       "الدفاع عن الجسم ضد مسببات الأمراض"
+      ],
+      "wrong": [
+       [
+        "Carrying oxygen",
+        "نقل الأكسجين"
+       ],
+       [
+        "Making bile",
+        "إنتاج العصارة الصفراوية"
+       ],
+       [
+        "Storing calcium",
+        "تخزين الكالسيوم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the main job of platelets?",
+       "ما الوظيفة الرئيسة للصفائح الدموية؟"
+      ],
+      "a": [
+       "Helping blood to clot",
+       "المساعدة على تخثّر الدم"
+      ],
+      "wrong": [
+       [
+        "Carrying oxygen",
+        "نقل الأكسجين"
+       ],
+       [
+        "Fighting infection",
+        "مكافحة العدوى"
+       ],
+       [
+        "Filtering urea",
+        "ترشيح اليوريا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Where does gas exchange take place in the lungs?",
+       "أين يحدث تبادل الغازات في الرئتين؟"
+      ],
+      "a": [
+       "In the alveoli",
+       "في الحويصلات الهوائية"
+      ],
+      "wrong": [
+       [
+        "In the trachea",
+        "في القصبة الهوائية"
+       ],
+       [
+        "In the larynx",
+        "في الحنجرة"
+       ],
+       [
+        "In the nasal cavity",
+        "في التجويف الأنفي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Where are most digested nutrients absorbed into the blood?",
+       "أين يُمتصّ معظم الغذاء المهضوم إلى الدم؟"
+      ],
+      "a": [
+       "In the small intestine",
+       "في الأمعاء الدقيقة"
+      ],
+      "wrong": [
+       [
+        "In the stomach",
+        "في المعدة"
+       ],
+       [
+        "In the large intestine",
+        "في الأمعاء الغليظة"
+       ],
+       [
+        "In the oesophagus",
+        "في المريء"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which organs filter the blood to make urine?",
+       "أيّ الأعضاء ترشّح الدم لتكوين البول؟"
+      ],
+      "a": [
+       "The kidneys",
+       "الكليتان"
+      ],
+      "wrong": [
+       [
+        "The liver",
+        "الكبد"
+       ],
+       [
+        "The lungs",
+        "الرئتان"
+       ],
+       [
+        "The pancreas",
+        "البنكرياس"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which hormone, made by the pancreas, lowers blood glucose?",
+       "أيّ هرمون يفرزه البنكرياس ويخفض مستوى الجلوكوز في الدم؟"
+      ],
+      "a": [
+       "Insulin",
+       "الأنسولين"
+      ],
+      "wrong": [
+       [
+        "Glucagon",
+        "الجلوكاجون"
+       ],
+       [
+        "Adrenaline",
+        "الأدرينالين"
+       ],
+       [
+        "Thyroxine",
+        "الثيروكسين"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which blood vessels carry blood away from the heart?",
+       "أيّ الأوعية الدموية تنقل الدم بعيدًا عن القلب؟"
+      ],
+      "a": [
+       "Arteries",
+       "الشرايين"
+      ],
+      "wrong": [
+       [
+        "Veins",
+        "الأوردة"
+       ],
+       [
+        "Capillaries",
+        "الشعيرات الدموية"
+       ],
+       [
+        "Lymph vessels",
+        "الأوعية اللمفية"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "HSC.G11.NUTR.SCIENCE": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "A long-term lack of vitamin C can cause which condition?",
+       "قد يسبّب نقص فيتامين C مدة طويلة أيّ حالة مرضية؟"
+      ],
+      "a": [
+       "Scurvy",
+       "الإسقربوط"
+      ]
+     },
+     {
+      "q": [
+       "A long-term lack of vitamin D in children can cause which condition?",
+       "قد يسبّب نقص فيتامين D لدى الأطفال مدة طويلة أيّ حالة مرضية؟"
+      ],
+      "a": [
+       "Rickets",
+       "الكساح"
+      ]
+     },
+     {
+      "q": [
+       "A long-term lack of iron can cause which condition?",
+       "قد يسبّب نقص الحديد مدة طويلة أيّ حالة مرضية؟"
+      ],
+      "a": [
+       "Anaemia",
+       "فقر الدم"
+      ]
+     },
+     {
+      "q": [
+       "A long-term lack of iodine can cause which condition?",
+       "قد يسبّب نقص اليود مدة طويلة أيّ حالة مرضية؟"
+      ],
+      "a": [
+       "Goitre",
+       "تضخّم الغدة الدرقية"
+      ]
+     },
+     {
+      "q": [
+       "A long-term lack of vitamin A can cause which condition?",
+       "قد يسبّب نقص فيتامين A مدة طويلة أيّ حالة مرضية؟"
+      ],
+      "a": [
+       "Night blindness",
+       "العشى الليلي"
+      ]
+     },
+     {
+      "q": [
+       "Which vitamin does the skin make when it is exposed to sunlight?",
+       "أيّ فيتامين يصنعه الجلد عند تعرّضه لأشعة الشمس؟"
+      ],
+      "a": [
+       "Vitamin D",
+       "فيتامين D"
+      ],
+      "wrong": [
+       [
+        "Vitamin C",
+        "فيتامين C"
+       ],
+       [
+        "Vitamin B12",
+        "فيتامين B12"
+       ],
+       [
+        "Vitamin K",
+        "فيتامين K"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Vitamins A, D, E and K belong to which group?",
+       "إلى أيّ مجموعة تنتمي الفيتامينات A وD وE وK؟"
+      ],
+      "a": [
+       "Fat-soluble vitamins",
+       "الفيتامينات الذائبة في الدهون"
+      ],
+      "wrong": [
+       [
+        "Water-soluble vitamins",
+        "الفيتامينات الذائبة في الماء"
+       ],
+       [
+        "Minerals",
+        "المعادن"
+       ],
+       [
+        "Amino acids",
+        "الأحماض الأمينية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Proteins are made of…",
+       "تتكوّن البروتينات من…"
+      ],
+      "a": [
+       "amino acids",
+       "أحماض أمينية"
+      ],
+      "wrong": [
+       [
+        "fatty acids and glycerol",
+        "أحماض دهنية وجلسرين"
+       ],
+       [
+        "simple sugars",
+        "سكريات بسيطة"
+       ],
+       [
+        "minerals",
+        "معادن"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which nutrient does the enzyme pepsin begin to digest in the stomach?",
+       "أيّ عنصر غذائي يبدأ إنزيم الببسين بهضمه في المعدة؟"
+      ],
+      "a": [
+       "Protein",
+       "البروتين"
+      ],
+      "wrong": [
+       [
+        "Starch",
+        "النشا"
+       ],
+       [
+        "Fat",
+        "الدهون"
+       ],
+       [
+        "Fibre",
+        "الألياف"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "HSC.G11.VITAL.SIGNS": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "What is the normal body temperature of a healthy adult, approximately?",
+       "ما درجة حرارة الجسم الطبيعية لشخص بالغ سليم تقريبًا؟"
+      ],
+      "a": [
+       "37 °C",
+       "37 °س"
+      ],
+      "wrong": [
+       [
+        "35 °C",
+        "35 °س"
+       ],
+       [
+        "39 °C",
+        "39 °س"
+       ],
+       [
+        "42 °C",
+        "42 °س"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is a normal resting heart rate for an adult?",
+       "ما معدل النبض الطبيعي لشخص بالغ في الراحة؟"
+      ],
+      "a": [
+       "60 to 100 beats per minute",
+       "من 60 إلى 100 نبضة في الدقيقة"
+      ],
+      "wrong": [
+       [
+        "20 to 40 beats per minute",
+        "من 20 إلى 40 نبضة في الدقيقة"
+       ],
+       [
+        "120 to 160 beats per minute",
+        "من 120 إلى 160 نبضة في الدقيقة"
+       ],
+       [
+        "180 to 220 beats per minute",
+        "من 180 إلى 220 نبضة في الدقيقة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is a normal resting breathing rate for an adult?",
+       "ما معدل التنفس الطبيعي لشخص بالغ في الراحة؟"
+      ],
+      "a": [
+       "12 to 20 breaths per minute",
+       "من 12 إلى 20 نفَسًا في الدقيقة"
+      ],
+      "wrong": [
+       [
+        "2 to 6 breaths per minute",
+        "من 2 إلى 6 أنفاس في الدقيقة"
+       ],
+       [
+        "30 to 40 breaths per minute",
+        "من 30 إلى 40 نفَسًا في الدقيقة"
+       ],
+       [
+        "60 to 80 breaths per minute",
+        "من 60 إلى 80 نفَسًا في الدقيقة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which reading is a normal (healthy) adult blood pressure?",
+       "أيّ قراءة تمثّل ضغط دم طبيعيًا لشخص بالغ؟"
+      ],
+      "a": [
+       "About 120/80 mmHg",
+       "نحو 120/80 ملم زئبق"
+      ],
+      "wrong": [
+       [
+        "About 60/20 mmHg",
+        "نحو 60/20 ملم زئبق"
+       ],
+       [
+        "About 200/150 mmHg",
+        "نحو 200/150 ملم زئبق"
+       ],
+       [
+        "About 80/120 mmHg",
+        "نحو 80/120 ملم زئبق"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In a blood pressure reading of 120/80, what is the first (top) number?",
+       "في قراءة ضغط الدم 120/80، ماذا يمثّل الرقم الأول (الأعلى)؟"
+      ],
+      "a": [
+       "Systolic pressure, when the heart contracts",
+       "الضغط الانقباضي عند انقباض القلب"
+      ],
+      "wrong": [
+       [
+        "Diastolic pressure, when the heart relaxes",
+        "الضغط الانبساطي عند ارتخاء القلب"
+       ],
+       [
+        "The heart rate",
+        "معدل النبض"
+       ],
+       [
+        "The breathing rate",
+        "معدل التنفس"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which instrument measures blood pressure?",
+       "أيّ جهاز يقيس ضغط الدم؟"
+      ],
+      "a": [
+       "A sphygmomanometer",
+       "جهاز قياس ضغط الدم (السفيغمومانومتر)"
+      ],
+      "wrong": [
+       [
+        "A thermometer",
+        "مقياس الحرارة"
+       ],
+       [
+        "A spirometer",
+        "مقياس التنفس (السبيروميتر)"
+       ],
+       [
+        "A glucometer",
+        "جهاز قياس السكر"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What does a pulse oximeter measure?",
+       "ماذا يقيس مقياس التأكسج النبضي؟"
+      ],
+      "a": [
+       "The oxygen saturation of the blood",
+       "نسبة تشبّع الدم بالأكسجين"
+      ],
+      "wrong": [
+       [
+        "Blood sugar",
+        "سكر الدم"
+       ],
+       [
+        "Blood pressure",
+        "ضغط الدم"
+       ],
+       [
+        "Body temperature",
+        "درجة حرارة الجسم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is a normal blood oxygen saturation for a healthy person at rest?",
+       "ما نسبة تشبّع الدم بالأكسجين الطبيعية لشخص سليم في الراحة؟"
+      ],
+      "a": [
+       "95% to 100%",
+       "من 95% إلى 100%"
+      ],
+      "wrong": [
+       [
+        "50% to 60%",
+        "من 50% إلى 60%"
+       ],
+       [
+        "70% to 80%",
+        "من 70% إلى 80%"
+       ],
+       [
+        "100% to 120%",
+        "من 100% إلى 120%"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A nurse counts 22 beats in 15 seconds. What is the pulse rate per minute?",
+       "عدّت ممرضة 22 نبضة في 15 ثانية. كم معدل النبض في الدقيقة؟"
+      ],
+      "a": [
+       "88 beats per minute",
+       "88 نبضة في الدقيقة"
+      ],
+      "wrong": [
+       [
+        "44 beats per minute",
+        "44 نبضة في الدقيقة"
+       ],
+       [
+        "37 beats per minute",
+        "37 نبضة في الدقيقة"
+       ],
+       [
+        "220 beats per minute",
+        "220 نبضة في الدقيقة"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "HSC.G11.DISEASE.TYPES": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which of these is {category}?",
+     "أيٌّ مما يلي {category}؟"
+    ],
+    "per_group": 3,
+    "groups": {
+     "comm": {
+      "label": [
+       "a communicable (infectious) disease",
+       "مرض معدٍ"
+      ],
+      "members": [
+       [
+        "influenza",
+        "الإنفلونزا"
+       ],
+       [
+        "measles",
+        "الحصبة"
+       ],
+       [
+        "tuberculosis",
+        "السل"
+       ]
+      ]
+     },
+     "ncd": {
+      "label": [
+       "a non-communicable disease",
+       "مرض غير معدٍ"
+      ],
+      "members": [
+       [
+        "type 2 diabetes",
+        "السكري من النوع الثاني"
+       ],
+       [
+        "asthma",
+        "الربو"
+       ],
+       [
+        "high blood pressure",
+        "ارتفاع ضغط الدم"
+       ]
+      ]
+     }
+    }
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Tuberculosis is caused by a…",
+       "يسبّب مرضَ السل…"
+      ],
+      "a": [
+       "bacterium",
+       "نوع من البكتيريا"
+      ],
+      "wrong": [
+       [
+        "virus",
+        "فيروس"
+       ],
+       [
+        "fungus",
+        "فطر"
+       ],
+       [
+        "lack of vitamins",
+        "نقص الفيتامينات"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Influenza is caused by a…",
+       "تسبّب الإنفلونزا…"
+      ],
+      "a": [
+       "virus",
+       "فيروسات"
+      ],
+      "wrong": [
+       [
+        "bacterium",
+        "بكتيريا"
+       ],
+       [
+        "fungus",
+        "فطريات"
+       ],
+       [
+        "lack of iron",
+        "نقص الحديد"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Malaria is caused by a parasite that is spread by…",
+       "تسبّب الملاريا طفيليات تنتقل عن طريق…"
+      ],
+      "a": [
+       "mosquitoes",
+       "البعوض"
+      ],
+      "wrong": [
+       [
+        "handshakes",
+        "المصافحة"
+       ],
+       [
+        "houseflies",
+        "الذباب المنزلي"
+       ],
+       [
+        "sharing books",
+        "تبادل الكتب"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Antibiotics are used to treat infections caused by…",
+       "تُستخدم المضادات الحيوية لعلاج العدوى التي تسببها…"
+      ],
+      "a": [
+       "bacteria",
+       "البكتيريا"
+      ],
+      "wrong": [
+       [
+        "viruses",
+        "الفيروسات"
+       ],
+       [
+        "vitamin deficiency",
+        "نقص الفيتامينات"
+       ],
+       [
+        "broken bones",
+        "الكسور"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Athlete's foot is an infection caused by a…",
+       "قدم الرياضي عدوى تسبّبها…"
+      ],
+      "a": [
+       "fungus",
+       "الفطريات"
+      ],
+      "wrong": [
+       [
+        "virus",
+        "الفيروسات"
+       ],
+       [
+        "worm",
+        "الديدان"
+       ],
+       [
+        "lack of iron",
+        "قلة الحديد"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "HSC.G12.DISEASE.IMMUNITY": [
+   {
+    "kind": "order",
+    "stem": [
+     "In the chain of infection, which link comes right after {item}?",
+     "في سلسلة العدوى، ما الحلقة التي تأتي مباشرة بعد {item}؟"
+    ],
+    "sequence": [
+     [
+      "the infectious agent",
+      "العامل المُعدي"
+     ],
+     [
+      "the reservoir",
+      "المستودع (مصدر العدوى)"
+     ],
+     [
+      "the portal of exit",
+      "منفذ الخروج"
+     ],
+     [
+      "the mode of transmission",
+      "طريقة الانتقال"
+     ],
+     [
+      "the portal of entry",
+      "منفذ الدخول"
+     ],
+     [
+      "the susceptible host",
+      "العائل المعرَّض للإصابة"
+     ]
+    ]
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "How does a vaccine protect a person?",
+       "كيف يحمي اللقاح الإنسان؟"
+      ],
+      "a": [
+       "It trains the immune system to make antibodies and memory cells",
+       "يدرّب الجهاز المناعي على إنتاج الأجسام المضادة وخلايا الذاكرة"
+      ],
+      "wrong": [
+       [
+        "It kills all bacteria in the body at once",
+        "يقتل كل البكتيريا في الجسم فورًا"
+       ],
+       [
+        "It replaces the white blood cells",
+        "يحلّ محل خلايا الدم البيضاء"
+       ],
+       [
+        "It works like an antibiotic",
+        "يعمل مثل المضاد الحيوي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "When enough people are vaccinated, people who cannot be vaccinated are also protected. What is this called?",
+       "عندما يُطعَّم عدد كافٍ من الناس، يحظى بالحماية أيضًا من لا يمكن تطعيمهم. ماذا يسمّى ذلك؟"
+      ],
+      "a": [
+       "Herd (community) immunity",
+       "مناعة القطيع (المناعة المجتمعية)"
+      ],
+      "wrong": [
+       [
+        "Antibiotic resistance",
+        "مقاومة المضادات الحيوية"
+       ],
+       [
+        "Natural selection",
+        "الانتقاء الطبيعي"
+       ],
+       [
+        "An allergy",
+        "الحساسية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which everyday action best reduces the spread of germs in a school?",
+       "أيّ تصرف يومي يحدّ أكثر من غيره من انتشار الجراثيم في المدرسة؟"
+      ],
+      "a": [
+       "Washing hands with soap and water",
+       "غسل اليدين بالماء والصابون"
+      ],
+      "wrong": [
+       [
+        "Sharing water bottles",
+        "تبادل قوارير الماء"
+       ],
+       [
+        "Sneezing into the hands",
+        "العطس في اليدين"
+       ],
+       [
+        "Taking antibiotics for a cold",
+        "تناول مضاد حيوي لعلاج الزكام"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Vaccination is an example of which level of prevention?",
+       "التطعيم مثال على أيّ مستوى من مستويات الوقاية؟"
+      ],
+      "a": [
+       "Primary prevention",
+       "الوقاية الأولية"
+      ],
+      "wrong": [
+       [
+        "Secondary prevention",
+        "الوقاية الثانوية"
+       ],
+       [
+        "Tertiary prevention",
+        "الوقاية الثالثية"
+       ],
+       [
+        "Emergency treatment",
+        "العلاج الطارئ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Screening adults for high blood pressure to find it early is an example of…",
+       "فحص البالغين للكشف المبكر عن ارتفاع ضغط الدم مثال على…"
+      ],
+      "a": [
+       "secondary prevention",
+       "الوقاية الثانوية"
+      ],
+      "wrong": [
+       [
+        "primary prevention",
+        "الوقاية الأولية"
+       ],
+       [
+        "tertiary prevention",
+        "الوقاية الثالثية"
+       ],
+       [
+        "emergency treatment",
+        "العلاج الطارئ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Rehabilitation to regain movement after a stroke is an example of…",
+       "إعادة التأهيل لاستعادة الحركة بعد السكتة الدماغية مثال على…"
+      ],
+      "a": [
+       "tertiary prevention",
+       "الوقاية الثالثية"
+      ],
+      "wrong": [
+       [
+        "primary prevention",
+        "الوقاية الأولية"
+       ],
+       [
+        "secondary prevention",
+        "الوقاية الثانوية"
+       ],
+       [
+        "vaccination",
+        "التطعيم"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "HSC.G12.NUTR.ENERGY": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "An adult has a mass of 81 kg and a height of 1.8 m. What is their BMI (mass ÷ height²)?",
+       "شخص بالغ كتلته 81 كغ وطوله 1.8 م. كم مؤشر كتلة جسمه (الكتلة ÷ مربع الطول)؟"
+      ],
+      "a": [
+       "25 kg/m²",
+       "25 كغ/م²"
+      ],
+      "wrong": [
+       [
+        "45 kg/m²",
+        "45 كغ/م²"
+       ],
+       [
+        "145.8 kg/m²",
+        "145.8 كغ/م²"
+       ],
+       [
+        "40.5 kg/m²",
+        "40.5 كغ/م²"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "An adult has a mass of 98 kg and a height of 1.75 m. What is their BMI (mass ÷ height²)?",
+       "شخص بالغ كتلته 98 كغ وطوله 1.75 م. كم مؤشر كتلة جسمه (الكتلة ÷ مربع الطول)؟"
+      ],
+      "a": [
+       "32 kg/m²",
+       "32 كغ/م²"
+      ],
+      "wrong": [
+       [
+        "56 kg/m²",
+        "56 كغ/م²"
+       ],
+       [
+        "171.5 kg/m²",
+        "171.5 كغ/م²"
+       ],
+       [
+        "49 kg/m²",
+        "49 كغ/م²"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "An adult has a BMI of 22 kg/m². In which WHO category is this?",
+       "شخص بالغ مؤشر كتلة جسمه 22 كغ/م². في أيّ فئة يقع وفق منظمة الصحة العالمية؟"
+      ],
+      "a": [
+       "Healthy weight",
+       "وزن صحي"
+      ],
+      "wrong": [
+       [
+        "Underweight",
+        "نقص الوزن"
+       ],
+       [
+        "Overweight",
+        "زيادة الوزن"
+       ],
+       [
+        "Obesity",
+        "السمنة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "An adult has a BMI of 31 kg/m². In which WHO category is this?",
+       "شخص بالغ مؤشر كتلة جسمه 31 كغ/م². في أيّ فئة يقع وفق منظمة الصحة العالمية؟"
+      ],
+      "a": [
+       "Obesity",
+       "السمنة"
+      ],
+      "wrong": [
+       [
+        "Underweight",
+        "نقص الوزن"
+       ],
+       [
+        "Healthy weight",
+        "وزن صحي"
+       ],
+       [
+        "Overweight",
+        "زيادة الوزن"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "An adult has a BMI of 17 kg/m². In which WHO category is this?",
+       "شخص بالغ مؤشر كتلة جسمه 17 كغ/م². في أيّ فئة يقع وفق منظمة الصحة العالمية؟"
+      ],
+      "a": [
+       "Underweight",
+       "نقص الوزن"
+      ],
+      "wrong": [
+       [
+        "Healthy weight",
+        "وزن صحي"
+       ],
+       [
+        "Overweight",
+        "زيادة الوزن"
+       ],
+       [
+        "Obesity",
+        "السمنة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A meal provides 500 kcal, of which 150 kcal come from fat. What percentage of its energy comes from fat?",
+       "تعطي وجبة 500 سعرة حرارية، منها 150 سعرة حرارية من الدهون. ما النسبة المئوية للطاقة القادمة من الدهون؟"
+      ],
+      "a": [
+       "30%",
+       "30%"
+      ],
+      "wrong": [
+       [
+        "15%",
+        "15%"
+       ],
+       [
+        "70%",
+        "70%"
+       ],
+       [
+        "3%",
+        "3%"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A person uses 2200 kcal a day and eats 2500 kcal a day. What is their daily energy balance?",
+       "يستهلك شخص 2200 سعرة حرارية يوميًا ويتناول 2500 سعرة حرارية يوميًا. ما توازن الطاقة اليومي لديه؟"
+      ],
+      "a": [
+       "A surplus of 300 kcal",
+       "فائض قدره 300 سعرة حرارية"
+      ],
+      "wrong": [
+       [
+        "A deficit of 300 kcal",
+        "عجز قدره 300 سعرة حرارية"
+       ],
+       [
+        "A surplus of 4700 kcal",
+        "فائض قدره 4700 سعرة حرارية"
+       ],
+       [
+        "No surplus and no deficit",
+        "لا فائض ولا عجز"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which nutrient provides the most energy per gram?",
+       "أيّ عنصر غذائي يعطي أكبر قدر من الطاقة لكل غرام؟"
+      ],
+      "a": [
+       "Fat",
+       "الدهون"
+      ],
+      "wrong": [
+       [
+        "Protein",
+        "البروتين"
+       ],
+       [
+        "Carbohydrate",
+        "الكربوهيدرات"
+       ],
+       [
+        "Fibre",
+        "الألياف"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "HSC.G12.FIRSTAID.EMERGENCY": [
+   {
+    "kind": "order",
+    "stem": [
+     "In the FAST check for a stroke, what comes right after {item}?",
+     "في فحص FAST للسكتة الدماغية، ما الذي يأتي مباشرة بعد {item}؟"
+    ],
+    "sequence": [
+     [
+      "F: Face (is one side drooping?)",
+      "F: الوجه (هل يتدلّى أحد جانبيه؟)"
+     ],
+     [
+      "A: Arms (is one arm weak?)",
+      "A: الذراعان (هل إحداهما ضعيفة؟)"
+     ],
+     [
+      "S: Speech (is it slurred?)",
+      "S: الكلام (هل هو متلعثم؟)"
+     ],
+     [
+      "T: Time (call 998 at once)",
+      "T: الوقت (الاتصال بالرقم 998 فورًا)"
+     ]
+    ]
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "What is the first aid for heavy bleeding from a wound on the arm?",
+       "ما الإسعاف الأولي لنزيف شديد من جرح في الذراع؟"
+      ],
+      "a": [
+       "Apply firm, direct pressure with a clean pad",
+       "الضغط المباشر بقوة بضمادة نظيفة"
+      ],
+      "wrong": [
+       [
+        "Pull out any object stuck in the wound",
+        "سحب أي جسم عالق في الجرح"
+       ],
+       [
+        "Leave it uncovered so it can breathe",
+        "تركه مكشوفًا ليتعرّض للهواء"
+       ],
+       [
+        "Wash it with hot water for 10 minutes",
+        "غسله بماء ساخن مدة 10 دقائق"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "An unconscious person is breathing normally. How should they be placed while you wait for help?",
+       "شخص فاقد الوعي يتنفس بشكل طبيعي. كيف تضعه حتى وصول المساعدة؟"
+      ],
+      "a": [
+       "In the recovery position",
+       "في وضعية الإفاقة"
+      ],
+      "wrong": [
+       [
+        "Sitting upright on a chair",
+        "جالسًا على كرسي"
+       ],
+       [
+        "Face down with arms by the sides",
+        "على بطنه ووجهه إلى الأسفل وذراعاه بجانبيه"
+       ],
+       [
+        "Standing against a wall",
+        "واقفًا مستندًا إلى الجدار"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "An adult is choking and cannot cough, speak or breathe. After back blows, what comes next?",
+       "شخص بالغ يختنق ولا يستطيع السعال أو الكلام أو التنفس. بعد الضربات على الظهر، ما الخطوة التالية؟"
+      ],
+      "a": [
+       "Abdominal thrusts",
+       "الضغطات البطنية"
+      ],
+      "wrong": [
+       [
+        "Giving a glass of water",
+        "إعطاؤه كوب ماء"
+       ],
+       [
+        "Laying the person down to sleep",
+        "تمديده لينام"
+       ],
+       [
+        "Waiting for it to pass",
+        "انتظار زوال الحالة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A person's lips swell and they struggle to breathe after eating nuts (anaphylaxis). What is the priority?",
+       "تورّمت شفتا شخص وصعب عليه التنفس بعد تناول المكسّرات (تأق). ما الأولوية؟"
+      ],
+      "a": [
+       "Call 998 and help them use their own adrenaline auto-injector if they have one",
+       "الاتصال بالرقم 998 ومساعدته على استخدام حاقن الأدرينالين الخاص به إن كان معه"
+      ],
+      "wrong": [
+       [
+        "Give them more food to settle the stomach",
+        "إعطاؤه مزيدًا من الطعام لتهدئة المعدة"
+       ],
+       [
+        "Wait an hour to see if it passes",
+        "الانتظار ساعة لمعرفة إن كانت الحالة ستزول"
+       ],
+       [
+        "Ask them to run to clear the airway",
+        "مطالبته بالركض لفتح مجرى الهواء"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A classmate with diabetes becomes shaky, sweaty and confused but can still swallow. What helps first?",
+       "زميل مصاب بالسكري صار يرتجف ويتعرّق ويشعر بالتشوش لكنه ما زال قادرًا على البلع. ما الذي يساعد أولًا؟"
+      ],
+      "a": [
+       "Giving a sugary drink or glucose tablets and telling an adult",
+       "إعطاؤه مشروبًا سكريًا أو أقراص جلوكوز وإبلاغ شخص بالغ"
+      ],
+      "wrong": [
+       [
+        "Giving an insulin injection",
+        "إعطاؤه حقنة أنسولين"
+       ],
+       [
+        "Asking them to go for a run",
+        "مطالبته بالركض"
+       ],
+       [
+        "Letting them sleep alone",
+        "تركه ينام وحده"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the first aid for a burn?",
+       "ما الإسعاف الأولي للحرق؟"
+      ],
+      "a": [
+       "Cool it under cool running water for about 20 minutes",
+       "تبريده تحت ماء جارٍ بارد نحو 20 دقيقة"
+      ],
+      "wrong": [
+       [
+        "Put toothpaste on it",
+        "وضع معجون الأسنان عليه"
+       ],
+       [
+        "Put ice straight on it",
+        "وضع الثلج عليه مباشرة"
+       ],
+       [
+        "Pop the blisters",
+        "فقء الفقاعات"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "HSC.G12.PUBLIC.HEALTH": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "A disease that spreads across many countries and continents is called a…",
+       "المرض الذي ينتشر في بلدان وقارات كثيرة يسمّى…"
+      ],
+      "a": [
+       "pandemic",
+       "جائحة"
+      ],
+      "wrong": [
+       [
+        "epidemic",
+        "وباءً"
+       ],
+       [
+        "endemic disease",
+        "مرضًا مستوطنًا"
+       ],
+       [
+        "sporadic case",
+        "حالة متفرقة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A disease that is always present at a steady level in a region is called…",
+       "المرض الموجود دائمًا بمستوى ثابت في منطقة ما يسمّى…"
+      ],
+      "a": [
+       "endemic",
+       "مرضًا مستوطنًا"
+      ],
+      "wrong": [
+       [
+        "a pandemic",
+        "جائحة"
+       ],
+       [
+        "an epidemic",
+        "وباءً"
+       ],
+       [
+        "a sporadic case",
+        "حالة متفرقة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A sudden rise in cases above what is expected in one area is called an…",
+       "الارتفاع المفاجئ في عدد الحالات فوق المتوقع في منطقة واحدة يسمّى…"
+      ],
+      "a": [
+       "epidemic",
+       "وباءً"
+      ],
+      "wrong": [
+       [
+        "endemic disease",
+        "مرضًا مستوطنًا"
+       ],
+       [
+        "immunity",
+        "مناعة"
+       ],
+       [
+        "sporadic case",
+        "حالة متفرقة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The number of NEW cases of a disease in a population during a set period is called the…",
+       "عدد الحالات الجديدة لمرض ما بين السكان خلال مدة محددة يسمّى…"
+      ],
+      "a": [
+       "incidence",
+       "معدل الحدوث"
+      ],
+      "wrong": [
+       [
+        "prevalence",
+        "معدل الانتشار"
+       ],
+       [
+        "mortality",
+        "معدل الوفيات"
+       ],
+       [
+        "life expectancy",
+        "متوسط العمر المتوقع"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The total number of people who have a disease at a given time is called the…",
+       "العدد الكلي للأشخاص المصابين بمرض ما في وقت معيّن يسمّى…"
+      ],
+      "a": [
+       "prevalence",
+       "معدل الانتشار"
+      ],
+      "wrong": [
+       [
+        "incidence",
+        "معدل الحدوث"
+       ],
+       [
+        "mortality",
+        "معدل الوفيات"
+       ],
+       [
+        "life expectancy",
+        "متوسط العمر المتوقع"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A town of 20000 people has 60 new cases of a disease in one year. What is the incidence per 1000 people per year?",
+       "في مدينة عدد سكانها 20000 نسمة سُجّلت 60 حالة جديدة لمرض ما خلال سنة. كم معدل الحدوث لكل 1000 شخص في السنة؟"
+      ],
+      "a": [
+       "3",
+       "3"
+      ],
+      "wrong": [
+       [
+        "60",
+        "60"
+       ],
+       [
+        "0.3",
+        "0.3"
+       ],
+       [
+        "30",
+        "30"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In a school of 800 students, 40 have flu on the same day. What is the prevalence on that day?",
+       "في مدرسة فيها 800 طالب، أصيب 40 طالبًا بالإنفلونزا في اليوم نفسه. كم معدل الانتشار في ذلك اليوم؟"
+      ],
+      "a": [
+       "5%",
+       "5%"
+      ],
+      "wrong": [
+       [
+        "40%",
+        "40%"
+       ],
+       [
+        "20%",
+        "20%"
+       ],
+       [
+        "0.5%",
+        "0.5%"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which UAE federal body is responsible for national health policy?",
+       "ما الجهة الاتحادية المسؤولة عن السياسة الصحية الوطنية في دولة الإمارات؟"
+      ],
+      "a": [
+       "The Ministry of Health and Prevention",
+       "وزارة الصحة ووقاية المجتمع"
+      ],
+      "wrong": [
+       [
+        "The Ministry of Economy",
+        "وزارة الاقتصاد"
+       ],
+       [
+        "The Ministry of Energy and Infrastructure",
+        "وزارة الطاقة والبنية التحتية"
+       ],
+       [
+        "The Ministry of Foreign Affairs",
+        "وزارة الخارجية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which global organisation coordinates international public health?",
+       "أيّ منظمة دولية تنسّق جهود الصحة العامة على المستوى الدولي؟"
+      ],
+      "a": [
+       "The World Health Organization",
+       "منظمة الصحة العالمية"
+      ],
+      "wrong": [
+       [
+        "The World Trade Organization",
+        "منظمة التجارة العالمية"
+       ],
+       [
+        "UNESCO",
+        "منظمة اليونسكو"
+       ],
+       [
+        "OPEC",
+        "منظمة أوبك"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which of these is a public health measure rather than treatment of one patient?",
+       "أيٌّ مما يلي إجراء للصحة العامة وليس علاجًا لمريض واحد؟"
+      ],
+      "a": [
+       "Treating the public water supply so it is safe to drink",
+       "معالجة مياه الشرب العامة لتصبح آمنة"
+      ],
+      "wrong": [
+       [
+        "Setting one patient's broken arm",
+        "تجبير ذراع مكسورة لمريض واحد"
+       ],
+       [
+        "Fitting glasses for one person",
+        "تركيب نظارة لشخص واحد"
+       ],
+       [
+        "Filling one tooth",
+        "حشو سنّ واحدة"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "HSC.G12.CAREERS.HEALTH": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Which health professional prepares and dispenses medicines and advises on their safe use?",
+       "أيّ مهني صحي يحضّر الأدوية ويصرفها وينصح بطريقة استخدامها الآمن؟"
+      ],
+      "a": [
+       "Pharmacist",
+       "الصيدلي"
+      ]
+     },
+     {
+      "q": [
+       "Which health professional helps patients recover movement after an injury using exercise and manual therapy?",
+       "أيّ مهني صحي يساعد المرضى على استعادة الحركة بعد الإصابة بالتمارين والعلاج اليدوي؟"
+      ],
+      "a": [
+       "Physiotherapist",
+       "أخصائي العلاج الطبيعي"
+      ]
+     },
+     {
+      "q": [
+       "Which health professional takes X-rays and other medical images?",
+       "أيّ مهني صحي يلتقط صور الأشعة السينية وغيرها من الصور الطبية؟"
+      ],
+      "a": [
+       "Radiographer",
+       "أخصائي التصوير الإشعاعي"
+      ]
+     },
+     {
+      "q": [
+       "Which health professional gives emergency care at the scene and on the way to hospital?",
+       "أيّ مهني صحي يقدّم الرعاية الطارئة في موقع الحادث وفي الطريق إلى المستشفى؟"
+      ],
+      "a": [
+       "Paramedic",
+       "المسعف"
+      ]
+     },
+     {
+      "q": [
+       "Which health professional plans diets to treat or prevent health problems?",
+       "أيّ مهني صحي يضع أنظمة غذائية لعلاج المشكلات الصحية أو الوقاية منها؟"
+      ],
+      "a": [
+       "Dietitian",
+       "أخصائي التغذية العلاجية"
+      ]
+     },
+     {
+      "q": [
+       "Which health professional analyses blood and tissue samples in a laboratory?",
+       "أيّ مهني صحي يحلّل عينات الدم والأنسجة في المختبر؟"
+      ],
+      "a": [
+       "Medical laboratory scientist",
+       "أخصائي المختبرات الطبية"
+      ]
+     },
+     {
+      "q": [
+       "Which health professional studies the patterns and causes of disease in populations?",
+       "أيّ مهني صحي يدرس أنماط الأمراض وأسبابها بين السكان؟"
+      ],
+      "a": [
+       "Epidemiologist",
+       "أخصائي علم الأوبئة"
+      ]
+     },
+     {
+      "q": [
+       "Which health professional cares for and monitors patients on hospital wards and gives prescribed treatments?",
+       "أيّ مهني صحي يرعى المرضى في أقسام المستشفى ويتابعهم ويعطيهم العلاجات الموصوفة؟"
+      ],
+      "a": [
+       "Nurse",
+       "الممرض"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

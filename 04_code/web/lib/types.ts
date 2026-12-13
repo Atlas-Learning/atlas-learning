@@ -3,6 +3,7 @@
 export interface Me {
   user_id: string;
   email: string | null;
+  display_name?: string | null;
   roles: string[];
   schools: { id: string; name: string }[];
   classrooms: { id: string; name: string; school_id: string; grade?: number | null; subject?: string }[];
@@ -731,6 +732,8 @@ export interface SchoolEvidenceGrade {
 }
 export interface SchoolEvidence {
   school_id: string;
+  school_name?: string | null;
+  organization_id?: string | null;
   window: { since: string; until: string };
   teachers: ActiveCount;
   students: ActiveCount;

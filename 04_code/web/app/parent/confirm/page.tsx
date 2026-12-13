@@ -59,6 +59,8 @@ export default function ParentConfirmPage() {
             {t("magic.confirm.submit")}
           </Button>
         </div>
+        {/* H35 (retours test 2026-12) : retour vers la connexion */}
+        <a href="/login" className="mt-4 inline-block text-sm font-semibold text-brand-600 hover:underline">{t("magic.back.login")}</a>
       </div>
     </div>
   );

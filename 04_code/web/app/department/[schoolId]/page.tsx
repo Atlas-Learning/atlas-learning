@@ -227,8 +227,9 @@ function RootCauseTable({ data, rows }: { data: DepartmentReview; rows: DeptRoot
             const self = r.blocked.competency_id === r.root_cause.competency_id;
             return (
               <tr key={r.root_cause.competency_id} className="border-t border-sand-200 align-top">
-                <td className="py-3 pe-4 font-semibold text-sand-800">{label(r.root_cause, lang)}</td>
-                <td className="py-3 pe-4 text-sand-500">{self ? t("department.review.self") : label(r.blocked, lang)}</td>
+                {/* H37 : des colonnes assez larges pour que les noms de compétences ne tiennent pas sur 4 lignes */}
+                <td className="min-w-[14rem] py-3 pe-4 font-semibold text-sand-800">{label(r.root_cause, lang)}</td>
+                <td className="min-w-[12rem] py-3 pe-4 text-sand-500">{self ? t("department.review.self") : label(r.blocked, lang)}</td>
                 {data.classes.map((c) => {
                   const n = r.counts[c.classroom_id] ?? 0;
                   return (
@@ -319,7 +320,11 @@ function PreviousDecision({ data }: { data: DepartmentReview }) {
 function DecisionCard({ data, schoolId, onSaved }: { data: DepartmentReview; schoolId: string; onSaved: () => void }) {
   const { t, lang } = useLang();
   const [text, setText] = useState("");
-  const [root, setRoot] = useState<string>(data.root_causes[0]?.root_cause.competency_id ?? "");
+  // H37 (retours test 2026-12) : pas de compétence pré-choisie — « None » par défaut
+  const [root, setRoot] = useState<string>("");
+  // H37 : un mois passé avec une décision enregistrée est en lecture seule
+  const nowKey = new Date().toISOString().slice(0, 7);
+  const readOnly = data.month < nowKey && data.decisions.length > 0;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -356,6 +361,9 @@ function DecisionCard({ data, schoolId, onSaved }: { data: DepartmentReview; sch
           ))}
         </ul>
       )}
+      {readOnly ? (
+        <p className="mt-4 text-sm text-sand-500">{t("department.decision.past")}</p>
+      ) : (<>
       <label htmlFor="dept-decision" className="mt-5 block text-[15px] font-semibold text-sand-800">
         {fill(t("department.decision.prompt"), { grade: data.grade })}
       </label>
@@ -384,6 +392,7 @@ function DecisionCard({ data, schoolId, onSaved }: { data: DepartmentReview; sch
         <Button onClick={save} disabled={busy || !text.trim()}>{t("department.decision.record")}</Button>
         <p className="text-sm text-sand-500">{t("department.decision.next")}</p>
       </div>
+      </>)}
       {error && <p className="mt-3 text-[15px] text-gold-700" role="alert">{error}</p>}
     </section>
   );

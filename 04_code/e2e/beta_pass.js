@@ -768,6 +768,52 @@ function latestEmailTo(addr) {
     await bothLangs(browser, T.it, "/it/notifications", row, "H-it-notifications");
   });
 
+  // ---------- Retours du test, lots C et D (textes, navigation) ----------
+  await step("H-CD", async () => {
+    const row = "H-CD";
+    const txt = async (tok, path, lang = "en") => {
+      const o = await open(browser, tok, lang, path);
+      await o.page.waitForTimeout(900);
+      const t = await o.page.evaluate(() => document.body.innerText);
+      return { o, t };
+    };
+    // H33 : menu compte chez l'élève et le parent
+    const stu = await token("eleve06@demo.atlas");
+    let r = await txt(stu, "/student");
+    record(row, "H33 · élève : menu compte", (await r.o.page.getByRole("button", { name: "Account" }).count()) === 1);
+    await r.o.ctx.close();
+    const kid = (await api(T.parent, "/me")).body.child_student_ids?.[0];
+    r = await txt(T.parent, `/parent/${kid}`);
+    record(row, "H33 · parent : menu compte", (await r.o.page.getByRole("button", { name: "Account" }).count()) === 1);
+    await r.o.ctx.close();
+    // H36 : « Homework » dans la navigation enseignant
+    r = await txt(T.prof, `/teacher/${cls}/week`);
+    record(row, "H36 · navigation : Homework", (await r.o.page.getByRole("link", { name: "Homework" }).count()) > 0);
+    // H27/H30 : vocabulaire et démo
+    record(row, "H27 · plus de « root cause » ni « to reteach »", !/root cause|to reteach/i.test(r.t));
+    await r.o.ctx.close();
+    const plan = (await api(T.prof, `/classrooms/${cls}/plan`)).body;
+    const a = (plan.actions || []).find((x) => x.lesson_id);
+    if (a) {
+      r = await txt(T.prof, `/teacher/${cls}/actions/${a.id}`);
+      record(row, "H30 · leçon sans « [DEMO] »", !/\[DEMO\]/.test(r.t) && /Generic demo lesson|Not reviewed yet|Active|Arabic validated/.test(r.t));
+      await r.o.ctx.close();
+    }
+    // H34 : coordinateur → classe → retour au département ; groupe → rapport d'école → retour au groupe
+    const coordCls = (await api(T.coord, "/me")).body.classrooms?.[0]?.id;
+    if (coordCls) {
+      r = await txt(T.coord, `/teacher/${coordCls}`);
+      record(row, "H34 · coordinateur : retour à la revue de département", (await r.o.page.getByRole("link", { name: "Back to the department review" }).count()) === 1);
+      await r.o.ctx.close();
+    }
+    const school = (await api(T.admin, "/me")).body.schools?.[0]?.id;
+    r = await txt(T.group, `/admin/${school}/report`);
+    record(row, "H34 · rapport vu du groupe : retour et nom de l'école", (await r.o.page.getByRole("link", { name: "Back to the group" }).count()) === 1 && /Al Noor/.test(r.t));
+    await r.o.ctx.close();
+    await bothLangs(browser, stu, "/student", row, "H-CD-student");
+    await bothLangs(browser, T.coord, `/department/${school}`, row, "H-CD-department");
+  });
+
   // ---------- O4 linguiste ----------
   await step("O4", async () => { await bothLangs(browser, T.ling, "/linguist", "O4", "O4-linguist"); });
 

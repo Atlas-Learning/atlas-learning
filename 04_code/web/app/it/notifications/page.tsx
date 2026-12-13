@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { AppShell } from "@/components/AppShell";
+import { AppShell, useMe } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
-import { Button, PageHeader } from "@/components/ui";
+import { PageHeader } from "@/components/ui";
 import { ItCard, SchoolToggles, useAdminSchools } from "@/components/ItConsole";
 import { api } from "@/lib/api";
 import { fill, type DictKey } from "@/lib/i18n";
@@ -30,10 +30,12 @@ const COUNTRY: Record<string, { en: string; ar: string }> = {
 };
 
 function NotificationsView() {
+  const me = useMe();
   const { t } = useLang();
   return (
     <div>
-      <PageHeader title={t("it5.notifications")} />
+      {/* H34 : même en-tête que les autres pages IT (nom de l'organisation) */}
+      <PageHeader eyebrow={me?.organizations[0]?.name} title={t("it5.notifications")} />
       <div className="space-y-6">
         <ItCard title={t("it1.parents.monthly")}>
           <p className="mb-4 text-[15px] text-sand-500">{t("it5.monthly.sub")}</p>

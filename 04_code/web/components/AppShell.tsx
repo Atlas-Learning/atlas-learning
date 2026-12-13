@@ -52,6 +52,8 @@ function topNav(me: Me, pathname: string): NavItem[] {
     if (cid) {
       items.push({ href: `/teacher/${cid}/week`, key: "nav.week" });
       items.push({ href: `/teacher/${cid}`, key: "nav.class" });
+      // H36 (retours test 2026-12) : les devoirs ont leur entrée (avant : seulement par un lien retour)
+      items.push({ href: `/teacher/${cid}/homework`, key: "hw.title" });
     }
     items.push({ href: "/teacher/lessons", key: "nav.exercises" });
   }
@@ -94,7 +96,13 @@ function sideNav(me: Me, schoolName: (id: string) => string | undefined, pathnam
   }
   if (r.has("group_admin")) {
     const org = me.organizations[0];
-    if (org) sections.push({ label: org.name, items: [{ href: `/group/${org.id}`, key: "nav.group" }] });
+    if (org) {
+      const items: NavItem[] = [{ href: `/group/${org.id}`, key: "nav.group" }];
+      // H34 : le rapport d'une école ouvert depuis la vue groupe s'allume dans le menu
+      const rep = pathname.match(/^\/admin\/([0-9a-f-]{36})\/report/);
+      if (rep && !r.has("ped_admin")) items.push({ href: `/admin/${rep[1]}/report`, key: "nav.report" });
+      sections.push({ label: org.name, items });
+    }
   }
   if (r.has("it_admin")) {
     // G5 : la console IT en cinq pages (maquettes v2).
@@ -178,7 +186,7 @@ export function AppShell({ children, narrow }: { children: React.ReactNode; narr
         <div className="min-h-screen bg-sand-50 md:flex">
           <Sidebar me={me} />
           <main className={cx("mx-auto w-full px-4 py-8 sm:px-8", width)}>
-            <SuperScope me={me}>{children}</SuperScope>
+            <SuperScope me={me}><DeptBack me={me} />{children}</SuperScope>
           </main>
         </div>
       ) : (
@@ -260,12 +268,9 @@ function LangSwitch({ className }: { className?: string }) {
 function TopBar({ me }: { me: Me }) {
   const { t } = useLang();
   const pathname = usePathname();
-  const signOut = useSignOut();
   const items = topNav(me, pathname);
   const active = activeHref(items, pathname);
   const isStudent = me.roles.includes("student") && !me.roles.includes("teacher") && !me.roles.includes("parent");
-  // G3 : le parent (téléphone) n'a que l'enfant et la langue en haut ; « Sign out » est en bas de page.
-  const isParentOnly = me.roles.includes("parent") && !me.roles.includes("teacher") && pathname.startsWith("/parent/");
   return (
     <header className="sticky top-0 z-20 border-b border-sand-200 bg-white">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:gap-6 sm:px-6">
@@ -277,13 +282,8 @@ function TopBar({ me }: { me: Me }) {
         </nav>
         <div className="ms-auto flex items-center gap-3 sm:gap-4">
           <LangSwitch />
-          {isStudent ? (
-            <button onClick={signOut} className="text-[15px] font-semibold text-sand-800 hover:text-brand-600">
-              {t("nav.signout")}
-            </button>
-          ) : isParentOnly ? null : (
-            <AccountMenu me={me} />
-          )}
+          {/* H33 (retours test 2026-12) : un seul menu compte pour tout le monde (élève et parent compris) */}
+          <AccountMenu me={me} confirmSignOut={isStudent && pathname.startsWith("/student")} />
         </div>
       </div>
       {items.length > 0 && (
@@ -295,10 +295,14 @@ function TopBar({ me }: { me: Me }) {
   );
 }
 
-function AccountMenu({ me }: { me: Me }) {
+function AccountMenu({ me, confirmSignOut = false }: { me: Me; confirmSignOut?: boolean }) {
   const { t } = useLang();
   const demo = useDemo();
-  const signOut = useSignOut();
+  const rawSignOut = useSignOut();
+  const signOut = () => {
+    if (confirmSignOut && !window.confirm(t("shell.signout.confirm"))) return;
+    rawSignOut();
+  };
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useDismiss(ref, open, useCallback(() => setOpen(false), []));
@@ -317,6 +321,7 @@ function AccountMenu({ me }: { me: Me }) {
       </button>
       {open && (
         <div role="menu" className="absolute end-0 top-12 z-30 w-64 rounded-2xl bg-white p-2 ring-1 ring-sand-200 shadow-lift">
+          {me.display_name && <p className="truncate px-3 pt-2 text-[15px] font-semibold text-sand-800">{me.display_name}</p>}
           {me.email && <p className="truncate px-3 py-2 text-sm text-sand-500">{me.email}</p>}
           {demo && (
             <button role="menuitem" onClick={signOut} className="block w-full rounded-xl px-3 py-2.5 text-start text-[15px] text-sand-800 hover:bg-sand-50">
@@ -483,6 +488,25 @@ function CenterMessage({ children }: { children: React.ReactNode }) {
  * journalise chaque ouverture d'une classe ou d'un élève (audit_log) et donne les libellés,
  * partagés avec la page par `useSuperContext`.
  */
+/** H34 (retours test 2026-12) : le coordinateur qui ouvre une classe depuis la revue de
+ * département retrouve un retour vers elle (vue enseignant en lecture seule). */
+function DeptBack({ me }: { me: Me }) {
+  const { t } = useLang();
+  const pathname = usePathname();
+  if (!me.roles.includes("dept_lead") || me.roles.includes("teacher")) return null;
+  const cid = pathname.match(/^\/teacher\/([0-9a-f-]{36})/)?.[1];
+  if (!cid) return null;
+  const cls = me.classrooms.find((c) => c.id === cid);
+  if (!cls) return null;
+  return (
+    <div className="mb-4">
+      <Link href={`/department/${cls.school_id}`} className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-brand-600 hover:underline">
+        <span aria-hidden className="rtl-flip">‹</span> {t("dept.back")}
+      </Link>
+    </div>
+  );
+}
+
 function SuperScope({ me, children }: { me: Me; children: React.ReactNode }) {
   const { t, lang } = useLang();
   const pathname = usePathname();

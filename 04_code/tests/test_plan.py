@@ -266,8 +266,8 @@ def test_observed_error_from_checkin_responses_and_lesson_attached():
     from src.restitution.plan import WrongAnswer, observed_error_text
     assert observed_error_text([], 3) is None
     assert observed_error_text([WrongAnswer("What is 1/3 + 1/6?", "2/9")] * 3 + [WrongAnswer("What is 1/2 + 1/4?", "2/6")], 4) == \
-        "What is 1/3 + 1/6? → 2/9 · 4 of 4 items wrong"
-    assert observed_error_text([WrongAnswer("b", "x"), WrongAnswer("a", "x")], 2) == "a → x · 2 of 2 items wrong"   # ex aequo : énoncé min
+        "What is 1/3 + 1/6? → 2/9 · 4/4"
+    assert observed_error_text([WrongAnswer("b", "x"), WrongAnswer("a", "x")], 2) == "a → x · 2/2"   # ex aequo : énoncé min
 
     client, ids, s = _setup()
     try:
@@ -292,7 +292,7 @@ def test_observed_error_from_checkin_responses_and_lesson_attached():
         client.post(f"/checkins/{ci['id']}/close", headers=h)
         act = client.get(f"/classrooms/{ids['cls']}/plan", headers=h).json()["actions"][0]
         by_id = {m["student_id"]: m for m in act["members"]}
-        assert by_id[str(ids["students"][0])]["observed_error"] == "q → 2 · 1 of 2 items wrong"
+        assert by_id[str(ids["students"][0])]["observed_error"] == "q → 2 · 1/2"
         assert by_id[str(ids["students"][1])]["observed_error"] is None
         assert act["lesson_id"] == str(lesson.id) and act["lesson"]["title_en"] == "Unit fractions in 10 minutes"
         assert act["lesson"]["status"] == "draft"

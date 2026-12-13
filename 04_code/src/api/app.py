@@ -48,6 +48,7 @@ from src.items import templates as item_templates
 from src.items import review_queue
 from src.api import checkin_service
 from src.api import plan_service
+from src.api.display import student_display_name
 from src.api import proof_service
 from src.api import curricula_service
 from src.notify import weekly_plan as weekly_plan_mail
@@ -1138,6 +1139,8 @@ def me(ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
             key=lambda d: (d["school_id"], d["grade"])),
         "child_student_ids": [str(x) for x in ctx.child_student_ids],
         "own_student_id": str(ctx.own_student_id) if ctx.own_student_id else None,
+        # H33 (retours test 2026-12) : l'élève voit son prénom dans le menu compte (école seulement)
+        "display_name": (student_display_name(s.get(Student, ctx.own_student_id)) if ctx.own_student_id else None),
     }
 
 

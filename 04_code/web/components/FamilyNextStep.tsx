@@ -81,6 +81,8 @@ export function FamilyNextStep({ data }: { data: FamilySummary }) {
                 <p className="mt-3 rounded-xl bg-sand-50 px-4 py-3.5 text-[17px] font-semibold text-sand-800" dir="auto">
                   {example}
                 </p>
+                {/* H32 : pourquoi la réponse n'est pas donnée (la question peut revenir en classe) */}
+                <p className="mt-2 text-sm text-sand-500">{t("family.home.noanswer")}</p>
               </>
             ) : (
               <p className="mt-2 text-[17px] text-sand-800">{t("family.home.none")}</p>

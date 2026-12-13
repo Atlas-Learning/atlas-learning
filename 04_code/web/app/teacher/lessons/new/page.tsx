@@ -81,12 +81,16 @@ function Builder() {
     if (!subjects.includes(subject)) setSubject(subjects[0]);
   }, [subjects, subject]);
   useEffect(() => {
+    if (!me) return;                      // attendre les classes (et leur matière) avant de charger
+    let stale = false;                    // une réponse d'une matière précédente n'écrase pas la liste
     api.competencies({ subject }).then((r) => {
+      if (stale) return;
       const sorted = r.nodes.sort((a, b) => a.grade - b.grade || a.code.localeCompare(b.code));
       setNodes(sorted);
       setCompetencyId((cur) => (sorted.some((n) => n.id === cur) ? cur : ""));
-    }).catch(() => setNodes([]));
-  }, [subject]);
+    }).catch(() => { if (!stale) setNodes([]); });
+    return () => { stale = true; };
+  }, [subject, me]);
   useEffect(() => {
     if (!schoolId && schools[0]) setSchoolId(schools[0].id);
   }, [schools, schoolId]);

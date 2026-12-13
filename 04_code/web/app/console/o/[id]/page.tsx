@@ -31,7 +31,9 @@ function OrgView({ id }: { id: string }) {
   useEffect(() => { load(); }, [load]);
   if (error) return <ErrorPanel detail={error} />;
   if (!org) return <Loading label={t("common.loading")} />;
-  const typeLabel = org.org_type ? t(`console.type.${org.org_type}` as DictKey) : t("console.type.unset");
+  // H29 : sans type saisi, on affiche l'étape (pilote, licence…) plutôt que « Type not set »
+  const typeLabel = org.org_type ? t(`console.type.${org.org_type}` as DictKey)
+    : org.stage ? t(`usage.stage.${org.stage}` as DictKey) : t("console.type.unset");
   return (
     <div>
       <BackLink href="/console">{t("console.title")}</BackLink>

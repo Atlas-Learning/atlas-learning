@@ -114,7 +114,10 @@ function Classes({ schoolId }: { schoolId: string }) {
           <div>
             <dt className="text-sm text-sand-500">{t("usage.plan")}</dt>
             <dd className="mt-1 text-[17px] font-semibold text-sand-800">
-              {[stageKey ? t(stageKey) : null, lic.plan_label].filter(Boolean).join(" · ") || "—"}
+              {/* H29 : pas de « Pilot · Pilot » quand l'offre porte le même nom que l'étape */}
+              {Array.from(new Set([stageKey ? t(stageKey) : null, lic.plan_label].filter(Boolean)
+                .map((x) => String(x)))).filter((x, i, arr) => arr.findIndex((y) => y.toLowerCase() === x.toLowerCase()) === i)
+                .join(" · ") || "—"}
             </dd>
           </div>
           {lic.pilot_end && (

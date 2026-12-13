@@ -48,17 +48,16 @@ def explain_diagnosis(d: Diagnosis, label_en: Dict[str, str], label_ar: Dict[str
     for upstream, downstream in zip(ordered, ordered[1:]):
         steps.append({
             "from_code": upstream, "to_code": downstream,
-            "reason_en": f"Getting solid on “{le(upstream)}” is what lets you tackle “{le(downstream)}”.",
-            "reason_ar": f"إتقان «{la(upstream)}» هو ما يتيح لك معالجة «{la(downstream)}».",
+            "reason_en": f"Once “{le(upstream)}” is solid, “{le(downstream)}” becomes reachable.",
+            "reason_ar": f"حين تُتقَن «{la(upstream)}» تصبح «{la(downstream)}» في المتناول.",
         })
 
     return {
         "competency_code": gap,
         "is_self": False,
-        "headline_en": f"We start with “{le(root)}” because it's the real reason “{le(gap)}” feels hard.",
-        "headline_ar": f"نبدأ بـ«{la(root)}» لأنّها السبب الحقيقي وراء صعوبة «{la(gap)}».",
+        "headline_en": f"Start with “{le(root)}”: it is the missing step behind “{le(gap)}”.",
+        "headline_ar": f"ابدأ بـ«{la(root)}»: إنها الخطوة الناقصة وراء «{la(gap)}».",
         "steps": steps,
-        "why_en": f"Fix the root first and the rest of the chain up to “{le(gap)}” gets easier — "
-                  "we measure to help you, not to score you.",
-        "why_ar": f"عالِج الجذر أولًا، وستسهُل بقية السلسلة حتى «{la(gap)}» — نحن نقيس لنساعدك، لا لنضع لك درجة.",
+        "why_en": f"Securing the missing step first makes the rest of the chain, up to “{le(gap)}”, easier.",
+        "why_ar": f"تثبيت الخطوة الناقصة أولًا يسهّل بقية السلسلة حتى «{la(gap)}».",
     }

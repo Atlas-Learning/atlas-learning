@@ -197,6 +197,9 @@ def school_evidence(s: Session, school_id: uuid.UUID, *, since: Optional[date] =
 
     return {
         "school_id": str(school_id),
+        "school_name": (s.get(School, school_id).name if s.get(School, school_id) else None),   # H34
+        "organization_id": (str(s.get(School, school_id).organization_id)
+                            if s.get(School, school_id) and s.get(School, school_id).organization_id else None),
         "window": {"since": lo.date().isoformat(), "until": (hi - timedelta(days=1)).date().isoformat()},
         "teachers": users["teachers"],          # {mau, qau, total}
         "students": users["students"],          # {mau, qau, total}

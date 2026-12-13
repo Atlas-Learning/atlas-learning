@@ -82,7 +82,7 @@ function ActionView({ classroomId, actionId }: { classroomId: string; actionId: 
 
   const subtitle = lesson
     ? fill(t(sameSkill ? "group.sub.same" : "group.sub.blocked"), { m: lesson.duration_min, skill: label(action.blocked) })
-    : t("group.sub.nolesson");
+    : t(isTeacher ? "group.sub.nolesson" : "group.sub.nolesson.ro");   // H37 : pas « mark it as taught » sans le bouton
 
   return (
     <div>
@@ -122,8 +122,14 @@ function ActionView({ classroomId, actionId }: { classroomId: string; actionId: 
                     {name(m)}
                     {m.source === "teacher_added" && <span className="ms-2 text-sm font-normal text-sand-500">{t("group.added")}</span>}
                   </p>
+                  {!m.observed_error && !editing && (
+                    <p className="mt-1 text-sm text-sand-500">{t("group.observed.none")}</p>
+                  )}
                   {m.observed_error && !editing && (
-                    <p className="mt-1 text-sm text-sand-500"><span dir="ltr">{m.observed_error}</span></p>
+                    <p className="mt-1 text-sm text-sand-500">
+                      {t("group.observed")} <span dir="ltr">{m.observed_error.replace(/ of (\d+) items wrong$/, "/$1")}</span>{" "}
+                      <span className="text-xs">({t("group.observed.legend")})</span>
+                    </p>
                   )}
                 </div>
                 {editing && (
@@ -175,7 +181,9 @@ function ActionView({ classroomId, actionId }: { classroomId: string; actionId: 
               </h2>
               {lesson && (
                 <p className="mt-1 text-[15px] text-sand-500">
-                  {fill(t("week.row.lesson"), { m: lesson.duration_min })} · {t(`group.lesson.state.${lesson.status}` as DictKey)}
+                  {fill(t("week.row.lesson"), { m: lesson.duration_min })} ·{" "}
+                  {/* H30 : une leçon de démo générique le dit ; une vraie leçon pas encore relue dit « not reviewed yet » */}
+                  {lesson.key?.endsWith(".demo") ? t("group.lesson.demo") : t(`group.lesson.state.${lesson.status}` as DictKey)}
                 </p>
               )}
             </div>

@@ -233,7 +233,8 @@ def _equivalence_visual() -> List[dict]:
     data = [(1, 2, 2), (1, 3, 2), (2, 3, 2), (1, 4, 2), (3, 4, 2), (2, 5, 2), (3, 5, 2), (5, 6, 2)]
     for i, (a, b, k) in enumerate(data):
         out.append(_mcq(
-            f"A model shows {a}/{b} shaded. Which fraction is equivalent (same amount)?",
+            # Retours test H31 : l'énoncé décrit le modèle (aucune image n'est affichée).
+            f"A bar is split into {b} equal parts and {a} of them are shaded. Which fraction is equivalent (same amount)?",
             raw(a * k, b * k), [raw(a + k, b + k), raw(a * k, b), raw(a, b * k)], i))
     return out
 
@@ -273,8 +274,10 @@ def _compare_same_denom() -> List[dict]:
     data = [(3, 5, 7), (2, 4, 5), (5, 8, 6), (1, 3, 4), (4, 7, 9), (2, 5, 8), (3, 4, 10), (6, 8, 12)]
     for i, (a, c, d) in enumerate(data):
         hi, lo = (a, c) if a > c else (c, a)
+        # H31 : seulement les deux fractions de la question (et « égales ») — une 3e fraction
+        # absente de l'énoncé n'a pas de sens pour « laquelle est la plus grande ».
         out.append(_mcq(f"Which is greater: {raw(a,d)} or {raw(c,d)}?", raw(hi, d),
-                        [raw(lo, d), "They are equal", raw(hi, d + 1)], i))
+                        [raw(lo, d), "They are equal"], i))
     return out
 
 
@@ -286,7 +289,7 @@ def _compare_same_num() -> List[dict]:
         # même numérateur a, plus petit dénominateur => plus grand
         hi, lo = (d1, d2) if d1 < d2 else (d2, d1)
         out.append(_mcq(f"Which is greater: {raw(a,d1)} or {raw(a,d2)}?", raw(a, hi),
-                        [raw(a, lo), "They are equal", raw(a + 1, hi)], i))
+                        [raw(a, lo), "They are equal"], i))
     return out
 
 
@@ -310,8 +313,7 @@ def _compare_diff_denom() -> List[dict]:
         f1, f2 = Fraction(a, b), Fraction(c, d)
         bigger = raw(a, b) if f1 > f2 else raw(c, d)
         out.append(_mcq(f"Which is greater: {raw(a,b)} or {raw(c,d)}?", bigger,
-                        [raw(a, b) if bigger != raw(a, b) else raw(c, d), "They are equal",
-                         raw(a + c, b + d)], i))
+                        [raw(a, b) if bigger != raw(a, b) else raw(c, d), "They are equal"], i))
     return out
 
 

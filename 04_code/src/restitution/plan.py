@@ -92,7 +92,9 @@ def observed_error_text(wrong: List[WrongAnswer], n_items: int) -> Optional[str]
         counts[w] = counts.get(w, 0) + 1
     top = min(counts, key=lambda w: (-counts[w], w.stem, w.selected))
     n_wrong = len(wrong)
-    return f"{top.stem} → {top.selected} · {n_wrong} of {n_items} items wrong"
+    # Neutre en langue (retours test H29) : l'écran ajoute « Observed error » et la légende
+    # « wrong answers / questions » dans la langue de l'utilisateur.
+    return f"{top.stem} → {top.selected} · {n_wrong}/{n_items}"
 
 
 def build_plan(

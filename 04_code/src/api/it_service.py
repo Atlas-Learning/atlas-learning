@@ -24,6 +24,7 @@ from src.models.base import Role, ensure_utc
 from src.models.checkin import CheckIn
 from src.models.measurement import Response, School, Student, StudentCompetencyAbility
 from src.models.org import (
+    TenantIntegration,
     AppUser, Classroom, Membership, Organization, ParentStudent, RosterRun, StudentClassroom, TeacherClassroom,
 )
 from src.models.item import SchoolItemResponse
@@ -113,6 +114,11 @@ def roster_warnings(s: Session, org: Organization) -> dict:
         elif last.status == "error" or last.error_count:
             warnings.append({"kind": "sync_errors", "count": last.error_count or 1, "action": "retry_sync",
                              "summary": last.summary})
+    # 5. H29 (retours test 2026-12) : une synchronisation qui a échoué avant de créer un passage
+    #    (fournisseur injoignable) laisse l'intégration en erreur — c'est aussi un avertissement.
+    integ = s.execute(select(TenantIntegration).where(TenantIntegration.organization_id == org.id)).scalars().first()
+    if integ is not None and integ.status == "error" and not any(w["kind"] == "sync_errors" for w in warnings):
+        warnings.append({"kind": "sync_errors", "count": 1, "action": "retry_sync", "summary": integ.last_error})
     blocking = {"sync_blocked", "sync_errors"}
     return {"warnings": warnings, "blocking": any(w["kind"] in blocking for w in warnings),
             "allowed_domains": [org.domain] if org.domain else [],

@@ -5,7 +5,8 @@ Produit, sur la base courante (SQLite par défaut) :
   26 élèves, 6 semaines) et Riverside School (classe 4A, 10 élèves, 2 semaines) ;
 - la banque déterministe activée (clés de gabarit, arabe proposé puis validé) si elle est vide ;
 - une leçon par cause racine possible (fichiers data/lessons/ s'ils existent, sinon une leçon
-  « [DEMO] » clairement marquée, version 0 pour céder la place à une vraie leçon) ;
+  marquée par sa clé « .demo » — l'écran l'annonce « leçon de démo générique » —, version 0 pour
+  céder la place à une vraie leçon) ;
 - pour chaque semaine : check-in complet (les élèves répondent selon un profil latent), plan,
   actions enseignées, re-checks ciblés (quelques absents), preuves, une correction de groupe,
   une action abandonnée, deux signalements d'items ;
@@ -170,12 +171,22 @@ def ensure_lessons(s: Session) -> int:
             continue
         doc = lesson_service.doc_from_payload({
             "key": f"{cov['code']}.demo", "competency": cov["code"], "version": 0, "duration_min": 12,
-            "title_en": f"[DEMO] Reteach: {cov['label_en']}", "title_ar": f"[عرض] إعادة تدريس: {cov['label_ar']}",
+            # Retours test H30 : texte propre à la compétence, sans « [DEMO] » ; la clé « .demo »
+            # suffit à l'écran pour dire « leçon de démo générique » (pas une leçon relue).
+            "title_en": f"Reteach: {cov['label_en']}", "title_ar": f"إعادة تدريس: {cov['label_ar']}",
             "steps": [
-                {"kind": "warmup", "minutes": 2, "body_en": "[DEMO] One quick whole-class question on the skill.", "body_ar": "[عرض] سؤال سريع للصف كله عن المهارة."},
-                {"kind": "model", "minutes": 4, "body_en": "[DEMO] Teacher models the move, thinking aloud.", "body_ar": "[عرض] يعرض المعلّم الخطوة مفكّرًا بصوت عالٍ."},
-                {"kind": "guided", "minutes": 4, "body_en": "[DEMO] Pairs try two items; teacher listens for the typical error.", "body_ar": "[عرض] يحلّ الطلاب سؤالَين في أزواج؛ ويستمع المعلّم للخطأ النمطي."},
-                {"kind": "exit", "minutes": 2, "body_en": "[DEMO] One exit question per student.", "body_ar": "[عرض] سؤال خروج واحد لكل طالب."},
+                {"kind": "warmup", "minutes": 2,
+                 "body_en": f"Ask the whole class one quick question on “{cov['label_en']}” and look at the answers together.",
+                 "body_ar": f"اطرح على الصف كله سؤالًا سريعًا عن «{cov['label_ar']}» وانظروا معًا في الإجابات."},
+                {"kind": "model", "minutes": 4,
+                 "body_en": f"Work one example of “{cov['label_en']}” on the board, saying each step aloud.",
+                 "body_ar": f"حُلّ مثالًا واحدًا عن «{cov['label_ar']}» على السبورة، ناطقًا بكل خطوة."},
+                {"kind": "guided", "minutes": 4,
+                 "body_en": "Pairs try two examples; listen for the error seen in the check-in.",
+                 "body_ar": "يحلّ الطلاب مثالَين في أزواج؛ واستمع إلى الخطأ الذي ظهر في التقييم السريع."},
+                {"kind": "exit", "minutes": 2,
+                 "body_en": f"Each student answers one question on “{cov['label_en']}”.",
+                 "body_ar": f"يجيب كل طالب عن سؤال واحد عن «{cov['label_ar']}»."},
             ]})
         lesson_service.upsert_lesson(s, doc)
         created += 1

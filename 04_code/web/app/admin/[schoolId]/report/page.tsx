@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AppShell, useMe } from "@/components/AppShell";
+import { BackLink } from "@/components/BackLink";
 import { useLang } from "@/components/LanguageProvider";
 import { Button, ErrorPanel, Loading, PageHeader, SHOW_FIRST, StatRow } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -62,10 +63,15 @@ function Report({ schoolId }: { schoolId: string }) {
   const gains = (proof?.gains ?? []).slice(0, SHOW_FIRST);
   const pct = (v: number) => `${Math.round(v * 100)}%`;
 
+  // H34 : vu depuis la vue groupe, le rapport dit de quelle école il s'agit et ramène au groupe
+  const fromGroup = !!me?.roles.includes("group_admin") && !me?.roles.includes("ped_admin");
   return (
     <div>
+      {fromGroup && ev.organization_id && (
+        <div className="mb-4 print:hidden"><BackLink href={`/group/${ev.organization_id}`}>{t("group.back")}</BackLink></div>
+      )}
       <PageHeader
-        eyebrow={fill(t("evidence.eyebrow2"), { n: WINDOW_DAYS })}
+        eyebrow={[ev.school_name, fill(t("evidence.eyebrow2"), { n: WINDOW_DAYS })].filter(Boolean).join(" · ")}
         title={t("evidence.title")}
         actions={
           <div className="flex items-center gap-3 print:hidden">

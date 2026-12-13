@@ -109,7 +109,7 @@ function Review() {
       </p>
       {published !== null && (
         <div className="mb-6 rounded-2xl bg-teal-50 px-5 py-4 text-sand-800 ring-1 ring-teal-200" role="status">
-          <p className="font-semibold">{fill(t("import.published"), { n: String(published) })}</p>
+          <p className="font-semibold">{published === 1 ? t("import.published.one") : fill(t("import.published"), { n: String(published) })}</p>
           <div className="mt-3 flex flex-wrap gap-3">
             <Link href="/teacher/lessons" className={buttonClass("primary")}>{t("import.goto.library")}</Link>
             <Link href="/teacher/imports" className={buttonClass("secondary")}>{t("import.new")}</Link>
@@ -218,7 +218,7 @@ function Review() {
           </label>
           <Button variant="secondary" disabled={busy || Object.keys(dirty).length === 0}
             onClick={async () => { if (await save()) setNotice(t("import.saved")); }}>{t("import.save")}</Button>
-          <Button disabled={busy || ready === 0} onClick={publish}>{fill(t("import.publish"), { n: String(ready) })}</Button>
+          <Button disabled={busy || ready === 0} onClick={publish}>{ready === 1 ? t("import.publish.one") : fill(t("import.publish"), { n: String(ready) })}</Button>
           {ready === 0 && <span className="text-sm text-sand-500">{t("import.publish.none")}</span>}
           <button type="button" onClick={discard} className="ms-auto text-sm font-semibold text-sand-600 hover:underline">{t("import.discard")}</button>
         </div>
@@ -226,8 +226,9 @@ function Review() {
 
       {cropKey !== null && (
         <CropDialog importId={importId} initial={exercises.find((x) => x.key === cropKey)?.figure_box ?? null}
+          page={exercises.find((x) => x.key === cropKey)?.page ?? 1} pages={imp.source_pages ?? 1}
           onCancel={() => setCropKey(null)}
-          onApply={async (box) => { const k = cropKey; setCropKey(null); await save([{ key: k, figure_box: box }]); }} />
+          onApply={async (box, page) => { const k = cropKey; setCropKey(null); await save([{ key: k, figure_box: box, page }]); }} />
       )}
     </div>
   );
@@ -242,19 +243,22 @@ function reason(e: DocImportExercise): DocImportExercise["publishable_reason"] {
   return null;
 }
 
-function CropDialog({ importId, initial, onCancel, onApply }: {
-  importId: string; initial: number[] | null; onCancel: () => void; onApply: (box: number[]) => void;
+function CropDialog({ importId, initial, page: initialPage, pages, onCancel, onApply }: {
+  importId: string; initial: number[] | null; page: number; pages: number; onCancel: () => void;
+  onApply: (box: number[], page: number) => void;
 }) {
   const { t } = useLang();
   const [url, setUrl] = useState<string | null>(null);
+  const [page, setPage] = useState(Math.min(Math.max(1, initialPage), Math.max(1, pages)));
   const [box, setBox] = useState<number[] | null>(initial);
   const start = useRef<[number, number] | null>(null);
   const area = useRef<HTMLDivElement>(null);
   useEffect(() => {
     let u: string | null = null;
-    api.docImportSourceUrl(importId).then((x) => { u = x; setUrl(x); }).catch(() => undefined);
+    setUrl(null);
+    api.docImportSourceUrl(importId, page).then((x) => { u = x; setUrl(x); }).catch(() => undefined);
     return () => { if (u) URL.revokeObjectURL(u); };
-  }, [importId]);
+  }, [importId, page]);
   useEffect(() => {
     const onKey = (ev: KeyboardEvent) => { if (ev.key === "Escape") onCancel(); };
     window.addEventListener("keydown", onKey);
@@ -268,20 +272,28 @@ function CropDialog({ importId, initial, onCancel, onApply }: {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-sand-900/40 p-4" role="dialog" aria-modal="true" aria-label={t("import.figure.adjust")}>
       <div className="max-h-full w-full max-w-3xl overflow-auto rounded-2xl bg-white p-5">
         <p className="mb-3 text-sm text-sand-600">{t("import.figure.help")}</p>
+        {pages > 1 && (
+          <div className="mb-3 flex items-center gap-3 text-sm">
+            <Button variant="secondary" disabled={page <= 1} onClick={() => { setPage(page - 1); setBox(null); }}>{t("import.page.prev")}</Button>
+            <span className="font-semibold text-sand-700">{fill(t("import.page.of"), { n: String(page), m: String(pages) })}</span>
+            <Button variant="secondary" disabled={page >= pages} onClick={() => { setPage(page + 1); setBox(null); }}>{t("import.page.next")}</Button>
+          </div>
+        )}
         {/* la page reste dans son sens d'origine : le cadre se dessine sur l'image, pas sur le texte */}
-        <div ref={area} dir="ltr" className="relative cursor-crosshair touch-none select-none"
+        <div ref={area} dir="ltr" className="relative mx-auto w-fit cursor-crosshair touch-none select-none"
           onPointerDown={(ev) => { const p = at(ev); start.current = p; setBox([p[0], p[1], 0, 0]); (ev.target as Element).setPointerCapture?.(ev.pointerId); }}
           onPointerMove={(ev) => { if (!start.current) return; const [x0, y0] = start.current; const [x1, y1] = at(ev);
             setBox([Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0), Math.abs(y1 - y0)]); }}
           onPointerUp={() => { start.current = null; }}>
-          {url ? <img src={url} alt="" className="block w-full" draggable={false} /> : <div className="h-64 animate-pulse bg-sand-100" />}
+          {/* page entière visible avec les boutons : hauteur limitée, le cadre suit la taille affichée */}
+          {url ? <img src={url} alt="" className="block max-h-[60vh] w-auto max-w-full" draggable={false} /> : <div className="h-64 w-96 animate-pulse bg-sand-100" />}
           {box && box[2] > 0 && box[3] > 0 && (
             <div className="pointer-events-none absolute border-2 border-brand-600 bg-brand-600/10"
               style={{ left: `${box[0] * 100}%`, top: `${box[1] * 100}%`, width: `${box[2] * 100}%`, height: `${box[3] * 100}%` }} />
           )}
         </div>
         <div className="mt-4 flex gap-3">
-          <Button disabled={!box || box[2] < 0.02 || box[3] < 0.02} onClick={() => box && onApply(box)}>{t("import.figure.apply")}</Button>
+          <Button disabled={!box || box[2] < 0.02 || box[3] < 0.02} onClick={() => box && onApply(box, page)}>{t("import.figure.apply")}</Button>
           <Button variant="secondary" onClick={onCancel}>{t("import.figure.cancel")}</Button>
         </div>
       </div>

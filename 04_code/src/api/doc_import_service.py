@@ -83,8 +83,19 @@ def _store_png(s: Session, imp: DocImport, ctx: UserContext, data: bytes) -> str
     return str(same.id)
 
 
+def _source_name(imp: DocImport) -> str:
+    """Nom servant à reconnaître le type du document source (le nom d'un brouillon d'assistant
+    ne porte pas d'extension : on se fie au type MIME gardé avec la source)."""
+    if imp.mime == "application/pdf":
+        return "source.pdf"
+    for ext, mime in td.IMAGE_MIMES.items():
+        if imp.mime == mime:
+            return f"source.{ext}"
+    return imp.filename
+
+
 def _crop_figures(s: Session, imp: DocImport, ctx: UserContext, drafts: List[dict], only: Optional[set] = None) -> None:
-    if td.extension(imp.filename) not in td.IMAGE_MIMES or imp.source is None:
+    if imp.source is None or not td.keeps_source(_source_name(imp)):
         return
     for d in drafts:
         if only is not None and d["key"] not in only:
@@ -95,7 +106,7 @@ def _crop_figures(s: Session, imp: DocImport, ctx: UserContext, drafts: List[dic
             d["figure"] = None
             continue
         try:
-            png = td.crop(imp.source, d["figure_box"])
+            png = td.crop_figure(_source_name(imp), imp.source, d["figure_box"], d.get("page"))
         except td.DocImportError:
             d["figure"] = None
             continue
@@ -126,7 +137,7 @@ def create(s: Session, ctx: UserContext, school: School, *, subject: str, filena
     imp = DocImport(organization_id=school.organization_id, school_id=school.id, uploaded_by=ctx.user_id,
                     subject=subject, filename=filename[:200], mime=td.mime_for(filename),
                     sha256=hashlib.sha256(data).hexdigest(), size=len(data), method=method, status="ready",
-                    source=data if td.extension(filename) in td.IMAGE_MIMES else None)
+                    source=data if td.keeps_source(filename) else None)
     try:
         if method == "structured":
             drafts = td.read_structured(filename, data)
@@ -186,7 +197,7 @@ def create_from_rows(s: Session, ctx: UserContext, school: School, *, subject: s
 # --- corrections du brouillon ------------------------------------------------------------
 
 EDITABLE = ("include", "stem_en", "stem_ar", "options", "options_ar", "answer", "answer_format", "competency_code",
-            "figure_box", "figure_alt_en", "figure_alt_ar")
+            "figure_box", "figure_alt_en", "figure_alt_ar", "page")
 
 
 def update(s: Session, ctx: UserContext, imp: DocImport, changes: List[dict]) -> DocImport:
@@ -223,6 +234,9 @@ def update(s: Session, ctx: UserContext, imp: DocImport, changes: List[dict]) ->
                 recrop.add(d["key"])
             elif k == "include":
                 v = bool(v)
+            elif k == "page":
+                v = max(1, int(v)) if v is not None else None
+                recrop.add(d["key"])
             else:
                 v = (v or "").strip()
             d[k] = v
@@ -284,6 +298,15 @@ def discard(s: Session, ctx: UserContext, imp: DocImport) -> None:
 
 # --- sortie ------------------------------------------------------------------------------
 
+def _pages(imp: DocImport) -> Optional[int]:
+    if imp.source is None or imp.mime != "application/pdf":
+        return None
+    try:
+        return td.pdf_page_count(imp.source)
+    except td.DocImportError:
+        return None
+
+
 def payload(imp: DocImport, *, full: bool = True) -> dict:
     drafts = imp.draft or []
     out = {
@@ -292,6 +315,7 @@ def payload(imp: DocImport, *, full: bool = True) -> dict:
         "created_at": imp.created_at.isoformat() if imp.created_at else None,
         "published_at": imp.published_at.isoformat() if imp.published_at else None,
         "summary": td.summary(drafts), "can_recrop": imp.source is not None,
+        "source_pages": _pages(imp),
     }
     if full:
         out["exercises"] = [dict(d, publishable_reason=td.publishable(d)) for d in drafts]

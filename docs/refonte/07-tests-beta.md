@@ -210,7 +210,7 @@ captures, et les deux parcours marqués « à la main ».
 ## Chaîne de dépôt (phase I, I3, 2026-12-13)
 
 - [ ] Un enseignant photographie une vraie page de manuel (anglais, puis arabe) et l'importe, avec l'IA activée par l'admin IT et une clé configurée : exercices trouvés, réponses, rattachement aux compétences, figures découpées.
-- [ ] Même essai avec un PDF de fiche d'exercices et un fichier Word.
+- [ ] Même essai avec un PDF de fiche d'exercices (figures découpées dans la bonne page, recadrage page par page) et un fichier Word.
 - [ ] Recadrer une figure à la souris et au doigt (tablette).
 - [ ] Un exercice publié en « Mon groupe scolaire » apparaît chez un enseignant de l'école sœur, et pas dans un autre groupe.
 - [ ] Juridique : formulation « aucun entraînement de modèle sur vos documents » avant de l'afficher sur la page conformité.

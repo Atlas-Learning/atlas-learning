@@ -1305,6 +1305,36 @@ print(json.dumps({"id": r[0], "en": json.loads(r[1]), "ar": json.loads(r[2]) if 
     await o.ctx.close();
   });
 
+  // ---------- Phase I, I3 : figure découpée dans un PDF (IA simulée du mode dev) ----------
+  await step("I3-PDF", async () => {
+    const row = "I3-PDF";
+    const pdfPath = path.join(OUT, "fiche.pdf");
+    require("child_process").execFileSync(".venv/bin/python", ["-c", `
+from PIL import Image, ImageDraw
+p1 = Image.new("RGB", (600, 800), "white"); p2 = Image.new("RGB", (600, 800), "white")
+ImageDraw.Draw(p2).rectangle([150, 300, 450, 500], fill=(30, 58, 138))
+p1.save(${JSON.stringify(pdfPath)}, format="PDF", save_all=True, append_images=[p2])`]);
+    await api(T.it, `/schools/${school}/settings`, { method: "PATCH", body: JSON.stringify({ ai_import_enabled: true }) });
+    const o = await open(browser, T.prof, "en", "/teacher/imports");
+    await o.page.locator("#imp-file").setInputFiles(pdfPath);
+    await o.page.getByRole("button", { name: "Read the document" }).click();
+    await o.page.waitForURL(/\/teacher\/imports\/[0-9a-f-]{36}$/, { timeout: 20000 });
+    await o.page.waitForTimeout(1200);
+    record(row, "figure découpée dans la page du PDF", (await o.page.locator("ol li figure img").count()) >= 1);
+    await o.page.getByRole("button", { name: "Adjust the frame" }).first().click();
+    await o.page.getByText("Page 2 of 2").waitFor({ timeout: 8000 }).catch(() => undefined);
+    record(row, "recadrage : page du PDF affichée (2 sur 2)", (await o.page.getByText("Page 2 of 2").count()) === 1);
+    await o.page.waitForTimeout(800);
+    await shot(o.page, "I3-PDF-crop-en");
+    await o.page.getByRole("button", { name: "Previous page" }).click();
+    await o.page.waitForTimeout(600);
+    record(row, "navigation entre les pages", (await o.page.getByText("Page 1 of 2").count()) === 1);
+    await o.page.getByRole("button", { name: "Cancel" }).click();
+    await inspect(o.page, row, "I3-PDF review en", o.errors);
+    await o.ctx.close();
+    await api(T.it, `/schools/${school}/settings`, { method: "PATCH", body: JSON.stringify({ ai_import_enabled: false }) });
+  });
+
   // ---------- O4 linguiste ----------
   await step("O4", async () => { await bothLangs(browser, T.ling, "/linguist", "O4", "O4-linguist"); });
 

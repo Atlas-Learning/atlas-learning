@@ -163,9 +163,9 @@ digits (0-9) in both. Keep mathematical expressions left to right; write formula
 (LaTeX) only when plain text cannot show them.
 - `competency_code`: the code of the ONE skill from the list given that the exercise practises, or \
 an empty string if none fits. Never make up a code.
-- `figure_box`: when the exercise needs a picture (diagram, shape, graph, clock…) and the document \
-is an image, the box around that picture as [left, top, width, height], each a fraction of the \
-image size between 0 and 1; otherwise an empty array. `figure_alt_en` and `figure_alt_ar` describe \
+- `figure_box`: when the exercise needs a picture (diagram, shape, graph, clock…), the box around \
+that picture as [left, top, width, height], each a fraction between 0 and 1 of the image size — or, \
+for a PDF, of the size of the page given in `page`; otherwise an empty array. `figure_alt_en` and `figure_alt_ar` describe \
 the picture in one sentence for a student who cannot see it.
 - `page`: page number in the document, or 0 if unknown.
 - At most 60 exercises."""
@@ -372,6 +372,59 @@ def crop(data: bytes, box: Sequence[float]) -> bytes:
     out = io.BytesIO()
     part.save(out, format="PNG", optimize=True)
     return out.getvalue()
+
+
+def is_pdf(filename: str) -> bool:
+    return extension(filename) == "pdf"
+
+
+def keeps_source(filename: str) -> bool:
+    """Documents où une figure peut être découpée : photos, et PDF (page rendue en image)."""
+    return extension(filename) in IMAGE_MIMES or is_pdf(filename)
+
+
+def pdf_page_count(data: bytes) -> int:
+    import pypdfium2 as pdfium
+    try:
+        doc = pdfium.PdfDocument(data)
+    except Exception:
+        raise DocImportError("PDF illisible")
+    try:
+        return len(doc)
+    finally:
+        doc.close()
+
+
+def render_pdf_page(data: bytes, page: Optional[int] = 1, max_side: int = 2000) -> bytes:
+    """Page `page` (1 = première) d'un PDF rendue en PNG, pour le recadrage et la découpe."""
+    import pypdfium2 as pdfium
+    try:
+        doc = pdfium.PdfDocument(data)
+    except Exception:
+        raise DocImportError("PDF illisible")
+    try:
+        n = len(doc)
+        if n == 0:
+            raise DocImportError("PDF vide")
+        idx = min(max(int(page or 1), 1), n) - 1
+        pg = doc[idx]
+        w, h = pg.get_size()
+        scale = max(1.0, min(3.0, max_side / max(w, h, 1)))
+        img = pg.render(scale=scale).to_pil()
+        if img.mode not in ("RGB", "L"):
+            img = img.convert("RGB")
+        out = io.BytesIO()
+        img.save(out, format="PNG", optimize=True)
+        return out.getvalue()
+    finally:
+        doc.close()
+
+
+def crop_figure(filename: str, data: bytes, box: Sequence[float], page: Optional[int] = None) -> bytes:
+    """Découpe une figure dans une photo, ou dans la page indiquée d'un PDF."""
+    if is_pdf(filename):
+        return crop(render_pdf_page(data, page or 1), box)
+    return crop(data, box)
 
 
 def new_key() -> str:

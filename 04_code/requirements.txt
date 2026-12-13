@@ -11,6 +11,8 @@ groq>=0.11
 anthropic>=2.0; python_version >= "3.10"
 # Phase I (I3) : découpe des figures dans les photos de pages déposées par les enseignants.
 Pillow>=10.0,<12
+# Phase I (I3) : rendu d'une page de PDF en image pour y découper une figure (licence Apache-2.0 / BSD).
+pypdfium2>=4.20,<5
 # Charge 04_code/.env en dev (GROQ_API_KEY, DATABASE_URL optionnel).
 python-dotenv>=1.0
 # API de session (Epic 4) + tests TestClient.

@@ -99,7 +99,7 @@ def post(s: Session, ctx: UserContext, th: AssistantThread, *, text: str, via: s
         s.add(imp)
         s.flush()
         th.doc_import_id = imp.id
-    if attachment is not None and td.extension(attachment[0]) in td.IMAGE_MIMES:
+    if attachment is not None and td.keeps_source(attachment[0]):
         imp.source, imp.mime = attachment[1], td.mime_for(attachment[0])
     dis._crop_figures(s, imp, ctx, new)
     imp.draft = new

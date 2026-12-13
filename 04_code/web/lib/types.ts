@@ -1033,6 +1033,7 @@ export interface DocImport {
   published_at: string | null;
   summary: DocImportSummary;
   can_recrop: boolean;
+  source_pages?: number | null;
   exercises?: DocImportExercise[];
 }
 export interface DocImportCaps {

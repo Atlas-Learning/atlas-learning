@@ -80,12 +80,21 @@ def doc_import_get_ep(import_id: uuid.UUID, ctx: UserContext = Depends(get_conte
 
 
 @router.get("/doc-imports/{import_id}/source")
-def doc_import_source_ep(import_id: uuid.UUID, ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
-    """La photo déposée, le temps du brouillon (recadrer une figure). Effacée à la publication."""
+def doc_import_source_ep(import_id: uuid.UUID, page: int = 1, ctx: UserContext = Depends(get_context),
+                         s: Session = Depends(get_db)):
+    """La photo déposée, ou une page du PDF rendue en image, le temps du brouillon (recadrer une
+    figure). Le document est effacé à la publication."""
+    from src.imports import teacher_docs as td
     imp = _get(s, ctx, import_id)
-    if imp.source is None or not imp.mime.startswith("image/"):
+    if imp.source is None or not (imp.mime.startswith("image/") or imp.mime == "application/pdf"):
         raise HTTPException(status_code=404, detail="document source indisponible")
-    return Response(content=imp.source, media_type=imp.mime, headers={
+    content, mime = imp.source, imp.mime
+    if imp.mime == "application/pdf":
+        try:
+            content, mime = td.render_pdf_page(imp.source, page), "image/png"
+        except td.DocImportError as e:
+            raise HTTPException(status_code=422, detail=str(e))
+    return Response(content=content, media_type=mime, headers={
         "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff",
         "Content-Security-Policy": "default-src 'none'; sandbox"})
 
@@ -103,6 +112,7 @@ class ExerciseChange(BaseModel):
     figure_box: Optional[List[float]] = None
     figure_alt_en: Optional[str] = None
     figure_alt_ar: Optional[str] = None
+    page: Optional[int] = None
     remove_figure: Optional[bool] = None
 
 

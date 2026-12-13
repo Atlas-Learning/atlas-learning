@@ -51,8 +51,9 @@ generators: {kinds}. Parameters: fraction_bar/fraction_circle {{"a": shaded, "b"
 straight_angles / right_angle_split {{"a": "35°", "b": "?"}}; triangle_angles {{"a": "50°", "b": "60°", "c": "?"}}; \
 points {{"p": [x, y], "q": [x, y]}} with coordinates between -6 and 6. Use "?" for the value asked. \
 Otherwise use "". Never describe any other kind of image.
-- When the attached document is an image, you may instead give `figure_box` = [left, top, width, \
-height] (fractions of the image) to crop a picture from it, with `figure_alt_en` and `figure_alt_ar`.
+- When the attached document is an image or a PDF, you may instead give `figure_box` = [left, top, \
+width, height] (fractions of the image, or of the PDF page given in `page`) to crop a picture from it, \
+with `figure_alt_en` and `figure_alt_ar`.
 
 You never see or ask for student data. If the teacher writes a student's name, do not repeat it."""
 
@@ -65,12 +66,12 @@ def schema() -> dict:
         "properties": {
             "stem_en": s, "stem_ar": s, "options": arr, "options_ar": arr, "answer": s,
             "answer_format": {"type": "string", "enum": ["MCQ", "NUMERIC", "SHORT"]},
-            "competency_code": s, "figure": s,
+            "competency_code": s, "figure": s, "page": {"type": "integer"},
             "figure_box": {"type": "array", "items": {"type": "number"}},
             "figure_alt_en": s, "figure_alt_ar": s,
         },
         "required": ["stem_en", "stem_ar", "options", "options_ar", "answer", "answer_format", "competency_code",
-                     "figure", "figure_box", "figure_alt_en", "figure_alt_ar"],
+                     "figure", "page", "figure_box", "figure_alt_en", "figure_alt_ar"],
         "additionalProperties": False,
     }
     return {"type": "object", "properties": {"reply": s, "exercises": {"type": "array", "items": ex}},
@@ -142,6 +143,8 @@ def parse(text: str) -> Tuple[str, List[dict]]:
     for i, r in enumerate(rows[:MAX_EXERCISES]):
         if not isinstance(r, dict):
             continue
+        if r.get("page") == 0:
+            r = dict(r, page=None)
         d = td.normalize(r, i)
         pair = _figure(str(r.get("figure") or ""))
         d["generated_figure"] = False

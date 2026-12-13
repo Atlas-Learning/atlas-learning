@@ -383,7 +383,7 @@ export const api = {
     request<{ created: string[]; skipped: { key: number; reason: string }[] }>(`/doc-imports/${id}/publish`, {
       method: "POST", body: JSON.stringify({ share_scope }) }),
   docImportDiscard: (id: string) => request<void>(`/doc-imports/${id}`, { method: "DELETE" }),
-  docImportSourceUrl: (id: string) => fetchAssetUrlPath(`/doc-imports/${id}/source`),
+  docImportSourceUrl: (id: string, page = 1) => fetchAssetUrlPath(`/doc-imports/${id}/source?page=${page}`),
   schoolItemDuplicate: (id: string) => request<SchoolItem>(`/school-items/${id}/duplicate`, { method: "POST" }),
   schoolItemGet: (id: string) => request<SchoolItem>(`/school-items/${id}`),
   schoolItemVariants: (id: string, n: number) =>

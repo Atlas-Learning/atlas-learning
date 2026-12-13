@@ -312,7 +312,11 @@ class DevFakeClient(FakeImportClient):
                    options_ar=["6", "4", "2"], answer="6", figure="")
         if "reply" in (schema.get("properties") or {}):
             return json.dumps({"reply": "(demo) Here are two questions. Tell me what to change.", "exercises": [ex, ex2]})
-        return json.dumps({"exercises": [dict(ex, source_language="en", page=1)]})
+        # lecture de document : une figure à découper au milieu de la page 2 (photo : la seule page)
+        return json.dumps({"exercises": [dict(ex, source_language="en", page=2, figure="",
+                                              figure_box=[0.25, 0.375, 0.5, 0.25],
+                                              figure_alt_en="Shape from the worksheet",
+                                              figure_alt_ar="شكل من ورقة العمل")]})
 
 
 def _dev_fake() -> bool:

@@ -162,3 +162,55 @@ def test_photo_goes_through_ai_only_when_it_admin_allows_and_figures_are_cropped
     finally:
         ai.set_client(None)
         teardown()
+
+
+def _two_page_pdf() -> bytes:
+    """PDF de deux pages ; un rectangle bleu au milieu de la page 2 (la figure)."""
+    from PIL import Image, ImageDraw
+    p1 = Image.new("RGB", (600, 800), "white")
+    p2 = Image.new("RGB", (600, 800), "white")
+    ImageDraw.Draw(p2).rectangle([150, 300, 450, 500], fill=(30, 58, 138))
+    out = io.BytesIO()
+    p1.save(out, format="PDF", save_all=True, append_images=[p2])
+    return out.getvalue()
+
+
+def test_pdf_figures_are_cropped_from_the_right_page():
+    from PIL import Image
+    client, ids, s = build()
+    pdf = base64.b64encode(_two_page_pdf()).decode()
+    fake = ai.FakeImportClient(json.dumps({"exercises": [
+        {"stem_en": "What fraction of the shape is shaded?", "stem_ar": "ما الكسر المظلل من الشكل؟",
+         "options": ["1", "1/2", "1/4"], "options_ar": ["1", "1/2", "1/4"], "answer": "1",
+         "answer_format": "MCQ", "competency_code": "M.G4.EQ", "source_language": "en", "page": 2,
+         "figure_box": [0.25, 0.375, 0.5, 0.25], "figure_alt_en": "A blue rectangle", "figure_alt_ar": "مستطيل أزرق"},
+    ]}))
+    ai.set_client(fake)
+    try:
+        s.get(School, ids["a1"]).ai_import_enabled = True
+        s.commit()
+        r = _create(client, ids, filename="worksheet.pdf", data=pdf)
+        assert r.status_code == 201, r.text
+        imp = r.json()
+        assert imp["can_recrop"] and imp["source_pages"] == 2
+        ex = imp["exercises"][0]
+        assert ex["figure"]["asset_id"]
+        png = s.get(Asset, uuid.UUID(ex["figure"]["asset_id"])).data
+        img = Image.open(io.BytesIO(png)).convert("RGB")
+        w, h = img.size
+        assert img.getpixel((w // 2, h // 2))[2] > 100 and img.getpixel((w // 2, h // 2))[0] < 80   # bleu : page 2
+        # aperçu de page pour le recadrage
+        pg = client.get(f"/doc-imports/{imp['id']}/source?page=2", headers=auth(ids["t4a"]))
+        assert pg.status_code == 200 and pg.headers["content-type"] == "image/png"
+        # page 1 (blanche) : la figure redécoupée n'est plus bleue
+        moved = client.patch(f"/doc-imports/{imp['id']}", json={"exercises": [{"key": 0, "page": 1}]},
+                             headers=auth(ids["t4a"])).json()
+        png1 = s.get(Asset, uuid.UUID(moved["exercises"][0]["figure"]["asset_id"])).data
+        px = Image.open(io.BytesIO(png1)).convert("RGB").getpixel((5, 5))
+        assert px[0] > 200 and px[2] > 200
+        pub = client.post(f"/doc-imports/{imp['id']}/publish", json={"share_scope": "private"}, headers=auth(ids["t4a"]))
+        assert pub.status_code == 200
+        assert client.get(f"/doc-imports/{imp['id']}/source?page=1", headers=auth(ids["t4a"])).status_code == 404
+    finally:
+        ai.set_client(None)
+        teardown()

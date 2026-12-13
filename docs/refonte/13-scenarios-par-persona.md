@@ -1,5 +1,7 @@
 # Scénarios de test par persona (démo locale, 2026-12-13)
 
+> Retours du premier passage et suites données : `14-retours-test-2.md`.
+
 Pour tester l'UX à la main : toutes les interactions, toutes les intentions, tous les « jobs to be done », persona par persona. À cocher au fil de l'eau ; noter chaque écart dans `07-tests-beta.md` avec la persona, l'écran, la langue et une capture.
 
 ## Avant de commencer
@@ -12,7 +14,8 @@ cd ~/atlas-learning && git pull && cd 04_code && make demo-up
 - Chaque `make demo-up` repart d'une démo neuve : on peut tout casser.
 - **IA** : sans clé, l'import de photos, PDF et Word, l'assistant, la relecture IA et « Propose with AI » s'affichent comme indisponibles. Pour les tester : clé sur `/super/ai` (ops), puis activer l'IA de l'école sur `/it/data` (it). Les CSV et JSON s'importent sans IA, et les variantes n'utilisent pas l'IA.
 - **E-mails** (liens magiques, plan prêt, message famille) : écrits dans le dossier `outbox` affiché par `make demo-up`, rien n'est envoyé.
-- **Deux fenêtres** pour les boucles à plusieurs (enseignant + élève) : une fenêtre normale et une fenêtre privée, ou deux navigateurs.
+- **Deux onglets** pour les boucles à plusieurs (enseignant + élève) : chaque onglet garde le compte avec lequel il a été ouvert (depuis le 2026-12-13). Ouvre un onglet, connecte-toi en enseignant ; ouvre un autre onglet, connecte-toi en élève : le premier reste enseignant.
+- **Un check-in complet ne refait le plan que si assez d'élèves ont répondu** (3 au moins et 40 % de la classe, 3 questions chacun) ; sinon l'écran prévient et le plan en cours reste. Pour tester la boucle complète, fais répondre plusieurs élèves, ou ferme sans crainte : le plan ne s'efface plus.
 
 ### Comptes de la démo
 

@@ -258,3 +258,14 @@ Contenu rédigé sans expert humain (décision du 2026-12-13) : à relire avant 
 
 - [ ] Un enseignant émirien compare 10 repères (classe, trimestre) avec son manuel ; noter les écarts.
 - [ ] Donner le calendrier scolaire réel (dates des trimestres) par pays, pour la pastille « This term ».
+
+## Retours du test 2 (2026-12-13)
+
+Détail et suites : `14-retours-test-2.md`. Reste à faire par un humain :
+
+- [ ] Rejouer les scénarios 1.3 et 1.4 (groupe, leçon, re-check, preuve), bloqués au premier passage.
+- [ ] Parcours à plusieurs personas (section 11 de `13-scenarios-par-persona.md`), deux onglets côte à côte.
+- [ ] Taille tablette et téléphone (outils de développement du navigateur).
+- [ ] Télécharger le « evidence pack » et vérifier son contenu.
+- [ ] Rapprocher l'ajout / le retrait d'un rôle sur la fiche personne de la console `[À CLARIFIER]` (T44).
+- [ ] Glossaire du linguiste pour les autres matières (T49).

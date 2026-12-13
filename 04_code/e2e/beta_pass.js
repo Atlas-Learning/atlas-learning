@@ -79,6 +79,15 @@ async function inspect(page, row, label, errors, { allowHttp = [] } = {}) {
 async function open(browser, tok, lang, p, opts = {}) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true, ...(opts.device || {}) });
   await ctx.addInitScript(([t, l]) => { if (t) localStorage.setItem("atlas.token", t); localStorage.setItem("atlas.lang", l); }, [tok, lang]);
+  // Confirmations intégrées à la page (retours test 2) : acceptées comme l'étaient les boîtes
+  // natives (`page.on("dialog")` ci-dessous), sauf si une étape veut les inspecter.
+  if (!opts.keepConfirm) await ctx.addInitScript(() => {
+    setInterval(() => {
+      const d = document.querySelector('[role="alertdialog"]');
+      const btns = d ? d.querySelectorAll("button") : [];
+      if (btns.length) btns[btns.length - 1].click();
+    }, 150);
+  });
   const page = await ctx.newPage();
   const errors = [];
   page.on("console", (m) => m.type() === "error" && errors.push(m.text().slice(0, 200)));
@@ -189,6 +198,16 @@ function latestEmailTo(addr) {
         const nx = (await api(tok, `/sessions/${sid}/next-item`)).body;
         if (nx.done) break;
         await api(tok, `/sessions/${sid}/responses`, { method: "POST", body: JSON.stringify({ item_id: nx.item_id, selected: (nx.content?.options || ["0"])[0] }) });
+      }
+    }
+    // retours test 2 : il faut 40 % de la classe pour refaire le plan — neuf élèves de plus répondent
+    for (let k = 3; k <= 11; k++) {
+      const tk = await token(`eleve${String(k).padStart(2, "0")}@demo.atlas`);
+      const j = (await api(tk, "/checkins/join", { method: "POST", body: JSON.stringify({ code: info.code }) })).body;
+      for (let i = 0; i < 4 && j.session_id; i++) {
+        const nx = (await api(tk, `/sessions/${j.session_id}/next-item`)).body;
+        if (nx.done) break;
+        await api(tk, `/sessions/${j.session_id}/responses`, { method: "POST", body: JSON.stringify({ item_id: nx.item_id, selected: (nx.content?.options || ["0"])[0] }) });
       }
     }
     // E2 : projection anonyme (invariant 5)
@@ -847,7 +866,7 @@ function latestEmailTo(addr) {
       await shot(o.page, "H-E-lessonreq-en");
       await o.ctx.close();
       const ops = await go(T.rev, "/ops/lessons");
-      record(row, "H38 · visible côté Atlas", /Requested by 1 classes/.test(await body(ops)));
+      record(row, "H38 · visible côté Atlas", /Requested by 1 class\b/.test(await body(ops)));
       await ops.ctx.close();
     } else record(row, "H38 · groupe sans leçon dans la démo", false, "aucun");
     // H45 : statut du message aux familles
@@ -1097,7 +1116,8 @@ print(json.dumps({"id": r[0], "en": json.loads(r[1]), "ar": json.loads(r[2]) if 
       "Name the capital city of the country,,Abu Dhabi,SHORT,",
     ].join("\n"));
     const o = await open(browser, T.prof, "en", "/teacher/lessons");
-    await o.page.getByRole("link", { name: "Import from a document" }).click();
+    // sans IA (retours test 2), le lien dit « Import from a file (CSV, JSON) »
+    await o.page.getByRole("link", { name: /^Import from a/ }).click();
     await o.page.waitForURL(/\/teacher\/imports$/, { timeout: 10000 });
     await o.page.getByText("turned off for this school").waitFor({ timeout: 8000 }).catch(() => undefined);
     record(row, "« Mes exercices » reste surligné", (await o.page.locator('a[aria-current="page"]', { hasText: "My exercises" }).count()) >= 1);
@@ -1240,14 +1260,20 @@ print(json.dumps({"id": r[0], "en": json.loads(r[1]), "ar": json.loads(r[2]) if 
   await step("I6", async () => {
     const row = "I6";
     const o = await open(browser, T.prof, "en", "/teacher/lessons");
-    await o.page.getByRole("link", { name: "Ask the assistant" }).click();
-    await o.page.waitForURL(/\/teacher\/assistant/, { timeout: 10000 });
+    await o.page.waitForTimeout(600);
+    // retours test 2 : l'assistant n'est pas proposé tant que l'IA n'est pas utilisable
+    record(row, "lien « Ask the assistant » caché sans IA", (await o.page.getByRole("link", { name: "Ask the assistant" }).count()) === 0);
+    await o.page.goto(`${BASE}/teacher/assistant`, { waitUntil: "networkidle" });
     await o.page.getByText("turned off for this school").waitFor({ timeout: 8000 }).catch(() => undefined);
     record(row, "désactivé tant que l'admin IT n'a pas activé l'IA", (await o.page.getByText("turned off for this school").count()) === 1
       && await o.page.locator("#asst-input").isDisabled());
     await o.ctx.close();
     const on = await api(T.it, `/schools/${school}/settings`, { method: "PATCH", body: JSON.stringify({ ai_import_enabled: true }) });
     record(row, "admin IT : IA activée pour l'école", on.status === 200);
+    const l2 = await open(browser, T.prof, "en", "/teacher/lessons");
+    await l2.page.waitForTimeout(800);
+    record(row, "IA activée : « Ask the assistant » proposé", (await l2.page.getByRole("link", { name: "Ask the assistant" }).count()) === 1);
+    await l2.ctx.close();
     const a = await open(browser, T.prof, "en", "/teacher/assistant");
     await a.page.waitForTimeout(800);
     record(row, "bouton « Dictate » (transcription du navigateur)", (await a.page.getByRole("button", { name: "Dictate" }).count()) === 1);
@@ -1406,6 +1432,30 @@ p1.save(${JSON.stringify(pdfPath)}, format="PDF", save_all=True, append_images=[
                       code === "ISL" ? { allowHttp: ["HTTP 404 /api/classrooms/"] } : undefined);
       if (code !== "ISL") await bothLangs(browser, tm, `/teacher/${c.id}`, row, `SUBJ-${code}-class`);
     }
+  });
+
+  // ---------- Retours test 2 : un check-in presque vide garde le plan ----------
+  await step("T2", async () => {
+    const row = "T2";
+    const t3 = await token("prof3@demo.atlas");
+    const c4 = ((await api(t3, "/me")).body.classrooms || [])[0];
+    const before = (await api(t3, `/classrooms/${c4.id}/plan`)).body;
+    const ci = (await api(t3, `/classrooms/${c4.id}/checkins`, { method: "POST", body: JSON.stringify({ kind: "full" }) })).body;
+    await api(t3, `/checkins/${ci.id}/start`, { method: "POST" });
+    const prog = (await api(t3, `/checkins/${ci.id}/progress`)).body;
+    record(row, "progression : seuil annoncé, plan existant", prog.enough_for_plan === false && prog.has_plan === true && prog.counts.needed_for_plan >= 3,
+           JSON.stringify(prog.counts));
+    // l'écran prévient avant de fermer (confirmation gardée pour l'inspecter)
+    const o = await open(browser, t3, "en", `/teacher/${c4.id}/checkin/${ci.id}`, { keepConfirm: true });
+    await o.page.getByRole("button", { name: "Close check-in" }).first().click();
+    await o.page.getByRole("alertdialog").waitFor({ timeout: 5000 }).catch(() => undefined);
+    record(row, "avertissement avant fermeture", (await o.page.getByText("Few students have answered").count()) === 1);
+    await shot(o.page, "T2-close-warning-en");
+    await o.page.getByRole("button", { name: "Close anyway" }).click();
+    await o.page.waitForTimeout(1500);
+    await o.ctx.close();
+    const after = (await api(t3, `/classrooms/${c4.id}/plan`)).body;
+    record(row, "plan gardé après fermeture", after.id === before.id, `${before.id} → ${after.id}`);
   });
 
   // ---------- O4 linguiste ----------

@@ -1,0 +1,6065 @@
+{
+ "_note": "Banque d'éducation physique et de santé K–12, programme du ministère de l'Éducation des Émirats (volet connaissances seulement : ce qui se vérifie par une question). Rédigée par l'IA à partir de connaissances générales (règles des fédérations internationales, repères de l'OMS), sans expert humain et sans dataset d'unités pour cette matière. Arabe PROVISOIRE : à valider par le linguiste. Toute correction se fait ici, puis scripts/seed_subject.py --subject PE crée les nouvelles versions.",
+ "subject": {
+  "code": "PE",
+  "name_en": "Physical and Health Education",
+  "name_ar": "التربية البدنية والصحية"
+ },
+ "competencies": [
+  {
+   "code": "PE.K.BODY.PARTS",
+   "grade": 0,
+   "term": 1,
+   "level": 1,
+   "domain": "body",
+   "label_en": "Name body parts and what they help us do",
+   "label_ar": "تسمية أجزاء الجسم وما تساعدنا على فعله",
+   "keywords_ar": [
+    "أجزاء جسمي",
+    "جسمي",
+    "حواسي الخمس"
+   ]
+  },
+  {
+   "code": "PE.K.HEALTH.HABITS",
+   "grade": 0,
+   "term": 2,
+   "level": 1,
+   "domain": "health",
+   "label_en": "Recognise healthy daily habits",
+   "label_ar": "التعرّف إلى العادات الصحية اليومية",
+   "keywords_ar": [
+    "العادات الصحية",
+    "النظافة الشخصية",
+    "صحتي"
+   ]
+  },
+  {
+   "code": "PE.G1.HEALTH.FOOD",
+   "grade": 1,
+   "term": 1,
+   "level": 1,
+   "domain": "health",
+   "label_en": "Tell everyday healthy foods from occasional foods",
+   "label_ar": "التمييز بين الأطعمة الصحية اليومية والأطعمة التي نتناولها أحيانًا",
+   "keywords_ar": [
+    "الغذاء الصحي",
+    "طعامي المفيد",
+    "الوجبات الصحية"
+   ]
+  },
+  {
+   "code": "PE.G1.SAFE.PLAY",
+   "grade": 1,
+   "term": 2,
+   "level": 1,
+   "domain": "safety",
+   "label_en": "Play safely in PE and in the playground",
+   "label_ar": "اللعب بأمان في حصة التربية البدنية وفي الساحة",
+   "keywords_ar": [
+    "السلامة في الملعب",
+    "قواعد السلامة",
+    "الأمن والسلامة"
+   ]
+  },
+  {
+   "code": "PE.G2.MOVE.LOCOMOTOR",
+   "grade": 2,
+   "term": 1,
+   "level": 1,
+   "domain": "movement",
+   "label_en": "Tell travelling movements from on-the-spot movements",
+   "label_ar": "التمييز بين الحركات الانتقالية والحركات في المكان",
+   "keywords_ar": [
+    "المهارات الحركية الأساسية",
+    "الحركات الانتقالية",
+    "الحركات غير الانتقالية"
+   ]
+  },
+  {
+   "code": "PE.G2.HEALTH.WATER",
+   "grade": 2,
+   "term": 2,
+   "level": 1,
+   "domain": "health",
+   "label_en": "Know why we drink water and sleep well",
+   "label_ar": "معرفة أهمية شرب الماء والنوم الجيد",
+   "keywords_ar": [
+    "شرب الماء",
+    "النوم الصحي",
+    "جسمي يحتاج إلى الماء"
+   ]
+  },
+  {
+   "code": "PE.G3.HEALTH.FOODGROUPS",
+   "grade": 3,
+   "term": 1,
+   "level": 1,
+   "domain": "health",
+   "label_en": "Sort foods into the five food groups",
+   "label_ar": "تصنيف الأطعمة في المجموعات الغذائية الخمس",
+   "keywords_ar": [
+    "المجموعات الغذائية",
+    "الهرم الغذائي",
+    "طبقي الصحي"
+   ]
+  },
+  {
+   "code": "PE.G3.FIT.WARMUP",
+   "grade": 3,
+   "term": 2,
+   "level": 1,
+   "domain": "fitness",
+   "label_en": "Explain why we warm up and cool down",
+   "label_ar": "شرح أهمية الإحماء والتهدئة",
+   "keywords_ar": [
+    "الإحماء",
+    "التهدئة",
+    "التمارين التمهيدية"
+   ]
+  },
+  {
+   "code": "PE.G3.FIT.HEART",
+   "grade": 3,
+   "term": 3,
+   "level": 2,
+   "domain": "fitness",
+   "label_en": "Notice how exercise changes heartbeat and breathing",
+   "label_ar": "ملاحظة أثر التمرين في نبض القلب والتنفس",
+   "keywords_ar": [
+    "القلب والرياضة",
+    "نبض القلب",
+    "التنفس أثناء التمرين"
+   ]
+  },
+  {
+   "code": "PE.G4.FIT.COMPONENTS",
+   "grade": 4,
+   "term": 1,
+   "level": 2,
+   "domain": "fitness",
+   "label_en": "Match activities to fitness components",
+   "label_ar": "ربط الأنشطة بعناصر اللياقة البدنية",
+   "keywords_ar": [
+    "عناصر اللياقة البدنية",
+    "اللياقة البدنية",
+    "المرونة والقوة والتحمل"
+   ]
+  },
+  {
+   "code": "PE.G4.HEALTH.HYGIENE",
+   "grade": 4,
+   "term": 2,
+   "level": 1,
+   "domain": "health",
+   "label_en": "Look after personal hygiene and rest",
+   "label_ar": "العناية بالنظافة الشخصية والراحة",
+   "keywords_ar": [
+    "النظافة الشخصية",
+    "صحة الفم والأسنان",
+    "النوم والراحة"
+   ]
+  },
+  {
+   "code": "PE.G4.SPORT.FAIRPLAY",
+   "grade": 4,
+   "term": 3,
+   "level": 1,
+   "domain": "sport",
+   "label_en": "Show fair play and good sportsmanship",
+   "label_ar": "إظهار اللعب النظيف والروح الرياضية",
+   "keywords_ar": [
+    "الروح الرياضية",
+    "اللعب النظيف",
+    "العمل الجماعي"
+   ]
+  },
+  {
+   "code": "PE.G5.HEALTH.NUTRIENTS",
+   "grade": 5,
+   "term": 1,
+   "level": 2,
+   "domain": "health",
+   "label_en": "Know what the main nutrients do",
+   "label_ar": "معرفة وظائف العناصر الغذائية الرئيسة",
+   "keywords_ar": [
+    "العناصر الغذائية",
+    "الغذاء والطاقة",
+    "الفيتامينات والمعادن"
+   ]
+  },
+  {
+   "code": "PE.G5.SPORT.FOOTBALL",
+   "grade": 5,
+   "term": 2,
+   "level": 2,
+   "domain": "sport",
+   "label_en": "Know the basic rules of football",
+   "label_ar": "معرفة القواعد الأساسية لكرة القدم",
+   "keywords_ar": [
+    "كرة القدم",
+    "قوانين كرة القدم",
+    "الألعاب الجماعية"
+   ]
+  },
+  {
+   "code": "PE.G5.SPORT.BASKETBALL",
+   "grade": 5,
+   "term": 3,
+   "level": 2,
+   "domain": "sport",
+   "label_en": "Know the basic rules of basketball",
+   "label_ar": "معرفة القواعد الأساسية لكرة السلة",
+   "keywords_ar": [
+    "كرة السلة",
+    "قوانين كرة السلة",
+    "المحاورة والتصويب"
+   ]
+  },
+  {
+   "code": "PE.G6.SPORT.VOLLEYBALL",
+   "grade": 6,
+   "term": 1,
+   "level": 2,
+   "domain": "sport",
+   "label_en": "Know the basic rules of volleyball",
+   "label_ar": "معرفة القواعد الأساسية للكرة الطائرة",
+   "keywords_ar": [
+    "الكرة الطائرة",
+    "الإرسال والتمرير",
+    "قوانين الكرة الطائرة"
+   ]
+  },
+  {
+   "code": "PE.G6.SPORT.ATHLETICS",
+   "grade": 6,
+   "term": 2,
+   "level": 2,
+   "domain": "sport",
+   "label_en": "Know track and field events",
+   "label_ar": "معرفة مسابقات المضمار والميدان",
+   "keywords_ar": [
+    "ألعاب القوى",
+    "مسابقات المضمار والميدان",
+    "الجري والوثب والرمي"
+   ]
+  },
+  {
+   "code": "PE.G6.SAFE.FIRSTAID",
+   "grade": 6,
+   "term": 3,
+   "level": 2,
+   "domain": "safety",
+   "label_en": "Give basic first aid for minor injuries",
+   "label_ar": "تقديم الإسعافات الأولية للإصابات البسيطة",
+   "keywords_ar": [
+    "الإسعافات الأولية",
+    "الإصابات الرياضية البسيطة",
+    "السلامة والإسعاف"
+   ]
+  },
+  {
+   "code": "PE.G7.FIT.HEARTRATE",
+   "grade": 7,
+   "term": 1,
+   "level": 2,
+   "domain": "fitness",
+   "label_en": "Measure heart rate and estimate maximum heart rate",
+   "label_ar": "قياس معدل نبض القلب وتقدير حدّه الأقصى",
+   "keywords_ar": [
+    "معدل نبض القلب",
+    "قياس النبض",
+    "الحد الأقصى لنبض القلب"
+   ]
+  },
+  {
+   "code": "PE.G7.FIT.FITT",
+   "grade": 7,
+   "term": 2,
+   "level": 2,
+   "domain": "fitness",
+   "label_en": "Use the FITT principle to describe exercise",
+   "label_ar": "استخدام مبدأ FITT لوصف التمرين",
+   "keywords_ar": [
+    "مبدأ FITT",
+    "تخطيط التمرين",
+    "شدة التمرين وتكراره"
+   ]
+  },
+  {
+   "code": "PE.G7.SPORT.HANDBALL",
+   "grade": 7,
+   "term": 3,
+   "level": 2,
+   "domain": "sport",
+   "label_en": "Know the basic rules of handball",
+   "label_ar": "معرفة القواعد الأساسية لكرة اليد",
+   "keywords_ar": [
+    "كرة اليد",
+    "قوانين كرة اليد",
+    "التمرير والتصويب"
+   ]
+  },
+  {
+   "code": "PE.G8.FIT.HEALTHSKILL",
+   "grade": 8,
+   "term": 1,
+   "level": 2,
+   "domain": "fitness",
+   "label_en": "Tell health-related from skill-related fitness components",
+   "label_ar": "التمييز بين عناصر اللياقة المرتبطة بالصحة والمرتبطة بالمهارة",
+   "keywords_ar": [
+    "اللياقة المرتبطة بالصحة",
+    "اللياقة المرتبطة بالمهارة",
+    "عناصر اللياقة البدنية"
+   ]
+  },
+  {
+   "code": "PE.G8.HEALTH.HYDRATION",
+   "grade": 8,
+   "term": 2,
+   "level": 2,
+   "domain": "health",
+   "label_en": "Recognise dehydration and understand energy balance",
+   "label_ar": "التعرّف إلى الجفاف وفهم توازن الطاقة",
+   "keywords_ar": [
+    "الجفاف وشرب السوائل",
+    "توازن الطاقة",
+    "التغذية والنشاط البدني"
+   ]
+  },
+  {
+   "code": "PE.G8.SPORT.TEAMS",
+   "grade": 8,
+   "term": 3,
+   "level": 1,
+   "domain": "sport",
+   "label_en": "Compare team sizes and scoring in team sports",
+   "label_ar": "المقارنة بين الألعاب الجماعية في عدد اللاعبين وطريقة التسجيل",
+   "keywords_ar": [
+    "الألعاب الجماعية",
+    "قوانين الألعاب",
+    "عدد اللاعبين"
+   ]
+  },
+  {
+   "code": "PE.G9.FIT.PRINCIPLES",
+   "grade": 9,
+   "term": 1,
+   "level": 3,
+   "domain": "fitness",
+   "label_en": "Apply the principles of training",
+   "label_ar": "تطبيق مبادئ التدريب",
+   "keywords_ar": [
+    "مبادئ التدريب",
+    "التدريب الرياضي",
+    "الحمل الزائد التدريجي"
+   ]
+  },
+  {
+   "code": "PE.G9.HEALTH.ACTIVITY",
+   "grade": 9,
+   "term": 2,
+   "level": 2,
+   "domain": "health",
+   "label_en": "Know physical activity guidelines and their benefits",
+   "label_ar": "معرفة توصيات النشاط البدني وفوائده",
+   "keywords_ar": [
+    "النشاط البدني والصحة",
+    "نمط الحياة الصحي",
+    "قلة الحركة"
+   ]
+  },
+  {
+   "code": "PE.G9.SAFE.INJURY",
+   "grade": 9,
+   "term": 3,
+   "level": 2,
+   "domain": "safety",
+   "label_en": "Recognise common sports injuries and first responses",
+   "label_ar": "التعرّف إلى الإصابات الرياضية الشائعة والتعامل الأولي معها",
+   "keywords_ar": [
+    "الإصابات الرياضية",
+    "الإسعافات الأولية",
+    "الوقاية من الإصابات"
+   ]
+  },
+  {
+   "code": "PE.G10.FIT.AEROBIC",
+   "grade": 10,
+   "term": 1,
+   "level": 3,
+   "domain": "fitness",
+   "label_en": "Tell aerobic from anaerobic exercise",
+   "label_ar": "التمييز بين التمارين الهوائية واللاهوائية",
+   "keywords_ar": [
+    "التمارين الهوائية",
+    "التمارين اللاهوائية",
+    "أنظمة الطاقة"
+   ]
+  },
+  {
+   "code": "PE.G10.FIT.TESTS",
+   "grade": 10,
+   "term": 2,
+   "level": 3,
+   "domain": "fitness",
+   "label_en": "Match fitness tests to the components they measure",
+   "label_ar": "ربط اختبارات اللياقة بالعناصر التي تقيسها",
+   "keywords_ar": [
+    "اختبارات اللياقة البدنية",
+    "قياس اللياقة",
+    "عناصر اللياقة البدنية"
+   ]
+  },
+  {
+   "code": "PE.G10.SPORT.OFFICIATING",
+   "grade": 10,
+   "term": 3,
+   "level": 2,
+   "domain": "sport",
+   "label_en": "Know officials' decisions in team sports and athletics",
+   "label_ar": "معرفة قرارات الحكام في الألعاب الجماعية وألعاب القوى",
+   "keywords_ar": [
+    "التحكيم الرياضي",
+    "قوانين الألعاب",
+    "قرارات الحكام"
+   ]
+  },
+  {
+   "code": "PE.G11.HEALTH.ENERGY",
+   "grade": 11,
+   "term": 1,
+   "level": 3,
+   "domain": "health",
+   "label_en": "Calculate food energy and read nutrition labels",
+   "label_ar": "حساب طاقة الغذاء وقراءة البطاقات الغذائية",
+   "keywords_ar": [
+    "البطاقة الغذائية",
+    "السعرات الحرارية",
+    "التغذية والطاقة"
+   ]
+  },
+  {
+   "code": "PE.G11.HEALTH.WELLBEING",
+   "grade": 11,
+   "term": 2,
+   "level": 2,
+   "domain": "health",
+   "label_en": "Link physical activity, sleep and mental wellbeing",
+   "label_ar": "الربط بين النشاط البدني والنوم والصحة النفسية",
+   "keywords_ar": [
+    "الصحة النفسية",
+    "النوم والراحة",
+    "إدارة الضغوط"
+   ]
+  },
+  {
+   "code": "PE.G12.FIT.PLAN",
+   "grade": 12,
+   "term": 1,
+   "level": 3,
+   "domain": "fitness",
+   "label_en": "Plan personal fitness with SMART goals and target heart rates",
+   "label_ar": "تخطيط اللياقة الشخصية بأهداف ذكية ومعدلات نبض مستهدفة",
+   "keywords_ar": [
+    "البرنامج التدريبي الشخصي",
+    "منطقة النبض المستهدفة",
+    "الأهداف الذكية SMART"
+   ]
+  },
+  {
+   "code": "PE.G12.SAFE.CPR",
+   "grade": 12,
+   "term": 2,
+   "level": 3,
+   "domain": "safety",
+   "label_en": "Know the steps of basic life support (CPR)",
+   "label_ar": "معرفة خطوات الإنعاش القلبي الرئوي الأساسي",
+   "keywords_ar": [
+    "الإنعاش القلبي الرئوي",
+    "الإسعافات الأولية",
+    "إنقاذ الحياة"
+   ]
+  }
+ ],
+ "prerequisites": [
+  {
+   "source": "PE.K.HEALTH.HABITS",
+   "target": "PE.G1.HEALTH.FOOD",
+   "type": "SOFT"
+  },
+  {
+   "source": "PE.K.HEALTH.HABITS",
+   "target": "PE.G4.HEALTH.HYGIENE",
+   "type": "SOFT"
+  },
+  {
+   "source": "PE.G1.HEALTH.FOOD",
+   "target": "PE.G3.HEALTH.FOODGROUPS",
+   "type": "HARD"
+  },
+  {
+   "source": "PE.G3.HEALTH.FOODGROUPS",
+   "target": "PE.G5.HEALTH.NUTRIENTS",
+   "type": "HARD"
+  },
+  {
+   "source": "PE.G5.HEALTH.NUTRIENTS",
+   "target": "PE.G11.HEALTH.ENERGY",
+   "type": "HARD"
+  },
+  {
+   "source": "PE.G8.HEALTH.HYDRATION",
+   "target": "PE.G11.HEALTH.ENERGY",
+   "type": "SOFT"
+  },
+  {
+   "source": "PE.G2.HEALTH.WATER",
+   "target": "PE.G8.HEALTH.HYDRATION",
+   "type": "SOFT"
+  },
+  {
+   "source": "PE.G2.HEALTH.WATER",
+   "target": "PE.G4.HEALTH.HYGIENE",
+   "type": "SOFT"
+  },
+  {
+   "source": "PE.G4.HEALTH.HYGIENE",
+   "target": "PE.G11.HEALTH.WELLBEING",
+   "type": "SOFT"
+  },
+  {
+   "source": "PE.G9.HEALTH.ACTIVITY",
+   "target": "PE.G11.HEALTH.WELLBEING",
+   "type": "SOFT"
+  },
+  {
+   "source": "PE.K.BODY.PARTS",
+   "target": "PE.G2.MOVE.LOCOMOTOR",
+   "type": "SOFT"
+  },
+  {
+   "source": "PE.K.BODY.PARTS",
+   "target": "PE.G3.FIT.HEART",
+   "type": "SOFT"
+  },
+  {
+   "source": "PE.G3.FIT.WARMUP",
+   "target": "PE.G3.FIT.HEART",
+   "type": "SOFT"
+  },
+  {
+   "source": "PE.G3.FIT.HEART",
+   "target": "PE.G7.FIT.HEARTRATE",
+   "type": "HARD"
+  },
+  {
+   "source": "PE.G2.MOVE.LOCOMOTOR",
+   "target": "PE.G4.FIT.COMPONENTS",
+   "type": "SOFT"
+  },
+  {
+   "source": "PE.G4.FIT.COMPONENTS",
+   "target": "PE.G8.FIT.HEALTHSKILL",
+   "type": "HARD"
+  },
+  {
+   "source": "PE.G8.FIT.HEALTHSKILL",
+   "target": "PE.G10.FIT.TESTS",
+   "type": "HARD"
+  },
+  {
+   "source": "PE.G3.FIT.WARMUP",
+   "target": "PE.G7.FIT.FITT",
+   "type": "SOFT"
+  },
+  {
+   "source": "PE.G7.FIT.FITT",
+   "target": "PE.G9.FIT.PRINCIPLES",
+   "type": "HARD"
+  },
+  {
+   "source": "PE.G7.FIT.HEARTRATE",
+   "target": "PE.G10.FIT.AEROBIC",
+   "type": "SOFT"
+  },
+  {
+   "source": "PE.G7.FIT.HEARTRATE",
+   "target": "PE.G12.FIT.PLAN",
+   "type": "HARD"
+  },
+  {
+   "source": "PE.G9.FIT.PRINCIPLES",
+   "target": "PE.G12.FIT.PLAN",
+   "type": "HARD"
+  },
+  {
+   "source": "PE.G9.HEALTH.ACTIVITY",
+   "target": "PE.G12.FIT.PLAN",
+   "type": "SOFT"
+  },
+  {
+   "source": "PE.G1.SAFE.PLAY",
+   "target": "PE.G6.SAFE.FIRSTAID",
+   "type": "SOFT"
+  },
+  {
+   "source": "PE.G6.SAFE.FIRSTAID",
+   "target": "PE.G9.SAFE.INJURY",
+   "type": "HARD"
+  },
+  {
+   "source": "PE.G9.SAFE.INJURY",
+   "target": "PE.G12.SAFE.CPR",
+   "type": "SOFT"
+  },
+  {
+   "source": "PE.G4.SPORT.FAIRPLAY",
+   "target": "PE.G5.SPORT.FOOTBALL",
+   "type": "SOFT"
+  },
+  {
+   "source": "PE.G5.SPORT.FOOTBALL",
+   "target": "PE.G8.SPORT.TEAMS",
+   "type": "HARD"
+  },
+  {
+   "source": "PE.G5.SPORT.BASKETBALL",
+   "target": "PE.G8.SPORT.TEAMS",
+   "type": "HARD"
+  },
+  {
+   "source": "PE.G6.SPORT.VOLLEYBALL",
+   "target": "PE.G8.SPORT.TEAMS",
+   "type": "HARD"
+  },
+  {
+   "source": "PE.G7.SPORT.HANDBALL",
+   "target": "PE.G8.SPORT.TEAMS",
+   "type": "HARD"
+  },
+  {
+   "source": "PE.G8.SPORT.TEAMS",
+   "target": "PE.G10.SPORT.OFFICIATING",
+   "type": "HARD"
+  },
+  {
+   "source": "PE.G6.SPORT.ATHLETICS",
+   "target": "PE.G10.SPORT.OFFICIATING",
+   "type": "SOFT"
+  },
+  {
+   "source": "PE.G4.SPORT.FAIRPLAY",
+   "target": "PE.G10.SPORT.OFFICIATING",
+   "type": "SOFT"
+  }
+ ],
+ "templates": {
+  "PE.K.BODY.PARTS": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Which part of the body do we use to see?",
+       "بأيّ جزء من الجسم نرى؟"
+      ],
+      "a": [
+       "The eyes",
+       "العينان"
+      ]
+     },
+     {
+      "q": [
+       "Which part of the body do we use to hear?",
+       "بأيّ جزء من الجسم نسمع؟"
+      ],
+      "a": [
+       "The ears",
+       "الأذنان"
+      ]
+     },
+     {
+      "q": [
+       "Which part of the body do we use to smell a flower?",
+       "بأيّ جزء من الجسم نشمّ الزهرة؟"
+      ],
+      "a": [
+       "The nose",
+       "الأنف"
+      ]
+     },
+     {
+      "q": [
+       "Which part of the body do we use to taste food?",
+       "بأيّ جزء من الجسم نتذوّق الطعام؟"
+      ],
+      "a": [
+       "The tongue",
+       "اللسان"
+      ]
+     },
+     {
+      "q": [
+       "Which part of the body do we use to kick a ball?",
+       "بأيّ جزء من الجسم نركل الكرة؟"
+      ],
+      "a": [
+       "The foot",
+       "القدم"
+      ]
+     },
+     {
+      "q": [
+       "Which part of the body do we use to catch a ball?",
+       "بأيّ جزء من الجسم نلتقط الكرة؟"
+      ],
+      "a": [
+       "The hands",
+       "اليدان"
+      ]
+     },
+     {
+      "q": [
+       "Which part of the body helps us feel if water is hot or cold?",
+       "أيّ جزء من الجسم يساعدنا على الإحساس بأن الماء ساخن أو بارد؟"
+      ],
+      "a": [
+       "The skin",
+       "الجلد"
+      ]
+     }
+    ]
+   }
+  ],
+  "PE.K.HEALTH.HABITS": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which of these is {category}?",
+     "أيٌّ مما يلي {category}؟"
+    ],
+    "per_group": 3,
+    "groups": {
+     "healthy": {
+      "label": [
+       "a healthy habit",
+       "عادة صحية"
+      ],
+      "members": [
+       [
+        "washing hands before eating",
+        "غسل اليدين قبل الأكل"
+       ],
+       [
+        "brushing teeth every day",
+        "تنظيف الأسنان كل يوم"
+       ],
+       [
+        "going to bed early",
+        "النوم مبكرًا"
+       ]
+      ]
+     },
+     "unhealthy": {
+      "label": [
+       "an unhealthy habit",
+       "عادة غير صحية"
+      ],
+      "members": [
+       [
+        "eating sweets all day",
+        "أكل الحلوى طوال اليوم"
+       ],
+       [
+        "staying up very late",
+        "السهر إلى وقت متأخر جدًا"
+       ],
+       [
+        "sitting in front of a screen all day",
+        "الجلوس أمام الشاشة طوال اليوم"
+       ]
+      ]
+     }
+    }
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "When should we wash our hands?",
+       "متى يجب أن نغسل أيدينا؟"
+      ],
+      "a": [
+       "Before eating",
+       "قبل الأكل"
+      ],
+      "wrong": [
+       [
+        "Only once a week",
+        "مرة واحدة في الأسبوع فقط"
+       ],
+       [
+        "Never",
+        "أبدًا"
+       ],
+       [
+        "Only on holidays",
+        "في العطلات فقط"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What do we use to wash our hands well?",
+       "بماذا نغسل أيدينا جيدًا؟"
+      ],
+      "a": [
+       "Soap and water",
+       "الماء والصابون"
+      ],
+      "wrong": [
+       [
+        "Only a towel",
+        "المنشفة فقط"
+       ],
+       [
+        "Sand",
+        "الرمل"
+       ],
+       [
+        "Juice",
+        "العصير"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "PE.G1.HEALTH.FOOD": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which of these is {category}?",
+     "أيٌّ مما يلي {category}؟"
+    ],
+    "per_group": 4,
+    "groups": {
+     "everyday": {
+      "label": [
+       "a food to eat every day",
+       "طعام نتناوله كل يوم"
+      ],
+      "members": [
+       [
+        "an apple",
+        "تفاحة"
+       ],
+       [
+        "carrots",
+        "الجزر"
+       ],
+       [
+        "milk",
+        "الحليب"
+       ],
+       [
+        "brown bread",
+        "الخبز الأسمر"
+       ]
+      ]
+     },
+     "sometimes": {
+      "label": [
+       "a food to eat only sometimes",
+       "طعام نتناوله أحيانًا فقط"
+      ],
+      "members": [
+       [
+        "candy",
+        "الحلوى"
+       ],
+       [
+        "potato chips",
+        "رقائق البطاطس"
+       ],
+       [
+        "a fizzy drink",
+        "مشروب غازي"
+       ],
+       [
+        "chocolate cake",
+        "كعكة الشوكولاتة"
+       ]
+      ]
+     }
+    }
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Which drink is best for your body every day?",
+       "أيّ مشروب هو الأفضل لجسمك كل يوم؟"
+      ],
+      "a": [
+       "Water",
+       "الماء"
+      ],
+      "wrong": [
+       [
+        "A fizzy drink",
+        "مشروب غازي"
+       ],
+       [
+        "A sugary drink",
+        "مشروب محلّى بالسكر"
+       ],
+       [
+        "An energy drink",
+        "مشروب طاقة"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "PE.G1.SAFE.PLAY": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "What should you wear on your feet for PE?",
+       "ماذا تلبس في قدميك في حصة التربية البدنية؟"
+      ],
+      "a": [
+       "Sports shoes",
+       "حذاء رياضي"
+      ],
+      "wrong": [
+       [
+        "Sandals",
+        "صندل"
+       ],
+       [
+        "Slippers",
+        "شبشب"
+       ],
+       [
+        "Socks only",
+        "جوارب فقط"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The teacher blows the whistle to stop. What do you do?",
+       "صفّر المعلم للتوقف. ماذا تفعل؟"
+      ],
+      "a": [
+       "Stop and listen",
+       "أتوقف وأستمع"
+      ],
+      "wrong": [
+       [
+        "Keep running",
+        "أستمر في الركض"
+       ],
+       [
+        "Shout loudly",
+        "أصرخ بصوت عالٍ"
+       ],
+       [
+        "Kick the ball away",
+        "أركل الكرة بعيدًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A friend falls and hurts a knee. What should you do first?",
+       "وقع صديقك وجُرحت ركبته. ماذا تفعل أولًا؟"
+      ],
+      "a": [
+       "Tell the teacher",
+       "أخبر المعلم"
+      ],
+      "wrong": [
+       [
+        "Laugh",
+        "أضحك"
+       ],
+       [
+        "Keep playing",
+        "أكمل اللعب"
+       ],
+       [
+        "Pull the friend up fast by the arm",
+        "أشدّ صديقي من ذراعه بسرعة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Before you start running in a game, you check that…",
+       "قبل أن تبدأ الركض في اللعبة، تتأكد أن…"
+      ],
+      "a": [
+       "there is space around you",
+       "حولك مساحة كافية"
+      ],
+      "wrong": [
+       [
+        "your eyes are closed",
+        "عينيك مغمضتان"
+       ],
+       [
+        "your shoelaces are untied",
+        "رباط حذائك مفكوك"
+       ],
+       [
+        "the floor is wet",
+        "الأرض مبللة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "It is very hot and sunny outside. What helps keep you safe when you play?",
+       "الجو حار ومشمس جدًا. ما الذي يحميك عندما تلعب في الخارج؟"
+      ],
+      "a": [
+       "A hat and water",
+       "قبعة وماء"
+      ],
+      "wrong": [
+       [
+        "A thick coat",
+        "معطف سميك"
+       ],
+       [
+        "Playing without a break",
+        "اللعب بلا استراحة"
+       ],
+       [
+        "Not drinking anything",
+        "عدم شرب أي شيء"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Where do you put the balls after the lesson?",
+       "أين تضع الكرات بعد الحصة؟"
+      ],
+      "a": [
+       "Back in their place",
+       "في مكانها المخصص"
+      ],
+      "wrong": [
+       [
+        "On the floor where people walk",
+        "على الأرض حيث يمشي الناس"
+       ],
+       [
+        "On the stairs",
+        "على الدرج"
+       ],
+       [
+        "Outside the school gate",
+        "خارج بوابة المدرسة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Your shoelace comes untied during PE. What should you do?",
+       "انفكّ رباط حذائك أثناء الحصة. ماذا تفعل؟"
+      ],
+      "a": [
+       "Stop and tie it",
+       "أتوقف وأربطه"
+      ],
+      "wrong": [
+       [
+        "Keep running fast",
+        "أستمر في الركض بسرعة"
+       ],
+       [
+        "Throw the shoe away",
+        "أرمي الحذاء بعيدًا"
+       ],
+       [
+        "Play with one shoe",
+        "ألعب بحذاء واحد"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "PE.G2.MOVE.LOCOMOTOR": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which of these is {category}?",
+     "أيٌّ مما يلي {category}؟"
+    ],
+    "per_group": 4,
+    "groups": {
+     "travel": {
+      "label": [
+       "a movement that takes you from place to place",
+       "حركة تنقلك من مكان إلى آخر"
+      ],
+      "members": [
+       [
+        "running",
+        "الركض"
+       ],
+       [
+        "walking",
+        "المشي"
+       ],
+       [
+        "hopping forward",
+        "الحَجْل إلى الأمام"
+       ],
+       [
+        "sliding sideways",
+        "الانزلاق الجانبي"
+       ]
+      ]
+     },
+     "spot": {
+      "label": [
+       "a movement done on the spot",
+       "حركة تؤدّى في المكان نفسه"
+      ],
+      "members": [
+       [
+        "stretching your arms up",
+        "مدّ الذراعين إلى الأعلى"
+       ],
+       [
+        "twisting your body",
+        "لفّ الجذع"
+       ],
+       [
+        "bending your knees",
+        "ثني الركبتين"
+       ],
+       [
+        "balancing on one foot",
+        "التوازن على قدم واحدة"
+       ]
+      ]
+     }
+    }
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Which movement takes off and lands on the same foot, again and again?",
+       "أيّ حركة يكون فيها الارتقاء والهبوط على القدم نفسها مرة بعد مرة؟"
+      ],
+      "a": [
+       "Hopping",
+       "الحَجْل"
+      ],
+      "wrong": [
+       [
+        "Jumping with two feet together",
+        "القفز بالقدمين معًا"
+       ],
+       [
+        "Walking",
+        "المشي"
+       ],
+       [
+        "Rolling",
+        "الدحرجة"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "PE.G2.HEALTH.WATER": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Why do we sweat when we run a lot?",
+       "لماذا نتعرّق عندما نركض كثيرًا؟"
+      ],
+      "a": [
+       "To cool the body down",
+       "ليبرد الجسم"
+      ],
+      "wrong": [
+       [
+        "To make the body warmer",
+        "ليسخن الجسم أكثر"
+       ],
+       [
+        "To grow taller",
+        "لنزداد طولًا"
+       ],
+       [
+        "To feel hungry",
+        "لنشعر بالجوع"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "When should you drink water in PE?",
+       "متى تشرب الماء في حصة التربية البدنية؟"
+      ],
+      "a": [
+       "Before, during and after exercise",
+       "قبل التمرين وأثناءه وبعده"
+      ],
+      "wrong": [
+       [
+        "Only at the end of the day",
+        "في نهاية اليوم فقط"
+       ],
+       [
+        "Never during sport",
+        "لا نشرب أبدًا أثناء الرياضة"
+       ],
+       [
+        "Only before going to sleep",
+        "قبل النوم فقط"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which is a sign that your body needs water?",
+       "أيٌّ مما يلي علامة على أن جسمك يحتاج إلى الماء؟"
+      ],
+      "a": [
+       "Feeling thirsty",
+       "الشعور بالعطش"
+      ],
+      "wrong": [
+       [
+        "Feeling full",
+        "الشعور بالشبع"
+       ],
+       [
+        "Having clean hands",
+        "نظافة اليدين"
+       ],
+       [
+        "Laughing",
+        "الضحك"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which is the best drink after playing outside?",
+       "ما أفضل مشروب بعد اللعب في الخارج؟"
+      ],
+      "a": [
+       "Water",
+       "الماء"
+      ],
+      "wrong": [
+       [
+        "A fizzy drink",
+        "مشروب غازي"
+       ],
+       [
+        "Strong tea",
+        "شاي ثقيل"
+       ],
+       [
+        "A sugary drink",
+        "مشروب محلّى بالسكر"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Why does your body need sleep?",
+       "لماذا يحتاج جسمك إلى النوم؟"
+      ],
+      "a": [
+       "To rest and grow",
+       "ليرتاح وينمو"
+      ],
+      "wrong": [
+       [
+        "To get hungry",
+        "ليجوع"
+       ],
+       [
+        "To get dirty",
+        "ليتّسخ"
+       ],
+       [
+        "To become weaker",
+        "ليضعف"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which helps you sleep well?",
+       "ما الذي يساعدك على النوم جيدًا؟"
+      ],
+      "a": [
+       "Going to bed at the same time each night",
+       "النوم في الوقت نفسه كل ليلة"
+      ],
+      "wrong": [
+       [
+        "Playing video games in bed",
+        "اللعب بالألعاب الإلكترونية في السرير"
+       ],
+       [
+        "Having a fizzy drink at night",
+        "شرب مشروب غازي ليلًا"
+       ],
+       [
+        "Eating a big meal just before bed",
+        "تناول وجبة كبيرة قبل النوم مباشرة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "About how many hours should a child your age sleep each night?",
+       "كم ساعة تقريبًا يجب أن ينام طفل في عمرك كل ليلة؟"
+      ],
+      "a": [
+       "9 to 12 hours",
+       "من 9 إلى 12 ساعة"
+      ],
+      "wrong": [
+       [
+        "3 to 4 hours",
+        "من 3 إلى 4 ساعات"
+       ],
+       [
+        "5 to 6 hours",
+        "من 5 إلى 6 ساعات"
+       ],
+       [
+        "15 to 18 hours",
+        "من 15 إلى 18 ساعة"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "PE.G3.HEALTH.FOODGROUPS": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which of these foods is {category}?",
+     "أيٌّ من هذه الأطعمة {category}؟"
+    ],
+    "per_group": 2,
+    "groups": {
+     "fruit": {
+      "label": [
+       "in the fruit group",
+       "من مجموعة الفواكه"
+      ],
+      "members": [
+       [
+        "an orange",
+        "برتقالة"
+       ],
+       [
+        "grapes",
+        "العنب"
+       ]
+      ]
+     },
+     "veg": {
+      "label": [
+       "in the vegetable group",
+       "من مجموعة الخضروات"
+      ],
+      "members": [
+       [
+        "broccoli",
+        "البروكلي"
+       ],
+       [
+        "spinach",
+        "السبانخ"
+       ]
+      ]
+     },
+     "grain": {
+      "label": [
+       "in the grains group",
+       "من مجموعة الحبوب"
+      ],
+      "members": [
+       [
+        "rice",
+        "الأرز"
+       ],
+       [
+        "bread",
+        "الخبز"
+       ]
+      ]
+     },
+     "protein": {
+      "label": [
+       "in the protein group",
+       "من مجموعة البروتينات"
+      ],
+      "members": [
+       [
+        "fish",
+        "السمك"
+       ],
+       [
+        "eggs",
+        "البيض"
+       ]
+      ]
+     },
+     "dairy": {
+      "label": [
+       "in the dairy group",
+       "من مجموعة الألبان"
+      ],
+      "members": [
+       [
+        "yogurt",
+        "اللبن الزبادي"
+       ],
+       [
+        "cheese",
+        "الجبن"
+       ]
+      ]
+     }
+    }
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "On a healthy plate, about how much should be fruit and vegetables?",
+       "في الطبق الصحي، ما الجزء الذي يجب أن تشغله الفواكه والخضروات تقريبًا؟"
+      ],
+      "a": [
+       "About half",
+       "النصف تقريبًا"
+      ],
+      "wrong": [
+       [
+        "None of the plate",
+        "لا شيء من الطبق"
+       ],
+       [
+        "About one tenth",
+        "العُشر تقريبًا"
+       ],
+       [
+        "The whole plate",
+        "الطبق كله"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "PE.G3.FIT.WARMUP": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Why do we warm up before exercise?",
+       "لماذا نقوم بالإحماء قبل التمرين؟"
+      ],
+      "a": [
+       "To prepare the muscles and lower the risk of injury",
+       "لتهيئة العضلات وتقليل خطر الإصابة"
+      ],
+      "wrong": [
+       [
+        "To make the muscles cold",
+        "لتبريد العضلات"
+       ],
+       [
+        "To feel tired before the game",
+        "لنشعر بالتعب قبل اللعب"
+       ],
+       [
+        "To finish the lesson faster",
+        "لننهي الحصة أسرع"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which activity is a good start to a warm-up?",
+       "أيّ نشاط يُعدّ بداية جيدة للإحماء؟"
+      ],
+      "a": [
+       "Light jogging",
+       "الجري الخفيف"
+      ],
+      "wrong": [
+       [
+        "A full-speed sprint race",
+        "سباق عَدْو بأقصى سرعة"
+       ],
+       [
+        "Lying down to rest",
+        "الاستلقاء للراحة"
+       ],
+       [
+        "Lifting the heaviest weight",
+        "رفع أثقل وزن"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What happens to your heart during a warm-up?",
+       "ماذا يحدث لقلبك أثناء الإحماء؟"
+      ],
+      "a": [
+       "It beats a little faster",
+       "ينبض أسرع قليلًا"
+      ],
+      "wrong": [
+       [
+        "It stops",
+        "يتوقف"
+       ],
+       [
+        "It beats much slower",
+        "ينبض أبطأ بكثير"
+       ],
+       [
+        "It does not change at all",
+        "لا يتغير أبدًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "When do we do a cool-down?",
+       "متى نقوم بالتهدئة؟"
+      ],
+      "a": [
+       "At the end of exercise",
+       "في نهاية التمرين"
+      ],
+      "wrong": [
+       [
+        "Before the warm-up",
+        "قبل الإحماء"
+       ],
+       [
+        "In the middle of a race",
+        "في منتصف السباق"
+       ],
+       [
+        "Only when we are ill",
+        "عندما نمرض فقط"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which is a good cool-down activity?",
+       "أيّ نشاط مناسب للتهدئة؟"
+      ],
+      "a": [
+       "Slow walking and gentle stretching",
+       "المشي البطيء والإطالة الخفيفة"
+      ],
+      "wrong": [
+       [
+        "Sprinting",
+        "العَدْو السريع"
+       ],
+       [
+        "Jumping as high as possible",
+        "القفز بأقصى ارتفاع"
+       ],
+       [
+        "A tug of war",
+        "شدّ الحبل"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A cool-down helps your heartbeat to…",
+       "تساعد التهدئة نبضات قلبك على…"
+      ],
+      "a": [
+       "slow down gradually",
+       "التباطؤ تدريجيًا"
+      ],
+      "wrong": [
+       [
+        "speed up quickly",
+        "التسارع بسرعة"
+       ],
+       [
+        "stop",
+        "التوقف"
+       ],
+       [
+        "stay very fast",
+        "البقاء سريعة جدًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How should a stretch feel?",
+       "بماذا يجب أن تشعر أثناء الإطالة؟"
+      ],
+      "a": [
+       "A gentle pull with no pain",
+       "بشدّ خفيف دون ألم"
+      ],
+      "wrong": [
+       [
+        "Sharp pain",
+        "بألم حادّ"
+       ],
+       [
+        "Dizziness",
+        "بالدوار"
+       ],
+       [
+        "Burning pain",
+        "بألم حارق"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "PE.G3.FIT.HEART": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "What happens to your heartbeat when you run fast?",
+       "ماذا يحدث لنبض قلبك عندما تركض بسرعة؟"
+      ],
+      "a": [
+       "It gets faster",
+       "يصبح أسرع"
+      ],
+      "wrong": [
+       [
+        "It gets slower",
+        "يصبح أبطأ"
+       ],
+       [
+        "It stops",
+        "يتوقف"
+       ],
+       [
+        "It stays the same",
+        "يبقى كما هو"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What happens to your breathing when you exercise hard?",
+       "ماذا يحدث لتنفسك عندما تتمرن بجهد كبير؟"
+      ],
+      "a": [
+       "It gets faster and deeper",
+       "يصبح أسرع وأعمق"
+      ],
+      "wrong": [
+       [
+        "It stops",
+        "يتوقف"
+       ],
+       [
+        "It gets slower",
+        "يصبح أبطأ"
+       ],
+       [
+        "It does not change",
+        "لا يتغير"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Why does the heart beat faster during exercise?",
+       "لماذا ينبض القلب أسرع أثناء التمرين؟"
+      ],
+      "a": [
+       "To send more blood and oxygen to the muscles",
+       "ليرسل مزيدًا من الدم والأكسجين إلى العضلات"
+      ],
+      "wrong": [
+       [
+        "To make the muscles colder",
+        "ليبرّد العضلات"
+       ],
+       [
+        "To help us fall asleep",
+        "ليساعدنا على النوم"
+       ],
+       [
+        "To stop us sweating",
+        "ليمنعنا من التعرّق"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Where can you easily feel your pulse?",
+       "أين يمكنك أن تتحسس نبضك بسهولة؟"
+      ],
+      "a": [
+       "On the wrist",
+       "عند الرسغ"
+      ],
+      "wrong": [
+       [
+        "On a fingernail",
+        "على الظفر"
+       ],
+       [
+        "In the hair",
+        "في الشعر"
+       ],
+       [
+        "On a tooth",
+        "على السنّ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which organ pumps blood around the body?",
+       "أيّ عضو يضخّ الدم إلى أنحاء الجسم؟"
+      ],
+      "a": [
+       "The heart",
+       "القلب"
+      ],
+      "wrong": [
+       [
+        "The lungs",
+        "الرئتان"
+       ],
+       [
+        "The stomach",
+        "المعدة"
+       ],
+       [
+        "The brain",
+        "الدماغ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which organs take in air when we breathe?",
+       "أيّ الأعضاء تستقبل الهواء عندما نتنفس؟"
+      ],
+      "a": [
+       "The lungs",
+       "الرئتان"
+      ],
+      "wrong": [
+       [
+        "The heart",
+        "القلب"
+       ],
+       [
+        "The stomach",
+        "المعدة"
+       ],
+       [
+        "The bones",
+        "العظام"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "After you stop exercising and rest, your heartbeat…",
+       "بعد أن تتوقف عن التمرين وترتاح، فإن نبض قلبك…"
+      ],
+      "a": [
+       "slowly goes back to normal",
+       "يعود تدريجيًا إلى طبيعته"
+      ],
+      "wrong": [
+       [
+        "keeps getting faster",
+        "يستمر في التسارع"
+       ],
+       [
+        "stops",
+        "يتوقف"
+       ],
+       [
+        "stays fast all day",
+        "يبقى سريعًا طوال اليوم"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "PE.G4.FIT.COMPONENTS": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which activity mainly builds {category}?",
+     "أيّ نشاط ينمّي أساسًا {category}؟"
+    ],
+    "per_group": 2,
+    "groups": {
+     "endurance": {
+      "label": [
+       "endurance (keeping going for a long time)",
+       "التحمّل (الاستمرار مدة طويلة)"
+      ],
+      "members": [
+       [
+        "a long, steady run",
+        "الجري مسافة طويلة بإيقاع ثابت"
+       ],
+       [
+        "cycling a long way at an easy pace",
+        "ركوب الدراجة مسافة طويلة بإيقاع سهل"
+       ]
+      ]
+     },
+     "strength": {
+      "label": [
+       "muscle strength",
+       "القوة العضلية"
+      ],
+      "members": [
+       [
+        "push-ups",
+        "تمرين الضغط"
+       ],
+       [
+        "climbing a rope",
+        "تسلّق الحبل"
+       ]
+      ]
+     },
+     "flexibility": {
+      "label": [
+       "flexibility",
+       "المرونة"
+      ],
+      "members": [
+       [
+        "reaching for your toes with straight legs",
+        "لمس أصابع القدمين مع فرد الساقين"
+       ],
+       [
+        "gentle stretching",
+        "تمارين الإطالة الخفيفة"
+       ]
+      ]
+     },
+     "speed": {
+      "label": [
+       "speed",
+       "السرعة"
+      ],
+      "members": [
+       [
+        "a 30-metre sprint",
+        "عَدْو 30 مترًا"
+       ],
+       [
+        "racing a friend over a short distance",
+        "مسابقة صديق في الركض لمسافة قصيرة"
+       ]
+      ]
+     }
+    }
+   }
+  ],
+  "PE.G4.HEALTH.HYGIENE": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "How many times a day should you brush your teeth?",
+       "كم مرة في اليوم يجب أن تنظّف أسنانك؟"
+      ],
+      "a": [
+       "At least twice",
+       "مرتان على الأقل"
+      ],
+      "wrong": [
+       [
+        "Once a week",
+        "مرة في الأسبوع"
+       ],
+       [
+        "Once a month",
+        "مرة في الشهر"
+       ],
+       [
+        "Only before a party",
+        "قبل الحفلات فقط"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "For how long should you wash your hands with soap?",
+       "كم من الوقت يجب أن تغسل يديك بالصابون؟"
+      ],
+      "a": [
+       "At least 20 seconds",
+       "20 ثانية على الأقل"
+      ],
+      "wrong": [
+       [
+        "2 seconds",
+        "ثانيتان"
+       ],
+       [
+        "5 seconds",
+        "5 ثوانٍ"
+       ],
+       [
+        "1 second",
+        "ثانية واحدة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is best for hygiene after a PE lesson?",
+       "ما الأفضل للنظافة بعد حصة التربية البدنية؟"
+      ],
+      "a": [
+       "Washing and changing out of sweaty clothes",
+       "الاغتسال وتبديل الملابس المبللة بالعرق"
+      ],
+      "wrong": [
+       [
+        "Keeping sweaty clothes on all day",
+        "إبقاء الملابس المتعرقة طوال اليوم"
+       ],
+       [
+        "Sharing a towel with friends",
+        "مشاركة المنشفة مع الأصدقاء"
+       ],
+       [
+        "Spraying perfume instead of washing",
+        "رشّ العطر بدلًا من الاغتسال"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Why should you not share your water bottle or towel?",
+       "لماذا لا يجب أن تشارك غيرك قارورة الماء أو المنشفة؟"
+      ],
+      "a": [
+       "Germs can spread",
+       "لأن الجراثيم قد تنتقل"
+      ],
+      "wrong": [
+       [
+        "It makes the water cold",
+        "لأن ذلك يبرّد الماء"
+       ],
+       [
+        "It is against the rules of football",
+        "لأن ذلك مخالف لقوانين كرة القدم"
+       ],
+       [
+        "It makes you taller",
+        "لأن ذلك يجعلك أطول"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "When you sneeze, what should you do?",
+       "ماذا تفعل عندما تعطس؟"
+      ],
+      "a": [
+       "Cover your mouth and nose with a tissue or your elbow",
+       "أغطي فمي وأنفي بمنديل أو بثني المرفق"
+      ],
+      "wrong": [
+       [
+        "Sneeze into your hands and then touch the door",
+        "أعطس في يديّ ثم ألمس الباب"
+       ],
+       [
+        "Sneeze towards a friend",
+        "أعطس نحو صديقي"
+       ],
+       [
+        "Sneeze without covering anything",
+        "أعطس دون أن أغطي شيئًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Why is it good to keep fingernails short and clean?",
+       "لماذا يُستحسن أن تكون الأظافر قصيرة ونظيفة؟"
+      ],
+      "a": [
+       "Germs collect under long, dirty nails",
+       "لأن الجراثيم تتجمع تحت الأظافر الطويلة المتسخة"
+      ],
+      "wrong": [
+       [
+        "Short nails make you taller",
+        "لأن الأظافر القصيرة تجعلك أطول"
+       ],
+       [
+        "Long nails keep your hands warm",
+        "لأن الأظافر الطويلة تدفئ اليدين"
+       ],
+       [
+        "Dirty nails make you stronger",
+        "لأن الأظافر المتسخة تجعلك أقوى"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which habit before bed helps you sleep well?",
+       "أيّ عادة قبل النوم تساعدك على النوم جيدًا؟"
+      ],
+      "a": [
+       "Turning off screens a while before sleeping",
+       "إطفاء الشاشات قبل النوم بمدة"
+      ],
+      "wrong": [
+       [
+        "Watching videos in bed until late",
+        "مشاهدة المقاطع في السرير حتى وقت متأخر"
+       ],
+       [
+        "Having an energy drink",
+        "شرب مشروب طاقة"
+       ],
+       [
+        "Eating lots of sweets",
+        "أكل الكثير من الحلوى"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "PE.G4.SPORT.FAIRPLAY": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which of these is {category}?",
+     "أيٌّ مما يلي {category}؟"
+    ],
+    "per_group": 3,
+    "groups": {
+     "fair": {
+      "label": [
+       "an example of fair play",
+       "مثال على اللعب النظيف"
+      ],
+      "members": [
+       [
+        "shaking hands with the other team after the game",
+        "مصافحة الفريق الآخر بعد المباراة"
+       ],
+       [
+        "helping up a player who has fallen",
+        "مساعدة لاعب سقط على النهوض"
+       ],
+       [
+        "accepting the referee's decision",
+        "تقبّل قرار الحكم"
+       ]
+      ]
+     },
+     "unfair": {
+      "label": [
+       "an example of unfair play",
+       "مثال على اللعب غير النظيف"
+      ],
+      "members": [
+       [
+        "arguing angrily with the referee",
+        "الجدال بغضب مع الحكم"
+       ],
+       [
+        "pretending to be hurt to win a free kick",
+        "التظاهر بالإصابة للحصول على ركلة حرة"
+       ],
+       [
+        "laughing at a player who makes a mistake",
+        "السخرية من لاعب أخطأ"
+       ]
+      ]
+     }
+    }
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Your team loses a match. Which shows good sportsmanship?",
+       "خسر فريقك المباراة. أيّ تصرف يدل على الروح الرياضية؟"
+      ],
+      "a": [
+       "Congratulating the winners",
+       "تهنئة الفريق الفائز"
+      ],
+      "wrong": [
+       [
+        "Refusing to shake hands",
+        "رفض المصافحة"
+       ],
+       [
+        "Blaming your teammates",
+        "لوم زملائك في الفريق"
+       ],
+       [
+        "Throwing the ball away angrily",
+        "رمي الكرة بغضب"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A teammate is not very good at catching. What should you do?",
+       "أحد زملائك في الفريق لا يجيد التقاط الكرة. ماذا تفعل؟"
+      ],
+      "a": [
+       "Encourage them and keep passing to them",
+       "أشجّعه وأستمر في التمرير إليه"
+      ],
+      "wrong": [
+       [
+        "Never pass to them",
+        "لا أمرّر إليه أبدًا"
+       ],
+       [
+        "Shout at them",
+        "أصرخ عليه"
+       ],
+       [
+        "Tell them to leave the team",
+        "أطلب منه ترك الفريق"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "PE.G5.HEALTH.NUTRIENTS": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Which nutrient is the body's main source of energy?",
+       "أيّ عنصر غذائي هو المصدر الرئيس للطاقة في الجسم؟"
+      ],
+      "a": [
+       "Carbohydrates",
+       "الكربوهيدرات"
+      ],
+      "wrong": [
+       [
+        "Vitamins",
+        "الفيتامينات"
+       ],
+       [
+        "Fibre",
+        "الألياف"
+       ],
+       [
+        "Water",
+        "الماء"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which nutrient helps the body grow and repair muscles?",
+       "أيّ عنصر غذائي يساعد الجسم على النمو وبناء العضلات وإصلاحها؟"
+      ],
+      "a": [
+       "Protein",
+       "البروتين"
+      ],
+      "wrong": [
+       [
+        "Sugar",
+        "السكر"
+       ],
+       [
+        "Fibre",
+        "الألياف"
+       ],
+       [
+        "Water",
+        "الماء"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which mineral helps build strong bones and teeth?",
+       "أيّ معدن يساعد على بناء عظام وأسنان قوية؟"
+      ],
+      "a": [
+       "Calcium",
+       "الكالسيوم"
+      ],
+      "wrong": [
+       [
+        "Iron",
+        "الحديد"
+       ],
+       [
+        "Sodium",
+        "الصوديوم"
+       ],
+       [
+        "Iodine",
+        "اليود"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which mineral helps the blood carry oxygen?",
+       "أيّ معدن يساعد الدم على نقل الأكسجين؟"
+      ],
+      "a": [
+       "Iron",
+       "الحديد"
+      ],
+      "wrong": [
+       [
+        "Calcium",
+        "الكالسيوم"
+       ],
+       [
+        "Sodium",
+        "الصوديوم"
+       ],
+       [
+        "Iodine",
+        "اليود"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which food is a good source of protein?",
+       "أيّ طعام مصدر جيد للبروتين؟"
+      ],
+      "a": [
+       "Eggs",
+       "البيض"
+      ],
+      "wrong": [
+       [
+        "Apples",
+        "التفاح"
+       ],
+       [
+        "Sugar",
+        "السكر"
+       ],
+       [
+        "Lettuce",
+        "الخس"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which food is rich in carbohydrates?",
+       "أيّ طعام غني بالكربوهيدرات؟"
+      ],
+      "a": [
+       "Rice",
+       "الأرز"
+      ],
+      "wrong": [
+       [
+        "Fish",
+        "السمك"
+       ],
+       [
+        "Eggs",
+        "البيض"
+       ],
+       [
+        "Cheese",
+        "الجبن"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Fibre helps the body to…",
+       "تساعد الألياف الجسم على…"
+      ],
+      "a": [
+       "digest food well",
+       "هضم الطعام جيدًا"
+      ],
+      "wrong": [
+       [
+        "see in the dark",
+        "الرؤية في الظلام"
+       ],
+       [
+        "build strong bones",
+        "بناء عظام قوية"
+       ],
+       [
+        "carry oxygen",
+        "نقل الأكسجين"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Eating too much salt over a long time can raise your…",
+       "الإكثار من الملح مدة طويلة قد يرفع…"
+      ],
+      "a": [
+       "blood pressure",
+       "ضغط الدم"
+      ],
+      "wrong": [
+       [
+        "height",
+        "الطول"
+       ],
+       [
+        "number of teeth",
+        "عدد الأسنان"
+       ],
+       [
+        "body temperature",
+        "درجة حرارة الجسم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which food is rich in vitamin C?",
+       "أيّ طعام غني بفيتامين C؟"
+      ],
+      "a": [
+       "Oranges",
+       "البرتقال"
+      ],
+      "wrong": [
+       [
+        "Bread",
+        "الخبز"
+       ],
+       [
+        "Butter",
+        "الزبدة"
+       ],
+       [
+        "Rice",
+        "الأرز"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "PE.G5.SPORT.FOOTBALL": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "In a full football match, how many players does each team have on the pitch?",
+       "في مباراة كرة قدم كاملة، كم لاعبًا لكل فريق داخل الملعب؟"
+      ],
+      "a": [
+       "11 players",
+       "11 لاعبًا"
+      ],
+      "wrong": [
+       [
+        "5 players",
+        "5 لاعبين"
+       ],
+       [
+        "7 players",
+        "7 لاعبين"
+       ],
+       [
+        "9 players",
+        "9 لاعبين"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How long is each half of a full football match?",
+       "كم مدة كل شوط في مباراة كرة قدم كاملة؟"
+      ],
+      "a": [
+       "45 minutes",
+       "45 دقيقة"
+      ],
+      "wrong": [
+       [
+        "30 minutes",
+        "30 دقيقة"
+       ],
+       [
+        "40 minutes",
+        "40 دقيقة"
+       ],
+       [
+        "60 minutes",
+        "60 دقيقة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which player may handle the ball inside their own penalty area?",
+       "أيّ لاعب يحق له لمس الكرة بيده داخل منطقة جزاء فريقه؟"
+      ],
+      "a": [
+       "The goalkeeper",
+       "حارس المرمى"
+      ],
+      "wrong": [
+       [
+        "The captain",
+        "قائد الفريق"
+       ],
+       [
+        "Any defender",
+        "أي مدافع"
+       ],
+       [
+        "The striker",
+        "المهاجم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How is the ball put back into play after it goes over the touchline (side line)?",
+       "كيف تُستأنف اللعبة بعد خروج الكرة من خط التماس (الخط الجانبي)؟"
+      ],
+      "a": [
+       "A throw-in with both hands",
+       "رمية تماس باليدين"
+      ],
+      "wrong": [
+       [
+        "A corner kick",
+        "ركلة ركنية"
+       ],
+       [
+        "A penalty kick",
+        "ركلة جزاء"
+       ],
+       [
+        "A goal kick",
+        "ركلة مرمى"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What does a red card mean?",
+       "ماذا تعني البطاقة الحمراء؟"
+      ],
+      "a": [
+       "The player is sent off",
+       "طرد اللاعب"
+      ],
+      "wrong": [
+       [
+        "The player gets a warning only",
+        "إنذار اللاعب فقط"
+       ],
+       [
+        "A goal is scored",
+        "تسجيل هدف"
+       ],
+       [
+        "The half is over",
+        "انتهاء الشوط"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A defender kicks the ball over their own goal line, outside the goal. What does the attacking team get?",
+       "ركل مدافع الكرة فخرجت من خط مرمى فريقه خارج المرمى. ماذا يحتسب للفريق المهاجم؟"
+      ],
+      "a": [
+       "A corner kick",
+       "ركلة ركنية"
+      ],
+      "wrong": [
+       [
+        "A goal kick",
+        "ركلة مرمى"
+       ],
+       [
+        "A throw-in",
+        "رمية تماس"
+       ],
+       [
+        "A penalty kick",
+        "ركلة جزاء"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How is play restarted after a goal is scored?",
+       "كيف يُستأنف اللعب بعد تسجيل هدف؟"
+      ],
+      "a": [
+       "A kick-off from the centre mark",
+       "ضربة بداية من نقطة المنتصف"
+      ],
+      "wrong": [
+       [
+        "A throw-in",
+        "رمية تماس"
+       ],
+       [
+        "A corner kick",
+        "ركلة ركنية"
+       ],
+       [
+        "A goal kick",
+        "ركلة مرمى"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What does a yellow card mean?",
+       "ماذا تعني البطاقة الصفراء؟"
+      ],
+      "a": [
+       "A caution (warning) for the player",
+       "إنذار للاعب"
+      ],
+      "wrong": [
+       [
+        "The player is sent off",
+        "طرد اللاعب"
+       ],
+       [
+        "The match is over",
+        "انتهاء المباراة"
+       ],
+       [
+        "A penalty kick is given",
+        "احتساب ركلة جزاء"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "PE.G5.SPORT.BASKETBALL": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "How many players from each team are on the basketball court at one time?",
+       "كم لاعبًا من كل فريق يوجد في ملعب كرة السلة في الوقت نفسه؟"
+      ],
+      "a": [
+       "5 players",
+       "5 لاعبين"
+      ],
+      "wrong": [
+       [
+        "6 players",
+        "6 لاعبين"
+       ],
+       [
+        "7 players",
+        "7 لاعبين"
+       ],
+       [
+        "11 players",
+        "11 لاعبًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How many points is a basket worth when it is shot from beyond the three-point line?",
+       "كم نقطة تُحتسب للتصويبة الناجحة من خارج خط الثلاث نقاط؟"
+      ],
+      "a": [
+       "3 points",
+       "3 نقاط"
+      ],
+      "wrong": [
+       [
+        "1 point",
+        "نقطة واحدة"
+       ],
+       [
+        "2 points",
+        "نقطتان"
+       ],
+       [
+        "4 points",
+        "4 نقاط"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How many points is one successful free throw worth?",
+       "كم نقطة تُحتسب للرمية الحرة الناجحة الواحدة؟"
+      ],
+      "a": [
+       "1 point",
+       "نقطة واحدة"
+      ],
+      "wrong": [
+       [
+        "2 points",
+        "نقطتان"
+       ],
+       [
+        "3 points",
+        "3 نقاط"
+       ],
+       [
+        "5 points",
+        "5 نقاط"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is it called when a player walks or runs with the ball without dribbling?",
+       "ماذا يسمّى سير اللاعب أو ركضه بالكرة دون تنطيطها؟"
+      ],
+      "a": [
+       "Travelling",
+       "المشي بالكرة"
+      ],
+      "wrong": [
+       [
+        "A rebound",
+        "المتابعة (الارتداد)"
+       ],
+       [
+        "A free throw",
+        "رمية حرة"
+       ],
+       [
+        "A jump ball",
+        "كرة القفز"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A player dribbles, holds the ball with both hands, then dribbles again. This is called…",
+       "نطّط لاعب الكرة ثم أمسكها بيديه ثم عاد إلى تنطيطها. يسمّى ذلك…"
+      ],
+      "a": [
+       "a double dribble",
+       "المحاورة المزدوجة"
+      ],
+      "wrong": [
+       [
+        "a three-pointer",
+        "تصويبة ثلاثية"
+       ],
+       [
+        "a rebound",
+        "المتابعة (الارتداد)"
+       ],
+       [
+        "a pass",
+        "تمريرة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Under FIBA rules, how long is each quarter?",
+       "وفق قوانين الاتحاد الدولي لكرة السلة (FIBA)، كم مدة كل ربع؟"
+      ],
+      "a": [
+       "10 minutes",
+       "10 دقائق"
+      ],
+      "wrong": [
+       [
+        "12 minutes",
+        "12 دقيقة"
+       ],
+       [
+        "15 minutes",
+        "15 دقيقة"
+       ],
+       [
+        "20 minutes",
+        "20 دقيقة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is catching the ball after a missed shot called?",
+       "ماذا يسمّى التقاط الكرة بعد تصويبة فاشلة؟"
+      ],
+      "a": [
+       "A rebound",
+       "المتابعة (الارتداد)"
+      ],
+      "wrong": [
+       [
+        "Travelling",
+        "المشي بالكرة"
+       ],
+       [
+        "A double dribble",
+        "المحاورة المزدوجة"
+       ],
+       [
+        "A free throw",
+        "رمية حرة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Under FIBA rules, how many seconds does a team have to try a shot (the shot clock)?",
+       "وفق قوانين FIBA، كم ثانية يملك الفريق لمحاولة التصويب (ساعة التصويب)؟"
+      ],
+      "a": [
+       "24 seconds",
+       "24 ثانية"
+      ],
+      "wrong": [
+       [
+        "10 seconds",
+        "10 ثوانٍ"
+       ],
+       [
+        "45 seconds",
+        "45 ثانية"
+       ],
+       [
+        "60 seconds",
+        "60 ثانية"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "PE.G6.SPORT.VOLLEYBALL": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "In indoor volleyball, how many players from each team are on the court?",
+       "في الكرة الطائرة داخل الصالات، كم لاعبًا من كل فريق يوجد في الملعب؟"
+      ],
+      "a": [
+       "6 players",
+       "6 لاعبين"
+      ],
+      "wrong": [
+       [
+        "5 players",
+        "5 لاعبين"
+       ],
+       [
+        "7 players",
+        "7 لاعبين"
+       ],
+       [
+        "11 players",
+        "11 لاعبًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the most times a team may touch the ball before sending it over the net (a block does not count)?",
+       "ما أكبر عدد من اللمسات يحق للفريق قبل إرسال الكرة فوق الشبكة (دون احتساب لمسة حائط الصد)؟"
+      ],
+      "a": [
+       "3 touches",
+       "3 لمسات"
+      ],
+      "wrong": [
+       [
+        "1 touch",
+        "لمسة واحدة"
+       ],
+       [
+        "2 touches",
+        "لمستان"
+       ],
+       [
+        "5 touches",
+        "5 لمسات"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In indoor volleyball, how many points win a set (except a deciding fifth set)?",
+       "في الكرة الطائرة داخل الصالات، كم نقطة يلزم للفوز بالشوط (ما عدا الشوط الخامس الفاصل)؟"
+      ],
+      "a": [
+       "25 points",
+       "25 نقطة"
+      ],
+      "wrong": [
+       [
+        "11 points",
+        "11 نقطة"
+       ],
+       [
+        "21 points",
+        "21 نقطة"
+       ],
+       [
+        "30 points",
+        "30 نقطة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A set is tied at 24–24. What is needed to win it?",
+       "تعادل الفريقان في الشوط بنتيجة 24–24. ما المطلوب للفوز به؟"
+      ],
+      "a": [
+       "A two-point lead",
+       "التقدّم بفارق نقطتين"
+      ],
+      "wrong": [
+       [
+        "Only the next point",
+        "النقطة التالية فقط"
+       ],
+       [
+        "A coin toss",
+        "إجراء القرعة"
+       ],
+       [
+        "Nothing: the team that served first wins",
+        "لا شيء: يفوز الفريق الذي أرسل أولًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What do players do when their team wins back the right to serve?",
+       "ماذا يفعل اللاعبون عندما يستعيد فريقهم حق الإرسال؟"
+      ],
+      "a": [
+       "Rotate one position clockwise",
+       "يدورون مركزًا واحدًا في اتجاه عقارب الساعة"
+      ],
+      "wrong": [
+       [
+        "Rotate one position anticlockwise",
+        "يدورون مركزًا واحدًا عكس اتجاه عقارب الساعة"
+       ],
+       [
+        "Change ends of the court",
+        "يبدّلون نصفي الملعب"
+       ],
+       [
+        "Swap all six players",
+        "يبدّلون اللاعبين الستة جميعًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "May the same player touch the ball twice in a row (not after a block)?",
+       "هل يحق للاعب نفسه لمس الكرة مرتين متتاليتين (في غير حالة حائط الصد)؟"
+      ],
+      "a": [
+       "No, it is a fault (double contact)",
+       "لا، فهذا خطأ (لمس مزدوج)"
+      ],
+      "wrong": [
+       [
+        "Yes, always",
+        "نعم، دائمًا"
+       ],
+       [
+        "Yes, but only the captain",
+        "نعم، للقائد فقط"
+       ],
+       [
+        "Yes, but only on the serve",
+        "نعم، في الإرسال فقط"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which skill starts every rally?",
+       "أيّ مهارة يبدأ بها كل تبادل للكرة؟"
+      ],
+      "a": [
+       "The serve",
+       "الإرسال"
+      ],
+      "wrong": [
+       [
+        "The block",
+        "حائط الصد"
+       ],
+       [
+        "The spike",
+        "الضربة الساحقة"
+       ],
+       [
+        "The dig",
+        "الدفاع عن الملعب"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is a spike?",
+       "ما الضربة الساحقة؟"
+      ],
+      "a": [
+       "A powerful downward hit into the opponents' court",
+       "ضربة قوية نحو الأسفل في ملعب المنافس"
+      ],
+      "wrong": [
+       [
+        "A gentle underarm serve",
+        "إرسال هادئ من أسفل"
+       ],
+       [
+        "A jump at the net to stop the ball",
+        "القفز عند الشبكة لصد الكرة"
+       ],
+       [
+        "Catching the ball",
+        "إمساك الكرة"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "PE.G6.SPORT.ATHLETICS": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which of these is {category}?",
+     "أيٌّ مما يلي {category}؟"
+    ],
+    "per_group": 3,
+    "groups": {
+     "track": {
+      "label": [
+       "a track event",
+       "مسابقة مضمار"
+      ],
+      "members": [
+       [
+        "the 100 metres",
+        "سباق 100 متر"
+       ],
+       [
+        "the 4 × 100 m relay",
+        "سباق التتابع 4 × 100 متر"
+       ],
+       [
+        "the hurdles",
+        "سباق الحواجز"
+       ]
+      ]
+     },
+     "field": {
+      "label": [
+       "a field event",
+       "مسابقة ميدان"
+      ],
+      "members": [
+       [
+        "the long jump",
+        "الوثب الطويل"
+       ],
+       [
+        "the shot put",
+        "دفع الجلّة"
+       ],
+       [
+        "the javelin",
+        "رمي الرمح"
+       ]
+      ]
+     }
+    }
+   },
+   {
+    "kind": "order",
+    "stem": [
+     "In the triple jump, what comes right after {item}?",
+     "في الوثب الثلاثي، ما الذي يأتي مباشرة بعد {item}؟"
+    ],
+    "sequence": [
+     [
+      "the run-up",
+      "الاقتراب (الركض التمهيدي)"
+     ],
+     [
+      "the hop",
+      "الحجلة"
+     ],
+     [
+      "the step",
+      "الخطوة"
+     ],
+     [
+      "the jump",
+      "الوثبة"
+     ],
+     [
+      "the landing in the sand pit",
+      "الهبوط في حفرة الرمل"
+     ]
+    ]
+   }
+  ],
+  "PE.G6.SAFE.FIRSTAID": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Which number do you call for an ambulance in the UAE?",
+       "ما الرقم الذي تتصل به لطلب الإسعاف في دولة الإمارات؟"
+      ],
+      "a": [
+       "998",
+       "998"
+      ],
+      "wrong": [
+       [
+        "999",
+        "999"
+       ],
+       [
+        "997",
+        "997"
+       ],
+       [
+        "911",
+        "911"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A friend has a nosebleed. What should they do?",
+       "أصيب صديقك بنزيف من الأنف. ماذا يفعل؟"
+      ],
+      "a": [
+       "Sit, lean forward and pinch the soft part of the nose",
+       "يجلس وينحني إلى الأمام ويضغط على الجزء اللين من الأنف"
+      ],
+      "wrong": [
+       [
+        "Lie flat on their back",
+        "يستلقي على ظهره"
+       ],
+       [
+        "Tip the head far back",
+        "يميل رأسه كثيرًا إلى الخلف"
+       ],
+       [
+        "Run around to stop it",
+        "يركض حتى يتوقف النزيف"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What should you do first for a small cut that is bleeding?",
+       "ماذا تفعل أولًا لجرح صغير ينزف؟"
+      ],
+      "a": [
+       "Press on it with a clean cloth",
+       "أضغط عليه بقطعة قماش نظيفة"
+      ],
+      "wrong": [
+       [
+        "Rub sand on it",
+        "أضع عليه الرمل"
+       ],
+       [
+        "Leave it open and keep playing",
+        "أتركه مكشوفًا وأواصل اللعب"
+       ],
+       [
+        "Blow on it",
+        "أنفخ عليه"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How should ice be put on an injury?",
+       "كيف يوضع الثلج على الإصابة؟"
+      ],
+      "a": [
+       "Wrapped in a cloth, not straight on the skin",
+       "ملفوفًا بقطعة قماش وليس على الجلد مباشرة"
+      ],
+      "wrong": [
+       [
+        "Straight on the skin for an hour",
+        "مباشرة على الجلد لمدة ساعة"
+       ],
+       [
+        "Rubbed hard on the injury",
+        "بفركه بقوة على الإصابة"
+       ],
+       [
+        "Only a week later",
+        "بعد أسبوع فقط"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A classmate feels dizzy and very hot after playing in the sun. What should you do first?",
+       "شعر زميلك بالدوار وبحرارة شديدة بعد اللعب في الشمس. ماذا تفعل أولًا؟"
+      ],
+      "a": [
+       "Move them to the shade, tell an adult and give sips of water",
+       "أنقله إلى الظل وأبلغ شخصًا بالغًا وأعطيه رشفات من الماء"
+      ],
+      "wrong": [
+       [
+        "Tell them to keep running",
+        "أطلب منه مواصلة الركض"
+       ],
+       [
+        "Give them a hot drink",
+        "أعطيه مشروبًا ساخنًا"
+       ],
+       [
+        "Cover them with a thick blanket",
+        "أغطيه ببطانية سميكة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A player bumps their head hard and feels confused. What should happen?",
+       "اصطدم رأس لاعب بقوة وشعر بالتشوش. ماذا يجب أن يحدث؟"
+      ],
+      "a": [
+       "Stop playing and tell an adult",
+       "يتوقف عن اللعب ويُبلَّغ شخص بالغ"
+      ],
+      "wrong": [
+       [
+        "Keep playing until the end",
+        "يواصل اللعب حتى النهاية"
+       ],
+       [
+        "Rest alone in the changing room",
+        "يرتاح وحده في غرفة الملابس"
+       ],
+       [
+        "Head the ball to test it",
+        "يضرب الكرة برأسه ليجرّب"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "kind": "order",
+    "stem": [
+     "In RICE first aid for a sprain, which step comes right after {item}?",
+     "في طريقة RICE لإسعاف الالتواء، ما الخطوة التي تأتي مباشرة بعد {item}؟"
+    ],
+    "sequence": [
+     [
+      "Rest",
+      "الراحة"
+     ],
+     [
+      "Ice",
+      "الثلج"
+     ],
+     [
+      "Compression",
+      "الضغط (الرباط الضاغط)"
+     ],
+     [
+      "Elevation",
+      "رفع الطرف المصاب"
+     ]
+    ]
+   }
+  ],
+  "PE.G7.FIT.HEARTRATE": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "You count 18 beats in 15 seconds. What is the heart rate per minute?",
+       "عددتَ 18 نبضة في 15 ثانية. كم معدل النبض في الدقيقة؟"
+      ],
+      "a": [
+       "72 beats per minute",
+       "72 نبضة في الدقيقة"
+      ],
+      "wrong": [
+       [
+        "36 beats per minute",
+        "36 نبضة في الدقيقة"
+       ],
+       [
+        "33 beats per minute",
+        "33 نبضة في الدقيقة"
+       ],
+       [
+        "180 beats per minute",
+        "180 نبضة في الدقيقة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "You count 20 beats in 15 seconds. What is the heart rate per minute?",
+       "عددتَ 20 نبضة في 15 ثانية. كم معدل النبض في الدقيقة؟"
+      ],
+      "a": [
+       "80 beats per minute",
+       "80 نبضة في الدقيقة"
+      ],
+      "wrong": [
+       [
+        "40 beats per minute",
+        "40 نبضة في الدقيقة"
+       ],
+       [
+        "35 beats per minute",
+        "35 نبضة في الدقيقة"
+       ],
+       [
+        "200 beats per minute",
+        "200 نبضة في الدقيقة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "You count 45 beats in 30 seconds. What is the heart rate per minute?",
+       "عددتَ 45 نبضة في 30 ثانية. كم معدل النبض في الدقيقة؟"
+      ],
+      "a": [
+       "90 beats per minute",
+       "90 نبضة في الدقيقة"
+      ],
+      "wrong": [
+       [
+        "180 beats per minute",
+        "180 نبضة في الدقيقة"
+       ],
+       [
+        "75 beats per minute",
+        "75 نبضة في الدقيقة"
+       ],
+       [
+        "450 beats per minute",
+        "450 نبضة في الدقيقة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "You count 24 beats in 15 seconds. What is the heart rate per minute?",
+       "عددتَ 24 نبضة في 15 ثانية. كم معدل النبض في الدقيقة؟"
+      ],
+      "a": [
+       "96 beats per minute",
+       "96 نبضة في الدقيقة"
+      ],
+      "wrong": [
+       [
+        "48 beats per minute",
+        "48 نبضة في الدقيقة"
+       ],
+       [
+        "39 beats per minute",
+        "39 نبضة في الدقيقة"
+       ],
+       [
+        "240 beats per minute",
+        "240 نبضة في الدقيقة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Using 220 minus age, what is the estimated maximum heart rate of a 13-year-old?",
+       "باستخدام القاعدة 220 ناقص العمر، كم الحد الأقصى المقدّر لنبض قلب شخص عمره 13 سنة؟"
+      ],
+      "a": [
+       "207 beats per minute",
+       "207 نبضات في الدقيقة"
+      ],
+      "wrong": [
+       [
+        "233 beats per minute",
+        "233 نبضة في الدقيقة"
+       ],
+       [
+        "200 beats per minute",
+        "200 نبضة في الدقيقة"
+       ],
+       [
+        "177 beats per minute",
+        "177 نبضة في الدقيقة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Using 220 minus age, what is the estimated maximum heart rate of a 15-year-old?",
+       "باستخدام القاعدة 220 ناقص العمر، كم الحد الأقصى المقدّر لنبض قلب شخص عمره 15 سنة؟"
+      ],
+      "a": [
+       "205 beats per minute",
+       "205 نبضات في الدقيقة"
+      ],
+      "wrong": [
+       [
+        "235 beats per minute",
+        "235 نبضة في الدقيقة"
+       ],
+       [
+        "200 beats per minute",
+        "200 نبضة في الدقيقة"
+       ],
+       [
+        "175 beats per minute",
+        "175 نبضة في الدقيقة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Where do you find the carotid pulse?",
+       "أين تجد النبض السباتي؟"
+      ],
+      "a": [
+       "On the side of the neck",
+       "على جانب الرقبة"
+      ],
+      "wrong": [
+       [
+        "On the inside of the wrist",
+        "على باطن الرسغ"
+       ],
+       [
+        "On the kneecap",
+        "على الرضفة"
+       ],
+       [
+        "On the elbow bone",
+        "على عظمة المرفق"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which fingers should you use to take a pulse?",
+       "بأيّ أصابع تقيس النبض؟"
+      ],
+      "a": [
+       "The index and middle fingers",
+       "السبابة والوسطى"
+      ],
+      "wrong": [
+       [
+        "The thumb",
+        "الإبهام"
+       ],
+       [
+        "The little finger only",
+        "الخنصر فقط"
+       ],
+       [
+        "The back of the hand",
+        "ظهر اليد"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A typical resting heart rate for a healthy adult is…",
+       "معدل النبض المعتاد في الراحة لشخص بالغ سليم هو…"
+      ],
+      "a": [
+       "60 to 100 beats per minute",
+       "من 60 إلى 100 نبضة في الدقيقة"
+      ],
+      "wrong": [
+       [
+        "20 to 40 beats per minute",
+        "من 20 إلى 40 نبضة في الدقيقة"
+       ],
+       [
+        "150 to 200 beats per minute",
+        "من 150 إلى 200 نبضة في الدقيقة"
+       ],
+       [
+        "200 to 250 beats per minute",
+        "من 200 إلى 250 نبضة في الدقيقة"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "PE.G7.FIT.FITT": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which part of an exercise plan describes {category}?",
+     "أيّ جزء من خطة التمرين يصف {category}؟"
+    ],
+    "per_group": 2,
+    "groups": {
+     "f": {
+      "label": [
+       "frequency (how often)",
+       "التكرار (كم مرة)"
+      ],
+      "members": [
+       [
+        "3 times a week",
+        "3 مرات في الأسبوع"
+       ],
+       [
+        "every day after school",
+        "كل يوم بعد المدرسة"
+       ]
+      ]
+     },
+     "i": {
+      "label": [
+       "intensity (how hard)",
+       "الشدة (مدى الصعوبة)"
+      ],
+      "members": [
+       [
+        "at 70% of maximum heart rate",
+        "عند 70% من الحد الأقصى لنبض القلب"
+       ],
+       [
+        "hard enough to talk but not sing",
+        "بجهد يسمح بالكلام لا بالغناء"
+       ]
+      ]
+     },
+     "t": {
+      "label": [
+       "time (how long)",
+       "الزمن (المدة)"
+      ],
+      "members": [
+       [
+        "for 30 minutes",
+        "لمدة 30 دقيقة"
+       ],
+       [
+        "for one hour",
+        "لمدة ساعة واحدة"
+       ]
+      ]
+     },
+     "type": {
+      "label": [
+       "type (which activity)",
+       "النوع (أيّ نشاط)"
+      ],
+      "members": [
+       [
+        "swimming",
+        "السباحة"
+       ],
+       [
+        "cycling",
+        "ركوب الدراجة"
+       ]
+      ]
+     }
+    }
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "What does the last T in FITT stand for?",
+       "إلامَ يرمز الحرف T الأخير في FITT؟"
+      ],
+      "a": [
+       "Type",
+       "النوع"
+      ],
+      "wrong": [
+       [
+        "Team",
+        "الفريق"
+       ],
+       [
+        "Temperature",
+        "درجة الحرارة"
+       ],
+       [
+        "Target",
+        "الهدف"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "PE.G7.SPORT.HANDBALL": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "In handball, how many players per team are on the court, including the goalkeeper?",
+       "في كرة اليد، كم لاعبًا لكل فريق في الملعب بمن فيهم حارس المرمى؟"
+      ],
+      "a": [
+       "7 players",
+       "7 لاعبين"
+      ],
+      "wrong": [
+       [
+        "5 players",
+        "5 لاعبين"
+       ],
+       [
+        "6 players",
+        "6 لاعبين"
+       ],
+       [
+        "11 players",
+        "11 لاعبًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How long is each half in a senior handball match?",
+       "كم مدة كل شوط في مباراة كرة يد للكبار؟"
+      ],
+      "a": [
+       "30 minutes",
+       "30 دقيقة"
+      ],
+      "wrong": [
+       [
+        "15 minutes",
+        "15 دقيقة"
+       ],
+       [
+        "20 minutes",
+        "20 دقيقة"
+       ],
+       [
+        "45 minutes",
+        "45 دقيقة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the most steps a handball player may take while holding the ball?",
+       "ما أكبر عدد من الخطوات يحق للاعب كرة اليد أن يخطوها وهو يحمل الكرة؟"
+      ],
+      "a": [
+       "3 steps",
+       "3 خطوات"
+      ],
+      "wrong": [
+       [
+        "1 step",
+        "خطوة واحدة"
+       ],
+       [
+        "5 steps",
+        "5 خطوات"
+       ],
+       [
+        "10 steps",
+        "10 خطوات"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the longest a handball player may hold the ball without playing it?",
+       "ما أطول مدة يحق للاعب كرة اليد أن يحتفظ فيها بالكرة دون أن يلعبها؟"
+      ],
+      "a": [
+       "3 seconds",
+       "3 ثوانٍ"
+      ],
+      "wrong": [
+       [
+        "10 seconds",
+        "10 ثوانٍ"
+       ],
+       [
+        "30 seconds",
+        "30 ثانية"
+       ],
+       [
+        "60 seconds",
+        "60 ثانية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Who may stand inside the goal area (the 6-metre area)?",
+       "من يحق له الوجود داخل منطقة المرمى (منطقة 6 أمتار)؟"
+      ],
+      "a": [
+       "Only the goalkeeper",
+       "حارس المرمى فقط"
+      ],
+      "wrong": [
+       [
+        "All the defenders",
+        "جميع المدافعين"
+       ],
+       [
+        "Any player with the ball",
+        "أي لاعب يحمل الكرة"
+       ],
+       [
+        "Only the attackers",
+        "المهاجمون فقط"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A clear chance to score is stopped illegally. What does the referee award?",
+       "أُحبطت فرصة تسجيل واضحة بطريقة غير قانونية. ماذا يحتسب الحكم؟"
+      ],
+      "a": [
+       "A 7-metre throw",
+       "رمية 7 أمتار"
+      ],
+      "wrong": [
+       [
+        "A corner kick",
+        "ركلة ركنية"
+       ],
+       [
+        "A throw-in",
+        "رمية تماس"
+       ],
+       [
+        "A 3-point shot",
+        "رمية بثلاث نقاط"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "For how long is a player suspended after a serious foul?",
+       "كم مدة إيقاف اللاعب بعد ارتكاب خطأ جسيم؟"
+      ],
+      "a": [
+       "2 minutes",
+       "دقيقتان"
+      ],
+      "wrong": [
+       [
+        "30 seconds",
+        "30 ثانية"
+       ],
+       [
+        "10 minutes",
+        "10 دقائق"
+       ],
+       [
+        "20 minutes",
+        "20 دقيقة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Court players may not play the ball on purpose with which body part?",
+       "بأيّ جزء من الجسم لا يحق للاعبي الملعب لعب الكرة عمدًا؟"
+      ],
+      "a": [
+       "The lower leg and foot",
+       "الساق والقدم"
+      ],
+      "wrong": [
+       [
+        "The hands",
+        "اليدان"
+       ],
+       [
+        "The arms",
+        "الذراعان"
+       ],
+       [
+        "The head",
+        "الرأس"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "PE.G8.FIT.HEALTHSKILL": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which of these is {category}?",
+     "أيٌّ مما يلي {category}؟"
+    ],
+    "per_group": 4,
+    "groups": {
+     "health": {
+      "label": [
+       "a health-related fitness component",
+       "عنصر لياقة مرتبط بالصحة"
+      ],
+      "members": [
+       [
+        "cardiovascular endurance",
+        "التحمّل الدوري التنفسي"
+       ],
+       [
+        "muscular strength",
+        "القوة العضلية"
+       ],
+       [
+        "flexibility",
+        "المرونة"
+       ],
+       [
+        "body composition",
+        "تركيب الجسم"
+       ]
+      ]
+     },
+     "skill": {
+      "label": [
+       "a skill-related fitness component",
+       "عنصر لياقة مرتبط بالمهارة"
+      ],
+      "members": [
+       [
+        "agility",
+        "الرشاقة"
+       ],
+       [
+        "balance",
+        "التوازن"
+       ],
+       [
+        "coordination",
+        "التوافق"
+       ],
+       [
+        "reaction time",
+        "زمن رد الفعل"
+       ]
+      ]
+     }
+    }
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "A footballer changes direction quickly to get past defenders. Which component is this?",
+       "يغيّر لاعب كرة قدم اتجاهه بسرعة لتجاوز المدافعين. أيّ عنصر لياقة هذا؟"
+      ],
+      "a": [
+       "Agility",
+       "الرشاقة"
+      ],
+      "wrong": [
+       [
+        "Flexibility",
+        "المرونة"
+       ],
+       [
+        "Body composition",
+        "تركيب الجسم"
+       ],
+       [
+        "Muscular endurance",
+        "التحمّل العضلي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A gymnast holds a handstand without moving. Which component does this mainly show?",
+       "يثبت لاعب جمباز في وقفة على اليدين دون حركة. أيّ عنصر لياقة يظهر أساسًا؟"
+      ],
+      "a": [
+       "Balance",
+       "التوازن"
+      ],
+      "wrong": [
+       [
+        "Speed",
+        "السرعة"
+       ],
+       [
+        "Cardiovascular endurance",
+        "التحمّل الدوري التنفسي"
+       ],
+       [
+        "Reaction time",
+        "زمن رد الفعل"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "PE.G8.HEALTH.HYDRATION": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Which is an early sign of dehydration?",
+       "أيٌّ مما يلي علامة مبكرة على الجفاف؟"
+      ],
+      "a": [
+       "Dark yellow urine",
+       "بول أصفر داكن"
+      ],
+      "wrong": [
+       [
+        "Pale yellow urine",
+        "بول أصفر فاتح"
+       ],
+       [
+        "Feeling full after a meal",
+        "الشعور بالشبع بعد الوجبة"
+       ],
+       [
+        "Shiny hair",
+        "شعر لامع"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which urine colour usually shows that you are well hydrated?",
+       "أيّ لون للبول يدل عادة على أن جسمك يحصل على ما يكفي من الماء؟"
+      ],
+      "a": [
+       "Pale yellow",
+       "أصفر فاتح"
+      ],
+      "wrong": [
+       [
+        "Dark brown",
+        "بني داكن"
+       ],
+       [
+        "Dark orange",
+        "برتقالي داكن"
+       ],
+       [
+        "Dark yellow",
+        "أصفر داكن"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Why is exercising outdoors in the hottest hours of a UAE summer day risky?",
+       "لماذا تُعدّ ممارسة الرياضة في الخارج خلال أشد ساعات النهار حرًا في صيف الإمارات خطرة؟"
+      ],
+      "a": [
+       "The body can overheat and lose a lot of water",
+       "قد ترتفع حرارة الجسم ويفقد كثيرًا من الماء"
+      ],
+      "wrong": [
+       [
+        "The muscles get too cold",
+        "تبرد العضلات كثيرًا"
+       ],
+       [
+        "Sunlight makes bones weaker straight away",
+        "أشعة الشمس تضعف العظام فورًا"
+       ],
+       [
+        "The air has no oxygen in summer",
+        "لا يحتوي الهواء على أكسجين في الصيف"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "If you take in more energy from food than you use, over time you will…",
+       "إذا حصلت من الطعام على طاقة أكثر مما تستهلك، فمع مرور الوقت…"
+      ],
+      "a": [
+       "gain weight",
+       "يزداد وزنك"
+      ],
+      "wrong": [
+       [
+        "lose weight",
+        "ينقص وزنك"
+       ],
+       [
+        "stay exactly the same weight",
+        "يبقى وزنك ثابتًا تمامًا"
+       ],
+       [
+        "become dehydrated",
+        "تصاب بالجفاف"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "If you use more energy than you take in from food, over time you will…",
+       "إذا استهلكت طاقة أكثر مما تحصل عليه من الطعام، فمع مرور الوقت…"
+      ],
+      "a": [
+       "lose weight",
+       "ينقص وزنك"
+      ],
+      "wrong": [
+       [
+        "gain weight",
+        "يزداد وزنك"
+       ],
+       [
+        "stay exactly the same weight",
+        "يبقى وزنك ثابتًا تمامًا"
+       ],
+       [
+        "grow taller at once",
+        "يزداد طولك فورًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which drink is best for most school PE lessons?",
+       "أيّ مشروب هو الأفضل لمعظم حصص التربية البدنية المدرسية؟"
+      ],
+      "a": [
+       "Water",
+       "الماء"
+      ],
+      "wrong": [
+       [
+        "An energy drink",
+        "مشروب طاقة"
+       ],
+       [
+        "A fizzy drink",
+        "مشروب غازي"
+       ],
+       [
+        "Coffee",
+        "القهوة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which activity uses the most energy in 30 minutes?",
+       "أيّ نشاط يستهلك أكبر قدر من الطاقة خلال 30 دقيقة؟"
+      ],
+      "a": [
+       "Running",
+       "الجري"
+      ],
+      "wrong": [
+       [
+        "Reading",
+        "القراءة"
+       ],
+       [
+        "Watching television",
+        "مشاهدة التلفاز"
+       ],
+       [
+        "Sleeping",
+        "النوم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How does sweating help the body?",
+       "كيف يساعد التعرّق الجسم؟"
+      ],
+      "a": [
+       "It cools the body as the sweat evaporates",
+       "يبرّد الجسم عند تبخّر العرق"
+      ],
+      "wrong": [
+       [
+        "It adds water to the body",
+        "يضيف الماء إلى الجسم"
+       ],
+       [
+        "It warms up the muscles",
+        "يدفئ العضلات"
+       ],
+       [
+        "It gives the body energy",
+        "يمدّ الجسم بالطاقة"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "PE.G8.SPORT.TEAMS": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Which sport has 6 players per team on the court?",
+       "أيّ رياضة يلعب فيها 6 لاعبين لكل فريق في الملعب؟"
+      ],
+      "a": [
+       "Volleyball",
+       "الكرة الطائرة"
+      ],
+      "wrong": [
+       [
+        "Football",
+        "كرة القدم"
+       ],
+       [
+        "Basketball",
+        "كرة السلة"
+       ],
+       [
+        "Handball",
+        "كرة اليد"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which sport has 7 players per team on the court, including the goalkeeper?",
+       "أيّ رياضة يلعب فيها 7 لاعبين لكل فريق في الملعب بمن فيهم حارس المرمى؟"
+      ],
+      "a": [
+       "Handball",
+       "كرة اليد"
+      ],
+      "wrong": [
+       [
+        "Football",
+        "كرة القدم"
+       ],
+       [
+        "Basketball",
+        "كرة السلة"
+       ],
+       [
+        "Volleyball",
+        "الكرة الطائرة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which sport has 5 players per team on the court?",
+       "أيّ رياضة يلعب فيها 5 لاعبين لكل فريق في الملعب؟"
+      ],
+      "a": [
+       "Basketball",
+       "كرة السلة"
+      ],
+      "wrong": [
+       [
+        "Football",
+        "كرة القدم"
+       ],
+       [
+        "Volleyball",
+        "الكرة الطائرة"
+       ],
+       [
+        "Handball",
+        "كرة اليد"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which sport has 11 players per team on the pitch?",
+       "أيّ رياضة يلعب فيها 11 لاعبًا لكل فريق في الملعب؟"
+      ],
+      "a": [
+       "Football",
+       "كرة القدم"
+      ],
+      "wrong": [
+       [
+        "Basketball",
+        "كرة السلة"
+       ],
+       [
+        "Volleyball",
+        "الكرة الطائرة"
+       ],
+       [
+        "Handball",
+        "كرة اليد"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In which sport can one shot score 3 points?",
+       "في أيّ رياضة يمكن أن تسجّل تصويبة واحدة 3 نقاط؟"
+      ],
+      "a": [
+       "Basketball",
+       "كرة السلة"
+      ],
+      "wrong": [
+       [
+        "Football",
+        "كرة القدم"
+       ],
+       [
+        "Volleyball",
+        "الكرة الطائرة"
+       ],
+       [
+        "Handball",
+        "كرة اليد"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In which sport is a point won on every rally, whichever team served?",
+       "في أيّ رياضة تُحتسب نقطة في كل تبادل أيًا كان الفريق المرسِل؟"
+      ],
+      "a": [
+       "Volleyball",
+       "الكرة الطائرة"
+      ],
+      "wrong": [
+       [
+        "Football",
+        "كرة القدم"
+       ],
+       [
+        "Basketball",
+        "كرة السلة"
+       ],
+       [
+        "Handball",
+        "كرة اليد"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In which sport is the goal 3 metres wide and 2 metres high?",
+       "في أيّ رياضة يبلغ عرض المرمى 3 أمتار وارتفاعه متران؟"
+      ],
+      "a": [
+       "Handball",
+       "كرة اليد"
+      ],
+      "wrong": [
+       [
+        "Football",
+        "كرة القدم"
+       ],
+       [
+        "Basketball",
+        "كرة السلة"
+       ],
+       [
+        "Volleyball",
+        "الكرة الطائرة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In which sport is the goal 7.32 metres wide?",
+       "في أيّ رياضة يبلغ عرض المرمى 7.32 م؟"
+      ],
+      "a": [
+       "Football",
+       "كرة القدم"
+      ],
+      "wrong": [
+       [
+        "Basketball",
+        "كرة السلة"
+       ],
+       [
+        "Volleyball",
+        "الكرة الطائرة"
+       ],
+       [
+        "Handball",
+        "كرة اليد"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "PE.G9.FIT.PRINCIPLES": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "A swimmer trains mostly by swimming, because training should match the sport. Which principle is this?",
+       "يتدرّب سبّاح بالسباحة غالبًا لأن التدريب يجب أن يناسب الرياضة. أيّ مبدأ هذا؟"
+      ],
+      "a": [
+       "Specificity",
+       "الخصوصية"
+      ],
+      "wrong": [
+       [
+        "Reversibility",
+        "قابلية الانعكاس"
+       ],
+       [
+        "Progressive overload",
+        "الحمل الزائد التدريجي"
+       ],
+       [
+        "Individual differences",
+        "الفروق الفردية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A runner adds 2 minutes to each run every week. Which principle is this?",
+       "يضيف عدّاء دقيقتين إلى كل جري أسبوعيًا. أيّ مبدأ هذا؟"
+      ],
+      "a": [
+       "Progressive overload",
+       "الحمل الزائد التدريجي"
+      ],
+      "wrong": [
+       [
+        "Specificity",
+        "الخصوصية"
+       ],
+       [
+        "Reversibility",
+        "قابلية الانعكاس"
+       ],
+       [
+        "Individual differences",
+        "الفروق الفردية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A player stops training for two months and loses fitness. Which principle explains this?",
+       "توقف لاعب عن التدريب شهرين ففقد جزءًا من لياقته. أيّ مبدأ يفسّر ذلك؟"
+      ],
+      "a": [
+       "Reversibility",
+       "قابلية الانعكاس"
+      ],
+      "wrong": [
+       [
+        "Specificity",
+        "الخصوصية"
+       ],
+       [
+        "Progressive overload",
+        "الحمل الزائد التدريجي"
+       ],
+       [
+        "Individual differences",
+        "الفروق الفردية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Two students follow the same plan but improve at different rates. Which principle explains this?",
+       "اتبع طالبان الخطة نفسها لكنهما تحسّنا بمعدلين مختلفين. أيّ مبدأ يفسّر ذلك؟"
+      ],
+      "a": [
+       "Individual differences",
+       "الفروق الفردية"
+      ],
+      "wrong": [
+       [
+        "Reversibility",
+        "قابلية الانعكاس"
+       ],
+       [
+        "Specificity",
+        "الخصوصية"
+       ],
+       [
+        "Progressive overload",
+        "الحمل الزائد التدريجي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Why are rest days important in a training plan?",
+       "لماذا تُعدّ أيام الراحة مهمة في خطة التدريب؟"
+      ],
+      "a": [
+       "The body repairs and adapts during rest",
+       "لأن الجسم يتعافى ويتكيّف أثناء الراحة"
+      ],
+      "wrong": [
+       [
+        "Muscles only get stronger during exercise",
+        "لأن العضلات لا تقوى إلا أثناء التمرين"
+       ],
+       [
+        "Rest days are only for injured athletes",
+        "لأن أيام الراحة للمصابين فقط"
+       ],
+       [
+        "Rest makes the heart weaker",
+        "لأن الراحة تضعف القلب"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Training very hard without enough rest can lead to…",
+       "التدريب الشاق جدًا دون راحة كافية قد يؤدي إلى…"
+      ],
+      "a": [
+       "overtraining and injury",
+       "الإفراط في التدريب والإصابة"
+      ],
+      "wrong": [
+       [
+        "faster recovery",
+        "تعافٍ أسرع"
+       ],
+       [
+        "better sleep every time",
+        "نوم أفضل في كل مرة"
+       ],
+       [
+        "instant fitness gains",
+        "تحسّن فوري في اللياقة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the safest way to apply overload?",
+       "ما الطريقة الأكثر أمانًا لتطبيق الحمل الزائد؟"
+      ],
+      "a": [
+       "Increase the workload a little at a time",
+       "زيادة حمل التمرين تدريجيًا وبمقدار قليل"
+      ],
+      "wrong": [
+       [
+        "Double the workload every day",
+        "مضاعفة الحمل كل يوم"
+       ],
+       [
+        "Train only once a month",
+        "التدريب مرة واحدة في الشهر"
+       ],
+       [
+        "Skip the warm-up to save time",
+        "إلغاء الإحماء لتوفير الوقت"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "PE.G9.HEALTH.ACTIVITY": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "The WHO recommends that young people aged 5–17 do, on average, at least how much moderate-to-vigorous activity each day?",
+       "توصي منظمة الصحة العالمية بأن يمارس الشباب من 5 إلى 17 سنة نشاطًا متوسطًا إلى شديد الشدة يوميًا بمعدل لا يقل عن…"
+      ],
+      "a": [
+       "60 minutes",
+       "60 دقيقة"
+      ],
+      "wrong": [
+       [
+        "10 minutes",
+        "10 دقائق"
+       ],
+       [
+        "20 minutes",
+        "20 دقيقة"
+       ],
+       [
+        "5 minutes",
+        "5 دقائق"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How often should young people include vigorous and muscle- and bone-strengthening activities (WHO)?",
+       "كم مرة يجب أن يمارس الشباب أنشطة شديدة وأنشطة تقوّي العضلات والعظام (وفق منظمة الصحة العالمية)؟"
+      ],
+      "a": [
+       "At least 3 days a week",
+       "3 أيام في الأسبوع على الأقل"
+      ],
+      "wrong": [
+       [
+        "Once a month",
+        "مرة في الشهر"
+       ],
+       [
+        "Once a year",
+        "مرة في السنة"
+       ],
+       [
+        "Never",
+        "لا حاجة إليها أبدًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "For adults, how much moderate-intensity aerobic activity does the WHO recommend each week?",
+       "كم توصي منظمة الصحة العالمية البالغين بممارسته أسبوعيًا من النشاط الهوائي المتوسط الشدة؟"
+      ],
+      "a": [
+       "150 to 300 minutes",
+       "من 150 إلى 300 دقيقة"
+      ],
+      "wrong": [
+       [
+        "10 to 20 minutes",
+        "من 10 إلى 20 دقيقة"
+       ],
+       [
+        "30 to 45 minutes",
+        "من 30 إلى 45 دقيقة"
+       ],
+       [
+        "900 to 1000 minutes",
+        "من 900 إلى 1000 دقيقة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which is a long-term benefit of regular physical activity?",
+       "أيٌّ مما يلي فائدة بعيدة المدى للنشاط البدني المنتظم؟"
+      ],
+      "a": [
+       "A lower risk of heart disease and type 2 diabetes",
+       "انخفاض خطر أمراض القلب والسكري من النوع الثاني"
+      ],
+      "wrong": [
+       [
+        "Weaker bones",
+        "عظام أضعف"
+       ],
+       [
+        "A higher resting heart rate",
+        "ارتفاع معدل النبض في الراحة"
+       ],
+       [
+        "Poorer sleep",
+        "نوم أسوأ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which is an example of sedentary behaviour?",
+       "أيٌّ مما يلي مثال على السلوك الخامل (قلة الحركة)؟"
+      ],
+      "a": [
+       "Sitting for hours playing video games",
+       "الجلوس ساعات أمام الألعاب الإلكترونية"
+      ],
+      "wrong": [
+       [
+        "Walking to school",
+        "المشي إلى المدرسة"
+       ],
+       [
+        "Cycling to the park",
+        "ركوب الدراجة إلى الحديقة"
+       ],
+       [
+        "Climbing the stairs",
+        "صعود الدرج"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which is a moderate-intensity activity for most teenagers?",
+       "أيّ نشاط يُعدّ متوسط الشدة لمعظم المراهقين؟"
+      ],
+      "a": [
+       "Brisk walking",
+       "المشي السريع"
+      ],
+      "wrong": [
+       [
+        "Sleeping",
+        "النوم"
+       ],
+       [
+        "Reading",
+        "القراءة"
+       ],
+       [
+        "Sitting at a desk",
+        "الجلوس إلى المكتب"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which is a vigorous-intensity activity?",
+       "أيّ نشاط يُعدّ شديد الشدة؟"
+      ],
+      "a": [
+       "Running fast",
+       "الجري السريع"
+      ],
+      "wrong": [
+       [
+        "Slow walking",
+        "المشي البطيء"
+       ],
+       [
+        "Gentle stretching",
+        "الإطالة الخفيفة"
+       ],
+       [
+        "Standing still",
+        "الوقوف دون حركة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How does regular exercise help mental health?",
+       "كيف تساعد الرياضة المنتظمة الصحة النفسية؟"
+      ],
+      "a": [
+       "It reduces stress and improves mood",
+       "تقلّل التوتر وتحسّن المزاج"
+      ],
+      "wrong": [
+       [
+        "It increases anxiety",
+        "تزيد القلق"
+       ],
+       [
+        "It causes sleep problems",
+        "تسبب اضطرابات النوم"
+       ],
+       [
+        "It lowers concentration",
+        "تضعف التركيز"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "PE.G9.SAFE.INJURY": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "A sprain is an injury to a…",
+       "الالتواء إصابة في…"
+      ],
+      "a": [
+       "ligament",
+       "رباط"
+      ],
+      "wrong": [
+       [
+        "bone",
+        "عظم"
+       ],
+       [
+        "muscle",
+        "عضلة"
+       ],
+       [
+        "tooth",
+        "سنّ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A strain is an injury to a…",
+       "الشدّ العضلي إصابة في…"
+      ],
+      "a": [
+       "muscle or tendon",
+       "عضلة أو وتر"
+      ],
+      "wrong": [
+       [
+        "ligament",
+        "رباط"
+       ],
+       [
+        "bone",
+        "عظم"
+       ],
+       [
+        "fingernail",
+        "ظفر"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is a broken bone called?",
+       "ماذا يسمّى العظم المكسور؟"
+      ],
+      "a": [
+       "A fracture",
+       "كسر"
+      ],
+      "wrong": [
+       [
+        "A sprain",
+        "التواء"
+       ],
+       [
+        "A strain",
+        "شدّ عضلي"
+       ],
+       [
+        "A bruise",
+        "كدمة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "When a bone is pushed out of its normal place at a joint, it is called a…",
+       "عندما يخرج عظم من مكانه الطبيعي في المفصل يسمّى ذلك…"
+      ],
+      "a": [
+       "dislocation",
+       "خلعًا"
+      ],
+      "wrong": [
+       [
+        "cramp",
+        "تقلّصًا عضليًا"
+       ],
+       [
+        "sprain",
+        "التواءً"
+       ],
+       [
+        "bruise",
+        "كدمة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the first aid for a minor burn?",
+       "ما الإسعاف الأولي للحرق البسيط؟"
+      ],
+      "a": [
+       "Cool it under cool running water for about 20 minutes",
+       "تبريده تحت ماء جارٍ بارد نحو 20 دقيقة"
+      ],
+      "wrong": [
+       [
+        "Put butter on it",
+        "وضع الزبدة عليه"
+       ],
+       [
+        "Put ice straight on it",
+        "وضع الثلج عليه مباشرة"
+       ],
+       [
+        "Pop any blisters",
+        "فقء الفقاعات"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A player may have a broken arm. What should you do?",
+       "قد يكون لاعب أصيب بكسر في ذراعه. ماذا تفعل؟"
+      ],
+      "a": [
+       "Keep the arm still and get medical help",
+       "أبقي الذراع ثابتة وأطلب المساعدة الطبية"
+      ],
+      "wrong": [
+       [
+        "Try to straighten the bone",
+        "أحاول تعديل العظم"
+       ],
+       [
+        "Ask the player to keep playing",
+        "أطلب من اللاعب مواصلة اللعب"
+       ],
+       [
+        "Massage the arm hard",
+        "أدلّك الذراع بقوة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which helps prevent sports injuries?",
+       "أيٌّ مما يلي يساعد على الوقاية من الإصابات الرياضية؟"
+      ],
+      "a": [
+       "Warming up and using the right equipment",
+       "الإحماء واستخدام الأدوات المناسبة"
+      ],
+      "wrong": [
+       [
+        "Skipping the warm-up",
+        "ترك الإحماء"
+       ],
+       [
+        "Playing while injured",
+        "اللعب أثناء الإصابة"
+       ],
+       [
+        "Wearing worn-out shoes",
+        "ارتداء أحذية بالية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A sudden, painful tightening of a muscle during exercise is called a…",
+       "الانقباض المفاجئ المؤلم لعضلة أثناء التمرين يسمّى…"
+      ],
+      "a": [
+       "cramp",
+       "تقلّصًا عضليًا (تشنّجًا)"
+      ],
+      "wrong": [
+       [
+        "fracture",
+        "كسرًا"
+       ],
+       [
+        "dislocation",
+        "خلعًا"
+       ],
+       [
+        "blister",
+        "فقاعة جلدية"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "PE.G10.FIT.AEROBIC": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which of these is {category}?",
+     "أيٌّ مما يلي {category}؟"
+    ],
+    "per_group": 3,
+    "groups": {
+     "aerobic": {
+      "label": [
+       "mainly aerobic exercise",
+       "تمرين هوائي في الأساس"
+      ],
+      "members": [
+       [
+        "a steady 5 km run",
+        "جري 5 كم بإيقاع ثابت"
+       ],
+       [
+        "a long, easy bike ride",
+        "ركوب الدراجة مسافة طويلة بإيقاع سهل"
+       ],
+       [
+        "a 30-minute brisk walk",
+        "مشي سريع لمدة 30 دقيقة"
+       ]
+      ]
+     },
+     "anaerobic": {
+      "label": [
+       "mainly anaerobic exercise",
+       "تمرين لاهوائي في الأساس"
+      ],
+      "members": [
+       [
+        "a 100 m sprint",
+        "عَدْو 100 متر"
+       ],
+       [
+        "a single heavy lift",
+        "رفع ثقل كبير مرة واحدة"
+       ],
+       [
+        "a high jump",
+        "الوثب العالي"
+       ]
+      ]
+     }
+    }
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "In aerobic exercise, the muscles…",
+       "في التمرين الهوائي، تقوم العضلات…"
+      ],
+      "a": [
+       "use oxygen to release energy",
+       "باستخدام الأكسجين لإطلاق الطاقة"
+      ],
+      "wrong": [
+       [
+        "work without enough oxygen for short bursts",
+        "بالعمل دون أكسجين كافٍ لفترات قصيرة"
+       ],
+       [
+        "need no energy",
+        "دون حاجة إلى طاقة"
+       ],
+       [
+        "only work in water",
+        "بالعمل في الماء فقط"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Anaerobic exercise is usually…",
+       "يكون التمرين اللاهوائي عادة…"
+      ],
+      "a": [
+       "short and very intense",
+       "قصيرًا وشديدًا جدًا"
+      ],
+      "wrong": [
+       [
+        "long and gentle",
+        "طويلًا وخفيفًا"
+       ],
+       [
+        "done lying down",
+        "مؤدّى في وضع الاستلقاء"
+       ],
+       [
+        "never tiring",
+        "غير متعب أبدًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which substance builds up in the muscles during hard anaerobic exercise and is linked to fatigue?",
+       "أيّ مادة تتراكم في العضلات أثناء التمرين اللاهوائي الشديد وترتبط بالتعب؟"
+      ],
+      "a": [
+       "Lactic acid",
+       "حمض اللاكتيك"
+      ],
+      "wrong": [
+       [
+        "Oxygen",
+        "الأكسجين"
+       ],
+       [
+        "Calcium",
+        "الكالسيوم"
+       ],
+       [
+        "Vitamin C",
+        "فيتامين C"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Regular aerobic training makes the heart…",
+       "التدريب الهوائي المنتظم يجعل القلب…"
+      ],
+      "a": [
+       "stronger, so the resting heart rate can fall",
+       "أقوى، فينخفض معدل النبض في الراحة"
+      ],
+      "wrong": [
+       [
+        "weaker",
+        "أضعف"
+       ],
+       [
+        "slower to recover after exercise",
+        "أبطأ في التعافي بعد التمرين"
+       ],
+       [
+        "unable to beat faster",
+        "عاجزًا عن التسارع"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "PE.G10.FIT.TESTS": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "What does the sit-and-reach test measure?",
+       "ماذا يقيس اختبار الجلوس والوصول؟"
+      ],
+      "a": [
+       "Flexibility",
+       "المرونة"
+      ]
+     },
+     {
+      "q": [
+       "What does the multi-stage fitness test (beep test) measure?",
+       "ماذا يقيس اختبار الجري المكوكي متعدد المراحل (اختبار الصافرة)؟"
+      ],
+      "a": [
+       "Cardiovascular endurance",
+       "التحمّل الدوري التنفسي"
+      ]
+     },
+     {
+      "q": [
+       "What does the 30-metre sprint test measure?",
+       "ماذا يقيس اختبار عَدْو 30 مترًا؟"
+      ],
+      "a": [
+       "Speed",
+       "السرعة"
+      ]
+     },
+     {
+      "q": [
+       "What does the handgrip dynamometer test measure?",
+       "ماذا يقيس اختبار قوة القبضة بجهاز الدينامومتر؟"
+      ],
+      "a": [
+       "Muscular strength",
+       "القوة العضلية"
+      ]
+     },
+     {
+      "q": [
+       "What does the Illinois agility run measure?",
+       "ماذا يقيس اختبار إلينوي للرشاقة؟"
+      ],
+      "a": [
+       "Agility",
+       "الرشاقة"
+      ]
+     },
+     {
+      "q": [
+       "What does the stork stand test measure?",
+       "ماذا يقيس اختبار وقفة اللقلق؟"
+      ],
+      "a": [
+       "Balance",
+       "التوازن"
+      ]
+     },
+     {
+      "q": [
+       "What does the vertical jump test measure?",
+       "ماذا يقيس اختبار الوثب العمودي؟"
+      ],
+      "a": [
+       "Power",
+       "القدرة العضلية"
+      ]
+     },
+     {
+      "q": [
+       "What does the one-minute push-up test measure?",
+       "ماذا يقيس اختبار الضغط لمدة دقيقة؟"
+      ],
+      "a": [
+       "Muscular endurance",
+       "التحمّل العضلي"
+      ]
+     }
+    ]
+   }
+  ],
+  "PE.G10.SPORT.OFFICIATING": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "In football, a player gets a second yellow card in the same match. What happens?",
+       "في كرة القدم، حصل لاعب على بطاقة صفراء ثانية في المباراة نفسها. ماذا يحدث؟"
+      ],
+      "a": [
+       "A red card is shown and the player is sent off",
+       "تُرفع البطاقة الحمراء ويُطرد اللاعب"
+      ],
+      "wrong": [
+       [
+        "Nothing happens",
+        "لا شيء"
+       ],
+       [
+        "The player gets a free kick",
+        "يحصل اللاعب على ركلة حرة"
+       ],
+       [
+        "The other team gets a goal",
+        "يُحتسب هدف للفريق الآخر"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In football, when is an attacker penalised for offside?",
+       "في كرة القدم، متى يُعاقَب المهاجم بالتسلل؟"
+      ],
+      "a": [
+       "When, as a teammate plays the ball, the attacker is in the opponents' half, nearer their goal line than the ball and the second-last opponent, and joins the play",
+       "عندما يكون لحظة تمرير زميله للكرة في نصف ملعب المنافس وأقرب إلى خط مرماه من الكرة ومن المدافع قبل الأخير، ويشارك في اللعب"
+      ],
+      "wrong": [
+       [
+        "When the attacker receives the ball straight from a throw-in",
+        "عندما يستلم الكرة مباشرة من رمية تماس"
+       ],
+       [
+        "When the attacker is in their own half",
+        "عندما يكون في نصف ملعب فريقه"
+       ],
+       [
+        "When the attacker shoots from outside the penalty area",
+        "عندما يسدّد من خارج منطقة الجزاء"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Under FIBA rules, a basketball player is disqualified after how many personal fouls?",
+       "وفق قوانين FIBA، يُستبعد لاعب كرة السلة بعد كم خطأً شخصيًا؟"
+      ],
+      "a": [
+       "5 fouls",
+       "5 أخطاء"
+      ],
+      "wrong": [
+       [
+        "2 fouls",
+        "خطآن"
+       ],
+       [
+        "3 fouls",
+        "3 أخطاء"
+       ],
+       [
+        "10 fouls",
+        "10 أخطاء"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In volleyball, a serve touches the net and still lands in the opponents' court. What happens?",
+       "في الكرة الطائرة، لمس الإرسال الشبكة ثم سقط في ملعب المنافس. ماذا يحدث؟"
+      ],
+      "a": [
+       "Play goes on: it is a good serve",
+       "يستمر اللعب لأن الإرسال صحيح"
+      ],
+      "wrong": [
+       [
+        "The serve is taken again",
+        "يُعاد الإرسال"
+       ],
+       [
+        "The receiving team wins the point",
+        "يفوز الفريق المستقبل بالنقطة"
+       ],
+       [
+        "The server is sent off",
+        "يُطرد اللاعب المرسِل"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In a 100 m race under World Athletics rules, what happens to an athlete who makes a false start?",
+       "في سباق 100 متر وفق قوانين الاتحاد الدولي لألعاب القوى، ماذا يحدث للعداء الذي يرتكب بداية خاطئة؟"
+      ],
+      "a": [
+       "The athlete is disqualified",
+       "يُستبعد العداء"
+      ],
+      "wrong": [
+       [
+        "All athletes get one warning",
+        "ينال جميع العدائين إنذارًا"
+       ],
+       [
+        "Nothing happens",
+        "لا شيء"
+       ],
+       [
+        "The athlete starts 1 metre behind",
+        "يبدأ العداء متأخرًا مترًا واحدًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In basketball, how long may an attacking player stay in the opponents' restricted area (the key)?",
+       "في كرة السلة، ما أطول مدة يحق للاعب المهاجم البقاء فيها داخل المنطقة المحرّمة للمنافس؟"
+      ],
+      "a": [
+       "3 seconds",
+       "3 ثوانٍ"
+      ],
+      "wrong": [
+       [
+        "5 seconds",
+        "5 ثوانٍ"
+       ],
+       [
+        "8 seconds",
+        "8 ثوانٍ"
+       ],
+       [
+        "24 seconds",
+        "24 ثانية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In football, a defender commits a direct free kick foul inside their own penalty area. What is given?",
+       "في كرة القدم، ارتكب مدافع خطأً يستوجب ركلة حرة مباشرة داخل منطقة جزاء فريقه. ماذا يُحتسب؟"
+      ],
+      "a": [
+       "A penalty kick",
+       "ركلة جزاء"
+      ],
+      "wrong": [
+       [
+        "A corner kick",
+        "ركلة ركنية"
+       ],
+       [
+        "A goal kick",
+        "ركلة مرمى"
+       ],
+       [
+        "A dropped ball",
+        "كرة ساقطة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In handball, which card does the referee show as a first warning?",
+       "في كرة اليد، أيّ بطاقة يرفعها الحكم إنذارًا أول؟"
+      ],
+      "a": [
+       "A yellow card",
+       "البطاقة الصفراء"
+      ],
+      "wrong": [
+       [
+        "A red card",
+        "البطاقة الحمراء"
+       ],
+       [
+        "A black card",
+        "البطاقة السوداء"
+       ],
+       [
+        "A white card",
+        "البطاقة البيضاء"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "PE.G11.HEALTH.ENERGY": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "How many kilocalories does 1 g of fat provide?",
+       "كم سعرة حرارية (kcal) يعطي 1 غ من الدهون؟"
+      ],
+      "a": [
+       "9 kcal",
+       "9 سعرات حرارية"
+      ],
+      "wrong": [
+       [
+        "4 kcal",
+        "4 سعرات حرارية"
+       ],
+       [
+        "12 kcal",
+        "12 سعرة حرارية"
+       ],
+       [
+        "16 kcal",
+        "16 سعرة حرارية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How many kilocalories does 1 g of carbohydrate provide?",
+       "كم سعرة حرارية (kcal) يعطي 1 غ من الكربوهيدرات؟"
+      ],
+      "a": [
+       "4 kcal",
+       "4 سعرات حرارية"
+      ],
+      "wrong": [
+       [
+        "9 kcal",
+        "9 سعرات حرارية"
+       ],
+       [
+        "12 kcal",
+        "12 سعرة حرارية"
+       ],
+       [
+        "16 kcal",
+        "16 سعرة حرارية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A snack contains 10 g of fat. How much energy comes from the fat? (fat = 9 kcal/g)",
+       "تحتوي وجبة خفيفة على 10 غ من الدهون. كم من الطاقة مصدره الدهون؟ (الدهون = 9 kcal/غ)"
+      ],
+      "a": [
+       "90 kcal",
+       "90 سعرة حرارية"
+      ],
+      "wrong": [
+       [
+        "40 kcal",
+        "40 سعرة حرارية"
+       ],
+       [
+        "10 kcal",
+        "10 سعرات حرارية"
+       ],
+       [
+        "19 kcal",
+        "19 سعرة حرارية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A drink has 25 g of carbohydrate and 5 g of protein. How much energy does it provide? (carbohydrate and protein = 4 kcal/g)",
+       "يحتوي مشروب على 25 غ من الكربوهيدرات و5 غ من البروتين. كم يعطي من الطاقة؟ (الكربوهيدرات والبروتين = 4 kcal/غ)"
+      ],
+      "a": [
+       "120 kcal",
+       "120 سعرة حرارية"
+      ],
+      "wrong": [
+       [
+        "30 kcal",
+        "30 سعرة حرارية"
+       ],
+       [
+        "270 kcal",
+        "270 سعرة حرارية"
+       ],
+       [
+        "145 kcal",
+        "145 سعرة حرارية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A meal has 20 g of protein, 50 g of carbohydrate and 10 g of fat. What is its total energy? (protein and carbohydrate = 4 kcal/g, fat = 9 kcal/g)",
+       "تحتوي وجبة على 20 غ من البروتين و50 غ من الكربوهيدرات و10 غ من الدهون. كم طاقتها الكلية؟ (البروتين والكربوهيدرات = 4 kcal/غ، الدهون = 9 kcal/غ)"
+      ],
+      "a": [
+       "370 kcal",
+       "370 سعرة حرارية"
+      ],
+      "wrong": [
+       [
+        "80 kcal",
+        "80 سعرة حرارية"
+       ],
+       [
+        "720 kcal",
+        "720 سعرة حرارية"
+       ],
+       [
+        "320 kcal",
+        "320 سعرة حرارية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "An adult has a mass of 45 kg and a height of 1.5 m. What is their body mass index (BMI = mass ÷ height²)?",
+       "شخص بالغ كتلته 45 كغ وطوله 1.5 م. كم مؤشر كتلة جسمه (المؤشر = الكتلة ÷ مربع الطول)؟"
+      ],
+      "a": [
+       "20 kg/m²",
+       "20 كغ/م²"
+      ],
+      "wrong": [
+       [
+        "30 kg/m²",
+        "30 كغ/م²"
+       ],
+       [
+        "67.5 kg/m²",
+        "67.5 كغ/م²"
+       ],
+       [
+        "22.5 kg/m²",
+        "22.5 كغ/م²"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "An adult has a mass of 64 kg and a height of 1.6 m. What is their body mass index (BMI = mass ÷ height²)?",
+       "شخص بالغ كتلته 64 كغ وطوله 1.6 م. كم مؤشر كتلة جسمه (المؤشر = الكتلة ÷ مربع الطول)؟"
+      ],
+      "a": [
+       "25 kg/m²",
+       "25 كغ/م²"
+      ],
+      "wrong": [
+       [
+        "40 kg/m²",
+        "40 كغ/م²"
+       ],
+       [
+        "102.4 kg/m²",
+        "102.4 كغ/م²"
+       ],
+       [
+        "32 kg/m²",
+        "32 كغ/م²"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "On a nutrition label, which should be low to protect heart health?",
+       "على البطاقة الغذائية، أيّ مكوّن يُستحسن أن تكون كميته قليلة لحماية صحة القلب؟"
+      ],
+      "a": [
+       "Saturated fat",
+       "الدهون المشبعة"
+      ],
+      "wrong": [
+       [
+        "Fibre",
+        "الألياف"
+       ],
+       [
+        "Vitamin C",
+        "فيتامين C"
+       ],
+       [
+        "Calcium",
+        "الكالسيوم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The ingredients on a food label are listed in order of…",
+       "تُرتَّب المكوّنات على البطاقة الغذائية حسب…"
+      ],
+      "a": [
+       "weight, from most to least",
+       "الوزن من الأكبر إلى الأصغر"
+      ],
+      "wrong": [
+       [
+        "alphabetical order",
+        "الترتيب الأبجدي"
+       ],
+       [
+        "colour",
+        "اللون"
+       ],
+       [
+        "price",
+        "السعر"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "PE.G11.HEALTH.WELLBEING": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "How many hours of sleep do teenagers aged 13–18 need in each 24 hours?",
+       "كم ساعة نوم يحتاج إليها المراهقون من 13 إلى 18 سنة في كل 24 ساعة؟"
+      ],
+      "a": [
+       "8 to 10 hours",
+       "من 8 إلى 10 ساعات"
+      ],
+      "wrong": [
+       [
+        "4 to 5 hours",
+        "من 4 إلى 5 ساعات"
+       ],
+       [
+        "5 to 6 hours",
+        "من 5 إلى 6 ساعات"
+       ],
+       [
+        "12 to 14 hours",
+        "من 12 إلى 14 ساعة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which habit improves sleep quality?",
+       "أيّ عادة تحسّن جودة النوم؟"
+      ],
+      "a": [
+       "Avoiding screens for an hour before bed",
+       "تجنّب الشاشات ساعة قبل النوم"
+      ],
+      "wrong": [
+       [
+        "Having caffeinated drinks in the evening",
+        "شرب المشروبات المحتوية على الكافيين مساءً"
+       ],
+       [
+        "Changing bedtime a lot every day",
+        "تغيير موعد النوم كثيرًا كل يوم"
+       ],
+       [
+        "Keeping the phone on in bed",
+        "إبقاء الهاتف يعمل في السرير"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "During exercise the brain releases chemicals that improve mood. What are they called?",
+       "يفرز الدماغ أثناء التمرين موادّ تحسّن المزاج. ماذا تسمّى؟"
+      ],
+      "a": [
+       "Endorphins",
+       "الإندورفينات"
+      ],
+      "wrong": [
+       [
+        "Insulin",
+        "الأنسولين"
+       ],
+       [
+        "Antibodies",
+        "الأجسام المضادة"
+       ],
+       [
+        "Haemoglobin",
+        "الهيموغلوبين"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which is a healthy way to manage exam stress?",
+       "أيٌّ مما يلي طريقة صحية للتعامل مع ضغط الامتحانات؟"
+      ],
+      "a": [
+       "Taking short active breaks and sleeping enough",
+       "أخذ فترات راحة نشطة قصيرة والنوم الكافي"
+      ],
+      "wrong": [
+       [
+        "Studying all night without sleep",
+        "الدراسة طوال الليل دون نوم"
+       ],
+       [
+        "Skipping meals",
+        "ترك الوجبات"
+       ],
+       [
+        "Drinking many energy drinks",
+        "شرب كثير من مشروبات الطاقة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How can a lack of sleep affect sports performance?",
+       "كيف تؤثر قلة النوم في الأداء الرياضي؟"
+      ],
+      "a": [
+       "It slows reaction time",
+       "تبطئ زمن رد الفعل"
+      ],
+      "wrong": [
+       [
+        "It increases muscle strength",
+        "تزيد القوة العضلية"
+       ],
+       [
+        "It improves focus",
+        "تحسّن التركيز"
+       ],
+       [
+        "It speeds up recovery",
+        "تسرّع التعافي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A friend has seemed very stressed or sad for a long time. Who is the best person to talk to?",
+       "يبدو صديقك متوترًا أو حزينًا جدًا منذ مدة طويلة. من أفضل شخص يمكن التحدث إليه؟"
+      ],
+      "a": [
+       "A trusted adult, such as the school counsellor",
+       "شخص بالغ موثوق، مثل المرشد المدرسي"
+      ],
+      "wrong": [
+       [
+        "No one: keep it secret",
+        "لا أحد، ونُبقي الأمر سرًا"
+       ],
+       [
+        "A stranger online",
+        "شخص غريب على الإنترنت"
+       ],
+       [
+        "The whole class",
+        "الصف كله"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How can being part of a sports team support wellbeing?",
+       "كيف يمكن أن تدعم المشاركة في فريق رياضي الصحة النفسية؟"
+      ],
+      "a": [
+       "By building friendships and a sense of belonging",
+       "ببناء الصداقات والشعور بالانتماء"
+      ],
+      "wrong": [
+       [
+        "By making people more isolated",
+        "بزيادة العزلة"
+       ],
+       [
+        "By replacing the need for sleep",
+        "بالاستغناء عن النوم"
+       ],
+       [
+        "By removing the need for healthy food",
+        "بالاستغناء عن الغذاء الصحي"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "PE.G12.FIT.PLAN": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Using 220 minus age, what is the estimated maximum heart rate of a 17-year-old?",
+       "باستخدام القاعدة 220 ناقص العمر، كم الحد الأقصى المقدّر لنبض قلب شخص عمره 17 سنة؟"
+      ],
+      "a": [
+       "203 beats per minute",
+       "203 نبضات في الدقيقة"
+      ],
+      "wrong": [
+       [
+        "237 beats per minute",
+        "237 نبضة في الدقيقة"
+       ],
+       [
+        "200 beats per minute",
+        "200 نبضة في الدقيقة"
+       ],
+       [
+        "180 beats per minute",
+        "180 نبضة في الدقيقة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A 20-year-old wants to train at 60% of maximum heart rate (220 minus age). What is the target heart rate?",
+       "يريد شخص عمره 20 سنة التدرّب عند 60% من الحد الأقصى لنبض القلب (220 ناقص العمر). كم معدل النبض المستهدف؟"
+      ],
+      "a": [
+       "120 beats per minute",
+       "120 نبضة في الدقيقة"
+      ],
+      "wrong": [
+       [
+        "140 beats per minute",
+        "140 نبضة في الدقيقة"
+       ],
+       [
+        "60 beats per minute",
+        "60 نبضة في الدقيقة"
+       ],
+       [
+        "200 beats per minute",
+        "200 نبضة في الدقيقة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A 20-year-old wants to train at 80% of maximum heart rate (220 minus age). What is the target heart rate?",
+       "يريد شخص عمره 20 سنة التدرّب عند 80% من الحد الأقصى لنبض القلب (220 ناقص العمر). كم معدل النبض المستهدف؟"
+      ],
+      "a": [
+       "160 beats per minute",
+       "160 نبضة في الدقيقة"
+      ],
+      "wrong": [
+       [
+        "120 beats per minute",
+        "120 نبضة في الدقيقة"
+       ],
+       [
+        "80 beats per minute",
+        "80 نبضة في الدقيقة"
+       ],
+       [
+        "200 beats per minute",
+        "200 نبضة في الدقيقة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A 16-year-old wants to train at 50% of maximum heart rate (220 minus age). What is the target heart rate?",
+       "يريد شخص عمره 16 سنة التدرّب عند 50% من الحد الأقصى لنبض القلب (220 ناقص العمر). كم معدل النبض المستهدف؟"
+      ],
+      "a": [
+       "102 beats per minute",
+       "102 نبضة في الدقيقة"
+      ],
+      "wrong": [
+       [
+        "154 beats per minute",
+        "154 نبضة في الدقيقة"
+       ],
+       [
+        "50 beats per minute",
+        "50 نبضة في الدقيقة"
+       ],
+       [
+        "204 beats per minute",
+        "204 نبضات في الدقيقة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In a SMART goal, what does the M stand for?",
+       "في الهدف الذكي SMART، إلامَ يرمز الحرف M؟"
+      ],
+      "a": [
+       "Measurable",
+       "قابل للقياس"
+      ],
+      "wrong": [
+       [
+        "Mandatory",
+        "إلزامي"
+       ],
+       [
+        "Massive",
+        "ضخم"
+       ],
+       [
+        "Monthly",
+        "شهري"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which is the best SMART fitness goal?",
+       "أيٌّ مما يلي أفضل هدف لياقة وفق معايير SMART؟"
+      ],
+      "a": [
+       "Run 2 km in under 12 minutes within 8 weeks",
+       "أن أجري 2 كم في أقل من 12 دقيقة خلال 8 أسابيع"
+      ],
+      "wrong": [
+       [
+        "Get fitter",
+        "أن أصبح أكثر لياقة"
+       ],
+       [
+        "Be the best athlete in the world next week",
+        "أن أصبح أفضل رياضي في العالم الأسبوع المقبل"
+       ],
+       [
+        "Exercise sometimes",
+        "أن أتمرّن أحيانًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The talk test: during moderate-intensity activity you can…",
+       "اختبار الكلام: أثناء النشاط المتوسط الشدة تستطيع…"
+      ],
+      "a": [
+       "talk, but not sing",
+       "الكلام دون الغناء"
+      ],
+      "wrong": [
+       [
+        "sing easily",
+        "الغناء بسهولة"
+       ],
+       [
+        "say only a few words before pausing for breath",
+        "قول كلمات قليلة فقط قبل التوقف لالتقاط النفس"
+       ],
+       [
+        "hold your breath for a minute",
+        "حبس النفس دقيقة كاملة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A balanced weekly fitness plan should include…",
+       "يجب أن تتضمن خطة اللياقة الأسبوعية المتوازنة…"
+      ],
+      "a": [
+       "aerobic, muscle-strengthening and flexibility work, with rest days",
+       "تمارين هوائية وتمارين لتقوية العضلات وتمارين مرونة مع أيام راحة"
+      ],
+      "wrong": [
+       [
+        "only sprinting, every day",
+        "العَدْو فقط كل يوم"
+       ],
+       [
+        "only stretching",
+        "تمارين الإطالة فقط"
+       ],
+       [
+        "the same hard workout every day with no rest",
+        "التمرين الشاق نفسه كل يوم دون راحة"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "PE.G12.SAFE.CPR": [
+   {
+    "kind": "order",
+    "stem": [
+     "In the DRSABCD action plan, which step comes right after {item}?",
+     "في خطة الإسعاف DRSABCD، ما الخطوة التي تأتي مباشرة بعد {item}؟"
+    ],
+    "sequence": [
+     [
+      "D: check for danger",
+      "D: التحقق من وجود خطر"
+     ],
+     [
+      "R: check for a response",
+      "R: التحقق من الاستجابة"
+     ],
+     [
+      "S: send for help (call 998)",
+      "S: طلب المساعدة (الاتصال بالرقم 998)"
+     ],
+     [
+      "A: open the airway",
+      "A: فتح مجرى الهواء"
+     ],
+     [
+      "B: check breathing",
+      "B: التحقق من التنفس"
+     ],
+     [
+      "C: start CPR",
+      "C: بدء الإنعاش القلبي الرئوي"
+     ],
+     [
+      "D: attach a defibrillator (AED)",
+      "D: توصيل جهاز إزالة الرجفان (AED)"
+     ]
+    ],
+    "first_stem": [
+     "In the DRSABCD action plan, what is the very first step?",
+     "في خطة الإسعاف DRSABCD، ما الخطوة الأولى؟"
+    ]
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "For an adult, at what rate should chest compressions be given?",
+       "ما معدل ضغطات الصدر الموصى به لشخص بالغ؟"
+      ],
+      "a": [
+       "100 to 120 per minute",
+       "من 100 إلى 120 ضغطة في الدقيقة"
+      ],
+      "wrong": [
+       [
+        "30 to 40 per minute",
+        "من 30 إلى 40 ضغطة في الدقيقة"
+       ],
+       [
+        "60 to 80 per minute",
+        "من 60 إلى 80 ضغطة في الدقيقة"
+       ],
+       [
+        "150 to 200 per minute",
+        "من 150 إلى 200 ضغطة في الدقيقة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In CPR for an adult, what is the ratio of compressions to rescue breaths?",
+       "في الإنعاش القلبي الرئوي للبالغ، ما النسبة بين ضغطات الصدر وأنفاس الإنقاذ؟"
+      ],
+      "a": [
+       "30 compressions to 2 breaths",
+       "30 ضغطة إلى نفَسين"
+      ],
+      "wrong": [
+       [
+        "2 compressions to 30 breaths",
+        "ضغطتان إلى 30 نفَسًا"
+       ],
+       [
+        "10 compressions to 10 breaths",
+        "10 ضغطات إلى 10 أنفاس"
+       ],
+       [
+        "5 compressions to 1 breath",
+        "5 ضغطات إلى نفَس واحد"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How deep should chest compressions be for an adult?",
+       "ما العمق المناسب لضغطات الصدر لدى البالغ؟"
+      ],
+      "a": [
+       "About 5 to 6 cm",
+       "نحو 5 إلى 6 سم"
+      ],
+      "wrong": [
+       [
+        "About 1 cm",
+        "نحو 1 سم"
+       ],
+       [
+        "About 10 to 12 cm",
+        "نحو 10 إلى 12 سم"
+       ],
+       [
+        "About 15 cm",
+        "نحو 15 سم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Where should you place your hands for adult chest compressions?",
+       "أين تضع يديك لإجراء ضغطات الصدر لشخص بالغ؟"
+      ],
+      "a": [
+       "In the centre of the chest, on the lower half of the breastbone",
+       "في وسط الصدر على النصف السفلي من عظم القص"
+      ],
+      "wrong": [
+       [
+        "On the stomach",
+        "على البطن"
+       ],
+       [
+        "On the left shoulder",
+        "على الكتف الأيسر"
+       ],
+       [
+        "On the neck",
+        "على الرقبة"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

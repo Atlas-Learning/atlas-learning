@@ -1,0 +1,9749 @@
+{
+ "_note": "Banque d'arabe (langue maternelle) K-12, programme du ministère de l'Éducation des Émirats (décision du 2026-12-13). Rédigée par l'IA à partir du dataset GCC (unités et leçons du MoE) et de la grammaire scolaire usuelle, sans expert humain. Les mots et phrases arabes évalués restent en arabe dans les deux langues ; l'anglais traduit la consigne pour l'enseignant. Exemples originaux, aucune citation coranique ni de hadith. Arabe PROVISOIRE : à valider par le linguiste. Correction ici, puis scripts/seed_subject.py --subject ARA crée les nouvelles versions.",
+ "subject": {
+  "code": "ARA",
+  "name_en": "Arabic",
+  "name_ar": "اللغة العربية"
+ },
+ "competencies": [
+  {
+   "code": "ARA.K.LETTERS.NAMES",
+   "grade": 0,
+   "term": 1,
+   "level": 1,
+   "domain": "letters",
+   "label_en": "Recognise letters by their names",
+   "label_ar": "التعرّف إلى الحروف بأسمائها",
+   "keywords_ar": [
+    "الحروف",
+    "حروف الهجاء"
+   ]
+  },
+  {
+   "code": "ARA.K.LETTERS.INITIAL",
+   "grade": 0,
+   "term": 2,
+   "level": 1,
+   "domain": "letters",
+   "label_en": "Hear and find the first letter of a word",
+   "label_ar": "تمييز الحرف الأول في الكلمة",
+   "keywords_ar": [
+    "الحروف",
+    "صوت الحرف"
+   ]
+  },
+  {
+   "code": "ARA.K.LETTERS.ORDER",
+   "grade": 0,
+   "term": 2,
+   "level": 2,
+   "domain": "letters",
+   "label_en": "Know the order of the alphabet (أ to س)",
+   "label_ar": "معرفة ترتيب الحروف الهجائية (من أ إلى س)",
+   "keywords_ar": [
+    "الحروف الهجائية",
+    "حروف الهجاء"
+   ]
+  },
+  {
+   "code": "ARA.K.LETTERS.DOTS",
+   "grade": 0,
+   "term": 3,
+   "level": 2,
+   "domain": "letters",
+   "label_en": "Tell similar letters apart by their dots",
+   "label_ar": "التمييز بين الحروف المتشابهة بالنقاط",
+   "keywords_ar": [
+    "الحروف",
+    "النقاط"
+   ]
+  },
+  {
+   "code": "ARA.G1.LETTERS.POSITION",
+   "grade": 1,
+   "term": 1,
+   "level": 1,
+   "domain": "letters",
+   "label_en": "Find a letter at the start, middle or end of a word",
+   "label_ar": "تحديد موضع الحرف في أول الكلمة ووسطها وآخرها",
+   "keywords_ar": [
+    "الحروف",
+    "أشكال الحرف"
+   ]
+  },
+  {
+   "code": "ARA.G1.SPELLING.SHORTVOWELS",
+   "grade": 1,
+   "term": 1,
+   "level": 1,
+   "domain": "spelling",
+   "label_en": "Name the short vowels (fatha, damma, kasra)",
+   "label_ar": "تمييز الحركات القصيرة (الفتحة والضمة والكسرة)",
+   "keywords_ar": [
+    "الحركات",
+    "الفتحة",
+    "الضمة"
+   ]
+  },
+  {
+   "code": "ARA.G1.SPELLING.LONGVOWELS",
+   "grade": 1,
+   "term": 2,
+   "level": 2,
+   "domain": "spelling",
+   "label_en": "Recognise long vowels (madd with alif, waw, ya)",
+   "label_ar": "تمييز المدود (المدّ بالألف والواو والياء)",
+   "keywords_ar": [
+    "المد",
+    "المدود",
+    "مد بالألف"
+   ]
+  },
+  {
+   "code": "ARA.G1.SPELLING.SUKUNSHADDA",
+   "grade": 1,
+   "term": 3,
+   "level": 2,
+   "domain": "spelling",
+   "label_en": "Recognise sukun and shadda",
+   "label_ar": "تمييز السكون والشدة",
+   "keywords_ar": [
+    "السكون",
+    "الشدة"
+   ]
+  },
+  {
+   "code": "ARA.G2.SPELLING.TANWEEN",
+   "grade": 2,
+   "term": 1,
+   "level": 1,
+   "domain": "spelling",
+   "label_en": "Tell the three kinds of tanween apart",
+   "label_ar": "التمييز بين أنواع التنوين الثلاثة",
+   "keywords_ar": [
+    "التنوين",
+    "الإملاء: التنوين"
+   ]
+  },
+  {
+   "code": "ARA.G2.SPELLING.TAA",
+   "grade": 2,
+   "term": 2,
+   "level": 2,
+   "domain": "spelling",
+   "label_en": "Write the tied tāʾ (ة) and the open tāʾ (ت)",
+   "label_ar": "كتابة التاء المربوطة والتاء المفتوحة",
+   "keywords_ar": [
+    "التاء المربوطة",
+    "التاء المفتوحة"
+   ]
+  },
+  {
+   "code": "ARA.G2.GRAMMAR.WORDTYPES",
+   "grade": 2,
+   "term": 1,
+   "level": 1,
+   "domain": "grammar",
+   "label_en": "Tell a noun, a verb and a particle apart",
+   "label_ar": "التمييز بين الاسم والفعل والحرف",
+   "keywords_ar": [
+    "اعرف لغتك: الاسم",
+    "الاسم والفعل والحرف"
+   ]
+  },
+  {
+   "code": "ARA.G2.GRAMMAR.VERBTENSE",
+   "grade": 2,
+   "term": 1,
+   "level": 2,
+   "domain": "grammar",
+   "label_en": "Tell the past verb from the present verb",
+   "label_ar": "التمييز بين الفعل الماضي والفعل المضارع",
+   "keywords_ar": [
+    "الفعل الماضي والمضارع",
+    "اعرف لغتك: الفعل الماضي والمضارع"
+   ]
+  },
+  {
+   "code": "ARA.G3.SPELLING.SUNMOON",
+   "grade": 3,
+   "term": 1,
+   "level": 1,
+   "domain": "spelling",
+   "label_en": "Tell the sun lām from the moon lām",
+   "label_ar": "التمييز بين اللام الشمسية واللام القمرية",
+   "keywords_ar": [
+    "اللام الشمسية",
+    "اللام القمرية"
+   ]
+  },
+  {
+   "code": "ARA.G3.GRAMMAR.NUMBER",
+   "grade": 3,
+   "term": 1,
+   "level": 2,
+   "domain": "grammar",
+   "label_en": "Tell singular, dual and plural nouns apart",
+   "label_ar": "التمييز بين المفرد والمثنى والجمع",
+   "keywords_ar": [
+    "المفرد والمثنى والجمع",
+    "المثنى",
+    "الجمع"
+   ]
+  },
+  {
+   "code": "ARA.G3.GRAMMAR.PRONOUNS",
+   "grade": 3,
+   "term": 2,
+   "level": 2,
+   "domain": "grammar",
+   "label_en": "Use the separate pronouns correctly",
+   "label_ar": "استعمال الضمائر المنفصلة استعمالًا صحيحًا",
+   "keywords_ar": [
+    "الضمائر",
+    "الضمائر المنفصلة"
+   ]
+  },
+  {
+   "code": "ARA.G3.GRAMMAR.DEMONSTRATIVES",
+   "grade": 3,
+   "term": 3,
+   "level": 2,
+   "domain": "grammar",
+   "label_en": "Use demonstratives (هذا، هذه، هذان، هاتان، هؤلاء، ذلك، تلك)",
+   "label_ar": "استعمال أسماء الإشارة",
+   "keywords_ar": [
+    "أسماء الإشارة",
+    "اسم الإشارة"
+   ]
+  },
+  {
+   "code": "ARA.G4.GRAMMAR.VERBS3",
+   "grade": 4,
+   "term": 1,
+   "level": 1,
+   "domain": "grammar",
+   "label_en": "Tell past, present and imperative verbs apart",
+   "label_ar": "التمييز بين الفعل الماضي والمضارع والأمر",
+   "keywords_ar": [
+    "الفعل الماضي",
+    "فعل الأمر",
+    "الفعل المضارع"
+   ]
+  },
+  {
+   "code": "ARA.G4.GRAMMAR.PHRASE",
+   "grade": 4,
+   "term": 1,
+   "level": 2,
+   "domain": "grammar",
+   "label_en": "Tell a complete sentence from a phrase",
+   "label_ar": "التمييز بين الجملة المفيدة والتركيب",
+   "keywords_ar": [
+    "التمييز بين الجملة والتركيب",
+    "الجملة والتركيب"
+   ]
+  },
+  {
+   "code": "ARA.G4.GRAMMAR.SENTENCETYPE",
+   "grade": 4,
+   "term": 2,
+   "level": 2,
+   "domain": "grammar",
+   "label_en": "Tell a nominal sentence from a verbal sentence",
+   "label_ar": "التمييز بين الجملة الاسمية والجملة الفعلية",
+   "keywords_ar": [
+    "الجملة الاسمية",
+    "النحو (الجملة الاسمية)",
+    "الجملة الفعلية"
+   ]
+  },
+  {
+   "code": "ARA.G4.VOCAB.ROOTS",
+   "grade": 4,
+   "term": 2,
+   "level": 3,
+   "domain": "vocabulary",
+   "label_en": "Find the root of a word to use the dictionary",
+   "label_ar": "استخراج جذر الكلمة للكشف عنها في المعجم",
+   "keywords_ar": [
+    "المعجم اللغوي",
+    "المعجم"
+   ]
+  },
+  {
+   "code": "ARA.G5.GRAMMAR.SUBJPRED",
+   "grade": 5,
+   "term": 1,
+   "level": 1,
+   "domain": "grammar",
+   "label_en": "Identify the subject (mubtadaʾ) and predicate (khabar)",
+   "label_ar": "تحديد المبتدأ والخبر",
+   "keywords_ar": [
+    "المبتدأ والخبر",
+    "الجملة الأسمية",
+    "الجملة الاسمية"
+   ]
+  },
+  {
+   "code": "ARA.G5.GRAMMAR.RELATIVE",
+   "grade": 5,
+   "term": 2,
+   "level": 2,
+   "domain": "grammar",
+   "label_en": "Use relative pronouns (الذي، التي، اللذان، اللتان، الذين، اللاتي)",
+   "label_ar": "استعمال الأسماء الموصولة",
+   "keywords_ar": [
+    "الأسماء الموصولة",
+    "الاسم الموصول"
+   ]
+  },
+  {
+   "code": "ARA.G5.GRAMMAR.FAEL",
+   "grade": 5,
+   "term": 2,
+   "level": 2,
+   "domain": "grammar",
+   "label_en": "Identify the doer (fāʿil) and the object (mafʿūl bihi)",
+   "label_ar": "تحديد الفاعل والمفعول به",
+   "keywords_ar": [
+    "الفاعل",
+    "المفعول به"
+   ]
+  },
+  {
+   "code": "ARA.G5.VOCAB.SYNANT",
+   "grade": 5,
+   "term": 3,
+   "level": 2,
+   "domain": "vocabulary",
+   "label_en": "Find synonyms and antonyms",
+   "label_ar": "تحديد المرادف والمضاد",
+   "keywords_ar": [
+    "المرادف",
+    "المضاد",
+    "معاني الكلمات"
+   ]
+  },
+  {
+   "code": "ARA.G6.GRAMMAR.KANA",
+   "grade": 6,
+   "term": 1,
+   "level": 2,
+   "domain": "grammar",
+   "label_en": "Use kāna and its sisters",
+   "label_ar": "كان وأخواتها",
+   "keywords_ar": [
+    "كان وأخواتها",
+    "النواسخ"
+   ]
+  },
+  {
+   "code": "ARA.G6.GRAMMAR.INNA",
+   "grade": 6,
+   "term": 2,
+   "level": 2,
+   "domain": "grammar",
+   "label_en": "Use inna and its sisters",
+   "label_ar": "إنّ وأخواتها",
+   "keywords_ar": [
+    "إن وأخواتها",
+    "إنّ وأخواتها"
+   ]
+  },
+  {
+   "code": "ARA.G6.GRAMMAR.NAAT",
+   "grade": 6,
+   "term": 2,
+   "level": 2,
+   "domain": "grammar",
+   "label_en": "Make the adjective (naʿt) agree with its noun",
+   "label_ar": "النعت ومطابقته للمنعوت",
+   "keywords_ar": [
+    "النعت",
+    "الصفة"
+   ]
+  },
+  {
+   "code": "ARA.G6.SPELLING.HAMZAWASL",
+   "grade": 6,
+   "term": 1,
+   "level": 2,
+   "domain": "spelling",
+   "label_en": "Tell hamzat al-waṣl from hamzat al-qaṭʿ",
+   "label_ar": "التمييز بين همزة الوصل وهمزة القطع",
+   "keywords_ar": [
+    "همزة الوصل",
+    "همزة القطع",
+    "الهمزة"
+   ]
+  },
+  {
+   "code": "ARA.G7.GRAMMAR.HAL",
+   "grade": 7,
+   "term": 1,
+   "level": 2,
+   "domain": "grammar",
+   "label_en": "Identify and use the circumstantial accusative (ḥāl)",
+   "label_ar": "الحال",
+   "keywords_ar": [
+    "الحال"
+   ]
+  },
+  {
+   "code": "ARA.G7.GRAMMAR.TAMYIZ",
+   "grade": 7,
+   "term": 2,
+   "level": 3,
+   "domain": "grammar",
+   "label_en": "Identify and use the specification (tamyīz)",
+   "label_ar": "التمييز",
+   "keywords_ar": [
+    "التمييز"
+   ]
+  },
+  {
+   "code": "ARA.G7.SPELLING.MIDHAMZA",
+   "grade": 7,
+   "term": 2,
+   "level": 2,
+   "domain": "spelling",
+   "label_en": "Spell the middle hamza",
+   "label_ar": "كتابة الهمزة المتوسطة",
+   "keywords_ar": [
+    "الهمزة المتوسطة",
+    "الهمزة"
+   ]
+  },
+  {
+   "code": "ARA.G7.MORPH.VERBTYPES",
+   "grade": 7,
+   "term": 3,
+   "level": 2,
+   "domain": "morphology",
+   "label_en": "Classify weak verbs (mithāl, ajwaf, nāqiṣ)",
+   "label_ar": "أنواع الفعل المعتل (المثال والأجوف والناقص)",
+   "keywords_ar": [
+    "الفعل المعتل",
+    "الصحيح والمعتل"
+   ]
+  },
+  {
+   "code": "ARA.G8.GRAMMAR.FIVENOUNS",
+   "grade": 8,
+   "term": 1,
+   "level": 2,
+   "domain": "grammar",
+   "label_en": "Inflect the five nouns (أب، أخ، حم، فو، ذو)",
+   "label_ar": "إعراب الأسماء الخمسة",
+   "keywords_ar": [
+    "الأسماء الخمسة"
+   ]
+  },
+  {
+   "code": "ARA.G8.GRAMMAR.DUALPLURAL",
+   "grade": 8,
+   "term": 1,
+   "level": 3,
+   "domain": "grammar",
+   "label_en": "Inflect the dual and the sound plurals",
+   "label_ar": "إعراب المثنى وجمع المذكر السالم وجمع المؤنث السالم",
+   "keywords_ar": [
+    "المثنى",
+    "جمع المذكر السالم",
+    "جمع المؤنث السالم"
+   ]
+  },
+  {
+   "code": "ARA.G8.GRAMMAR.OBJECTS",
+   "grade": 8,
+   "term": 2,
+   "level": 2,
+   "domain": "grammar",
+   "label_en": "Tell the absolute object, the object of purpose and adverbs of time and place apart",
+   "label_ar": "التمييز بين المفعول المطلق والمفعول لأجله والمفعول فيه",
+   "keywords_ar": [
+    "المفعول المطلق",
+    "المفعول لأجله",
+    "المفعول فيه"
+   ]
+  },
+  {
+   "code": "ARA.G8.SPELLING.FINALHAMZA",
+   "grade": 8,
+   "term": 3,
+   "level": 2,
+   "domain": "spelling",
+   "label_en": "Spell the final hamza and the final soft alif",
+   "label_ar": "كتابة الهمزة المتطرفة والألف اللينة",
+   "keywords_ar": [
+    "الهمزة المتطرفة",
+    "الألف اللينة"
+   ]
+  },
+  {
+   "code": "ARA.G9.MORPH.MIZAN",
+   "grade": 9,
+   "term": 1,
+   "level": 2,
+   "domain": "morphology",
+   "label_en": "Find the morphological pattern (al-mīzān al-ṣarfī)",
+   "label_ar": "الميزان الصرفي",
+   "keywords_ar": [
+    "الميزان الصرفي"
+   ]
+  },
+  {
+   "code": "ARA.G9.MORPH.PARTICIPLES",
+   "grade": 9,
+   "term": 1,
+   "level": 2,
+   "domain": "morphology",
+   "label_en": "Form and recognise the active and passive participles",
+   "label_ar": "اسم الفاعل واسم المفعول",
+   "keywords_ar": [
+    "اسم الفاعل",
+    "اسم المفعول"
+   ]
+  },
+  {
+   "code": "ARA.G9.RHETORIC.TASHBIH",
+   "grade": 9,
+   "term": 2,
+   "level": 2,
+   "domain": "rhetoric",
+   "label_en": "Analyse a simile (tashbīh) and recognise the eloquent simile",
+   "label_ar": "التشبيه وأركانه والتشبيه البليغ",
+   "keywords_ar": [
+    "التشبيه البليغ",
+    "التشبيه"
+   ]
+  },
+  {
+   "code": "ARA.G9.GRAMMAR.MABNI",
+   "grade": 9,
+   "term": 3,
+   "level": 2,
+   "domain": "grammar",
+   "label_en": "Tell inflected (muʿrab) words from built (mabnī) words",
+   "label_ar": "المعرب والمبني",
+   "keywords_ar": [
+    "المعرب والمبني",
+    "الإعراب والبناء"
+   ]
+  },
+  {
+   "code": "ARA.G10.GRAMMAR.FIVEVERBS",
+   "grade": 10,
+   "term": 1,
+   "level": 2,
+   "domain": "grammar",
+   "label_en": "Inflect the five verbs (al-afʿāl al-khamsa)",
+   "label_ar": "إعراب الأفعال الخمسة",
+   "keywords_ar": [
+    "الأفعال الخمسة"
+   ]
+  },
+  {
+   "code": "ARA.G10.GRAMMAR.MAMNU",
+   "grade": 10,
+   "term": 2,
+   "level": 3,
+   "domain": "grammar",
+   "label_en": "Recognise and inflect diptotes (al-mamnūʿ min al-ṣarf)",
+   "label_ar": "الممنوع من الصرف",
+   "keywords_ar": [
+    "الممنوع من الصرف"
+   ]
+  },
+  {
+   "code": "ARA.G10.GRAMMAR.PRONOUNCASE",
+   "grade": 10,
+   "term": 3,
+   "level": 2,
+   "domain": "grammar",
+   "label_en": "Find the case position of attached pronouns",
+   "label_ar": "ضمائر الرفع والنصب والجر المتصلة",
+   "keywords_ar": [
+    "ضمائر الرفع والنصب والجر",
+    "الضمائر"
+   ]
+  },
+  {
+   "code": "ARA.G10.GRAMMAR.TAQDIM",
+   "grade": 10,
+   "term": 3,
+   "level": 3,
+   "domain": "grammar",
+   "label_en": "Explain fronting and delaying (al-taqdīm wa-l-taʾkhīr)",
+   "label_ar": "التقديم والتأخير",
+   "keywords_ar": [
+    "التقديم والتأخير"
+   ]
+  },
+  {
+   "code": "ARA.G10.RHETORIC.ISTIARA",
+   "grade": 10,
+   "term": 2,
+   "level": 3,
+   "domain": "rhetoric",
+   "label_en": "Recognise explicit and implicit metaphors (istiʿāra)",
+   "label_ar": "الاستعارة التصريحية والمكنية",
+   "keywords_ar": [
+    "الاستعارة"
+   ]
+  },
+  {
+   "code": "ARA.G11.RHETORIC.KINAYA",
+   "grade": 11,
+   "term": 1,
+   "level": 2,
+   "domain": "rhetoric",
+   "label_en": "Interpret metonymy (kināya) and the representative simile",
+   "label_ar": "الكناية والتشبيه التمثيلي",
+   "keywords_ar": [
+    "التشبيه التمثيلي، الكناية",
+    "الكناية",
+    "التشبيه التمثيلي"
+   ]
+  },
+  {
+   "code": "ARA.G11.MORPH.DERIVED",
+   "grade": 11,
+   "term": 1,
+   "level": 2,
+   "domain": "morphology",
+   "label_en": "Recognise nouns of place, instrument and the elative",
+   "label_ar": "اسم المكان واسم الآلة واسم التفضيل",
+   "keywords_ar": [
+    "اسما الزمان والمكان",
+    "اسم التفضيل",
+    "اسم الآلة"
+   ]
+  },
+  {
+   "code": "ARA.G11.GRAMMAR.KADA",
+   "grade": 11,
+   "term": 2,
+   "level": 3,
+   "domain": "grammar",
+   "label_en": "Use verbs of approximation, beginning and hope (kāda and its sisters)",
+   "label_ar": "أفعال المقاربة والشروع والرجاء",
+   "keywords_ar": [
+    "أفعال المقاربة والشروع والرجاء",
+    "كاد وأخواتها"
+   ]
+  },
+  {
+   "code": "ARA.G11.GRAMMAR.BADAL",
+   "grade": 11,
+   "term": 2,
+   "level": 2,
+   "domain": "grammar",
+   "label_en": "Identify the apposition (badal) and its types",
+   "label_ar": "البدل وأنواعه",
+   "keywords_ar": [
+    "البدل"
+   ]
+  },
+  {
+   "code": "ARA.G11.GRAMMAR.NIDA",
+   "grade": 11,
+   "term": 2,
+   "level": 2,
+   "domain": "grammar",
+   "label_en": "Inflect the vocative (al-munādā)",
+   "label_ar": "النداء وإعراب المنادى",
+   "keywords_ar": [
+    "النداء"
+   ]
+  },
+  {
+   "code": "ARA.G12.GRAMMAR.SHART",
+   "grade": 12,
+   "term": 1,
+   "level": 2,
+   "domain": "grammar",
+   "label_en": "Analyse conditional sentences (uslūb al-sharṭ)",
+   "label_ar": "أسلوب الشرط",
+   "keywords_ar": [
+    "أسلوب الشرط",
+    "الشرط"
+   ]
+  },
+  {
+   "code": "ARA.G12.GRAMMAR.STYLES",
+   "grade": 12,
+   "term": 2,
+   "level": 2,
+   "domain": "grammar",
+   "label_en": "Use exclamation and interrogation styles",
+   "label_ar": "أسلوبا التعجب والاستفهام",
+   "keywords_ar": [
+    "أسلوب التعجب",
+    "أسلوب الاستفهام",
+    "التعجب"
+   ]
+  },
+  {
+   "code": "ARA.G12.RHETORIC.BADI",
+   "grade": 12,
+   "term": 2,
+   "level": 3,
+   "domain": "rhetoric",
+   "label_en": "Recognise antithesis, contrast and paronomasia (ṭibāq, muqābala, jinās)",
+   "label_ar": "المحسنات البديعية: الطباق والمقابلة والجناس",
+   "keywords_ar": [
+    "البلاغة",
+    "المحسنات البديعية",
+    "الطباق"
+   ]
+  },
+  {
+   "code": "ARA.G12.PROSODY.METERS",
+   "grade": 12,
+   "term": 3,
+   "level": 3,
+   "domain": "prosody",
+   "label_en": "Use prosodic writing and recognise the basic meters",
+   "label_ar": "الكتابة العروضية والبحور الأساسية",
+   "keywords_ar": [
+    "العروض",
+    "البحور",
+    "الكتابة العروضية"
+   ]
+  },
+  {
+   "code": "ARA.G12.VOCAB.LEXICON",
+   "grade": 12,
+   "term": 1,
+   "level": 3,
+   "domain": "vocabulary",
+   "label_en": "Use Arabic dictionaries (roots and arrangement systems)",
+   "label_ar": "الكشف في المعاجم العربية (الجذور وطرق الترتيب)",
+   "keywords_ar": [
+    "المعاجم",
+    "المعجم"
+   ]
+  }
+ ],
+ "prerequisites": [
+  {
+   "source": "ARA.K.LETTERS.NAMES",
+   "target": "ARA.K.LETTERS.DOTS",
+   "type": "HARD"
+  },
+  {
+   "source": "ARA.K.LETTERS.NAMES",
+   "target": "ARA.K.LETTERS.ORDER",
+   "type": "SOFT"
+  },
+  {
+   "source": "ARA.K.LETTERS.NAMES",
+   "target": "ARA.K.LETTERS.INITIAL",
+   "type": "HARD"
+  },
+  {
+   "source": "ARA.K.LETTERS.INITIAL",
+   "target": "ARA.G1.LETTERS.POSITION",
+   "type": "HARD"
+  },
+  {
+   "source": "ARA.K.LETTERS.DOTS",
+   "target": "ARA.G1.LETTERS.POSITION",
+   "type": "SOFT"
+  },
+  {
+   "source": "ARA.G1.LETTERS.POSITION",
+   "target": "ARA.G1.SPELLING.SHORTVOWELS",
+   "type": "SOFT"
+  },
+  {
+   "source": "ARA.G1.SPELLING.SHORTVOWELS",
+   "target": "ARA.G1.SPELLING.LONGVOWELS",
+   "type": "HARD"
+  },
+  {
+   "source": "ARA.G1.SPELLING.SHORTVOWELS",
+   "target": "ARA.G1.SPELLING.SUKUNSHADDA",
+   "type": "HARD"
+  },
+  {
+   "source": "ARA.G1.SPELLING.SHORTVOWELS",
+   "target": "ARA.G2.SPELLING.TANWEEN",
+   "type": "HARD"
+  },
+  {
+   "source": "ARA.G1.SPELLING.LONGVOWELS",
+   "target": "ARA.G2.SPELLING.TAA",
+   "type": "SOFT"
+  },
+  {
+   "source": "ARA.G1.LETTERS.POSITION",
+   "target": "ARA.G2.GRAMMAR.WORDTYPES",
+   "type": "SOFT"
+  },
+  {
+   "source": "ARA.G1.SPELLING.SUKUNSHADDA",
+   "target": "ARA.G3.SPELLING.SUNMOON",
+   "type": "HARD"
+  },
+  {
+   "source": "ARA.G2.GRAMMAR.WORDTYPES",
+   "target": "ARA.G2.GRAMMAR.VERBTENSE",
+   "type": "HARD"
+  },
+  {
+   "source": "ARA.G2.GRAMMAR.WORDTYPES",
+   "target": "ARA.G3.GRAMMAR.NUMBER",
+   "type": "SOFT"
+  },
+  {
+   "source": "ARA.G2.GRAMMAR.WORDTYPES",
+   "target": "ARA.G3.GRAMMAR.PRONOUNS",
+   "type": "SOFT"
+  },
+  {
+   "source": "ARA.G3.GRAMMAR.NUMBER",
+   "target": "ARA.G3.GRAMMAR.DEMONSTRATIVES",
+   "type": "HARD"
+  },
+  {
+   "source": "ARA.G3.GRAMMAR.PRONOUNS",
+   "target": "ARA.G3.GRAMMAR.DEMONSTRATIVES",
+   "type": "SOFT"
+  },
+  {
+   "source": "ARA.G2.GRAMMAR.VERBTENSE",
+   "target": "ARA.G4.GRAMMAR.VERBS3",
+   "type": "HARD"
+  },
+  {
+   "source": "ARA.G2.GRAMMAR.WORDTYPES",
+   "target": "ARA.G4.GRAMMAR.SENTENCETYPE",
+   "type": "HARD"
+  },
+  {
+   "source": "ARA.G4.GRAMMAR.PHRASE",
+   "target": "ARA.G4.GRAMMAR.SENTENCETYPE",
+   "type": "SOFT"
+  },
+  {
+   "source": "ARA.G2.GRAMMAR.WORDTYPES",
+   "target": "ARA.G4.GRAMMAR.PHRASE",
+   "type": "SOFT"
+  },
+  {
+   "source": "ARA.G3.GRAMMAR.NUMBER",
+   "target": "ARA.G4.VOCAB.ROOTS",
+   "type": "SOFT"
+  },
+  {
+   "source": "ARA.G4.GRAMMAR.SENTENCETYPE",
+   "target": "ARA.G5.GRAMMAR.SUBJPRED",
+   "type": "HARD"
+  },
+  {
+   "source": "ARA.G2.SPELLING.TANWEEN",
+   "target": "ARA.G5.GRAMMAR.SUBJPRED",
+   "type": "SOFT"
+  },
+  {
+   "source": "ARA.G4.GRAMMAR.SENTENCETYPE",
+   "target": "ARA.G5.GRAMMAR.FAEL",
+   "type": "HARD"
+  },
+  {
+   "source": "ARA.G3.GRAMMAR.DEMONSTRATIVES",
+   "target": "ARA.G5.GRAMMAR.RELATIVE",
+   "type": "SOFT"
+  },
+  {
+   "source": "ARA.G3.GRAMMAR.PRONOUNS",
+   "target": "ARA.G5.GRAMMAR.RELATIVE",
+   "type": "SOFT"
+  },
+  {
+   "source": "ARA.G4.VOCAB.ROOTS",
+   "target": "ARA.G5.VOCAB.SYNANT",
+   "type": "SOFT"
+  },
+  {
+   "source": "ARA.G5.GRAMMAR.SUBJPRED",
+   "target": "ARA.G6.GRAMMAR.KANA",
+   "type": "HARD"
+  },
+  {
+   "source": "ARA.G5.GRAMMAR.SUBJPRED",
+   "target": "ARA.G6.GRAMMAR.INNA",
+   "type": "HARD"
+  },
+  {
+   "source": "ARA.G5.GRAMMAR.SUBJPRED",
+   "target": "ARA.G6.GRAMMAR.NAAT",
+   "type": "SOFT"
+  },
+  {
+   "source": "ARA.G5.GRAMMAR.FAEL",
+   "target": "ARA.G6.GRAMMAR.NAAT",
+   "type": "SOFT"
+  },
+  {
+   "source": "ARA.G2.SPELLING.TAA",
+   "target": "ARA.G6.SPELLING.HAMZAWASL",
+   "type": "SOFT"
+  },
+  {
+   "source": "ARA.G3.SPELLING.SUNMOON",
+   "target": "ARA.G6.SPELLING.HAMZAWASL",
+   "type": "SOFT"
+  },
+  {
+   "source": "ARA.G6.GRAMMAR.NAAT",
+   "target": "ARA.G7.GRAMMAR.HAL",
+   "type": "HARD"
+  },
+  {
+   "source": "ARA.G5.GRAMMAR.FAEL",
+   "target": "ARA.G7.GRAMMAR.HAL",
+   "type": "SOFT"
+  },
+  {
+   "source": "ARA.G6.GRAMMAR.NAAT",
+   "target": "ARA.G7.GRAMMAR.TAMYIZ",
+   "type": "SOFT"
+  },
+  {
+   "source": "ARA.G6.SPELLING.HAMZAWASL",
+   "target": "ARA.G7.SPELLING.MIDHAMZA",
+   "type": "HARD"
+  },
+  {
+   "source": "ARA.G4.GRAMMAR.VERBS3",
+   "target": "ARA.G7.MORPH.VERBTYPES",
+   "type": "HARD"
+  },
+  {
+   "source": "ARA.G4.VOCAB.ROOTS",
+   "target": "ARA.G7.MORPH.VERBTYPES",
+   "type": "HARD"
+  },
+  {
+   "source": "ARA.G5.GRAMMAR.FAEL",
+   "target": "ARA.G8.GRAMMAR.FIVENOUNS",
+   "type": "SOFT"
+  },
+  {
+   "source": "ARA.G6.GRAMMAR.INNA",
+   "target": "ARA.G8.GRAMMAR.FIVENOUNS",
+   "type": "SOFT"
+  },
+  {
+   "source": "ARA.G3.GRAMMAR.NUMBER",
+   "target": "ARA.G8.GRAMMAR.DUALPLURAL",
+   "type": "HARD"
+  },
+  {
+   "source": "ARA.G5.GRAMMAR.FAEL",
+   "target": "ARA.G8.GRAMMAR.DUALPLURAL",
+   "type": "HARD"
+  },
+  {
+   "source": "ARA.G7.GRAMMAR.HAL",
+   "target": "ARA.G8.GRAMMAR.OBJECTS",
+   "type": "SOFT"
+  },
+  {
+   "source": "ARA.G7.GRAMMAR.TAMYIZ",
+   "target": "ARA.G8.GRAMMAR.OBJECTS",
+   "type": "SOFT"
+  },
+  {
+   "source": "ARA.G7.SPELLING.MIDHAMZA",
+   "target": "ARA.G8.SPELLING.FINALHAMZA",
+   "type": "HARD"
+  },
+  {
+   "source": "ARA.G7.MORPH.VERBTYPES",
+   "target": "ARA.G8.SPELLING.FINALHAMZA",
+   "type": "SOFT"
+  },
+  {
+   "source": "ARA.G7.MORPH.VERBTYPES",
+   "target": "ARA.G9.MORPH.MIZAN",
+   "type": "HARD"
+  },
+  {
+   "source": "ARA.G9.MORPH.MIZAN",
+   "target": "ARA.G9.MORPH.PARTICIPLES",
+   "type": "HARD"
+  },
+  {
+   "source": "ARA.G8.GRAMMAR.DUALPLURAL",
+   "target": "ARA.G9.GRAMMAR.MABNI",
+   "type": "SOFT"
+  },
+  {
+   "source": "ARA.G8.GRAMMAR.FIVENOUNS",
+   "target": "ARA.G9.GRAMMAR.MABNI",
+   "type": "SOFT"
+  },
+  {
+   "source": "ARA.G5.VOCAB.SYNANT",
+   "target": "ARA.G9.RHETORIC.TASHBIH",
+   "type": "SOFT"
+  },
+  {
+   "source": "ARA.G9.GRAMMAR.MABNI",
+   "target": "ARA.G10.GRAMMAR.FIVEVERBS",
+   "type": "HARD"
+  },
+  {
+   "source": "ARA.G8.GRAMMAR.DUALPLURAL",
+   "target": "ARA.G10.GRAMMAR.FIVEVERBS",
+   "type": "SOFT"
+  },
+  {
+   "source": "ARA.G9.GRAMMAR.MABNI",
+   "target": "ARA.G10.GRAMMAR.MAMNU",
+   "type": "HARD"
+  },
+  {
+   "source": "ARA.G9.GRAMMAR.MABNI",
+   "target": "ARA.G10.GRAMMAR.PRONOUNCASE",
+   "type": "HARD"
+  },
+  {
+   "source": "ARA.G5.GRAMMAR.SUBJPRED",
+   "target": "ARA.G10.GRAMMAR.TAQDIM",
+   "type": "HARD"
+  },
+  {
+   "source": "ARA.G6.GRAMMAR.INNA",
+   "target": "ARA.G10.GRAMMAR.TAQDIM",
+   "type": "SOFT"
+  },
+  {
+   "source": "ARA.G9.RHETORIC.TASHBIH",
+   "target": "ARA.G10.RHETORIC.ISTIARA",
+   "type": "HARD"
+  },
+  {
+   "source": "ARA.G10.RHETORIC.ISTIARA",
+   "target": "ARA.G11.RHETORIC.KINAYA",
+   "type": "HARD"
+  },
+  {
+   "source": "ARA.G9.MORPH.PARTICIPLES",
+   "target": "ARA.G11.MORPH.DERIVED",
+   "type": "HARD"
+  },
+  {
+   "source": "ARA.G6.GRAMMAR.KANA",
+   "target": "ARA.G11.GRAMMAR.KADA",
+   "type": "HARD"
+  },
+  {
+   "source": "ARA.G6.GRAMMAR.NAAT",
+   "target": "ARA.G11.GRAMMAR.BADAL",
+   "type": "SOFT"
+  },
+  {
+   "source": "ARA.G10.GRAMMAR.PRONOUNCASE",
+   "target": "ARA.G11.GRAMMAR.BADAL",
+   "type": "SOFT"
+  },
+  {
+   "source": "ARA.G9.GRAMMAR.MABNI",
+   "target": "ARA.G11.GRAMMAR.NIDA",
+   "type": "HARD"
+  },
+  {
+   "source": "ARA.G10.GRAMMAR.MAMNU",
+   "target": "ARA.G11.GRAMMAR.NIDA",
+   "type": "SOFT"
+  },
+  {
+   "source": "ARA.G10.GRAMMAR.FIVEVERBS",
+   "target": "ARA.G12.GRAMMAR.SHART",
+   "type": "HARD"
+  },
+  {
+   "source": "ARA.G11.GRAMMAR.NIDA",
+   "target": "ARA.G12.GRAMMAR.STYLES",
+   "type": "SOFT"
+  },
+  {
+   "source": "ARA.G8.GRAMMAR.OBJECTS",
+   "target": "ARA.G12.GRAMMAR.STYLES",
+   "type": "SOFT"
+  },
+  {
+   "source": "ARA.G11.RHETORIC.KINAYA",
+   "target": "ARA.G12.RHETORIC.BADI",
+   "type": "SOFT"
+  },
+  {
+   "source": "ARA.G9.MORPH.MIZAN",
+   "target": "ARA.G12.PROSODY.METERS",
+   "type": "SOFT"
+  },
+  {
+   "source": "ARA.G9.MORPH.MIZAN",
+   "target": "ARA.G12.VOCAB.LEXICON",
+   "type": "HARD"
+  },
+  {
+   "source": "ARA.G4.VOCAB.ROOTS",
+   "target": "ARA.G12.VOCAB.LEXICON",
+   "type": "SOFT"
+  }
+ ],
+ "templates": {
+  "ARA.K.LETTERS.NAMES": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Choose the letter «باء» (bāʾ).",
+       "اختر حرف «باء»."
+      ],
+      "a": [
+       "ب",
+       "ب"
+      ],
+      "wrong": [
+       [
+        "ت",
+        "ت"
+       ],
+       [
+        "ث",
+        "ث"
+       ],
+       [
+        "ن",
+        "ن"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the letter «جيم» (jīm).",
+       "اختر حرف «جيم»."
+      ],
+      "a": [
+       "ج",
+       "ج"
+      ],
+      "wrong": [
+       [
+        "ح",
+        "ح"
+       ],
+       [
+        "خ",
+        "خ"
+       ],
+       [
+        "ع",
+        "ع"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the letter «دال» (dāl).",
+       "اختر حرف «دال»."
+      ],
+      "a": [
+       "د",
+       "د"
+      ],
+      "wrong": [
+       [
+        "ذ",
+        "ذ"
+       ],
+       [
+        "ر",
+        "ر"
+       ],
+       [
+        "ز",
+        "ز"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the letter «سين» (sīn).",
+       "اختر حرف «سين»."
+      ],
+      "a": [
+       "س",
+       "س"
+      ],
+      "wrong": [
+       [
+        "ش",
+        "ش"
+       ],
+       [
+        "ص",
+        "ص"
+       ],
+       [
+        "ض",
+        "ض"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the letter «عين» (ʿayn).",
+       "اختر حرف «عين»."
+      ],
+      "a": [
+       "ع",
+       "ع"
+      ],
+      "wrong": [
+       [
+        "غ",
+        "غ"
+       ],
+       [
+        "ح",
+        "ح"
+       ],
+       [
+        "ف",
+        "ف"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the letter «كاف» (kāf).",
+       "اختر حرف «كاف»."
+      ],
+      "a": [
+       "ك",
+       "ك"
+      ],
+      "wrong": [
+       [
+        "ل",
+        "ل"
+       ],
+       [
+        "ق",
+        "ق"
+       ],
+       [
+        "م",
+        "م"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the letter «ميم» (mīm).",
+       "اختر حرف «ميم»."
+      ],
+      "a": [
+       "م",
+       "م"
+      ],
+      "wrong": [
+       [
+        "ن",
+        "ن"
+       ],
+       [
+        "و",
+        "و"
+       ],
+       [
+        "ع",
+        "ع"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the letter «هاء» (hāʾ).",
+       "اختر حرف «هاء»."
+      ],
+      "a": [
+       "ه",
+       "ه"
+      ],
+      "wrong": [
+       [
+        "و",
+        "و"
+       ],
+       [
+        "م",
+        "م"
+       ],
+       [
+        "ع",
+        "ع"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ARA.K.LETTERS.INITIAL": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which word begins with {category}?",
+     "أيُّ كلمةٍ تبدأ {category}؟"
+    ],
+    "per_group": 4,
+    "groups": {
+     "b": {
+      "label": [
+       "the letter «ب»",
+       "بحرف الباء (ب)"
+      ],
+      "members": [
+       [
+        "بَيْت",
+        "بَيْت"
+       ],
+       [
+        "بَطَّة",
+        "بَطَّة"
+       ],
+       [
+        "بَاب",
+        "بَاب"
+       ],
+       [
+        "بَحْر",
+        "بَحْر"
+       ]
+      ]
+     },
+     "m": {
+      "label": [
+       "the letter «م»",
+       "بحرف الميم (م)"
+      ],
+      "members": [
+       [
+        "مَوْز",
+        "مَوْز"
+       ],
+       [
+        "مِفْتَاح",
+        "مِفْتَاح"
+       ],
+       [
+        "مِلْعَقَة",
+        "مِلْعَقَة"
+       ],
+       [
+        "مَطَر",
+        "مَطَر"
+       ]
+      ]
+     },
+     "s": {
+      "label": [
+       "the letter «س»",
+       "بحرف السين (س)"
+      ],
+      "members": [
+       [
+        "سَمَكَة",
+        "سَمَكَة"
+       ],
+       [
+        "سَيَّارَة",
+        "سَيَّارَة"
+       ],
+       [
+        "سَرِير",
+        "سَرِير"
+       ],
+       [
+        "سَحَابَة",
+        "سَحَابَة"
+       ]
+      ]
+     }
+    }
+   }
+  ],
+  "ARA.K.LETTERS.ORDER": [
+   {
+    "kind": "order",
+    "stem": [
+     "In alphabetical order, which letter comes after «{item}»?",
+     "في الترتيب الهجائي، ما الحرف الذي يأتي بعد «{item}»؟"
+    ],
+    "first_stem": [
+     "Which letter begins the Arabic alphabet?",
+     "ما الحرف الأول في الحروف الهجائية؟"
+    ],
+    "sequence": [
+     [
+      "أ",
+      "أ"
+     ],
+     [
+      "ب",
+      "ب"
+     ],
+     [
+      "ت",
+      "ت"
+     ],
+     [
+      "ث",
+      "ث"
+     ],
+     [
+      "ج",
+      "ج"
+     ],
+     [
+      "ح",
+      "ح"
+     ],
+     [
+      "خ",
+      "خ"
+     ],
+     [
+      "د",
+      "د"
+     ],
+     [
+      "ذ",
+      "ذ"
+     ],
+     [
+      "ر",
+      "ر"
+     ],
+     [
+      "ز",
+      "ز"
+     ],
+     [
+      "س",
+      "س"
+     ]
+    ]
+   }
+  ],
+  "ARA.K.LETTERS.DOTS": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Which letter has one dot below it?",
+       "أيُّ حرفٍ تحته نقطة واحدة؟"
+      ],
+      "a": [
+       "ب",
+       "ب"
+      ],
+      "wrong": [
+       [
+        "ت",
+        "ت"
+       ],
+       [
+        "ث",
+        "ث"
+       ],
+       [
+        "ن",
+        "ن"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which letter has two dots above it?",
+       "أيُّ حرفٍ فوقه نقطتان؟"
+      ],
+      "a": [
+       "ت",
+       "ت"
+      ],
+      "wrong": [
+       [
+        "ب",
+        "ب"
+       ],
+       [
+        "ث",
+        "ث"
+       ],
+       [
+        "ن",
+        "ن"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which letter has three dots above it?",
+       "أيُّ حرفٍ فوقه ثلاث نقاط؟"
+      ],
+      "a": [
+       "ث",
+       "ث"
+      ],
+      "wrong": [
+       [
+        "ت",
+        "ت"
+       ],
+       [
+        "ب",
+        "ب"
+       ],
+       [
+        "ن",
+        "ن"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which of these letters has one dot above it?",
+       "أيُّ هذه الحروف فوقه نقطة واحدة؟"
+      ],
+      "a": [
+       "خ",
+       "خ"
+      ],
+      "wrong": [
+       [
+        "ج",
+        "ج"
+       ],
+       [
+        "ح",
+        "ح"
+       ],
+       [
+        "ع",
+        "ع"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which of these letters has no dots?",
+       "أيُّ هذه الحروف ليس فيه نقاط؟"
+      ],
+      "a": [
+       "ح",
+       "ح"
+      ],
+      "wrong": [
+       [
+        "ج",
+        "ج"
+       ],
+       [
+        "خ",
+        "خ"
+       ],
+       [
+        "ث",
+        "ث"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which letter has two dots below it?",
+       "أيُّ حرفٍ تحته نقطتان؟"
+      ],
+      "a": [
+       "ي",
+       "ي"
+      ],
+      "wrong": [
+       [
+        "ت",
+        "ت"
+       ],
+       [
+        "ق",
+        "ق"
+       ],
+       [
+        "ن",
+        "ن"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which of these letters has three dots?",
+       "أيُّ هذه الحروف فيه ثلاث نقاط؟"
+      ],
+      "a": [
+       "ش",
+       "ش"
+      ],
+      "wrong": [
+       [
+        "س",
+        "س"
+       ],
+       [
+        "ص",
+        "ص"
+       ],
+       [
+        "ط",
+        "ط"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which of these letters has two dots above it?",
+       "أيُّ هذه الحروف فوقه نقطتان؟"
+      ],
+      "a": [
+       "ق",
+       "ق"
+      ],
+      "wrong": [
+       [
+        "ف",
+        "ف"
+       ],
+       [
+        "غ",
+        "غ"
+       ],
+       [
+        "ع",
+        "ع"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which of these letters has a dot above it?",
+       "أيُّ هذه الحروف فوقه نقطة؟"
+      ],
+      "a": [
+       "ز",
+       "ز"
+      ],
+      "wrong": [
+       [
+        "ر",
+        "ر"
+       ],
+       [
+        "د",
+        "د"
+       ],
+       [
+        "و",
+        "و"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ARA.G1.LETTERS.POSITION": [
+   {
+    "kind": "classify",
+    "stem": [
+     "In which word is the letter «م» {category}?",
+     "في أيّ كلمةٍ يقع حرف «م» {category}؟"
+    ],
+    "per_group": 4,
+    "groups": {
+     "start": {
+      "label": [
+       "at the beginning",
+       "في أول الكلمة"
+      ],
+      "members": [
+       [
+        "مَطَر",
+        "مَطَر"
+       ],
+       [
+        "مِفْتَاح",
+        "مِفْتَاح"
+       ],
+       [
+        "مَوْز",
+        "مَوْز"
+       ],
+       [
+        "مَلِك",
+        "مَلِك"
+       ]
+      ]
+     },
+     "mid": {
+      "label": [
+       "in the middle",
+       "في وسط الكلمة"
+      ],
+      "members": [
+       [
+        "قَمَر",
+        "قَمَر"
+       ],
+       [
+        "شَمْس",
+        "شَمْس"
+       ],
+       [
+        "جَمَل",
+        "جَمَل"
+       ],
+       [
+        "سَمَك",
+        "سَمَك"
+       ]
+      ]
+     },
+     "end": {
+      "label": [
+       "at the end",
+       "في آخر الكلمة"
+      ],
+      "members": [
+       [
+        "قَلَم",
+        "قَلَم"
+       ],
+       [
+        "نَجْم",
+        "نَجْم"
+       ],
+       [
+        "عَلَم",
+        "عَلَم"
+       ],
+       [
+        "يَوْم",
+        "يَوْم"
+       ]
+      ]
+     }
+    }
+   }
+  ],
+  "ARA.G1.SPELLING.SHORTVOWELS": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which letter carries {category}?",
+     "أيُّ حرفٍ يحمل {category}؟"
+    ],
+    "per_group": 4,
+    "groups": {
+     "fatha": {
+      "label": [
+       "a fatha",
+       "فتحة"
+      ],
+      "members": [
+       [
+        "بَ",
+        "بَ"
+       ],
+       [
+        "تَ",
+        "تَ"
+       ],
+       [
+        "رَ",
+        "رَ"
+       ],
+       [
+        "نَ",
+        "نَ"
+       ]
+      ]
+     },
+     "damma": {
+      "label": [
+       "a damma",
+       "ضمة"
+      ],
+      "members": [
+       [
+        "سُ",
+        "سُ"
+       ],
+       [
+        "لُ",
+        "لُ"
+       ],
+       [
+        "مُ",
+        "مُ"
+       ],
+       [
+        "دُ",
+        "دُ"
+       ]
+      ]
+     },
+     "kasra": {
+      "label": [
+       "a kasra",
+       "كسرة"
+      ],
+      "members": [
+       [
+        "فِ",
+        "فِ"
+       ],
+       [
+        "كِ",
+        "كِ"
+       ],
+       [
+        "هِ",
+        "هِ"
+       ],
+       [
+        "جِ",
+        "جِ"
+       ]
+      ]
+     }
+    }
+   }
+  ],
+  "ARA.G1.SPELLING.LONGVOWELS": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which word has {category}?",
+     "أيُّ كلمةٍ فيها {category}؟"
+    ],
+    "per_group": 4,
+    "groups": {
+     "alif": {
+      "label": [
+       "a long vowel with alif (madd bil-alif)",
+       "مدٌّ بالألف"
+      ],
+      "members": [
+       [
+        "بَاب",
+        "بَاب"
+       ],
+       [
+        "نَار",
+        "نَار"
+       ],
+       [
+        "دَار",
+        "دَار"
+       ],
+       [
+        "تَاج",
+        "تَاج"
+       ]
+      ]
+     },
+     "waw": {
+      "label": [
+       "a long vowel with waw (madd bil-waw)",
+       "مدٌّ بالواو"
+      ],
+      "members": [
+       [
+        "نُور",
+        "نُور"
+       ],
+       [
+        "سُور",
+        "سُور"
+       ],
+       [
+        "فُول",
+        "فُول"
+       ],
+       [
+        "حُوت",
+        "حُوت"
+       ]
+      ]
+     },
+     "ya": {
+      "label": [
+       "a long vowel with ya (madd bil-ya)",
+       "مدٌّ بالياء"
+      ],
+      "members": [
+       [
+        "فِيل",
+        "فِيل"
+       ],
+       [
+        "تِين",
+        "تِين"
+       ],
+       [
+        "عِيد",
+        "عِيد"
+       ],
+       [
+        "طِين",
+        "طِين"
+       ]
+      ]
+     }
+    }
+   }
+  ],
+  "ARA.G1.SPELLING.SUKUNSHADDA": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which word has {category}?",
+     "أيُّ كلمةٍ فيها {category}؟"
+    ],
+    "per_group": 4,
+    "groups": {
+     "sukun": {
+      "label": [
+       "a sukun",
+       "سكون"
+      ],
+      "members": [
+       [
+        "مَكْتَبٌ",
+        "مَكْتَبٌ"
+       ],
+       [
+        "بَحْرٌ",
+        "بَحْرٌ"
+       ],
+       [
+        "شَمْسٌ",
+        "شَمْسٌ"
+       ],
+       [
+        "نَهْرٌ",
+        "نَهْرٌ"
+       ]
+      ]
+     },
+     "shadda": {
+      "label": [
+       "a shadda",
+       "شدّة"
+      ],
+      "members": [
+       [
+        "سُكَّرٌ",
+        "سُكَّرٌ"
+       ],
+       [
+        "قِطَّةٌ",
+        "قِطَّةٌ"
+       ],
+       [
+        "تُفَّاحٌ",
+        "تُفَّاحٌ"
+       ],
+       [
+        "مُعَلِّمٌ",
+        "مُعَلِّمٌ"
+       ]
+      ]
+     }
+    }
+   }
+  ],
+  "ARA.G2.SPELLING.TANWEEN": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which word ends with {category}?",
+     "أيُّ كلمةٍ تنتهي {category}؟"
+    ],
+    "per_group": 4,
+    "groups": {
+     "fath": {
+      "label": [
+       "tanween with fatha (ـً)",
+       "بتنوين الفتح"
+      ],
+      "members": [
+       [
+        "بَابًا",
+        "بَابًا"
+       ],
+       [
+        "قَلَمًا",
+        "قَلَمًا"
+       ],
+       [
+        "وَلَدًا",
+        "وَلَدًا"
+       ],
+       [
+        "بَيْتًا",
+        "بَيْتًا"
+       ]
+      ]
+     },
+     "damm": {
+      "label": [
+       "tanween with damma (ـٌ)",
+       "بتنوين الضم"
+      ],
+      "members": [
+       [
+        "كِتَابٌ",
+        "كِتَابٌ"
+       ],
+       [
+        "نَجْمٌ",
+        "نَجْمٌ"
+       ],
+       [
+        "طِفْلٌ",
+        "طِفْلٌ"
+       ],
+       [
+        "بَحْرٌ",
+        "بَحْرٌ"
+       ]
+      ]
+     },
+     "kasr": {
+      "label": [
+       "tanween with kasra (ـٍ)",
+       "بتنوين الكسر"
+      ],
+      "members": [
+       [
+        "شَجَرَةٍ",
+        "شَجَرَةٍ"
+       ],
+       [
+        "قَمَرٍ",
+        "قَمَرٍ"
+       ],
+       [
+        "سَيْفٍ",
+        "سَيْفٍ"
+       ],
+       [
+        "جَبَلٍ",
+        "جَبَلٍ"
+       ]
+      ]
+     }
+    }
+   }
+  ],
+  "ARA.G2.SPELLING.TAA": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which word ends with {category}?",
+     "أيُّ كلمةٍ آخرُها {category}؟"
+    ],
+    "per_group": 4,
+    "groups": {
+     "marbuta": {
+      "label": [
+       "a tied tāʾ (ة)",
+       "تاءٌ مربوطة"
+      ],
+      "members": [
+       [
+        "مَدْرَسَة",
+        "مَدْرَسَة"
+       ],
+       [
+        "شَجَرَة",
+        "شَجَرَة"
+       ],
+       [
+        "فَرَاشَة",
+        "فَرَاشَة"
+       ],
+       [
+        "حَدِيقَة",
+        "حَدِيقَة"
+       ]
+      ]
+     },
+     "maftuha": {
+      "label": [
+       "an open tāʾ (ت)",
+       "تاءٌ مفتوحة"
+      ],
+      "members": [
+       [
+        "بَيْت",
+        "بَيْت"
+       ],
+       [
+        "بِنْت",
+        "بِنْت"
+       ],
+       [
+        "زَيْت",
+        "زَيْت"
+       ],
+       [
+        "وَقْت",
+        "وَقْت"
+       ]
+      ]
+     }
+    }
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Choose the correctly spelled word (meaning 'a car').",
+       "اختر الكلمة المكتوبة كتابةً صحيحة (وسيلة نقل):"
+      ],
+      "a": [
+       "سَيَّارَة",
+       "سَيَّارَة"
+      ],
+      "wrong": [
+       [
+        "سَيَّارَت",
+        "سَيَّارَت"
+       ],
+       [
+        "سَيَّارَه",
+        "سَيَّارَه"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the correctly spelled word (meaning 'a voice').",
+       "اختر الكلمة المكتوبة كتابةً صحيحة (ما نسمعه):"
+      ],
+      "a": [
+       "صَوْت",
+       "صَوْت"
+      ],
+      "wrong": [
+       [
+        "صَوْة",
+        "صَوْة"
+       ],
+       [
+        "صَوْه",
+        "صَوْه"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ARA.G2.GRAMMAR.WORDTYPES": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which word is {category}?",
+     "أيُّ كلمةٍ مما يأتي {category}؟"
+    ],
+    "per_group": 4,
+    "groups": {
+     "noun": {
+      "label": [
+       "a noun (ism)",
+       "اسمٌ"
+      ],
+      "members": [
+       [
+        "شَجَرَة",
+        "شَجَرَة"
+       ],
+       [
+        "مَدْرَسَة",
+        "مَدْرَسَة"
+       ],
+       [
+        "عُصْفُور",
+        "عُصْفُور"
+       ],
+       [
+        "قَلَم",
+        "قَلَم"
+       ]
+      ]
+     },
+     "verb": {
+      "label": [
+       "a verb (fiʿl)",
+       "فعلٌ"
+      ],
+      "members": [
+       [
+        "كَتَبَ",
+        "كَتَبَ"
+       ],
+       [
+        "يَلْعَبُ",
+        "يَلْعَبُ"
+       ],
+       [
+        "اقْرَأْ",
+        "اقْرَأْ"
+       ],
+       [
+        "نَامَ",
+        "نَامَ"
+       ]
+      ]
+     },
+     "particle": {
+      "label": [
+       "a particle (ḥarf)",
+       "حرفٌ"
+      ],
+      "members": [
+       [
+        "فِي",
+        "فِي"
+       ],
+       [
+        "عَلَى",
+        "عَلَى"
+       ],
+       [
+        "مِنْ",
+        "مِنْ"
+       ],
+       [
+        "إِلَى",
+        "إِلَى"
+       ]
+      ]
+     }
+    }
+   }
+  ],
+  "ARA.G2.GRAMMAR.VERBTENSE": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which word is {category}?",
+     "أيُّ كلمةٍ مما يأتي {category}؟"
+    ],
+    "per_group": 4,
+    "groups": {
+     "past": {
+      "label": [
+       "a past-tense verb (māḍī)",
+       "فعلٌ ماضٍ"
+      ],
+      "members": [
+       [
+        "جَلَسَ",
+        "جَلَسَ"
+       ],
+       [
+        "رَسَمَ",
+        "رَسَمَ"
+       ],
+       [
+        "فَتَحَ",
+        "فَتَحَ"
+       ],
+       [
+        "شَرِبَ",
+        "شَرِبَ"
+       ]
+      ]
+     },
+     "present": {
+      "label": [
+       "a present-tense verb (muḍāriʿ)",
+       "فعلٌ مضارعٌ"
+      ],
+      "members": [
+       [
+        "يَأْكُلُ",
+        "يَأْكُلُ"
+       ],
+       [
+        "يَقْرَأُ",
+        "يَقْرَأُ"
+       ],
+       [
+        "تَكْتُبُ",
+        "تَكْتُبُ"
+       ],
+       [
+        "يَسْبَحُ",
+        "يَسْبَحُ"
+       ]
+      ]
+     }
+    }
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Choose the present-tense verb of «ذَهَبَ».",
+       "اختر الفعل المضارع من «ذَهَبَ»."
+      ],
+      "a": [
+       "يَذْهَبُ",
+       "يَذْهَبُ"
+      ],
+      "wrong": [
+       [
+        "ذَهَبَتْ",
+        "ذَهَبَتْ"
+       ],
+       [
+        "اذْهَبْ",
+        "اذْهَبْ"
+       ],
+       [
+        "ذَاهِب",
+        "ذَاهِب"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the past-tense verb of «يَلْعَبُ».",
+       "اختر الفعل الماضي من «يَلْعَبُ»."
+      ],
+      "a": [
+       "لَعِبَ",
+       "لَعِبَ"
+      ],
+      "wrong": [
+       [
+        "يَلْعَبُونَ",
+        "يَلْعَبُونَ"
+       ],
+       [
+        "الْعَبْ",
+        "الْعَبْ"
+       ],
+       [
+        "لاعِب",
+        "لاعِب"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ARA.G3.SPELLING.SUNMOON": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which word has {category}? (written without vowel marks)",
+     "في أيّ كلمةٍ {category}؟ (الكلمات مكتوبة بلا تشكيل)"
+    ],
+    "per_group": 5,
+    "groups": {
+     "sun": {
+      "label": [
+       "a sun lām (al-lām al-shamsiyya)",
+       "لامٌ شمسيّة"
+      ],
+      "members": [
+       [
+        "الشمس",
+        "الشمس"
+       ],
+       [
+        "النهر",
+        "النهر"
+       ],
+       [
+        "السمك",
+        "السمك"
+       ],
+       [
+        "الطائرة",
+        "الطائرة"
+       ],
+       [
+        "الدرس",
+        "الدرس"
+       ]
+      ]
+     },
+     "moon": {
+      "label": [
+       "a moon lām (al-lām al-qamariyya)",
+       "لامٌ قمريّة"
+      ],
+      "members": [
+       [
+        "القمر",
+        "القمر"
+       ],
+       [
+        "الباب",
+        "الباب"
+       ],
+       [
+        "الكتاب",
+        "الكتاب"
+       ],
+       [
+        "الفيل",
+        "الفيل"
+       ],
+       [
+        "الجبل",
+        "الجبل"
+       ]
+      ]
+     }
+    }
+   }
+  ],
+  "ARA.G3.GRAMMAR.NUMBER": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which word is {category}?",
+     "أيُّ كلمةٍ مما يأتي {category}؟"
+    ],
+    "per_group": 4,
+    "groups": {
+     "sing": {
+      "label": [
+       "singular (mufrad)",
+       "مفردٌ"
+      ],
+      "members": [
+       [
+        "قَلَمٌ",
+        "قَلَمٌ"
+       ],
+       [
+        "طَاوِلَةٌ",
+        "طَاوِلَةٌ"
+       ],
+       [
+        "وَلَدٌ",
+        "وَلَدٌ"
+       ],
+       [
+        "حَدِيقَةٌ",
+        "حَدِيقَةٌ"
+       ]
+      ]
+     },
+     "dual": {
+      "label": [
+       "dual (muthannā)",
+       "مثنًّى"
+      ],
+      "members": [
+       [
+        "قَلَمَانِ",
+        "قَلَمَانِ"
+       ],
+       [
+        "وَلَدَانِ",
+        "وَلَدَانِ"
+       ],
+       [
+        "بَابَانِ",
+        "بَابَانِ"
+       ],
+       [
+        "شَجَرَتَانِ",
+        "شَجَرَتَانِ"
+       ]
+      ]
+     },
+     "plur": {
+      "label": [
+       "plural (jamʿ)",
+       "جمعٌ"
+      ],
+      "members": [
+       [
+        "أَقْلَامٌ",
+        "أَقْلَامٌ"
+       ],
+       [
+        "أَوْلَادٌ",
+        "أَوْلَادٌ"
+       ],
+       [
+        "أَبْوَابٌ",
+        "أَبْوَابٌ"
+       ],
+       [
+        "أَشْجَارٌ",
+        "أَشْجَارٌ"
+       ]
+      ]
+     }
+    }
+   }
+  ],
+  "ARA.G3.GRAMMAR.PRONOUNS": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Choose the right pronoun for the blank: «___ أَذْهَبُ إلى المدرسةِ صباحًا.»",
+       "اختر الضمير المناسب للفراغ: ___ أَذْهَبُ إلى المدرسةِ صباحًا."
+      ],
+      "a": [
+       "أنا",
+       "أنا"
+      ],
+      "wrong": [
+       [
+        "نحن",
+        "نحن"
+       ],
+       [
+        "هو",
+        "هو"
+       ],
+       [
+        "أنتَ",
+        "أنتَ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the right pronoun for the blank: «___ نَلْعَبُ في الحديقةِ.»",
+       "اختر الضمير المناسب للفراغ: ___ نَلْعَبُ في الحديقةِ."
+      ],
+      "a": [
+       "نحن",
+       "نحن"
+      ],
+      "wrong": [
+       [
+        "أنا",
+        "أنا"
+       ],
+       [
+        "هم",
+        "هم"
+       ],
+       [
+        "هي",
+        "هي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the right pronoun for the blank: «___ تَكْتُبِينَ الدرسَ.»",
+       "اختر الضمير المناسب للفراغ: ___ تَكْتُبِينَ الدرسَ."
+      ],
+      "a": [
+       "أنتِ",
+       "أنتِ"
+      ],
+      "wrong": [
+       [
+        "أنتَ",
+        "أنتَ"
+       ],
+       [
+        "هي",
+        "هي"
+       ],
+       [
+        "أنا",
+        "أنا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the right pronoun for the blank: «___ يَقْرَأُ قصةً جميلةً.»",
+       "اختر الضمير المناسب للفراغ: ___ يَقْرَأُ قصةً جميلةً."
+      ],
+      "a": [
+       "هو",
+       "هو"
+      ],
+      "wrong": [
+       [
+        "هي",
+        "هي"
+       ],
+       [
+        "أنا",
+        "أنا"
+       ],
+       [
+        "نحن",
+        "نحن"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the right pronoun for the blank: «___ يَلْعَبُونَ الكرةَ.»",
+       "اختر الضمير المناسب للفراغ: ___ يَلْعَبُونَ الكرةَ."
+      ],
+      "a": [
+       "هم",
+       "هم"
+      ],
+      "wrong": [
+       [
+        "هو",
+        "هو"
+       ],
+       [
+        "نحن",
+        "نحن"
+       ],
+       [
+        "أنتم",
+        "أنتم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the right pronoun for the blank: «___ تَدْرُسُونَ بجِدٍّ.»",
+       "اختر الضمير المناسب للفراغ: ___ تَدْرُسُونَ بجِدٍّ."
+      ],
+      "a": [
+       "أنتم",
+       "أنتم"
+      ],
+      "wrong": [
+       [
+        "هم",
+        "هم"
+       ],
+       [
+        "نحن",
+        "نحن"
+       ],
+       [
+        "أنتَ",
+        "أنتَ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the right pronoun for the blank: «___ يَرْسُمَانِ لوحةً.»",
+       "اختر الضمير المناسب للفراغ: ___ يَرْسُمَانِ لوحةً."
+      ],
+      "a": [
+       "هما",
+       "هما"
+      ],
+      "wrong": [
+       [
+        "هم",
+        "هم"
+       ],
+       [
+        "هو",
+        "هو"
+       ],
+       [
+        "نحن",
+        "نحن"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the right pronoun for the blank: «___ يَكْتُبْنَ الواجبَ.»",
+       "اختر الضمير المناسب للفراغ: ___ يَكْتُبْنَ الواجبَ."
+      ],
+      "a": [
+       "هنّ",
+       "هنّ"
+      ],
+      "wrong": [
+       [
+        "هم",
+        "هم"
+       ],
+       [
+        "هي",
+        "هي"
+       ],
+       [
+        "أنتنّ",
+        "أنتنّ"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ARA.G3.GRAMMAR.DEMONSTRATIVES": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Choose the right demonstrative for the blank: «___ شجرةٌ عاليةٌ.»",
+       "اختر اسم الإشارة المناسب للفراغ: ___ شجرةٌ عاليةٌ."
+      ],
+      "a": [
+       "هذه",
+       "هذه"
+      ],
+      "wrong": [
+       [
+        "هذا",
+        "هذا"
+       ],
+       [
+        "هذان",
+        "هذان"
+       ],
+       [
+        "هاتان",
+        "هاتان"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the right demonstrative for the blank: «___ قلمٌ أزرقُ.»",
+       "اختر اسم الإشارة المناسب للفراغ: ___ قلمٌ أزرقُ."
+      ],
+      "a": [
+       "هذا",
+       "هذا"
+      ],
+      "wrong": [
+       [
+        "هذه",
+        "هذه"
+       ],
+       [
+        "هؤلاء",
+        "هؤلاء"
+       ],
+       [
+        "هاتان",
+        "هاتان"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the right demonstrative for the blank: «___ ولدانِ مجتهدانِ.»",
+       "اختر اسم الإشارة المناسب للفراغ: ___ ولدانِ مجتهدانِ."
+      ],
+      "a": [
+       "هذان",
+       "هذان"
+      ],
+      "wrong": [
+       [
+        "هاتان",
+        "هاتان"
+       ],
+       [
+        "هذا",
+        "هذا"
+       ],
+       [
+        "هؤلاء",
+        "هؤلاء"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the right demonstrative for the blank: «___ بنتانِ نشيطتانِ.»",
+       "اختر اسم الإشارة المناسب للفراغ: ___ بنتانِ نشيطتانِ."
+      ],
+      "a": [
+       "هاتان",
+       "هاتان"
+      ],
+      "wrong": [
+       [
+        "هذان",
+        "هذان"
+       ],
+       [
+        "هذه",
+        "هذه"
+       ],
+       [
+        "هذا",
+        "هذا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the right demonstrative for the blank: «___ طلابٌ متفوقونَ.»",
+       "اختر اسم الإشارة المناسب للفراغ: ___ طلابٌ متفوقونَ."
+      ],
+      "a": [
+       "هؤلاء",
+       "هؤلاء"
+      ],
+      "wrong": [
+       [
+        "هذا",
+        "هذا"
+       ],
+       [
+        "هذه",
+        "هذه"
+       ],
+       [
+        "هذان",
+        "هذان"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the right demonstrative for the blank: «___ الكتابانِ جديدانِ.»",
+       "اختر اسم الإشارة المناسب للفراغ: ___ الكتابانِ جديدانِ."
+      ],
+      "a": [
+       "هذان",
+       "هذان"
+      ],
+      "wrong": [
+       [
+        "هاتان",
+        "هاتان"
+       ],
+       [
+        "هذه",
+        "هذه"
+       ],
+       [
+        "هؤلاء",
+        "هؤلاء"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which demonstrative points to a far, masculine, singular noun?",
+       "ما اسم الإشارة للمفرد المذكر البعيد؟"
+      ],
+      "a": [
+       "ذلك",
+       "ذلك"
+      ],
+      "wrong": [
+       [
+        "هذا",
+        "هذا"
+       ],
+       [
+        "هذه",
+        "هذه"
+       ],
+       [
+        "تلك",
+        "تلك"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which demonstrative points to a far, feminine, singular noun?",
+       "ما اسم الإشارة للمفردة المؤنثة البعيدة؟"
+      ],
+      "a": [
+       "تلك",
+       "تلك"
+      ],
+      "wrong": [
+       [
+        "ذلك",
+        "ذلك"
+       ],
+       [
+        "هذه",
+        "هذه"
+       ],
+       [
+        "هؤلاء",
+        "هؤلاء"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ARA.G4.GRAMMAR.VERBS3": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which word is {category}?",
+     "أيُّ كلمةٍ مما يأتي {category}؟"
+    ],
+    "per_group": 4,
+    "groups": {
+     "past": {
+      "label": [
+       "a past-tense verb (māḍī)",
+       "فعلٌ ماضٍ"
+      ],
+      "members": [
+       [
+        "كَتَبَ",
+        "كَتَبَ"
+       ],
+       [
+        "سَافَرَ",
+        "سَافَرَ"
+       ],
+       [
+        "فَهِمَ",
+        "فَهِمَ"
+       ],
+       [
+        "خَرَجَ",
+        "خَرَجَ"
+       ]
+      ]
+     },
+     "present": {
+      "label": [
+       "a present-tense verb (muḍāriʿ)",
+       "فعلٌ مضارعٌ"
+      ],
+      "members": [
+       [
+        "يَسْمَعُ",
+        "يَسْمَعُ"
+       ],
+       [
+        "تَنَامُ",
+        "تَنَامُ"
+       ],
+       [
+        "نَقْرَأُ",
+        "نَقْرَأُ"
+       ],
+       [
+        "أَشْرَبُ",
+        "أَشْرَبُ"
+       ]
+      ]
+     },
+     "imper": {
+      "label": [
+       "an imperative verb (amr)",
+       "فعلُ أمرٍ"
+      ],
+      "members": [
+       [
+        "ادْخُلْ",
+        "ادْخُلْ"
+       ],
+       [
+        "ارْسُمْ",
+        "ارْسُمْ"
+       ],
+       [
+        "افْتَحْ",
+        "افْتَحْ"
+       ],
+       [
+        "اجْلِسْ",
+        "اجْلِسْ"
+       ]
+      ]
+     }
+    }
+   }
+  ],
+  "ARA.G4.GRAMMAR.PHRASE": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which is {category}?",
+     "أيُّ ما يأتي {category}؟"
+    ],
+    "per_group": 4,
+    "groups": {
+     "sent": {
+      "label": [
+       "a complete sentence (jumla mufīda)",
+       "جملةٌ مفيدة"
+      ],
+      "members": [
+       [
+        "الكتابُ مفيدٌ",
+        "الكتابُ مفيدٌ"
+       ],
+       [
+        "نجحَ الطالبُ",
+        "نجحَ الطالبُ"
+       ],
+       [
+        "الحديقةُ واسعةٌ",
+        "الحديقةُ واسعةٌ"
+       ],
+       [
+        "يسبحُ السمكُ",
+        "يسبحُ السمكُ"
+       ]
+      ]
+     },
+     "phrase": {
+      "label": [
+       "a phrase, not a complete sentence (tarkīb)",
+       "تركيبٌ وليس جملةً مفيدة"
+      ],
+      "members": [
+       [
+        "الكتابُ المفيدُ",
+        "الكتابُ المفيدُ"
+       ],
+       [
+        "في الحديقةِ",
+        "في الحديقةِ"
+       ],
+       [
+        "بابُ المدرسةِ",
+        "بابُ المدرسةِ"
+       ],
+       [
+        "الطالبُ الناجحُ",
+        "الطالبُ الناجحُ"
+       ]
+      ]
+     }
+    }
+   }
+  ],
+  "ARA.G4.GRAMMAR.SENTENCETYPE": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which sentence is {category}?",
+     "أيُّ جملةٍ مما يأتي {category}؟"
+    ],
+    "per_group": 4,
+    "groups": {
+     "nom": {
+      "label": [
+       "a nominal sentence (jumla ismiyya)",
+       "جملةٌ اسميّة"
+      ],
+      "members": [
+       [
+        "الطقسُ جميلٌ اليومَ.",
+        "الطقسُ جميلٌ اليومَ."
+       ],
+       [
+        "العصفورُ يغرّدُ فوقَ الشجرةِ.",
+        "العصفورُ يغرّدُ فوقَ الشجرةِ."
+       ],
+       [
+        "السماءُ صافيةٌ.",
+        "السماءُ صافيةٌ."
+       ],
+       [
+        "أخي طبيبٌ ماهرٌ.",
+        "أخي طبيبٌ ماهرٌ."
+       ]
+      ]
+     },
+     "verb": {
+      "label": [
+       "a verbal sentence (jumla fiʿliyya)",
+       "جملةٌ فعليّة"
+      ],
+      "members": [
+       [
+        "ذهبَ الطلابُ إلى الرحلةِ.",
+        "ذهبَ الطلابُ إلى الرحلةِ."
+       ],
+       [
+        "يلعبُ الأطفالُ في الحديقةِ.",
+        "يلعبُ الأطفالُ في الحديقةِ."
+       ],
+       [
+        "قرأتْ سارةُ القصةَ.",
+        "قرأتْ سارةُ القصةَ."
+       ],
+       [
+        "تشرقُ الشمسُ صباحًا.",
+        "تشرقُ الشمسُ صباحًا."
+       ]
+      ]
+     }
+    }
+   }
+  ],
+  "ARA.G4.VOCAB.ROOTS": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "What is the root of «مَكْتَبَة»?",
+       "ما جذر كلمة «مَكْتَبَة»؟"
+      ],
+      "a": [
+       "ك ت ب",
+       "ك ت ب"
+      ],
+      "wrong": [
+       [
+        "م ك ت",
+        "م ك ت"
+       ],
+       [
+        "ك ت ة",
+        "ك ت ة"
+       ],
+       [
+        "ت ب ة",
+        "ت ب ة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the root of «مَدْرَسَة»?",
+       "ما جذر كلمة «مَدْرَسَة»؟"
+      ],
+      "a": [
+       "د ر س",
+       "د ر س"
+      ],
+      "wrong": [
+       [
+        "م د ر",
+        "م د ر"
+       ],
+       [
+        "ر س ة",
+        "ر س ة"
+       ],
+       [
+        "د ر ة",
+        "د ر ة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the root of «لاعِب»?",
+       "ما جذر كلمة «لاعِب»؟"
+      ],
+      "a": [
+       "ل ع ب",
+       "ل ع ب"
+      ],
+      "wrong": [
+       [
+        "ل ا ع",
+        "ل ا ع"
+       ],
+       [
+        "ا ع ب",
+        "ا ع ب"
+       ],
+       [
+        "ل ع ا",
+        "ل ع ا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the root of «مَسْجِد»?",
+       "ما جذر كلمة «مَسْجِد»؟"
+      ],
+      "a": [
+       "س ج د",
+       "س ج د"
+      ],
+      "wrong": [
+       [
+        "م س ج",
+        "م س ج"
+       ],
+       [
+        "م ج د",
+        "م ج د"
+       ],
+       [
+        "س ج م",
+        "س ج م"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the root of «مَطْبَخ»?",
+       "ما جذر كلمة «مَطْبَخ»؟"
+      ],
+      "a": [
+       "ط ب خ",
+       "ط ب خ"
+      ],
+      "wrong": [
+       [
+        "م ط ب",
+        "م ط ب"
+       ],
+       [
+        "م ب خ",
+        "م ب خ"
+       ],
+       [
+        "ط ب م",
+        "ط ب م"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the root of «اسْتِخْدَام»?",
+       "ما جذر كلمة «اسْتِخْدَام»؟"
+      ],
+      "a": [
+       "خ د م",
+       "خ د م"
+      ],
+      "wrong": [
+       [
+        "س ت خ",
+        "س ت خ"
+       ],
+       [
+        "خ د ا",
+        "خ د ا"
+       ],
+       [
+        "ت خ د",
+        "ت خ د"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the root of «مَفْتُوح»?",
+       "ما جذر كلمة «مَفْتُوح»؟"
+      ],
+      "a": [
+       "ف ت ح",
+       "ف ت ح"
+      ],
+      "wrong": [
+       [
+        "م ف ت",
+        "م ف ت"
+       ],
+       [
+        "ف ت و",
+        "ف ت و"
+       ],
+       [
+        "ت و ح",
+        "ت و ح"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the root of «حَدِيقَة»?",
+       "ما جذر كلمة «حَدِيقَة»؟"
+      ],
+      "a": [
+       "ح د ق",
+       "ح د ق"
+      ],
+      "wrong": [
+       [
+        "ح د ي",
+        "ح د ي"
+       ],
+       [
+        "د ي ق",
+        "د ي ق"
+       ],
+       [
+        "د ق ة",
+        "د ق ة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In a dictionary ordered by roots, under which root do you look up «اسْتِماع»?",
+       "في معجمٍ مرتّبٍ حسب الجذور، في أيّ جذرٍ تبحث عن كلمة «اسْتِماع»؟"
+      ],
+      "a": [
+       "س م ع",
+       "س م ع"
+      ],
+      "wrong": [
+       [
+        "ت م ع",
+        "ت م ع"
+       ],
+       [
+        "س ت م",
+        "س ت م"
+       ],
+       [
+        "م ا ع",
+        "م ا ع"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ARA.G5.GRAMMAR.SUBJPRED": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "What is the subject (mubtadaʾ) in «الحديقةُ الكبيرةُ جميلةٌ جدًّا»?",
+       "ما المبتدأ في جملة «الحديقةُ الكبيرةُ جميلةٌ جدًّا»؟"
+      ],
+      "a": [
+       "الحديقةُ",
+       "الحديقةُ"
+      ],
+      "wrong": [
+       [
+        "الكبيرةُ",
+        "الكبيرةُ"
+       ],
+       [
+        "جميلةٌ",
+        "جميلةٌ"
+       ],
+       [
+        "جدًّا",
+        "جدًّا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the predicate (khabar) in «القطارُ سريعٌ اليومَ»?",
+       "ما الخبر في جملة «القطارُ سريعٌ اليومَ»؟"
+      ],
+      "a": [
+       "سريعٌ",
+       "سريعٌ"
+      ],
+      "wrong": [
+       [
+        "القطارُ",
+        "القطارُ"
+       ],
+       [
+        "اليومَ",
+        "اليومَ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the predicate (khabar) in «المعلمُ الجديدُ لطيفٌ»?",
+       "ما الخبر في جملة «المعلمُ الجديدُ لطيفٌ»؟"
+      ],
+      "a": [
+       "لطيفٌ",
+       "لطيفٌ"
+      ],
+      "wrong": [
+       [
+        "المعلمُ",
+        "المعلمُ"
+       ],
+       [
+        "الجديدُ",
+        "الجديدُ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the subject (mubtadaʾ) in «أنتَ صديقٌ وفيٌّ»?",
+       "ما المبتدأ في جملة «أنتَ صديقٌ وفيٌّ»؟"
+      ],
+      "a": [
+       "أنتَ",
+       "أنتَ"
+      ],
+      "wrong": [
+       [
+        "صديقٌ",
+        "صديقٌ"
+       ],
+       [
+        "وفيٌّ",
+        "وفيٌّ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the predicate (khabar) in «الأزهارُ ملوّنةٌ في الربيعِ»?",
+       "ما الخبر في جملة «الأزهارُ ملوّنةٌ في الربيعِ»؟"
+      ],
+      "a": [
+       "ملوّنةٌ",
+       "ملوّنةٌ"
+      ],
+      "wrong": [
+       [
+        "الأزهارُ",
+        "الأزهارُ"
+       ],
+       [
+        "الربيعِ",
+        "الربيعِ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the case of the mubtadaʾ and the khabar?",
+       "ما حكم المبتدأ والخبر الإعرابي؟"
+      ],
+      "a": [
+       "مرفوعان",
+       "مرفوعان"
+      ],
+      "wrong": [
+       [
+        "منصوبان",
+        "منصوبان"
+       ],
+       [
+        "مجروران",
+        "مجروران"
+       ],
+       [
+        "مجزومان",
+        "مجزومان"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the right predicate: «السماءُ ___»",
+       "اختر الخبر المناسب: السماءُ ___"
+      ],
+      "a": [
+       "صافيةٌ",
+       "صافيةٌ"
+      ],
+      "wrong": [
+       [
+        "صافيةً",
+        "صافيةً"
+       ],
+       [
+        "صافيةٍ",
+        "صافيةٍ"
+       ],
+       [
+        "صافٍ",
+        "صافٍ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the predicate that agrees: «الطالبانِ ___»",
+       "اختر الخبر المطابق: الطالبانِ ___"
+      ],
+      "a": [
+       "مجتهدانِ",
+       "مجتهدانِ"
+      ],
+      "wrong": [
+       [
+        "مجتهدٌ",
+        "مجتهدٌ"
+       ],
+       [
+        "مجتهدونَ",
+        "مجتهدونَ"
+       ],
+       [
+        "مجتهدَيْنِ",
+        "مجتهدَيْنِ"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ARA.G5.GRAMMAR.RELATIVE": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Choose the right relative pronoun: «جاءَ الطالبُ ___ فازَ بالجائزةِ.»",
+       "اختر الاسم الموصول المناسب: جاءَ الطالبُ ___ فازَ بالجائزةِ."
+      ],
+      "a": [
+       "الذي",
+       "الذي"
+      ],
+      "wrong": [
+       [
+        "التي",
+        "التي"
+       ],
+       [
+        "الذين",
+        "الذين"
+       ],
+       [
+        "اللذان",
+        "اللذان"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the right relative pronoun: «شكرتُ المعلمةَ ___ ساعدتْني.»",
+       "اختر الاسم الموصول المناسب: شكرتُ المعلمةَ ___ ساعدتْني."
+      ],
+      "a": [
+       "التي",
+       "التي"
+      ],
+      "wrong": [
+       [
+        "الذي",
+        "الذي"
+       ],
+       [
+        "اللتان",
+        "اللتان"
+       ],
+       [
+        "الذين",
+        "الذين"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the right relative pronoun: «كافأَ المديرُ اللاعبينَ ___ فازوا.»",
+       "اختر الاسم الموصول المناسب: كافأَ المديرُ اللاعبينَ ___ فازوا."
+      ],
+      "a": [
+       "الذين",
+       "الذين"
+      ],
+      "wrong": [
+       [
+        "الذي",
+        "الذي"
+       ],
+       [
+        "اللذان",
+        "اللذان"
+       ],
+       [
+        "التي",
+        "التي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the right relative pronoun: «هذان هما الصديقانِ ___ سافرا معي.»",
+       "اختر الاسم الموصول المناسب: هذان هما الصديقانِ ___ سافرا معي."
+      ],
+      "a": [
+       "اللذان",
+       "اللذان"
+      ],
+      "wrong": [
+       [
+        "الذين",
+        "الذين"
+       ],
+       [
+        "الذي",
+        "الذي"
+       ],
+       [
+        "اللتان",
+        "اللتان"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the right relative pronoun: «نجحتِ الطالبتانِ ___ اجتهدتا.»",
+       "اختر الاسم الموصول المناسب: نجحتِ الطالبتانِ ___ اجتهدتا."
+      ],
+      "a": [
+       "اللتان",
+       "اللتان"
+      ],
+      "wrong": [
+       [
+        "اللذان",
+        "اللذان"
+       ],
+       [
+        "التي",
+        "التي"
+       ],
+       [
+        "الذين",
+        "الذين"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the right relative pronoun: «حضرتِ الأمهاتُ ___ دُعِينَ إلى الحفلِ.»",
+       "اختر الاسم الموصول المناسب: حضرتِ الأمهاتُ ___ دُعِينَ إلى الحفلِ."
+      ],
+      "a": [
+       "اللاتي",
+       "اللاتي"
+      ],
+      "wrong": [
+       [
+        "الذين",
+        "الذين"
+       ],
+       [
+        "اللذان",
+        "اللذان"
+       ],
+       [
+        "الذي",
+        "الذي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the right relative pronoun: «قرأتُ القصةَ ___ أهديتَني إياها.»",
+       "اختر الاسم الموصول المناسب: قرأتُ القصةَ ___ أهديتَني إياها."
+      ],
+      "a": [
+       "التي",
+       "التي"
+      ],
+      "wrong": [
+       [
+        "الذي",
+        "الذي"
+       ],
+       [
+        "الذين",
+        "الذين"
+       ],
+       [
+        "اللذان",
+        "اللذان"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the right relative pronoun: «هذا هو الكتابُ ___ اشتريتُه.»",
+       "اختر الاسم الموصول المناسب: هذا هو الكتابُ ___ اشتريتُه."
+      ],
+      "a": [
+       "الذي",
+       "الذي"
+      ],
+      "wrong": [
+       [
+        "التي",
+        "التي"
+       ],
+       [
+        "اللتان",
+        "اللتان"
+       ],
+       [
+        "الذين",
+        "الذين"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ARA.G5.GRAMMAR.FAEL": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "What is the doer (fāʿil) in «كتبَ الطالبُ الدرسَ»?",
+       "ما الفاعل في جملة «كتبَ الطالبُ الدرسَ»؟"
+      ],
+      "a": [
+       "الطالبُ",
+       "الطالبُ"
+      ],
+      "wrong": [
+       [
+        "كتبَ",
+        "كتبَ"
+       ],
+       [
+        "الدرسَ",
+        "الدرسَ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the object (mafʿūl bihi) in «قطفتْ مريمُ الوردةَ»?",
+       "ما المفعول به في جملة «قطفتْ مريمُ الوردةَ»؟"
+      ],
+      "a": [
+       "الوردةَ",
+       "الوردةَ"
+      ],
+      "wrong": [
+       [
+        "مريمُ",
+        "مريمُ"
+       ],
+       [
+        "قطفتْ",
+        "قطفتْ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the doer (fāʿil) in «يسقي الفلاحُ الأشجارَ صباحًا»?",
+       "ما الفاعل في جملة «يسقي الفلاحُ الأشجارَ صباحًا»؟"
+      ],
+      "a": [
+       "الفلاحُ",
+       "الفلاحُ"
+      ],
+      "wrong": [
+       [
+        "الأشجارَ",
+        "الأشجارَ"
+       ],
+       [
+        "صباحًا",
+        "صباحًا"
+       ],
+       [
+        "يسقي",
+        "يسقي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the object (mafʿūl bihi) in «شاهدَ الأطفالُ الفيلمَ أمسِ»?",
+       "ما المفعول به في جملة «شاهدَ الأطفالُ الفيلمَ أمسِ»؟"
+      ],
+      "a": [
+       "الفيلمَ",
+       "الفيلمَ"
+      ],
+      "wrong": [
+       [
+        "الأطفالُ",
+        "الأطفالُ"
+       ],
+       [
+        "أمسِ",
+        "أمسِ"
+       ],
+       [
+        "شاهدَ",
+        "شاهدَ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the doer (fāʿil) in «فتحَ البابَ الحارسُ»?",
+       "ما الفاعل في جملة «فتحَ البابَ الحارسُ»؟"
+      ],
+      "a": [
+       "الحارسُ",
+       "الحارسُ"
+      ],
+      "wrong": [
+       [
+        "البابَ",
+        "البابَ"
+       ],
+       [
+        "فتحَ",
+        "فتحَ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the case of the fāʿil?",
+       "ما حكم الفاعل الإعرابي؟"
+      ],
+      "a": [
+       "مرفوع",
+       "مرفوع"
+      ],
+      "wrong": [
+       [
+        "منصوب",
+        "منصوب"
+       ],
+       [
+        "مجرور",
+        "مجرور"
+       ],
+       [
+        "مجزوم",
+        "مجزوم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the case of the mafʿūl bihi?",
+       "ما حكم المفعول به الإعرابي؟"
+      ],
+      "a": [
+       "منصوب",
+       "منصوب"
+      ],
+      "wrong": [
+       [
+        "مرفوع",
+        "مرفوع"
+       ],
+       [
+        "مجرور",
+        "مجرور"
+       ],
+       [
+        "مجزوم",
+        "مجزوم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the correct vowelling: «أكلَ الولدُ ___»",
+       "اختر الضبط الصحيح: أكلَ الولدُ ___"
+      ],
+      "a": [
+       "التفاحةَ",
+       "التفاحةَ"
+      ],
+      "wrong": [
+       [
+        "التفاحةُ",
+        "التفاحةُ"
+       ],
+       [
+        "التفاحةِ",
+        "التفاحةِ"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ARA.G5.VOCAB.SYNANT": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "What is the antonym of «طويل»?",
+       "ما مضادّ كلمة «طويل»؟"
+      ],
+      "a": [
+       "قصير",
+       "قصير"
+      ],
+      "wrong": [
+       [
+        "ممتدّ",
+        "ممتدّ"
+       ],
+       [
+        "كبير",
+        "كبير"
+       ],
+       [
+        "عريض",
+        "عريض"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the antonym of «نجحَ»?",
+       "ما مضادّ كلمة «نجحَ»؟"
+      ],
+      "a": [
+       "رسبَ",
+       "رسبَ"
+      ],
+      "wrong": [
+       [
+        "فازَ",
+        "فازَ"
+       ],
+       [
+        "تفوّقَ",
+        "تفوّقَ"
+       ],
+       [
+        "درسَ",
+        "درسَ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the antonym of «الشجاعة»?",
+       "ما مضادّ كلمة «الشجاعة»؟"
+      ],
+      "a": [
+       "الجُبْن",
+       "الجُبْن"
+      ],
+      "wrong": [
+       [
+        "القوّة",
+        "القوّة"
+       ],
+       [
+        "الإقدام",
+        "الإقدام"
+       ],
+       [
+        "الكرم",
+        "الكرم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the antonym of «يبني»?",
+       "ما مضادّ كلمة «يبني»؟"
+      ],
+      "a": [
+       "يهدم",
+       "يهدم"
+      ],
+      "wrong": [
+       [
+        "يعمّر",
+        "يعمّر"
+       ],
+       [
+        "يرفع",
+        "يرفع"
+       ],
+       [
+        "يشيّد",
+        "يشيّد"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the synonym of «سعيد»?",
+       "ما مرادف كلمة «سعيد»؟"
+      ],
+      "a": [
+       "مسرور",
+       "مسرور"
+      ],
+      "wrong": [
+       [
+        "حزين",
+        "حزين"
+       ],
+       [
+        "غاضب",
+        "غاضب"
+       ],
+       [
+        "متعب",
+        "متعب"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the synonym of «شاهَدَ»?",
+       "ما مرادف كلمة «شاهَدَ»؟"
+      ],
+      "a": [
+       "رأى",
+       "رأى"
+      ],
+      "wrong": [
+       [
+        "سمعَ",
+        "سمعَ"
+       ],
+       [
+        "كتبَ",
+        "كتبَ"
+       ],
+       [
+        "نامَ",
+        "نامَ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the synonym of «الغيث»?",
+       "ما مرادف كلمة «الغيث»؟"
+      ],
+      "a": [
+       "المطر",
+       "المطر"
+      ],
+      "wrong": [
+       [
+        "الريح",
+        "الريح"
+       ],
+       [
+        "الشمس",
+        "الشمس"
+       ],
+       [
+        "الغبار",
+        "الغبار"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the synonym of «الليث»?",
+       "ما مرادف كلمة «الليث»؟"
+      ],
+      "a": [
+       "الأسد",
+       "الأسد"
+      ],
+      "wrong": [
+       [
+        "الذئب",
+        "الذئب"
+       ],
+       [
+        "النمر",
+        "النمر"
+       ],
+       [
+        "الفهد",
+        "الفهد"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ARA.G6.GRAMMAR.KANA": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which word is {category}?",
+     "أيُّ كلمةٍ مما يأتي {category}؟"
+    ],
+    "per_group": 4,
+    "groups": {
+     "kana": {
+      "label": [
+       "one of the sisters of «كان»",
+       "من أخوات «كان»"
+      ],
+      "members": [
+       [
+        "أَصْبَحَ",
+        "أَصْبَحَ"
+       ],
+       [
+        "صَارَ",
+        "صَارَ"
+       ],
+       [
+        "لَيْسَ",
+        "لَيْسَ"
+       ],
+       [
+        "ظَلَّ",
+        "ظَلَّ"
+       ]
+      ]
+     },
+     "inna": {
+      "label": [
+       "one of the sisters of «إنّ»",
+       "من أخوات «إنّ»"
+      ],
+      "members": [
+       [
+        "كَأَنَّ",
+        "كَأَنَّ"
+       ],
+       [
+        "لَكِنَّ",
+        "لَكِنَّ"
+       ],
+       [
+        "لَيْتَ",
+        "لَيْتَ"
+       ],
+       [
+        "لَعَلَّ",
+        "لَعَلَّ"
+       ]
+      ]
+     }
+    },
+    "ask": [
+     "kana"
+    ]
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "What is the predicate of kāna in «كانَ الجوُّ ممطرًا»?",
+       "ما خبر «كان» في جملة «كانَ الجوُّ ممطرًا»؟"
+      ],
+      "a": [
+       "ممطرًا",
+       "ممطرًا"
+      ],
+      "wrong": [
+       [
+        "الجوُّ",
+        "الجوُّ"
+       ],
+       [
+        "كانَ",
+        "كانَ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the noun (ism) of laysa in «ليسَ الامتحانُ صعبًا»?",
+       "ما اسم «ليس» في جملة «ليسَ الامتحانُ صعبًا»؟"
+      ],
+      "a": [
+       "الامتحانُ",
+       "الامتحانُ"
+      ],
+      "wrong": [
+       [
+        "صعبًا",
+        "صعبًا"
+       ],
+       [
+        "ليسَ",
+        "ليسَ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the correct ending: «أصبحَ الطريقُ ___»",
+       "اختر الضبط الصحيح: أصبحَ الطريقُ ___"
+      ],
+      "a": [
+       "مزدحمًا",
+       "مزدحمًا"
+      ],
+      "wrong": [
+       [
+        "مزدحمٌ",
+        "مزدحمٌ"
+       ],
+       [
+        "مزدحمٍ",
+        "مزدحمٍ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the correct word: «ما زالَ ___ مغلقًا»",
+       "اختر الضبط الصحيح: ما زالَ ___ مغلقًا"
+      ],
+      "a": [
+       "البابُ",
+       "البابُ"
+      ],
+      "wrong": [
+       [
+        "البابَ",
+        "البابَ"
+       ],
+       [
+        "البابِ",
+        "البابِ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "«كان» enters a nominal sentence and makes the predicate:",
+       "تدخل «كان» على الجملة الاسمية فتجعل الخبر:"
+      ],
+      "a": [
+       "منصوبًا",
+       "منصوبًا"
+      ],
+      "wrong": [
+       [
+        "مرفوعًا",
+        "مرفوعًا"
+       ],
+       [
+        "مجرورًا",
+        "مجرورًا"
+       ],
+       [
+        "مجزومًا",
+        "مجزومًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which sentence is correct?",
+       "أيُّ الجمل الآتية صحيحة؟"
+      ],
+      "a": [
+       "كانَ الطالبُ مجتهدًا.",
+       "كانَ الطالبُ مجتهدًا."
+      ],
+      "wrong": [
+       [
+        "كانَ الطالبَ مجتهدًا.",
+        "كانَ الطالبَ مجتهدًا."
+       ],
+       [
+        "كانَ الطالبُ مجتهدٌ.",
+        "كانَ الطالبُ مجتهدٌ."
+       ],
+       [
+        "كانَ الطالبِ مجتهدًا.",
+        "كانَ الطالبِ مجتهدًا."
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ARA.G6.GRAMMAR.INNA": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which word is {category}?",
+     "أيُّ كلمةٍ مما يأتي {category}؟"
+    ],
+    "per_group": 4,
+    "groups": {
+     "kana": {
+      "label": [
+       "one of the sisters of «كان»",
+       "من أخوات «كان»"
+      ],
+      "members": [
+       [
+        "أَصْبَحَ",
+        "أَصْبَحَ"
+       ],
+       [
+        "صَارَ",
+        "صَارَ"
+       ],
+       [
+        "لَيْسَ",
+        "لَيْسَ"
+       ],
+       [
+        "ظَلَّ",
+        "ظَلَّ"
+       ]
+      ]
+     },
+     "inna": {
+      "label": [
+       "one of the sisters of «إنّ»",
+       "من أخوات «إنّ»"
+      ],
+      "members": [
+       [
+        "كَأَنَّ",
+        "كَأَنَّ"
+       ],
+       [
+        "لَكِنَّ",
+        "لَكِنَّ"
+       ],
+       [
+        "لَيْتَ",
+        "لَيْتَ"
+       ],
+       [
+        "لَعَلَّ",
+        "لَعَلَّ"
+       ]
+      ]
+     }
+    },
+    "ask": [
+     "inna"
+    ]
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "What is the noun (ism) of inna in «إنَّ العلمَ نورٌ»?",
+       "ما اسم «إنّ» في جملة «إنَّ العلمَ نورٌ»؟"
+      ],
+      "a": [
+       "العلمَ",
+       "العلمَ"
+      ],
+      "wrong": [
+       [
+        "نورٌ",
+        "نورٌ"
+       ],
+       [
+        "إنَّ",
+        "إنَّ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the predicate of laʿalla in «لعلَّ الطقسَ معتدلٌ غدًا»?",
+       "ما خبر «لعلّ» في جملة «لعلَّ الطقسَ معتدلٌ غدًا»؟"
+      ],
+      "a": [
+       "معتدلٌ",
+       "معتدلٌ"
+      ],
+      "wrong": [
+       [
+        "الطقسَ",
+        "الطقسَ"
+       ],
+       [
+        "غدًا",
+        "غدًا"
+       ],
+       [
+        "لعلَّ",
+        "لعلَّ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the correct word: «إنَّ ___ واسعةٌ»",
+       "اختر الضبط الصحيح: إنَّ ___ واسعةٌ"
+      ],
+      "a": [
+       "الحديقةَ",
+       "الحديقةَ"
+      ],
+      "wrong": [
+       [
+        "الحديقةُ",
+        "الحديقةُ"
+       ],
+       [
+        "الحديقةِ",
+        "الحديقةِ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the correct ending: «كأنَّ القمرَ ___»",
+       "اختر الضبط الصحيح: كأنَّ القمرَ ___"
+      ],
+      "a": [
+       "مصباحٌ",
+       "مصباحٌ"
+      ],
+      "wrong": [
+       [
+        "مصباحًا",
+        "مصباحًا"
+       ],
+       [
+        "مصباحٍ",
+        "مصباحٍ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "«إنّ» enters a nominal sentence and makes its noun (the former subject):",
+       "تدخل «إنّ» على الجملة الاسمية فتجعل المبتدأ (اسمها):"
+      ],
+      "a": [
+       "منصوبًا",
+       "منصوبًا"
+      ],
+      "wrong": [
+       [
+        "مرفوعًا",
+        "مرفوعًا"
+       ],
+       [
+        "مجرورًا",
+        "مجرورًا"
+       ],
+       [
+        "مجزومًا",
+        "مجزومًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which sentence is correct?",
+       "أيُّ الجمل الآتية صحيحة؟"
+      ],
+      "a": [
+       "إنَّ الصدقَ منجاةٌ.",
+       "إنَّ الصدقَ منجاةٌ."
+      ],
+      "wrong": [
+       [
+        "إنَّ الصدقُ منجاةٌ.",
+        "إنَّ الصدقُ منجاةٌ."
+       ],
+       [
+        "إنَّ الصدقَ منجاةً.",
+        "إنَّ الصدقَ منجاةً."
+       ],
+       [
+        "إنَّ الصدقِ منجاةٌ.",
+        "إنَّ الصدقِ منجاةٌ."
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ARA.G6.GRAMMAR.NAAT": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "What is the adjective (naʿt) in «قرأتُ قصةً ممتعةً»?",
+       "ما النعت في جملة «قرأتُ قصةً ممتعةً»؟"
+      ],
+      "a": [
+       "ممتعةً",
+       "ممتعةً"
+      ],
+      "wrong": [
+       [
+        "قصةً",
+        "قصةً"
+       ],
+       [
+        "قرأتُ",
+        "قرأتُ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the described noun (manʿūt) in «سكنتُ في بيتٍ واسعٍ»?",
+       "ما المنعوت في جملة «سكنتُ في بيتٍ واسعٍ»؟"
+      ],
+      "a": [
+       "بيتٍ",
+       "بيتٍ"
+      ],
+      "wrong": [
+       [
+        "واسعٍ",
+        "واسعٍ"
+       ],
+       [
+        "سكنتُ",
+        "سكنتُ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the adjective that agrees: «زرتُ مدينةً ___»",
+       "اختر النعت المطابق: زرتُ مدينةً ___"
+      ],
+      "a": [
+       "جميلةً",
+       "جميلةً"
+      ],
+      "wrong": [
+       [
+        "جميلةٌ",
+        "جميلةٌ"
+       ],
+       [
+        "جميلًا",
+        "جميلًا"
+       ],
+       [
+        "جميلةٍ",
+        "جميلةٍ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the adjective that agrees: «هذا طالبٌ ___»",
+       "اختر النعت المطابق: هذا طالبٌ ___"
+      ],
+      "a": [
+       "مجتهدٌ",
+       "مجتهدٌ"
+      ],
+      "wrong": [
+       [
+        "مجتهدًا",
+        "مجتهدًا"
+       ],
+       [
+        "مجتهدةٌ",
+        "مجتهدةٌ"
+       ],
+       [
+        "مجتهدٍ",
+        "مجتهدٍ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the adjective that agrees: «سلّمتُ على المعلمِ ___»",
+       "اختر النعت المطابق: سلّمتُ على المعلمِ ___"
+      ],
+      "a": [
+       "الجديدِ",
+       "الجديدِ"
+      ],
+      "wrong": [
+       [
+        "الجديدُ",
+        "الجديدُ"
+       ],
+       [
+        "الجديدَ",
+        "الجديدَ"
+       ],
+       [
+        "جديدٍ",
+        "جديدٍ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the adjective that agrees: «فازَ اللاعبانِ ___»",
+       "اختر النعت المطابق: فازَ اللاعبانِ ___"
+      ],
+      "a": [
+       "الماهرانِ",
+       "الماهرانِ"
+      ],
+      "wrong": [
+       [
+        "الماهرَيْنِ",
+        "الماهرَيْنِ"
+       ],
+       [
+        "الماهرُ",
+        "الماهرُ"
+       ],
+       [
+        "الماهرونَ",
+        "الماهرونَ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the adjective that agrees: «كافأَ المديرُ الطالباتِ ___»",
+       "اختر النعت المطابق: كافأَ المديرُ الطالباتِ ___"
+      ],
+      "a": [
+       "المتفوّقاتِ",
+       "المتفوّقاتِ"
+      ],
+      "wrong": [
+       [
+        "المتفوّقاتُ",
+        "المتفوّقاتُ"
+       ],
+       [
+        "المتفوّقينَ",
+        "المتفوّقينَ"
+       ],
+       [
+        "متفوّقاتٍ",
+        "متفوّقاتٍ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the adjective that agrees: «رأيتُ رجلًا ___»",
+       "اختر النعت المطابق: رأيتُ رجلًا ___"
+      ],
+      "a": [
+       "كريمًا",
+       "كريمًا"
+      ],
+      "wrong": [
+       [
+        "كريمٌ",
+        "كريمٌ"
+       ],
+       [
+        "الكريمَ",
+        "الكريمَ"
+       ],
+       [
+        "كريمةً",
+        "كريمةً"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ARA.G6.SPELLING.HAMZAWASL": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which word starts with {category}? (words written here without the hamza mark)",
+     "أيُّ كلمةٍ همزتُها {category}؟ (كُتبت الكلمات هنا بلا همزة)"
+    ],
+    "per_group": 4,
+    "groups": {
+     "qat": {
+      "label": [
+       "hamzat al-qaṭʿ",
+       "همزةُ قطع"
+      ],
+      "members": [
+       [
+        "احسان",
+        "احسان"
+       ],
+       [
+        "امل",
+        "امل"
+       ],
+       [
+        "اخ",
+        "اخ"
+       ],
+       [
+        "اذا",
+        "اذا"
+       ]
+      ]
+     },
+     "wasl": {
+      "label": [
+       "hamzat al-waṣl",
+       "همزةُ وصل"
+      ],
+      "members": [
+       [
+        "انطلاق",
+        "انطلاق"
+       ],
+       [
+        "اجتماع",
+        "اجتماع"
+       ],
+       [
+        "ابن",
+        "ابن"
+       ],
+       [
+        "استخراج",
+        "استخراج"
+       ]
+      ]
+     }
+    }
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Choose the correct spelling.",
+       "اختر الكتابة الصحيحة:"
+      ],
+      "a": [
+       "اسْتِماع",
+       "اسْتِماع"
+      ],
+      "wrong": [
+       [
+        "إسْتِماع",
+        "إسْتِماع"
+       ],
+       [
+        "أسْتِماع",
+        "أسْتِماع"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the correct spelling (meaning 'discovery').",
+       "اختر الكتابة الصحيحة (بمعنى الكشف عن شيء جديد):"
+      ],
+      "a": [
+       "اكْتِشاف",
+       "اكْتِشاف"
+      ],
+      "wrong": [
+       [
+        "إكْتِشاف",
+        "إكْتِشاف"
+       ],
+       [
+        "أكْتِشاف",
+        "أكْتِشاف"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the correct spelling (meaning 'honouring').",
+       "اختر الكتابة الصحيحة (بمعنى التكريم):"
+      ],
+      "a": [
+       "إِكْرام",
+       "إِكْرام"
+      ],
+      "wrong": [
+       [
+        "اكْرام",
+        "اكْرام"
+       ],
+       [
+        "أَكْرام",
+        "أَكْرام"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the correct spelling of the name.",
+       "اختر الكتابة الصحيحة للاسم:"
+      ],
+      "a": [
+       "أَحْمَد",
+       "أَحْمَد"
+      ],
+      "wrong": [
+       [
+        "احْمَد",
+        "احْمَد"
+       ],
+       [
+        "إِحْمَد",
+        "إِحْمَد"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ARA.G7.GRAMMAR.HAL": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "What is the ḥāl in «عادَ الجنديُّ منتصرًا»?",
+       "ما الحال في جملة «عادَ الجنديُّ منتصرًا»؟"
+      ],
+      "a": [
+       "منتصرًا",
+       "منتصرًا"
+      ],
+      "wrong": [
+       [
+        "الجنديُّ",
+        "الجنديُّ"
+       ],
+       [
+        "عادَ",
+        "عادَ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the ḥāl in «دخلَ الطلابُ الصفَّ مبتسمينَ»?",
+       "ما الحال في جملة «دخلَ الطلابُ الصفَّ مبتسمينَ»؟"
+      ],
+      "a": [
+       "مبتسمينَ",
+       "مبتسمينَ"
+      ],
+      "wrong": [
+       [
+        "الصفَّ",
+        "الصفَّ"
+       ],
+       [
+        "الطلابُ",
+        "الطلابُ"
+       ],
+       [
+        "دخلَ",
+        "دخلَ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the ḥāl in «شربتُ الماءَ باردًا»?",
+       "ما الحال في جملة «شربتُ الماءَ باردًا»؟"
+      ],
+      "a": [
+       "باردًا",
+       "باردًا"
+      ],
+      "wrong": [
+       [
+        "الماءَ",
+        "الماءَ"
+       ],
+       [
+        "شربتُ",
+        "شربتُ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the ḥāl that completes: «وقفَ الخطيبُ ___»",
+       "اختر الحال المناسبة: وقفَ الخطيبُ ___"
+      ],
+      "a": [
+       "واثقًا",
+       "واثقًا"
+      ],
+      "wrong": [
+       [
+        "واثقٌ",
+        "واثقٌ"
+       ],
+       [
+        "واثقٍ",
+        "واثقٍ"
+       ],
+       [
+        "واثقونَ",
+        "واثقونَ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the ḥāl that completes: «رجعتِ الطالبتانِ ___»",
+       "اختر الحال المناسبة: رجعتِ الطالبتانِ ___"
+      ],
+      "a": [
+       "مسرورتَيْنِ",
+       "مسرورتَيْنِ"
+      ],
+      "wrong": [
+       [
+        "مسرورتانِ",
+        "مسرورتانِ"
+       ],
+       [
+        "مسرورةً",
+        "مسرورةً"
+       ],
+       [
+        "مسرورينَ",
+        "مسرورينَ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the ḥāl that completes: «أقبلَ الأطفالُ ___»",
+       "اختر الحال المناسبة: أقبلَ الأطفالُ ___"
+      ],
+      "a": [
+       "فرحينَ",
+       "فرحينَ"
+      ],
+      "wrong": [
+       [
+        "فرحونَ",
+        "فرحونَ"
+       ],
+       [
+        "فرحٌ",
+        "فرحٌ"
+       ],
+       [
+        "فرحانِ",
+        "فرحانِ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The single-word ḥāl answers the question:",
+       "الحال المفردة تجيب عن السؤال:"
+      ],
+      "a": [
+       "كيف؟",
+       "كيف؟"
+      ],
+      "wrong": [
+       [
+        "متى؟",
+        "متى؟"
+       ],
+       [
+        "أين؟",
+        "أين؟"
+       ],
+       [
+        "لماذا؟",
+        "لماذا؟"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the case of the single-word ḥāl?",
+       "ما حكم الحال المفردة الإعرابي؟"
+      ],
+      "a": [
+       "منصوبة",
+       "منصوبة"
+      ],
+      "wrong": [
+       [
+        "مرفوعة",
+        "مرفوعة"
+       ],
+       [
+        "مجرورة",
+        "مجرورة"
+       ],
+       [
+        "مجزومة",
+        "مجزومة"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ARA.G7.GRAMMAR.TAMYIZ": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "What is the tamyīz in «اشتريتُ عشرينَ كتابًا»?",
+       "ما التمييز في جملة «اشتريتُ عشرينَ كتابًا»؟"
+      ],
+      "a": [
+       "كتابًا",
+       "كتابًا"
+      ],
+      "wrong": [
+       [
+        "عشرينَ",
+        "عشرينَ"
+       ],
+       [
+        "اشتريتُ",
+        "اشتريتُ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the tamyīz in «شربتُ كوبًا حليبًا»?",
+       "ما التمييز في جملة «شربتُ كوبًا حليبًا»؟"
+      ],
+      "a": [
+       "حليبًا",
+       "حليبًا"
+      ],
+      "wrong": [
+       [
+        "كوبًا",
+        "كوبًا"
+       ],
+       [
+        "شربتُ",
+        "شربتُ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the tamyīz in «ازدادَ الطالبُ علمًا»?",
+       "ما التمييز في جملة «ازدادَ الطالبُ علمًا»؟"
+      ],
+      "a": [
+       "علمًا",
+       "علمًا"
+      ],
+      "wrong": [
+       [
+        "الطالبُ",
+        "الطالبُ"
+       ],
+       [
+        "ازدادَ",
+        "ازدادَ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the correct tamyīz: «في الحقلِ خمسةَ عشرَ ___»",
+       "اختر التمييز الصحيح: في الحقلِ خمسةَ عشرَ ___"
+      ],
+      "a": [
+       "حصانًا",
+       "حصانًا"
+      ],
+      "wrong": [
+       [
+        "حصانٍ",
+        "حصانٍ"
+       ],
+       [
+        "حصانٌ",
+        "حصانٌ"
+       ],
+       [
+        "أحصنةٍ",
+        "أحصنةٍ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the correct tamyīz: «قرأتُ ثلاثينَ ___»",
+       "اختر التمييز الصحيح: قرأتُ ثلاثينَ ___"
+      ],
+      "a": [
+       "قصةً",
+       "قصةً"
+      ],
+      "wrong": [
+       [
+        "قصصًا",
+        "قصصًا"
+       ],
+       [
+        "قصةٍ",
+        "قصةٍ"
+       ],
+       [
+        "قصصٍ",
+        "قصصٍ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the correct tamyīz: «اشتريتُ مترًا ___»",
+       "اختر التمييز الصحيح: اشتريتُ مترًا ___"
+      ],
+      "a": [
+       "قماشًا",
+       "قماشًا"
+      ],
+      "wrong": [
+       [
+        "قماشٌ",
+        "قماشٌ"
+       ],
+       [
+        "أقمشةٌ",
+        "أقمشةٌ"
+       ],
+       [
+        "قماشانِ",
+        "قماشانِ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In «طابَ الطعامُ رائحةً», what is «رائحةً»?",
+       "ما إعراب كلمة «رائحةً» في جملة «طابَ الطعامُ رائحةً»؟"
+      ],
+      "a": [
+       "تمييز",
+       "تمييز"
+      ],
+      "wrong": [
+       [
+        "حال",
+        "حال"
+       ],
+       [
+        "مفعول به",
+        "مفعول به"
+       ],
+       [
+        "نعت",
+        "نعت"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In «عادَ المسافرُ مشتاقًا», what is «مشتاقًا»?",
+       "ما إعراب كلمة «مشتاقًا» في جملة «عادَ المسافرُ مشتاقًا»؟"
+      ],
+      "a": [
+       "حال",
+       "حال"
+      ],
+      "wrong": [
+       [
+        "تمييز",
+        "تمييز"
+       ],
+       [
+        "مفعول به",
+        "مفعول به"
+       ],
+       [
+        "خبر",
+        "خبر"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ARA.G7.SPELLING.MIDHAMZA": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Choose the correct spelling to fill the blank: «طرحَ المعلمُ ___ صعبًا.»",
+       "اختر الكتابة الصحيحة لملء الفراغ: طرحَ المعلمُ ___ صعبًا."
+      ],
+      "a": [
+       "سُؤالًا",
+       "سُؤالًا"
+      ],
+      "wrong": [
+       [
+        "سُئالًا",
+        "سُئالًا"
+       ],
+       [
+        "سُءالًا",
+        "سُءالًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the correct spelling to fill the blank: «اجتمعَ ___ النادي بالأعضاءِ.»",
+       "اختر الكتابة الصحيحة لملء الفراغ: اجتمعَ ___ النادي بالأعضاءِ."
+      ],
+      "a": [
+       "رَئِيسُ",
+       "رَئِيسُ"
+      ],
+      "wrong": [
+       [
+        "رَأِيسُ",
+        "رَأِيسُ"
+       ],
+       [
+        "رَؤِيسُ",
+        "رَؤِيسُ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the correct spelling to fill the blank: «الطفلُ ___ التفاحةَ.»",
+       "اختر الكتابة الصحيحة لملء الفراغ: الطفلُ ___ التفاحةَ."
+      ],
+      "a": [
+       "يَأْكُلُ",
+       "يَأْكُلُ"
+      ],
+      "wrong": [
+       [
+        "يَئْكُلُ",
+        "يَئْكُلُ"
+       ],
+       [
+        "يَؤْكُلُ",
+        "يَؤْكُلُ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the correct spelling to fill the blank: «شربَ المسافرُ من ___ عميقةٍ.»",
+       "اختر الكتابة الصحيحة لملء الفراغ: شربَ المسافرُ من ___ عميقةٍ."
+      ],
+      "a": [
+       "بِئْرٍ",
+       "بِئْرٍ"
+      ],
+      "wrong": [
+       [
+        "بِأْرٍ",
+        "بِأْرٍ"
+       ],
+       [
+        "بِؤْرٍ",
+        "بِؤْرٍ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the correct spelling to fill the blank: «حلَّ الطالبُ ___ الحسابِ.»",
+       "اختر الكتابة الصحيحة لملء الفراغ: حلَّ الطالبُ ___ الحسابِ."
+      ],
+      "a": [
+       "مَسْأَلَةَ",
+       "مَسْأَلَةَ"
+      ],
+      "wrong": [
+       [
+        "مَسْئَلَةَ",
+        "مَسْئَلَةَ"
+       ],
+       [
+        "مَسْؤَلَةَ",
+        "مَسْؤَلَةَ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the correct spelling to fill the blank: «___ المتسابقُ عن اسمِه.»",
+       "اختر الكتابة الصحيحة لملء الفراغ: ___ المتسابقُ عن اسمِه."
+      ],
+      "a": [
+       "سُئِلَ",
+       "سُئِلَ"
+      ],
+      "wrong": [
+       [
+        "سُؤِلَ",
+        "سُؤِلَ"
+       ],
+       [
+        "سُأِلَ",
+        "سُأِلَ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the correct spelling to fill the blank: «___ يبعثُ الأملَ في النفوسِ.»",
+       "اختر الكتابة الصحيحة لملء الفراغ: ___ يبعثُ الأملَ في النفوسِ."
+      ],
+      "a": [
+       "التَّفاؤُلُ",
+       "التَّفاؤُلُ"
+      ],
+      "wrong": [
+       [
+        "التَّفائُلُ",
+        "التَّفائُلُ"
+       ],
+       [
+        "التَّفاأُلُ",
+        "التَّفاأُلُ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the correct spelling to fill the blank: «أحبُّ ___ الكتبِ.»",
+       "اختر الكتابة الصحيحة لملء الفراغ: أحبُّ ___ الكتبِ."
+      ],
+      "a": [
+       "قِراءَةَ",
+       "قِراءَةَ"
+      ],
+      "wrong": [
+       [
+        "قِرائَةَ",
+        "قِرائَةَ"
+       ],
+       [
+        "قِراأَةَ",
+        "قِراأَةَ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the correct spelling to fill the blank: «امتلأَ ___ الأمِّ فرحًا.»",
+       "اختر الكتابة الصحيحة لملء الفراغ: امتلأَ ___ الأمِّ فرحًا."
+      ],
+      "a": [
+       "فُؤادُ",
+       "فُؤادُ"
+      ],
+      "wrong": [
+       [
+        "فُئادُ",
+        "فُئادُ"
+       ],
+       [
+        "فُأادُ",
+        "فُأادُ"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ARA.G7.MORPH.VERBTYPES": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which verb is {category}?",
+     "أيُّ الأفعال الآتية {category}؟"
+    ],
+    "per_group": 4,
+    "groups": {
+     "mithal": {
+      "label": [
+       "mithāl (weak first root letter)",
+       "فعلٌ مثال"
+      ],
+      "members": [
+       [
+        "وَعَدَ",
+        "وَعَدَ"
+       ],
+       [
+        "وَصَلَ",
+        "وَصَلَ"
+       ],
+       [
+        "يَبِسَ",
+        "يَبِسَ"
+       ],
+       [
+        "وَقَفَ",
+        "وَقَفَ"
+       ]
+      ]
+     },
+     "ajwaf": {
+      "label": [
+       "ajwaf (weak middle root letter)",
+       "فعلٌ أجوف"
+      ],
+      "members": [
+       [
+        "قَالَ",
+        "قَالَ"
+       ],
+       [
+        "نَامَ",
+        "نَامَ"
+       ],
+       [
+        "بَاعَ",
+        "بَاعَ"
+       ],
+       [
+        "صَامَ",
+        "صَامَ"
+       ]
+      ]
+     },
+     "naqis": {
+      "label": [
+       "nāqiṣ (weak last root letter)",
+       "فعلٌ ناقص"
+      ],
+      "members": [
+       [
+        "دَعَا",
+        "دَعَا"
+       ],
+       [
+        "رَمَى",
+        "رَمَى"
+       ],
+       [
+        "سَعَى",
+        "سَعَى"
+       ],
+       [
+        "مَشَى",
+        "مَشَى"
+       ]
+      ]
+     }
+    }
+   }
+  ],
+  "ARA.G8.GRAMMAR.FIVENOUNS": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Choose the correct form: «جاءَ ___ محمدٍ»",
+       "اختر الصيغة الصحيحة: جاءَ ___ محمدٍ"
+      ],
+      "a": [
+       "أبو",
+       "أبو"
+      ],
+      "wrong": [
+       [
+        "أبا",
+        "أبا"
+       ],
+       [
+        "أبي",
+        "أبي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the correct form: «رأيتُ ___ خالدٍ»",
+       "اختر الصيغة الصحيحة: رأيتُ ___ خالدٍ"
+      ],
+      "a": [
+       "أخا",
+       "أخا"
+      ],
+      "wrong": [
+       [
+        "أخو",
+        "أخو"
+       ],
+       [
+        "أخي",
+        "أخي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the correct form: «سلّمتُ على ___ سعيدٍ»",
+       "اختر الصيغة الصحيحة: سلّمتُ على ___ سعيدٍ"
+      ],
+      "a": [
+       "أبي",
+       "أبي"
+      ],
+      "wrong": [
+       [
+        "أبو",
+        "أبو"
+       ],
+       [
+        "أبا",
+        "أبا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the correct form: «هذا رجلٌ ___ علمٍ»",
+       "اختر الصيغة الصحيحة: هذا رجلٌ ___ علمٍ"
+      ],
+      "a": [
+       "ذو",
+       "ذو"
+      ],
+      "wrong": [
+       [
+        "ذا",
+        "ذا"
+       ],
+       [
+        "ذي",
+        "ذي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the correct form: «احترمْ كلَّ ___ خُلُقٍ»",
+       "اختر الصيغة الصحيحة: احترمْ كلَّ ___ خُلُقٍ"
+      ],
+      "a": [
+       "ذي",
+       "ذي"
+      ],
+      "wrong": [
+       [
+        "ذو",
+        "ذو"
+       ],
+       [
+        "ذا",
+        "ذا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "When the five nouns are in the nominative (rafʿ), the sign is:",
+       "علامة رفع الأسماء الخمسة:"
+      ],
+      "a": [
+       "الواو",
+       "الواو"
+      ],
+      "wrong": [
+       [
+        "الألف",
+        "الألف"
+       ],
+       [
+        "الياء",
+        "الياء"
+       ],
+       [
+        "الضمة",
+        "الضمة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In «صافحتُ أخاكَ», what is the sign of the accusative (naṣb) of «أخاكَ»?",
+       "ما علامة نصب «أخاكَ» في جملة «صافحتُ أخاكَ»؟"
+      ],
+      "a": [
+       "الألف",
+       "الألف"
+      ],
+      "wrong": [
+       [
+        "الفتحة",
+        "الفتحة"
+       ],
+       [
+        "الياء",
+        "الياء"
+       ],
+       [
+        "الواو",
+        "الواو"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which of these is one of the five nouns?",
+       "أيُّ الكلمات الآتية من الأسماء الخمسة؟"
+      ],
+      "a": [
+       "حَمُو",
+       "حَمُو"
+      ],
+      "wrong": [
+       [
+        "ابْن",
+        "ابْن"
+       ],
+       [
+        "عَمّ",
+        "عَمّ"
+       ],
+       [
+        "خال",
+        "خال"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ARA.G8.GRAMMAR.DUALPLURAL": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "In «فازَ اللاعبانِ», what marks the nominative of «اللاعبانِ»?",
+       "ما علامة رفع «اللاعبانِ» في جملة «فازَ اللاعبانِ»؟"
+      ],
+      "a": [
+       "الألف",
+       "الألف"
+      ],
+      "wrong": [
+       [
+        "الضمة",
+        "الضمة"
+       ],
+       [
+        "الياء",
+        "الياء"
+       ],
+       [
+        "الواو",
+        "الواو"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In «كافأتُ الفائزينَ», what marks the accusative of «الفائزينَ»?",
+       "ما علامة نصب «الفائزينَ» في جملة «كافأتُ الفائزينَ»؟"
+      ],
+      "a": [
+       "الياء",
+       "الياء"
+      ],
+      "wrong": [
+       [
+        "الفتحة",
+        "الفتحة"
+       ],
+       [
+        "الألف",
+        "الألف"
+       ],
+       [
+        "الكسرة",
+        "الكسرة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In «حضرَ المعلمونَ», what marks the nominative of «المعلمونَ»?",
+       "ما علامة رفع «المعلمونَ» في جملة «حضرَ المعلمونَ»؟"
+      ],
+      "a": [
+       "الواو",
+       "الواو"
+      ],
+      "wrong": [
+       [
+        "الضمة",
+        "الضمة"
+       ],
+       [
+        "الألف",
+        "الألف"
+       ],
+       [
+        "النون",
+        "النون"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In «رأيتُ الطالباتِ», what marks the accusative of «الطالباتِ»?",
+       "ما علامة نصب «الطالباتِ» في جملة «رأيتُ الطالباتِ»؟"
+      ],
+      "a": [
+       "الكسرة",
+       "الكسرة"
+      ],
+      "wrong": [
+       [
+        "الفتحة",
+        "الفتحة"
+       ],
+       [
+        "الياء",
+        "الياء"
+       ],
+       [
+        "الألف",
+        "الألف"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the correct form: «شكرَ المديرُ ___»",
+       "اختر الصيغة الصحيحة: شكرَ المديرُ ___"
+      ],
+      "a": [
+       "المعلمينَ",
+       "المعلمينَ"
+      ],
+      "wrong": [
+       [
+        "المعلمونَ",
+        "المعلمونَ"
+       ],
+       [
+        "المعلمانِ",
+        "المعلمانِ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the correct form: «سافرَ ___ إلى المؤتمرِ»",
+       "اختر الصيغة الصحيحة: سافرَ ___ إلى المؤتمرِ"
+      ],
+      "a": [
+       "المهندسونَ",
+       "المهندسونَ"
+      ],
+      "wrong": [
+       [
+        "المهندسينَ",
+        "المهندسينَ"
+       ],
+       [
+        "المهندسَيْنِ",
+        "المهندسَيْنِ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the correct form: «سلّمتُ على ___»",
+       "اختر الصيغة الصحيحة: سلّمتُ على ___"
+      ],
+      "a": [
+       "المعلماتِ",
+       "المعلماتِ"
+      ],
+      "wrong": [
+       [
+        "المعلماتُ",
+        "المعلماتُ"
+       ],
+       [
+        "المعلماتَ",
+        "المعلماتَ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In «إنَّ المهندساتِ مبدعاتٌ», «المهندساتِ» is:",
+       "ما إعراب «المهندساتِ» في جملة «إنَّ المهندساتِ مبدعاتٌ»؟"
+      ],
+      "a": [
+       "اسم إنّ منصوب بالكسرة",
+       "اسم إنّ منصوب بالكسرة"
+      ],
+      "wrong": [
+       [
+        "اسم إنّ منصوب بالفتحة",
+        "اسم إنّ منصوب بالفتحة"
+       ],
+       [
+        "مجرور بالكسرة",
+        "مجرور بالكسرة"
+       ],
+       [
+        "مبتدأ مرفوع بالضمة",
+        "مبتدأ مرفوع بالضمة"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ARA.G8.GRAMMAR.OBJECTS": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "What is the function of «احترامًا» in «وقفَ الطلابُ احترامًا للمعلمِ»?",
+       "ما الوظيفة النحوية لكلمة «احترامًا» في جملة «وقفَ الطلابُ احترامًا للمعلمِ»؟"
+      ],
+      "a": [
+       "مفعول لأجله",
+       "مفعول لأجله"
+      ],
+      "wrong": [
+       [
+        "مفعول مطلق",
+        "مفعول مطلق"
+       ],
+       [
+        "ظرف زمان",
+        "ظرف زمان"
+       ],
+       [
+        "ظرف مكان",
+        "ظرف مكان"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the function of «فرحًا» in «فرحَ الطفلُ فرحًا شديدًا»?",
+       "ما الوظيفة النحوية لكلمة «فرحًا» في جملة «فرحَ الطفلُ فرحًا شديدًا»؟"
+      ],
+      "a": [
+       "مفعول مطلق",
+       "مفعول مطلق"
+      ],
+      "wrong": [
+       [
+        "مفعول لأجله",
+        "مفعول لأجله"
+       ],
+       [
+        "ظرف زمان",
+        "ظرف زمان"
+       ],
+       [
+        "ظرف مكان",
+        "ظرف مكان"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the function of «ليلًا» in «سافرتُ ليلًا»?",
+       "ما الوظيفة النحوية لكلمة «ليلًا» في جملة «سافرتُ ليلًا»؟"
+      ],
+      "a": [
+       "ظرف زمان",
+       "ظرف زمان"
+      ],
+      "wrong": [
+       [
+        "مفعول مطلق",
+        "مفعول مطلق"
+       ],
+       [
+        "مفعول لأجله",
+        "مفعول لأجله"
+       ],
+       [
+        "ظرف مكان",
+        "ظرف مكان"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the function of «تحتَ» in «جلستُ تحتَ الشجرةِ»?",
+       "ما الوظيفة النحوية لكلمة «تحتَ» في جملة «جلستُ تحتَ الشجرةِ»؟"
+      ],
+      "a": [
+       "ظرف مكان",
+       "ظرف مكان"
+      ],
+      "wrong": [
+       [
+        "مفعول مطلق",
+        "مفعول مطلق"
+       ],
+       [
+        "مفعول لأجله",
+        "مفعول لأجله"
+       ],
+       [
+        "ظرف زمان",
+        "ظرف زمان"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the function of «رغبةً» in «يذاكرُ الطالبُ رغبةً في النجاحِ»?",
+       "ما الوظيفة النحوية لكلمة «رغبةً» في جملة «يذاكرُ الطالبُ رغبةً في النجاحِ»؟"
+      ],
+      "a": [
+       "مفعول لأجله",
+       "مفعول لأجله"
+      ],
+      "wrong": [
+       [
+        "مفعول مطلق",
+        "مفعول مطلق"
+       ],
+       [
+        "ظرف زمان",
+        "ظرف زمان"
+       ],
+       [
+        "ظرف مكان",
+        "ظرف مكان"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the function of «انطلاقَ» in «انطلقَ المتسابقُ انطلاقَ السهمِ»?",
+       "ما الوظيفة النحوية لكلمة «انطلاقَ» في جملة «انطلقَ المتسابقُ انطلاقَ السهمِ»؟"
+      ],
+      "a": [
+       "مفعول مطلق",
+       "مفعول مطلق"
+      ],
+      "wrong": [
+       [
+        "مفعول لأجله",
+        "مفعول لأجله"
+       ],
+       [
+        "ظرف زمان",
+        "ظرف زمان"
+       ],
+       [
+        "ظرف مكان",
+        "ظرف مكان"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the function of «يومَ» in «صُمْتُ يومَ الخميسِ»?",
+       "ما الوظيفة النحوية لكلمة «يومَ» في جملة «صُمْتُ يومَ الخميسِ»؟"
+      ],
+      "a": [
+       "ظرف زمان",
+       "ظرف زمان"
+      ],
+      "wrong": [
+       [
+        "مفعول مطلق",
+        "مفعول مطلق"
+       ],
+       [
+        "مفعول لأجله",
+        "مفعول لأجله"
+       ],
+       [
+        "ظرف مكان",
+        "ظرف مكان"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the function of «أمامَ» in «وقفَ الحارسُ أمامَ البابِ»?",
+       "ما الوظيفة النحوية لكلمة «أمامَ» في جملة «وقفَ الحارسُ أمامَ البابِ»؟"
+      ],
+      "a": [
+       "ظرف مكان",
+       "ظرف مكان"
+      ],
+      "wrong": [
+       [
+        "مفعول مطلق",
+        "مفعول مطلق"
+       ],
+       [
+        "مفعول لأجله",
+        "مفعول لأجله"
+       ],
+       [
+        "ظرف زمان",
+        "ظرف زمان"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ARA.G8.SPELLING.FINALHAMZA": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Choose the correct spelling to fill the blank: «الطالبُ ___ القصةَ.»",
+       "اختر الكتابة الصحيحة لملء الفراغ: الطالبُ ___ القصةَ."
+      ],
+      "a": [
+       "يَقْرَأُ",
+       "يَقْرَأُ"
+      ],
+      "wrong": [
+       [
+        "يَقْرَؤُ",
+        "يَقْرَؤُ"
+       ],
+       [
+        "يَقْرَءُ",
+        "يَقْرَءُ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the correct spelling to fill the blank: «___ الفارسُ على المواجهةِ.»",
+       "اختر الكتابة الصحيحة لملء الفراغ: ___ الفارسُ على المواجهةِ."
+      ],
+      "a": [
+       "جَرُؤَ",
+       "جَرُؤَ"
+      ],
+      "wrong": [
+       [
+        "جَرُأَ",
+        "جَرُأَ"
+       ],
+       [
+        "جَرُءَ",
+        "جَرُءَ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the correct spelling to fill the blank: «جلسنا على ___ البحرِ.»",
+       "اختر الكتابة الصحيحة لملء الفراغ: جلسنا على ___ البحرِ."
+      ],
+      "a": [
+       "شاطِئِ",
+       "شاطِئِ"
+      ],
+      "wrong": [
+       [
+        "شاطِأِ",
+        "شاطِأِ"
+       ],
+       [
+        "شاطِءِ",
+        "شاطِءِ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the correct spelling to fill the blank: «تمشي السلحفاةُ ب___.»",
+       "اختر الكتابة الصحيحة لملء الفراغ: تمشي السلحفاةُ ب___."
+      ],
+      "a": [
+       "بُطْءٍ",
+       "بُطْءٍ"
+      ],
+      "wrong": [
+       [
+        "بُطْأٍ",
+        "بُطْأٍ"
+       ],
+       [
+        "بُطْئٍ",
+        "بُطْئٍ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the correct spelling to fill the blank: «___ في العملِ يضيّعُ الوقتَ.»",
+       "اختر الكتابة الصحيحة لملء الفراغ: ___ في العملِ يضيّعُ الوقتَ."
+      ],
+      "a": [
+       "التَّباطُؤُ",
+       "التَّباطُؤُ"
+      ],
+      "wrong": [
+       [
+        "التَّباطُأُ",
+        "التَّباطُأُ"
+       ],
+       [
+        "التَّباطُءُ",
+        "التَّباطُءُ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the correct spelling to fill the blank: «___ اللاعبُ الكرةَ.»",
+       "اختر الكتابة الصحيحة لملء الفراغ: ___ اللاعبُ الكرةَ."
+      ],
+      "a": [
+       "رَمَى",
+       "رَمَى"
+      ],
+      "wrong": [
+       [
+        "رَما",
+        "رَما"
+       ],
+       [
+        "رَمَأ",
+        "رَمَأ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the correct spelling to fill the blank: «___ المعلمُ الطلابَ إلى الحفلِ.»",
+       "اختر الكتابة الصحيحة لملء الفراغ: ___ المعلمُ الطلابَ إلى الحفلِ."
+      ],
+      "a": [
+       "دَعا",
+       "دَعا"
+      ],
+      "wrong": [
+       [
+        "دَعَى",
+        "دَعَى"
+       ],
+       [
+        "دَعَأ",
+        "دَعَأ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the correct spelling to fill the blank: «يتوكّأُ الشيخُ على ___.»",
+       "اختر الكتابة الصحيحة لملء الفراغ: يتوكّأُ الشيخُ على ___."
+      ],
+      "a": [
+       "العَصا",
+       "العَصا"
+      ],
+      "wrong": [
+       [
+        "العَصَى",
+        "العَصَى"
+       ],
+       [
+        "العَصَأ",
+        "العَصَأ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the correct spelling to fill the blank: «فازَ ___ في السباقِ.»",
+       "اختر الكتابة الصحيحة لملء الفراغ: فازَ ___ في السباقِ."
+      ],
+      "a": [
+       "الفَتَى",
+       "الفَتَى"
+      ],
+      "wrong": [
+       [
+        "الفَتا",
+        "الفَتا"
+       ],
+       [
+        "الفَتَأ",
+        "الفَتَأ"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ARA.G9.MORPH.MIZAN": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "What is the morphological pattern (wazn) of «كاتِب»?",
+       "ما وزن كلمة «كاتِب» في الميزان الصرفي؟"
+      ],
+      "a": [
+       "فاعِل",
+       "فاعِل"
+      ],
+      "wrong": [
+       [
+        "فَعِيل",
+        "فَعِيل"
+       ],
+       [
+        "مَفْعُول",
+        "مَفْعُول"
+       ],
+       [
+        "فَعَّال",
+        "فَعَّال"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the morphological pattern (wazn) of «مَكْتُوب»?",
+       "ما وزن كلمة «مَكْتُوب» في الميزان الصرفي؟"
+      ],
+      "a": [
+       "مَفْعُول",
+       "مَفْعُول"
+      ],
+      "wrong": [
+       [
+        "فاعِل",
+        "فاعِل"
+       ],
+       [
+        "مَفْعَل",
+        "مَفْعَل"
+       ],
+       [
+        "فَعُول",
+        "فَعُول"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the morphological pattern (wazn) of «اسْتَخْرَجَ»?",
+       "ما وزن كلمة «اسْتَخْرَجَ» في الميزان الصرفي؟"
+      ],
+      "a": [
+       "اسْتَفْعَلَ",
+       "اسْتَفْعَلَ"
+      ],
+      "wrong": [
+       [
+        "افْتَعَلَ",
+        "افْتَعَلَ"
+       ],
+       [
+        "انْفَعَلَ",
+        "انْفَعَلَ"
+       ],
+       [
+        "تَفاعَلَ",
+        "تَفاعَلَ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the morphological pattern (wazn) of «اجْتَمَعَ»?",
+       "ما وزن كلمة «اجْتَمَعَ» في الميزان الصرفي؟"
+      ],
+      "a": [
+       "افْتَعَلَ",
+       "افْتَعَلَ"
+      ],
+      "wrong": [
+       [
+        "اسْتَفْعَلَ",
+        "اسْتَفْعَلَ"
+       ],
+       [
+        "انْفَعَلَ",
+        "انْفَعَلَ"
+       ],
+       [
+        "تَفَعَّلَ",
+        "تَفَعَّلَ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the morphological pattern (wazn) of «مَلْعَب»?",
+       "ما وزن كلمة «مَلْعَب» في الميزان الصرفي؟"
+      ],
+      "a": [
+       "مَفْعَل",
+       "مَفْعَل"
+      ],
+      "wrong": [
+       [
+        "مَفْعُول",
+        "مَفْعُول"
+       ],
+       [
+        "فاعِل",
+        "فاعِل"
+       ],
+       [
+        "فَعْلان",
+        "فَعْلان"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the morphological pattern (wazn) of «انْكَسَرَ»?",
+       "ما وزن كلمة «انْكَسَرَ» في الميزان الصرفي؟"
+      ],
+      "a": [
+       "انْفَعَلَ",
+       "انْفَعَلَ"
+      ],
+      "wrong": [
+       [
+        "افْتَعَلَ",
+        "افْتَعَلَ"
+       ],
+       [
+        "اسْتَفْعَلَ",
+        "اسْتَفْعَلَ"
+       ],
+       [
+        "تَفاعَلَ",
+        "تَفاعَلَ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the morphological pattern (wazn) of «تَعاوَنَ»?",
+       "ما وزن كلمة «تَعاوَنَ» في الميزان الصرفي؟"
+      ],
+      "a": [
+       "تَفاعَلَ",
+       "تَفاعَلَ"
+      ],
+      "wrong": [
+       [
+        "تَفَعَّلَ",
+        "تَفَعَّلَ"
+       ],
+       [
+        "افْتَعَلَ",
+        "افْتَعَلَ"
+       ],
+       [
+        "فاعَلَ",
+        "فاعَلَ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the morphological pattern (wazn) of «قالَ»?",
+       "ما وزن كلمة «قالَ» في الميزان الصرفي؟"
+      ],
+      "a": [
+       "فَعَلَ",
+       "فَعَلَ"
+      ],
+      "wrong": [
+       [
+        "فالَ",
+        "فالَ"
+       ],
+       [
+        "فاعَلَ",
+        "فاعَلَ"
+       ],
+       [
+        "فَعِلَ",
+        "فَعِلَ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the morphological pattern (wazn) of «كُتُب»?",
+       "ما وزن كلمة «كُتُب» في الميزان الصرفي؟"
+      ],
+      "a": [
+       "فُعُل",
+       "فُعُل"
+      ],
+      "wrong": [
+       [
+        "فِعال",
+        "فِعال"
+       ],
+       [
+        "أَفْعال",
+        "أَفْعال"
+       ],
+       [
+        "فُعُول",
+        "فُعُول"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the morphological pattern (wazn) of «أَقْلام»?",
+       "ما وزن كلمة «أَقْلام» في الميزان الصرفي؟"
+      ],
+      "a": [
+       "أَفْعال",
+       "أَفْعال"
+      ],
+      "wrong": [
+       [
+        "فِعال",
+        "فِعال"
+       ],
+       [
+        "أَفْعُل",
+        "أَفْعُل"
+       ],
+       [
+        "فُعُول",
+        "فُعُول"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ARA.G9.MORPH.PARTICIPLES": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which word is {category}?",
+     "أيُّ كلمةٍ مما يأتي {category}؟"
+    ],
+    "per_group": 4,
+    "groups": {
+     "fa": {
+      "label": [
+       "an active participle (ism fāʿil)",
+       "اسمُ فاعل"
+      ],
+      "members": [
+       [
+        "كاتِب",
+        "كاتِب"
+       ],
+       [
+        "مُعَلِّم",
+        "مُعَلِّم"
+       ],
+       [
+        "مُسْتَمِع",
+        "مُسْتَمِع"
+       ],
+       [
+        "ناجِح",
+        "ناجِح"
+       ]
+      ]
+     },
+     "maf": {
+      "label": [
+       "a passive participle (ism mafʿūl)",
+       "اسمُ مفعول"
+      ],
+      "members": [
+       [
+        "مَكْتُوب",
+        "مَكْتُوب"
+       ],
+       [
+        "مُكَرَّم",
+        "مُكَرَّم"
+       ],
+       [
+        "مُسْتَخْرَج",
+        "مُسْتَخْرَج"
+       ],
+       [
+        "مَشْكُور",
+        "مَشْكُور"
+       ]
+      ]
+     }
+    }
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "What is the active participle of «اسْتَخْدَمَ»?",
+       "ما اسم الفاعل من «اسْتَخْدَمَ»؟"
+      ],
+      "a": [
+       "مُسْتَخْدِم",
+       "مُسْتَخْدِم"
+      ],
+      "wrong": [
+       [
+        "مُسْتَخْدَم",
+        "مُسْتَخْدَم"
+       ],
+       [
+        "مَخْدُوم",
+        "مَخْدُوم"
+       ],
+       [
+        "خادِم",
+        "خادِم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the passive participle of «فَهِمَ»?",
+       "ما اسم المفعول من «فَهِمَ»؟"
+      ],
+      "a": [
+       "مَفْهُوم",
+       "مَفْهُوم"
+      ],
+      "wrong": [
+       [
+        "فاهِم",
+        "فاهِم"
+       ],
+       [
+        "مُفْهِم",
+        "مُفْهِم"
+       ],
+       [
+        "فَهِيم",
+        "فَهِيم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the passive participle of «انْتَظَرَ»?",
+       "ما اسم المفعول من «انْتَظَرَ»؟"
+      ],
+      "a": [
+       "مُنْتَظَر",
+       "مُنْتَظَر"
+      ],
+      "wrong": [
+       [
+        "مُنْتَظِر",
+        "مُنْتَظِر"
+       ],
+       [
+        "مَنْظُور",
+        "مَنْظُور"
+       ],
+       [
+        "ناظِر",
+        "ناظِر"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the active participle of «قالَ»?",
+       "ما اسم الفاعل من «قالَ»؟"
+      ],
+      "a": [
+       "قائِل",
+       "قائِل"
+      ],
+      "wrong": [
+       [
+        "مَقُول",
+        "مَقُول"
+       ],
+       [
+        "قاوِل",
+        "قاوِل"
+       ],
+       [
+        "قِيل",
+        "قِيل"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ARA.G9.RHETORIC.TASHBIH": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "In «العلمُ كالنورِ يهدي الناسَ», what is the particle of comparison?",
+       "ما أداة التشبيه في جملة «العلمُ كالنورِ يهدي الناسَ»؟"
+      ],
+      "a": [
+       "الكاف",
+       "الكاف"
+      ],
+      "wrong": [
+       [
+        "العلم",
+        "العلم"
+       ],
+       [
+        "النور",
+        "النور"
+       ],
+       [
+        "يهدي",
+        "يهدي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In «الطفلُ كالوردةِ في رقّتِها», what is the point of similarity (wajh al-shabah)?",
+       "ما وجه الشبه في جملة «الطفلُ كالوردةِ في رقّتِها»؟"
+      ],
+      "a": [
+       "الرقّة",
+       "الرقّة"
+      ],
+      "wrong": [
+       [
+        "الطفل",
+        "الطفل"
+       ],
+       [
+        "الوردة",
+        "الوردة"
+       ],
+       [
+        "الكاف",
+        "الكاف"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In «الجنديُّ أسدٌ في شجاعتِه», what is the thing compared to (mushabbah bihi)?",
+       "ما المشبّه به في جملة «الجنديُّ أسدٌ في شجاعتِه»؟"
+      ],
+      "a": [
+       "أسد",
+       "أسد"
+      ],
+      "wrong": [
+       [
+        "الجندي",
+        "الجندي"
+       ],
+       [
+        "الشجاعة",
+        "الشجاعة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In «كأنَّ النجومَ دُرَرٌ متناثرةٌ», what is the particle of comparison?",
+       "ما أداة التشبيه في جملة «كأنَّ النجومَ دُرَرٌ متناثرةٌ»؟"
+      ],
+      "a": [
+       "كأنّ",
+       "كأنّ"
+      ],
+      "wrong": [
+       [
+        "النجوم",
+        "النجوم"
+       ],
+       [
+        "درر",
+        "درر"
+       ],
+       [
+        "متناثرة",
+        "متناثرة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which sentence is an eloquent simile (tashbīh balīgh)?",
+       "أيُّ الجمل الآتية فيها تشبيه بليغ؟"
+      ],
+      "a": [
+       "أنتَ شمسٌ.",
+       "أنتَ شمسٌ."
+      ],
+      "wrong": [
+       [
+        "أنتَ كالشمسِ في إشراقِها.",
+        "أنتَ كالشمسِ في إشراقِها."
+       ],
+       [
+        "أنتَ كالشمسِ.",
+        "أنتَ كالشمسِ."
+       ],
+       [
+        "أنتَ مثلُ الشمسِ في الضياءِ.",
+        "أنتَ مثلُ الشمسِ في الضياءِ."
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What kind of image is in «الكتابُ صديقٌ»?",
+       "ما نوع الصورة في جملة «الكتابُ صديقٌ»؟"
+      ],
+      "a": [
+       "تشبيه بليغ",
+       "تشبيه بليغ"
+      ],
+      "wrong": [
+       [
+        "استعارة مكنية",
+        "استعارة مكنية"
+       ],
+       [
+        "كناية",
+        "كناية"
+       ],
+       [
+        "طباق",
+        "طباق"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What are the two essential parts (ṭarafā al-tashbīh) of a simile?",
+       "ما طرفا التشبيه؟"
+      ],
+      "a": [
+       "المشبّه والمشبّه به",
+       "المشبّه والمشبّه به"
+      ],
+      "wrong": [
+       [
+        "الأداة ووجه الشبه",
+        "الأداة ووجه الشبه"
+       ],
+       [
+        "المشبّه والأداة",
+        "المشبّه والأداة"
+       ],
+       [
+        "المشبّه به ووجه الشبه",
+        "المشبّه به ووجه الشبه"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which sentence contains a simile?",
+       "أيُّ الجمل الآتية فيها تشبيه؟"
+      ],
+      "a": [
+       "القمرُ كالمصباحِ في الليلِ.",
+       "القمرُ كالمصباحِ في الليلِ."
+      ],
+      "wrong": [
+       [
+        "القمرُ يضيءُ في الليلِ.",
+        "القمرُ يضيءُ في الليلِ."
+       ],
+       [
+        "رأيتُ القمرَ في الليلِ.",
+        "رأيتُ القمرَ في الليلِ."
+       ],
+       [
+        "القمرُ بعيدٌ عن الأرضِ.",
+        "القمرُ بعيدٌ عن الأرضِ."
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ARA.G9.GRAMMAR.MABNI": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which word is {category}?",
+     "أيُّ كلمةٍ مما يأتي {category}؟"
+    ],
+    "per_group": 5,
+    "groups": {
+     "mabni": {
+      "label": [
+       "built (mabnī): its ending never changes",
+       "مبنيّة"
+      ],
+      "members": [
+       [
+        "هُوَ",
+        "هُوَ"
+       ],
+       [
+        "الَّذِي",
+        "الَّذِي"
+       ],
+       [
+        "كَتَبَ",
+        "كَتَبَ"
+       ],
+       [
+        "اكْتُبْ",
+        "اكْتُبْ"
+       ],
+       [
+        "أَيْنَ",
+        "أَيْنَ"
+       ]
+      ]
+     },
+     "murab": {
+      "label": [
+       "inflected (muʿrab): its ending changes with its function",
+       "مُعْرَبة"
+      ],
+      "members": [
+       [
+        "شَجَرَة",
+        "شَجَرَة"
+       ],
+       [
+        "يَلْعَبُ",
+        "يَلْعَبُ"
+       ],
+       [
+        "مَدِينَة",
+        "مَدِينَة"
+       ],
+       [
+        "قَلَم",
+        "قَلَم"
+       ],
+       [
+        "سَيَّارَة",
+        "سَيَّارَة"
+       ]
+      ]
+     }
+    }
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Which verb form is inflected (muʿrab) when no nūn is attached to it?",
+       "أيُّ أنواع الفعل مُعرَبٌ إذا لم تتصل به نون التوكيد أو نون النسوة؟"
+      ],
+      "a": [
+       "الفعل المضارع",
+       "الفعل المضارع"
+      ],
+      "wrong": [
+       [
+        "الفعل الماضي",
+        "الفعل الماضي"
+       ],
+       [
+        "فعل الأمر",
+        "فعل الأمر"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ARA.G10.GRAMMAR.FIVEVERBS": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Which of these is one of the five verbs?",
+       "أيُّ الأفعال الآتية من الأفعال الخمسة؟"
+      ],
+      "a": [
+       "يَكْتُبُونَ",
+       "يَكْتُبُونَ"
+      ],
+      "wrong": [
+       [
+        "يَكْتُبُ",
+        "يَكْتُبُ"
+       ],
+       [
+        "كَتَبُوا",
+        "كَتَبُوا"
+       ],
+       [
+        "اكْتُبُوا",
+        "اكْتُبُوا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the correct form: «الطلابُ ___ دروسَهم»",
+       "اختر الصيغة الصحيحة: الطلابُ ___ دروسَهم"
+      ],
+      "a": [
+       "يُراجِعُونَ",
+       "يُراجِعُونَ"
+      ],
+      "wrong": [
+       [
+        "يُراجِعُوا",
+        "يُراجِعُوا"
+       ],
+       [
+        "يُراجِعُ",
+        "يُراجِعُ"
+       ],
+       [
+        "يُراجِعانِ",
+        "يُراجِعانِ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the correct form: «أنتم لن ___ دونَ جِدٍّ»",
+       "اختر الصيغة الصحيحة: أنتم لن ___ دونَ جِدٍّ"
+      ],
+      "a": [
+       "تَنْجَحُوا",
+       "تَنْجَحُوا"
+      ],
+      "wrong": [
+       [
+        "تَنْجَحُونَ",
+        "تَنْجَحُونَ"
+       ],
+       [
+        "تَنْجَحُ",
+        "تَنْجَحُ"
+       ],
+       [
+        "نَجَحْتُمْ",
+        "نَجَحْتُمْ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the correct form: «الطالبانِ لم ___ عن الدرسِ»",
+       "اختر الصيغة الصحيحة: الطالبانِ لم ___ عن الدرسِ"
+      ],
+      "a": [
+       "يَتَأَخَّرَا",
+       "يَتَأَخَّرَا"
+      ],
+      "wrong": [
+       [
+        "يَتَأَخَّرَانِ",
+        "يَتَأَخَّرَانِ"
+       ],
+       [
+        "يَتَأَخَّرُ",
+        "يَتَأَخَّرُ"
+       ],
+       [
+        "يَتَأَخَّرُوا",
+        "يَتَأَخَّرُوا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the correct form: «أنتِ ___ الحقيقةَ»",
+       "اختر الصيغة الصحيحة: أنتِ ___ الحقيقةَ"
+      ],
+      "a": [
+       "تَعْرِفِينَ",
+       "تَعْرِفِينَ"
+      ],
+      "wrong": [
+       [
+        "تَعْرِفِي",
+        "تَعْرِفِي"
+       ],
+       [
+        "تَعْرِفُ",
+        "تَعْرِفُ"
+       ],
+       [
+        "يَعْرِفُونَ",
+        "يَعْرِفُونَ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The five verbs in the indicative (rafʿ) are marked by:",
+       "علامة رفع الأفعال الخمسة:"
+      ],
+      "a": [
+       "ثبوت النون",
+       "ثبوت النون"
+      ],
+      "wrong": [
+       [
+        "الضمة",
+        "الضمة"
+       ],
+       [
+        "حذف النون",
+        "حذف النون"
+       ],
+       [
+        "الواو",
+        "الواو"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In «لم يحضروا», what marks the jussive (jazm)?",
+       "ما علامة الجزم في «لم يحضروا»؟"
+      ],
+      "a": [
+       "حذف النون",
+       "حذف النون"
+      ],
+      "wrong": [
+       [
+        "السكون",
+        "السكون"
+       ],
+       [
+        "ثبوت النون",
+        "ثبوت النون"
+       ],
+       [
+        "الفتحة",
+        "الفتحة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In «يجبُ أن تتعاونوا», «تتعاونوا» is:",
+       "ما إعراب «تتعاونوا» في جملة «يجبُ أن تتعاونوا»؟"
+      ],
+      "a": [
+       "منصوب بحذف النون",
+       "منصوب بحذف النون"
+      ],
+      "wrong": [
+       [
+        "مجزوم بحذف النون",
+        "مجزوم بحذف النون"
+       ],
+       [
+        "مرفوع بثبوت النون",
+        "مرفوع بثبوت النون"
+       ],
+       [
+        "منصوب بالفتحة",
+        "منصوب بالفتحة"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ARA.G10.GRAMMAR.MAMNU": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which word is {category}?",
+     "أيُّ كلمةٍ مما يأتي {category}؟"
+    ],
+    "per_group": 4,
+    "groups": {
+     "mamnu": {
+      "label": [
+       "a diptote (mamnūʿ min al-ṣarf)",
+       "ممنوعةٌ من الصرف"
+      ],
+      "members": [
+       [
+        "أَحْمَد",
+        "أَحْمَد"
+       ],
+       [
+        "مَساجِد",
+        "مَساجِد"
+       ],
+       [
+        "فاطِمَة",
+        "فاطِمَة"
+       ],
+       [
+        "صَحْراء",
+        "صَحْراء"
+       ]
+      ]
+     },
+     "masruf": {
+      "label": [
+       "a triptote (maṣrūf)",
+       "مصروفةٌ"
+      ],
+      "members": [
+       [
+        "مُحَمَّد",
+        "مُحَمَّد"
+       ],
+       [
+        "كِتاب",
+        "كِتاب"
+       ],
+       [
+        "خالِد",
+        "خالِد"
+       ],
+       [
+        "شَجَرَة",
+        "شَجَرَة"
+       ]
+      ]
+     }
+    }
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Choose the correct form: «صلّيتُ في ___ كثيرةٍ»",
+       "اختر الضبط الصحيح: صلّيتُ في ___ كثيرةٍ"
+      ],
+      "a": [
+       "مَساجِدَ",
+       "مَساجِدَ"
+      ],
+      "wrong": [
+       [
+        "مَساجِدٍ",
+        "مَساجِدٍ"
+       ],
+       [
+        "مَساجِدِ",
+        "مَساجِدِ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the correct form: «سلّمتُ على ___»",
+       "اختر الضبط الصحيح: سلّمتُ على ___"
+      ],
+      "a": [
+       "أحمدَ",
+       "أحمدَ"
+      ],
+      "wrong": [
+       [
+        "أحمدٍ",
+        "أحمدٍ"
+       ],
+       [
+        "أحمدِ",
+        "أحمدِ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A diptote takes kasra in the genitive when it:",
+       "يُجَرّ الممنوع من الصرف بالكسرة إذا:"
+      ],
+      "a": [
+       "عُرِّف بأل أو أُضيف",
+       "عُرِّف بأل أو أُضيف"
+      ],
+      "wrong": [
+       [
+        "كان علمًا",
+        "كان علمًا"
+       ],
+       [
+        "كان مفردًا",
+        "كان مفردًا"
+       ],
+       [
+        "جاء مبتدأً",
+        "جاء مبتدأً"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In «صلّيتُ في المساجدِ», what marks the genitive of «المساجدِ»?",
+       "ما علامة جرّ «المساجدِ» في جملة «صلّيتُ في المساجدِ»؟"
+      ],
+      "a": [
+       "الكسرة",
+       "الكسرة"
+      ],
+      "wrong": [
+       [
+        "الفتحة",
+        "الفتحة"
+       ],
+       [
+        "الياء",
+        "الياء"
+       ],
+       [
+        "السكون",
+        "السكون"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ARA.G10.GRAMMAR.PRONOUNCASE": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "In «كتبْنا الدرسَ», the pronoun «نا» is:",
+       "الضمير «نا» في جملة «كتبْنا الدرسَ»:"
+      ],
+      "a": [
+       "في محل رفع",
+       "في محل رفع"
+      ],
+      "wrong": [
+       [
+        "في محل نصب",
+        "في محل نصب"
+       ],
+       [
+        "في محل جر",
+        "في محل جر"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In «شكرَنا المعلمُ», the pronoun «نا» is:",
+       "الضمير «نا» في جملة «شكرَنا المعلمُ»:"
+      ],
+      "a": [
+       "في محل نصب",
+       "في محل نصب"
+      ],
+      "wrong": [
+       [
+        "في محل رفع",
+        "في محل رفع"
+       ],
+       [
+        "في محل جر",
+        "في محل جر"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In «كتابُنا جديدٌ», the pronoun «نا» is:",
+       "الضمير «نا» في جملة «كتابُنا جديدٌ»:"
+      ],
+      "a": [
+       "في محل جر",
+       "في محل جر"
+      ],
+      "wrong": [
+       [
+        "في محل رفع",
+        "في محل رفع"
+       ],
+       [
+        "في محل نصب",
+        "في محل نصب"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In «فهمْتُ الدرسَ», the pronoun «التاء» is:",
+       "الضمير «التاء» في جملة «فهمْتُ الدرسَ»:"
+      ],
+      "a": [
+       "في محل رفع",
+       "في محل رفع"
+      ],
+      "wrong": [
+       [
+        "في محل نصب",
+        "في محل نصب"
+       ],
+       [
+        "في محل جر",
+        "في محل جر"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In «أكرمْتُه», the pronoun «الهاء» is:",
+       "الضمير «الهاء» في جملة «أكرمْتُه»:"
+      ],
+      "a": [
+       "في محل نصب",
+       "في محل نصب"
+      ],
+      "wrong": [
+       [
+        "في محل رفع",
+        "في محل رفع"
+       ],
+       [
+        "في محل جر",
+        "في محل جر"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In «سلّمتُ عليه», the pronoun «الهاء» is:",
+       "الضمير «الهاء» في جملة «سلّمتُ عليه»:"
+      ],
+      "a": [
+       "في محل جر",
+       "في محل جر"
+      ],
+      "wrong": [
+       [
+        "في محل رفع",
+        "في محل رفع"
+       ],
+       [
+        "في محل نصب",
+        "في محل نصب"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In «الطالباتُ نجحْنَ», the pronoun «نون النسوة» is:",
+       "الضمير «نون النسوة» في جملة «الطالباتُ نجحْنَ»:"
+      ],
+      "a": [
+       "في محل رفع",
+       "في محل رفع"
+      ],
+      "wrong": [
+       [
+        "في محل نصب",
+        "في محل نصب"
+       ],
+       [
+        "في محل جر",
+        "في محل جر"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In «إنّكَ مجتهدٌ», the pronoun «الكاف» is:",
+       "الضمير «الكاف» في جملة «إنّكَ مجتهدٌ»:"
+      ],
+      "a": [
+       "في محل نصب",
+       "في محل نصب"
+      ],
+      "wrong": [
+       [
+        "في محل رفع",
+        "في محل رفع"
+       ],
+       [
+        "في محل جر",
+        "في محل جر"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In «هذا قلمي», the pronoun «الياء» is:",
+       "الضمير «الياء» في جملة «هذا قلمي»:"
+      ],
+      "a": [
+       "في محل جر",
+       "في محل جر"
+      ],
+      "wrong": [
+       [
+        "في محل رفع",
+        "في محل رفع"
+       ],
+       [
+        "في محل نصب",
+        "في محل نصب"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ARA.G10.GRAMMAR.TAQDIM": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "In «في الحديقةِ أزهارٌ», what is the subject (mubtadaʾ)?",
+       "ما المبتدأ في جملة «في الحديقةِ أزهارٌ»؟"
+      ],
+      "a": [
+       "أزهارٌ",
+       "أزهارٌ"
+      ],
+      "wrong": [
+       [
+        "الحديقةِ",
+        "الحديقةِ"
+       ],
+       [
+        "في",
+        "في"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In «في الحديقةِ أزهارٌ», what is the predicate (khabar)?",
+       "ما الخبر في جملة «في الحديقةِ أزهارٌ»؟"
+      ],
+      "a": [
+       "شبه الجملة «في الحديقةِ»",
+       "شبه الجملة «في الحديقةِ»"
+      ],
+      "wrong": [
+       [
+        "أزهارٌ",
+        "أزهارٌ"
+       ],
+       [
+        "الحديقةِ وحدها",
+        "الحديقةِ وحدها"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Why is the predicate fronted in «عندي كتابٌ»?",
+       "لماذا تقدّم الخبر في جملة «عندي كتابٌ»؟"
+      ],
+      "a": [
+       "لأنّ المبتدأ نكرة والخبر شبه جملة",
+       "لأنّ المبتدأ نكرة والخبر شبه جملة"
+      ],
+      "wrong": [
+       [
+        "لأنّ الخبر مفرد",
+        "لأنّ الخبر مفرد"
+       ],
+       [
+        "لأنّ المبتدأ معرفة",
+        "لأنّ المبتدأ معرفة"
+       ],
+       [
+        "لأنّ الخبر فعل",
+        "لأنّ الخبر فعل"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In «أينَ الكتابُ؟», what is the predicate (khabar)?",
+       "ما الخبر في جملة «أينَ الكتابُ؟»؟"
+      ],
+      "a": [
+       "أينَ",
+       "أينَ"
+      ],
+      "wrong": [
+       [
+        "الكتابُ",
+        "الكتابُ"
+       ],
+       [
+        "محذوف",
+        "محذوف"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In «كتبَ الدرسَ الطالبُ», what has been fronted?",
+       "ما الذي تقدّم في جملة «كتبَ الدرسَ الطالبُ»؟"
+      ],
+      "a": [
+       "المفعول به على الفاعل",
+       "المفعول به على الفاعل"
+      ],
+      "wrong": [
+       [
+        "الفاعل على الفعل",
+        "الفاعل على الفعل"
+       ],
+       [
+        "الخبر على المبتدأ",
+        "الخبر على المبتدأ"
+       ],
+       [
+        "الفعل على المفعول به",
+        "الفعل على المفعول به"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In «الكتابَ قرأتُ», the object is fronted to express:",
+       "تقدّم المفعول به في جملة «الكتابَ قرأتُ» لغرض:"
+      ],
+      "a": [
+       "التخصيص",
+       "التخصيص"
+      ],
+      "wrong": [
+       [
+        "التعجب",
+        "التعجب"
+       ],
+       [
+        "الاستفهام",
+        "الاستفهام"
+       ],
+       [
+        "النفي",
+        "النفي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In «في المدرسةِ معلمٌ جديدٌ», which part is fronted?",
+       "ما المتقدّم في جملة «في المدرسةِ معلمٌ جديدٌ»؟"
+      ],
+      "a": [
+       "الخبر",
+       "الخبر"
+      ],
+      "wrong": [
+       [
+        "المبتدأ",
+        "المبتدأ"
+       ],
+       [
+        "الفاعل",
+        "الفاعل"
+       ],
+       [
+        "المفعول به",
+        "المفعول به"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In which sentence must the predicate come first?",
+       "في أيّ جملةٍ يجب تقديم الخبر؟"
+      ],
+      "a": [
+       "في البيتِ ضيفٌ.",
+       "في البيتِ ضيفٌ."
+      ],
+      "wrong": [
+       [
+        "الضيفُ في البيتِ.",
+        "الضيفُ في البيتِ."
+       ],
+       [
+        "الضيفُ كريمٌ.",
+        "الضيفُ كريمٌ."
+       ],
+       [
+        "البيتُ واسعٌ.",
+        "البيتُ واسعٌ."
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ARA.G10.RHETORIC.ISTIARA": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "What image is in «ابتسمَ الصباحُ»?",
+       "ما الصورة البيانية في «ابتسمَ الصباحُ»؟"
+      ],
+      "a": [
+       "استعارة مكنية",
+       "استعارة مكنية"
+      ],
+      "wrong": [
+       [
+        "استعارة تصريحية",
+        "استعارة تصريحية"
+       ],
+       [
+        "تشبيه بليغ",
+        "تشبيه بليغ"
+       ],
+       [
+        "كناية",
+        "كناية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What image is in «رأيتُ أسدًا يخطبُ في الناسِ»?",
+       "ما الصورة البيانية في «رأيتُ أسدًا يخطبُ في الناسِ»؟"
+      ],
+      "a": [
+       "استعارة تصريحية",
+       "استعارة تصريحية"
+      ],
+      "wrong": [
+       [
+        "استعارة مكنية",
+        "استعارة مكنية"
+       ],
+       [
+        "تشبيه بليغ",
+        "تشبيه بليغ"
+       ],
+       [
+        "طباق",
+        "طباق"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What image is in «الكتابُ صديقٌ وفيٌّ»?",
+       "ما الصورة البيانية في «الكتابُ صديقٌ وفيٌّ»؟"
+      ],
+      "a": [
+       "تشبيه بليغ",
+       "تشبيه بليغ"
+      ],
+      "wrong": [
+       [
+        "استعارة مكنية",
+        "استعارة مكنية"
+       ],
+       [
+        "استعارة تصريحية",
+        "استعارة تصريحية"
+       ],
+       [
+        "كناية",
+        "كناية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What image is in «بكتِ السماءُ على الأرضِ العطشى»?",
+       "ما الصورة البيانية في «بكتِ السماءُ على الأرضِ العطشى»؟"
+      ],
+      "a": [
+       "استعارة مكنية",
+       "استعارة مكنية"
+      ],
+      "wrong": [
+       [
+        "استعارة تصريحية",
+        "استعارة تصريحية"
+       ],
+       [
+        "تشبيه مرسل",
+        "تشبيه مرسل"
+       ],
+       [
+        "جناس",
+        "جناس"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Said of a generous man: «أقبلَ البحرُ يوزّعُ العطايا». What image is this?",
+       "قيلت في رجلٍ كريم: «أقبلَ البحرُ يوزّعُ العطايا». ما الصورة البيانية؟"
+      ],
+      "a": [
+       "استعارة تصريحية",
+       "استعارة تصريحية"
+      ],
+      "wrong": [
+       [
+        "استعارة مكنية",
+        "استعارة مكنية"
+       ],
+       [
+        "تشبيه بليغ",
+        "تشبيه بليغ"
+       ],
+       [
+        "كناية",
+        "كناية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What image is in «تحدّثتِ الأشجارُ عن الربيعِ»?",
+       "ما الصورة البيانية في «تحدّثتِ الأشجارُ عن الربيعِ»؟"
+      ],
+      "a": [
+       "استعارة مكنية",
+       "استعارة مكنية"
+      ],
+      "wrong": [
+       [
+        "استعارة تصريحية",
+        "استعارة تصريحية"
+       ],
+       [
+        "تشبيه بليغ",
+        "تشبيه بليغ"
+       ],
+       [
+        "مقابلة",
+        "مقابلة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In a metaphor (istiʿāra), what is left out?",
+       "ما الذي يُحذف في الاستعارة؟"
+      ],
+      "a": [
+       "أحد طرفي التشبيه",
+       "أحد طرفي التشبيه"
+      ],
+      "wrong": [
+       [
+        "وجه الشبه فقط",
+        "وجه الشبه فقط"
+       ],
+       [
+        "أداة التشبيه فقط",
+        "أداة التشبيه فقط"
+       ],
+       [
+        "المشبّه والمشبّه به معًا",
+        "المشبّه والمشبّه به معًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In «ابتسمَ الصباحُ», what is the omitted thing compared to (mushabbah bihi)?",
+       "ما المشبّه به المحذوف في «ابتسمَ الصباحُ»؟"
+      ],
+      "a": [
+       "الإنسان",
+       "الإنسان"
+      ],
+      "wrong": [
+       [
+        "الصباح",
+        "الصباح"
+       ],
+       [
+        "الابتسامة",
+        "الابتسامة"
+       ],
+       [
+        "الشمس",
+        "الشمس"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ARA.G11.RHETORIC.KINAYA": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "«فلانٌ كثيرُ الرمادِ» is a kināya for:",
+       "«فلانٌ كثيرُ الرمادِ» كناية عن:"
+      ],
+      "a": [
+       "الكرم",
+       "الكرم"
+      ],
+      "wrong": [
+       [
+        "البخل",
+        "البخل"
+       ],
+       [
+        "الشجاعة",
+        "الشجاعة"
+       ],
+       [
+        "الكسل",
+        "الكسل"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "«فلانٌ نظيفُ اليدِ» is a kināya for:",
+       "«فلانٌ نظيفُ اليدِ» كناية عن:"
+      ],
+      "a": [
+       "الأمانة",
+       "الأمانة"
+      ],
+      "wrong": [
+       [
+        "الكرم",
+        "الكرم"
+       ],
+       [
+        "الشجاعة",
+        "الشجاعة"
+       ],
+       [
+        "الذكاء",
+        "الذكاء"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "«يُشارُ إليه بالبَنانِ» is a kināya for:",
+       "«يُشارُ إليه بالبَنانِ» كناية عن:"
+      ],
+      "a": [
+       "الشهرة",
+       "الشهرة"
+      ],
+      "wrong": [
+       [
+        "الضعف",
+        "الضعف"
+       ],
+       [
+        "الفقر",
+        "الفقر"
+       ],
+       [
+        "الغموض",
+        "الغموض"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "«ركبَ فلانٌ رأسَه» is a kināya for:",
+       "«ركبَ فلانٌ رأسَه» كناية عن:"
+      ],
+      "a": [
+       "العناد",
+       "العناد"
+      ],
+      "wrong": [
+       [
+        "الشجاعة",
+        "الشجاعة"
+       ],
+       [
+        "الحكمة",
+        "الحكمة"
+       ],
+       [
+        "التواضع",
+        "التواضع"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "«عادَ الفائزُ مرفوعَ الرأسِ» is a kināya for:",
+       "«عادَ الفائزُ مرفوعَ الرأسِ» كناية عن:"
+      ],
+      "a": [
+       "العزّة",
+       "العزّة"
+      ],
+      "wrong": [
+       [
+        "الذلّ",
+        "الذلّ"
+       ],
+       [
+        "الحزن",
+        "الحزن"
+       ],
+       [
+        "التعب",
+        "التعب"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is a kināya?",
+       "ما الكناية؟"
+      ],
+      "a": [
+       "لفظ أُطلق وأُريد به لازم معناه مع جواز إرادة المعنى الأصلي",
+       "لفظ أُطلق وأُريد به لازم معناه مع جواز إرادة المعنى الأصلي"
+      ],
+      "wrong": [
+       [
+        "تشبيه حُذف أحد طرفيه",
+        "تشبيه حُذف أحد طرفيه"
+       ],
+       [
+        "الجمع بين الكلمة وضدّها",
+        "الجمع بين الكلمة وضدّها"
+       ],
+       [
+        "تشابه لفظين في النطق واختلافهما في المعنى",
+        "تشابه لفظين في النطق واختلافهما في المعنى"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What image is in «كأنَّ النجومَ في السماءِ لآلئُ منثورةٌ على بساطٍ أزرق»?",
+       "ما الصورة البيانية في «كأنَّ النجومَ في السماءِ لآلئُ منثورةٌ على بساطٍ أزرق»؟"
+      ],
+      "a": [
+       "تشبيه تمثيلي",
+       "تشبيه تمثيلي"
+      ],
+      "wrong": [
+       [
+        "تشبيه بليغ",
+        "تشبيه بليغ"
+       ],
+       [
+        "كناية",
+        "كناية"
+       ],
+       [
+        "استعارة مكنية",
+        "استعارة مكنية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What characterises the representative simile (tashbīh tamthīlī)?",
+       "ما الذي يميّز التشبيه التمثيلي؟"
+      ],
+      "a": [
+       "وجه الشبه فيه صورة منتزعة من متعدّد",
+       "وجه الشبه فيه صورة منتزعة من متعدّد"
+      ],
+      "wrong": [
+       [
+        "حذف المشبّه",
+        "حذف المشبّه"
+       ],
+       [
+        "حذف الأداة ووجه الشبه",
+        "حذف الأداة ووجه الشبه"
+       ],
+       [
+        "ذكر المشبّه به وحده",
+        "ذكر المشبّه به وحده"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ARA.G11.MORPH.DERIVED": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which word is {category}?",
+     "أيُّ كلمةٍ مما يأتي {category}؟"
+    ],
+    "per_group": 4,
+    "groups": {
+     "place": {
+      "label": [
+       "a noun of place (ism makān)",
+       "اسمُ مكان"
+      ],
+      "members": [
+       [
+        "مَلْعَب",
+        "مَلْعَب"
+       ],
+       [
+        "مَطْبَخ",
+        "مَطْبَخ"
+       ],
+       [
+        "مَصْنَع",
+        "مَصْنَع"
+       ],
+       [
+        "مَسْرَح",
+        "مَسْرَح"
+       ]
+      ]
+     },
+     "tool": {
+      "label": [
+       "a noun of instrument (ism āla)",
+       "اسمُ آلة"
+      ],
+      "members": [
+       [
+        "مِفْتاح",
+        "مِفْتاح"
+       ],
+       [
+        "مِنْشار",
+        "مِنْشار"
+       ],
+       [
+        "مِكْنَسَة",
+        "مِكْنَسَة"
+       ],
+       [
+        "مِقَصّ",
+        "مِقَصّ"
+       ]
+      ]
+     },
+     "tafdil": {
+      "label": [
+       "an elative (ism tafḍīl)",
+       "اسمُ تفضيل"
+      ],
+      "members": [
+       [
+        "أَكْبَرُ",
+        "أَكْبَرُ"
+       ],
+       [
+        "أَجْمَلُ",
+        "أَجْمَلُ"
+       ],
+       [
+        "أَطْوَلُ",
+        "أَطْوَلُ"
+       ],
+       [
+        "أَصْغَرُ",
+        "أَصْغَرُ"
+       ]
+      ]
+     }
+    }
+   }
+  ],
+  "ARA.G11.GRAMMAR.KADA": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which verb is {category}?",
+     "أيُّ الأفعال الآتية {category}؟"
+    ],
+    "per_group": 3,
+    "groups": {
+     "muqaraba": {
+      "label": [
+       "a verb of approximation (muqāraba)",
+       "من أفعال المقاربة"
+      ],
+      "members": [
+       [
+        "كادَ",
+        "كادَ"
+       ],
+       [
+        "أَوْشَكَ",
+        "أَوْشَكَ"
+       ],
+       [
+        "كَرَبَ",
+        "كَرَبَ"
+       ]
+      ]
+     },
+     "raja": {
+      "label": [
+       "a verb of hope (rajāʾ)",
+       "من أفعال الرجاء"
+      ],
+      "members": [
+       [
+        "عَسَى",
+        "عَسَى"
+       ],
+       [
+        "حَرَى",
+        "حَرَى"
+       ],
+       [
+        "اخْلَوْلَقَ",
+        "اخْلَوْلَقَ"
+       ]
+      ]
+     },
+     "shuru": {
+      "label": [
+       "a verb of beginning (shurūʿ)",
+       "من أفعال الشروع"
+      ],
+      "members": [
+       [
+        "شَرَعَ",
+        "شَرَعَ"
+       ],
+       [
+        "طَفِقَ",
+        "طَفِقَ"
+       ],
+       [
+        "بَدَأَ",
+        "بَدَأَ"
+       ]
+      ]
+     }
+    }
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "In «كادَ القطارُ يتحرّكُ», what is the function of «يتحرّكُ»?",
+       "ما إعراب جملة «يتحرّكُ» في «كادَ القطارُ يتحرّكُ»؟"
+      ],
+      "a": [
+       "جملة فعلية في محل نصب خبر كاد",
+       "جملة فعلية في محل نصب خبر كاد"
+      ],
+      "wrong": [
+       [
+        "جملة فعلية في محل رفع خبر",
+        "جملة فعلية في محل رفع خبر"
+       ],
+       [
+        "جملة فعلية في محل نصب حال",
+        "جملة فعلية في محل نصب حال"
+       ],
+       [
+        "جملة فعلية في محل رفع نعت",
+        "جملة فعلية في محل رفع نعت"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the correct completion: «أوشكَ المطرُ ___»",
+       "اختر التكملة الصحيحة: أوشكَ المطرُ ___"
+      ],
+      "a": [
+       "أن يتوقّفَ",
+       "أن يتوقّفَ"
+      ],
+      "wrong": [
+       [
+        "متوقّفًا",
+        "متوقّفًا"
+       ],
+       [
+        "التوقّفُ",
+        "التوقّفُ"
+       ],
+       [
+        "توقّفٌ",
+        "توقّفٌ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The predicate of the verbs of beginning (shurūʿ) is:",
+       "خبر أفعال الشروع:"
+      ],
+      "a": [
+       "جملة فعلية فعلها مضارع غير مقترن بأن",
+       "جملة فعلية فعلها مضارع غير مقترن بأن"
+      ],
+      "wrong": [
+       [
+        "جملة فعلية مقترنة بأن وجوبًا",
+        "جملة فعلية مقترنة بأن وجوبًا"
+       ],
+       [
+        "اسم مفرد منصوب",
+        "اسم مفرد منصوب"
+       ],
+       [
+        "شبه جملة",
+        "شبه جملة"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ARA.G11.GRAMMAR.BADAL": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "What is the badal in «زارَنا الطبيبُ خالدٌ»?",
+       "ما البدل في جملة «زارَنا الطبيبُ خالدٌ»؟"
+      ],
+      "a": [
+       "خالدٌ",
+       "خالدٌ"
+      ],
+      "wrong": [
+       [
+        "الطبيبُ",
+        "الطبيبُ"
+       ],
+       [
+        "زارَنا",
+        "زارَنا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the badal in «أكلتُ الرغيفَ نصفَه»?",
+       "ما البدل في جملة «أكلتُ الرغيفَ نصفَه»؟"
+      ],
+      "a": [
+       "نصفَه",
+       "نصفَه"
+      ],
+      "wrong": [
+       [
+        "الرغيفَ",
+        "الرغيفَ"
+       ],
+       [
+        "أكلتُ",
+        "أكلتُ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the badal in «أعجبَني القمرُ ضوؤُه»?",
+       "ما البدل في جملة «أعجبَني القمرُ ضوؤُه»؟"
+      ],
+      "a": [
+       "ضوؤُه",
+       "ضوؤُه"
+      ],
+      "wrong": [
+       [
+        "القمرُ",
+        "القمرُ"
+       ],
+       [
+        "أعجبَني",
+        "أعجبَني"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What type of badal is in «أكلتُ الرغيفَ نصفَه»?",
+       "ما نوع البدل في جملة «أكلتُ الرغيفَ نصفَه»؟"
+      ],
+      "a": [
+       "بدل بعض من كل",
+       "بدل بعض من كل"
+      ],
+      "wrong": [
+       [
+        "بدل كل من كل",
+        "بدل كل من كل"
+       ],
+       [
+        "بدل اشتمال",
+        "بدل اشتمال"
+       ],
+       [
+        "نعت",
+        "نعت"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What type of badal is in «أعجبَني المعلمُ أسلوبُه»?",
+       "ما نوع البدل في جملة «أعجبَني المعلمُ أسلوبُه»؟"
+      ],
+      "a": [
+       "بدل اشتمال",
+       "بدل اشتمال"
+      ],
+      "wrong": [
+       [
+        "بدل كل من كل",
+        "بدل كل من كل"
+       ],
+       [
+        "بدل بعض من كل",
+        "بدل بعض من كل"
+       ],
+       [
+        "توكيد",
+        "توكيد"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What type of badal is in «سافرَ أخي سعيدٌ»?",
+       "ما نوع البدل في جملة «سافرَ أخي سعيدٌ»؟"
+      ],
+      "a": [
+       "بدل كل من كل",
+       "بدل كل من كل"
+      ],
+      "wrong": [
+       [
+        "بدل بعض من كل",
+        "بدل بعض من كل"
+       ],
+       [
+        "بدل اشتمال",
+        "بدل اشتمال"
+       ],
+       [
+        "مفعول به",
+        "مفعول به"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the correct form: «قرأتُ الكتابَ ___»",
+       "اختر الضبط الصحيح: قرأتُ الكتابَ ___"
+      ],
+      "a": [
+       "ثلثَه",
+       "ثلثَه"
+      ],
+      "wrong": [
+       [
+        "ثلثُه",
+        "ثلثُه"
+       ],
+       [
+        "ثلثِه",
+        "ثلثِه"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the correct form: «مررتُ بصديقي ___»",
+       "اختر الضبط الصحيح: مررتُ بصديقي ___"
+      ],
+      "a": [
+       "محمدٍ",
+       "محمدٍ"
+      ],
+      "wrong": [
+       [
+        "محمدٌ",
+        "محمدٌ"
+       ],
+       [
+        "محمدًا",
+        "محمدًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A partial or inclusive badal must contain:",
+       "يجب أن يشتمل بدل البعض وبدل الاشتمال على:"
+      ],
+      "a": [
+       "ضمير يعود على المبدل منه",
+       "ضمير يعود على المبدل منه"
+      ],
+      "wrong": [
+       [
+        "حرف عطف",
+        "حرف عطف"
+       ],
+       [
+        "أداة تشبيه",
+        "أداة تشبيه"
+       ],
+       [
+        "اسم إشارة",
+        "اسم إشارة"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ARA.G11.GRAMMAR.NIDA": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Choose the correct form: «يا ___ أقبلْ»",
+       "اختر الضبط الصحيح: يا ___ أقبلْ"
+      ],
+      "a": [
+       "عليُّ",
+       "عليُّ"
+      ],
+      "wrong": [
+       [
+        "عليًّا",
+        "عليًّا"
+       ],
+       [
+        "عليٍّ",
+        "عليٍّ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the correct form: «يا ___ المدرسةِ، حافظوا على النظام»",
+       "اختر الضبط الصحيح: يا ___ المدرسةِ، حافظوا على النظام"
+      ],
+      "a": [
+       "طلابَ",
+       "طلابَ"
+      ],
+      "wrong": [
+       [
+        "طلابُ",
+        "طلابُ"
+       ],
+       [
+        "طلابِ",
+        "طلابِ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the correct form: «يا ___ الجبلَ، انتبهْ»",
+       "اختر الضبط الصحيح: يا ___ الجبلَ، انتبهْ"
+      ],
+      "a": [
+       "صاعدًا",
+       "صاعدًا"
+      ],
+      "wrong": [
+       [
+        "صاعدُ",
+        "صاعدُ"
+       ],
+       [
+        "صاعدٍ",
+        "صاعدٍ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the correct form: «يا أيُّها ___»",
+       "اختر الضبط الصحيح: يا أيُّها ___"
+      ],
+      "a": [
+       "الطالبُ",
+       "الطالبُ"
+      ],
+      "wrong": [
+       [
+        "الطالبَ",
+        "الطالبَ"
+       ],
+       [
+        "الطالبِ",
+        "الطالبِ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the correct form: «يا ___ الحقِّ»",
+       "اختر الضبط الصحيح: يا ___ الحقِّ"
+      ],
+      "a": [
+       "ناصرَ",
+       "ناصرَ"
+      ],
+      "wrong": [
+       [
+        "ناصرُ",
+        "ناصرُ"
+       ],
+       [
+        "ناصرٍ",
+        "ناصرٍ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Addressing a specific teacher, «يا معلمُ», the munādā is:",
+       "في نداء معلمٍ معيّن «يا معلمُ»، إعراب المنادى:"
+      ],
+      "a": [
+       "مبني على الضم في محل نصب",
+       "مبني على الضم في محل نصب"
+      ],
+      "wrong": [
+       [
+        "منصوب بالفتحة",
+        "منصوب بالفتحة"
+       ],
+       [
+        "مرفوع بالضمة",
+        "مرفوع بالضمة"
+       ],
+       [
+        "مجرور بالكسرة",
+        "مجرور بالكسرة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which vocative particle is used for someone near?",
+       "ما أداة النداء للقريب؟"
+      ],
+      "a": [
+       "الهمزة (أ)",
+       "الهمزة (أ)"
+      ],
+      "wrong": [
+       [
+        "أيا",
+        "أيا"
+       ],
+       [
+        "هيا",
+        "هيا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In «يا صديقَ الطفولةِ», the munādā is:",
+       "إعراب المنادى في «يا صديقَ الطفولةِ»:"
+      ],
+      "a": [
+       "منصوب لأنه مضاف",
+       "منصوب لأنه مضاف"
+      ],
+      "wrong": [
+       [
+        "مبني على الضم",
+        "مبني على الضم"
+       ],
+       [
+        "مرفوع لأنه علم",
+        "مرفوع لأنه علم"
+       ],
+       [
+        "مجرور بالإضافة",
+        "مجرور بالإضافة"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ARA.G12.GRAMMAR.SHART": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "In «إنْ تجتهدْ تنجحْ», what is the conditional particle?",
+       "ما أداة الشرط في جملة «إنْ تجتهدْ تنجحْ»؟"
+      ],
+      "a": [
+       "إنْ",
+       "إنْ"
+      ],
+      "wrong": [
+       [
+        "تجتهدْ",
+        "تجتهدْ"
+       ],
+       [
+        "تنجحْ",
+        "تنجحْ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In «مَنْ يزرعْ يحصدْ», what is the answer of the condition (jawāb al-sharṭ)?",
+       "ما جواب الشرط في جملة «مَنْ يزرعْ يحصدْ»؟"
+      ],
+      "a": [
+       "يحصدْ",
+       "يحصدْ"
+      ],
+      "wrong": [
+       [
+        "يزرعْ",
+        "يزرعْ"
+       ],
+       [
+        "مَنْ",
+        "مَنْ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which conditional word does not make the verb jussive?",
+       "أيُّ أدوات الشرط الآتية غير جازمة؟"
+      ],
+      "a": [
+       "إذا",
+       "إذا"
+      ],
+      "wrong": [
+       [
+        "إنْ",
+        "إنْ"
+       ],
+       [
+        "مَنْ",
+        "مَنْ"
+       ],
+       [
+        "مهما",
+        "مهما"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the correct form: «إنْ تقرأْ ___»",
+       "اختر الضبط الصحيح: إنْ تقرأْ ___"
+      ],
+      "a": [
+       "تَسْتَفِدْ",
+       "تَسْتَفِدْ"
+      ],
+      "wrong": [
+       [
+        "تَسْتَفِيدُ",
+        "تَسْتَفِيدُ"
+       ],
+       [
+        "تَسْتَفِيدَ",
+        "تَسْتَفِيدَ"
+       ],
+       [
+        "تَسْتَفِيدِي",
+        "تَسْتَفِيدِي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the correct form: «متى ___ أزرْك»",
+       "اختر الضبط الصحيح: متى ___ أزرْك"
+      ],
+      "a": [
+       "تَزُرْني",
+       "تَزُرْني"
+      ],
+      "wrong": [
+       [
+        "تَزُورُني",
+        "تَزُورُني"
+       ],
+       [
+        "تَزُورَني",
+        "تَزُورَني"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The answer of the condition must take «الفاء» when it is:",
+       "يجب اقتران جواب الشرط بالفاء إذا كان:"
+      ],
+      "a": [
+       "جملة اسمية",
+       "جملة اسمية"
+      ],
+      "wrong": [
+       [
+        "فعلًا مضارعًا مجزومًا",
+        "فعلًا مضارعًا مجزومًا"
+       ],
+       [
+        "فعلًا ماضيًا متصرّفًا بلا قد",
+        "فعلًا ماضيًا متصرّفًا بلا قد"
+       ],
+       [
+        "فعل الشرط مضارعًا",
+        "فعل الشرط مضارعًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What does «لو» express?",
+       "ماذا تفيد «لو»؟"
+      ],
+      "a": [
+       "امتناع الجواب لامتناع الشرط",
+       "امتناع الجواب لامتناع الشرط"
+      ],
+      "wrong": [
+       [
+        "تحقّق الجواب لتحقّق الشرط",
+        "تحقّق الجواب لتحقّق الشرط"
+       ],
+       [
+        "امتناع الجواب لوجود الشرط",
+        "امتناع الجواب لوجود الشرط"
+       ],
+       [
+        "الاستفهام",
+        "الاستفهام"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In «إنْ تدرسوا تنجحوا», «تنجحوا» is:",
+       "ما إعراب «تنجحوا» في جملة «إنْ تدرسوا تنجحوا»؟"
+      ],
+      "a": [
+       "مجزوم بحذف النون",
+       "مجزوم بحذف النون"
+      ],
+      "wrong": [
+       [
+        "منصوب بحذف النون",
+        "منصوب بحذف النون"
+       ],
+       [
+        "مرفوع بثبوت النون",
+        "مرفوع بثبوت النون"
+       ],
+       [
+        "مجزوم بالسكون",
+        "مجزوم بالسكون"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ARA.G12.GRAMMAR.STYLES": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Which is a correctly formed exclamation?",
+       "أيُّ الجمل الآتية تعجّبٌ صحيح الضبط؟"
+      ],
+      "a": [
+       "ما أجملَ السماءَ!",
+       "ما أجملَ السماءَ!"
+      ],
+      "wrong": [
+       [
+        "ما أجملُ السماءِ!",
+        "ما أجملُ السماءِ!"
+       ],
+       [
+        "ما أجملَ السماءُ!",
+        "ما أجملَ السماءُ!"
+       ],
+       [
+        "ما أجملُ السماءَ!",
+        "ما أجملُ السماءَ!"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the correct completion: «أَجْمِلْ ___!»",
+       "اختر التكملة الصحيحة: أَجْمِلْ ___!"
+      ],
+      "a": [
+       "بالربيعِ",
+       "بالربيعِ"
+      ],
+      "wrong": [
+       [
+        "الربيعَ",
+        "الربيعَ"
+       ],
+       [
+        "الربيعُ",
+        "الربيعُ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Choose the correct form: «ما أكرمَ ___!»",
+       "اختر الضبط الصحيح: ما أكرمَ ___!"
+      ],
+      "a": [
+       "العربَ",
+       "العربَ"
+      ],
+      "wrong": [
+       [
+        "العربُ",
+        "العربُ"
+       ],
+       [
+        "العربِ",
+        "العربِ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In «ما أروعَ الإنجازَ!», «الإنجازَ» is:",
+       "ما إعراب «الإنجازَ» في جملة «ما أروعَ الإنجازَ!»؟"
+      ],
+      "a": [
+       "مفعول به منصوب",
+       "مفعول به منصوب"
+      ],
+      "wrong": [
+       [
+        "مبتدأ مرفوع",
+        "مبتدأ مرفوع"
+       ],
+       [
+        "خبر مرفوع",
+        "خبر مرفوع"
+       ],
+       [
+        "تمييز منصوب",
+        "تمييز منصوب"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which interrogative word is answered only with «نعم» or «لا»?",
+       "أيُّ أدوات الاستفهام يُجاب عنها بنعم أو لا فقط؟"
+      ],
+      "a": [
+       "هل",
+       "هل"
+      ],
+      "wrong": [
+       [
+        "مَنْ",
+        "مَنْ"
+       ],
+       [
+        "ماذا",
+        "ماذا"
+       ],
+       [
+        "كيف",
+        "كيف"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In «هل يستوي المجتهدُ والكسولُ؟», the question means:",
+       "خرج الاستفهام في «هل يستوي المجتهدُ والكسولُ؟» إلى معنى:"
+      ],
+      "a": [
+       "النفي",
+       "النفي"
+      ],
+      "wrong": [
+       [
+        "الإثبات",
+        "الإثبات"
+       ],
+       [
+        "التمني",
+        "التمني"
+       ],
+       [
+        "الأمر",
+        "الأمر"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In «أتُهمِلُ دروسَك والامتحانُ قريبٌ؟», the question expresses:",
+       "خرج الاستفهام في «أتُهمِلُ دروسَك والامتحانُ قريبٌ؟» إلى معنى:"
+      ],
+      "a": [
+       "التوبيخ",
+       "التوبيخ"
+      ],
+      "wrong": [
+       [
+        "التمني",
+        "التمني"
+       ],
+       [
+        "الدعاء",
+        "الدعاء"
+       ],
+       [
+        "الاستفسار عن معلومة",
+        "الاستفسار عن معلومة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In «أسافرتَ أم بقيتَ؟», the hamza asks for:",
+       "الهمزة في «أسافرتَ أم بقيتَ؟» يُطلب بها:"
+      ],
+      "a": [
+       "التصوّر (تعيين أحد الأمرين)",
+       "التصوّر (تعيين أحد الأمرين)"
+      ],
+      "wrong": [
+       [
+        "التصديق (الإجابة بنعم أو لا)",
+        "التصديق (الإجابة بنعم أو لا)"
+       ],
+       [
+        "النفي",
+        "النفي"
+       ],
+       [
+        "التعجب",
+        "التعجب"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ARA.G12.RHETORIC.BADI": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which sentence contains {category}?",
+     "أيُّ جملةٍ مما يأتي فيها {category}؟"
+    ],
+    "per_group": 3,
+    "groups": {
+     "tibaq": {
+      "label": [
+       "an antithesis (ṭibāq)",
+       "طباق"
+      ],
+      "members": [
+       [
+        "تعلّمتُ من الهزيمةِ قبلَ الفوزِ.",
+        "تعلّمتُ من الهزيمةِ قبلَ الفوزِ."
+       ],
+       [
+        "الحياةُ رحلةٌ بين الضحكِ والبكاءِ.",
+        "الحياةُ رحلةٌ بين الضحكِ والبكاءِ."
+       ],
+       [
+        "يتعلّمُ الصغيرُ من الكبيرِ.",
+        "يتعلّمُ الصغيرُ من الكبيرِ."
+       ]
+      ]
+     },
+     "jinas": {
+      "label": [
+       "a paronomasia (jinās)",
+       "جناس"
+      ],
+      "members": [
+       [
+        "جلسنا عند العينِ نُمتّعُ العينَ بالخضرةِ.",
+        "جلسنا عند العينِ نُمتّعُ العينَ بالخضرةِ."
+       ],
+       [
+        "سافرتُ إلى المغربِ وقتَ المغربِ.",
+        "سافرتُ إلى المغربِ وقتَ المغربِ."
+       ],
+       [
+        "أنفقتُ مالي على ما لي فيه نفعٌ.",
+        "أنفقتُ مالي على ما لي فيه نفعٌ."
+       ]
+      ]
+     }
+    }
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "What figure is in «يفرحُ المجتهدُ بالنجاحِ، ويحزنُ الكسولُ بالرسوبِ»?",
+       "ما المحسّن البديعي في «يفرحُ المجتهدُ بالنجاحِ، ويحزنُ الكسولُ بالرسوبِ»؟"
+      ],
+      "a": [
+       "مقابلة",
+       "مقابلة"
+      ],
+      "wrong": [
+       [
+        "جناس",
+        "جناس"
+       ],
+       [
+        "تشبيه",
+        "تشبيه"
+       ],
+       [
+        "كناية",
+        "كناية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What figure is in «يُكرَمُ الصادقُ ويُهانُ الكاذبُ»?",
+       "ما المحسّن البديعي في «يُكرَمُ الصادقُ ويُهانُ الكاذبُ»؟"
+      ],
+      "a": [
+       "مقابلة",
+       "مقابلة"
+      ],
+      "wrong": [
+       [
+        "جناس تام",
+        "جناس تام"
+       ],
+       [
+        "استعارة",
+        "استعارة"
+       ],
+       [
+        "تشبيه بليغ",
+        "تشبيه بليغ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In «يبتسمُ المتفائلُ في الشدّةِ والرخاءِ», the ṭibāq is between:",
+       "الطباق في «يبتسمُ المتفائلُ في الشدّةِ والرخاءِ» بين:"
+      ],
+      "a": [
+       "الشدّة والرخاء",
+       "الشدّة والرخاء"
+      ],
+      "wrong": [
+       [
+        "المتفائل والشدّة",
+        "المتفائل والشدّة"
+       ],
+       [
+        "يبتسم والرخاء",
+        "يبتسم والرخاء"
+       ],
+       [
+        "يبتسم والمتفائل",
+        "يبتسم والمتفائل"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is a complete paronomasia (jinās tāmm)?",
+       "ما الجناس التام؟"
+      ],
+      "a": [
+       "اتفاق اللفظين في نوع الحروف وعددها وترتيبها وحركاتها مع اختلاف المعنى",
+       "اتفاق اللفظين في نوع الحروف وعددها وترتيبها وحركاتها مع اختلاف المعنى"
+      ],
+      "wrong": [
+       [
+        "اتفاق اللفظين في المعنى واختلافهما في النطق",
+        "اتفاق اللفظين في المعنى واختلافهما في النطق"
+       ],
+       [
+        "الجمع بين الكلمة وضدّها",
+        "الجمع بين الكلمة وضدّها"
+       ],
+       [
+        "اتفاق الفاصلتين في الحرف الأخير",
+        "اتفاق الفاصلتين في الحرف الأخير"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ARA.G12.PROSODY.METERS": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "In prosodic writing, «هذا» is written:",
+       "تُكتب «هذا» كتابةً عروضيّة:"
+      ],
+      "a": [
+       "هاذا",
+       "هاذا"
+      ],
+      "wrong": [
+       [
+        "هذا",
+        "هذا"
+       ],
+       [
+        "هاذى",
+        "هاذى"
+       ],
+       [
+        "هذى",
+        "هذى"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In prosodic writing, «لكنّ» is written:",
+       "تُكتب «لكنّ» كتابةً عروضيّة:"
+      ],
+      "a": [
+       "لاكنن",
+       "لاكنن"
+      ],
+      "wrong": [
+       [
+        "لكنّ",
+        "لكنّ"
+       ],
+       [
+        "لاكن",
+        "لاكن"
+       ],
+       [
+        "لكنن",
+        "لكنن"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In prosodic writing, «كتابٌ» is written:",
+       "تُكتب «كتابٌ» كتابةً عروضيّة:"
+      ],
+      "a": [
+       "كتابن",
+       "كتابن"
+      ],
+      "wrong": [
+       [
+        "كتابٌ",
+        "كتابٌ"
+       ],
+       [
+        "كتاب",
+        "كتاب"
+       ],
+       [
+        "كتابنن",
+        "كتابنن"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In prosody, the symbol «/» stands for:",
+       "يرمز الرمز «/» في العروض إلى:"
+      ],
+      "a": [
+       "حرف متحرك",
+       "حرف متحرك"
+      ],
+      "wrong": [
+       [
+        "حرف ساكن",
+        "حرف ساكن"
+       ],
+       [
+        "سبب خفيف",
+        "سبب خفيف"
+       ],
+       [
+        "وتد مجموع",
+        "وتد مجموع"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A light cord (sabab khafīf) is:",
+       "السبب الخفيف:"
+      ],
+      "a": [
+       "متحرك فساكن (/٥)",
+       "متحرك فساكن (/٥)"
+      ],
+      "wrong": [
+       [
+        "متحركان (//)",
+        "متحركان (//)"
+       ],
+       [
+        "متحركان فساكن (//٥)",
+        "متحركان فساكن (//٥)"
+       ],
+       [
+        "ساكنان",
+        "ساكنان"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A joined peg (watad majmūʿ) is:",
+       "الوتد المجموع:"
+      ],
+      "a": [
+       "متحركان فساكن (//٥)",
+       "متحركان فساكن (//٥)"
+      ],
+      "wrong": [
+       [
+        "متحرك فساكن (/٥)",
+        "متحرك فساكن (/٥)"
+       ],
+       [
+        "متحركان (//)",
+        "متحركان (//)"
+       ],
+       [
+        "ساكنان",
+        "ساكنان"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Who founded the science of Arabic prosody (ʿilm al-ʿarūḍ)?",
+       "مَنْ واضع علم العروض؟"
+      ],
+      "a": [
+       "الخليل بن أحمد الفراهيدي",
+       "الخليل بن أحمد الفراهيدي"
+      ],
+      "wrong": [
+       [
+        "سيبويه",
+        "سيبويه"
+       ],
+       [
+        "الجاحظ",
+        "الجاحظ"
+       ],
+       [
+        "الأصمعي",
+        "الأصمعي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How many Arabic poetic meters are there in total (al-Khalīl's and al-Akhfash's)?",
+       "كم عدد بحور الشعر العربي كلها (بحور الخليل والأخفش)؟"
+      ],
+      "a": [
+       "16 meters",
+       "16 بحرًا"
+      ],
+      "wrong": [
+       [
+        "12 meters",
+        "12 بحرًا"
+       ],
+       [
+        "18 meters",
+        "18 بحرًا"
+       ],
+       [
+        "20 meters",
+        "20 بحرًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the foot (tafʿīla) of the rajaz meter?",
+       "ما تفعيلة بحر الرجز؟"
+      ],
+      "a": [
+       "مستفعلن",
+       "مستفعلن"
+      ],
+      "wrong": [
+       [
+        "فاعلاتن",
+        "فاعلاتن"
+       ],
+       [
+        "متفاعلن",
+        "متفاعلن"
+       ],
+       [
+        "فعولن",
+        "فعولن"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the foot (tafʿīla) of the ramal meter?",
+       "ما تفعيلة بحر الرمل؟"
+      ],
+      "a": [
+       "فاعلاتن",
+       "فاعلاتن"
+      ],
+      "wrong": [
+       [
+        "مستفعلن",
+        "مستفعلن"
+       ],
+       [
+        "مفاعيلن",
+        "مفاعيلن"
+       ],
+       [
+        "فعولن",
+        "فعولن"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the foot (tafʿīla) of the kāmil meter?",
+       "ما تفعيلة بحر الكامل؟"
+      ],
+      "a": [
+       "متفاعلن",
+       "متفاعلن"
+      ],
+      "wrong": [
+       [
+        "مفاعلتن",
+        "مفاعلتن"
+       ],
+       [
+        "مستفعلن",
+        "مستفعلن"
+       ],
+       [
+        "فاعلن",
+        "فاعلن"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the foot (tafʿīla) of the mutaqārib meter?",
+       "ما تفعيلة بحر المتقارب؟"
+      ],
+      "a": [
+       "فعولن",
+       "فعولن"
+      ],
+      "wrong": [
+       [
+        "فاعلن",
+        "فاعلن"
+       ],
+       [
+        "مفاعيلن",
+        "مفاعيلن"
+       ],
+       [
+        "مستفعلن",
+        "مستفعلن"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ARA.G12.VOCAB.LEXICON": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Under which root is «اسْتِقْبال» found in a dictionary?",
+       "في أيّ جذرٍ تُكشف كلمة «اسْتِقْبال» في المعجم؟"
+      ],
+      "a": [
+       "ق ب ل",
+       "ق ب ل"
+      ],
+      "wrong": [
+       [
+        "س ق ل",
+        "س ق ل"
+       ],
+       [
+        "ت ق ب",
+        "ت ق ب"
+       ],
+       [
+        "ق ل ب",
+        "ق ل ب"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Under which root is «مِيزان» found in a dictionary?",
+       "في أيّ جذرٍ تُكشف كلمة «مِيزان» في المعجم؟"
+      ],
+      "a": [
+       "و ز ن",
+       "و ز ن"
+      ],
+      "wrong": [
+       [
+        "م ز ن",
+        "م ز ن"
+       ],
+       [
+        "ي ز ن",
+        "ي ز ن"
+       ],
+       [
+        "م ي ز",
+        "م ي ز"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Under which root is «قالَ» found in a dictionary?",
+       "في أيّ جذرٍ تُكشف كلمة «قالَ» في المعجم؟"
+      ],
+      "a": [
+       "ق و ل",
+       "ق و ل"
+      ],
+      "wrong": [
+       [
+        "ق ا ل",
+        "ق ا ل"
+       ],
+       [
+        "ق ي ل",
+        "ق ي ل"
+       ],
+       [
+        "ق ل ل",
+        "ق ل ل"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Under which root is «اتِّصال» found in a dictionary?",
+       "في أيّ جذرٍ تُكشف كلمة «اتِّصال» في المعجم؟"
+      ],
+      "a": [
+       "و ص ل",
+       "و ص ل"
+      ],
+      "wrong": [
+       [
+        "ت ص ل",
+        "ت ص ل"
+       ],
+       [
+        "أ ت ص",
+        "أ ت ص"
+       ],
+       [
+        "ص ل ح",
+        "ص ل ح"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Under which root is «مُسْتَشْفى» found in a dictionary?",
+       "في أيّ جذرٍ تُكشف كلمة «مُسْتَشْفى» في المعجم؟"
+      ],
+      "a": [
+       "ش ف ي",
+       "ش ف ي"
+      ],
+      "wrong": [
+       [
+        "س ت ش",
+        "س ت ش"
+       ],
+       [
+        "ش ف ف",
+        "ش ف ف"
+       ],
+       [
+        "س ش ف",
+        "س ش ف"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Under which root is «دُعاء» found in a dictionary?",
+       "في أيّ جذرٍ تُكشف كلمة «دُعاء» في المعجم؟"
+      ],
+      "a": [
+       "د ع و",
+       "د ع و"
+      ],
+      "wrong": [
+       [
+        "د ع ا",
+        "د ع ا"
+       ],
+       [
+        "د ع ء",
+        "د ع ء"
+       ],
+       [
+        "د ع ي",
+        "د ع ي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which dictionary is arranged by the last root letter?",
+       "أيُّ المعاجم الآتية مرتّب حسب الحرف الأخير من الجذر؟"
+      ],
+      "a": [
+       "لسان العرب",
+       "لسان العرب"
+      ],
+      "wrong": [
+       [
+        "المعجم الوسيط",
+        "المعجم الوسيط"
+       ],
+       [
+        "معجم العين",
+        "معجم العين"
+       ],
+       [
+        "أساس البلاغة",
+        "أساس البلاغة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How is al-Khalīl's «معجم العين» arranged?",
+       "على أيّ أساسٍ رُتّب «معجم العين» للخليل؟"
+      ],
+      "a": [
+       "مخارج الحروف",
+       "مخارج الحروف"
+      ],
+      "wrong": [
+       [
+        "الترتيب الألفبائي حسب الحرف الأول",
+        "الترتيب الألفبائي حسب الحرف الأول"
+       ],
+       [
+        "الحرف الأخير من الجذر",
+        "الحرف الأخير من الجذر"
+       ],
+       [
+        "عدد حروف الكلمة",
+        "عدد حروف الكلمة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which dictionary, by the Arabic Language Academy in Cairo, is arranged alphabetically by the first root letter?",
+       "أيُّ المعاجم الآتية أصدره مجمع اللغة العربية بالقاهرة مرتّبًا ألفبائيًّا حسب الحرف الأول من الجذر؟"
+      ],
+      "a": [
+       "المعجم الوسيط",
+       "المعجم الوسيط"
+      ],
+      "wrong": [
+       [
+        "لسان العرب",
+        "لسان العرب"
+       ],
+       [
+        "القاموس المحيط",
+        "القاموس المحيط"
+       ],
+       [
+        "معجم العين",
+        "معجم العين"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What does «الأَسَى» mean?",
+       "ما معنى كلمة «الأَسَى»؟"
+      ],
+      "a": [
+       "الحزن",
+       "الحزن"
+      ],
+      "wrong": [
+       [
+        "الفرح",
+        "الفرح"
+       ],
+       [
+        "الغضب",
+        "الغضب"
+       ],
+       [
+        "الخوف",
+        "الخوف"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

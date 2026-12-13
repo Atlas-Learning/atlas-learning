@@ -593,7 +593,8 @@ function latestEmailTo(addr) {
     await bothLangs(browser, T.ops, "/super/imports", row, "F5-imports");
     await bothLangs(browser, T.ops, `/super/imports/${id}`, row, "F5-draft");
     const caps = (await api(T.ops, "/super/imports/capabilities")).body;
-    record(row, "F5 · IA non configurée ici : carte désactivée", caps.ai_available === false);
+    // sans clé : IA indisponible ; avec l'IA simulée du parcours (ATLAS_FAKE_AI=1) : disponible
+    record(row, "F5 · disponibilité de l'IA conforme au serveur", caps.ai_available === (process.env.ATLAS_FAKE_AI === "1"));
     const pub = await api(T.ops, `/super/imports/${id}/publish`, { method: "POST" });
     record(row, "F5 · publication", pub.status === 200 && pub.body.summary.items === 8, String(pub.status));
     const q = (await api(T.rev, "/ops/review?source=import")).body;
@@ -1229,6 +1230,53 @@ print(json.dumps({"id": r[0], "en": json.loads(r[1]), "ar": json.loads(r[2]) if 
     await o.page.waitForTimeout(1000);
     record(row, "« It is correct » : le signal se tait", (await o.page.getByText("may have a wrong answer").count()) === 0);
     await o.ctx.close();
+  });
+
+  // ---------- Phase I, I6 : assistant d'exercices (IA simulée du mode dev, ATLAS_FAKE_AI=1) ----------
+  await step("I6", async () => {
+    const row = "I6";
+    const o = await open(browser, T.prof, "en", "/teacher/lessons");
+    await o.page.getByRole("link", { name: "Ask the assistant" }).click();
+    await o.page.waitForURL(/\/teacher\/assistant/, { timeout: 10000 });
+    await o.page.getByText("turned off for this school").waitFor({ timeout: 8000 }).catch(() => undefined);
+    record(row, "désactivé tant que l'admin IT n'a pas activé l'IA", (await o.page.getByText("turned off for this school").count()) === 1
+      && await o.page.locator("#asst-input").isDisabled());
+    await o.ctx.close();
+    const on = await api(T.it, `/schools/${school}/settings`, { method: "PATCH", body: JSON.stringify({ ai_import_enabled: true }) });
+    record(row, "admin IT : IA activée pour l'école", on.status === 200);
+    const a = await open(browser, T.prof, "en", "/teacher/assistant");
+    await a.page.waitForTimeout(800);
+    record(row, "bouton « Dictate » (transcription du navigateur)", (await a.page.getByRole("button", { name: "Dictate" }).count()) === 1);
+    // écriture à la main : on trace un trait sur le pavé
+    await a.page.getByRole("button", { name: "Write by hand" }).click();
+    const pad = a.page.locator('[role="dialog"] canvas');
+    const box = await pad.boundingBox();
+    await a.page.mouse.move(box.x + 40, box.y + 40); await a.page.mouse.down();
+    await a.page.mouse.move(box.x + 200, box.y + 120, { steps: 8 }); await a.page.mouse.up();
+    await shot(a.page, "I6-handwrite-en");
+    await a.page.getByRole("button", { name: "Use this note" }).click();
+    record(row, "note manuscrite jointe", (await a.page.getByText("Handwritten note attached").count()) === 1);
+    await a.page.locator("#asst-input").fill("Two questions on equivalent fractions for 4B, one with a bar");
+    await a.page.getByRole("button", { name: "Send" }).click();
+    await a.page.getByText("exercises in the draft").waitFor({ timeout: 15000 }).catch(() => undefined);
+    record(row, "réponse écrite de l'assistant", (await a.page.getByText("(demo) Here are two questions").count()) === 1);
+    record(row, "brouillon : 2 exercices", (await a.page.getByText("2 exercises in the draft").count()) === 1);
+    await inspect(a.page, row, "I6 assistant en", a.errors);
+    await shot(a.page, "I6-chat-en");
+    const url = a.page.url();
+    await a.page.getByRole("link", { name: "Review and publish" }).click();
+    await a.page.waitForURL(/\/teacher\/imports\/[0-9a-f-]{36}$/, { timeout: 10000 });
+    await a.page.waitForTimeout(800);
+    record(row, "relecture : figure dessinée par le code", (await a.page.locator("ol li figure img").count()) >= 1);
+    await shot(a.page, "I6-review-en");
+    await a.ctx.close();
+    const ar = await open(browser, T.prof, "ar", url.replace(BASE, ""));
+    await ar.page.waitForTimeout(1000);
+    record(row, "arabe : « مساعد التمارين »", (await ar.page.getByText("مساعد التمارين").count()) >= 1);
+    await inspect(ar.page, row, "I6 assistant ar", ar.errors);
+    await shot(ar.page, "I6-chat-ar");
+    await ar.ctx.close();
+    await api(T.it, `/schools/${school}/settings`, { method: "PATCH", body: JSON.stringify({ ai_import_enabled: false }) });
   });
 
   // ---------- O4 linguiste ----------

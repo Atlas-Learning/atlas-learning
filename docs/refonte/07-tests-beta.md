@@ -225,3 +225,10 @@ captures, et les deux parcours marqués « à la main ».
 
 - [ ] Sur une vraie classe, relever les exercices signalés après deux semaines : vrais problèmes (clé fausse, énoncé ambigu) ou fausses alertes ? Ajuster les seuils de `src/items/suspect.py` si besoin.
 - [ ] Un enseignant comprend la note « Check this exercise » et sait corriger dans une copie (anglais et arabe).
+
+## Assistant d'exercices (phase I, I6, 2026-12-13)
+
+- [ ] Avec ta clé et l'IA activée par l'admin IT : demander « 10 questions sur les fractions équivalentes pour ma 4B, deux avec une image », puis « plus faciles », puis publier ; vérifier justesse, niveau et figures.
+- [ ] Dictée en anglais et en arabe sur Chrome (ordinateur, Android) et Safari (iPad) ; écriture à la main au doigt et au stylet sur tablette.
+- [ ] Joindre une photo de page de manuel et demander des exercices « dans le même esprit ».
+- [ ] Juridique : la dictée passe par le service vocal du navigateur (données vocales de l'enseignant hors des Émirats). Valider, ou prévoir une transcription hébergée aux Émirats.

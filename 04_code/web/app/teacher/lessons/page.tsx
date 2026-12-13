@@ -38,6 +38,7 @@ function Library() {
         subtitle={t("library.subtitle2")}
         actions={
           <div className="flex flex-wrap gap-3">
+            <Link href="/teacher/assistant" className={buttonClass("secondary")}>{t("library.assistant")}</Link>
             <Link href="/teacher/imports" className={buttonClass("secondary")}>{t("library.import")}</Link>
             <Link href="/teacher/lessons/new" className={buttonClass("primary")}>{t("library.new")}</Link>
           </div>

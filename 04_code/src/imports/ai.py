@@ -292,6 +292,33 @@ class FakeImportClient:
         return self._response
 
 
+class DevFakeClient(FakeImportClient):
+    """IA SIMULÉE pour le parcours navigateur (phase I) : seulement si `ATLAS_FAKE_AI=1` ET
+    `OIDC_DEV_LOGIN=1` (jamais en production). Réponses fixes, sans appel réseau."""
+
+    model = "dev-fake"
+
+    def __init__(self):
+        super().__init__("{}")
+
+    def structured(self, *, system: str, content: list, schema: dict, max_tokens: int = 32000) -> str:
+        self.calls.append({"system": system})
+        ex = {"stem_en": "What fraction of the bar is shaded?", "stem_ar": "ما الكسر المظلل من الشريط؟",
+              "options": ["3/4", "1/4", "4/3"], "options_ar": ["3/4", "1/4", "4/3"], "answer": "3/4",
+              "answer_format": "MCQ", "competency_code": "MATH.G3.NF.EQUIVALENCE_VISUAL",
+              "figure": '{"kind": "fraction_bar", "a": 3, "b": 4}', "figure_box": [], "figure_alt_en": "",
+              "figure_alt_ar": ""}
+        ex2 = dict(ex, stem_en="What is 3/4 of 8?", stem_ar="ما 3/4 العدد 8؟", options=["6", "4", "2"],
+                   options_ar=["6", "4", "2"], answer="6", figure="")
+        if "reply" in (schema.get("properties") or {}):
+            return json.dumps({"reply": "(demo) Here are two questions. Tell me what to change.", "exercises": [ex, ex2]})
+        return json.dumps({"exercises": [dict(ex, source_language="en", page=1)]})
+
+
+def _dev_fake() -> bool:
+    return os.environ.get("ATLAS_FAKE_AI") == "1" and os.environ.get("OIDC_DEV_LOGIN") == "1"
+
+
 _override: Optional[ImportClient] = None
 
 
@@ -304,6 +331,8 @@ def set_client(client: Optional[ImportClient]) -> None:
 def get_client(s=None) -> ImportClient:
     if _override is not None:
         return _override
+    if _dev_fake():
+        return DevFakeClient()
     from src.imports import credentials
     r = credentials.resolve(s)
     if r is None:
@@ -312,7 +341,7 @@ def get_client(s=None) -> ImportClient:
 
 
 def available(s=None) -> bool:
-    if _override is not None:
+    if _override is not None or _dev_fake():
         return True
     from src.imports import credentials
     return credentials.resolve(s) is not None

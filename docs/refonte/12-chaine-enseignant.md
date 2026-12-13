@@ -17,7 +17,7 @@ Ce qu'Atlas a fait pour ses banques (carte des compétences + exercices à parti
 7. **Données d'élèves dans les documents** : pas un sujet bloquant. L'enseignant est responsable de ce qu'il dépose ; les écoles savent que l'application passe par des API externes (SSO, IA) et l'acceptent.
 8. **Aucun entraînement de modèle sur ce que l'école dépose** (manuels, documents, exercices). À écrire tel quel dans les conditions et sur la page conformité. [À CLARIFIER] formulation exacte avec le juridique (les résultats d'exercices servent à la calibration au sein de l'organisation).
 9. **Droits des manuels** : le contenu déposé ne quitte jamais l'organisation et ne remonte jamais dans les banques Atlas.
-10. **Agent conversationnel** à côté du formulaire manuel : « voici la page 42, fais 10 questions pour ma 4B, plus faciles, en devoir pour jeudi ». À l'écrit d'abord, puis à la voix (même agent, parole transcrite, arabe compris). Coûts à optimiser plus tard.
+10. **Agent conversationnel** à côté du formulaire manuel : « voici la page 42, fais 10 questions pour ma 4B, plus faciles, en devoir pour jeudi ». L'échange est écrit. Précision du 2026-12-13 : « l'oral » n'est PAS une conversation avec une voix d'IA ; c'est une autre façon de saisir la demande — la dicter (transcription) ou l'écrire à la main. L'agent répond toujours par écrit. Coûts à optimiser plus tard.
 11. **Le réglage IA de l'admin IT** (Q28) active cette chaîne pour l'école.
 
 ## Figures (schémas, graphiques, géométrie)
@@ -35,5 +35,5 @@ Beaucoup d'exercices reposent sur une figure ; aujourd'hui les questions sont du
 2. Chaîne de dépôt (tous formats → exercices de l'organisation, doublons, rattachement, aperçu), avec découpe des figures (brique 3).
 3. Séquences de l'enseignant (composer, assigner, résultats dans le dossier de l'élève).
 4. Signalement des exercices suspects par les données.
-5. Agent conversationnel écrit (avec brique 4), puis vocal.
+5. Agent conversationnel écrit (avec brique 4), avec saisie de la demande par dictée ou à la main.
 6. Variantes : transformer un exercice de maths de l'enseignant en générateur.

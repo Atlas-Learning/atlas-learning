@@ -1,7 +1,7 @@
 // Client API minimal. Le token Bearer est stocké en localStorage (démo MVP).
 // Toutes les requêtes passent par /api/* (proxy Next → FastAPI), donc same-origin.
 
-import type { DocImport, DocImportCaps, DocImportExercise, MySequence, SequenceDetail, SequenceQuestion, SequenceSummary, StudentSequenceRecord } from "@/lib/types";
+import type { AssistantThread, DocImport, DocImportCaps, DocImportExercise, MySequence, SequenceDetail, SequenceQuestion, SequenceSummary, StudentSequenceRecord } from "@/lib/types";
 import type {
   ArCoverage,
   ArItem,
@@ -364,6 +364,13 @@ export const api = {
   sequenceAnswer: (id: string, body: { item_id: string; answer: string; lang: string }) =>
     request<SequenceQuestion>(`/sequences/${id}/answers`, { method: "POST", body: JSON.stringify(body) }),
   studentSequences: (studentId: string) => request<{ sequences: StudentSequenceRecord[] }>(`/students/${studentId}/sequences`),
+  // Phase I, I6 : assistant d'exercices
+  assistantStart: (body: { school_id: string; subject: string; classroom_id?: string }) =>
+    request<AssistantThread>("/assistant/threads", { method: "POST", body: JSON.stringify(body) }),
+  assistantThreads: () => request<{ threads: { id: string; subject: string; n_turns: number; updated_at: string | null; first: string }[] }>("/assistant/threads"),
+  assistantThread: (id: string) => request<AssistantThread>(`/assistant/threads/${id}`),
+  assistantSend: (id: string, body: { text: string; via: string; attachment_name?: string; attachment_base64?: string; handwriting_png_base64?: string }) =>
+    request<AssistantThread>(`/assistant/threads/${id}/messages`, { method: "POST", body: JSON.stringify(body) }),
   // Phase I, I3 : chaîne de dépôt
   docImportCaps: (schoolId: string) => request<DocImportCaps>(`/doc-imports/capabilities?school_id=${schoolId}`),
   docImportCreate: (body: { school_id: string; subject: string; filename: string; data_base64: string }) =>

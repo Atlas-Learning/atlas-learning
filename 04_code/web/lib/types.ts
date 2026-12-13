@@ -1086,3 +1086,9 @@ export interface ItemSuspect {
   rate_high?: number;
   rate_low?: number;
 }
+
+// Phase I, I6 : assistant d'exercices (conversation écrite ; demande tapée, dictée ou manuscrite)
+export interface AssistantMessage { role: "teacher" | "assistant"; text: string; at: string; via?: "typed" | "dictated" | "handwritten";
+  attachment?: string | null; handwriting?: boolean; n_exercises?: number }
+export interface AssistantThread { id: string; school_id: string; subject: string; classroom_id: string | null;
+  messages: AssistantMessage[]; n_turns: number; max_turns: number; updated_at: string | null; draft: DocImport | null }

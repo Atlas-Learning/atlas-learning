@@ -89,6 +89,8 @@ def _crop_figures(s: Session, imp: DocImport, ctx: UserContext, drafts: List[dic
     for d in drafts:
         if only is not None and d["key"] not in only:
             continue
+        if d.get("generated_figure") and not d.get("figure_box"):
+            continue          # I6 : figure dessinée par le code, rien à découper
         if not d.get("figure_box"):
             d["figure"] = None
             continue

@@ -59,7 +59,7 @@ cd web && npm install && npm run dev
 
 Contrainte CI : Python 3.9 (`Optional[X]`, pas `X | None`). La CI rejoue aussi upgrade → downgrade 0013 → upgrade sur Postgres.
 
-`make demo-reset` (B7) : efface `atlas_dev.db`, migre, seede référentiel, crosswalk et leçons, puis `demo/seed_demo_school.py` produit six semaines de boucle (groupe de deux écoles, 26 élèves en 4B, plans, actions enseignées, re-checks, preuves, signalements, un compte par persona). SSO simulé : `OIDC_DEV_LOGIN=1` puis `POST /dev/login {"email"}`.
+`make demo-reset` (B7) : efface `atlas_dev.db`, migre, seede référentiel, crosswalk et leçons, puis `demo/seed_demo_school.py` produit six semaines de boucle (groupe de deux écoles, 26 élèves en 4B, plans, actions enseignées, re-checks, preuves, signalements, un compte par persona), plus les banques de sciences et de maths K-12 en mesure, une classe « 4B Science » et une classe de 10e (`prof10@demo.atlas`, `lycee01…`, deux semaines de boucle). SSO simulé : `OIDC_DEV_LOGIN=1` puis `POST /dev/login {"email"}`.
 
 Avant de déclarer une tâche finie : `make test` vert, migration aller-retour OK, écrans vérifiés en EN et en AR.
 

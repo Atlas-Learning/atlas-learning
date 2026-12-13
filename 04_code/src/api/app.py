@@ -215,7 +215,10 @@ def dev_personas(s: Session = Depends(get_db)):
         if role not in _PERSONA_ORDER:
             continue
         bucket = out.setdefault(role, [])
-        if any(p["email"] == user.email for p in bucket) or (role == "student" and len(bucket) >= 3):
+        # élèves : trois par série de comptes (eleve…, lycee…) pour montrer chaque classe de démo
+        prefix = user.email.split("@")[0].rstrip("0123456789")
+        if any(p["email"] == user.email for p in bucket) or (
+                role == "student" and sum(1 for p in bucket if p["email"].split("@")[0].rstrip("0123456789") == prefix) >= 3):
             continue
         bucket.append({"email": user.email, "school": schools.get(m.school_id) if m.school_id else None})
     # le compte principal de la démo d'abord (prof@ avant prof2@, eleve01 avant eleve02…)

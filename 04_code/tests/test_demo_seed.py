@@ -60,10 +60,11 @@ def test_demo_seed_fills_every_phase_b_screen(demo_db):
         assert len(school) == 2 and all(it.status == ItemStatus.CLASS_USE for it in school)
         assert max(it.n_responses for it in school) > 0
         # un plan actif par classe, daté d'un lundi, avec des actions et une leçon attachée
-        # un plan actif par (classe, semaine) : 2 semaines × 3 classes (4B, 4C, 4A) ; tous datés d'un lundi
+        # un plan actif par (classe, semaine) : 2 semaines × 4 classes (4B, 4C, 4A, 10A) ; tous datés d'un lundi
         active = s.execute(select(WeeklyPlan).where(WeeklyPlan.status == PlanStatus.ACTIVE)).scalars().all()
-        assert len(active) == 6 and all(p.week_start.weekday() == 0 for p in active)
-        assert len({(p.classroom_id, p.week_start) for p in active}) == 6
+        # 4B, 4A, 4C (six semaines au total) + 10A (deux semaines, phase H maths K-12)
+        assert len(active) == 8 and all(p.week_start.weekday() == 0 for p in active)
+        assert len({(p.classroom_id, p.week_start) for p in active}) == 8
         actions = s.execute(select(PlanAction)).scalars().all()
         assert actions and any(a.lesson_id for a in actions)
         assert all(s.execute(select(PlanActionMember).where(PlanActionMember.action_id == a.id)).scalars().first() for a in actions)

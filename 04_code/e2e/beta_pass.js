@@ -956,6 +956,23 @@ function latestEmailTo(addr) {
     }
   });
 
+  // ---------- Classe de 10e (maths K-12) ----------
+  await step("H-LYCEE", async () => {
+    const row = "H-LYCEE";
+    const t10 = await token("prof10@demo.atlas");
+    const me = (await api(t10, "/me")).body;
+    const c10 = (me.classrooms || []).find((c) => c.name === "10A");
+    record(row, "classe 10A pour prof10", !!c10);
+    if (!c10) return;
+    const plan = (await api(t10, `/classrooms/${c10.id}/plan`)).body;
+    const codes = (plan.actions || []).map((a) => a.root_cause.code);
+    record(row, "plan de 10e : causes racines au niveau lycée (G8–G11)", codes.length > 0 && codes.every((c) => /^MATH\.G(8|9|10|11)\./.test(c)), codes.join(", "));
+    const gaps = (await api(t10, `/classrooms/${c10.id}/gaps`)).body.gaps || [];
+    record(row, "priorités de 10e dans la bande", gaps.every((g) => /^MATH\.G(8|9|10|11)\./.test(g.root_cause)), gaps.slice(0, 5).map((g) => g.root_cause).join(", "));
+    await bothLangs(browser, t10, `/teacher/${c10.id}/week`, row, "H-lycee-week");
+    await bothLangs(browser, t10, `/teacher/${c10.id}`, row, "H-lycee-class");
+  });
+
   // ---------- O4 linguiste ----------
   await step("O4", async () => { await bothLangs(browser, T.ling, "/linguist", "O4", "O4-linguist"); });
 

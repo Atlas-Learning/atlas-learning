@@ -275,19 +275,21 @@ def build_tenant(s: Session, *, n_students: int, rng: random.Random):
 class Latent:
     """Niveau latent par élève et compétence : un profil de déficit (racine + aval) ou fluide."""
 
-    def __init__(self, students: List[Student], code_of_ids: List[str], closure, rng: random.Random):
+    def __init__(self, students: List[Student], code_of_ids: List[str], closure, rng: random.Random,
+                 profiles=None, levels=(1150, 1560, 1760)):
         self.rng = rng
         self.level: Dict[uuid.UUID, Dict[str, float]] = {}
+        weak_lv, ok_lv, fluent_lv = levels
         order = list(students); rng.shuffle(order)
         i = 0
-        for root, share in PROFILES:
+        for root, share in (profiles or PROFILES):
             n = round(len(order) * share)
             weak = {root} | closure(root)
             for st in order[i:i + n]:
-                self.level[st.id] = {c: (rng.gauss(1150, 70) if c in weak else rng.gauss(1560, 70)) for c in code_of_ids}
+                self.level[st.id] = {c: (rng.gauss(weak_lv, 70) if c in weak else rng.gauss(ok_lv, 70)) for c in code_of_ids}
             i += n
         for st in order[i:]:
-            self.level[st.id] = {c: rng.gauss(1760, 60) for c in code_of_ids}
+            self.level[st.id] = {c: rng.gauss(fluent_lv, 60) for c in code_of_ids}
 
     def answer(self, student_id: uuid.UUID, item: Item, code: str) -> str:
         p = 1.0 / (1.0 + 10 ** ((item.difficulty_elo - self.level[student_id][code]) / 400.0))
@@ -479,6 +481,41 @@ def add_science(s: Session, school, teacher, students, *, log=print) -> None:
         f"{n_live} questions en mesure (arabe provisoire), classe 4B Science.")
 
 
+# Classe de 10e (phase H, maths K-12) : profils de lacune au niveau lycée, niveaux latents calés
+# sur la difficulté a priori des banques (G10 ≈ 2100–2250 Elo).
+LYCEE_PROFILES = [("MATH.G9.ALG.FACTOR", 0.30), ("MATH.G8.GEO.PYTHAGORAS", 0.25), ("MATH.G9.ALG.SYSTEMS", 0.20)]
+
+
+def add_lycee(s: Session, school, rng: random.Random, *, n_students: int = 18, weeks: int = 2, log=print) -> None:
+    """Une classe de 10e à Al Noor (prof10@demo.atlas, lycee01…) : deux semaines de boucle sur la
+    banque de maths K-12, dans la bande de niveaux G8–G11."""
+    t10 = _user(s, "prof10@demo.atlas"); _membership(s, t10, Role.TEACHER, school_id=school.id)
+    cls = Classroom(school_id=school.id, name="10A", grade=10)
+    s.add(cls); s.flush()
+    s.add(TeacherClassroom(user_id=t10.id, classroom_id=cls.id))
+    names = ("Abdulla Alia Hessa Humaid Jassim Latifa Maitha Mohammed Moza Rashed Rawdha Sheikha Suhail "
+             "Fatma Khalifa Mariam Saeed Shamsa Theyab Ayesha").split()
+    students = []
+    for i in range(n_students):
+        u = _user(s, f"lycee{i + 1:02d}@demo.atlas")
+        _membership(s, u, Role.STUDENT, school_id=school.id)
+        st = Student(school_id=school.id, classroom_id=cls.id, user_id=u.id, external_ref=f"10A-{i + 1:02d}",
+                     first_name=names[i % len(names)])
+        s.add(st); s.flush()
+        s.add(StudentClassroom(student_id=st.id, classroom_id=cls.id))
+        students.append(st)
+    s.commit()
+    comps, code_of, closure = _graph(s)
+    codes = [c for cid, c in code_of.items() if 8 <= comps[cid].grade <= 11]
+    latent = Latent(students, codes, closure, rng, profiles=LYCEE_PROFILES, levels=(1850, 2200, 2400))
+    for st in students:   # compétences hors bande : jamais servies, niveau neutre pour la simulation
+        for c in code_of.values():
+            latent.level[st.id].setdefault(c, 2200.0)
+    simulate_class(s, school=school, cls=cls, teacher=t10, students=students, weeks=weeks,
+                   latent=latent, closure=closure, code_of=code_of, comps=comps, rng=rng, log=log)
+    log(f"Classe 10A : {n_students} élèves, {weeks} semaines de boucle (prof10@demo.atlas).")
+
+
 def main(argv: Optional[List[str]] = None) -> dict:
     p = argparse.ArgumentParser()
     p.add_argument("--weeks", type=int, default=6)
@@ -510,6 +547,7 @@ def main(argv: Optional[List[str]] = None) -> dict:
         add_school_items(s, t1, alnoor, st4b, rng, log=log)
         add_homework(s, t1, cls4b, st4b, latent4b, code_of, log=log)
         add_science(s, alnoor, t1, st4b, log=log)
+        add_lycee(s, alnoor, rng, log=log)
         summary = {
             "organization_id": str(org.id), "school_id": str(alnoor.id), "classroom_id": str(cls4b.id),
             "plans": len(s.execute(select(WeeklyPlan)).scalars().all()),
@@ -524,6 +562,7 @@ def main(argv: Optional[List[str]] = None) -> dict:
     for k, v in ACCOUNTS.items():
         log(f"  {k:9s} {v}")
     log(f"  élèves    eleve01@demo.atlas … eleve{args.students:02d}@demo.atlas")
+    log("  10e       prof10@demo.atlas · lycee01@demo.atlas … lycee18@demo.atlas")
     return summary
 
 

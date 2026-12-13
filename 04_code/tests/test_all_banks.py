@@ -7,6 +7,7 @@ import pytest
 
 from src.items import review, subject_bank
 from src.models.item import Item
+from src.items.subject_seed import seed_subject
 
 K12 = set(range(0, 13))
 EXPECTED_GRADES = {
@@ -50,3 +51,28 @@ def test_islamic_education_has_no_fast_path():
     with pytest.raises(review.InvalidTransition):
         review.activate_with_provisional_arabic(None, it, reviewer="x")
     assert not review.expert_review_required(Item(provenance={"generator": "subject_bank", "subject": "SCI"}))
+
+
+def test_subject_without_measured_questions_offers_no_checkin_or_homework():
+    """2026-12-13 : une matière sans question en mesure (éducation islamique, en attente de
+    relecture qualifiée) ne propose ni check-in ni devoir ; `/me` le dit à l'écran."""
+    import uuid
+    from src.models.org import Classroom
+    from tests.phase_d_fixtures import auth, build, teardown
+    client, ids, s = build()
+    try:
+        seed_subject(s, "ISL")                       # chargée, mais jamais mise en mesure
+        cls = s.get(Classroom, uuid.UUID(str(ids["c4a"])))
+        cls.subject = "ISL"; s.commit()
+        me = client.get("/me", headers=auth(ids["t4a"])).json()
+        row = next(c for c in me["classrooms"] if c["id"] == str(cls.id))
+        assert row["subject"] == "ISL" and row["measurable"] is False
+        r = client.post(f"/classrooms/{cls.id}/checkins", json={"kind": "full"}, headers=auth(ids["t4a"]))
+        assert r.status_code == 409
+        hw = client.get(f"/classrooms/{cls.id}/homework", headers=auth(ids["t4a"])).json()
+        assert hw["can_assign"] is False
+        cls.subject = "MATH"; s.commit()             # retour aux maths : tout redevient possible
+        me = client.get("/me", headers=auth(ids["t4a"])).json()
+        assert next(c for c in me["classrooms"] if c["id"] == str(cls.id))["measurable"] is True
+    finally:
+        teardown()

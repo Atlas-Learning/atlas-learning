@@ -69,7 +69,11 @@ function WeekView({ classroomId }: { classroomId: string }) {
   const lead = plan?.actions.find((a) => a.status === "proposed");
   const anyEstimated = plan?.actions.some((a) => a.confidence !== "measured");
 
-  const title = lead
+  // Matière sans question Atlas en mesure (ex. éducation islamique, relecture qualifiée en cours) :
+  // l'écran le dit, au lieu d'un « plan terminé » trompeur et d'un check-in qui ne servirait rien.
+  const noMeasure = me?.classrooms.find((c) => c.id === classroomId)?.measurable === false;
+  const title = noMeasure ? t("week.nomeasure.title")
+    : lead
     ? fill(t("week.headline"), { skill: label(lead.root_cause), n: lead.n_members })
     : plan ? t("week.headline.done") : t("week.title");
   const eyebrow = plan ? `${t("week.title")} · ${formatDate(plan.week_start, lang)}` : t("week.title");
@@ -81,15 +85,16 @@ function WeekView({ classroomId }: { classroomId: string }) {
           {t("week.recheck.resume")} · {open.kind === "full" ? t("checkin.full") : t("checkin.targeted")}
         </Button>
       ) : (
-        <Button onClick={launch} disabled={busy}>{t("week.checkin")}</Button>
+        <Button onClick={launch} disabled={busy || noMeasure}>{t("week.checkin")}</Button>
       )}
-      <p className="mt-2 text-sm text-sand-500">{t("week.checkin.short")}</p>
+      {!noMeasure && <p className="mt-2 text-sm text-sand-500">{t("week.checkin.short")}</p>}
     </div>
   ) : null;
 
   return (
     <div>
       <PageHeader eyebrow={eyebrow} title={title} actions={primary} />
+      {noMeasure && <p className="-mt-4 mb-8 max-w-2xl text-[15px] text-sand-500">{t("week.nomeasure.body")}</p>}
 
       {/* Une ligne de détail : boucles bouclées (enseignant seul) et dernière preuve. */}
       {(isTeacher && proofs) || last ? (
@@ -121,7 +126,7 @@ function WeekView({ classroomId }: { classroomId: string }) {
         </div>
       )}
 
-      {!plan ? (
+      {noMeasure ? null : !plan ? (
         <EmptyState title={t("week.empty.title")} body={t("week.empty.body")} />
       ) : (
         <>

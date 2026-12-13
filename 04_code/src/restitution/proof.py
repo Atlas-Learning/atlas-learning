@@ -37,12 +37,16 @@ def proof_surfaces(
     now: Optional[datetime] = None,
     window_days: int = 30,
     min_n: int = 3,
+    subject: Optional[str] = None,
 ) -> dict:
     """Preuve d'impact d'un établissement, dérivée du journal de réponses + état Elo courant.
 
     - cohort : taux de réussite période précédente vs récente (avant/après) ;
     - gains : par compétence, avant→après trié par plus gros gain (le récit d'impact) ;
     - trajectory : distribution de la cohorte par niveau (projection vers le supérieur).
+
+    `subject` (2026-12-13, toutes les matières) : restreint aux compétences de cette matière ;
+    sans lui, toutes les matières (comportement historique).
     """
     now = ensure_utc(now) or utcnow()   # naïf accepté (tests) → réinterprété UTC
     split = now - timedelta(days=window_days)
@@ -51,6 +55,8 @@ def proof_surfaces(
     label_of: dict = {}
     label_ar_of: dict = {}
     for c in s.execute(select(Competency)).scalars():
+        if subject is not None and c.subject != subject:
+            continue
         code_of[c.id] = c.code
         label_of[c.id] = c.label_en
         label_ar_of[c.id] = c.label_ar
@@ -58,6 +64,8 @@ def proof_surfaces(
     responses = list(s.execute(
         select(Response).where(Response.school_id == school_id)
     ).scalars())
+    if subject is not None:
+        responses = [r for r in responses if r.competency_id in code_of]
     # ensure_utc : created_at relu de SQLite est naïf (convention UTC) — sans ça,
     # la comparaison avec `split` (aware) lèverait TypeError.
     before = [r for r in responses if ensure_utc(r.created_at) < split]
@@ -104,6 +112,8 @@ def proof_surfaces(
             Student.deleted_at.is_(None),
         )
     ).scalars())
+    if subject is not None:
+        abilities = [r for r in abilities if r.competency_id in code_of]
     by_student: dict = defaultdict(list)
     for r in abilities:
         by_student[r.student_id].append(r.ability_elo)

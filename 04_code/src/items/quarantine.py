@@ -96,3 +96,32 @@ def active_pool(session: Session, competency_id=None) -> List[Item]:
     if competency_id is not None:
         stmt = stmt.where(Item.competency_id == competency_id)
     return list(session.execute(stmt).scalars())
+
+
+def servable_refs(session: Session, subject: str, arabic: bool = False):
+    """Même ensemble que `active_pool`, restreint à une matière, en colonnes légères (id,
+    compétence, difficulté) : la sélection d'item n'a pas besoin du contenu. Avec 14 banques
+    (≈ 5 500 questions), relire et décoder tout le JSON à chaque question coûtait ≈ 0,3 s.
+
+    `arabic` : session en arabe — seulement les items dont l'arabe existe et est validé, ou
+    provisoire (banques de matières, décision du 2026-12-13)."""
+    from sqlalchemy import String, cast, or_
+    from src.models.competency import Competency
+    stmt = (select(Item.id, Item.competency_id, Item.difficulty_elo)
+            .join(Competency, Competency.id == Item.competency_id)
+            .where(Item.status == ItemStatus.ACTIVE, Item.deleted_at.is_(None), Competency.subject == subject))
+    if arabic:
+        stmt = stmt.where(or_(Item.ar_validated.is_(True), Item.ar_provisional.is_(True)),
+                          Item.content_ar.isnot(None),
+                          cast(Item.content_ar, String).notin_(["null", "{}"]))
+    return list(session.execute(stmt).all())
+
+
+def subject_is_measurable(session: Session, subject: str) -> bool:
+    """Au moins une question en mesure dans la matière (2026-12-13) : sinon un check-in ne
+    servirait rien (ex. éducation islamique, en attente de relecture qualifiée)."""
+    from src.models.competency import Competency
+    return session.execute(
+        select(Item.id).join(Competency, Competency.id == Item.competency_id)
+        .where(Item.status == ItemStatus.ACTIVE, Item.deleted_at.is_(None), Competency.subject == subject)
+        .limit(1)).first() is not None

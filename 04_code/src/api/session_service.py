@@ -15,7 +15,7 @@ from src.audit import log_action
 from src.engine.selection import CompetencyState, ItemRef, select_next
 from src.engine.service import ELO_START, on_response
 from src.engine.stopping import StopConfig, should_stop
-from src.items.quarantine import active_pool
+from src.items.quarantine import servable_refs
 from src.models.base import EdgeType, ResponseLanguage, ensure_utc, utcnow
 from src.models.competency import Competency, CompetencyPrerequisite
 from src.models.item import Item
@@ -119,18 +119,12 @@ def grade_band_ids(s: Session, session: AssessmentSession) -> Optional[set]:
 
 def _build(s: Session, session: AssessmentSession):
     """Construit candidats, états, items, prérequis HARD pour la sélection."""
-    items_db = active_pool(s)
     # Défense en profondeur (Q10) : en session ARABE, seuls les items dont l'arabe est VALIDÉ
-    # par le linguiste sont servables. `promote_to_active` l'exige déjà, mais un signalement
-    # ultérieur repose ar_validated=False : l'item ne doit plus sortir en arabe.
-    if ResponseLanguage(session.locale) == ResponseLanguage.AR:
-        # Décision du 2026-12-13 : l'arabe provisoire des banques de matières est servi aussi.
-        items_db = [it for it in items_db if it.content_ar and (it.ar_validated or it.ar_provisional)]
+    # par le linguiste (ou provisoire, banques de matières, décision du 2026-12-13) sont servables.
     # F4 : seules les compétences de la matière de la session sont proposées (le moteur, lui, ne
     # connaît pas les matières : on filtre ses entrées ici).
-    subject_ids = set(s.execute(select(Competency.id).where(
-        Competency.subject == (session.subject or "MATH"))).scalars())
-    items_db = [it for it in items_db if it.competency_id in subject_ids]
+    items_db = servable_refs(s, session.subject or "MATH",
+                             arabic=ResponseLanguage(session.locale) == ResponseLanguage.AR)
     by_comp = {}
     for it in items_db:
         by_comp.setdefault(it.competency_id, []).append(it)

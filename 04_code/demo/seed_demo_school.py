@@ -30,7 +30,7 @@ from typing import Dict, List, Optional
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from src.api import checkin_service, lesson_service, plan_service, proof_service
@@ -106,8 +106,8 @@ def _backdate(s: Session, since: datetime, target: datetime) -> None:
     s.flush()
 
 
-def _graph(s: Session):
-    comps = {c.id: c for c in s.execute(select(Competency).where(Competency.subject == "MATH")).scalars()}  # la simulation porte sur les maths
+def _graph(s: Session, subject: str = "MATH"):
+    comps = {c.id: c for c in s.execute(select(Competency).where(Competency.subject == subject)).scalars()}
     code_of = {cid: c.code for cid, c in comps.items()}
     down: Dict[str, set] = {}
     for e in s.execute(select(CompetencyPrerequisite).where(CompetencyPrerequisite.edge_type == EdgeType.HARD)).scalars():
@@ -147,7 +147,9 @@ def ensure_bank(s: Session) -> int:
     activated = 0
     for it in s.execute(select(Item).where(Item.deleted_at.is_(None), Item.status != ItemStatus.ACTIVE,
                                            Item.status != ItemStatus.QUARANTINED)).scalars().all():
-        if not it.content_ar:
+        # Banques de matières : traitées par `add_science` (voie rapide, jamais pour l'éducation
+        # islamique, qui attend une relecture qualifiée). Ici, seulement les gabarits de fractions.
+        if not it.content_ar or review.is_bank_item(it):
             continue
         try:
             if it.status == ItemStatus.AI_GENERATED:
@@ -590,6 +592,58 @@ def add_lycee(s: Session, school, rng: random.Random, *, n_students: int = 18, w
     log(f"Classe 10A : {n_students} élèves, {weeks} semaines de boucle (prof10@demo.atlas).")
 
 
+# Une classe par matière (2026-12-13) : toutes les banques testables en classe, à des niveaux
+# répartis de la maternelle à la 12e. Un seul enseignant (matieres@demo.atlas) les a toutes,
+# pour passer d'une matière à l'autre par le sélecteur de classe ; élèves `<code>01…`.
+SUBJECT_CLASSES = [
+    ("ART", 0, "KG2 Arts"), ("ENG", 2, "2A English"), ("ISL", 4, "4B Islamic Education"),
+    ("PE", 5, "5A Physical Education"), ("ARA", 6, "6A Arabic"), ("SOC", 7, "7A Social Studies"),
+    ("ICT", 8, "8A Computing and AI"), ("BIO", 9, "9A Biology"), ("BUS", 9, "9B Business"),
+    ("CHE", 10, "10B Chemistry"), ("PHY", 11, "11A Physics"), ("HSC", 12, "12A Health Sciences"),
+]
+SUBJECT_TEACHER = "matieres@demo.atlas"
+
+
+def add_subject_classes(s: Session, school, rng: random.Random, *, n_students: int = 12, weeks: int = 2,
+                        log=print) -> None:
+    """Une classe de démo par matière (hors maths et 4B Science, déjà là), avec deux semaines de
+    boucle simulée sur la banque de la matière. L'éducation islamique n'a aucune question en mesure
+    (relecture qualifiée obligatoire) : sa classe existe, sans simulation, pour voir l'écran vide."""
+    teacher = _user(s, SUBJECT_TEACHER); _membership(s, teacher, Role.TEACHER, school_id=school.id)
+    names = ("Abdulla Alia Hessa Humaid Jassim Latifa Maitha Mohammed Moza Rashed Rawdha Sheikha "
+             "Suhail Fatma Khalifa Mariam Saeed Shamsa").split()
+    for code, grade, name in SUBJECT_CLASSES:
+        cls = Classroom(school_id=school.id, name=name, grade=grade, subject=code)
+        s.add(cls); s.flush()
+        s.add(TeacherClassroom(user_id=teacher.id, classroom_id=cls.id))
+        students = []
+        for i in range(n_students):
+            u = _user(s, f"{code.lower()}{i + 1:02d}@demo.atlas")
+            _membership(s, u, Role.STUDENT, school_id=school.id)
+            st = Student(school_id=school.id, classroom_id=cls.id, user_id=u.id,
+                         external_ref=f"{code}-{i + 1:02d}", first_name=names[(i + grade) % len(names)])
+            s.add(st); s.flush()
+            s.add(StudentClassroom(student_id=st.id, classroom_id=cls.id))
+            students.append(st)
+        s.commit()
+        n_live = s.execute(select(func.count(Item.id)).join(Competency, Competency.id == Item.competency_id)
+                           .where(Competency.subject == code, Item.status == ItemStatus.ACTIVE)).scalar() or 0
+        if not n_live:
+            log(f"  {name} : aucune question en mesure, pas de simulation")
+            continue
+        comps, code_of, closure = _graph(s, code)
+        band = [c for cid, c in code_of.items() if max(0, grade - 1) <= comps[cid].grade <= grade]
+        # deux profils de lacune : les compétences de la bande qui en bloquent le plus en aval
+        roots = sorted(band, key=lambda c: (-len(closure(c)), c))[:2]
+        profiles = list(zip(roots, (0.30, 0.25)))
+        base = 1100 + 100 * grade
+        latent = Latent(students, list(code_of.values()), closure, rng, profiles=profiles,
+                        levels=(base - 250, base + 120, base + 320))
+        simulate_class(s, school=school, cls=cls, teacher=teacher, students=students, weeks=weeks,
+                       latent=latent, closure=closure, code_of=code_of, comps=comps, rng=rng, log=log)
+    log(f"Classes par matière : {len(SUBJECT_CLASSES)} classes, {n_students} élèves chacune ({SUBJECT_TEACHER}).")
+
+
 def main(argv: Optional[List[str]] = None) -> dict:
     p = argparse.ArgumentParser()
     p.add_argument("--weeks", type=int, default=6)
@@ -624,9 +678,11 @@ def main(argv: Optional[List[str]] = None) -> dict:
         add_science(s, alnoor, t1, st4b, log=log)
         add_suspect_exercise(s, t1, alnoor, st4b, rng, log=log)     # après la banque K-12 (géométrie)
         add_lycee(s, alnoor, rng, log=log)
+        add_subject_classes(s, alnoor, rng, log=log)
         summary = {
             "organization_id": str(org.id), "school_id": str(alnoor.id), "classroom_id": str(cls4b.id),
             "plans": len(s.execute(select(WeeklyPlan)).scalars().all()),
+            "active_plans": len(s.execute(select(WeeklyPlan).where(WeeklyPlan.status == PlanStatus.ACTIVE)).scalars().all()),
             "active_plan": s.execute(select(WeeklyPlan).where(WeeklyPlan.classroom_id == cls4b.id,
                                                               WeeklyPlan.status == PlanStatus.ACTIVE)).scalars().first() is not None,
             "proofs": len(s.execute(select(Proof)).scalars().all()),
@@ -639,6 +695,7 @@ def main(argv: Optional[List[str]] = None) -> dict:
         log(f"  {k:9s} {v}")
     log(f"  élèves    eleve01@demo.atlas … eleve{args.students:02d}@demo.atlas")
     log("  10e       prof10@demo.atlas · lycee01@demo.atlas … lycee18@demo.atlas")
+    log(f"  matières  {SUBJECT_TEACHER} · " + ", ".join(f"{c.lower()}01" for c, _, _ in SUBJECT_CLASSES) + " …")
     return summary
 
 

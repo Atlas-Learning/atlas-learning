@@ -12,7 +12,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, event
+from sqlalchemy import create_engine, event, select
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
@@ -136,3 +136,17 @@ if __name__ == "__main__":
         print(f"  PASS {fn.__name__}")
         passed += 1
     print(f"\n{passed}/{len(fns)} tests OK")
+
+
+def test_proof_surfaces_one_subject_at_a_time():
+    """2026-12-13 (toutes les matières) : la vue d'une matière ne montre que ses compétences."""
+    client, ids, s = _setup()
+    from src.models.competency import Competency
+    subjects = {c.subject for c in s.execute(select(Competency)).scalars()}
+    own = next(iter(subjects))
+    p_all = proof_surfaces(s, ids["schoolA"], now=ids["now"], window_days=30)
+    p_own = proof_surfaces(s, ids["schoolA"], now=ids["now"], window_days=30, subject=own)
+    assert p_own["gains"] == p_all["gains"] and p_own["cohort"] == p_all["cohort"]
+    p_other = proof_surfaces(s, ids["schoolA"], now=ids["now"], window_days=30, subject="NONE")
+    assert p_other["gains"] == [] and p_other["cohort"]["n_before"] == 0 and p_other["n_students_measured"] == 0
+    app.dependency_overrides.clear()

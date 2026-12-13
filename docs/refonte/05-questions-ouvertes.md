@@ -35,3 +35,18 @@ Ne pas trancher ces points dans le code. Les marquer `[À CLARIFIER]` et les rem
 | Q29 | ~~Le super admin agit-il dans les classes ou consulte-t-il seulement ?~~ **Tranché le 2026-12-12** : il agit comme l'enseignant (check-in, leçon enseignée) ; chaque ouverture est journalisée | F2 | — |
 | Q30 | ~~Motif d'accès et accès temporaire de 8 h pour ouvrir une école (référence console) ?~~ **Tranché le 2026-12-12** : pas de motif ; accès ouvert au super admin, tracé | F2b | — |
 | Q31 | Une école peut-elle brancher sa propre IA (sa clé, son fournisseur) ? Qui porte le traitement des données (accord de sous-traitance, hébergement du fournisseur), quels fournisseurs accepter (Anthropic seul, ou aussi d'autres) et pour quels usages (import de ses documents, propositions d'exercices) ? | F5/F6 | Table `ai_credential` prête (portée `school`), aucun écran `[À CLARIFIER]` |
+
+### Q32 · Seuil de maîtrise et niveau de départ selon la classe (2026-12-13) `[À CLARIFIER]`
+
+Constat en ajoutant une classe par matière : le moteur part de 1 500 points pour chaque élève et
+juge « maîtrisé » à partir de 1 500 (`diagnosis.MASTERY_ELO`, calé sur les fractions de 4e). Or la
+difficulté des questions des banques va d'environ 1 100 (maternelle) à 2 300 (12e). Conséquences :
+au lycée, il faut beaucoup de réponses avant qu'une compétence passe « mesurée », et les niveaux
+restent proches de 1 500 ; en maternelle, une compétence jamais réussie paraît « probablement
+maîtrisée » au départ. Dans la démo, les classes de 9e à 12e ont des priorités mais presque aucune
+compétence « mesurée ».
+
+Recommandation : niveau de départ et seuil de maîtrise relatifs à la compétence (sa difficulté a
+priori, `competency.difficulty_prior`, déjà calibrée par classe et trimestre dans les banques), au
+lieu d'une constante. Change la mesure de toutes les classes : à décider, puis recalibrer sur de
+vraies réponses.

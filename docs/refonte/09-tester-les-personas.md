@@ -44,6 +44,14 @@ Ce mode démo n'existe jamais en production (le simulateur de connexion y est fe
 Les autres comptes de la liste (`prof2@`, `prof3@`, autres élèves) servent à comparer : `prof2@`
 enseigne à Riverside (autre école du groupe), `prof3@` en 4C (même niveau que 4B).
 
+**Toutes les matières (2026-12-13)** : `matieres@demo.atlas` a une classe par matière, de la
+maternelle à la 12e (KG2 Arts, 2A English, 4B Islamic Education, 5A Physical Education, 6A Arabic,
+7A Social Studies, 8A Computing and AI, 9A Biology, 9B Business, 10B Chemistry, 11A Physics,
+12A Health Sciences), avec 12 élèves chacune (`art01…`, `eng01…`, `isl01…`, `pe01…`, `ara01…`,
+`soc01…`, `ict01…`, `bio01…`, `bus01…`, `che01…`, `phy01…`, `hsc01…`). L'éducation islamique n'a
+aucune question en mesure (relecture qualifiée obligatoire) : l'écran le dit, sans check-in.
+Scénarios complets, persona par persona : `13-scenarios-par-persona.md`.
+
 ## La boucle complète, à deux fenêtres
 
 C'est le cœur du produit : un check-in, un plan, une leçon, une re-mesure, une preuve.

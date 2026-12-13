@@ -215,10 +215,12 @@ def dev_personas(s: Session = Depends(get_db)):
         if role not in _PERSONA_ORDER:
             continue
         bucket = out.setdefault(role, [])
-        # élèves : trois par série de comptes (eleve…, lycee…) pour montrer chaque classe de démo
+        # élèves : trois par série de comptes (eleve…, lycee…), un par classe de matière (eng01…),
+        # pour montrer chaque classe de démo sans noyer la liste
         prefix = user.email.split("@")[0].rstrip("0123456789")
+        per_prefix = 3 if prefix in ("eleve", "lycee") else 1
         if any(p["email"] == user.email for p in bucket) or (
-                role == "student" and sum(1 for p in bucket if p["email"].split("@")[0].rstrip("0123456789") == prefix) >= 3):
+                role == "student" and sum(1 for p in bucket if p["email"].split("@")[0].rstrip("0123456789") == prefix) >= per_prefix):
             continue
         bucket.append({"email": user.email, "school": schools.get(m.school_id) if m.school_id else None})
     # le compte principal de la démo d'abord (prof@ avant prof2@, eleve01 avant eleve02…)
@@ -1081,9 +1083,16 @@ def me(ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
     """Identité + périmètre de l'utilisateur courant — pilote la navigation du front."""
     from src.models.measurement import School
 
+    from src.items.quarantine import subject_is_measurable
+    measurable: dict = {}
+
     def _cls_payload(cls: Classroom) -> dict:
+        subj = cls.subject or "MATH"
+        if subj not in measurable:
+            measurable[subj] = subject_is_measurable(s, subj)
+        # `measurable` : la matière a des questions Atlas en mesure (sinon : pas de check-in)
         return {"id": str(cls.id), "name": cls.name, "school_id": str(cls.school_id),
-                "grade": cls.grade, "subject": cls.subject or "MATH"}
+                "grade": cls.grade, "subject": subj, "measurable": measurable[subj]}
 
     classrooms = []
     # enseignant : ses classes ; dept_lead : les classes de ses niveaux (refonte A1)
@@ -1866,6 +1875,9 @@ def open_checkin_ep(classroom_id: uuid.UUID, body: CheckInOpenIn,
     cls = _get_live_classroom(s, classroom_id)
     if not can_run_checkin(ctx, classroom_id):
         raise HTTPException(status_code=403, detail="réservé à l'enseignant de cette classe")
+    from src.items.quarantine import subject_is_measurable
+    if not subject_is_measurable(s, cls.subject or "MATH"):
+        raise HTTPException(status_code=409, detail="aucune question Atlas en mesure dans cette matière")
     try:
         ci = checkin_service.open_checkin(
             s, classroom=cls, created_by=ctx.user_id, kind=CheckInKind(body.kind),
@@ -2690,7 +2702,7 @@ def school_overview_ep(school_id: uuid.UUID, subject: Optional[str] = None, ctx:
 
 
 @app.get("/schools/{school_id}/proof")
-def school_proof_ep(school_id: uuid.UUID, window_days: int = 30,
+def school_proof_ep(school_id: uuid.UUID, window_days: int = 30, subject: Optional[str] = None,
                     ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
     """Surfaces de preuve (Mouvement 03) : avant/après cohorte + gains + projection trajectoire."""
     _get_live_school(s, school_id)   # école soft-deleted → 404 (soft delete filtré)
@@ -2699,7 +2711,7 @@ def school_proof_ep(school_id: uuid.UUID, window_days: int = 30,
     log_action(s, action="school.view_proof", school_id=school_id, user_id=ctx.user_id,
                resource_type="school", resource_id=school_id)
     s.commit()
-    payload = proof_surfaces(s, school_id, window_days=min(max(window_days, 1), 365))
+    payload = proof_surfaces(s, school_id, window_days=min(max(window_days, 1), 365), subject=subject)
     # B5 : section « Couverture du programme » — ADDITIVE, absente en vue ATLAS
     coverage = curriculum_coverage(s, school_id)
     if coverage is not None:

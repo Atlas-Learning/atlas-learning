@@ -6,7 +6,7 @@ export interface Me {
   display_name?: string | null;
   roles: string[];
   schools: { id: string; name: string }[];
-  classrooms: { id: string; name: string; school_id: string; grade?: number | null; subject?: string }[];
+  classrooms: { id: string; name: string; school_id: string; grade?: number | null; subject?: string; measurable?: boolean }[];
   // Refonte A1 : organisations lues (group_admin) ou administrées (it_admin) ;
   // couples (école, niveau) d'un dept_lead.
   organizations: { id: string; name: string }[];

@@ -440,8 +440,8 @@ export const api = {
   schoolOverview: (schoolId: string, subject?: string) =>
     request<SchoolOverview>(`/schools/${schoolId}/overview${subject ? `?subject=${subject}` : ""}`),
 
-  schoolProof: (schoolId: string) =>
-    request<ProofSurfaces>(`/schools/${schoolId}/proof`),
+  schoolProof: (schoolId: string, subject?: string) =>
+    request<ProofSurfaces>(`/schools/${schoolId}/proof${subject ? `?subject=${subject}` : ""}`),
 
   // — Console linguiste : descente de l'arabe (Mouvement 02) —
   arCoverage: () => request<ArCoverage>("/admin/arabic/coverage"),

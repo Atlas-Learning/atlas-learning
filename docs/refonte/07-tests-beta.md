@@ -248,7 +248,7 @@ Contenu rédigé sans expert humain (décision du 2026-12-13) : à relire avant 
 - [ ] **Études commerciales (`BUS`)** : taux de 9 % (impôt sur les sociétés) et 5 % (TVA) à jour ; questions d'intérêts volontairement évitées (finance islamique).
 - [ ] **Sciences de la santé (`HSC`)** : vérifier les valeurs de référence (fréquence cardiaque, tension) avec un professionnel.
 - [ ] Toutes les banques : relecture IA sur `/ops/banks` avec la clé de `/super/ai`, puis approbation en lot ; relecture de l'arabe par le linguiste (`relecture-arabe.csv`).
-- [ ] Créer une classe de démo par nouvelle matière (aujourd'hui seules les maths et « 4B Science » servent des questions).
+- [x] Une classe de démo par matière (`matieres@demo.atlas`, 2026-12-13) ; scénarios dans `13-scenarios-par-persona.md`.
 
 ## Variantes (phase I, I7, 2026-12-13)
 

@@ -982,12 +982,14 @@ function latestEmailTo(addr) {
   await step("H-SUBJ", async () => {
     const row = "H-SUBJ";
     const ev = (await api(T.admin, `/schools/${school}/evidence?subject=SCI`)).body;
-    record(row, "preuves : matière Sciences et liste des matières", ev.subject === "SCI" && (ev.subjects || []).length === 2);
+    record(row, "preuves : matière Sciences et liste des matières", ev.subject === "SCI" && (ev.subjects || []).length >= 2, (ev.subjects || []).map((x) => x.code || x).join(","));
     let o = await open(browser, T.admin, "en", `/admin/${school}/report`);
-    const tab = o.page.getByRole("tab", { name: "Science" });
-    record(row, "rapport : onglet Sciences", (await tab.count()) === 1);
-    if (await tab.count()) { await tab.click(); await o.page.waitForTimeout(800); }
-    record(row, "rapport : bascule en Sciences", (await o.page.getByRole("tab", { name: "Science", selected: true }).count()) === 1);
+    // 14 matières (2026-12-13) : une liste déroulante remplace les pastilles au-delà de cinq
+    const pick = o.page.getByLabel("Subject");
+    record(row, "rapport : liste des matières", (await pick.count()) === 1);
+    if (await pick.count()) { await pick.selectOption("SCI"); await o.page.waitForTimeout(800); }
+    record(row, "rapport : bascule en Sciences", (await o.page.getByText(/^Al Noor.*Science · last \d+ days/).count()) === 1);
+    await shot(o.page, "H-SUBJ-report-sci-en");
     await o.ctx.close();
     const dep = (await api(T.coord, `/schools/${school}/department-review?grade=4&subject=SCI`)).body;
     record(row, "département : classes de sciences seulement", (dep.classes || []).every((c) => /Science/.test(c.name)) && (dep.classes || []).length >= 1);
@@ -1358,6 +1360,52 @@ p1.save(${JSON.stringify(pdfPath)}, format="PDF", save_all=True, append_images=[
     await inspect(ar.page, row, "MARK class ar", ar.errors);
     await shot(ar.page, "MARK-class-ar");
     await ar.ctx.close();
+  });
+
+  // ---------- Une classe par matière (2026-12-13) ----------
+  await step("SUBJ", async () => {
+    const row = "SUBJ";
+    const tm = await token("matieres@demo.atlas");
+    const classes = ((await api(tm, "/me")).body.classrooms || []);
+    record(row, "12 classes de matière pour matieres@demo.atlas", classes.length === 12, classes.map((c) => c.subject).join(","));
+    for (const c of classes) {
+      const live = c.subject !== "ISL";
+      const wk = await api(tm, `/classrooms/${c.id}/plan`);
+      record(row, `${c.subject} · plan de la semaine ${live ? "présent" : "absent (ISL hors mesure)"}`,
+             live ? wk.status === 200 : wk.status === 404, String(wk.status));
+      record(row, `${c.subject} · /me measurable = ${live}`, c.measurable === live);
+      if (!live) {
+        // ISL : aucune question en mesure → ni check-in (409) ni devoir
+        const r = await api(tm, `/classrooms/${c.id}/checkins`, { method: "POST", body: JSON.stringify({ kind: "full" }) });
+        record(row, "ISL · check-in refusé (409)", r.status === 409, String(r.status));
+        const hw = (await api(tm, `/classrooms/${c.id}/homework`)).body;
+        record(row, "ISL · pas de « Set homework »", hw.can_assign === false);
+        continue;
+      }
+      // un élève de la classe rejoint un check-in en arabe : une question de la matière lui est servie
+      const ci = (await api(tm, `/classrooms/${c.id}/checkins`, { method: "POST", body: JSON.stringify({ kind: "full" }) })).body;
+      await api(tm, `/checkins/${ci.id}/start`, { method: "POST" });
+      const stu = await token(`${c.subject.toLowerCase()}02@demo.atlas`);
+      const j = (await api(stu, "/checkins/join", { method: "POST", body: JSON.stringify({ code: ci.code, locale: "ar" }) })).body;
+      const nx = (await api(stu, `/sessions/${j.session_id}/next-item`)).body;
+      const stem = (nx.content_ar && nx.content_ar.stem) || (nx.content && nx.content.stem) || "";
+      record(row, `${c.subject} · élève en arabe : ${live ? "question servie" : "rien à servir"}`,
+             live ? (!nx.done && /[\u0600-\u06FF]/.test(stem)) : !!nx.done, stem.slice(0, 50) || JSON.stringify(nx).slice(0, 80));
+      await api(tm, `/checkins/${ci.id}/close`, { method: "POST" });
+    }
+    const pick = (code) => classes.find((c) => c.subject === code);
+    for (const code of ["ART", "ARA", "PHY", "ISL"]) {
+      const c = pick(code);
+      if (!c) continue;
+      await bothLangs(browser, tm, `/teacher/${c.id}/week`, row, `SUBJ-${code}-week`,
+                      code === "ISL" ? async (page, lang) => {
+                        record(row, `ISL week ${lang} · explication et bouton désactivé`,
+                               (await page.getByText(lang === "ar" ? "لا يوجد فحص من أطلس لهذه المادة بعد" : "No Atlas check-in for this subject yet").count()) === 1
+                               && (await page.getByRole("button", { name: lang === "ar" ? /فحص/ : /check-in/i }).first().isDisabled()));
+                      } : undefined,
+                      code === "ISL" ? { allowHttp: ["HTTP 404 /api/classrooms/"] } : undefined);
+      if (code !== "ISL") await bothLangs(browser, tm, `/teacher/${c.id}`, row, `SUBJ-${code}-class`);
+    }
   });
 
   // ---------- O4 linguiste ----------

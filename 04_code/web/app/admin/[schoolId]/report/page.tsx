@@ -5,7 +5,7 @@ import Link from "next/link";
 import { AppShell, useMe } from "@/components/AppShell";
 import { BackLink } from "@/components/BackLink";
 import { useLang } from "@/components/LanguageProvider";
-import { SubjectTabs } from "@/components/SubjectTabs";
+import { SubjectTabs, subjectName } from "@/components/SubjectTabs";
 import { Button, ErrorPanel, Loading, PageHeader, SHOW_FIRST, StatRow } from "@/components/ui";
 import { api } from "@/lib/api";
 import { fill } from "@/lib/i18n";
@@ -36,7 +36,7 @@ function Report({ schoolId }: { schoolId: string }) {
   const [subject, setSubject] = useState("MATH");
 
   useEffect(() => {
-    Promise.all([api.schoolEvidence(schoolId, WINDOW_DAYS, subject), api.schoolProof(schoolId)])
+    Promise.all([api.schoolEvidence(schoolId, WINDOW_DAYS, subject), api.schoolProof(schoolId, subject)])
       .then(([e, p]) => {
         setEv(e);
         setProof(p);
@@ -73,7 +73,7 @@ function Report({ schoolId }: { schoolId: string }) {
         <div className="mb-4 print:hidden"><BackLink href={`/group/${ev.organization_id}`}>{t("group.back")}</BackLink></div>
       )}
       <PageHeader
-        eyebrow={[ev.school_name, fill(t("evidence.eyebrow2"), { n: WINDOW_DAYS })].filter(Boolean).join(" · ")}
+        eyebrow={[ev.school_name, fill(t("evidence.eyebrow2"), { n: WINDOW_DAYS, subject: subjectName(ev.subjects, subject, lang) })].filter(Boolean).join(" · ")}
         title={t("evidence.title")}
         actions={
           <div className="flex items-center gap-3 print:hidden">

@@ -54,7 +54,9 @@ function ClassView({ classroomId }: { classroomId: string }) {
   if (error) return <ErrorPanel detail={error} />;
   if (!gaps || !students) return <Loading label={t("common.loading")} />;
 
-  const hasData = students.some((s) => s.n_measured > 0);
+  // Des priorités existent dès les premières réponses, même si aucune compétence n'est encore
+  // « mesurée » avec assez de confiance (K-12 : peu de réponses par compétence au début).
+  const hasData = students.some((s) => s.n_measured > 0) || gaps.length > 0;
   // H7 : le titre suit la prochaine action du plan (comme « This week »), sinon la 1re priorité
   const lead = plan?.actions.find((a) => a.status === "proposed");
   const topGap = gaps[0];

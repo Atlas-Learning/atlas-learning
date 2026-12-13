@@ -67,6 +67,9 @@ def homework_create_ep(classroom_id: uuid.UUID, body: HomeworkIn, ctx: UserConte
     cls = _classroom(s, classroom_id)
     if not can_run_checkin(ctx, cls.id):
         raise HTTPException(status_code=403, detail="réservé à l'enseignant de cette classe")
+    from src.items.quarantine import subject_is_measurable
+    if not subject_is_measurable(s, cls.subject or "MATH"):
+        raise HTTPException(status_code=409, detail="aucune question Atlas en mesure dans cette matière")
     try:
         hw = svc.create(s, cls, competency_ids=body.competency_ids, n_questions=body.n_questions, due_on=body.due_on,
                         student_ids=body.student_ids, note=body.note, actor=ctx.user_id)
@@ -83,7 +86,9 @@ def homework_list_ep(classroom_id: uuid.UUID, ctx: UserContext = Depends(get_con
         raise HTTPException(status_code=403, detail="accès refusé à cette classe")
     rows = s.execute(select(Homework).where(Homework.classroom_id == cls.id, Homework.cancelled_at.is_(None))
                      .order_by(Homework.due_on.desc(), Homework.created_at.desc())).scalars().all()
-    return {"homework": [svc.summary(s, hw) for hw in rows], "can_assign": can_run_checkin(ctx, cls.id)}
+    from src.items.quarantine import subject_is_measurable
+    return {"homework": [svc.summary(s, hw) for hw in rows],
+            "can_assign": can_run_checkin(ctx, cls.id) and subject_is_measurable(s, cls.subject or "MATH")}
 
 
 @router.get("/homework/{homework_id}")

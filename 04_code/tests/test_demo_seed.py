@@ -63,8 +63,12 @@ def test_demo_seed_fills_every_phase_b_screen(demo_db):
         # un plan actif par (classe, semaine) : 2 semaines × 4 classes (4B, 4C, 4A, 10A) ; tous datés d'un lundi
         active = s.execute(select(WeeklyPlan).where(WeeklyPlan.status == PlanStatus.ACTIVE)).scalars().all()
         # 4B, 4A, 4C (six semaines au total) + 10A (deux semaines, phase H maths K-12)
-        assert len(active) == 8 and all(p.week_start.weekday() == 0 for p in active)
-        assert len({(p.classroom_id, p.week_start) for p in active}) == 8
+        # + une classe par matière (2026-12-13) : deux semaines chacune, sauf l'éducation islamique
+        # (aucune question en mesure, relecture qualifiée obligatoire : pas de simulation)
+        from demo.seed_demo_school import SUBJECT_CLASSES
+        n_subject = sum(1 for code, _, _ in SUBJECT_CLASSES if code != "ISL")
+        assert len(active) == 8 + 2 * n_subject and all(p.week_start.weekday() == 0 for p in active)
+        assert len({(p.classroom_id, p.week_start) for p in active}) == 8 + 2 * n_subject
         actions = s.execute(select(PlanAction)).scalars().all()
         assert actions and any(a.lesson_id for a in actions)
         assert all(s.execute(select(PlanActionMember).where(PlanActionMember.action_id == a.id)).scalars().first() for a in actions)
@@ -92,4 +96,13 @@ def test_demo_seed_fills_every_phase_b_screen(demo_db):
 
     # relance : la démo est reconstruite, pas dupliquée
     again = main(["--weeks", "2", "--students", "8", "--quiet"])
-    assert again["active_plan"] and again["plans"] == summary["plans"]
+    # (le total des plans peut varier d'un ou deux plans remplacés : la difficulté des questions de
+    # banque, globale, se recalibre avec les réponses de la première passe ; un plan actif par
+    # classe et par semaine reste exact)
+    assert again["active_plan"] and again["active_plans"] == summary["active_plans"]
+    # l'éducation islamique reste hors mesure, même après une relance (relecture qualifiée)
+    with SessionLocal(bind=make_engine(demo_db)) as s:
+        from src.items import review as _review
+        isl = [it for it in s.execute(select(Item)).scalars() if (it.provenance or {}).get("subject") == "ISL"]
+        assert isl and not any(it.status == ItemStatus.ACTIVE for it in isl)
+        assert all(_review.expert_review_required(it) for it in isl)

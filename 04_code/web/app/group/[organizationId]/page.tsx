@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
-import { SubjectTabs } from "@/components/SubjectTabs";
+import { SubjectTabs, subjectName } from "@/components/SubjectTabs";
 import { Button, EmptyState, ErrorPanel, Loading, PageHeader, StatRow } from "@/components/ui";
 import { api } from "@/lib/api";
 import { fill } from "@/lib/i18n";
@@ -66,7 +66,7 @@ function GroupView({ organizationId }: { organizationId: string }) {
   return (
     <div>
       <PageHeader
-        eyebrow={`${data.name ? `${data.name} · ` : ""}${fill(t("group.eyebrow2"), { d: WINDOW_DAYS })}`}
+        eyebrow={`${data.name ? `${data.name} · ` : ""}${fill(t("group.eyebrow2"), { d: WINDOW_DAYS, subject: subjectName(data.subjects, subject, lang) })}`}
         title={headline}
         actions={<Button onClick={download}>{t("group.download")}</Button>}
       />

@@ -769,7 +769,7 @@ def _home_activity(s: Session, competency_code: str) -> Optional[dict]:
     ).scalar_one_or_none()
     if comp is None:
         return None
-    items = [it for it in active_pool(s) if it.competency_id == comp.id]
+    items = active_pool(s, comp.id)
     if not items:
         return None
     it = items[0]
@@ -831,7 +831,7 @@ def remediation_preview(s: Session, competency_code: str, lang: str = "en") -> d
     comp = s.execute(select(Competency).where(Competency.code == competency_code)).scalar_one_or_none()
     if comp is None:
         return {"available": False, "competency_code": competency_code}
-    items = [it for it in active_pool(s) if it.competency_id == comp.id]
+    items = active_pool(s, comp.id)
     if not items:
         return {"available": False, "competency_code": competency_code, "competency_id": str(comp.id),
                 "competency_label_en": comp.label_en, "competency_label_ar": comp.label_ar}

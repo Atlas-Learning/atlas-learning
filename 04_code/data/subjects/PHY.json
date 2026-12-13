@@ -1,0 +1,5245 @@
+{
+ "_note": "Banque de physique G9–G12, programme du ministère de l'Éducation des Émirats (décision du 2026-12-13). Rédigée par l'IA à partir du dataset GCC (titres d'unités et de leçons du MoE) et de connaissances générales, sans expert humain. Arabe PROVISOIRE : à valider par le linguiste. Toute correction se fait ici, puis scripts/seed_subject.py --subject PHY crée les nouvelles versions.",
+ "subject": {
+  "code": "PHY",
+  "name_en": "Physics",
+  "name_ar": "الفيزياء"
+ },
+ "competencies": [
+  {
+   "code": "PHY.G9.MEAS.SI_UNITS",
+   "grade": 9,
+   "term": 1,
+   "level": 1,
+   "domain": "measurement",
+   "label_en": "Use SI units, prefixes and scientific notation",
+   "label_ar": "استخدام وحدات النظام الدولي والبادئات والصيغة العلمية",
+   "keywords_ar": [
+    "مدخل إلى علم الفيزياء",
+    "علم الفيزياء"
+   ]
+  },
+  {
+   "code": "PHY.G9.MECH.MOTION",
+   "grade": 9,
+   "term": 1,
+   "level": 1,
+   "domain": "mechanics",
+   "label_en": "Represent motion with position, displacement and velocity",
+   "label_ar": "تمثيل الحركة باستخدام الموقع والإزاحة والسرعة المتجهة",
+   "keywords_ar": [
+    "تمثيل الحركة"
+   ]
+  },
+  {
+   "code": "PHY.G9.MECH.ACCELERATION",
+   "grade": 9,
+   "term": 1,
+   "level": 2,
+   "domain": "mechanics",
+   "label_en": "Calculate acceleration and describe free fall",
+   "label_ar": "حساب التسارع ووصف السقوط الحر",
+   "keywords_ar": [
+    "الحركة المتسارعة"
+   ]
+  },
+  {
+   "code": "PHY.G9.MECH.NEWTON",
+   "grade": 9,
+   "term": 2,
+   "level": 2,
+   "domain": "mechanics",
+   "label_en": "Apply Newton's first and second laws in one dimension",
+   "label_ar": "تطبيق قانوني نيوتن الأول والثاني في بعد واحد",
+   "keywords_ar": [
+    "القوى في بعد واحد",
+    "القوة والحركة"
+   ]
+  },
+  {
+   "code": "PHY.G9.MECH.WEIGHT_THIRD_LAW",
+   "grade": 9,
+   "term": 2,
+   "level": 2,
+   "domain": "mechanics",
+   "label_en": "Use weight, drag force and Newton's third law",
+   "label_ar": "استخدام الوزن وقوة السحب وقانون نيوتن الثالث",
+   "keywords_ar": [
+    "الوزن وقوة السحب",
+    "قانون نيوتن الثالث"
+   ]
+  },
+  {
+   "code": "PHY.G9.WAVES.VIBRATIONS",
+   "grade": 9,
+   "term": 2,
+   "level": 2,
+   "domain": "waves",
+   "label_en": "Describe periodic motion and the properties of waves",
+   "label_ar": "وصف الحركة الدورية وخصائص الموجات",
+   "keywords_ar": [
+    "الحركة الدورية",
+    "الاهتزازات والموجات"
+   ]
+  },
+  {
+   "code": "PHY.G10.WAVES.SOUND",
+   "grade": 10,
+   "term": 1,
+   "level": 1,
+   "domain": "waves",
+   "label_en": "Describe sound waves: speed, pitch, loudness and the Doppler effect",
+   "label_ar": "وصف الموجات الصوتية: السرعة وحدّة الصوت وشدته وتأثير دوبلر",
+   "keywords_ar": [
+    "الصوت",
+    "الأمواج والظواهر الصوتية"
+   ]
+  },
+  {
+   "code": "PHY.G10.OPTICS.REFLECTION",
+   "grade": 10,
+   "term": 1,
+   "level": 1,
+   "domain": "optics",
+   "label_en": "Describe light and apply the law of reflection to mirrors",
+   "label_ar": "وصف الضوء وتطبيق قانون الانعكاس على المرايا",
+   "keywords_ar": [
+    "أساسيات الضوء",
+    "الانعكاس والمرايا"
+   ]
+  },
+  {
+   "code": "PHY.G10.OPTICS.REFRACTION",
+   "grade": 10,
+   "term": 1,
+   "level": 2,
+   "domain": "optics",
+   "label_en": "Apply refraction and describe images formed by lenses",
+   "label_ar": "تطبيق الانكسار ووصف الصور المتكوّنة في العدسات",
+   "keywords_ar": [
+    "الانكسار والعدسات"
+   ]
+  },
+  {
+   "code": "PHY.G10.ELEC.STATIC",
+   "grade": 10,
+   "term": 2,
+   "level": 2,
+   "domain": "electricity",
+   "label_en": "Explain static electricity and electric fields",
+   "label_ar": "تفسير الكهرباء الساكنة والمجالات الكهربائية",
+   "keywords_ar": [
+    "الكهرباء الساكنة",
+    "المجالات الكهربائية"
+   ]
+  },
+  {
+   "code": "PHY.G10.ELEC.CIRCUITS",
+   "grade": 10,
+   "term": 2,
+   "level": 2,
+   "domain": "electricity",
+   "label_en": "Apply Ohm's law to series and parallel circuits",
+   "label_ar": "تطبيق قانون أوم على دوائر التوالي والتوازي",
+   "keywords_ar": [
+    "التيار الكهربائي",
+    "دوائر التوالي والتوازي"
+   ]
+  },
+  {
+   "code": "PHY.G10.ELEC.MAGNETISM",
+   "grade": 10,
+   "term": 3,
+   "level": 2,
+   "domain": "electricity",
+   "label_en": "Describe magnetic fields and electromagnetic induction",
+   "label_ar": "وصف المجالات المغناطيسية والحث الكهرومغناطيسي",
+   "keywords_ar": [
+    "المجالات المغناطيسية",
+    "الحث الكهرومغناطيسي",
+    "الكهرومغناطيسية"
+   ]
+  },
+  {
+   "code": "PHY.G11.MECH.PROJECTILE",
+   "grade": 11,
+   "term": 1,
+   "level": 2,
+   "domain": "mechanics",
+   "label_en": "Analyse motion in two dimensions and projectile motion",
+   "label_ar": "تحليل الحركة في بعدين وحركة المقذوفات",
+   "keywords_ar": [
+    "الحركة في بعدين وثلاثة أبعاد",
+    "الحركة في خط مستقيم"
+   ]
+  },
+  {
+   "code": "PHY.G11.MECH.WORK_ENERGY",
+   "grade": 11,
+   "term": 1,
+   "level": 2,
+   "domain": "mechanics",
+   "label_en": "Calculate work, kinetic energy and power",
+   "label_ar": "حساب الشغل والطاقة الحركية والقدرة",
+   "keywords_ar": [
+    "الطاقة الحركية والشغل والقدرة",
+    "الشغل والطاقة والآلات"
+   ]
+  },
+  {
+   "code": "PHY.G11.MECH.ENERGY_CONSERVATION",
+   "grade": 11,
+   "term": 1,
+   "level": 2,
+   "domain": "mechanics",
+   "label_en": "Apply potential energy and the conservation of energy",
+   "label_ar": "تطبيق طاقة الوضع وحفظ الطاقة",
+   "keywords_ar": [
+    "طاقة الوضع وحفظ الطاقة",
+    "الطاقة وحفظها"
+   ]
+  },
+  {
+   "code": "PHY.G11.MECH.MOMENTUM",
+   "grade": 11,
+   "term": 2,
+   "level": 3,
+   "domain": "mechanics",
+   "label_en": "Apply momentum, impulse and the conservation of momentum",
+   "label_ar": "تطبيق الزخم والدفع وحفظ الزخم",
+   "keywords_ar": [
+    "كمية الحركة (الزخم) والتصادمات",
+    "الزخم (كمية الحركة) وحفظه"
+   ]
+  },
+  {
+   "code": "PHY.G11.MECH.CIRCULAR_GRAVITY",
+   "grade": 11,
+   "term": 2,
+   "level": 3,
+   "domain": "mechanics",
+   "label_en": "Analyse uniform circular motion and gravitation",
+   "label_ar": "تحليل الحركة الدائرية المنتظمة والجاذبية",
+   "keywords_ar": [
+    "الجاذبية",
+    "الأجسام الجاسئة والحركة الدائرية"
+   ]
+  },
+  {
+   "code": "PHY.G11.MECH.ROTATION",
+   "grade": 11,
+   "term": 3,
+   "level": 3,
+   "domain": "mechanics",
+   "label_en": "Apply torque and the conditions for static equilibrium",
+   "label_ar": "تطبيق عزم الدوران وشروط الاتزان السكوني",
+   "keywords_ar": [
+    "الاتزان السكوني",
+    "الدوران المحوري"
+   ]
+  },
+  {
+   "code": "PHY.G12.ELEC.CHARGE",
+   "grade": 12,
+   "term": 1,
+   "level": 1,
+   "domain": "electricity",
+   "label_en": "Explain electric charge, charging and types of materials",
+   "label_ar": "تفسير الشحنة الكهربائية وطرائق الشحن وأنواع المواد",
+   "keywords_ar": [
+    "الشحنة الكهربائية",
+    "الشحن الكهروستاتيكي",
+    "الموصلات، العوازل، أشباه الموصلات، والموصلات الفائقة"
+   ]
+  },
+  {
+   "code": "PHY.G12.ELEC.COULOMB",
+   "grade": 12,
+   "term": 1,
+   "level": 3,
+   "domain": "electricity",
+   "label_en": "Apply Coulomb's law and calculate electric field strength",
+   "label_ar": "تطبيق قانون كولوم وحساب شدة المجال الكهربائي",
+   "keywords_ar": [
+    "القوة الكهروساكنة",
+    "قانون كولوم",
+    "قياس المجالات الكهربائية",
+    "المجال الكهربي"
+   ]
+  },
+  {
+   "code": "PHY.G12.OPTICS.MIRRORS_LENSES",
+   "grade": 12,
+   "term": 1,
+   "level": 2,
+   "domain": "optics",
+   "label_en": "Locate images with the mirror and thin-lens equations",
+   "label_ar": "تحديد مواقع الصور باستخدام معادلتي المرايا والعدسات الرقيقة",
+   "keywords_ar": [
+    "الانعكاس والمرايا",
+    "الانكسار والعدسات"
+   ]
+  },
+  {
+   "code": "PHY.G12.OPTICS.WAVE_NATURE",
+   "grade": 12,
+   "term": 1,
+   "level": 3,
+   "domain": "optics",
+   "label_en": "Explain diffraction, interference and the wave nature of light",
+   "label_ar": "تفسير الحيود والتداخل والطبيعة الموجية للضوء",
+   "keywords_ar": [
+    "طبيعة الضوء وانتشاره",
+    "فيزياء الضوء والبصريات"
+   ]
+  },
+  {
+   "code": "PHY.G12.THERMO.THERMAL_ENERGY",
+   "grade": 12,
+   "term": 2,
+   "level": 2,
+   "domain": "thermal",
+   "label_en": "Calculate heat using specific heat and describe heat transfer",
+   "label_ar": "حساب كمية الحرارة باستخدام الحرارة النوعية ووصف انتقال الحرارة",
+   "keywords_ar": [
+    "الطاقة الحرارية"
+   ]
+  },
+  {
+   "code": "PHY.G12.THERMO.FLUIDS",
+   "grade": 12,
+   "term": 2,
+   "level": 2,
+   "domain": "thermal",
+   "label_en": "Apply pressure, Pascal's principle and Archimedes' principle to fluids",
+   "label_ar": "تطبيق الضغط ومبدأ باسكال ومبدأ أرخميدس على الموائع",
+   "keywords_ar": [
+    "حالات المادة (الموائع)",
+    "حالات المادة"
+   ]
+  }
+ ],
+ "external_competencies": [
+  "SCI.G5.PHYS.SPEED",
+  "SCI.G4.PHYS.SOUND",
+  "SCI.G4.PHYS.LIGHT",
+  "SCI.G4.PHYS.ELECTRICITY"
+ ],
+ "prerequisites": [
+  {
+   "source": "PHY.G9.MEAS.SI_UNITS",
+   "target": "PHY.G9.MECH.MOTION",
+   "type": "HARD"
+  },
+  {
+   "source": "PHY.G9.MECH.MOTION",
+   "target": "PHY.G9.MECH.ACCELERATION",
+   "type": "HARD"
+  },
+  {
+   "source": "PHY.G9.MECH.ACCELERATION",
+   "target": "PHY.G9.MECH.NEWTON",
+   "type": "HARD"
+  },
+  {
+   "source": "PHY.G9.MECH.NEWTON",
+   "target": "PHY.G9.MECH.WEIGHT_THIRD_LAW",
+   "type": "HARD"
+  },
+  {
+   "source": "PHY.G9.MEAS.SI_UNITS",
+   "target": "PHY.G9.WAVES.VIBRATIONS",
+   "type": "SOFT"
+  },
+  {
+   "source": "PHY.G9.WAVES.VIBRATIONS",
+   "target": "PHY.G10.WAVES.SOUND",
+   "type": "HARD"
+  },
+  {
+   "source": "PHY.G9.WAVES.VIBRATIONS",
+   "target": "PHY.G10.OPTICS.REFLECTION",
+   "type": "SOFT"
+  },
+  {
+   "source": "PHY.G10.OPTICS.REFLECTION",
+   "target": "PHY.G10.OPTICS.REFRACTION",
+   "type": "HARD"
+  },
+  {
+   "source": "PHY.G9.MECH.NEWTON",
+   "target": "PHY.G10.ELEC.STATIC",
+   "type": "SOFT"
+  },
+  {
+   "source": "PHY.G10.ELEC.STATIC",
+   "target": "PHY.G10.ELEC.CIRCUITS",
+   "type": "HARD"
+  },
+  {
+   "source": "PHY.G10.ELEC.CIRCUITS",
+   "target": "PHY.G10.ELEC.MAGNETISM",
+   "type": "HARD"
+  },
+  {
+   "source": "PHY.G9.MECH.ACCELERATION",
+   "target": "PHY.G11.MECH.PROJECTILE",
+   "type": "HARD"
+  },
+  {
+   "source": "PHY.G9.MECH.NEWTON",
+   "target": "PHY.G11.MECH.WORK_ENERGY",
+   "type": "HARD"
+  },
+  {
+   "source": "PHY.G11.MECH.WORK_ENERGY",
+   "target": "PHY.G11.MECH.ENERGY_CONSERVATION",
+   "type": "HARD"
+  },
+  {
+   "source": "PHY.G9.MECH.WEIGHT_THIRD_LAW",
+   "target": "PHY.G11.MECH.MOMENTUM",
+   "type": "HARD"
+  },
+  {
+   "source": "PHY.G11.MECH.PROJECTILE",
+   "target": "PHY.G11.MECH.CIRCULAR_GRAVITY",
+   "type": "HARD"
+  },
+  {
+   "source": "PHY.G9.MECH.WEIGHT_THIRD_LAW",
+   "target": "PHY.G11.MECH.CIRCULAR_GRAVITY",
+   "type": "SOFT"
+  },
+  {
+   "source": "PHY.G11.MECH.CIRCULAR_GRAVITY",
+   "target": "PHY.G11.MECH.ROTATION",
+   "type": "SOFT"
+  },
+  {
+   "source": "PHY.G10.ELEC.STATIC",
+   "target": "PHY.G12.ELEC.CHARGE",
+   "type": "HARD"
+  },
+  {
+   "source": "PHY.G12.ELEC.CHARGE",
+   "target": "PHY.G12.ELEC.COULOMB",
+   "type": "HARD"
+  },
+  {
+   "source": "PHY.G11.MECH.CIRCULAR_GRAVITY",
+   "target": "PHY.G12.ELEC.COULOMB",
+   "type": "SOFT"
+  },
+  {
+   "source": "PHY.G10.OPTICS.REFRACTION",
+   "target": "PHY.G12.OPTICS.MIRRORS_LENSES",
+   "type": "HARD"
+  },
+  {
+   "source": "PHY.G10.OPTICS.REFRACTION",
+   "target": "PHY.G12.OPTICS.WAVE_NATURE",
+   "type": "SOFT"
+  },
+  {
+   "source": "PHY.G10.WAVES.SOUND",
+   "target": "PHY.G12.OPTICS.WAVE_NATURE",
+   "type": "SOFT"
+  },
+  {
+   "source": "PHY.G11.MECH.ENERGY_CONSERVATION",
+   "target": "PHY.G12.THERMO.THERMAL_ENERGY",
+   "type": "SOFT"
+  },
+  {
+   "source": "PHY.G9.MECH.WEIGHT_THIRD_LAW",
+   "target": "PHY.G12.THERMO.FLUIDS",
+   "type": "HARD"
+  },
+  {
+   "source": "SCI.G5.PHYS.SPEED",
+   "target": "PHY.G9.MECH.MOTION",
+   "type": "SOFT"
+  },
+  {
+   "source": "SCI.G4.PHYS.SOUND",
+   "target": "PHY.G9.WAVES.VIBRATIONS",
+   "type": "SOFT"
+  },
+  {
+   "source": "SCI.G4.PHYS.LIGHT",
+   "target": "PHY.G10.OPTICS.REFLECTION",
+   "type": "SOFT"
+  },
+  {
+   "source": "SCI.G4.PHYS.ELECTRICITY",
+   "target": "PHY.G10.ELEC.STATIC",
+   "type": "SOFT"
+  }
+ ],
+ "templates": {
+  "PHY.G9.MEAS.SI_UNITS": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "What is the SI base unit of mass?",
+       "ما الوحدة الأساسية للكتلة في النظام الدولي للوحدات؟"
+      ],
+      "a": [
+       "the kilogram",
+       "الكيلوغرام"
+      ],
+      "wrong": [
+       [
+        "the gram",
+        "الغرام"
+       ],
+       [
+        "the newton",
+        "النيوتن"
+       ],
+       [
+        "the pound",
+        "الرطل"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the SI base unit of time?",
+       "ما الوحدة الأساسية للزمن في النظام الدولي للوحدات؟"
+      ],
+      "a": [
+       "the second",
+       "الثانية"
+      ],
+      "wrong": [
+       [
+        "the minute",
+        "الدقيقة"
+       ],
+       [
+        "the hour",
+        "الساعة"
+       ],
+       [
+        "the hertz",
+        "الهرتز"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which of these is a derived SI unit, not a base unit?",
+       "أيٌّ مما يلي وحدة مشتقة في النظام الدولي وليست وحدة أساسية؟"
+      ],
+      "a": [
+       "the newton (N)",
+       "النيوتن (N)"
+      ],
+      "wrong": [
+       [
+        "the metre (m)",
+        "المتر (m)"
+       ],
+       [
+        "the kilogram (kg)",
+        "الكيلوغرام (kg)"
+       ],
+       [
+        "the ampere (A)",
+        "الأمبير (A)"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which prefix means 10⁻³?",
+       "أي بادئة تعني 10⁻³؟"
+      ],
+      "a": [
+       "milli-",
+       "ملّي"
+      ],
+      "wrong": [
+       [
+        "centi-",
+        "سنتي"
+       ],
+       [
+        "micro-",
+        "ميكرو"
+       ],
+       [
+        "kilo-",
+        "كيلو"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How many metres are there in 2.5 km?",
+       "كم مترًا في 2.5 كم؟"
+      ],
+      "a": [
+       "2500 m",
+       "2500 م"
+      ],
+      "wrong": [
+       [
+        "250 m",
+        "250 م"
+       ],
+       [
+        "25 m",
+        "25 م"
+       ],
+       [
+        "25000 m",
+        "25000 م"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is 0.00052 m written in scientific notation?",
+       "ما الصيغة العلمية للطول 0.00052 م؟"
+      ],
+      "a": [
+       "5.2 × 10⁻⁴ m",
+       "5.2 × 10⁻⁴ م"
+      ],
+      "wrong": [
+       [
+        "5.2 × 10⁴ m",
+        "5.2 × 10⁴ م"
+       ],
+       [
+        "5.2 × 10⁻³ m",
+        "5.2 × 10⁻³ م"
+       ],
+       [
+        "5.2 × 10⁻⁶ m",
+        "5.2 × 10⁻⁶ م"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A car moves at 72 km/h. What is this speed in m/s?",
+       "تتحرك سيارة بسرعة 72 كم/ساعة. ما هذه السرعة بوحدة م/ث؟"
+      ],
+      "a": [
+       "20 m/s",
+       "20 م/ث"
+      ],
+      "wrong": [
+       [
+        "7.2 m/s",
+        "7.2 م/ث"
+       ],
+       [
+        "259.2 m/s",
+        "259.2 م/ث"
+       ],
+       [
+        "2 m/s",
+        "2 م/ث"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A student's repeated measurements are very close to each other but all far from the true value. They are…",
+       "قياسات طالب المتكررة متقاربة جدًا فيما بينها لكنها كلها بعيدة عن القيمة الحقيقية. هذه القياسات…"
+      ],
+      "a": [
+       "precise but not accurate",
+       "دقيقة لكنها غير مضبوطة"
+      ],
+      "wrong": [
+       [
+        "accurate but not precise",
+        "مضبوطة لكنها غير دقيقة"
+       ],
+       [
+        "both accurate and precise",
+        "دقيقة ومضبوطة معًا"
+       ],
+       [
+        "neither accurate nor precise",
+        "غير دقيقة وغير مضبوطة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In a scientific investigation, a testable explanation proposed before the experiment is called a…",
+       "في الاستقصاء العلمي، يُسمّى التفسير القابل للاختبار الذي يُقترح قبل التجربة…"
+      ],
+      "a": [
+       "hypothesis",
+       "فرضية"
+      ],
+      "wrong": [
+       [
+        "law",
+        "قانونًا"
+       ],
+       [
+        "theory",
+        "نظرية"
+       ],
+       [
+        "conclusion",
+        "استنتاجًا"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "PHY.G9.MECH.MOTION": [
+   {
+    "kind": "calc",
+    "fn": "speed",
+    "n": 6
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Which of these quantities is a vector?",
+       "أيٌّ من الكميات الآتية كمية متجهة؟"
+      ],
+      "a": [
+       "displacement",
+       "الإزاحة"
+      ],
+      "wrong": [
+       [
+        "distance",
+        "المسافة"
+       ],
+       [
+        "time",
+        "الزمن"
+       ],
+       [
+        "mass",
+        "الكتلة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A runner completes one 400 m lap and stops exactly where she started. What is her displacement?",
+       "تُكمل عدّاءة لفة واحدة طولها 400 م وتتوقف في نقطة البداية نفسها. ما إزاحتها؟"
+      ],
+      "a": [
+       "0 m",
+       "0 م"
+      ],
+      "wrong": [
+       [
+        "400 m",
+        "400 م"
+       ],
+       [
+        "200 m",
+        "200 م"
+       ],
+       [
+        "800 m",
+        "800 م"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A cyclist rides 30 m east, then 10 m west. What is the displacement?",
+       "يقطع دراج 30 م نحو الشرق ثم 10 م نحو الغرب. ما إزاحته؟"
+      ],
+      "a": [
+       "20 m east",
+       "20 م نحو الشرق"
+      ],
+      "wrong": [
+       [
+        "40 m east",
+        "40 م نحو الشرق"
+       ],
+       [
+        "20 m west",
+        "20 م نحو الغرب"
+       ],
+       [
+        "40 m west",
+        "40 م نحو الغرب"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "On a position–time graph, what does the slope of the line represent?",
+       "في منحنى الموقع والزمن، ماذا يمثّل ميل الخط؟"
+      ],
+      "a": [
+       "velocity",
+       "السرعة المتجهة"
+      ],
+      "wrong": [
+       [
+        "acceleration",
+        "التسارع"
+       ],
+       [
+        "displacement",
+        "الإزاحة"
+       ],
+       [
+        "force",
+        "القوة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "On a position–time graph, a horizontal straight line means the object is…",
+       "في منحنى الموقع والزمن، يعني الخط المستقيم الأفقي أن الجسم…"
+      ],
+      "a": [
+       "at rest",
+       "ساكن"
+      ],
+      "wrong": [
+       [
+        "moving at a constant non-zero velocity",
+        "يتحرك بسرعة متجهة ثابتة غير صفرية"
+       ],
+       [
+        "speeding up",
+        "يتسارع"
+       ],
+       [
+        "slowing down",
+        "يتباطأ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A trolley moves 150 m in 10 s. What is its average speed?",
+       "تقطع عربة 150 م في 10 ث. ما سرعتها المتوسطة؟"
+      ],
+      "a": [
+       "15 m/s",
+       "15 م/ث"
+      ],
+      "wrong": [
+       [
+        "1500 m/s",
+        "1500 م/ث"
+       ],
+       [
+        "1.5 m/s",
+        "1.5 م/ث"
+       ],
+       [
+        "160 m/s",
+        "160 م/ث"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "PHY.G9.MECH.ACCELERATION": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "A car speeds up from rest to 20 m/s in 5 s. What is its average acceleration?",
+       "تتسارع سيارة من السكون إلى 20 م/ث في 5 ث. ما تسارعها المتوسط؟"
+      ],
+      "a": [
+       "4 m/s²",
+       "4 م/ث²"
+      ],
+      "wrong": [
+       [
+        "100 m/s²",
+        "100 م/ث²"
+       ],
+       [
+        "25 m/s²",
+        "25 م/ث²"
+       ],
+       [
+        "0.25 m/s²",
+        "0.25 م/ث²"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A bicycle slows from 12 m/s to 4 m/s in 4 s. What is its acceleration?",
+       "تتباطأ دراجة من 12 م/ث إلى 4 م/ث في 4 ث. ما تسارعها؟"
+      ],
+      "a": [
+       "-2 m/s²",
+       "-2 م/ث²"
+      ],
+      "wrong": [
+       [
+        "2 m/s²",
+        "2 م/ث²"
+       ],
+       [
+        "-3 m/s²",
+        "-3 م/ث²"
+       ],
+       [
+        "-8 m/s²",
+        "-8 م/ث²"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A car moving at 10 m/s accelerates at 2 m/s² for 3 s. What is its final velocity?",
+       "سيارة تتحرك بسرعة 10 م/ث تتسارع بمقدار 2 م/ث² مدة 3 ث. ما سرعتها المتجهة النهائية؟"
+      ],
+      "a": [
+       "16 m/s",
+       "16 م/ث"
+      ],
+      "wrong": [
+       [
+        "6 m/s",
+        "6 م/ث"
+       ],
+       [
+        "13 m/s",
+        "13 م/ث"
+       ],
+       [
+        "30 m/s",
+        "30 م/ث"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Near Earth's surface, with no air resistance, what is the acceleration of a falling object?",
+       "قرب سطح الأرض ومع إهمال مقاومة الهواء، ما تسارع جسم يسقط سقوطًا حرًا؟"
+      ],
+      "a": [
+       "9.8 m/s² downward",
+       "9.8 م/ث² إلى أسفل"
+      ],
+      "wrong": [
+       [
+        "9.8 m/s² upward",
+        "9.8 م/ث² إلى أعلى"
+       ],
+       [
+        "0 m/s²",
+        "0 م/ث²"
+       ],
+       [
+        "98 m/s² downward",
+        "98 م/ث² إلى أسفل"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A stone is dropped from rest. What is its speed after 2 s? (g = 9.8 m/s², no air resistance)",
+       "يُترك حجر ليسقط من السكون. ما سرعته بعد 2 ث؟ (g = 9.8 م/ث²، مع إهمال مقاومة الهواء)"
+      ],
+      "a": [
+       "19.6 m/s",
+       "19.6 م/ث"
+      ],
+      "wrong": [
+       [
+        "9.8 m/s",
+        "9.8 م/ث"
+       ],
+       [
+        "4.9 m/s",
+        "4.9 م/ث"
+       ],
+       [
+        "39.2 m/s",
+        "39.2 م/ث"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How far does an object fall from rest in 3 s? (d = ½gt², g = 9.8 m/s²)",
+       "ما المسافة التي يسقطها جسم من السكون في 3 ث؟ (d = ½gt²، g = 9.8 م/ث²)"
+      ],
+      "a": [
+       "44.1 m",
+       "44.1 م"
+      ],
+      "wrong": [
+       [
+        "29.4 m",
+        "29.4 م"
+       ],
+       [
+        "88.2 m",
+        "88.2 م"
+       ],
+       [
+        "14.7 m",
+        "14.7 م"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A ball is thrown straight up. At its highest point, which statement is true?",
+       "قُذفت كرة رأسيًا إلى أعلى. أي عبارة صحيحة عند أعلى نقطة تصلها؟"
+      ],
+      "a": [
+       "its velocity is zero and its acceleration is 9.8 m/s² downward",
+       "سرعتها المتجهة صفر وتسارعها 9.8 م/ث² إلى أسفل"
+      ],
+      "wrong": [
+       [
+        "its velocity and its acceleration are both zero",
+        "سرعتها المتجهة وتسارعها كلاهما صفر"
+       ],
+       [
+        "its velocity is at its maximum and its acceleration is zero",
+        "سرعتها المتجهة أكبر ما يمكن وتسارعها صفر"
+       ],
+       [
+        "its velocity is zero and its acceleration is 9.8 m/s² upward",
+        "سرعتها المتجهة صفر وتسارعها 9.8 م/ث² إلى أعلى"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "On a velocity–time graph, what does the slope of the line represent?",
+       "في منحنى السرعة المتجهة والزمن، ماذا يمثّل ميل الخط؟"
+      ],
+      "a": [
+       "acceleration",
+       "التسارع"
+      ],
+      "wrong": [
+       [
+        "displacement",
+        "الإزاحة"
+       ],
+       [
+        "position",
+        "الموقع"
+       ],
+       [
+        "mass",
+        "الكتلة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "On a velocity–time graph, what does the area under the line represent?",
+       "في منحنى السرعة المتجهة والزمن، ماذا تمثّل المساحة تحت الخط؟"
+      ],
+      "a": [
+       "displacement",
+       "الإزاحة"
+      ],
+      "wrong": [
+       [
+        "acceleration",
+        "التسارع"
+       ],
+       [
+        "force",
+        "القوة"
+       ],
+       [
+        "mass",
+        "الكتلة"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "PHY.G9.MECH.NEWTON": [
+   {
+    "kind": "calc",
+    "fn": "force",
+    "n": 6
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "A book rests on a table. What is the net force on the book?",
+       "كتاب ساكن على طاولة. ما محصلة القوى المؤثرة فيه؟"
+      ],
+      "a": [
+       "zero",
+       "صفر"
+      ],
+      "wrong": [
+       [
+        "its weight, downward",
+        "وزنه، إلى أسفل"
+       ],
+       [
+        "its weight, upward",
+        "وزنه، إلى أعلى"
+       ],
+       [
+        "twice its weight",
+        "ضعف وزنه"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the tendency of an object to resist a change in its motion called?",
+       "ماذا تُسمّى ممانعة الجسم لأي تغيير في حالته الحركية؟"
+      ],
+      "a": [
+       "inertia",
+       "القصور الذاتي"
+      ],
+      "wrong": [
+       [
+        "friction",
+        "الاحتكاك"
+       ],
+       [
+        "weight",
+        "الوزن"
+       ],
+       [
+        "pressure",
+        "الضغط"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A 2 kg cart is pulled with 10 N to the right while friction of 4 N acts to the left. What is its acceleration?",
+       "عربة كتلتها 2 كغ تُسحب بقوة 10 نيوتن نحو اليمين بينما تؤثر فيها قوة احتكاك 4 نيوتن نحو اليسار. ما تسارعها؟"
+      ],
+      "a": [
+       "3 m/s²",
+       "3 م/ث²"
+      ],
+      "wrong": [
+       [
+        "5 m/s²",
+        "5 م/ث²"
+       ],
+       [
+        "7 m/s²",
+        "7 م/ث²"
+       ],
+       [
+        "2 m/s²",
+        "2 م/ث²"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "If the net force on an object doubles and its mass stays the same, its acceleration…",
+       "إذا تضاعفت محصلة القوى المؤثرة في جسم وبقيت كتلته ثابتة، فإن تسارعه…"
+      ],
+      "a": [
+       "doubles",
+       "يتضاعف"
+      ],
+      "wrong": [
+       [
+        "halves",
+        "يقل إلى النصف"
+       ],
+       [
+        "stays the same",
+        "يبقى ثابتًا"
+       ],
+       [
+        "becomes four times larger",
+        "يصبح أربعة أضعاف"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A puck slides on frictionless ice at constant velocity with no net force. Which law describes this?",
+       "قرص ينزلق على جليد عديم الاحتكاك بسرعة متجهة ثابتة دون محصلة قوى. أي قانون يصف ذلك؟"
+      ],
+      "a": [
+       "Newton's first law",
+       "قانون نيوتن الأول"
+      ],
+      "wrong": [
+       [
+        "Newton's second law",
+        "قانون نيوتن الثاني"
+       ],
+       [
+        "Newton's third law",
+        "قانون نيوتن الثالث"
+       ],
+       [
+        "Hooke's law",
+        "قانون هوك"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "One newton is equal to…",
+       "النيوتن الواحد يساوي…"
+      ],
+      "a": [
+       "1 kg·m/s²",
+       "1 kg·m/s²"
+      ],
+      "wrong": [
+       [
+        "1 kg·m/s",
+        "1 kg·m/s"
+       ],
+       [
+        "1 kg·m²/s",
+        "1 kg·m²/s"
+       ],
+       [
+        "1 J/s",
+        "1 J/s"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "PHY.G9.MECH.WEIGHT_THIRD_LAW": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "What is the weight of a 50 kg student on Earth? (g = 9.8 m/s²)",
+       "ما وزن طالب كتلته 50 كغ على الأرض؟ (g = 9.8 م/ث²)"
+      ],
+      "a": [
+       "490 N",
+       "490 نيوتن"
+      ],
+      "wrong": [
+       [
+        "50 N",
+        "50 نيوتن"
+       ],
+       [
+        "5.1 N",
+        "5.1 نيوتن"
+       ],
+       [
+        "59.8 N",
+        "59.8 نيوتن"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "An astronaut has a mass of 70 kg on Earth. What is her mass on the Moon?",
+       "رائدة فضاء كتلتها 70 كغ على الأرض. ما كتلتها على سطح القمر؟"
+      ],
+      "a": [
+       "70 kg",
+       "70 كغ"
+      ],
+      "wrong": [
+       [
+        "11.7 kg",
+        "11.7 كغ"
+       ],
+       [
+        "0 kg",
+        "0 كغ"
+       ],
+       [
+        "420 kg",
+        "420 كغ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the weight of a 2 kg object on Mars? (g on Mars = 3.7 m/s²)",
+       "ما وزن جسم كتلته 2 كغ على المريخ؟ (g على المريخ = 3.7 م/ث²)"
+      ],
+      "a": [
+       "7.4 N",
+       "7.4 نيوتن"
+      ],
+      "wrong": [
+       [
+        "19.6 N",
+        "19.6 نيوتن"
+       ],
+       [
+        "5.7 N",
+        "5.7 نيوتن"
+       ],
+       [
+        "0.54 N",
+        "0.54 نيوتن"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A 10 kg box hangs at rest from a rope. What is the tension in the rope? (g = 9.8 m/s²)",
+       "صندوق كتلته 10 كغ معلّق بحبل وهو ساكن. ما قوة الشد في الحبل؟ (g = 9.8 م/ث²)"
+      ],
+      "a": [
+       "98 N",
+       "98 نيوتن"
+      ],
+      "wrong": [
+       [
+        "10 N",
+        "10 نيوتن"
+       ],
+       [
+        "0 N",
+        "0 نيوتن"
+       ],
+       [
+        "196 N",
+        "196 نيوتن"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A skydiver falls at terminal velocity. Which statement is true?",
+       "مظلي يسقط بالسرعة الحدية. أي عبارة صحيحة؟"
+      ],
+      "a": [
+       "the drag force equals his weight",
+       "قوة السحب تساوي وزنه"
+      ],
+      "wrong": [
+       [
+        "the drag force is zero",
+        "قوة السحب صفر"
+       ],
+       [
+        "his weight is zero",
+        "وزنه صفر"
+       ],
+       [
+        "the drag force is greater than his weight",
+        "قوة السحب أكبر من وزنه"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The drag force on an object falling through air increases when…",
+       "تزداد قوة السحب المؤثرة في جسم يسقط في الهواء عندما…"
+      ],
+      "a": [
+       "its speed increases",
+       "تزداد سرعته"
+      ],
+      "wrong": [
+       [
+        "it falls in a vacuum",
+        "يسقط في الفراغ"
+       ],
+       [
+        "its cross-sectional area decreases",
+        "تقل مساحة مقطعه"
+       ],
+       [
+        "the air becomes thinner",
+        "يقل كثافة الهواء"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A swimmer pushes water backward and the water pushes the swimmer forward. Which law does this show?",
+       "يدفع سبّاح الماء إلى الخلف فيدفعه الماء إلى الأمام. أي قانون يوضّح ذلك؟"
+      ],
+      "a": [
+       "Newton's third law",
+       "قانون نيوتن الثالث"
+      ],
+      "wrong": [
+       [
+        "Newton's first law",
+        "قانون نيوتن الأول"
+       ],
+       [
+        "Archimedes' principle",
+        "مبدأ أرخميدس"
+       ],
+       [
+        "Hooke's law",
+        "قانون هوك"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which statement about an action–reaction pair of forces is correct?",
+       "أي عبارة صحيحة عن زوج قوتي الفعل ورد الفعل؟"
+      ],
+      "a": [
+       "they act on different objects and are equal in size",
+       "تؤثران في جسمين مختلفين ومتساويتان في المقدار"
+      ],
+      "wrong": [
+       [
+        "they act on the same object and cancel out",
+        "تؤثران في الجسم نفسه وتلغي إحداهما الأخرى"
+       ],
+       [
+        "they act on different objects and the action is larger",
+        "تؤثران في جسمين مختلفين والفعل أكبر"
+       ],
+       [
+        "they act on the same object in the same direction",
+        "تؤثران في الجسم نفسه وفي الاتجاه نفسه"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A person stands on a scale in a lift that is accelerating upward. The scale reading is…",
+       "يقف شخص على ميزان داخل مصعد يتسارع إلى أعلى. قراءة الميزان…"
+      ],
+      "a": [
+       "greater than the person's weight",
+       "أكبر من وزن الشخص"
+      ],
+      "wrong": [
+       [
+        "less than the person's weight",
+        "أقل من وزن الشخص"
+       ],
+       [
+        "equal to the person's weight",
+        "تساوي وزن الشخص"
+       ],
+       [
+        "zero",
+        "صفر"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "PHY.G9.WAVES.VIBRATIONS": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "A wave has a frequency of 5 Hz and a wavelength of 2 m. What is its speed? (v = fλ)",
+       "موجة ترددها 5 هرتز وطولها الموجي 2 م. ما سرعتها؟ (v = fλ)"
+      ],
+      "a": [
+       "10 m/s",
+       "10 م/ث"
+      ],
+      "wrong": [
+       [
+        "2.5 m/s",
+        "2.5 م/ث"
+       ],
+       [
+        "0.4 m/s",
+        "0.4 م/ث"
+       ],
+       [
+        "7 m/s",
+        "7 م/ث"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A sound wave travels at 340 m/s with a frequency of 170 Hz. What is its wavelength?",
+       "تنتشر موجة صوتية بسرعة 340 م/ث وترددها 170 هرتز. ما طولها الموجي؟"
+      ],
+      "a": [
+       "2 m",
+       "2 م"
+      ],
+      "wrong": [
+       [
+        "0.5 m",
+        "0.5 م"
+       ],
+       [
+        "57800 m",
+        "57800 م"
+       ],
+       [
+        "510 m",
+        "510 م"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A pendulum completes 20 oscillations in 10 s. What is its period?",
+       "يُكمل بندول 20 اهتزازة في 10 ث. ما زمنه الدوري؟"
+      ],
+      "a": [
+       "0.5 s",
+       "0.5 ث"
+      ],
+      "wrong": [
+       [
+        "2 s",
+        "2 ث"
+       ],
+       [
+        "200 s",
+        "200 ث"
+       ],
+       [
+        "30 s",
+        "30 ث"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A vibration has a period of 0.25 s. What is its frequency?",
+       "اهتزاز زمنه الدوري 0.25 ث. ما تردده؟"
+      ],
+      "a": [
+       "4 Hz",
+       "4 هرتز"
+      ],
+      "wrong": [
+       [
+        "0.25 Hz",
+        "0.25 هرتز"
+       ],
+       [
+        "25 Hz",
+        "25 هرتز"
+       ],
+       [
+        "40 Hz",
+        "40 هرتز"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A spring with spring constant 200 N/m is stretched by 0.05 m. What force does it exert? (F = kx)",
+       "نابض ثابته 200 نيوتن/م استطال بمقدار 0.05 م. ما القوة التي يؤثر بها؟ (F = kx)"
+      ],
+      "a": [
+       "10 N",
+       "10 نيوتن"
+      ],
+      "wrong": [
+       [
+        "4000 N",
+        "4000 نيوتن"
+       ],
+       [
+        "1 N",
+        "1 نيوتن"
+       ],
+       [
+        "100 N",
+        "100 نيوتن"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In a transverse wave, the particles of the medium move…",
+       "في الموجة المستعرضة، تتحرك جسيمات الوسط…"
+      ],
+      "a": [
+       "perpendicular to the direction the wave travels",
+       "عموديًا على اتجاه انتشار الموجة"
+      ],
+      "wrong": [
+       [
+        "parallel to the direction the wave travels",
+        "موازيةً لاتجاه انتشار الموجة"
+       ],
+       [
+        "along with the wave to its end without returning",
+        "مع الموجة حتى نهايتها دون أن تعود"
+       ],
+       [
+        "not at all",
+        "لا تتحرك إطلاقًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Sound travelling through air is an example of…",
+       "الصوت المنتشر في الهواء مثال على…"
+      ],
+      "a": [
+       "a longitudinal wave",
+       "موجة طولية"
+      ],
+      "wrong": [
+       [
+        "a transverse wave",
+        "موجة مستعرضة"
+       ],
+       [
+        "an electromagnetic wave",
+        "موجة كهرومغناطيسية"
+       ],
+       [
+        "a surface wave",
+        "موجة سطحية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the maximum displacement of a particle from its rest position in a wave called?",
+       "ماذا يُسمّى أقصى إزاحة لجسيم عن موضع سكونه في الموجة؟"
+      ],
+      "a": [
+       "the amplitude",
+       "السعة"
+      ],
+      "wrong": [
+       [
+        "the wavelength",
+        "الطول الموجي"
+       ],
+       [
+        "the period",
+        "الزمن الدوري"
+       ],
+       [
+        "the frequency",
+        "التردد"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "For small swings, the period of a simple pendulum depends on…",
+       "في حالة الإزاحات الصغيرة، يعتمد الزمن الدوري للبندول البسيط على…"
+      ],
+      "a": [
+       "its length",
+       "طوله"
+      ],
+      "wrong": [
+       [
+        "the mass of the bob",
+        "كتلة الثقل"
+       ],
+       [
+        "the size of the swing",
+        "سعة الاهتزاز"
+       ],
+       [
+        "the colour of the bob",
+        "لون الثقل"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "PHY.G10.WAVES.SOUND": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "In which material does sound travel fastest?",
+       "في أي مادة ينتقل الصوت بأكبر سرعة؟"
+      ],
+      "a": [
+       "steel",
+       "الفولاذ"
+      ],
+      "wrong": [
+       [
+        "water",
+        "الماء"
+       ],
+       [
+        "air",
+        "الهواء"
+       ],
+       [
+        "carbon dioxide gas",
+        "غاز ثاني أكسيد الكربون"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The pitch of a sound depends mainly on its…",
+       "تعتمد حدّة الصوت أساسًا على…"
+      ],
+      "a": [
+       "frequency",
+       "تردده"
+      ],
+      "wrong": [
+       [
+        "amplitude",
+        "سعته"
+       ],
+       [
+        "speed in air",
+        "سرعته في الهواء"
+       ],
+       [
+        "duration",
+        "مدته"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The loudness of a sound depends mainly on its…",
+       "تعتمد شدة الصوت (علوّه) أساسًا على…"
+      ],
+      "a": [
+       "amplitude",
+       "سعته"
+      ],
+      "wrong": [
+       [
+        "frequency",
+        "تردده"
+       ],
+       [
+        "speed",
+        "سرعته"
+       ],
+       [
+        "period",
+        "زمنه الدوري"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Why can sound not travel through outer space?",
+       "لماذا لا ينتقل الصوت في الفضاء الخارجي؟"
+      ],
+      "a": [
+       "it needs a medium to travel through",
+       "لأنه يحتاج إلى وسط ينتقل فيه"
+      ],
+      "wrong": [
+       [
+        "space is too cold",
+        "لأن الفضاء شديد البرودة"
+       ],
+       [
+        "there is too much light in space",
+        "لأن الضوء في الفضاء كثير"
+       ],
+       [
+        "sound is too slow",
+        "لأن الصوت بطيء جدًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "An ambulance with its siren on moves toward you. Compared with the siren's actual pitch, the pitch you hear is…",
+       "تقترب منك سيارة إسعاف تُطلق صفارتها. مقارنةً بحدّة الصفارة الفعلية، تكون الحدّة التي تسمعها…"
+      ],
+      "a": [
+       "higher",
+       "أعلى"
+      ],
+      "wrong": [
+       [
+        "lower",
+        "أخفض"
+       ],
+       [
+        "the same",
+        "نفسها"
+       ],
+       [
+        "silent",
+        "معدومة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A student claps in front of a cliff and hears the echo 2 s later. The speed of sound is 340 m/s. How far away is the cliff?",
+       "يصفّق طالب أمام جرف فيسمع الصدى بعد 2 ث. سرعة الصوت 340 م/ث. ما بُعد الجرف عنه؟"
+      ],
+      "a": [
+       "340 m",
+       "340 م"
+      ],
+      "wrong": [
+       [
+        "680 m",
+        "680 م"
+       ],
+       [
+        "170 m",
+        "170 م"
+       ],
+       [
+        "1360 m",
+        "1360 م"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the approximate range of frequencies that humans can hear?",
+       "ما المدى التقريبي للترددات التي يسمعها الإنسان؟"
+      ],
+      "a": [
+       "20 Hz to 20000 Hz",
+       "من 20 هرتز إلى 20000 هرتز"
+      ],
+      "wrong": [
+       [
+        "2 Hz to 2000 Hz",
+        "من 2 هرتز إلى 2000 هرتز"
+       ],
+       [
+        "200 Hz to 200000 Hz",
+        "من 200 هرتز إلى 200000 هرتز"
+       ],
+       [
+        "20000 Hz to 2000000 Hz",
+        "من 20000 هرتز إلى 2000000 هرتز"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Sound level (loudness) is usually measured in…",
+       "يُقاس مستوى شدة الصوت عادةً بوحدة…"
+      ],
+      "a": [
+       "decibels (dB)",
+       "الديسيبل (dB)"
+      ],
+      "wrong": [
+       [
+        "hertz (Hz)",
+        "الهرتز (Hz)"
+       ],
+       [
+        "metres (m)",
+        "المتر (m)"
+       ],
+       [
+        "newtons (N)",
+        "النيوتن (N)"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Ultrasound used in medical imaging has a frequency…",
+       "الموجات فوق الصوتية المستخدمة في التصوير الطبي ترددها…"
+      ],
+      "a": [
+       "above 20000 Hz",
+       "أعلى من 20000 هرتز"
+      ],
+      "wrong": [
+       [
+        "below 20 Hz",
+        "أقل من 20 هرتز"
+       ],
+       [
+        "between 20 Hz and 200 Hz",
+        "بين 20 هرتز و200 هرتز"
+       ],
+       [
+        "exactly 340 Hz",
+        "يساوي 340 هرتز تمامًا"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "PHY.G10.OPTICS.REFLECTION": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "What is the approximate speed of light in a vacuum?",
+       "ما السرعة التقريبية للضوء في الفراغ؟"
+      ],
+      "a": [
+       "3 × 10⁸ m/s",
+       "3 × 10⁸ م/ث"
+      ],
+      "wrong": [
+       [
+        "3 × 10⁶ m/s",
+        "3 × 10⁶ م/ث"
+       ],
+       [
+        "340 m/s",
+        "340 م/ث"
+       ],
+       [
+        "3 × 10⁵ m/s",
+        "3 × 10⁵ م/ث"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Light from the Sun reaches Earth in about…",
+       "يصل ضوء الشمس إلى الأرض في زمن يقارب…"
+      ],
+      "a": [
+       "8 minutes",
+       "8 دقائق"
+      ],
+      "wrong": [
+       [
+        "8 seconds",
+        "8 ثوانٍ"
+       ],
+       [
+        "8 hours",
+        "8 ساعات"
+       ],
+       [
+        "8 days",
+        "8 أيام"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A light ray strikes a plane mirror at 35° to the normal. What is the angle of reflection?",
+       "يسقط شعاع ضوئي على مرآة مستوية بزاوية 35° مع العمود المقام. ما زاوية الانعكاس؟"
+      ],
+      "a": [
+       "35°",
+       "35°"
+      ],
+      "wrong": [
+       [
+        "55°",
+        "55°"
+       ],
+       [
+        "70°",
+        "70°"
+       ],
+       [
+        "145°",
+        "145°"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A light ray makes an angle of 30° with the surface of a plane mirror. What is the angle of reflection (measured from the normal)?",
+       "يصنع شعاع ضوئي زاوية 30° مع سطح مرآة مستوية. ما زاوية الانعكاس (مقيسةً من العمود المقام)؟"
+      ],
+      "a": [
+       "60°",
+       "60°"
+      ],
+      "wrong": [
+       [
+        "30°",
+        "30°"
+       ],
+       [
+        "120°",
+        "120°"
+       ],
+       [
+        "90°",
+        "90°"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The image formed by a plane mirror is…",
+       "الصورة المتكوّنة في المرآة المستوية…"
+      ],
+      "a": [
+       "virtual, upright and the same size",
+       "تخيلية ومعتدلة ومساوية للجسم في الحجم"
+      ],
+      "wrong": [
+       [
+        "real, inverted and the same size",
+        "حقيقية ومقلوبة ومساوية للجسم في الحجم"
+       ],
+       [
+        "virtual, inverted and smaller",
+        "تخيلية ومقلوبة ومصغّرة"
+       ],
+       [
+        "real, upright and larger",
+        "حقيقية ومعتدلة ومكبّرة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "You move twice as far from a small lamp. The illuminance on your page becomes…",
+       "ابتعدتَ عن مصباح صغير إلى ضعف المسافة. تصبح الاستضاءة على صفحتك…"
+      ],
+      "a": [
+       "one quarter as large",
+       "ربع ما كانت عليه"
+      ],
+      "wrong": [
+       [
+        "half as large",
+        "نصف ما كانت عليه"
+       ],
+       [
+        "twice as large",
+        "ضعف ما كانت عليه"
+       ],
+       [
+        "unchanged",
+        "دون تغيير"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the SI unit of luminous flux?",
+       "ما وحدة التدفق الضوئي في النظام الدولي؟"
+      ],
+      "a": [
+       "the lumen (lm)",
+       "اللومن (lm)"
+      ],
+      "wrong": [
+       [
+        "the lux (lx)",
+        "اللوكس (lx)"
+       ],
+       [
+        "the candela (cd)",
+        "الشمعة (cd)"
+       ],
+       [
+        "the watt (W)",
+        "الواط (W)"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A concave mirror has a radius of curvature of 40 cm. What is its focal length?",
+       "مرآة مقعرة نصف قطر تكوّرها 40 سم. ما بُعدها البؤري؟"
+      ],
+      "a": [
+       "20 cm",
+       "20 سم"
+      ],
+      "wrong": [
+       [
+        "80 cm",
+        "80 سم"
+       ],
+       [
+        "40 cm",
+        "40 سم"
+       ],
+       [
+        "10 cm",
+        "10 سم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which mirror is used as a car's side mirror to give a wide field of view?",
+       "أي مرآة تُستخدم مرآةً جانبية في السيارة لتعطي مجال رؤية واسعًا؟"
+      ],
+      "a": [
+       "a convex mirror",
+       "مرآة محدبة"
+      ],
+      "wrong": [
+       [
+        "a concave mirror",
+        "مرآة مقعرة"
+       ],
+       [
+        "a plane mirror",
+        "مرآة مستوية"
+       ],
+       [
+        "a converging lens",
+        "عدسة مجمّعة"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "PHY.G10.OPTICS.REFRACTION": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "A light ray passes at an angle from air into glass. It bends…",
+       "ينتقل شعاع ضوئي بزاوية مائلة من الهواء إلى الزجاج. فإنه ينكسر…"
+      ],
+      "a": [
+       "toward the normal",
+       "مقتربًا من العمود المقام"
+      ],
+      "wrong": [
+       [
+        "away from the normal",
+        "مبتعدًا عن العمود المقام"
+       ],
+       [
+        "not at all",
+        "لا ينكسر إطلاقًا"
+       ],
+       [
+        "back into the air completely",
+        "وينعكس كله إلى الهواء"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Light travels at 2 × 10⁸ m/s in a material. What is the material's index of refraction? (n = c/v, c = 3 × 10⁸ m/s)",
+       "ينتقل الضوء في مادة بسرعة 2 × 10⁸ م/ث. ما معامل انكسار المادة؟ (n = c/v، c = 3 × 10⁸ م/ث)"
+      ],
+      "a": [
+       "1.5",
+       "1.5"
+      ],
+      "wrong": [
+       [
+        "0.67",
+        "0.67"
+       ],
+       [
+        "6",
+        "6"
+       ],
+       [
+        "2",
+        "2"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Water has an index of refraction of 1.33. What is the approximate speed of light in water?",
+       "معامل انكسار الماء 1.33. ما السرعة التقريبية للضوء في الماء؟"
+      ],
+      "a": [
+       "2.26 × 10⁸ m/s",
+       "2.26 × 10⁸ م/ث"
+      ],
+      "wrong": [
+       [
+        "3.99 × 10⁸ m/s",
+        "3.99 × 10⁸ م/ث"
+       ],
+       [
+        "3 × 10⁸ m/s",
+        "3 × 10⁸ م/ث"
+       ],
+       [
+        "1.33 × 10⁸ m/s",
+        "1.33 × 10⁸ م/ث"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Total internal reflection happens when light travels…",
+       "يحدث الانعكاس الكلي الداخلي عندما ينتقل الضوء…"
+      ],
+      "a": [
+       "into a medium of lower index at an angle greater than the critical angle",
+       "إلى وسط معامل انكساره أقل بزاوية سقوط أكبر من الزاوية الحرجة"
+      ],
+      "wrong": [
+       [
+        "into a medium of higher index at an angle greater than the critical angle",
+        "إلى وسط معامل انكساره أكبر بزاوية سقوط أكبر من الزاوية الحرجة"
+       ],
+       [
+        "into a medium of lower index at an angle smaller than the critical angle",
+        "إلى وسط معامل انكساره أقل بزاوية سقوط أصغر من الزاوية الحرجة"
+       ],
+       [
+        "along the normal between any two media",
+        "على امتداد العمود المقام بين أي وسطين"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Optical fibres carry light signals by…",
+       "تنقل الألياف البصرية الإشارات الضوئية بواسطة…"
+      ],
+      "a": [
+       "total internal reflection",
+       "الانعكاس الكلي الداخلي"
+      ],
+      "wrong": [
+       [
+        "diffraction",
+        "الحيود"
+       ],
+       [
+        "dispersion",
+        "التشتت اللوني"
+       ],
+       [
+        "absorption",
+        "الامتصاص"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A converging lens has a focal length of 10 cm. An object is placed 30 cm from it. Where is the image? (1/f = 1/dₒ + 1/dᵢ)",
+       "عدسة محدبة بُعدها البؤري 10 سم، وُضع جسم على بعد 30 سم منها. أين تتكوّن الصورة؟ (1/f = 1/dₒ + 1/dᵢ)"
+      ],
+      "a": [
+       "15 cm",
+       "15 سم"
+      ],
+      "wrong": [
+       [
+        "20 cm",
+        "20 سم"
+       ],
+       [
+        "7.5 cm",
+        "7.5 سم"
+       ],
+       [
+        "40 cm",
+        "40 سم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A diverging (concave) lens always forms an image that is…",
+       "تكوّن العدسة المقعرة (المفرّقة) دائمًا صورة…"
+      ],
+      "a": [
+       "virtual, upright and smaller",
+       "تخيلية ومعتدلة ومصغّرة"
+      ],
+      "wrong": [
+       [
+        "real, inverted and larger",
+        "حقيقية ومقلوبة ومكبّرة"
+       ],
+       [
+        "real, inverted and smaller",
+        "حقيقية ومقلوبة ومصغّرة"
+       ],
+       [
+        "virtual, inverted and larger",
+        "تخيلية ومقلوبة ومكبّرة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A prism splits white light into colours because…",
+       "يحلّل المنشور الضوء الأبيض إلى ألوان لأن…"
+      ],
+      "a": [
+       "each colour has a slightly different index of refraction in glass",
+       "لكل لون معامل انكسار مختلف قليلًا في الزجاج"
+      ],
+      "wrong": [
+       [
+        "the prism adds colours to the light",
+        "المنشور يضيف ألوانًا إلى الضوء"
+       ],
+       [
+        "the light is only reflected inside the prism",
+        "الضوء ينعكس فقط داخل المنشور"
+       ],
+       [
+        "all colours travel at the same speed in glass",
+        "كل الألوان تنتقل بالسرعة نفسها في الزجاج"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which lens corrects nearsightedness (myopia)?",
+       "أي عدسة تُصحّح قصر النظر؟"
+      ],
+      "a": [
+       "a diverging (concave) lens",
+       "عدسة مقعرة (مفرّقة)"
+      ],
+      "wrong": [
+       [
+        "a converging (convex) lens",
+        "عدسة محدبة (مجمّعة)"
+       ],
+       [
+        "a plane mirror",
+        "مرآة مستوية"
+       ],
+       [
+        "a glass prism",
+        "منشور زجاجي"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "PHY.G10.ELEC.STATIC": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Two negatively charged balloons are brought close together. They…",
+       "قُرّب بالونان مشحونان بشحنة سالبة أحدهما من الآخر. فإنهما…"
+      ],
+      "a": [
+       "repel each other",
+       "يتنافران"
+      ],
+      "wrong": [
+       [
+        "attract each other",
+        "يتجاذبان"
+       ],
+       [
+        "exert no force on each other",
+        "لا يؤثر أحدهما في الآخر"
+       ],
+       [
+        "both become positive",
+        "يصبحان موجبين"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A plastic rod rubbed with wool becomes negatively charged because…",
+       "يكتسب قضيب بلاستيكي شحنة سالبة عند دلكه بالصوف لأن…"
+      ],
+      "a": [
+       "electrons moved from the wool to the rod",
+       "إلكترونات انتقلت من الصوف إلى القضيب"
+      ],
+      "wrong": [
+       [
+        "protons moved from the rod to the wool",
+        "بروتونات انتقلت من القضيب إلى الصوف"
+       ],
+       [
+        "new electrons were created by rubbing",
+        "الدلك كوّن إلكترونات جديدة"
+       ],
+       [
+        "protons moved from the wool to the rod",
+        "بروتونات انتقلت من الصوف إلى القضيب"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the charge of one electron?",
+       "ما شحنة الإلكترون الواحد؟"
+      ],
+      "a": [
+       "-1.6 × 10⁻¹⁹ C",
+       "-1.6 × 10⁻¹⁹ كولوم"
+      ],
+      "wrong": [
+       [
+        "+1.6 × 10⁻¹⁹ C",
+        "+1.6 × 10⁻¹⁹ كولوم"
+       ],
+       [
+        "-1.6 × 10¹⁹ C",
+        "-1.6 × 10¹⁹ كولوم"
+       ],
+       [
+        "-9.1 × 10⁻³¹ C",
+        "-9.1 × 10⁻³¹ كولوم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the SI unit of electric charge?",
+       "ما وحدة الشحنة الكهربائية في النظام الدولي؟"
+      ],
+      "a": [
+       "the coulomb",
+       "الكولوم"
+      ],
+      "wrong": [
+       [
+        "the ampere",
+        "الأمبير"
+       ],
+       [
+        "the volt",
+        "الفولت"
+       ],
+       [
+        "the ohm",
+        "الأوم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Electric field lines…",
+       "خطوط المجال الكهربائي…"
+      ],
+      "a": [
+       "start on positive charges and end on negative charges",
+       "تخرج من الشحنات الموجبة وتدخل في الشحنات السالبة"
+      ],
+      "wrong": [
+       [
+        "start on negative charges and end on positive charges",
+        "تخرج من الشحنات السالبة وتدخل في الشحنات الموجبة"
+       ],
+       [
+        "form closed circles around every charge",
+        "تكوّن دوائر مغلقة حول كل شحنة"
+       ],
+       [
+        "point away from both positive and negative charges",
+        "تتجه بعيدًا عن الشحنات الموجبة والسالبة معًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A charge of 2 × 10⁻⁶ C feels a force of 0.04 N in an electric field. What is the field strength? (E = F/q)",
+       "تتأثر شحنة مقدارها 2 × 10⁻⁶ كولوم بقوة 0.04 نيوتن في مجال كهربائي. ما شدة المجال؟ (E = F/q)"
+      ],
+      "a": [
+       "2 × 10⁴ N/C",
+       "2 × 10⁴ نيوتن/كولوم"
+      ],
+      "wrong": [
+       [
+        "8 × 10⁻⁸ N/C",
+        "8 × 10⁻⁸ نيوتن/كولوم"
+       ],
+       [
+        "5 × 10⁻⁵ N/C",
+        "5 × 10⁻⁵ نيوتن/كولوم"
+       ],
+       [
+        "2 × 10⁻⁴ N/C",
+        "2 × 10⁻⁴ نيوتن/كولوم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which material is a good electrical insulator?",
+       "أي مادة عازلة جيدة للكهرباء؟"
+      ],
+      "a": [
+       "rubber",
+       "المطاط"
+      ],
+      "wrong": [
+       [
+        "copper",
+        "النحاس"
+       ],
+       [
+        "aluminium",
+        "الألومنيوم"
+       ],
+       [
+        "silver",
+        "الفضة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A charged rod touches a neutral metal sphere and the sphere becomes charged. This is called charging by…",
+       "لمس قضيب مشحون كرة فلزية متعادلة فأصبحت مشحونة. يُسمّى ذلك الشحن…"
+      ],
+      "a": [
+       "conduction (contact)",
+       "بالتوصيل (اللمس)"
+      ],
+      "wrong": [
+       [
+        "induction",
+        "بالحث"
+       ],
+       [
+        "grounding",
+        "بالتأريض"
+       ],
+       [
+        "polarisation only",
+        "بالاستقطاب فقط"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Connecting a charged metal object to the ground…",
+       "توصيل جسم فلزي مشحون بالأرض…"
+      ],
+      "a": [
+       "lets charge flow to or from Earth until the object is neutral",
+       "يسمح بانتقال الشحنات بينه وبين الأرض حتى يصبح متعادلًا"
+      ],
+      "wrong": [
+       [
+        "doubles its charge",
+        "يضاعف شحنته"
+       ],
+       [
+        "reverses the sign of its charge",
+        "يعكس نوع شحنته"
+       ],
+       [
+        "turns it into a magnet",
+        "يحوّله إلى مغناطيس"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "PHY.G10.ELEC.CIRCUITS": [
+   {
+    "kind": "calc",
+    "fn": "ohm",
+    "n": 6
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Resistors of 4 Ω and 6 Ω are connected in series. What is the total resistance?",
+       "وُصلت مقاومتان 4 أوم و6 أوم على التوالي. ما المقاومة المكافئة؟"
+      ],
+      "a": [
+       "10 Ω",
+       "10 أوم"
+      ],
+      "wrong": [
+       [
+        "2.4 Ω",
+        "2.4 أوم"
+       ],
+       [
+        "24 Ω",
+        "24 أوم"
+       ],
+       [
+        "2 Ω",
+        "2 أوم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Two 6 Ω resistors are connected in parallel. What is the total resistance?",
+       "وُصلت مقاومتان قيمة كل منهما 6 أوم على التوازي. ما المقاومة المكافئة؟"
+      ],
+      "a": [
+       "3 Ω",
+       "3 أوم"
+      ],
+      "wrong": [
+       [
+        "12 Ω",
+        "12 أوم"
+       ],
+       [
+        "6 Ω",
+        "6 أوم"
+       ],
+       [
+        "36 Ω",
+        "36 أوم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In a parallel circuit, the potential difference across each branch is…",
+       "في دائرة التوازي، يكون فرق الجهد بين طرفي كل فرع…"
+      ],
+      "a": [
+       "the same for every branch",
+       "متساويًا في جميع الفروع"
+      ],
+      "wrong": [
+       [
+        "larger in the branch with more resistance",
+        "أكبر في الفرع ذي المقاومة الأكبر"
+       ],
+       [
+        "zero",
+        "صفرًا"
+       ],
+       [
+        "shared out so the branches add up to the total",
+        "موزّعًا بحيث يكون مجموع الفروع مساويًا للكلي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A lamp draws 0.5 A from a 12 V supply. What is its power? (P = IV)",
+       "يسحب مصباح تيارًا شدته 0.5 أمبير من مصدر جهده 12 فولت. ما قدرته؟ (P = IV)"
+      ],
+      "a": [
+       "6 W",
+       "6 واط"
+      ],
+      "wrong": [
+       [
+        "24 W",
+        "24 واط"
+       ],
+       [
+        "12.5 W",
+        "12.5 واط"
+       ],
+       [
+        "11.5 W",
+        "11.5 واط"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "To measure the current through a lamp, an ammeter is connected…",
+       "لقياس شدة التيار المار في مصباح، يُوصل الأميتر…"
+      ],
+      "a": [
+       "in series with the lamp",
+       "على التوالي مع المصباح"
+      ],
+      "wrong": [
+       [
+        "in parallel with the lamp",
+        "على التوازي مع المصباح"
+       ],
+       [
+        "across the battery only",
+        "بين طرفي البطارية فقط"
+       ],
+       [
+        "outside the circuit",
+        "خارج الدائرة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A 2000 W kettle is used for 0.5 h. How much electrical energy does it use?",
+       "استُخدم غلّاية قدرتها 2000 واط مدة 0.5 ساعة. ما الطاقة الكهربائية المستهلكة؟"
+      ],
+      "a": [
+       "1 kWh",
+       "1 كيلوواط·ساعة"
+      ],
+      "wrong": [
+       [
+        "1000 kWh",
+        "1000 كيلوواط·ساعة"
+       ],
+       [
+        "4 kWh",
+        "4 كيلوواط·ساعة"
+       ],
+       [
+        "2.5 kWh",
+        "2.5 كيلوواط·ساعة"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "PHY.G10.ELEC.MAGNETISM": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Outside a bar magnet, magnetic field lines run…",
+       "خارج المغناطيس المستقيم، تتجه خطوط المجال المغناطيسي…"
+      ],
+      "a": [
+       "from the north pole to the south pole",
+       "من القطب الشمالي إلى القطب الجنوبي"
+      ],
+      "wrong": [
+       [
+        "from the south pole to the north pole",
+        "من القطب الجنوبي إلى القطب الشمالي"
+       ],
+       [
+        "from the north pole back to the north pole",
+        "من القطب الشمالي عائدةً إلى القطب الشمالي"
+       ],
+       [
+        "in circles around the middle of the magnet",
+        "في دوائر حول منتصف المغناطيس"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The magnetic field around a long straight wire carrying a current…",
+       "المجال المغناطيسي حول سلك مستقيم طويل يمر فيه تيار…"
+      ],
+      "a": [
+       "forms circles around the wire",
+       "يكوّن دوائر حول السلك"
+      ],
+      "wrong": [
+       [
+        "runs in straight lines along the wire",
+        "يمتد في خطوط مستقيمة على طول السلك"
+       ],
+       [
+        "points straight out from the wire",
+        "يتجه عموديًا مبتعدًا عن السلك"
+       ],
+       [
+        "does not exist",
+        "غير موجود"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How can the strength of an electromagnet be increased?",
+       "كيف يمكن زيادة قوة المغناطيس الكهربائي؟"
+      ],
+      "a": [
+       "add more turns to the coil",
+       "بزيادة عدد لفات الملف"
+      ],
+      "wrong": [
+       [
+        "reduce the current",
+        "بتقليل شدة التيار"
+       ],
+       [
+        "remove the iron core",
+        "بإزالة القلب الحديدي"
+       ],
+       [
+        "use a plastic core",
+        "باستخدام قلب بلاستيكي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A 0.2 m wire carries 4 A at right angles to a 0.5 T magnetic field. What force acts on it? (F = BIL)",
+       "سلك طوله 0.2 م يمر فيه تيار 4 أمبير عموديًا على مجال مغناطيسي شدته 0.5 تسلا. ما القوة المؤثرة فيه؟ (F = BIL)"
+      ],
+      "a": [
+       "0.4 N",
+       "0.4 نيوتن"
+      ],
+      "wrong": [
+       [
+        "10 N",
+        "10 نيوتن"
+       ],
+       [
+        "4.7 N",
+        "4.7 نيوتن"
+       ],
+       [
+        "40 N",
+        "40 نيوتن"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A changing magnetic field through a coil produces…",
+       "المجال المغناطيسي المتغيّر خلال ملف يولّد…"
+      ],
+      "a": [
+       "an induced EMF and current",
+       "قوة دافعة كهربائية حثية وتيارًا حثيًا"
+      ],
+      "wrong": [
+       [
+        "a permanent magnetic pole",
+        "قطبًا مغناطيسيًا دائمًا"
+       ],
+       [
+        "static charge on the coil",
+        "شحنة ساكنة على الملف"
+       ],
+       [
+        "sound waves",
+        "موجات صوتية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "An electric generator converts…",
+       "يحوّل المولّد الكهربائي…"
+      ],
+      "a": [
+       "mechanical energy into electrical energy",
+       "الطاقة الميكانيكية إلى طاقة كهربائية"
+      ],
+      "wrong": [
+       [
+        "electrical energy into mechanical energy",
+        "الطاقة الكهربائية إلى طاقة ميكانيكية"
+       ],
+       [
+        "chemical energy into electrical energy",
+        "الطاقة الكيميائية إلى طاقة كهربائية"
+       ],
+       [
+        "light energy into electrical energy",
+        "الطاقة الضوئية إلى طاقة كهربائية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "An electric motor converts…",
+       "يحوّل المحرّك الكهربائي…"
+      ],
+      "a": [
+       "electrical energy into mechanical energy",
+       "الطاقة الكهربائية إلى طاقة ميكانيكية"
+      ],
+      "wrong": [
+       [
+        "mechanical energy into electrical energy",
+        "الطاقة الميكانيكية إلى طاقة كهربائية"
+       ],
+       [
+        "electrical energy into chemical energy",
+        "الطاقة الكهربائية إلى طاقة كيميائية"
+       ],
+       [
+        "thermal energy into electrical energy",
+        "الطاقة الحرارية إلى طاقة كهربائية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A transformer has 100 turns on its primary coil and 500 turns on its secondary coil. The primary voltage is 220 V. What is the secondary voltage?",
+       "محوّل عدد لفات ملفه الابتدائي 100 لفة وملفه الثانوي 500 لفة، وجهده الابتدائي 220 فولت. ما الجهد الثانوي؟"
+      ],
+      "a": [
+       "1100 V",
+       "1100 فولت"
+      ],
+      "wrong": [
+       [
+        "44 V",
+        "44 فولت"
+       ],
+       [
+        "22000 V",
+        "22000 فولت"
+       ],
+       [
+        "600 V",
+        "600 فولت"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A transformer only works with…",
+       "يعمل المحوّل الكهربائي فقط مع…"
+      ],
+      "a": [
+       "alternating current",
+       "التيار المتردد"
+      ],
+      "wrong": [
+       [
+        "direct current",
+        "التيار المستمر"
+       ],
+       [
+        "static charges",
+        "الشحنات الساكنة"
+       ],
+       [
+        "permanent magnets alone",
+        "المغناطيسات الدائمة وحدها"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "PHY.G11.MECH.PROJECTILE": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "For a projectile with no air resistance, the horizontal component of its velocity…",
+       "في حركة المقذوف مع إهمال مقاومة الهواء، فإن المركبة الأفقية لسرعته المتجهة…"
+      ],
+      "a": [
+       "stays constant",
+       "تبقى ثابتة"
+      ],
+      "wrong": [
+       [
+        "increases steadily",
+        "تزداد بانتظام"
+       ],
+       [
+        "becomes zero at the top",
+        "تصبح صفرًا عند القمة"
+       ],
+       [
+        "always equals the vertical component",
+        "تساوي دائمًا المركبة الرأسية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "At the same moment, one ball is kicked horizontally off a cliff and another is dropped from the same height. Which lands first? (no air resistance)",
+       "في اللحظة نفسها، رُكلت كرة أفقيًا من فوق جرف وتُركت كرة أخرى تسقط من الارتفاع نفسه. أيهما تصل أولًا؟ (مع إهمال مقاومة الهواء)"
+      ],
+      "a": [
+       "both land at the same time",
+       "تصلان في اللحظة نفسها"
+      ],
+      "wrong": [
+       [
+        "the kicked ball",
+        "الكرة المركولة"
+       ],
+       [
+        "the dropped ball",
+        "الكرة المتروكة"
+       ],
+       [
+        "the heavier ball, whichever it is",
+        "الكرة الأثقل أيًّا كانت"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "On level ground with no air resistance, which launch angle gives the greatest range?",
+       "على أرض مستوية ومع إهمال مقاومة الهواء، ما زاوية الإطلاق التي تعطي أكبر مدى أفقي؟"
+      ],
+      "a": [
+       "45°",
+       "45°"
+      ],
+      "wrong": [
+       [
+        "30°",
+        "30°"
+       ],
+       [
+        "60°",
+        "60°"
+       ],
+       [
+        "90°",
+        "90°"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "An object falls from rest through 4.9 m. How long does it take? (g = 9.8 m/s²)",
+       "يسقط جسم من السكون مسافة 4.9 م. كم يستغرق من الزمن؟ (g = 9.8 م/ث²)"
+      ],
+      "a": [
+       "1 s",
+       "1 ث"
+      ],
+      "wrong": [
+       [
+        "0.5 s",
+        "0.5 ث"
+       ],
+       [
+        "2 s",
+        "2 ث"
+       ],
+       [
+        "4.9 s",
+        "4.9 ث"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A ball is thrown horizontally at 10 m/s from a height of 19.6 m. How far from the base does it land? (g = 9.8 m/s²)",
+       "قُذفت كرة أفقيًا بسرعة 10 م/ث من ارتفاع 19.6 م. على أي بعد أفقي من القاعدة تسقط؟ (g = 9.8 م/ث²)"
+      ],
+      "a": [
+       "20 m",
+       "20 م"
+      ],
+      "wrong": [
+       [
+        "10 m",
+        "10 م"
+       ],
+       [
+        "196 m",
+        "196 م"
+       ],
+       [
+        "40 m",
+        "40 م"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A projectile is launched at 20 m/s at 30° above the horizontal. What is the vertical component of its initial velocity?",
+       "أُطلق مقذوف بسرعة 20 م/ث بزاوية 30° فوق الأفقي. ما المركبة الرأسية لسرعته الابتدائية؟"
+      ],
+      "a": [
+       "10 m/s",
+       "10 م/ث"
+      ],
+      "wrong": [
+       [
+        "17.3 m/s",
+        "17.3 م/ث"
+       ],
+       [
+        "20 m/s",
+        "20 م/ث"
+       ],
+       [
+        "40 m/s",
+        "40 م/ث"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A projectile is launched at 20 m/s at 30° above the horizontal. What is the horizontal component of its initial velocity?",
+       "أُطلق مقذوف بسرعة 20 م/ث بزاوية 30° فوق الأفقي. ما المركبة الأفقية لسرعته الابتدائية؟"
+      ],
+      "a": [
+       "17.3 m/s",
+       "17.3 م/ث"
+      ],
+      "wrong": [
+       [
+        "10 m/s",
+        "10 م/ث"
+       ],
+       [
+        "20 m/s",
+        "20 م/ث"
+       ],
+       [
+        "34.6 m/s",
+        "34.6 م/ث"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A boat heads east at 4 m/s across a river that flows south at 3 m/s. What is the boat's resultant speed?",
+       "يتجه قارب نحو الشرق بسرعة 4 م/ث عبر نهر يجري نحو الجنوب بسرعة 3 م/ث. ما مقدار السرعة المحصلة للقارب؟"
+      ],
+      "a": [
+       "5 m/s",
+       "5 م/ث"
+      ],
+      "wrong": [
+       [
+        "7 m/s",
+        "7 م/ث"
+       ],
+       [
+        "1 m/s",
+        "1 م/ث"
+       ],
+       [
+        "12 m/s",
+        "12 م/ث"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "At the top of its path, what is a projectile's vertical velocity?",
+       "عند قمة مسار المقذوف، ما سرعته المتجهة الرأسية؟"
+      ],
+      "a": [
+       "zero",
+       "صفر"
+      ],
+      "wrong": [
+       [
+        "at its maximum",
+        "أكبر ما يمكن"
+       ],
+       [
+        "equal to its horizontal velocity",
+        "تساوي سرعته الأفقية"
+       ],
+       [
+        "9.8 m/s upward",
+        "9.8 م/ث إلى أعلى"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "PHY.G11.MECH.WORK_ENERGY": [
+   {
+    "kind": "calc",
+    "fn": "work",
+    "n": 3
+   },
+   {
+    "kind": "calc",
+    "fn": "kinetic_energy",
+    "n": 3
+   },
+   {
+    "kind": "calc",
+    "fn": "power",
+    "n": 3
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "A worker carries a box across a level floor at constant velocity. How much work does the upward force of his arms do on the box?",
+       "يحمل عامل صندوقًا ويمشي به على أرض أفقية بسرعة متجهة ثابتة. ما الشغل الذي تبذله القوة الرأسية لذراعيه على الصندوق؟"
+      ],
+      "a": [
+       "zero",
+       "صفر"
+      ],
+      "wrong": [
+       [
+        "the box's weight times the distance walked",
+        "وزن الصندوق مضروبًا في المسافة المقطوعة"
+       ],
+       [
+        "a negative amount",
+        "مقدار سالب"
+       ],
+       [
+        "it depends on how fast he walks",
+        "يعتمد على سرعة مشيه"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "If the speed of a moving object doubles, its kinetic energy…",
+       "إذا تضاعفت سرعة جسم متحرك، فإن طاقته الحركية…"
+      ],
+      "a": [
+       "becomes four times larger",
+       "تصبح أربعة أضعاف"
+      ],
+      "wrong": [
+       [
+        "doubles",
+        "تتضاعف"
+       ],
+       [
+        "halves",
+        "تقل إلى النصف"
+       ],
+       [
+        "stays the same",
+        "تبقى ثابتة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "According to the work–energy theorem, the net work done on an object equals…",
+       "وفق مبرهنة الشغل والطاقة، الشغل الكلي المبذول على جسم يساوي…"
+      ],
+      "a": [
+       "its change in kinetic energy",
+       "التغير في طاقته الحركية"
+      ],
+      "wrong": [
+       [
+        "its change in momentum",
+        "التغير في زخمه"
+       ],
+       [
+        "its gravitational potential energy",
+        "طاقة وضعه الجاذبية"
+       ],
+       [
+        "its power multiplied by distance",
+        "قدرته مضروبة في المسافة"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "PHY.G11.MECH.ENERGY_CONSERVATION": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "What is the gravitational potential energy of a 2 kg book 1.5 m above the floor? (g = 9.8 m/s²)",
+       "ما طاقة الوضع الجاذبية لكتاب كتلته 2 كغ على ارتفاع 1.5 م فوق الأرض؟ (g = 9.8 م/ث²)"
+      ],
+      "a": [
+       "29.4 J",
+       "29.4 جول"
+      ],
+      "wrong": [
+       [
+        "3 J",
+        "3 جول"
+       ],
+       [
+        "19.6 J",
+        "19.6 جول"
+       ],
+       [
+        "14.7 J",
+        "14.7 جول"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A ball is dropped from 20 m. What is its speed just before it hits the ground? (g = 9.8 m/s², no air resistance)",
+       "تُركت كرة تسقط من ارتفاع 20 م. ما سرعتها قبيل اصطدامها بالأرض؟ (g = 9.8 م/ث²، مع إهمال مقاومة الهواء)"
+      ],
+      "a": [
+       "19.8 m/s",
+       "19.8 م/ث"
+      ],
+      "wrong": [
+       [
+        "392 m/s",
+        "392 م/ث"
+       ],
+       [
+        "9.8 m/s",
+        "9.8 م/ث"
+       ],
+       [
+        "14 m/s",
+        "14 م/ث"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A 500 kg roller-coaster car starts at rest at the top of a 10 m hill. What is its kinetic energy at the bottom? (g = 9.8 m/s², no friction)",
+       "عربة أفعوانية كتلتها 500 كغ تبدأ من السكون عند قمة تل ارتفاعه 10 م. ما طاقتها الحركية عند القاع؟ (g = 9.8 م/ث²، بلا احتكاك)"
+      ],
+      "a": [
+       "49000 J",
+       "49000 جول"
+      ],
+      "wrong": [
+       [
+        "5000 J",
+        "5000 جول"
+       ],
+       [
+        "4900 J",
+        "4900 جول"
+       ],
+       [
+        "98000 J",
+        "98000 جول"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A spring with k = 200 N/m is compressed by 0.1 m. How much elastic potential energy does it store? (PE = ½kx²)",
+       "نابض ثابته k = 200 نيوتن/م انضغط بمقدار 0.1 م. ما طاقة الوضع المرونية المختزنة فيه؟ (PE = ½kx²)"
+      ],
+      "a": [
+       "1 J",
+       "1 جول"
+      ],
+      "wrong": [
+       [
+        "20 J",
+        "20 جول"
+       ],
+       [
+        "10 J",
+        "10 جول"
+       ],
+       [
+        "2 J",
+        "2 جول"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Where does a swinging pendulum bob have the most kinetic energy?",
+       "عند أي موضع يمتلك ثقل البندول المتأرجح أكبر طاقة حركية؟"
+      ],
+      "a": [
+       "at the lowest point of the swing",
+       "عند أدنى نقطة في المسار"
+      ],
+      "wrong": [
+       [
+        "at the highest point of the swing",
+        "عند أعلى نقطة في المسار"
+       ],
+       [
+        "halfway up the swing",
+        "في منتصف الارتفاع"
+       ],
+       [
+        "it is the same everywhere",
+        "هي نفسها في كل المواضع"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In a closed system with no friction, the total mechanical energy…",
+       "في نظام معزول دون احتكاك، الطاقة الميكانيكية الكلية…"
+      ],
+      "a": [
+       "remains constant",
+       "تبقى ثابتة"
+      ],
+      "wrong": [
+       [
+        "always increases",
+        "تزداد دائمًا"
+       ],
+       [
+        "always decreases",
+        "تتناقص دائمًا"
+       ],
+       [
+        "becomes zero",
+        "تصبح صفرًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "When friction slows a sliding box, most of the lost mechanical energy becomes…",
+       "عندما يبطئ الاحتكاك صندوقًا منزلقًا، تتحوّل معظم الطاقة الميكانيكية المفقودة إلى…"
+      ],
+      "a": [
+       "thermal energy",
+       "طاقة حرارية"
+      ],
+      "wrong": [
+       [
+        "nuclear energy",
+        "طاقة نووية"
+       ],
+       [
+        "chemical energy",
+        "طاقة كيميائية"
+       ],
+       [
+        "gravitational potential energy",
+        "طاقة وضع جاذبية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A machine takes in 500 J and does 400 J of useful work. What is its efficiency?",
+       "تستهلك آلة 500 جول وتبذل 400 جول شغلًا مفيدًا. ما كفاءتها؟"
+      ],
+      "a": [
+       "80 %",
+       "80 %"
+      ],
+      "wrong": [
+       [
+        "125 %",
+        "125 %"
+       ],
+       [
+        "20 %",
+        "20 %"
+       ],
+       [
+        "90 %",
+        "90 %"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "PHY.G11.MECH.MOMENTUM": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "What is the momentum of a 1000 kg car moving at 20 m/s?",
+       "ما زخم سيارة كتلتها 1000 كغ تتحرك بسرعة 20 م/ث؟"
+      ],
+      "a": [
+       "20000 kg·m/s",
+       "20000 كغ·م/ث"
+      ],
+      "wrong": [
+       [
+        "50 kg·m/s",
+        "50 كغ·م/ث"
+       ],
+       [
+        "1020 kg·m/s",
+        "1020 كغ·م/ث"
+       ],
+       [
+        "200000 kg·m/s",
+        "200000 كغ·م/ث"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A force of 50 N acts on a ball for 0.2 s. What impulse does it give? (J = FΔt)",
+       "تؤثر قوة 50 نيوتن في كرة مدة 0.2 ث. ما الدفع الذي تكسبه إياها؟ (J = FΔt)"
+      ],
+      "a": [
+       "10 N·s",
+       "10 نيوتن·ث"
+      ],
+      "wrong": [
+       [
+        "250 N·s",
+        "250 نيوتن·ث"
+       ],
+       [
+        "50.2 N·s",
+        "50.2 نيوتن·ث"
+       ],
+       [
+        "0.004 N·s",
+        "0.004 نيوتن·ث"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A 0.15 kg ball moving at 20 m/s is caught and stopped. What is the size of the impulse on it?",
+       "كرة كتلتها 0.15 كغ تتحرك بسرعة 20 م/ث أُمسكت حتى توقفت. ما مقدار الدفع المؤثر فيها؟"
+      ],
+      "a": [
+       "3 N·s",
+       "3 نيوتن·ث"
+      ],
+      "wrong": [
+       [
+        "20.15 N·s",
+        "20.15 نيوتن·ث"
+       ],
+       [
+        "30 N·s",
+        "30 نيوتن·ث"
+       ],
+       [
+        "1.5 N·s",
+        "1.5 نيوتن·ث"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A 2 kg cart at 3 m/s hits a stationary 1 kg cart and they stick together. What is their speed just after the collision?",
+       "عربة كتلتها 2 كغ تتحرك بسرعة 3 م/ث اصطدمت بعربة ساكنة كتلتها 1 كغ والتحمتا معًا. ما سرعتهما بعد التصادم مباشرة؟"
+      ],
+      "a": [
+       "2 m/s",
+       "2 م/ث"
+      ],
+      "wrong": [
+       [
+        "3 m/s",
+        "3 م/ث"
+       ],
+       [
+        "1.5 m/s",
+        "1.5 م/ث"
+       ],
+       [
+        "6 m/s",
+        "6 م/ث"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A 50 kg skater and a 25 kg skater stand at rest and push apart. The 25 kg skater moves off at 2 m/s. What is the velocity of the 50 kg skater?",
+       "متزلجان ساكنان كتلتاهما 50 كغ و25 كغ دفع أحدهما الآخر، فتحرك المتزلج ذو الكتلة 25 كغ بسرعة 2 م/ث. ما سرعة المتزلج ذي الكتلة 50 كغ؟"
+      ],
+      "a": [
+       "1 m/s in the opposite direction",
+       "1 م/ث في الاتجاه المعاكس"
+      ],
+      "wrong": [
+       [
+        "2 m/s in the opposite direction",
+        "2 م/ث في الاتجاه المعاكس"
+       ],
+       [
+        "4 m/s in the opposite direction",
+        "4 م/ث في الاتجاه المعاكس"
+       ],
+       [
+        "0 m/s",
+        "0 م/ث"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Airbags reduce injuries in a crash mainly because they…",
+       "تقلل الوسائد الهوائية الإصابات في الحوادث أساسًا لأنها…"
+      ],
+      "a": [
+       "increase the stopping time, which reduces the force",
+       "تزيد زمن التوقف فتقل القوة المؤثرة"
+      ],
+      "wrong": [
+       [
+        "make the change in momentum zero",
+        "تجعل التغير في الزخم صفرًا"
+       ],
+       [
+        "increase the force on the passenger",
+        "تزيد القوة المؤثرة في الراكب"
+       ],
+       [
+        "increase the passenger's speed",
+        "تزيد سرعة الراكب"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In which type of collision is total kinetic energy conserved?",
+       "في أي نوع من التصادمات تكون الطاقة الحركية الكلية محفوظة؟"
+      ],
+      "a": [
+       "an elastic collision",
+       "التصادم المرن"
+      ],
+      "wrong": [
+       [
+        "a perfectly inelastic collision",
+        "التصادم عديم المرونة كليًا"
+       ],
+       [
+        "a collision in which the objects stick together",
+        "تصادم يلتحم فيه الجسمان"
+       ],
+       [
+        "an explosion",
+        "الانفجار"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Momentum is…",
+       "الزخم…"
+      ],
+      "a": [
+       "a vector measured in kg·m/s",
+       "كمية متجهة تُقاس بوحدة كغ·م/ث"
+      ],
+      "wrong": [
+       [
+        "a scalar measured in kg·m/s",
+        "كمية قياسية تُقاس بوحدة كغ·م/ث"
+       ],
+       [
+        "a vector measured in kg·m/s²",
+        "كمية متجهة تُقاس بوحدة كغ·م/ث²"
+       ],
+       [
+        "a scalar measured in joules",
+        "كمية قياسية تُقاس بالجول"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "PHY.G11.MECH.CIRCULAR_GRAVITY": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "For an object in uniform circular motion, its acceleration points…",
+       "لجسم يتحرك حركة دائرية منتظمة، يتجه تسارعه…"
+      ],
+      "a": [
+       "toward the centre of the circle",
+       "نحو مركز الدائرة"
+      ],
+      "wrong": [
+       [
+        "away from the centre",
+        "بعيدًا عن المركز"
+       ],
+       [
+        "along the tangent to the circle",
+        "على امتداد المماس للدائرة"
+       ],
+       [
+        "nowhere, because it is zero",
+        "لا يتجه إلى أي مكان لأنه صفر"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A car moves at 10 m/s around a curve of radius 20 m. What is its centripetal acceleration? (a = v²/r)",
+       "تتحرك سيارة بسرعة 10 م/ث في منعطف نصف قطره 20 م. ما تسارعها المركزي؟ (a = v²/r)"
+      ],
+      "a": [
+       "5 m/s²",
+       "5 م/ث²"
+      ],
+      "wrong": [
+       [
+        "0.5 m/s²",
+        "0.5 م/ث²"
+       ],
+       [
+        "2 m/s²",
+        "2 م/ث²"
+       ],
+       [
+        "200 m/s²",
+        "200 م/ث²"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A 2 kg ball moves at 3 m/s in a circle of radius 1.5 m. What centripetal force acts on it? (F = mv²/r)",
+       "كرة كتلتها 2 كغ تتحرك بسرعة 3 م/ث في دائرة نصف قطرها 1.5 م. ما القوة المركزية المؤثرة فيها؟ (F = mv²/r)"
+      ],
+      "a": [
+       "12 N",
+       "12 نيوتن"
+      ],
+      "wrong": [
+       [
+        "4 N",
+        "4 نيوتن"
+       ],
+       [
+        "27 N",
+        "27 نيوتن"
+       ],
+       [
+        "6 N",
+        "6 نيوتن"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "An object completes 5 revolutions in 10 s. What is its period?",
+       "يُكمل جسم 5 دورات في 10 ث. ما زمنه الدوري؟"
+      ],
+      "a": [
+       "2 s",
+       "2 ث"
+      ],
+      "wrong": [
+       [
+        "0.5 s",
+        "0.5 ث"
+       ],
+       [
+        "50 s",
+        "50 ث"
+       ],
+       [
+        "15 s",
+        "15 ث"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The distance between two masses is doubled. The gravitational force between them becomes…",
+       "تضاعفت المسافة بين كتلتين. تصبح قوة التجاذب بينهما…"
+      ],
+      "a": [
+       "one quarter as large",
+       "ربع ما كانت عليه"
+      ],
+      "wrong": [
+       [
+        "half as large",
+        "نصف ما كانت عليه"
+       ],
+       [
+        "twice as large",
+        "ضعف ما كانت عليه"
+       ],
+       [
+        "four times as large",
+        "أربعة أضعاف ما كانت عليه"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What keeps the Moon in orbit around Earth?",
+       "ما الذي يُبقي القمر في مداره حول الأرض؟"
+      ],
+      "a": [
+       "Earth's gravitational force",
+       "قوة جاذبية الأرض"
+      ],
+      "wrong": [
+       [
+        "Earth's magnetic field",
+        "المجال المغناطيسي للأرض"
+       ],
+       [
+        "air friction",
+        "احتكاك الهواء"
+       ],
+       [
+        "the light of the Sun",
+        "ضوء الشمس"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Kepler's third law relates a planet's…",
+       "يربط قانون كبلر الثالث بين…"
+      ],
+      "a": [
+       "period squared to its mean orbital radius cubed",
+       "مربع الزمن الدوري للكوكب ومكعب متوسط نصف قطر مداره"
+      ],
+      "wrong": [
+       [
+        "period to its mass",
+        "الزمن الدوري للكوكب وكتلته"
+       ],
+       [
+        "speed to its mass",
+        "سرعة الكوكب وكتلته"
+       ],
+       [
+        "mass to its radius squared",
+        "كتلة الكوكب ومربع نصف قطره"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Astronauts in an orbiting space station feel weightless because…",
+       "يشعر رواد الفضاء في محطة فضائية مدارية بانعدام الوزن لأن…"
+      ],
+      "a": [
+       "they and the station are falling freely together",
+       "هم والمحطة في حالة سقوط حر معًا"
+      ],
+      "wrong": [
+       [
+        "there is no gravity in space",
+        "لا توجد جاذبية في الفضاء"
+       ],
+       [
+        "there is no air in the station",
+        "لا يوجد هواء في المحطة"
+       ],
+       [
+        "the Moon's gravity cancels Earth's",
+        "جاذبية القمر تلغي جاذبية الأرض"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "PHY.G11.MECH.ROTATION": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "A 20 N force is applied at right angles to a wrench, 0.5 m from the bolt. What torque does it produce? (τ = rF)",
+       "أُثّر بقوة 20 نيوتن عموديًا على مفتاح ربط على بعد 0.5 م من البرغي. ما عزم الدوران الناتج؟ (τ = rF)"
+      ],
+      "a": [
+       "10 N·m",
+       "10 نيوتن·م"
+      ],
+      "wrong": [
+       [
+        "40 N·m",
+        "40 نيوتن·م"
+       ],
+       [
+        "20.5 N·m",
+        "20.5 نيوتن·م"
+       ],
+       [
+        "0.025 N·m",
+        "0.025 نيوتن·م"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "To loosen a tight bolt with a wrench most easily, you should push…",
+       "لفك برغي مشدود بمفتاح ربط بأقل جهد، يجب أن تدفع…"
+      ],
+      "a": [
+       "at right angles, far from the bolt",
+       "عموديًا وبعيدًا عن البرغي"
+      ],
+      "wrong": [
+       [
+        "at right angles, close to the bolt",
+        "عموديًا وقريبًا من البرغي"
+       ],
+       [
+        "along the wrench toward the bolt",
+        "على امتداد المفتاح نحو البرغي"
+       ],
+       [
+        "along the wrench away from the bolt",
+        "على امتداد المفتاح بعيدًا عن البرغي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A force whose line of action passes through the pivot produces…",
+       "القوة التي يمر خط عملها بمحور الدوران تُنتج…"
+      ],
+      "a": [
+       "zero torque",
+       "عزمًا صفريًا"
+      ],
+      "wrong": [
+       [
+        "the largest possible torque",
+        "أكبر عزم ممكن"
+       ],
+       [
+        "twice the usual torque",
+        "ضعف العزم المعتاد"
+       ],
+       [
+        "a torque equal to the force",
+        "عزمًا يساوي القوة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "An object is in static equilibrium when…",
+       "يكون الجسم في حالة اتزان سكوني عندما…"
+      ],
+      "a": [
+       "the net force and the net torque are both zero",
+       "تكون محصلة القوى ومحصلة العزوم كلتاهما صفرًا"
+      ],
+      "wrong": [
+       [
+        "only the net force is zero",
+        "تكون محصلة القوى فقط صفرًا"
+       ],
+       [
+        "only the net torque is zero",
+        "تكون محصلة العزوم فقط صفرًا"
+       ],
+       [
+        "it moves at constant velocity while turning faster",
+        "يتحرك بسرعة ثابتة بينما يدور أسرع فأسرع"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A 30 kg child sits 2 m from the pivot of a seesaw. How far from the pivot, on the other side, must a 40 kg child sit to balance it?",
+       "يجلس طفل كتلته 30 كغ على بعد 2 م من محور أرجوحة الميزان. على أي بعد من المحور في الجهة الأخرى يجب أن يجلس طفل كتلته 40 كغ لتتزن؟"
+      ],
+      "a": [
+       "1.5 m",
+       "1.5 م"
+      ],
+      "wrong": [
+       [
+        "2.67 m",
+        "2.67 م"
+       ],
+       [
+        "2 m",
+        "2 م"
+       ],
+       [
+        "1 m",
+        "1 م"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Where is the centre of mass of a uniform rod?",
+       "أين يقع مركز كتلة قضيب منتظم؟"
+      ],
+      "a": [
+       "at its midpoint",
+       "في منتصفه"
+      ],
+      "wrong": [
+       [
+        "at one end",
+        "عند أحد طرفيه"
+       ],
+       [
+        "one third of the way along",
+        "عند ثلث طوله"
+       ],
+       [
+        "outside the rod",
+        "خارج القضيب"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which arrangement makes an object most stable?",
+       "أي حالة تجعل الجسم أكثر استقرارًا؟"
+      ],
+      "a": [
+       "a low centre of mass and a wide base",
+       "مركز كتلة منخفض وقاعدة عريضة"
+      ],
+      "wrong": [
+       [
+        "a high centre of mass and a narrow base",
+        "مركز كتلة مرتفع وقاعدة ضيقة"
+       ],
+       [
+        "a high centre of mass and a wide base",
+        "مركز كتلة مرتفع وقاعدة عريضة"
+       ],
+       [
+        "a low centre of mass and a narrow base",
+        "مركز كتلة منخفض وقاعدة ضيقة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A wheel turns 2 revolutions every second. What is its angular velocity?",
+       "تدور عجلة دورتين في كل ثانية. ما سرعتها الزاوية؟"
+      ],
+      "a": [
+       "4π rad/s",
+       "4π راد/ث"
+      ],
+      "wrong": [
+       [
+        "2 rad/s",
+        "2 راد/ث"
+       ],
+       [
+        "π rad/s",
+        "π راد/ث"
+       ],
+       [
+        "0.5 rad/s",
+        "0.5 راد/ث"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "PHY.G12.ELEC.CHARGE": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "The charge on any object is always a whole-number multiple of…",
+       "شحنة أي جسم هي دائمًا مضاعف صحيح لـ…"
+      ],
+      "a": [
+       "the elementary charge, 1.6 × 10⁻¹⁹ C",
+       "الشحنة الأساسية 1.6 × 10⁻¹⁹ كولوم"
+      ],
+      "wrong": [
+       [
+        "1 C",
+        "1 كولوم"
+       ],
+       [
+        "9 × 10⁹ C",
+        "9 × 10⁹ كولوم"
+       ],
+       [
+        "the mass of an electron",
+        "كتلة الإلكترون"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "An object has a charge of -8 × 10⁻¹⁹ C. How many extra electrons does it have? (e = 1.6 × 10⁻¹⁹ C)",
+       "جسم شحنته -8 × 10⁻¹⁹ كولوم. كم إلكترونًا زائدًا يحمل؟ (e = 1.6 × 10⁻¹⁹ كولوم)"
+      ],
+      "a": [
+       "5",
+       "5"
+      ],
+      "wrong": [
+       [
+        "8",
+        "8"
+       ],
+       [
+        "2",
+        "2"
+       ],
+       [
+        "50",
+        "50"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Two identical metal spheres carry +6 μC and -2 μC. They touch and are then separated. What is the charge on each?",
+       "كرتان فلزيتان متماثلتان شحنتاهما +6 ميكروكولوم و-2 ميكروكولوم، تلامستا ثم فُصلتا. ما شحنة كل منهما؟"
+      ],
+      "a": [
+       "+2 μC",
+       "+2 ميكروكولوم"
+      ],
+      "wrong": [
+       [
+        "+4 μC",
+        "+4 ميكروكولوم"
+       ],
+       [
+        "+8 μC",
+        "+8 ميكروكولوم"
+       ],
+       [
+        "-2 μC",
+        "-2 ميكروكولوم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A material whose electrical resistance drops to zero below a certain temperature is called…",
+       "تُسمّى المادة التي تنعدم مقاومتها الكهربائية تحت درجة حرارة معينة…"
+      ],
+      "a": [
+       "a superconductor",
+       "موصلًا فائقًا"
+      ],
+      "wrong": [
+       [
+        "a semiconductor",
+        "شبه موصل"
+       ],
+       [
+        "an insulator",
+        "عازلًا"
+       ],
+       [
+        "an ordinary conductor",
+        "موصلًا عاديًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Silicon, used to make computer chips, is…",
+       "السيليكون المستخدم في صناعة رقائق الحاسوب هو…"
+      ],
+      "a": [
+       "a semiconductor",
+       "شبه موصل"
+      ],
+      "wrong": [
+       [
+        "a superconductor",
+        "موصل فائق"
+       ],
+       [
+        "a perfect insulator",
+        "عازل تام"
+       ],
+       [
+        "a metal",
+        "فلز"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A negatively charged rod is brought near, but does not touch, the knob of a neutral electroscope. The leaves…",
+       "قُرّب قضيب مشحون بشحنة سالبة من قرص كشاف كهربائي متعادل دون أن يلمسه. فإن الورقتين…"
+      ],
+      "a": [
+       "spread apart because charges separate in the electroscope",
+       "تنفرجان بسبب انفصال الشحنات في الكشاف"
+      ],
+      "wrong": [
+       [
+        "collapse together",
+        "تنطبقان"
+       ],
+       [
+        "do not move",
+        "لا تتحركان"
+       ],
+       [
+        "attract each other strongly",
+        "تتجاذبان بقوة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In a charged conductor at equilibrium, the excess charge is found…",
+       "في موصل مشحون في حالة اتزان، تتوزع الشحنة الزائدة…"
+      ],
+      "a": [
+       "on its outer surface",
+       "على سطحه الخارجي"
+      ],
+      "wrong": [
+       [
+        "at its centre",
+        "في مركزه"
+       ],
+       [
+        "evenly through its whole volume",
+        "بانتظام في حجمه كله"
+       ],
+       [
+        "only at its lowest point",
+        "عند أدنى نقطة فيه فقط"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "After charging by induction, the object has a charge that is…",
+       "بعد الشحن بالحث، تكون شحنة الجسم…"
+      ],
+      "a": [
+       "opposite to the charge of the inducing object",
+       "معاكسة لشحنة الجسم المؤثر"
+      ],
+      "wrong": [
+       [
+        "the same as the charge of the inducing object",
+        "مماثلة لشحنة الجسم المؤثر"
+       ],
+       [
+        "zero",
+        "صفرًا"
+       ],
+       [
+        "twice the charge of the inducing object",
+        "ضعف شحنة الجسم المؤثر"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "PHY.G12.ELEC.COULOMB": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Two charges of 1 μC each are 0.3 m apart. What force acts between them? (F = kq₁q₂/r², k = 9 × 10⁹ N·m²/C²)",
+       "شحنتان مقدار كل منهما 1 ميكروكولوم تفصل بينهما مسافة 0.3 م. ما القوة المتبادلة بينهما؟ (F = kq₁q₂/r²، k = 9 × 10⁹ نيوتن·م²/كولوم²)"
+      ],
+      "a": [
+       "0.1 N",
+       "0.1 نيوتن"
+      ],
+      "wrong": [
+       [
+        "0.03 N",
+        "0.03 نيوتن"
+       ],
+       [
+        "1 N",
+        "1 نيوتن"
+       ],
+       [
+        "0.01 N",
+        "0.01 نيوتن"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The distance between two point charges is tripled. The electric force between them becomes…",
+       "تضاعفت المسافة بين شحنتين نقطيتين ثلاث مرات. تصبح القوة الكهربائية بينهما…"
+      ],
+      "a": [
+       "one ninth as large",
+       "تُسع ما كانت عليه"
+      ],
+      "wrong": [
+       [
+        "one third as large",
+        "ثلث ما كانت عليه"
+       ],
+       [
+        "three times as large",
+        "ثلاثة أضعاف ما كانت عليه"
+       ],
+       [
+        "nine times as large",
+        "تسعة أضعاف ما كانت عليه"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "One of two point charges is doubled while the distance stays the same. The force between them…",
+       "تضاعفت إحدى شحنتين نقطيتين مع بقاء المسافة ثابتة. فإن القوة بينهما…"
+      ],
+      "a": [
+       "doubles",
+       "تتضاعف"
+      ],
+      "wrong": [
+       [
+        "becomes four times larger",
+        "تصبح أربعة أضعاف"
+       ],
+       [
+        "halves",
+        "تقل إلى النصف"
+       ],
+       [
+        "stays the same",
+        "تبقى ثابتة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the electric field 3 m from a point charge of 2 × 10⁻⁶ C? (E = kq/r², k = 9 × 10⁹ N·m²/C²)",
+       "ما شدة المجال الكهربائي على بعد 3 م من شحنة نقطية مقدارها 2 × 10⁻⁶ كولوم؟ (E = kq/r²، k = 9 × 10⁹ نيوتن·م²/كولوم²)"
+      ],
+      "a": [
+       "2000 N/C",
+       "2000 نيوتن/كولوم"
+      ],
+      "wrong": [
+       [
+        "6000 N/C",
+        "6000 نيوتن/كولوم"
+       ],
+       [
+        "18000 N/C",
+        "18000 نيوتن/كولوم"
+       ],
+       [
+        "200 N/C",
+        "200 نيوتن/كولوم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A charge of 3 × 10⁻⁶ C is placed in an electric field of 5000 N/C. What force acts on it? (F = qE)",
+       "وُضعت شحنة مقدارها 3 × 10⁻⁶ كولوم في مجال كهربائي شدته 5000 نيوتن/كولوم. ما القوة المؤثرة فيها؟ (F = qE)"
+      ],
+      "a": [
+       "0.015 N",
+       "0.015 نيوتن"
+      ],
+      "wrong": [
+       [
+        "0.15 N",
+        "0.15 نيوتن"
+       ],
+       [
+        "1.5 N",
+        "1.5 نيوتن"
+       ],
+       [
+        "6 × 10⁻¹⁰ N",
+        "6 × 10⁻¹⁰ نيوتن"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Between two large, oppositely charged parallel plates, the electric field is…",
+       "بين لوحين متوازيين كبيرين مشحونين بشحنتين مختلفتين، يكون المجال الكهربائي…"
+      ],
+      "a": [
+       "uniform",
+       "منتظمًا"
+      ],
+      "wrong": [
+       [
+        "zero",
+        "صفرًا"
+       ],
+       [
+        "strongest at the centre of each plate only",
+        "أقوى ما يكون في مركز كل لوح فقط"
+       ],
+       [
+        "circular around the plates",
+        "دائريًا حول اللوحين"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The uniform field between two plates 0.02 m apart is 500 N/C. What is the potential difference between them? (ΔV = Ed)",
+       "شدة المجال المنتظم بين لوحين المسافة بينهما 0.02 م تساوي 500 نيوتن/كولوم. ما فرق الجهد بينهما؟ (ΔV = Ed)"
+      ],
+      "a": [
+       "10 V",
+       "10 فولت"
+      ],
+      "wrong": [
+       [
+        "25000 V",
+        "25000 فولت"
+       ],
+       [
+        "1000 V",
+        "1000 فولت"
+       ],
+       [
+        "4 × 10⁻⁵ V",
+        "4 × 10⁻⁵ فولت"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Coulomb's law and Newton's law of universal gravitation are alike because both forces…",
+       "يتشابه قانون كولوم وقانون نيوتن للجذب العام في أن كلتا القوتين…"
+      ],
+      "a": [
+       "vary inversely with the square of the distance",
+       "تتناسب عكسيًا مع مربع المسافة"
+      ],
+      "wrong": [
+       [
+        "are always attractive",
+        "تجاذبية دائمًا"
+       ],
+       [
+        "depend on the masses of the objects",
+        "تعتمد على كتلتي الجسمين"
+       ],
+       [
+        "vary inversely with the distance",
+        "تتناسب عكسيًا مع المسافة"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "PHY.G12.OPTICS.MIRRORS_LENSES": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "A concave mirror has a focal length of 10 cm. An object is 15 cm in front of it. Where is the image? (1/f = 1/dₒ + 1/dᵢ)",
+       "مرآة مقعرة بُعدها البؤري 10 سم، وُضع جسم على بعد 15 سم أمامها. أين تتكوّن الصورة؟ (1/f = 1/dₒ + 1/dᵢ)"
+      ],
+      "a": [
+       "30 cm",
+       "30 سم"
+      ],
+      "wrong": [
+       [
+        "6 cm",
+        "6 سم"
+       ],
+       [
+        "5 cm",
+        "5 سم"
+       ],
+       [
+        "25 cm",
+        "25 سم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "An object 15 cm from a mirror forms a real image 30 cm from it. What is the magnification? (m = -dᵢ/dₒ)",
+       "جسم على بعد 15 سم من مرآة تكوّنت له صورة حقيقية على بعد 30 سم منها. ما التكبير؟ (m = -dᵢ/dₒ)"
+      ],
+      "a": [
+       "-2",
+       "-2"
+      ],
+      "wrong": [
+       [
+        "2",
+        "2"
+       ],
+       [
+        "-0.5",
+        "-0.5"
+       ],
+       [
+        "0.5",
+        "0.5"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "An object is placed between a concave mirror and its focal point. The image is…",
+       "وُضع جسم بين مرآة مقعرة وبؤرتها. تكون الصورة…"
+      ],
+      "a": [
+       "virtual, upright and enlarged",
+       "تخيلية ومعتدلة ومكبّرة"
+      ],
+      "wrong": [
+       [
+        "real, inverted and smaller",
+        "حقيقية ومقلوبة ومصغّرة"
+       ],
+       [
+        "real, inverted and enlarged",
+        "حقيقية ومقلوبة ومكبّرة"
+       ],
+       [
+        "real, upright and the same size",
+        "حقيقية ومعتدلة ومساوية للجسم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "An object is 40 cm from a converging lens of focal length 20 cm. Where is the image?",
+       "جسم على بعد 40 سم من عدسة محدبة بُعدها البؤري 20 سم. أين تتكوّن الصورة؟"
+      ],
+      "a": [
+       "40 cm",
+       "40 سم"
+      ],
+      "wrong": [
+       [
+        "20 cm",
+        "20 سم"
+       ],
+       [
+        "13.3 cm",
+        "13.3 سم"
+       ],
+       [
+        "60 cm",
+        "60 سم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "An object is placed exactly at the focal point of a converging lens. What happens?",
+       "وُضع جسم في بؤرة عدسة محدبة تمامًا. ماذا يحدث؟"
+      ],
+      "a": [
+       "no image forms because the refracted rays are parallel",
+       "لا تتكوّن صورة لأن الأشعة المنكسرة تخرج متوازية"
+      ],
+      "wrong": [
+       [
+        "a real image forms at twice the focal length",
+        "تتكوّن صورة حقيقية على بعد ضعف البعد البؤري"
+       ],
+       [
+        "a virtual image forms at the focal point",
+        "تتكوّن صورة تخيلية في البؤرة"
+       ],
+       [
+        "the image forms on the lens itself",
+        "تتكوّن الصورة على العدسة نفسها"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A diverging lens has a focal length of -15 cm. An object is 30 cm from it. Where is the image?",
+       "عدسة مقعرة بُعدها البؤري -15 سم، وُضع جسم على بعد 30 سم منها. أين تتكوّن الصورة؟"
+      ],
+      "a": [
+       "-10 cm",
+       "-10 سم"
+      ],
+      "wrong": [
+       [
+        "-30 cm",
+        "-30 سم"
+       ],
+       [
+        "+10 cm",
+        "+10 سم"
+       ],
+       [
+        "+30 cm",
+        "+30 سم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A lens has a focal length of 0.5 m. What is its power? (P = 1/f)",
+       "عدسة بُعدها البؤري 0.5 م. ما قوتها؟ (P = 1/f)"
+      ],
+      "a": [
+       "2 dioptres",
+       "2 ديوبتر"
+      ],
+      "wrong": [
+       [
+        "0.5 dioptres",
+        "0.5 ديوبتر"
+       ],
+       [
+        "5 dioptres",
+        "5 ديوبتر"
+       ],
+       [
+        "50 dioptres",
+        "50 ديوبتر"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A convex mirror always forms an image that is…",
+       "تكوّن المرآة المحدبة دائمًا صورة…"
+      ],
+      "a": [
+       "virtual, upright and smaller",
+       "تخيلية ومعتدلة ومصغّرة"
+      ],
+      "wrong": [
+       [
+        "real, inverted and smaller",
+        "حقيقية ومقلوبة ومصغّرة"
+       ],
+       [
+        "virtual, inverted and larger",
+        "تخيلية ومقلوبة ومكبّرة"
+       ],
+       [
+        "real, upright and larger",
+        "حقيقية ومعتدلة ومكبّرة"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "PHY.G12.OPTICS.WAVE_NATURE": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "The spreading of light as it passes the edge of an obstacle or through a narrow slit is called…",
+       "يُسمّى انتشار الضوء عند مروره بحافة عائق أو خلال شق ضيق…"
+      ],
+      "a": [
+       "diffraction",
+       "الحيود"
+      ],
+      "wrong": [
+       [
+        "refraction",
+        "الانكسار"
+       ],
+       [
+        "reflection",
+        "الانعكاس"
+       ],
+       [
+        "polarisation",
+        "الاستقطاب"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In Young's double-slit experiment, the bright fringes are caused by…",
+       "في تجربة يونغ ذات الشقين، تنتج الهُدب المضيئة عن…"
+      ],
+      "a": [
+       "constructive interference",
+       "التداخل البنّاء"
+      ],
+      "wrong": [
+       [
+        "destructive interference",
+        "التداخل الهدّام"
+       ],
+       [
+        "total internal reflection",
+        "الانعكاس الكلي الداخلي"
+       ],
+       [
+        "dispersion",
+        "التشتت اللوني"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Light of wavelength 600 nm passes through two slits 0.2 mm apart onto a screen 1 m away. What is the spacing between bright fringes? (x = λL/d)",
+       "يمر ضوء طوله الموجي 600 نانومتر خلال شقين المسافة بينهما 0.2 مم ويسقط على شاشة تبعد 1 م. ما المسافة بين هدبتين مضيئتين متتاليتين؟ (x = λL/d)"
+      ],
+      "a": [
+       "3 mm",
+       "3 مم"
+      ],
+      "wrong": [
+       [
+        "0.3 mm",
+        "0.3 مم"
+       ],
+       [
+        "30 mm",
+        "30 مم"
+       ],
+       [
+        "1.2 mm",
+        "1.2 مم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The fact that light can be polarised shows that light is…",
+       "قابلية الضوء للاستقطاب تُبيّن أن الضوء…"
+      ],
+      "a": [
+       "a transverse wave",
+       "موجة مستعرضة"
+      ],
+      "wrong": [
+       [
+        "a longitudinal wave",
+        "موجة طولية"
+       ],
+       [
+        "a stream of particles only",
+        "سيل من الجسيمات فقط"
+       ],
+       [
+        "a mechanical wave",
+        "موجة ميكانيكية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which colour of visible light has the longest wavelength?",
+       "أي ألوان الضوء المرئي له أطول طول موجي؟"
+      ],
+      "a": [
+       "red",
+       "الأحمر"
+      ],
+      "wrong": [
+       [
+        "violet",
+        "البنفسجي"
+       ],
+       [
+        "blue",
+        "الأزرق"
+       ],
+       [
+        "green",
+        "الأخضر"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the frequency of light with a wavelength of 6 × 10⁻⁷ m? (f = c/λ, c = 3 × 10⁸ m/s)",
+       "ما تردد ضوء طوله الموجي 6 × 10⁻⁷ م؟ (f = c/λ، c = 3 × 10⁸ م/ث)"
+      ],
+      "a": [
+       "5 × 10¹⁴ Hz",
+       "5 × 10¹⁴ هرتز"
+      ],
+      "wrong": [
+       [
+        "1.8 × 10² Hz",
+        "1.8 × 10² هرتز"
+       ],
+       [
+        "2 × 10⁻¹⁵ Hz",
+        "2 × 10⁻¹⁵ هرتز"
+       ],
+       [
+        "5 × 10¹⁵ Hz",
+        "5 × 10¹⁵ هرتز"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The colours seen in a soap bubble are caused by…",
+       "تنتج الألوان التي تُرى في فقاعة الصابون عن…"
+      ],
+      "a": [
+       "interference of light reflected from the two surfaces of the film",
+       "تداخل الضوء المنعكس عن سطحي الغشاء"
+      ],
+      "wrong": [
+       [
+        "dyes in the soap",
+        "أصباغ في الصابون"
+       ],
+       [
+        "refraction in a prism",
+        "الانكسار في منشور"
+       ],
+       [
+        "absorption of all colours",
+        "امتصاص جميع الألوان"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Light from a galaxy moving away from Earth is shifted toward…",
+       "يُزاح ضوء مجرة تبتعد عن الأرض نحو…"
+      ],
+      "a": [
+       "longer wavelengths (red shift)",
+       "الأطوال الموجية الأطول (الانزياح نحو الأحمر)"
+      ],
+      "wrong": [
+       [
+        "shorter wavelengths (blue shift)",
+        "الأطوال الموجية الأقصر (الانزياح نحو الأزرق)"
+       ],
+       [
+        "no change in wavelength",
+        "دون تغيير في الطول الموجي"
+       ],
+       [
+        "sound frequencies",
+        "ترددات صوتية"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "PHY.G12.THERMO.THERMAL_ENERGY": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "How much heat is needed to warm 2 kg of water by 10 K? (Q = mcΔT, c = 4180 J/(kg·K))",
+       "ما كمية الحرارة اللازمة لرفع درجة حرارة 2 كغ من الماء بمقدار 10 كلفن؟ (Q = mcΔT، c = 4180 جول/(كغ·كلفن))"
+      ],
+      "a": [
+       "83600 J",
+       "83600 جول"
+      ],
+      "wrong": [
+       [
+        "8360 J",
+        "8360 جول"
+       ],
+       [
+        "41800 J",
+        "41800 جول"
+       ],
+       [
+        "836000 J",
+        "836000 جول"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is 27 °C in kelvin?",
+       "ما قيمة 27 °س بالكلفن؟"
+      ],
+      "a": [
+       "300 K",
+       "300 كلفن"
+      ],
+      "wrong": [
+       [
+        "246 K",
+        "246 كلفن"
+       ],
+       [
+        "27 K",
+        "27 كلفن"
+       ],
+       [
+        "327 K",
+        "327 كلفن"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Absolute zero (0 K) is approximately…",
+       "الصفر المطلق (0 كلفن) يساوي تقريبًا…"
+      ],
+      "a": [
+       "-273 °C",
+       "-273 °س"
+      ],
+      "wrong": [
+       [
+        "0 °C",
+        "0 °س"
+       ],
+       [
+        "-100 °C",
+        "-100 °س"
+       ],
+       [
+        "273 °C",
+        "273 °س"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Heat moving through a metal spoon from its hot end to its cold end is an example of…",
+       "انتقال الحرارة في ملعقة فلزية من طرفها الساخن إلى طرفها البارد مثال على…"
+      ],
+      "a": [
+       "conduction",
+       "التوصيل"
+      ],
+      "wrong": [
+       [
+        "convection",
+        "الحمل"
+       ],
+       [
+        "radiation",
+        "الإشعاع"
+       ],
+       [
+        "evaporation",
+        "التبخر"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Energy from the Sun reaches Earth by…",
+       "تصل الطاقة من الشمس إلى الأرض بواسطة…"
+      ],
+      "a": [
+       "radiation",
+       "الإشعاع"
+      ],
+      "wrong": [
+       [
+        "conduction",
+        "التوصيل"
+       ],
+       [
+        "convection",
+        "الحمل"
+       ],
+       [
+        "evaporation",
+        "التبخر"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "While ice is melting at 0 °C, its temperature…",
+       "أثناء انصهار الجليد عند 0 °س، فإن درجة حرارته…"
+      ],
+      "a": [
+       "stays constant as it absorbs latent heat",
+       "تبقى ثابتة بينما يمتص حرارة كامنة"
+      ],
+      "wrong": [
+       [
+        "rises steadily",
+        "ترتفع بانتظام"
+       ],
+       [
+        "falls",
+        "تنخفض"
+       ],
+       [
+        "doubles",
+        "تتضاعف"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How much heat is needed to melt 0.5 kg of ice at 0 °C? (L = 3.34 × 10⁵ J/kg)",
+       "ما كمية الحرارة اللازمة لصهر 0.5 كغ من الجليد عند 0 °س؟ (L = 3.34 × 10⁵ جول/كغ)"
+      ],
+      "a": [
+       "1.67 × 10⁵ J",
+       "1.67 × 10⁵ جول"
+      ],
+      "wrong": [
+       [
+        "6.68 × 10⁵ J",
+        "6.68 × 10⁵ جول"
+       ],
+       [
+        "3.34 × 10⁵ J",
+        "3.34 × 10⁵ جول"
+       ],
+       [
+        "1.67 × 10³ J",
+        "1.67 × 10³ جول"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Two objects in contact are in thermal equilibrium when they have the same…",
+       "يكون جسمان متلامسان في حالة اتزان حراري عندما يتساويان في…"
+      ],
+      "a": [
+       "temperature",
+       "درجة الحرارة"
+      ],
+      "wrong": [
+       [
+        "mass",
+        "الكتلة"
+       ],
+       [
+        "thermal energy",
+        "الطاقة الحرارية"
+       ],
+       [
+        "specific heat",
+        "الحرارة النوعية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A gas absorbs 500 J of heat and does 200 J of work. What is the change in its internal energy? (ΔU = Q - W)",
+       "يمتص غاز 500 جول من الحرارة ويبذل شغلًا مقداره 200 جول. ما التغير في طاقته الداخلية؟ (ΔU = Q - W)"
+      ],
+      "a": [
+       "300 J",
+       "300 جول"
+      ],
+      "wrong": [
+       [
+        "700 J",
+        "700 جول"
+       ],
+       [
+        "-300 J",
+        "-300 جول"
+       ],
+       [
+        "500 J",
+        "500 جول"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "PHY.G12.THERMO.FLUIDS": [
+   {
+    "kind": "calc",
+    "fn": "pressure",
+    "n": 6
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "What is the water pressure at a depth of 10 m, not counting air pressure? (P = ρgh, ρ = 1000 kg/m³, g = 9.8 m/s²)",
+       "ما ضغط الماء على عمق 10 م دون احتساب الضغط الجوي؟ (P = ρgh، ρ = 1000 كغ/م³، g = 9.8 م/ث²)"
+      ],
+      "a": [
+       "98000 Pa",
+       "98000 باسكال"
+      ],
+      "wrong": [
+       [
+        "9800 Pa",
+        "9800 باسكال"
+       ],
+       [
+        "10000 Pa",
+        "10000 باسكال"
+       ],
+       [
+        "980000 Pa",
+        "980000 باسكال"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "According to Archimedes' principle, the buoyant force on an object equals…",
+       "وفق مبدأ أرخميدس، قوة الطفو المؤثرة في جسم تساوي…"
+      ],
+      "a": [
+       "the weight of the fluid it displaces",
+       "وزن المائع المُزاح"
+      ],
+      "wrong": [
+       [
+        "the weight of the object",
+        "وزن الجسم"
+       ],
+       [
+        "the volume of the object",
+        "حجم الجسم"
+       ],
+       [
+        "the mass of the object",
+        "كتلة الجسم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In a hydraulic lift, a 100 N force acts on a 0.01 m² piston. What force acts on the 0.5 m² piston?",
+       "في رافعة هيدروليكية، تؤثر قوة 100 نيوتن في مكبس مساحته 0.01 م². ما القوة المؤثرة في المكبس الذي مساحته 0.5 م²؟"
+      ],
+      "a": [
+       "5000 N",
+       "5000 نيوتن"
+      ],
+      "wrong": [
+       [
+        "2 N",
+        "2 نيوتن"
+       ],
+       [
+        "100 N",
+        "100 نيوتن"
+       ],
+       [
+        "50 N",
+        "50 نيوتن"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A 0.002 m³ block is fully under water. What buoyant force acts on it? (ρ = 1000 kg/m³, g = 9.8 m/s²)",
+       "قطعة حجمها 0.002 م³ مغمورة كليًا في الماء. ما قوة الطفو المؤثرة فيها؟ (ρ = 1000 كغ/م³، g = 9.8 م/ث²)"
+      ],
+      "a": [
+       "19.6 N",
+       "19.6 نيوتن"
+      ],
+      "wrong": [
+       [
+        "2 N",
+        "2 نيوتن"
+       ],
+       [
+        "196 N",
+        "196 نيوتن"
+       ],
+       [
+        "0.0196 N",
+        "0.0196 نيوتن"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "An object floats in a fluid when its average density is…",
+       "يطفو جسم في مائع عندما تكون كثافته المتوسطة…"
+      ],
+      "a": [
+       "less than the density of the fluid",
+       "أقل من كثافة المائع"
+      ],
+      "wrong": [
+       [
+        "greater than the density of the fluid",
+        "أكبر من كثافة المائع"
+       ],
+       [
+        "exactly twice the density of the fluid",
+        "ضعف كثافة المائع تمامًا"
+       ],
+       [
+        "greater than 1000 kg/m³ in any fluid",
+        "أكبر من 1000 كغ/م³ في أي مائع"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "According to Bernoulli's principle, where a fluid flows faster its pressure is…",
+       "وفق مبدأ برنولي، حيث يتدفق المائع بسرعة أكبر يكون ضغطه…"
+      ],
+      "a": [
+       "lower",
+       "أقل"
+      ],
+      "wrong": [
+       [
+        "higher",
+        "أكبر"
+       ],
+       [
+        "the same as where it flows slowly",
+        "مساويًا لضغطه حيث يتدفق ببطء"
+       ],
+       [
+        "always zero",
+        "صفرًا دائمًا"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

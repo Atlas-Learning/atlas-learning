@@ -1,0 +1,7773 @@
+{
+ "_note": "Banque Arts K-12 (arts visuels et musique, intégrés comme dans le programme du ministère de l'Éducation des Émirats ; décision du 2026-12-13). Partie savoirs seulement (ce qu'une question peut vérifier), pas la pratique. Rédigée par l'IA à partir de connaissances générales, sans expert humain ; le dataset GCC n'a pas d'unités pour les arts, d'où les keywords_ar. Arabe PROVISOIRE : à valider par le linguiste. Toute correction se fait ici, puis scripts/seed_subject.py --subject ART crée les nouvelles versions.",
+ "subject": {
+  "code": "ART",
+  "name_en": "Arts (Visual Arts and Music)",
+  "name_ar": "الفنون (الفنون البصرية والموسيقى)"
+ },
+ "competencies": [
+  {
+   "code": "ART.K.COLOUR.NAMES",
+   "grade": 0,
+   "term": 1,
+   "level": 1,
+   "domain": "colour",
+   "label_en": "Name the colours of familiar things",
+   "label_ar": "تسمية ألوان الأشياء المألوفة",
+   "keywords_ar": [
+    "الألوان",
+    "أسماء الألوان",
+    "ألوان من حولنا"
+   ]
+  },
+  {
+   "code": "ART.K.ELEMENTS.LINES",
+   "grade": 0,
+   "term": 2,
+   "level": 1,
+   "domain": "elements_of_art",
+   "label_en": "Recognise kinds of lines and basic shapes",
+   "label_ar": "التعرّف على أنواع الخطوط والأشكال الأساسية",
+   "keywords_ar": [
+    "الخطوط",
+    "الأشكال",
+    "خطوط مستقيمة ومنحنية"
+   ]
+  },
+  {
+   "code": "ART.K.MUSIC.SOUNDS",
+   "grade": 0,
+   "term": 3,
+   "level": 1,
+   "domain": "music_theory",
+   "label_en": "Tell loud sounds from soft sounds",
+   "label_ar": "التمييز بين الأصوات القوية والأصوات الهادئة",
+   "keywords_ar": [
+    "الأصوات من حولنا",
+    "الصوت القوي والصوت الهادئ",
+    "الاستماع إلى الأصوات"
+   ]
+  },
+  {
+   "code": "ART.G1.COLOUR.PRIMARY",
+   "grade": 1,
+   "term": 1,
+   "level": 1,
+   "domain": "colour",
+   "label_en": "Know primary and secondary colours and mix them",
+   "label_ar": "معرفة الألوان الأساسية والثانوية ومزجها",
+   "keywords_ar": [
+    "الألوان الأساسية",
+    "الألوان الثانوية",
+    "خلط الألوان"
+   ]
+  },
+  {
+   "code": "ART.G1.MATERIALS.TOOLS",
+   "grade": 1,
+   "term": 2,
+   "level": 1,
+   "domain": "materials",
+   "label_en": "Name art tools and materials and how to use them",
+   "label_ar": "تسمية أدوات الفن وخاماته وطريقة استخدامها",
+   "keywords_ar": [
+    "أدوات الرسم",
+    "الخامات الفنية",
+    "أدوات التلوين"
+   ]
+  },
+  {
+   "code": "ART.G1.MUSIC.PLAYING",
+   "grade": 1,
+   "term": 3,
+   "level": 1,
+   "domain": "instruments",
+   "label_en": "Know how instruments are played: hitting, blowing or strings",
+   "label_ar": "معرفة طرق العزف على الآلات: بالطرق أو بالنفخ أو بالأوتار",
+   "keywords_ar": [
+    "الآلات الموسيقية",
+    "أصوات الآلات",
+    "العزف على الآلات"
+   ]
+  },
+  {
+   "code": "ART.G2.COLOUR.WARM_COOL",
+   "grade": 2,
+   "term": 1,
+   "level": 1,
+   "domain": "colour",
+   "label_en": "Sort warm and cool colours",
+   "label_ar": "تصنيف الألوان الدافئة والباردة",
+   "keywords_ar": [
+    "الألوان الدافئة",
+    "الألوان الباردة",
+    "الألوان والمشاعر"
+   ]
+  },
+  {
+   "code": "ART.G2.ELEMENTS.SHAPES",
+   "grade": 2,
+   "term": 2,
+   "level": 1,
+   "domain": "elements_of_art",
+   "label_en": "Tell geometric from organic shapes, and flat shapes from forms",
+   "label_ar": "التمييز بين الأشكال الهندسية والعضوية، وبين الشكل المسطح والمجسّم",
+   "keywords_ar": [
+    "الأشكال الهندسية",
+    "الأشكال العضوية",
+    "الشكل والمجسّم"
+   ]
+  },
+  {
+   "code": "ART.G2.MUSIC.BEATS",
+   "grade": 2,
+   "term": 3,
+   "level": 2,
+   "domain": "music_theory",
+   "label_en": "Count the beats of whole, half and quarter notes",
+   "label_ar": "عدّ أزمنة المستديرة والبيضاء والسوداء",
+   "keywords_ar": [
+    "النبض والإيقاع",
+    "الأزمنة الموسيقية",
+    "المستديرة والبيضاء والسوداء"
+   ]
+  },
+  {
+   "code": "ART.G3.COLOUR.WHEEL",
+   "grade": 3,
+   "term": 1,
+   "level": 2,
+   "domain": "colour",
+   "label_en": "Use the colour wheel: tertiary and complementary colours",
+   "label_ar": "استخدام دائرة الألوان: الألوان الثالثية والمتكاملة",
+   "keywords_ar": [
+    "دائرة الألوان",
+    "الألوان المتكاملة",
+    "الألوان الثالثية"
+   ]
+  },
+  {
+   "code": "ART.G3.ELEMENTS.TEXTURE",
+   "grade": 3,
+   "term": 2,
+   "level": 1,
+   "domain": "elements_of_art",
+   "label_en": "Describe real and implied texture",
+   "label_ar": "وصف الملمس الحقيقي والملمس الإيهامي",
+   "keywords_ar": [
+    "الملمس",
+    "الملمس الحقيقي والإيهامي",
+    "عناصر الفن"
+   ]
+  },
+  {
+   "code": "ART.G3.MUSIC.STAFF",
+   "grade": 3,
+   "term": 3,
+   "level": 2,
+   "domain": "music_theory",
+   "label_en": "Read the staff and name notes in the treble clef",
+   "label_ar": "قراءة المدرج الموسيقي وتسمية النغمات بمفتاح صول",
+   "keywords_ar": [
+    "المدرج الموسيقي",
+    "مفتاح صول",
+    "أسماء النغمات"
+   ]
+  },
+  {
+   "code": "ART.G4.COLOUR.VALUE",
+   "grade": 4,
+   "term": 1,
+   "level": 2,
+   "domain": "colour",
+   "label_en": "Make tints and shades and understand colour value",
+   "label_ar": "صنع الدرجات الفاتحة والغامقة وفهم القيمة اللونية",
+   "keywords_ar": [
+    "القيمة اللونية",
+    "التفتيح والتغميق",
+    "التدرج اللوني"
+   ]
+  },
+  {
+   "code": "ART.G4.HERITAGE.CRAFTS",
+   "grade": 4,
+   "term": 2,
+   "level": 1,
+   "domain": "emirati_heritage",
+   "label_en": "Know traditional Emirati crafts: Al Sadu, Al Talli, palm-leaf weaving, pottery",
+   "label_ar": "معرفة الحرف الإماراتية التقليدية: السدو والتلي وسفّ الخوص والفخار",
+   "keywords_ar": [
+    "الحرف التقليدية",
+    "التراث الإماراتي",
+    "السدو",
+    "سفّ الخوص"
+   ]
+  },
+  {
+   "code": "ART.G4.MUSIC.NOTE_VALUES",
+   "grade": 4,
+   "term": 3,
+   "level": 2,
+   "domain": "music_theory",
+   "label_en": "Count eighth notes, dotted notes and rests",
+   "label_ar": "عدّ أزمنة ذات السن والعلامات المنقوطة والسكتات",
+   "keywords_ar": [
+    "الأزمنة الموسيقية",
+    "السكتات",
+    "العلامة المنقوطة"
+   ]
+  },
+  {
+   "code": "ART.G5.ISLAMIC.PATTERNS",
+   "grade": 5,
+   "term": 1,
+   "level": 2,
+   "domain": "islamic_art",
+   "label_en": "Recognise geometric and plant (arabesque) patterns in Islamic art",
+   "label_ar": "التعرّف على الزخارف الهندسية والنباتية (الأرابيسك) في الفن الإسلامي",
+   "keywords_ar": [
+    "الزخرفة الإسلامية",
+    "الزخارف الهندسية",
+    "الزخرفة النباتية",
+    "التماثل والتكرار"
+   ]
+  },
+  {
+   "code": "ART.G5.ELEMENTS.SPACE",
+   "grade": 5,
+   "term": 2,
+   "level": 2,
+   "domain": "elements_of_art",
+   "label_en": "Show space and depth: foreground, background, overlapping",
+   "label_ar": "إظهار الفراغ والعمق: المقدمة والخلفية والتداخل",
+   "keywords_ar": [
+    "الفراغ",
+    "العمق في الرسم",
+    "المقدمة والخلفية"
+   ]
+  },
+  {
+   "code": "ART.G5.MUSIC.ARABIC_INSTRUMENTS",
+   "grade": 5,
+   "term": 3,
+   "level": 2,
+   "domain": "instruments",
+   "label_en": "Know Arabic instruments and their families",
+   "label_ar": "معرفة الآلات الموسيقية العربية وعائلاتها",
+   "keywords_ar": [
+    "الآلات الموسيقية العربية",
+    "العود والقانون",
+    "الناي والرق"
+   ]
+  },
+  {
+   "code": "ART.G6.DESIGN.PRINCIPLES",
+   "grade": 6,
+   "term": 1,
+   "level": 2,
+   "domain": "principles_of_design",
+   "label_en": "Recognise the principles of design",
+   "label_ar": "التعرّف على أسس التصميم",
+   "keywords_ar": [
+    "أسس التصميم",
+    "التوازن والإيقاع",
+    "الوحدة والتباين"
+   ]
+  },
+  {
+   "code": "ART.G6.ISLAMIC.CALLIGRAPHY",
+   "grade": 6,
+   "term": 2,
+   "level": 2,
+   "domain": "islamic_art",
+   "label_en": "Identify Arabic calligraphy scripts and tools",
+   "label_ar": "التعرّف على أنواع الخط العربي وأدواته",
+   "keywords_ar": [
+    "الخط العربي",
+    "الخط الكوفي",
+    "خط النسخ",
+    "خط الثلث"
+   ]
+  },
+  {
+   "code": "ART.G6.MUSIC.TIME_SIGNATURES",
+   "grade": 6,
+   "term": 3,
+   "level": 2,
+   "domain": "music_theory",
+   "label_en": "Read time signatures and count beats in a bar",
+   "label_ar": "قراءة الميزان الموسيقي وعدّ الأزمنة في المازورة",
+   "keywords_ar": [
+    "الميزان الموسيقي",
+    "المازورة",
+    "الأزمنة الموسيقية"
+   ]
+  },
+  {
+   "code": "ART.G7.PERSPECTIVE.LINEAR",
+   "grade": 7,
+   "term": 1,
+   "level": 2,
+   "domain": "perspective",
+   "label_en": "Use linear and atmospheric perspective",
+   "label_ar": "استخدام المنظور الخطي والمنظور الجوي",
+   "keywords_ar": [
+    "المنظور",
+    "خط الأفق",
+    "نقطة التلاشي"
+   ]
+  },
+  {
+   "code": "ART.G7.MUSIC.DYNAMICS_TEMPO",
+   "grade": 7,
+   "term": 2,
+   "level": 2,
+   "domain": "music_theory",
+   "label_en": "Know Italian terms for dynamics and tempo",
+   "label_ar": "معرفة المصطلحات الإيطالية لشدة الصوت وسرعة الأداء",
+   "keywords_ar": [
+    "شدة الصوت",
+    "سرعة الأداء",
+    "المصطلحات الموسيقية"
+   ]
+  },
+  {
+   "code": "ART.G7.HERITAGE.FOLK_ARTS",
+   "grade": 7,
+   "term": 3,
+   "level": 2,
+   "domain": "music_heritage",
+   "label_en": "Know Emirati traditional performing arts",
+   "label_ar": "معرفة الفنون الشعبية الأدائية الإماراتية",
+   "keywords_ar": [
+    "الفنون الشعبية الإماراتية",
+    "العيالة",
+    "التغرودة",
+    "الرزفة"
+   ]
+  },
+  {
+   "code": "ART.G8.HISTORY.MOVEMENTS",
+   "grade": 8,
+   "term": 1,
+   "level": 2,
+   "domain": "art_history",
+   "label_en": "Match artists and artworks to art movements",
+   "label_ar": "ربط الفنانين والأعمال الفنية بالحركات الفنية",
+   "keywords_ar": [
+    "المدارس الفنية",
+    "تاريخ الفن",
+    "عصر النهضة",
+    "الانطباعية"
+   ]
+  },
+  {
+   "code": "ART.G8.MUSIC.ORCHESTRA",
+   "grade": 8,
+   "term": 2,
+   "level": 2,
+   "domain": "instruments",
+   "label_en": "Classify orchestral instruments into families",
+   "label_ar": "تصنيف آلات الأوركسترا إلى عائلاتها",
+   "keywords_ar": [
+    "الأوركسترا",
+    "عائلات الآلات الموسيقية",
+    "آلات النفخ والوتريات"
+   ]
+  },
+  {
+   "code": "ART.G8.COLOUR.SCHEMES",
+   "grade": 8,
+   "term": 3,
+   "level": 3,
+   "domain": "colour",
+   "label_en": "Plan colour schemes: monochromatic, analogous, complementary, triadic",
+   "label_ar": "تخطيط المجموعات اللونية: الأحادية والمتجاورة والمتكاملة والثلاثية",
+   "keywords_ar": [
+    "المجموعات اللونية",
+    "الانسجام اللوني",
+    "الألوان المتجاورة"
+   ]
+  },
+  {
+   "code": "ART.G9.MEDIA.TECHNIQUES",
+   "grade": 9,
+   "term": 1,
+   "level": 2,
+   "domain": "materials",
+   "label_en": "Know art media and techniques",
+   "label_ar": "معرفة الخامات والتقنيات الفنية",
+   "keywords_ar": [
+    "الخامات والتقنيات",
+    "الألوان المائية والزيتية",
+    "النحت والخزف"
+   ]
+  },
+  {
+   "code": "ART.G9.MUSIC.SCALES",
+   "grade": 9,
+   "term": 2,
+   "level": 3,
+   "domain": "music_theory",
+   "label_en": "Build major scales: tones, semitones and accidentals",
+   "label_ar": "بناء السلالم الكبيرة: الأبعاد الكاملة والنصفية وعلامات التحويل",
+   "keywords_ar": [
+    "السلم الموسيقي",
+    "البعد الكامل ونصف البعد",
+    "علامات التحويل"
+   ]
+  },
+  {
+   "code": "ART.G9.ISLAMIC.ARCHITECTURE",
+   "grade": 9,
+   "term": 3,
+   "level": 2,
+   "domain": "islamic_art",
+   "label_en": "Identify features of Islamic architecture",
+   "label_ar": "التعرّف على عناصر العمارة الإسلامية",
+   "keywords_ar": [
+    "العمارة الإسلامية",
+    "عناصر المسجد",
+    "المشربية والمقرنصات"
+   ]
+  },
+  {
+   "code": "ART.G10.HISTORY.MODERN",
+   "grade": 10,
+   "term": 1,
+   "level": 3,
+   "domain": "art_history",
+   "label_en": "Know modern art movements of the 20th century",
+   "label_ar": "معرفة حركات الفن الحديث في القرن العشرين",
+   "keywords_ar": [
+    "الفن الحديث",
+    "التعبيرية",
+    "الفن التجريدي",
+    "المدارس الفنية الحديثة"
+   ]
+  },
+  {
+   "code": "ART.G10.MUSIC.MAQAM",
+   "grade": 10,
+   "term": 2,
+   "level": 3,
+   "domain": "music_heritage",
+   "label_en": "Understand maqam, iqa' and the Arabic takht ensemble",
+   "label_ar": "فهم المقامات والإيقاعات العربية وفرقة التخت",
+   "keywords_ar": [
+    "المقامات العربية",
+    "الإيقاعات العربية",
+    "التخت الشرقي"
+   ]
+  },
+  {
+   "code": "ART.G10.DESIGN.COMPOSITION",
+   "grade": 10,
+   "term": 3,
+   "level": 3,
+   "domain": "principles_of_design",
+   "label_en": "Plan a composition: rule of thirds, focal point, leading lines",
+   "label_ar": "تخطيط التكوين: قاعدة الأثلاث ومركز الاهتمام والخطوط الموجِّهة",
+   "keywords_ar": [
+    "التكوين الفني",
+    "مركز الاهتمام",
+    "قاعدة الأثلاث"
+   ]
+  },
+  {
+   "code": "ART.G11.CRITICISM.ANALYSIS",
+   "grade": 11,
+   "term": 1,
+   "level": 3,
+   "domain": "art_criticism",
+   "label_en": "Analyse artworks: the steps of art criticism and genres",
+   "label_ar": "تحليل الأعمال الفنية: خطوات النقد الفني وأنواع الموضوعات",
+   "keywords_ar": [
+    "النقد الفني",
+    "تذوّق العمل الفني",
+    "تحليل العمل الفني"
+   ]
+  },
+  {
+   "code": "ART.G11.MUSIC.PERIODS",
+   "grade": 11,
+   "term": 2,
+   "level": 3,
+   "domain": "music_history",
+   "label_en": "Know the periods of Western music, their composers and forms",
+   "label_ar": "معرفة عصور الموسيقى الغربية ومؤلفيها وقوالبها",
+   "keywords_ar": [
+    "تاريخ الموسيقى",
+    "عصور الموسيقى",
+    "المؤلفون الموسيقيون"
+   ]
+  },
+  {
+   "code": "ART.G11.HERITAGE.UAE_ART",
+   "grade": 11,
+   "term": 3,
+   "level": 3,
+   "domain": "emirati_heritage",
+   "label_en": "Know the contemporary art scene of the UAE",
+   "label_ar": "معرفة المشهد الفني المعاصر في دولة الإمارات",
+   "keywords_ar": [
+    "الفن الإماراتي المعاصر",
+    "المتاحف والمعارض الفنية",
+    "الفنانون الإماراتيون"
+   ]
+  },
+  {
+   "code": "ART.G12.MUSIC.HARMONY",
+   "grade": 12,
+   "term": 1,
+   "level": 3,
+   "domain": "music_theory",
+   "label_en": "Build triads and recognise cadences and relative keys",
+   "label_ar": "بناء التآلفات الثلاثية والتعرّف على القفلات والسلالم النسبية",
+   "keywords_ar": [
+    "التآلفات",
+    "الهارموني",
+    "القفلات الموسيقية"
+   ]
+  },
+  {
+   "code": "ART.G12.DESIGN.GRAPHIC",
+   "grade": 12,
+   "term": 2,
+   "level": 3,
+   "domain": "visual_communication",
+   "label_en": "Apply the basics of graphic design and visual communication",
+   "label_ar": "تطبيق أساسيات التصميم الجرافيكي والاتصال البصري",
+   "keywords_ar": [
+    "التصميم الجرافيكي",
+    "الاتصال البصري",
+    "فن الحروف والطباعة"
+   ]
+  },
+  {
+   "code": "ART.G12.HISTORY.CONTEMPORARY",
+   "grade": 12,
+   "term": 3,
+   "level": 3,
+   "domain": "art_history",
+   "label_en": "Know forms of contemporary art",
+   "label_ar": "معرفة أشكال الفن المعاصر",
+   "keywords_ar": [
+    "الفن المعاصر",
+    "الفن المفاهيمي",
+    "فن التجهيز في الفراغ"
+   ]
+  }
+ ],
+ "prerequisites": [
+  {
+   "source": "ART.K.COLOUR.NAMES",
+   "target": "ART.G1.COLOUR.PRIMARY",
+   "type": "HARD"
+  },
+  {
+   "source": "ART.G1.COLOUR.PRIMARY",
+   "target": "ART.G2.COLOUR.WARM_COOL",
+   "type": "SOFT"
+  },
+  {
+   "source": "ART.G1.COLOUR.PRIMARY",
+   "target": "ART.G3.COLOUR.WHEEL",
+   "type": "HARD"
+  },
+  {
+   "source": "ART.G3.COLOUR.WHEEL",
+   "target": "ART.G4.COLOUR.VALUE",
+   "type": "SOFT"
+  },
+  {
+   "source": "ART.G3.COLOUR.WHEEL",
+   "target": "ART.G8.COLOUR.SCHEMES",
+   "type": "HARD"
+  },
+  {
+   "source": "ART.G4.COLOUR.VALUE",
+   "target": "ART.G8.COLOUR.SCHEMES",
+   "type": "SOFT"
+  },
+  {
+   "source": "ART.K.ELEMENTS.LINES",
+   "target": "ART.G2.ELEMENTS.SHAPES",
+   "type": "HARD"
+  },
+  {
+   "source": "ART.G2.ELEMENTS.SHAPES",
+   "target": "ART.G3.ELEMENTS.TEXTURE",
+   "type": "SOFT"
+  },
+  {
+   "source": "ART.G2.ELEMENTS.SHAPES",
+   "target": "ART.G5.ELEMENTS.SPACE",
+   "type": "SOFT"
+  },
+  {
+   "source": "ART.G5.ELEMENTS.SPACE",
+   "target": "ART.G7.PERSPECTIVE.LINEAR",
+   "type": "HARD"
+  },
+  {
+   "source": "ART.G5.ELEMENTS.SPACE",
+   "target": "ART.G6.DESIGN.PRINCIPLES",
+   "type": "SOFT"
+  },
+  {
+   "source": "ART.G6.DESIGN.PRINCIPLES",
+   "target": "ART.G10.DESIGN.COMPOSITION",
+   "type": "HARD"
+  },
+  {
+   "source": "ART.G10.DESIGN.COMPOSITION",
+   "target": "ART.G12.DESIGN.GRAPHIC",
+   "type": "SOFT"
+  },
+  {
+   "source": "ART.G1.MATERIALS.TOOLS",
+   "target": "ART.G9.MEDIA.TECHNIQUES",
+   "type": "SOFT"
+  },
+  {
+   "source": "ART.K.MUSIC.SOUNDS",
+   "target": "ART.G1.MUSIC.PLAYING",
+   "type": "SOFT"
+  },
+  {
+   "source": "ART.K.MUSIC.SOUNDS",
+   "target": "ART.G7.MUSIC.DYNAMICS_TEMPO",
+   "type": "SOFT"
+  },
+  {
+   "source": "ART.G2.MUSIC.BEATS",
+   "target": "ART.G4.MUSIC.NOTE_VALUES",
+   "type": "HARD"
+  },
+  {
+   "source": "ART.G4.MUSIC.NOTE_VALUES",
+   "target": "ART.G6.MUSIC.TIME_SIGNATURES",
+   "type": "HARD"
+  },
+  {
+   "source": "ART.G3.MUSIC.STAFF",
+   "target": "ART.G9.MUSIC.SCALES",
+   "type": "HARD"
+  },
+  {
+   "source": "ART.G9.MUSIC.SCALES",
+   "target": "ART.G12.MUSIC.HARMONY",
+   "type": "HARD"
+  },
+  {
+   "source": "ART.G9.MUSIC.SCALES",
+   "target": "ART.G10.MUSIC.MAQAM",
+   "type": "SOFT"
+  },
+  {
+   "source": "ART.G1.MUSIC.PLAYING",
+   "target": "ART.G5.MUSIC.ARABIC_INSTRUMENTS",
+   "type": "HARD"
+  },
+  {
+   "source": "ART.G1.MUSIC.PLAYING",
+   "target": "ART.G8.MUSIC.ORCHESTRA",
+   "type": "HARD"
+  },
+  {
+   "source": "ART.G5.MUSIC.ARABIC_INSTRUMENTS",
+   "target": "ART.G10.MUSIC.MAQAM",
+   "type": "SOFT"
+  },
+  {
+   "source": "ART.G8.MUSIC.ORCHESTRA",
+   "target": "ART.G11.MUSIC.PERIODS",
+   "type": "SOFT"
+  },
+  {
+   "source": "ART.G4.HERITAGE.CRAFTS",
+   "target": "ART.G7.HERITAGE.FOLK_ARTS",
+   "type": "SOFT"
+  },
+  {
+   "source": "ART.G4.HERITAGE.CRAFTS",
+   "target": "ART.G11.HERITAGE.UAE_ART",
+   "type": "SOFT"
+  },
+  {
+   "source": "ART.G5.ISLAMIC.PATTERNS",
+   "target": "ART.G6.ISLAMIC.CALLIGRAPHY",
+   "type": "SOFT"
+  },
+  {
+   "source": "ART.G5.ISLAMIC.PATTERNS",
+   "target": "ART.G9.ISLAMIC.ARCHITECTURE",
+   "type": "HARD"
+  },
+  {
+   "source": "ART.G7.PERSPECTIVE.LINEAR",
+   "target": "ART.G8.HISTORY.MOVEMENTS",
+   "type": "SOFT"
+  },
+  {
+   "source": "ART.G8.HISTORY.MOVEMENTS",
+   "target": "ART.G10.HISTORY.MODERN",
+   "type": "HARD"
+  },
+  {
+   "source": "ART.G8.HISTORY.MOVEMENTS",
+   "target": "ART.G11.CRITICISM.ANALYSIS",
+   "type": "SOFT"
+  },
+  {
+   "source": "ART.G10.HISTORY.MODERN",
+   "target": "ART.G12.HISTORY.CONTEMPORARY",
+   "type": "HARD"
+  },
+  {
+   "source": "ART.G10.HISTORY.MODERN",
+   "target": "ART.G11.HERITAGE.UAE_ART",
+   "type": "SOFT"
+  }
+ ],
+ "templates": {
+  "ART.K.COLOUR.NAMES": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "What colour is a ripe banana?",
+       "ما لون الموزة الناضجة؟"
+      ],
+      "a": [
+       "yellow",
+       "أصفر"
+      ],
+      "wrong": [
+       [
+        "blue",
+        "أزرق"
+       ],
+       [
+        "black",
+        "أسود"
+       ],
+       [
+        "purple",
+        "بنفسجي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What colour are the leaves of a healthy tree?",
+       "ما لون أوراق الشجرة السليمة؟"
+      ],
+      "a": [
+       "green",
+       "أخضر"
+      ],
+      "wrong": [
+       [
+        "blue",
+        "أزرق"
+       ],
+       [
+        "pink",
+        "وردي"
+       ],
+       [
+        "black",
+        "أسود"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What colour is the sky on a clear sunny day?",
+       "ما لون السماء في يوم مشمس صافٍ؟"
+      ],
+      "a": [
+       "blue",
+       "أزرق"
+      ],
+      "wrong": [
+       [
+        "green",
+        "أخضر"
+       ],
+       [
+        "brown",
+        "بني"
+       ],
+       [
+        "pink",
+        "وردي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What colour is a ripe strawberry?",
+       "ما لون حبة الفراولة الناضجة؟"
+      ],
+      "a": [
+       "red",
+       "أحمر"
+      ],
+      "wrong": [
+       [
+        "blue",
+        "أزرق"
+       ],
+       [
+        "grey",
+        "رمادي"
+       ],
+       [
+        "white",
+        "أبيض"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What colour is milk?",
+       "ما لون الحليب؟"
+      ],
+      "a": [
+       "white",
+       "أبيض"
+      ],
+      "wrong": [
+       [
+        "black",
+        "أسود"
+       ],
+       [
+        "green",
+        "أخضر"
+       ],
+       [
+        "red",
+        "أحمر"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What colour is the peel of a ripe orange fruit?",
+       "ما لون قشرة ثمرة البرتقال الناضجة؟"
+      ],
+      "a": [
+       "orange",
+       "برتقالي"
+      ],
+      "wrong": [
+       [
+        "blue",
+        "أزرق"
+       ],
+       [
+        "purple",
+        "بنفسجي"
+       ],
+       [
+        "black",
+        "أسود"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What colour is coal?",
+       "ما لون الفحم؟"
+      ],
+      "a": [
+       "black",
+       "أسود"
+      ],
+      "wrong": [
+       [
+        "yellow",
+        "أصفر"
+       ],
+       [
+        "white",
+        "أبيض"
+       ],
+       [
+        "pink",
+        "وردي"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ART.K.ELEMENTS.LINES": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "A line that goes up and down in sharp points, like the teeth of a saw, is a…",
+       "الخط الذي يصعد وينزل بزوايا حادة مثل أسنان المنشار هو…"
+      ],
+      "a": [
+       "zigzag line",
+       "خط منكسر"
+      ],
+      "wrong": [
+       [
+        "straight line",
+        "خط مستقيم"
+       ],
+       [
+        "wavy line",
+        "خط متموّج"
+       ],
+       [
+        "dotted line",
+        "خط منقّط"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A line that moves up and down in smooth curves, like waves in the sea, is a…",
+       "الخط الذي يصعد وينزل بانحناءات ناعمة مثل أمواج البحر هو…"
+      ],
+      "a": [
+       "wavy line",
+       "خط متموّج"
+      ],
+      "wrong": [
+       [
+        "zigzag line",
+        "خط منكسر"
+       ],
+       [
+        "straight line",
+        "خط مستقيم"
+       ],
+       [
+        "dotted line",
+        "خط منقّط"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A line made of many small dots is a…",
+       "الخط المكوّن من نقاط صغيرة كثيرة هو…"
+      ],
+      "a": [
+       "dotted line",
+       "خط منقّط"
+      ],
+      "wrong": [
+       [
+        "wavy line",
+        "خط متموّج"
+       ],
+       [
+        "zigzag line",
+        "خط منكسر"
+       ],
+       [
+        "straight line",
+        "خط مستقيم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A line that turns round and round from the centre, like a snail's shell, is a…",
+       "الخط الذي يدور ويلتف من المركز مثل صدفة الحلزون هو…"
+      ],
+      "a": [
+       "spiral line",
+       "خط حلزوني"
+      ],
+      "wrong": [
+       [
+        "straight line",
+        "خط مستقيم"
+       ],
+       [
+        "zigzag line",
+        "خط منكسر"
+       ],
+       [
+        "dotted line",
+        "خط منقّط"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A line that does not bend at all is a…",
+       "الخط الذي لا ينحني أبدًا هو…"
+      ],
+      "a": [
+       "straight line",
+       "خط مستقيم"
+      ],
+      "wrong": [
+       [
+        "wavy line",
+        "خط متموّج"
+       ],
+       [
+        "zigzag line",
+        "خط منكسر"
+       ],
+       [
+        "spiral line",
+        "خط حلزوني"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which shape is perfectly round?",
+       "أي شكل مستدير تمامًا؟"
+      ],
+      "a": [
+       "circle",
+       "دائرة"
+      ],
+      "wrong": [
+       [
+        "square",
+        "مربع"
+       ],
+       [
+        "triangle",
+        "مثلث"
+       ],
+       [
+        "rectangle",
+        "مستطيل"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which shape has 3 sides?",
+       "أي شكل له 3 أضلاع؟"
+      ],
+      "a": [
+       "triangle",
+       "مثلث"
+      ],
+      "wrong": [
+       [
+        "square",
+        "مربع"
+       ],
+       [
+        "circle",
+        "دائرة"
+       ],
+       [
+        "rectangle",
+        "مستطيل"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which shape has 4 equal sides?",
+       "أي شكل له 4 أضلاع متساوية؟"
+      ],
+      "a": [
+       "square",
+       "مربع"
+      ],
+      "wrong": [
+       [
+        "triangle",
+        "مثلث"
+       ],
+       [
+        "circle",
+        "دائرة"
+       ],
+       [
+        "oval",
+        "شكل بيضاوي"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ART.K.MUSIC.SOUNDS": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which of these is {category}?",
+     "أيٌّ مما يلي {category}؟"
+    ],
+    "per_group": 4,
+    "groups": {
+     "loud": {
+      "label": [
+       "a loud sound",
+       "صوت قوي"
+      ],
+      "members": [
+       [
+        "a clap of thunder",
+        "قصف الرعد"
+       ],
+       [
+        "a fire engine siren",
+        "صفارة سيارة الإطفاء"
+       ],
+       [
+        "a big drum hit hard",
+        "ضربة قوية على طبل كبير"
+       ],
+       [
+        "a jet plane taking off",
+        "طائرة نفاثة تُقلع"
+       ]
+      ]
+     },
+     "soft": {
+      "label": [
+       "a soft sound",
+       "صوت هادئ"
+      ],
+      "members": [
+       [
+        "a whisper",
+        "الهمس"
+       ],
+       [
+        "a cat purring",
+        "خرخرة القطة"
+       ],
+       [
+        "leaves rustling in a light breeze",
+        "حفيف الأوراق في نسيم خفيف"
+       ],
+       [
+        "a pencil writing on paper",
+        "صوت قلم الرصاص على الورق"
+       ]
+      ]
+     }
+    }
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "A lullaby to help a baby fall asleep is usually sung…",
+       "تُغنّى أغنية تنويم الطفل عادةً…"
+      ],
+      "a": [
+       "softly and slowly",
+       "بصوت هادئ وببطء"
+      ],
+      "wrong": [
+       [
+        "loudly and fast",
+        "بصوت قوي وبسرعة"
+       ],
+       [
+        "with shouting",
+        "مع الصراخ"
+       ],
+       [
+        "very loudly",
+        "بصوت قوي جدًا"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ART.G1.COLOUR.PRIMARY": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which of these is {category}?",
+     "أيٌّ مما يلي {category}؟"
+    ],
+    "per_group": 3,
+    "groups": {
+     "primary": {
+      "label": [
+       "a primary colour",
+       "لون أساسي"
+      ],
+      "members": [
+       [
+        "red",
+        "الأحمر"
+       ],
+       [
+        "yellow",
+        "الأصفر"
+       ],
+       [
+        "blue",
+        "الأزرق"
+       ]
+      ]
+     },
+     "secondary": {
+      "label": [
+       "a secondary colour",
+       "لون ثانوي"
+      ],
+      "members": [
+       [
+        "orange",
+        "البرتقالي"
+       ],
+       [
+        "green",
+        "الأخضر"
+       ],
+       [
+        "purple",
+        "البنفسجي"
+       ]
+      ]
+     }
+    }
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Red mixed with yellow makes…",
+       "مزج الأحمر مع الأصفر يعطي…"
+      ],
+      "a": [
+       "orange",
+       "البرتقالي"
+      ],
+      "wrong": [
+       [
+        "green",
+        "الأخضر"
+       ],
+       [
+        "purple",
+        "البنفسجي"
+       ],
+       [
+        "brown",
+        "البني"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Yellow mixed with blue makes…",
+       "مزج الأصفر مع الأزرق يعطي…"
+      ],
+      "a": [
+       "green",
+       "الأخضر"
+      ],
+      "wrong": [
+       [
+        "orange",
+        "البرتقالي"
+       ],
+       [
+        "purple",
+        "البنفسجي"
+       ],
+       [
+        "pink",
+        "الوردي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Blue mixed with red makes…",
+       "مزج الأزرق مع الأحمر يعطي…"
+      ],
+      "a": [
+       "purple",
+       "البنفسجي"
+      ],
+      "wrong": [
+       [
+        "green",
+        "الأخضر"
+       ],
+       [
+        "orange",
+        "البرتقالي"
+       ],
+       [
+        "yellow",
+        "الأصفر"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ART.G1.MATERIALS.TOOLS": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Which tool do we use to spread paint on paper?",
+       "ما الأداة التي نستخدمها لوضع الألوان على الورق؟"
+      ],
+      "a": [
+       "a brush",
+       "الفرشاة"
+      ],
+      "wrong": [
+       [
+        "scissors",
+        "المقص"
+       ],
+       [
+        "a ruler",
+        "المسطرة"
+       ],
+       [
+        "an eraser",
+        "الممحاة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which tool do we use to cut paper?",
+       "ما الأداة التي نستخدمها لقص الورق؟"
+      ],
+      "a": [
+       "scissors",
+       "المقص"
+      ],
+      "wrong": [
+       [
+        "a brush",
+        "الفرشاة"
+       ],
+       [
+        "glue",
+        "الصمغ"
+       ],
+       [
+        "a pencil sharpener",
+        "المبراة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What do we use to stick two pieces of paper together?",
+       "ماذا نستخدم للصق قطعتين من الورق معًا؟"
+      ],
+      "a": [
+       "glue",
+       "الصمغ"
+      ],
+      "wrong": [
+       [
+        "an eraser",
+        "الممحاة"
+       ],
+       [
+        "scissors",
+        "المقص"
+       ],
+       [
+        "a ruler",
+        "المسطرة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which soft material can we press and shape with our hands to make a small bowl?",
+       "ما المادة الطرية التي نضغطها ونشكّلها بأيدينا لصنع وعاء صغير؟"
+      ],
+      "a": [
+       "clay",
+       "الصلصال"
+      ],
+      "wrong": [
+       [
+        "glass",
+        "الزجاج"
+       ],
+       [
+        "metal",
+        "المعدن"
+       ],
+       [
+        "stone",
+        "الحجر"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which tool helps us draw a straight line?",
+       "ما الأداة التي تساعدنا على رسم خط مستقيم؟"
+      ],
+      "a": [
+       "a ruler",
+       "المسطرة"
+      ],
+      "wrong": [
+       [
+        "a sponge",
+        "الإسفنجة"
+       ],
+       [
+        "scissors",
+        "المقص"
+       ],
+       [
+        "glue",
+        "الصمغ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What do we use to remove a pencil mark?",
+       "ماذا نستخدم لإزالة أثر قلم الرصاص؟"
+      ],
+      "a": [
+       "an eraser",
+       "الممحاة"
+      ],
+      "wrong": [
+       [
+        "glue",
+        "الصمغ"
+       ],
+       [
+        "a brush",
+        "الفرشاة"
+       ],
+       [
+        "a crayon",
+        "قلم التلوين الشمعي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Before painting, what should we put on the table to keep it clean?",
+       "ماذا نضع على الطاولة قبل التلوين لنحافظ على نظافتها؟"
+      ],
+      "a": [
+       "old newspaper or a plastic sheet",
+       "ورق جرائد قديم أو غطاء بلاستيكي"
+      ],
+      "wrong": [
+       [
+        "more paint",
+        "مزيدًا من الألوان"
+       ],
+       [
+        "a glass of juice",
+        "كوب عصير"
+       ],
+       [
+        "our school books",
+        "كتبنا المدرسية"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ART.G1.MUSIC.PLAYING": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which instrument is played by {category}?",
+     "أي آلة مما يلي تُعزف {category}؟"
+    ],
+    "per_group": 3,
+    "groups": {
+     "hit": {
+      "label": [
+       "hitting or shaking it",
+       "بالطرق عليها أو بهزّها"
+      ],
+      "members": [
+       [
+        "a drum",
+        "الطبل"
+       ],
+       [
+        "maracas",
+        "الخشخيشة (الماراكاس)"
+       ],
+       [
+        "a xylophone",
+        "الإكسيليفون"
+       ]
+      ]
+     },
+     "blow": {
+      "label": [
+       "blowing into it",
+       "بالنفخ فيها"
+      ],
+      "members": [
+       [
+        "a flute",
+        "الفلوت"
+       ],
+       [
+        "a trumpet",
+        "الترومبيت"
+       ],
+       [
+        "a ney",
+        "الناي"
+       ]
+      ]
+     },
+     "string": {
+      "label": [
+       "plucking or bowing its strings",
+       "بنقر أوتارها أو بتحريك القوس عليها"
+      ],
+      "members": [
+       [
+        "a guitar",
+        "الغيتار"
+       ],
+       [
+        "a violin",
+        "الكمان"
+       ],
+       [
+        "an oud",
+        "العود"
+       ]
+      ]
+     }
+    }
+   }
+  ],
+  "ART.G2.COLOUR.WARM_COOL": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which of these is {category}?",
+     "أيٌّ مما يلي {category}؟"
+    ],
+    "per_group": 4,
+    "groups": {
+     "warm": {
+      "label": [
+       "a warm colour",
+       "لون دافئ"
+      ],
+      "members": [
+       [
+        "red",
+        "الأحمر"
+       ],
+       [
+        "orange",
+        "البرتقالي"
+       ],
+       [
+        "yellow",
+        "الأصفر"
+       ],
+       [
+        "yellow-orange",
+        "البرتقالي المصفرّ"
+       ]
+      ]
+     },
+     "cool": {
+      "label": [
+       "a cool colour",
+       "لون بارد"
+      ],
+      "members": [
+       [
+        "blue",
+        "الأزرق"
+       ],
+       [
+        "green",
+        "الأخضر"
+       ],
+       [
+        "violet",
+        "البنفسجي"
+       ],
+       [
+        "blue-green",
+        "الأخضر المزرقّ"
+       ]
+      ]
+     }
+    }
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Which colours would best show a hot desert afternoon?",
+       "أي مجموعة ألوان تعبّر أفضل تعبير عن ظهيرة حارة في الصحراء؟"
+      ],
+      "a": [
+       "red, orange and yellow",
+       "الأحمر والبرتقالي والأصفر"
+      ],
+      "wrong": [
+       [
+        "blue, green and violet",
+        "الأزرق والأخضر والبنفسجي"
+       ],
+       [
+        "grey and blue",
+        "الرمادي والأزرق"
+       ],
+       [
+        "black and white only",
+        "الأسود والأبيض فقط"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Cool colours often remind us of…",
+       "تذكّرنا الألوان الباردة غالبًا بـ…"
+      ],
+      "a": [
+       "water and ice",
+       "الماء والجليد"
+      ],
+      "wrong": [
+       [
+        "fire",
+        "النار"
+       ],
+       [
+        "the hot sun",
+        "الشمس الحارقة"
+       ],
+       [
+        "hot sand",
+        "الرمل الحار"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ART.G2.ELEMENTS.SHAPES": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which of these is {category}?",
+     "أيٌّ مما يلي {category}؟"
+    ],
+    "per_group": 3,
+    "groups": {
+     "geometric": {
+      "label": [
+       "a geometric shape",
+       "شكل هندسي"
+      ],
+      "members": [
+       [
+        "a square",
+        "مربع"
+       ],
+       [
+        "a triangle",
+        "مثلث"
+       ],
+       [
+        "a circle",
+        "دائرة"
+       ]
+      ]
+     },
+     "organic": {
+      "label": [
+       "an organic (natural) shape",
+       "شكل عضوي (طبيعي)"
+      ],
+      "members": [
+       [
+        "the outline of a leaf",
+        "حدود ورقة شجر"
+       ],
+       [
+        "the outline of a cloud",
+        "حدود سحابة"
+       ],
+       [
+        "the outline of a flower petal",
+        "حدود بتلة زهرة"
+       ]
+      ]
+     }
+    }
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "A shape is flat. A form is…",
+       "الشكل مسطّح، أما المجسّم فهو…"
+      ],
+      "a": [
+       "three-dimensional (it has depth)",
+       "ثلاثي الأبعاد (له عمق)"
+      ],
+      "wrong": [
+       [
+        "always round",
+        "دائري دائمًا"
+       ],
+       [
+        "always a drawing on paper",
+        "رسم على الورق دائمًا"
+       ],
+       [
+        "a kind of line",
+        "نوع من الخطوط"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which of these is a form, not a flat shape?",
+       "أيٌّ مما يلي مجسّم وليس شكلًا مسطّحًا؟"
+      ],
+      "a": [
+       "a ball",
+       "كرة"
+      ],
+      "wrong": [
+       [
+        "a circle drawn on paper",
+        "دائرة مرسومة على الورق"
+       ],
+       [
+        "a square drawn on paper",
+        "مربع مرسوم على الورق"
+       ],
+       [
+        "a triangle drawn on paper",
+        "مثلث مرسوم على الورق"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A circle becomes which form when it is solid and round like a ball?",
+       "تصبح الدائرة أيَّ مجسّم عندما تكون مصمتة ومستديرة مثل الكرة؟"
+      ],
+      "a": [
+       "a sphere",
+       "الكرة"
+      ],
+      "wrong": [
+       [
+        "a cube",
+        "المكعب"
+       ],
+       [
+        "a cone",
+        "المخروط"
+       ],
+       [
+        "a cylinder",
+        "الأسطوانة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which form has 6 square faces, like a dice?",
+       "أي مجسّم له 6 أوجه مربعة مثل حجر النرد؟"
+      ],
+      "a": [
+       "a cube",
+       "المكعب"
+      ],
+      "wrong": [
+       [
+        "a sphere",
+        "الكرة"
+       ],
+       [
+        "a cone",
+        "المخروط"
+       ],
+       [
+        "a cylinder",
+        "الأسطوانة"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ART.G2.MUSIC.BEATS": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "In 4/4 time, how many beats does a quarter note last?",
+       "في الميزان 4/4، كم زمنًا تستغرق السوداء؟"
+      ],
+      "a": [
+       "1",
+       "1"
+      ],
+      "wrong": [
+       [
+        "2",
+        "2"
+       ],
+       [
+        "4",
+        "4"
+       ],
+       [
+        "3",
+        "3"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In 4/4 time, how many beats does a half note last?",
+       "في الميزان 4/4، كم زمنًا تستغرق البيضاء؟"
+      ],
+      "a": [
+       "2",
+       "2"
+      ],
+      "wrong": [
+       [
+        "1",
+        "1"
+       ],
+       [
+        "4",
+        "4"
+       ],
+       [
+        "3",
+        "3"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In 4/4 time, how many beats does a whole note last?",
+       "في الميزان 4/4، كم زمنًا تستغرق المستديرة؟"
+      ],
+      "a": [
+       "4",
+       "4"
+      ],
+      "wrong": [
+       [
+        "1",
+        "1"
+       ],
+       [
+        "2",
+        "2"
+       ],
+       [
+        "3",
+        "3"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How many quarter notes last as long as one whole note?",
+       "كم سوداء تساوي في مدتها مستديرة واحدة؟"
+      ],
+      "a": [
+       "4",
+       "4"
+      ],
+      "wrong": [
+       [
+        "2",
+        "2"
+       ],
+       [
+        "3",
+        "3"
+       ],
+       [
+        "8",
+        "8"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How many half notes last as long as one whole note?",
+       "كم بيضاء تساوي في مدتها مستديرة واحدة؟"
+      ],
+      "a": [
+       "2",
+       "2"
+      ],
+      "wrong": [
+       [
+        "4",
+        "4"
+       ],
+       [
+        "1",
+        "1"
+       ],
+       [
+        "3",
+        "3"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In 4/4 time, a half note followed by a quarter note lasts how many beats in total?",
+       "في الميزان 4/4، بيضاء تليها سوداء: كم زمنًا تستغرقان معًا؟"
+      ],
+      "a": [
+       "3",
+       "3"
+      ],
+      "wrong": [
+       [
+        "2",
+        "2"
+       ],
+       [
+        "4",
+        "4"
+       ],
+       [
+        "6",
+        "6"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In 4/4 time, 3 quarter notes in a row last how many beats in total?",
+       "في الميزان 4/4، 3 علامات سوداء متتالية: كم زمنًا تستغرق معًا؟"
+      ],
+      "a": [
+       "3",
+       "3"
+      ],
+      "wrong": [
+       [
+        "4",
+        "4"
+       ],
+       [
+        "1",
+        "1"
+       ],
+       [
+        "6",
+        "6"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In 4/4 time, a quarter rest means…",
+       "في الميزان 4/4، سكتة السوداء تعني…"
+      ],
+      "a": [
+       "1 beat of silence",
+       "صمتًا مدته زمن واحد"
+      ],
+      "wrong": [
+       [
+        "1 beat of loud sound",
+        "صوتًا قويًا مدته زمن واحد"
+       ],
+       [
+        "4 beats of silence",
+        "صمتًا مدته 4 أزمنة"
+       ],
+       [
+        "play faster",
+        "العزف بسرعة أكبر"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ART.G3.COLOUR.WHEEL": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "On the colour wheel, which colour is opposite (complementary to) red?",
+       "في دائرة الألوان، ما اللون المقابل للأحمر (المتمّم له)؟"
+      ],
+      "a": [
+       "green",
+       "الأخضر"
+      ],
+      "wrong": [
+       [
+        "orange",
+        "البرتقالي"
+       ],
+       [
+        "purple",
+        "البنفسجي"
+       ],
+       [
+        "yellow",
+        "الأصفر"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "On the colour wheel, which colour is opposite (complementary to) blue?",
+       "في دائرة الألوان، ما اللون المقابل للأزرق (المتمّم له)؟"
+      ],
+      "a": [
+       "orange",
+       "البرتقالي"
+      ],
+      "wrong": [
+       [
+        "green",
+        "الأخضر"
+       ],
+       [
+        "purple",
+        "البنفسجي"
+       ],
+       [
+        "red",
+        "الأحمر"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "On the colour wheel, which colour is opposite (complementary to) yellow?",
+       "في دائرة الألوان، ما اللون المقابل للأصفر (المتمّم له)؟"
+      ],
+      "a": [
+       "purple",
+       "البنفسجي"
+      ],
+      "wrong": [
+       [
+        "orange",
+        "البرتقالي"
+       ],
+       [
+        "green",
+        "الأخضر"
+       ],
+       [
+        "blue",
+        "الأزرق"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which secondary colour sits between red and yellow on the colour wheel?",
+       "أي لون ثانوي يقع بين الأحمر والأصفر في دائرة الألوان؟"
+      ],
+      "a": [
+       "orange",
+       "البرتقالي"
+      ],
+      "wrong": [
+       [
+        "green",
+        "الأخضر"
+       ],
+       [
+        "purple",
+        "البنفسجي"
+       ],
+       [
+        "blue",
+        "الأزرق"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Mixing a primary colour with the secondary colour next to it makes…",
+       "مزج لون أساسي مع اللون الثانوي المجاور له يعطي…"
+      ],
+      "a": [
+       "a tertiary colour",
+       "لونًا ثالثيًا"
+      ],
+      "wrong": [
+       [
+        "a primary colour",
+        "لونًا أساسيًا"
+       ],
+       [
+        "black",
+        "الأسود"
+       ],
+       [
+        "white",
+        "الأبيض"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which of these is a tertiary colour?",
+       "أيٌّ مما يلي لون ثالثي؟"
+      ],
+      "a": [
+       "yellow-green",
+       "الأصفر المخضرّ"
+      ],
+      "wrong": [
+       [
+        "red",
+        "الأحمر"
+       ],
+       [
+        "green",
+        "الأخضر"
+       ],
+       [
+        "orange",
+        "البرتقالي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Red mixed with orange makes…",
+       "مزج الأحمر مع البرتقالي يعطي…"
+      ],
+      "a": [
+       "red-orange",
+       "الأحمر البرتقالي"
+      ],
+      "wrong": [
+       [
+        "blue-green",
+        "الأزرق المخضرّ"
+       ],
+       [
+        "yellow-green",
+        "الأصفر المخضرّ"
+       ],
+       [
+        "blue-violet",
+        "الأزرق البنفسجي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How many primary colours are there on the traditional colour wheel?",
+       "كم عدد الألوان الأساسية في دائرة الألوان التقليدية؟"
+      ],
+      "a": [
+       "3",
+       "3"
+      ],
+      "wrong": [
+       [
+        "2",
+        "2"
+       ],
+       [
+        "6",
+        "6"
+       ],
+       [
+        "12",
+        "12"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "When complementary colours are placed side by side, they…",
+       "عندما توضع الألوان المتكاملة جنبًا إلى جنب فإنها…"
+      ],
+      "a": [
+       "make each other look brighter",
+       "تجعل بعضها يبدو أكثر إشراقًا"
+      ],
+      "wrong": [
+       [
+        "disappear",
+        "تختفي"
+       ],
+       [
+        "turn grey",
+        "تتحول إلى الرمادي"
+       ],
+       [
+        "become the same colour",
+        "تصبح لونًا واحدًا"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ART.G3.ELEMENTS.TEXTURE": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which of these has a {category}?",
+     "أيٌّ مما يلي له {category}؟"
+    ],
+    "per_group": 4,
+    "groups": {
+     "rough": {
+      "label": [
+       "rough texture",
+       "ملمس خشن"
+      ],
+      "members": [
+       [
+        "sandpaper",
+        "ورق الصنفرة"
+       ],
+       [
+        "tree bark",
+        "لحاء الشجرة"
+       ],
+       [
+        "a pinecone",
+        "كوز الصنوبر"
+       ],
+       [
+        "a brick wall",
+        "جدار من الطوب"
+       ]
+      ]
+     },
+     "smooth": {
+      "label": [
+       "smooth texture",
+       "ملمس أملس"
+      ],
+      "members": [
+       [
+        "a glass window",
+        "زجاج النافذة"
+       ],
+       [
+        "a mirror",
+        "المرآة"
+       ],
+       [
+        "a balloon",
+        "البالون"
+       ],
+       [
+        "a polished marble floor",
+        "أرضية رخام مصقولة"
+       ]
+      ]
+     }
+    }
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "A drawing of fur looks soft, but the paper feels flat when you touch it. This is an example of…",
+       "رسمٌ لفرو يبدو ناعمًا، لكن الورقة مسطّحة عند لمسها. هذا مثال على…"
+      ],
+      "a": [
+       "implied (visual) texture",
+       "الملمس الإيهامي (المرئي)"
+      ],
+      "wrong": [
+       [
+        "real (actual) texture",
+        "الملمس الحقيقي"
+       ],
+       [
+        "a primary colour",
+        "لون أساسي"
+       ],
+       [
+        "a form",
+        "مجسّم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Texture in art describes…",
+       "يصف الملمس في الفن…"
+      ],
+      "a": [
+       "how a surface feels, or looks as if it would feel",
+       "كيف يكون السطح عند لمسه أو كيف يوحي بذلك"
+      ],
+      "wrong": [
+       [
+        "how loud a sound is",
+        "مدى قوة الصوت"
+       ],
+       [
+        "how big a picture is",
+        "حجم اللوحة"
+       ],
+       [
+        "how many colours are used",
+        "عدد الألوان المستخدمة"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ART.G3.MUSIC.STAFF": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "How many lines does a music staff have?",
+       "كم خطًا في المدرج الموسيقي؟"
+      ],
+      "a": [
+       "5",
+       "5"
+      ],
+      "wrong": [
+       [
+        "4",
+        "4"
+       ],
+       [
+        "6",
+        "6"
+       ],
+       [
+        "3",
+        "3"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How many spaces are there between the lines of a music staff?",
+       "كم مسافة بين خطوط المدرج الموسيقي؟"
+      ],
+      "a": [
+       "4",
+       "4"
+      ],
+      "wrong": [
+       [
+        "5",
+        "5"
+       ],
+       [
+        "3",
+        "3"
+       ],
+       [
+        "6",
+        "6"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In the treble clef, which note sits on the bottom line of the staff?",
+       "بمفتاح صول، ما النغمة الواقعة على الخط الأول (السفلي) من المدرج؟"
+      ],
+      "a": [
+       "E",
+       "مي"
+      ],
+      "wrong": [
+       [
+        "F",
+        "فا"
+       ],
+       [
+        "G",
+        "صول"
+       ],
+       [
+        "C",
+        "دو"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In the treble clef, which note sits on the second line from the bottom?",
+       "بمفتاح صول، ما النغمة الواقعة على الخط الثاني من الأسفل؟"
+      ],
+      "a": [
+       "G",
+       "صول"
+      ],
+      "wrong": [
+       [
+        "F",
+        "فا"
+       ],
+       [
+        "A",
+        "لا"
+       ],
+       [
+        "E",
+        "مي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In the treble clef, which note sits on the middle (third) line?",
+       "بمفتاح صول، ما النغمة الواقعة على الخط الأوسط (الثالث)؟"
+      ],
+      "a": [
+       "B",
+       "سي"
+      ],
+      "wrong": [
+       [
+        "A",
+        "لا"
+       ],
+       [
+        "C",
+        "دو"
+       ],
+       [
+        "G",
+        "صول"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In the treble clef, which note sits on the top line?",
+       "بمفتاح صول، ما النغمة الواقعة على الخط الأعلى؟"
+      ],
+      "a": [
+       "F",
+       "فا"
+      ],
+      "wrong": [
+       [
+        "E",
+        "مي"
+       ],
+       [
+        "G",
+        "صول"
+       ],
+       [
+        "D",
+        "ري"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In the treble clef, which note sits in the bottom space?",
+       "بمفتاح صول، ما النغمة الواقعة في المسافة الأولى (السفلى)؟"
+      ],
+      "a": [
+       "F",
+       "فا"
+      ],
+      "wrong": [
+       [
+        "E",
+        "مي"
+       ],
+       [
+        "A",
+        "لا"
+       ],
+       [
+        "D",
+        "ري"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Going up, which note name comes right after G?",
+       "صعودًا، ما النغمة التي تأتي مباشرة بعد صول؟"
+      ],
+      "a": [
+       "A",
+       "لا"
+      ],
+      "wrong": [
+       [
+        "B",
+        "سي"
+       ],
+       [
+        "F",
+        "فا"
+       ],
+       [
+        "C",
+        "دو"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How many different note names are there before the names repeat (C D E F G A B)?",
+       "كم اسمًا مختلفًا للنغمات قبل أن تتكرر الأسماء (دو ري مي فا صول لا سي)؟"
+      ],
+      "a": [
+       "7",
+       "7"
+      ],
+      "wrong": [
+       [
+        "5",
+        "5"
+       ],
+       [
+        "8",
+        "8"
+       ],
+       [
+        "12",
+        "12"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ART.G4.COLOUR.VALUE": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Adding white to a colour makes a…",
+       "إضافة الأبيض إلى لون تُنتج…"
+      ],
+      "a": [
+       "tint (a lighter colour)",
+       "درجة فاتحة (تفتيح)"
+      ],
+      "wrong": [
+       [
+        "shade (a darker colour)",
+        "درجة غامقة (تغميق)"
+       ],
+       [
+        "complementary colour",
+        "لونًا متمّمًا"
+       ],
+       [
+        "primary colour",
+        "لونًا أساسيًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Adding black to a colour makes a…",
+       "إضافة الأسود إلى لون تُنتج…"
+      ],
+      "a": [
+       "shade (a darker colour)",
+       "درجة غامقة (تغميق)"
+      ],
+      "wrong": [
+       [
+        "tint (a lighter colour)",
+        "درجة فاتحة (تفتيح)"
+       ],
+       [
+        "complementary colour",
+        "لونًا متمّمًا"
+       ],
+       [
+        "primary colour",
+        "لونًا أساسيًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Adding grey to a colour makes a…",
+       "إضافة الرمادي إلى لون تُنتج…"
+      ],
+      "a": [
+       "tone (a duller colour)",
+       "درجة باهتة"
+      ],
+      "wrong": [
+       [
+        "tint (a lighter colour)",
+        "درجة فاتحة (تفتيح)"
+       ],
+       [
+        "shade (a darker colour)",
+        "درجة غامقة (تغميق)"
+       ],
+       [
+        "primary colour",
+        "لونًا أساسيًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Pink is a tint of which colour?",
+       "اللون الوردي درجة فاتحة لأي لون؟"
+      ],
+      "a": [
+       "red",
+       "الأحمر"
+      ],
+      "wrong": [
+       [
+        "blue",
+        "الأزرق"
+       ],
+       [
+        "green",
+        "الأخضر"
+       ],
+       [
+        "yellow",
+        "الأصفر"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Navy blue is made by adding which colour to blue?",
+       "يُصنع الأزرق الكحلي بإضافة أي لون إلى الأزرق؟"
+      ],
+      "a": [
+       "black",
+       "الأسود"
+      ],
+      "wrong": [
+       [
+        "white",
+        "الأبيض"
+       ],
+       [
+        "yellow",
+        "الأصفر"
+       ],
+       [
+        "red",
+        "الأحمر"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Value in art means…",
+       "القيمة اللونية في الفن تعني…"
+      ],
+      "a": [
+       "how light or dark a colour is",
+       "درجة فتاحة اللون أو قتامته"
+      ],
+      "wrong": [
+       [
+        "how expensive a paint is",
+        "سعر الألوان"
+       ],
+       [
+        "how big a shape is",
+        "حجم الشكل"
+       ],
+       [
+        "how rough a surface is",
+        "خشونة السطح"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A strip of boxes going step by step from white to black is called a…",
+       "شريط من المربعات يتدرّج خطوة خطوة من الأبيض إلى الأسود يُسمّى…"
+      ],
+      "a": [
+       "value scale",
+       "سلّم القيم اللونية"
+      ],
+      "wrong": [
+       [
+        "colour wheel",
+        "دائرة الألوان"
+       ],
+       [
+        "music staff",
+        "المدرج الموسيقي"
+       ],
+       [
+        "time signature",
+        "الميزان الموسيقي"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ART.G4.HERITAGE.CRAFTS": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Al Sadu is a traditional Emirati craft of…",
+       "السدو حرفة إماراتية تقليدية تقوم على…"
+      ],
+      "a": [
+       "weaving with wool and hair",
+       "النسج بالصوف والوبر والشعر"
+      ],
+      "wrong": [
+       [
+        "carving wood",
+        "نحت الخشب"
+       ],
+       [
+        "making glass",
+        "صناعة الزجاج"
+       ],
+       [
+        "painting on silk",
+        "الرسم على الحرير"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which materials are traditionally used in Al Sadu weaving?",
+       "ما الخامات المستخدمة تقليديًا في نسج السدو؟"
+      ],
+      "a": [
+       "sheep's wool, camel hair and goat hair",
+       "صوف الأغنام ووبر الإبل وشعر الماعز"
+      ],
+      "wrong": [
+       [
+        "plastic thread",
+        "خيوط البلاستيك"
+       ],
+       [
+        "palm leaves",
+        "سعف النخيل"
+       ],
+       [
+        "metal wire",
+        "أسلاك معدنية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Al Talli is a traditional Emirati craft of…",
+       "التلي حرفة إماراتية تقليدية تقوم على…"
+      ],
+      "a": [
+       "decorative braiding with coloured and metallic threads",
+       "تطريز مضفور بخيوط ملوّنة ومعدنية"
+      ],
+      "wrong": [
+       [
+        "making pottery",
+        "صناعة الفخار"
+       ],
+       [
+        "weaving palm leaves",
+        "سفّ الخوص"
+       ],
+       [
+        "carving stone",
+        "نحت الحجر"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Al Talli is traditionally used to decorate…",
+       "يُستخدم التلي تقليديًا لتزيين…"
+      ],
+      "a": [
+       "the cuffs and necklines of women's clothes",
+       "أكمام الملابس النسائية وفتحات العنق"
+      ],
+      "wrong": [
+       [
+        "the walls of houses",
+        "جدران البيوت"
+       ],
+       [
+        "boats",
+        "القوارب"
+       ],
+       [
+        "doors and windows",
+        "الأبواب والنوافذ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The craft of Al Khoos uses…",
+       "تعتمد حرفة سفّ الخوص على…"
+      ],
+      "a": [
+       "palm leaves",
+       "أوراق النخيل"
+      ],
+      "wrong": [
+       [
+        "sheep's wool",
+        "صوف الأغنام"
+       ],
+       [
+        "clay",
+        "الطين"
+       ],
+       [
+        "silver",
+        "الفضة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which of these was traditionally made by weaving palm leaves?",
+       "أيٌّ مما يلي كان يُصنع تقليديًا بسفّ الخوص؟"
+      ],
+      "a": [
+       "a basket",
+       "سلة"
+      ],
+      "wrong": [
+       [
+        "a metal pot",
+        "قدر معدني"
+       ],
+       [
+        "a glass bottle",
+        "زجاجة"
+       ],
+       [
+        "a clay jar",
+        "جرة فخارية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Traditional houses built from palm fronds are called…",
+       "تُسمّى البيوت التقليدية المبنية من سعف النخيل…"
+      ],
+      "a": [
+       "Al Arish",
+       "العريش"
+      ],
+      "wrong": [
+       [
+        "Al Barjeel",
+        "البارجيل"
+       ],
+       [
+        "Al Majlis",
+        "المجلس"
+       ],
+       [
+        "Al Souq",
+        "السوق"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Traditional pottery is made from…",
+       "يُصنع الفخار التقليدي من…"
+      ],
+      "a": [
+       "clay that is shaped and then fired",
+       "الطين الذي يُشكَّل ثم يُحرق"
+      ],
+      "wrong": [
+       [
+        "camel hair",
+        "وبر الإبل"
+       ],
+       [
+        "palm leaves",
+        "الخوص"
+       ],
+       [
+        "silver",
+        "الفضة"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ART.G4.MUSIC.NOTE_VALUES": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "In 4/4 time, how long does an eighth note last?",
+       "في الميزان 4/4، كم تستغرق ذات السن؟"
+      ],
+      "a": [
+       "half a beat",
+       "نصف زمن"
+      ],
+      "wrong": [
+       [
+        "1 beat",
+        "زمنًا واحدًا"
+       ],
+       [
+        "2 beats",
+        "زمنين"
+       ],
+       [
+        "a quarter of a beat",
+        "ربع زمن"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How many eighth notes last as long as one quarter note?",
+       "كم ذات سن تساوي في مدتها سوداء واحدة؟"
+      ],
+      "a": [
+       "2",
+       "2"
+      ],
+      "wrong": [
+       [
+        "4",
+        "4"
+       ],
+       [
+        "1",
+        "1"
+       ],
+       [
+        "8",
+        "8"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In 4/4 time, four eighth notes last how many beats?",
+       "في الميزان 4/4، أربع علامات ذات سن: كم زمنًا تستغرق؟"
+      ],
+      "a": [
+       "2",
+       "2"
+      ],
+      "wrong": [
+       [
+        "4",
+        "4"
+       ],
+       [
+        "1",
+        "1"
+       ],
+       [
+        "8",
+        "8"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In 4/4 time, how many beats does a dotted half note last?",
+       "في الميزان 4/4، كم زمنًا تستغرق البيضاء المنقوطة؟"
+      ],
+      "a": [
+       "3",
+       "3"
+      ],
+      "wrong": [
+       [
+        "2",
+        "2"
+       ],
+       [
+        "4",
+        "4"
+       ],
+       [
+        "6",
+        "6"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A dot placed after a note adds…",
+       "النقطة الموضوعة بعد العلامة الموسيقية تضيف…"
+      ],
+      "a": [
+       "half of the note's value",
+       "نصف قيمتها الزمنية"
+      ],
+      "wrong": [
+       [
+        "1 beat, always",
+        "زمنًا واحدًا دائمًا"
+       ],
+       [
+        "double the note's value",
+        "ضعف قيمتها الزمنية"
+       ],
+       [
+        "nothing; it is only decoration",
+        "لا شيء؛ إنها للزينة فقط"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In 4/4 time, how many beats of silence does a half rest last?",
+       "في الميزان 4/4، كم زمنًا من الصمت تستغرق سكتة البيضاء؟"
+      ],
+      "a": [
+       "2",
+       "2"
+      ],
+      "wrong": [
+       [
+        "1",
+        "1"
+       ],
+       [
+        "4",
+        "4"
+       ],
+       [
+        "3",
+        "3"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In 4/4 time, a bar has a half note and two eighth notes. How many beats has it so far?",
+       "في الميزان 4/4، مازورة فيها بيضاء وذاتا سن. كم زمنًا فيها حتى الآن؟"
+      ],
+      "a": [
+       "3",
+       "3"
+      ],
+      "wrong": [
+       [
+        "4",
+        "4"
+       ],
+       [
+        "2",
+        "2"
+       ],
+       [
+        "6",
+        "6"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In 4/4 time, a dotted half note plus a quarter note last how many beats?",
+       "في الميزان 4/4، بيضاء منقوطة وسوداء: كم زمنًا تستغرقان معًا؟"
+      ],
+      "a": [
+       "4",
+       "4"
+      ],
+      "wrong": [
+       [
+        "3",
+        "3"
+       ],
+       [
+        "5",
+        "5"
+       ],
+       [
+        "6",
+        "6"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ART.G5.ISLAMIC.PATTERNS": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which of these is {category}?",
+     "أيٌّ مما يلي {category}؟"
+    ],
+    "per_group": 3,
+    "groups": {
+     "geometric": {
+      "label": [
+       "a geometric motif",
+       "عنصر زخرفي هندسي"
+      ],
+      "members": [
+       [
+        "an eight-pointed star",
+        "نجمة ثمانية الرؤوس"
+       ],
+       [
+        "interlacing hexagons",
+        "سداسيات متشابكة"
+       ],
+       [
+        "a grid of repeating squares and triangles",
+        "شبكة من المربعات والمثلثات المتكررة"
+       ]
+      ]
+     },
+     "plant": {
+      "label": [
+       "a plant (arabesque) motif",
+       "عنصر زخرفي نباتي (أرابيسك)"
+      ],
+      "members": [
+       [
+        "curling vines",
+        "أغصان ملتفّة"
+       ],
+       [
+        "stylised leaves",
+        "أوراق نباتية محوّرة"
+       ],
+       [
+        "flowing stems with buds",
+        "سيقان منسابة تحمل براعم"
+       ]
+      ]
+     },
+     "callig": {
+      "label": [
+       "a calligraphic motif",
+       "عنصر زخرفي خطّي"
+      ],
+      "members": [
+       [
+        "a line of Kufic script",
+        "سطر بالخط الكوفي"
+       ],
+       [
+        "an inscription in Thuluth script",
+        "كتابة بخط الثلث"
+       ]
+      ]
+     }
+    },
+    "ask": [
+     "geometric",
+     "plant"
+    ]
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "In art, the word arabesque describes…",
+       "يصف مصطلح الأرابيسك في الفن…"
+      ],
+      "a": [
+       "flowing designs of leaves and vines",
+       "زخارف منسابة من الأوراق والأغصان"
+      ],
+      "wrong": [
+       [
+        "pictures of famous people",
+        "صور أشخاص مشهورين"
+       ],
+       [
+        "straight-line drawings of buildings",
+        "رسومات أبنية بخطوط مستقيمة"
+       ],
+       [
+        "a type of musical instrument",
+        "نوعًا من الآلات الموسيقية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A pattern that repeats shapes with no gaps and no overlaps is called…",
+       "النمط الذي يكرّر الأشكال دون فراغات ودون تداخل يُسمّى…"
+      ],
+      "a": [
+       "a tessellation",
+       "التبليط"
+      ],
+      "wrong": [
+       [
+        "a portrait",
+        "صورة شخصية"
+       ],
+       [
+        "a sketch",
+        "رسمًا تخطيطيًا"
+       ],
+       [
+        "a sculpture",
+        "منحوتة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Many Islamic geometric patterns are constructed with which basic tools?",
+       "تُرسم كثير من الزخارف الهندسية الإسلامية بأي أدوات أساسية؟"
+      ],
+      "a": [
+       "a compass and a straightedge",
+       "الفرجار والمسطرة"
+      ],
+      "wrong": [
+       [
+        "a camera",
+        "آلة التصوير"
+       ],
+       [
+        "a paint roller only",
+        "أسطوانة الطلاء فقط"
+       ],
+       [
+        "a sewing machine",
+        "ماكينة الخياطة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Mosque decoration usually uses geometric, plant and calligraphic designs instead of…",
+       "تعتمد زخرفة المساجد عادةً على التصاميم الهندسية والنباتية والخطية بدلًا من…"
+      ],
+      "a": [
+       "pictures of people and animals",
+       "صور البشر والحيوانات"
+      ],
+      "wrong": [
+       [
+        "colour",
+        "الألوان"
+       ],
+       [
+        "repeating shapes",
+        "الأشكال المتكررة"
+       ],
+       [
+        "symmetry",
+        "التماثل"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ART.G5.ELEMENTS.SPACE": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "The part of a picture that seems closest to the viewer is the…",
+       "الجزء من اللوحة الذي يبدو أقرب إلى المشاهد هو…"
+      ],
+      "a": [
+       "foreground",
+       "المقدمة"
+      ],
+      "wrong": [
+       [
+        "background",
+        "الخلفية"
+       ],
+       [
+        "middle ground",
+        "الوسط"
+       ],
+       [
+        "horizon",
+        "الأفق"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The part of a picture that seems farthest away is the…",
+       "الجزء من اللوحة الذي يبدو أبعد ما يكون هو…"
+      ],
+      "a": [
+       "background",
+       "الخلفية"
+      ],
+      "wrong": [
+       [
+        "foreground",
+        "المقدمة"
+       ],
+       [
+        "middle ground",
+        "الوسط"
+       ],
+       [
+        "frame",
+        "الإطار"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "To make a tree look far away, an artist usually draws it…",
+       "لجعل شجرة تبدو بعيدة، يرسمها الفنان عادةً…"
+      ],
+      "a": [
+       "smaller and higher up on the page",
+       "أصغر حجمًا وأعلى في الصفحة"
+      ],
+      "wrong": [
+       [
+        "larger and lower on the page",
+        "أكبر حجمًا وأسفل الصفحة"
+       ],
+       [
+        "with thicker outlines",
+        "بخطوط خارجية أسمك"
+       ],
+       [
+        "with brighter colours",
+        "بألوان أكثر إشراقًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "When one object is drawn partly covering another, it looks…",
+       "عندما يُرسم جسم يغطي جزءًا من جسم آخر، فإنه يبدو…"
+      ],
+      "a": [
+       "closer than the object behind it",
+       "أقرب من الجسم الذي خلفه"
+      ],
+      "wrong": [
+       [
+        "farther away than the other object",
+        "أبعد من الجسم الآخر"
+       ],
+       [
+        "at exactly the same distance",
+        "على المسافة نفسها تمامًا"
+       ],
+       [
+        "invisible",
+        "غير مرئي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The empty area around and between objects in an artwork is called…",
+       "المساحة الفارغة حول الأشياء وبينها في العمل الفني تُسمّى…"
+      ],
+      "a": [
+       "negative space",
+       "الفراغ السلبي"
+      ],
+      "wrong": [
+       [
+        "positive space",
+        "الفراغ الإيجابي"
+       ],
+       [
+        "texture",
+        "الملمس"
+       ],
+       [
+        "value",
+        "القيمة اللونية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The area that the objects themselves fill in an artwork is called…",
+       "المساحة التي تشغلها الأشياء نفسها في العمل الفني تُسمّى…"
+      ],
+      "a": [
+       "positive space",
+       "الفراغ الإيجابي"
+      ],
+      "wrong": [
+       [
+        "negative space",
+        "الفراغ السلبي"
+       ],
+       [
+        "a horizon line",
+        "خط الأفق"
+       ],
+       [
+        "a tint",
+        "درجة فاتحة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which element of art describes the area around, between and within things?",
+       "أي عنصر من عناصر الفن يصف المساحة حول الأشياء وبينها وداخلها؟"
+      ],
+      "a": [
+       "space",
+       "الفراغ"
+      ],
+      "wrong": [
+       [
+        "line",
+        "الخط"
+       ],
+       [
+        "colour",
+        "اللون"
+       ],
+       [
+        "texture",
+        "الملمس"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ART.G5.MUSIC.ARABIC_INSTRUMENTS": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which of these Arabic instruments is {category}?",
+     "أيٌّ من هذه الآلات العربية {category}؟"
+    ],
+    "per_group": 2,
+    "groups": {
+     "string": {
+      "label": [
+       "a string instrument",
+       "آلة وترية"
+      ],
+      "members": [
+       [
+        "the oud",
+        "العود"
+       ],
+       [
+        "the qanun",
+        "القانون"
+       ],
+       [
+        "the rababa",
+        "الربابة"
+       ]
+      ]
+     },
+     "wind": {
+      "label": [
+       "a wind instrument",
+       "آلة نفخ"
+      ],
+      "members": [
+       [
+        "the ney",
+        "الناي"
+       ],
+       [
+        "the mizmar",
+        "المزمار"
+       ],
+       [
+        "the mijwiz",
+        "المجوز"
+       ]
+      ]
+     },
+     "perc": {
+      "label": [
+       "a percussion instrument",
+       "آلة إيقاعية"
+      ],
+      "members": [
+       [
+        "the riq",
+        "الرق"
+       ],
+       [
+        "the daf",
+        "الدف"
+       ],
+       [
+        "the darbuka",
+        "الدربكة"
+       ]
+      ]
+     }
+    }
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "The oud is played by…",
+       "يُعزف على العود…"
+      ],
+      "a": [
+       "plucking its strings with a plectrum (risha)",
+       "بنقر أوتاره بالريشة"
+      ],
+      "wrong": [
+       [
+        "blowing into it",
+        "بالنفخ فيه"
+       ],
+       [
+        "hitting it with sticks",
+        "بالطرق عليه بالعصي"
+       ],
+       [
+        "pressing keys",
+        "بالضغط على مفاتيح"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which instrument has a trapezoid-shaped body and many strings, and is played resting on the player's lap?",
+       "أي آلة لها صندوق على شكل شبه منحرف وأوتار كثيرة، ويُعزف عليها وهي على حِجر العازف؟"
+      ],
+      "a": [
+       "the qanun",
+       "القانون"
+      ],
+      "wrong": [
+       [
+        "the oud",
+        "العود"
+       ],
+       [
+        "the ney",
+        "الناي"
+       ],
+       [
+        "the riq",
+        "الرق"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The ney is a wind instrument made from…",
+       "الناي آلة نفخ تُصنع من…"
+      ],
+      "a": [
+       "a hollow reed",
+       "قصبة مجوّفة"
+      ],
+      "wrong": [
+       [
+        "metal",
+        "المعدن"
+       ],
+       [
+        "clay",
+        "الفخار"
+       ],
+       [
+        "animal skin",
+        "جلد الحيوان"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The riq is a small frame drum with…",
+       "الرق دفّ صغير ذو إطار مزوّد بـ…"
+      ],
+      "a": [
+       "small metal cymbals set in its frame",
+       "صنوج معدنية صغيرة مثبتة في إطاره"
+      ],
+      "wrong": [
+       [
+        "strings across its face",
+        "أوتار مشدودة على وجهه"
+       ],
+       [
+        "keys like a piano",
+        "مفاتيح مثل البيانو"
+       ],
+       [
+        "finger holes",
+        "ثقوب للأصابع"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The neck of the modern oud has no…",
+       "زند (رقبة) العود الحديث خالٍ من…"
+      ],
+      "a": [
+       "frets",
+       "الدساتين"
+      ],
+      "wrong": [
+       [
+        "strings",
+        "الأوتار"
+       ],
+       [
+        "tuning pegs",
+        "مفاتيح الشدّ"
+       ],
+       [
+        "wood",
+        "الخشب"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ART.G6.DESIGN.PRINCIPLES": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "When both halves of an artwork match like a mirror image, it has…",
+       "عندما يتطابق نصفا العمل الفني كصورة في مرآة، فإنه يتميّز بـ…"
+      ],
+      "a": [
+       "symmetrical balance",
+       "التوازن المتماثل"
+      ],
+      "wrong": [
+       [
+        "asymmetrical balance",
+        "التوازن غير المتماثل"
+       ],
+       [
+        "radial balance",
+        "التوازن الإشعاعي"
+       ],
+       [
+        "contrast",
+        "التباين"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "When different objects on each side have equal visual weight but are not the same, the artwork has…",
+       "عندما تكون الأشياء على الجانبين مختلفة لكن وزنها البصري متساوٍ، يتميّز العمل الفني بـ…"
+      ],
+      "a": [
+       "asymmetrical balance",
+       "التوازن غير المتماثل"
+      ],
+      "wrong": [
+       [
+        "symmetrical balance",
+        "التوازن المتماثل"
+       ],
+       [
+        "radial balance",
+        "التوازن الإشعاعي"
+       ],
+       [
+        "repetition",
+        "التكرار"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A design that spreads out from a centre, like the petals of a flower, shows…",
+       "التصميم الذي ينتشر من مركز مثل بتلات الزهرة يُظهر…"
+      ],
+      "a": [
+       "radial balance",
+       "التوازن الإشعاعي"
+      ],
+      "wrong": [
+       [
+        "asymmetrical balance",
+        "التوازن غير المتماثل"
+       ],
+       [
+        "contrast",
+        "التباين"
+       ],
+       [
+        "proportion",
+        "التناسب"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Placing light colours next to dark colours to make parts stand out uses…",
+       "وضع ألوان فاتحة بجوار ألوان غامقة لإبراز أجزاء معيّنة يستخدم…"
+      ],
+      "a": [
+       "contrast",
+       "التباين"
+      ],
+      "wrong": [
+       [
+        "unity",
+        "الوحدة"
+       ],
+       [
+        "rhythm",
+        "الإيقاع"
+       ],
+       [
+        "proportion",
+        "التناسب"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Repeating shapes or colours to create a visual beat uses…",
+       "تكرار الأشكال أو الألوان لإحداث نبض بصري يستخدم…"
+      ],
+      "a": [
+       "rhythm",
+       "الإيقاع"
+      ],
+      "wrong": [
+       [
+        "contrast",
+        "التباين"
+       ],
+       [
+        "emphasis",
+        "التأكيد (السيادة)"
+       ],
+       [
+        "balance",
+        "التوازن"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The part of an artwork that catches the eye first shows…",
+       "الجزء من العمل الفني الذي يجذب العين أولًا يُظهر…"
+      ],
+      "a": [
+       "emphasis",
+       "التأكيد (السيادة)"
+      ],
+      "wrong": [
+       [
+        "unity",
+        "الوحدة"
+       ],
+       [
+        "rhythm",
+        "الإيقاع"
+       ],
+       [
+        "balance",
+        "التوازن"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "When all the parts of an artwork look as if they belong together, it has…",
+       "عندما تبدو جميع أجزاء العمل الفني منسجمة ككلٍّ واحد، فإنه يتميّز بـ…"
+      ],
+      "a": [
+       "unity",
+       "الوحدة"
+      ],
+      "wrong": [
+       [
+        "contrast",
+        "التباين"
+       ],
+       [
+        "emphasis",
+        "التأكيد (السيادة)"
+       ],
+       [
+        "movement",
+        "الحركة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The size of the parts compared with each other and with the whole is called…",
+       "حجم الأجزاء مقارنةً ببعضها وبالكل يُسمّى…"
+      ],
+      "a": [
+       "proportion",
+       "التناسب"
+      ],
+      "wrong": [
+       [
+        "rhythm",
+        "الإيقاع"
+       ],
+       [
+        "contrast",
+        "التباين"
+       ],
+       [
+        "unity",
+        "الوحدة"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ART.G6.ISLAMIC.CALLIGRAPHY": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Which Arabic script is angular, with straight lines and sharp corners, and was used in early copies of the Quran?",
+       "أي خط عربي يتميّز بالزوايا والخطوط المستقيمة، واستُخدم في كتابة المصاحف المبكرة؟"
+      ],
+      "a": [
+       "Kufic",
+       "الخط الكوفي"
+      ],
+      "wrong": [
+       [
+        "Naskh",
+        "خط النسخ"
+       ],
+       [
+        "Diwani",
+        "الخط الديواني"
+       ],
+       [
+        "Ruq'ah",
+        "خط الرقعة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which clear, rounded script became the most common for copying books and is the basis of most printed Arabic text?",
+       "أي خط واضح مستدير أصبح الأكثر استعمالًا في نسخ الكتب، وعليه تقوم أغلب الحروف العربية المطبوعة؟"
+      ],
+      "a": [
+       "Naskh",
+       "خط النسخ"
+      ],
+      "wrong": [
+       [
+        "Kufic",
+        "الخط الكوفي"
+       ],
+       [
+        "Thuluth",
+        "خط الثلث"
+       ],
+       [
+        "Diwani",
+        "الخط الديواني"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which large cursive script, with tall letters and sweeping curves, is often used for mosque inscriptions and book titles?",
+       "أي خط ليّن كبير، بحروف طويلة ومنحنيات واسعة، يُستخدم كثيرًا في كتابات المساجد وعناوين الكتب؟"
+      ],
+      "a": [
+       "Thuluth",
+       "خط الثلث"
+      ],
+      "wrong": [
+       [
+        "Ruq'ah",
+        "خط الرقعة"
+       ],
+       [
+        "Kufic",
+        "الخط الكوفي"
+       ],
+       [
+        "Naskh",
+        "خط النسخ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which script developed at the Ottoman court, with very curved, flowing letters, was used for royal decrees?",
+       "أي خط نشأ في البلاط العثماني بحروف شديدة الانحناء والانسياب، واستُخدم في كتابة المراسيم السلطانية؟"
+      ],
+      "a": [
+       "Diwani",
+       "الخط الديواني"
+      ],
+      "wrong": [
+       [
+        "Kufic",
+        "الخط الكوفي"
+       ],
+       [
+        "Naskh",
+        "خط النسخ"
+       ],
+       [
+        "Ruq'ah",
+        "خط الرقعة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which simple, quick script is commonly used for everyday handwriting?",
+       "أي خط بسيط سريع يُستخدم عادةً في الكتابة اليدوية اليومية؟"
+      ],
+      "a": [
+       "Ruq'ah",
+       "خط الرقعة"
+      ],
+      "wrong": [
+       [
+        "Kufic",
+        "الخط الكوفي"
+       ],
+       [
+        "Thuluth",
+        "خط الثلث"
+       ],
+       [
+        "Diwani",
+        "الخط الديواني"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The traditional pen of the Arabic calligrapher, the qalam, is made from…",
+       "القلم التقليدي للخطاط العربي يُصنع من…"
+      ],
+      "a": [
+       "a cut reed",
+       "قصبة مبريّة"
+      ],
+      "wrong": [
+       [
+        "plastic",
+        "البلاستيك"
+       ],
+       [
+        "steel",
+        "الفولاذ"
+       ],
+       [
+        "a bird's feather",
+        "ريشة طائر"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Calligraphers measure the proportions of letters using…",
+       "يقيس الخطاطون نِسب الحروف باستخدام…"
+      ],
+      "a": [
+       "rhombic dots made with the pen",
+       "النقاط المعيّنية التي يرسمها القلم"
+      ],
+      "wrong": [
+       [
+        "a ruler marked in centimetres",
+        "مسطرة مدرّجة بالسنتيمترات"
+       ],
+       [
+        "a stopwatch",
+        "ساعة إيقاف"
+       ],
+       [
+        "a thermometer",
+        "ميزان حرارة"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ART.G6.MUSIC.TIME_SIGNATURES": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "In a time signature, the top number tells you…",
+       "في الميزان الموسيقي، يدل الرقم العلوي على…"
+      ],
+      "a": [
+       "how many beats are in each bar",
+       "عدد الأزمنة في كل مازورة"
+      ],
+      "wrong": [
+       [
+        "how fast to play",
+        "سرعة العزف"
+       ],
+       [
+        "how loud to play",
+        "شدة العزف"
+       ],
+       [
+        "which note gets one beat",
+        "العلامة التي تساوي زمنًا واحدًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In a time signature, a bottom number of 4 means that…",
+       "في الميزان الموسيقي، الرقم السفلي 4 يعني أن…"
+      ],
+      "a": [
+       "a quarter note gets one beat",
+       "السوداء تساوي زمنًا واحدًا"
+      ],
+      "wrong": [
+       [
+        "there are 4 bars in the piece",
+        "في المقطوعة 4 مازورات"
+       ],
+       [
+        "a whole note gets one beat",
+        "المستديرة تساوي زمنًا واحدًا"
+       ],
+       [
+        "the music is played 4 times",
+        "تُعزف المقطوعة 4 مرات"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How many beats are in one bar of 3/4 time?",
+       "كم زمنًا في مازورة واحدة من الميزان 3/4؟"
+      ],
+      "a": [
+       "3",
+       "3"
+      ],
+      "wrong": [
+       [
+        "4",
+        "4"
+       ],
+       [
+        "2",
+        "2"
+       ],
+       [
+        "6",
+        "6"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How many beats are in one bar of 2/4 time?",
+       "كم زمنًا في مازورة واحدة من الميزان 2/4؟"
+      ],
+      "a": [
+       "2",
+       "2"
+      ],
+      "wrong": [
+       [
+        "4",
+        "4"
+       ],
+       [
+        "3",
+        "3"
+       ],
+       [
+        "1",
+        "1"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which time signature is typical of a waltz, counted 1-2-3, 1-2-3?",
+       "أي ميزان يميّز رقصة الفالس التي تُعدّ 1-2-3، 1-2-3؟"
+      ],
+      "a": [
+       "3/4",
+       "3/4"
+      ],
+      "wrong": [
+       [
+        "2/4",
+        "2/4"
+       ],
+       [
+        "4/4",
+        "4/4"
+       ],
+       [
+        "5/4",
+        "5/4"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In 3/4 time, which single note fills a whole bar?",
+       "في الميزان 3/4، أي علامة واحدة تملأ المازورة كاملة؟"
+      ],
+      "a": [
+       "a dotted half note",
+       "البيضاء المنقوطة"
+      ],
+      "wrong": [
+       [
+        "a whole note",
+        "المستديرة"
+       ],
+       [
+        "a half note",
+        "البيضاء"
+       ],
+       [
+        "a quarter note",
+        "السوداء"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In 4/4 time, a bar has a half note and a quarter note. How many more beats are needed to complete it?",
+       "في الميزان 4/4، مازورة فيها بيضاء وسوداء. كم زمنًا ينقصها لتكتمل؟"
+      ],
+      "a": [
+       "1",
+       "1"
+      ],
+      "wrong": [
+       [
+        "2",
+        "2"
+       ],
+       [
+        "0",
+        "0"
+       ],
+       [
+        "3",
+        "3"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In 3/4 time, how many eighth notes fill one bar?",
+       "في الميزان 3/4، كم ذات سن تملأ مازورة واحدة؟"
+      ],
+      "a": [
+       "6",
+       "6"
+      ],
+      "wrong": [
+       [
+        "3",
+        "3"
+       ],
+       [
+        "8",
+        "8"
+       ],
+       [
+        "4",
+        "4"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In 2/4 time, how many bars are needed for 8 quarter notes?",
+       "في الميزان 2/4، كم مازورة تلزم لـ 8 علامات سوداء؟"
+      ],
+      "a": [
+       "4",
+       "4"
+      ],
+      "wrong": [
+       [
+        "2",
+        "2"
+       ],
+       [
+        "8",
+        "8"
+       ],
+       [
+        "6",
+        "6"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ART.G7.PERSPECTIVE.LINEAR": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "In a perspective drawing, the line where the sky seems to meet the land or sea is the…",
+       "في رسم المنظور، الخط الذي تبدو عنده السماء ملتقية بالأرض أو البحر هو…"
+      ],
+      "a": [
+       "horizon line",
+       "خط الأفق"
+      ],
+      "wrong": [
+       [
+        "vanishing point",
+        "نقطة التلاشي"
+       ],
+       [
+        "contour line",
+        "الخط الخارجي"
+       ],
+       [
+        "grid line",
+        "خط الشبكة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In one-point perspective, parallel lines going into the distance meet at the…",
+       "في المنظور ذي نقطة التلاشي الواحدة، تلتقي الخطوط المتوازية الممتدة نحو البعيد عند…"
+      ],
+      "a": [
+       "vanishing point",
+       "نقطة التلاشي"
+      ],
+      "wrong": [
+       [
+        "bottom edge of the page",
+        "الحافة السفلية للصفحة"
+       ],
+       [
+        "foreground",
+        "المقدمة"
+       ],
+       [
+        "corner of the frame",
+        "زاوية الإطار"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A building seen from its corner, with two sets of lines going to two points on the horizon, is drawn in…",
+       "مبنى يُرى من زاويته، تتجه فيه مجموعتان من الخطوط نحو نقطتين على خط الأفق، يُرسم بـ…"
+      ],
+      "a": [
+       "two-point perspective",
+       "المنظور ذي نقطتي التلاشي"
+      ],
+      "wrong": [
+       [
+        "one-point perspective",
+        "المنظور ذي نقطة التلاشي الواحدة"
+       ],
+       [
+        "atmospheric perspective",
+        "المنظور الجوي"
+       ],
+       [
+        "radial balance",
+        "التوازن الإشعاعي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Looking down a straight road drawn in one-point perspective, its two edges appear to…",
+       "عند النظر إلى طريق مستقيم مرسوم بمنظور النقطة الواحدة، تبدو حافتاه…"
+      ],
+      "a": [
+       "come closer together as they go into the distance",
+       "متقاربتين كلما ابتعدتا"
+      ],
+      "wrong": [
+       [
+        "spread farther apart",
+        "متباعدتين أكثر فأكثر"
+       ],
+       [
+        "stay the same distance apart",
+        "على المسافة نفسها دائمًا"
+       ],
+       [
+        "curve upward",
+        "منحنيتين إلى الأعلى"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In atmospheric (aerial) perspective, distant mountains are painted…",
+       "في المنظور الجوي، تُرسم الجبال البعيدة…"
+      ],
+      "a": [
+       "paler, bluer and less detailed",
+       "أفتح وأميل إلى الزرقة وأقل تفصيلًا"
+      ],
+      "wrong": [
+       [
+        "darker and sharper",
+        "أغمق وأوضح"
+       ],
+       [
+        "in brighter reds",
+        "بألوان حمراء أكثر إشراقًا"
+       ],
+       [
+        "larger than the nearby hills",
+        "أكبر من التلال القريبة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Linear perspective was developed and demonstrated in Florence during which period?",
+       "طُوِّر المنظور الخطي وعُرض في فلورنسا خلال أي فترة؟"
+      ],
+      "a": [
+       "the Renaissance",
+       "عصر النهضة"
+      ],
+      "wrong": [
+       [
+        "the Stone Age",
+        "العصر الحجري"
+       ],
+       [
+        "Pop Art",
+        "فن البوب"
+       ],
+       [
+        "Impressionism",
+        "الانطباعية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In a drawing, the horizon line usually shows…",
+       "يمثّل خط الأفق في الرسم عادةً…"
+      ],
+      "a": [
+       "the viewer's eye level",
+       "مستوى نظر المشاهد"
+      ],
+      "wrong": [
+       [
+        "the top edge of the page",
+        "الحافة العليا للصفحة"
+       ],
+       [
+        "the closest object",
+        "أقرب جسم"
+       ],
+       [
+        "the darkest value",
+        "أغمق قيمة لونية"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ART.G7.MUSIC.DYNAMICS_TEMPO": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "What does forte (f) mean?",
+       "ماذا يعني المصطلح فورتي (f)؟"
+      ],
+      "a": [
+       "loud",
+       "قوي"
+      ],
+      "wrong": [
+       [
+        "soft",
+        "خافت"
+       ],
+       [
+        "fast",
+        "سريع"
+       ],
+       [
+        "slow",
+        "بطيء"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What does crescendo mean?",
+       "ماذا يعني المصطلح كريشندو؟"
+      ],
+      "a": [
+       "gradually getting louder",
+       "ازدياد تدريجي في شدة الصوت"
+      ],
+      "wrong": [
+       [
+        "gradually getting softer",
+        "انخفاض تدريجي في شدة الصوت"
+       ],
+       [
+        "gradually getting faster",
+        "ازدياد تدريجي في السرعة"
+       ],
+       [
+        "stopping suddenly",
+        "التوقف المفاجئ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What does diminuendo mean?",
+       "ماذا يعني المصطلح ديمينويندو؟"
+      ],
+      "a": [
+       "gradually getting softer",
+       "انخفاض تدريجي في شدة الصوت"
+      ],
+      "wrong": [
+       [
+        "gradually getting louder",
+        "ازدياد تدريجي في شدة الصوت"
+       ],
+       [
+        "gradually getting slower",
+        "تباطؤ تدريجي في السرعة"
+       ],
+       [
+        "stopping suddenly",
+        "التوقف المفاجئ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What does allegro mean?",
+       "ماذا يعني المصطلح أليغرو؟"
+      ],
+      "a": [
+       "fast and lively",
+       "سريع وحيوي"
+      ],
+      "wrong": [
+       [
+        "slow",
+        "بطيء"
+       ],
+       [
+        "at a walking pace",
+        "بسرعة المشي"
+       ],
+       [
+        "very soft",
+        "خافت جدًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What does adagio mean?",
+       "ماذا يعني المصطلح أداجيو؟"
+      ],
+      "a": [
+       "slow",
+       "بطيء"
+      ],
+      "wrong": [
+       [
+        "fast and lively",
+        "سريع وحيوي"
+       ],
+       [
+        "very fast",
+        "سريع جدًا"
+       ],
+       [
+        "loud",
+        "قوي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What does andante mean?",
+       "ماذا يعني المصطلح أندانتي؟"
+      ],
+      "a": [
+       "at a walking pace",
+       "بسرعة المشي"
+      ],
+      "wrong": [
+       [
+        "very fast",
+        "سريع جدًا"
+       ],
+       [
+        "very loud",
+        "قوي جدًا"
+       ],
+       [
+        "gradually getting louder",
+        "ازدياد تدريجي في شدة الصوت"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "kind": "order",
+    "stem": [
+     "From softest to loudest, which dynamic comes right after {item}?",
+     "من الأخفت إلى الأقوى، أي درجة شدة تأتي مباشرة بعد {item}؟"
+    ],
+    "sequence": [
+     [
+      "pianissimo (pp)",
+      "بيانيسيمو (pp)"
+     ],
+     [
+      "piano (p)",
+      "بيانو (p)"
+     ],
+     [
+      "mezzo piano (mp)",
+      "ميتسو بيانو (mp)"
+     ],
+     [
+      "mezzo forte (mf)",
+      "ميتسو فورتي (mf)"
+     ],
+     [
+      "forte (f)",
+      "فورتي (f)"
+     ],
+     [
+      "fortissimo (ff)",
+      "فورتيسيمو (ff)"
+     ]
+    ]
+   }
+  ],
+  "ART.G7.HERITAGE.FOLK_ARTS": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "In Al Ayyala, men stand in two facing rows and move to the drums while holding…",
+       "في العيالة يقف الرجال في صفين متقابلين ويتحركون على إيقاع الطبول وهم يحملون…"
+      ],
+      "a": [
+       "thin bamboo sticks",
+       "عصيًّا رفيعة من الخيزران"
+      ],
+      "wrong": [
+       [
+        "violins",
+        "آلات الكمان"
+       ],
+       [
+        "fishing nets",
+        "شباك الصيد"
+       ],
+       [
+        "lanterns",
+        "الفوانيس"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Al Ayyala is a performance that combines…",
+       "العيالة فن أدائي يجمع بين…"
+      ],
+      "a": [
+       "chanted poetry, drumming and dance movements",
+       "الشعر المغنّى وقرع الطبول والحركات الراقصة"
+      ],
+      "wrong": [
+       [
+        "painting and sculpture",
+        "الرسم والنحت"
+       ],
+       [
+        "silent acting only",
+        "التمثيل الصامت فقط"
+       ],
+       [
+        "piano and violin solos",
+        "العزف المنفرد على البيانو والكمان"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which instruments give Al Ayyala its rhythm?",
+       "ما الآلات التي تمنح العيالة إيقاعها؟"
+      ],
+      "a": [
+       "drums",
+       "الطبول"
+      ],
+      "wrong": [
+       [
+        "pianos",
+        "آلات البيانو"
+       ],
+       [
+        "violins",
+        "آلات الكمان"
+       ],
+       [
+        "harps",
+        "آلات الهارب"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Al Taghrooda is a traditional form of…",
+       "التغرودة شكل تقليدي من…"
+      ],
+      "a": [
+       "chanted Bedouin poetry",
+       "الشعر البدوي المُنشَد"
+      ],
+      "wrong": [
+       [
+        "palm-leaf weaving",
+        "سفّ الخوص"
+       ],
+       [
+        "pottery",
+        "صناعة الفخار"
+       ],
+       [
+        "drum making",
+        "صناعة الطبول"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Al Taghrooda was traditionally chanted by men while…",
+       "كانت التغرودة تُنشد تقليديًا من قِبل الرجال أثناء…"
+      ],
+      "a": [
+       "riding camels across the desert",
+       "ركوب الإبل في الصحراء"
+      ],
+      "wrong": [
+       [
+        "diving for pearls",
+        "الغوص بحثًا عن اللؤلؤ"
+       ],
+       [
+        "weaving tents",
+        "نسج بيوت الشعر"
+       ],
+       [
+        "building boats",
+        "بناء القوارب"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which of these is a traditional Emirati performing art?",
+       "أيٌّ مما يلي فن أدائي إماراتي تقليدي؟"
+      ],
+      "a": [
+       "Al Razfa",
+       "الرزفة"
+      ],
+      "wrong": [
+       [
+        "flamenco",
+        "الفلامنكو"
+       ],
+       [
+        "ballet",
+        "الباليه"
+       ],
+       [
+        "kabuki",
+        "الكابوكي"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ART.G8.HISTORY.MOVEMENTS": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Leonardo da Vinci, who painted the Mona Lisa, worked during which period?",
+       "في أي فترة عمل ليوناردو دافنشي، رسّام لوحة الموناليزا؟"
+      ],
+      "a": [
+       "the Renaissance",
+       "عصر النهضة"
+      ],
+      "wrong": [
+       [
+        "Impressionism",
+        "الانطباعية"
+       ],
+       [
+        "Cubism",
+        "التكعيبية"
+       ],
+       [
+        "Pop Art",
+        "فن البوب"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Claude Monet's painting Impression, Sunrise gave its name to which movement?",
+       "أعطت لوحة كلود مونيه «انطباع، شروق الشمس» اسمها لأي حركة فنية؟"
+      ],
+      "a": [
+       "Impressionism",
+       "الانطباعية"
+      ],
+      "wrong": [
+       [
+        "Cubism",
+        "التكعيبية"
+       ],
+       [
+        "Surrealism",
+        "السريالية"
+       ],
+       [
+        "the Renaissance",
+        "عصر النهضة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Pablo Picasso and Georges Braque developed which movement, showing objects from several viewpoints at once with geometric shapes?",
+       "طوّر بابلو بيكاسو وجورج براك أي حركة فنية تُظهر الأشياء من زوايا متعددة في آن واحد بأشكال هندسية؟"
+      ],
+      "a": [
+       "Cubism",
+       "التكعيبية"
+      ],
+      "wrong": [
+       [
+        "Impressionism",
+        "الانطباعية"
+       ],
+       [
+        "Pop Art",
+        "فن البوب"
+       ],
+       [
+        "the Renaissance",
+        "عصر النهضة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Salvador Dalí's dreamlike painting of melting clocks, The Persistence of Memory, belongs to…",
+       "تنتمي لوحة سلفادور دالي الحالمة «إصرار الذاكرة» ذات الساعات الذائبة إلى…"
+      ],
+      "a": [
+       "Surrealism",
+       "السريالية"
+      ],
+      "wrong": [
+       [
+        "Cubism",
+        "التكعيبية"
+       ],
+       [
+        "Impressionism",
+        "الانطباعية"
+       ],
+       [
+        "the Renaissance",
+        "عصر النهضة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Andy Warhol, known for images of soup cans and celebrities, was a leading artist of…",
+       "كان آندي وارهول، المعروف بصور علب الحساء والمشاهير، من أبرز فناني…"
+      ],
+      "a": [
+       "Pop Art",
+       "فن البوب"
+      ],
+      "wrong": [
+       [
+        "the Renaissance",
+        "عصر النهضة"
+       ],
+       [
+        "Impressionism",
+        "الانطباعية"
+       ],
+       [
+        "Surrealism",
+        "السريالية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Vincent van Gogh, who painted The Starry Night, is grouped with which movement?",
+       "ينتمي فنسنت فان غوخ، رسّام لوحة «ليلة النجوم»، إلى أي حركة فنية؟"
+      ],
+      "a": [
+       "Post-Impressionism",
+       "ما بعد الانطباعية"
+      ],
+      "wrong": [
+       [
+        "the Renaissance",
+        "عصر النهضة"
+       ],
+       [
+        "Pop Art",
+        "فن البوب"
+       ],
+       [
+        "Cubism",
+        "التكعيبية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Georges Seurat painted with tiny dots of pure colour. This technique is called…",
+       "رسم جورج سورا بنقاط صغيرة من الألوان الصافية. تُسمّى هذه التقنية…"
+      ],
+      "a": [
+       "pointillism",
+       "التنقيطية"
+      ],
+      "wrong": [
+       [
+        "Cubism",
+        "التكعيبية"
+       ],
+       [
+        "fresco",
+        "الفريسكو"
+       ],
+       [
+        "collage",
+        "الكولاج"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which of these art movements is the oldest?",
+       "أي هذه الحركات الفنية هي الأقدم؟"
+      ],
+      "a": [
+       "the Renaissance",
+       "عصر النهضة"
+      ],
+      "wrong": [
+       [
+        "Impressionism",
+        "الانطباعية"
+       ],
+       [
+        "Cubism",
+        "التكعيبية"
+       ],
+       [
+        "Pop Art",
+        "فن البوب"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which of these art movements is the most recent?",
+       "أي هذه الحركات الفنية هي الأحدث؟"
+      ],
+      "a": [
+       "Pop Art",
+       "فن البوب"
+      ],
+      "wrong": [
+       [
+        "the Renaissance",
+        "عصر النهضة"
+       ],
+       [
+        "the Baroque",
+        "الباروك"
+       ],
+       [
+        "Impressionism",
+        "الانطباعية"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ART.G8.MUSIC.ORCHESTRA": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which of these belongs to the {category}?",
+     "أيٌّ مما يلي ينتمي إلى {category}؟"
+    ],
+    "per_group": 2,
+    "groups": {
+     "strings": {
+      "label": [
+       "string family",
+       "عائلة الوتريات"
+      ],
+      "members": [
+       [
+        "the violin",
+        "الكمان"
+       ],
+       [
+        "the cello",
+        "التشيلو"
+       ],
+       [
+        "the double bass",
+        "الكونترباص"
+       ],
+       [
+        "the viola",
+        "الفيولا"
+       ]
+      ]
+     },
+     "woodwind": {
+      "label": [
+       "woodwind family",
+       "عائلة آلات النفخ الخشبية"
+      ],
+      "members": [
+       [
+        "the flute",
+        "الفلوت"
+       ],
+       [
+        "the clarinet",
+        "الكلارينيت"
+       ],
+       [
+        "the oboe",
+        "الأوبوا"
+       ],
+       [
+        "the bassoon",
+        "الباصون"
+       ]
+      ]
+     },
+     "brass": {
+      "label": [
+       "brass family",
+       "عائلة آلات النفخ النحاسية"
+      ],
+      "members": [
+       [
+        "the trumpet",
+        "الترومبيت"
+       ],
+       [
+        "the trombone",
+        "الترومبون"
+       ],
+       [
+        "the tuba",
+        "التوبا"
+       ],
+       [
+        "the French horn",
+        "الهورن الفرنسي"
+       ]
+      ]
+     },
+     "perc": {
+      "label": [
+       "percussion family",
+       "عائلة الآلات الإيقاعية"
+      ],
+      "members": [
+       [
+        "the timpani",
+        "التيمباني"
+       ],
+       [
+        "the snare drum",
+        "الطبل الصغير"
+       ],
+       [
+        "the cymbals",
+        "الصنج"
+       ],
+       [
+        "the xylophone",
+        "الإكسيليفون"
+       ]
+      ]
+     }
+    }
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Which string instrument has the lowest pitch?",
+       "أي آلة وترية لها أخفض طبقة صوتية؟"
+      ],
+      "a": [
+       "the double bass",
+       "الكونترباص"
+      ],
+      "wrong": [
+       [
+        "the violin",
+        "الكمان"
+       ],
+       [
+        "the viola",
+        "الفيولا"
+       ],
+       [
+        "the cello",
+        "التشيلو"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The person who leads an orchestra with a baton is the…",
+       "الشخص الذي يقود الأوركسترا بالعصا هو…"
+      ],
+      "a": [
+       "conductor",
+       "قائد الأوركسترا (المايسترو)"
+      ],
+      "wrong": [
+       [
+        "soloist",
+        "العازف المنفرد"
+       ],
+       [
+        "audience",
+        "الجمهور"
+       ],
+       [
+        "stage manager",
+        "مدير المسرح"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The flute is made of metal but belongs to the woodwind family because…",
+       "الفلوت مصنوع من المعدن لكنه ينتمي إلى آلات النفخ الخشبية لأن…"
+      ],
+      "a": [
+       "its sound is not made by buzzing the lips",
+       "صوته لا يصدر عن اهتزاز الشفتين"
+      ],
+      "wrong": [
+       [
+        "it is played with a bow",
+        "يُعزف عليه بالقوس"
+       ],
+       [
+        "it has strings",
+        "له أوتار"
+       ],
+       [
+        "it is hit with sticks",
+        "يُطرق بالعصي"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ART.G8.COLOUR.SCHEMES": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "A painting that uses only tints and shades of blue has which colour scheme?",
+       "لوحة تستخدم درجات الأزرق الفاتحة والغامقة فقط: ما مجموعتها اللونية؟"
+      ],
+      "a": [
+       "monochromatic",
+       "أحادية اللون"
+      ],
+      "wrong": [
+       [
+        "analogous",
+        "متجاورة"
+       ],
+       [
+        "complementary",
+        "متكاملة"
+       ],
+       [
+        "triadic",
+        "ثلاثية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Yellow, yellow-green and green sit side by side on the colour wheel. Used together they form which scheme?",
+       "الأصفر والأصفر المخضرّ والأخضر متجاورة في دائرة الألوان. ما المجموعة اللونية التي تشكّلها معًا؟"
+      ],
+      "a": [
+       "analogous",
+       "متجاورة"
+      ],
+      "wrong": [
+       [
+        "complementary",
+        "متكاملة"
+       ],
+       [
+        "triadic",
+        "ثلاثية"
+       ],
+       [
+        "monochromatic",
+        "أحادية اللون"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Red, yellow and blue are equally spaced on the colour wheel. Together they form which scheme?",
+       "الأحمر والأصفر والأزرق متباعدة بمسافات متساوية في دائرة الألوان. ما المجموعة اللونية التي تشكّلها معًا؟"
+      ],
+      "a": [
+       "triadic",
+       "ثلاثية"
+      ],
+      "wrong": [
+       [
+        "analogous",
+        "متجاورة"
+       ],
+       [
+        "monochromatic",
+        "أحادية اللون"
+       ],
+       [
+        "complementary",
+        "متكاملة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Blue and orange used together form which scheme?",
+       "الأزرق والبرتقالي معًا يشكّلان أي مجموعة لونية؟"
+      ],
+      "a": [
+       "complementary",
+       "متكاملة"
+      ],
+      "wrong": [
+       [
+        "analogous",
+        "متجاورة"
+       ],
+       [
+        "monochromatic",
+        "أحادية اللون"
+       ],
+       [
+        "triadic",
+        "ثلاثية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which set of colours is a triadic scheme?",
+       "أي مجموعة ألوان تمثّل مجموعة ثلاثية؟"
+      ],
+      "a": [
+       "orange, green and purple",
+       "البرتقالي والأخضر والبنفسجي"
+      ],
+      "wrong": [
+       [
+        "red, red-orange and orange",
+        "الأحمر والأحمر البرتقالي والبرتقالي"
+       ],
+       [
+        "blue and orange",
+        "الأزرق والبرتقالي"
+       ],
+       [
+        "light blue, blue and navy",
+        "الأزرق الفاتح والأزرق والكحلي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which set of colours is an analogous scheme?",
+       "أي مجموعة ألوان تمثّل مجموعة متجاورة؟"
+      ],
+      "a": [
+       "blue, blue-violet and violet",
+       "الأزرق والأزرق البنفسجي والبنفسجي"
+      ],
+      "wrong": [
+       [
+        "red and green",
+        "الأحمر والأخضر"
+       ],
+       [
+        "red, yellow and blue",
+        "الأحمر والأصفر والأزرق"
+       ],
+       [
+        "orange and blue",
+        "البرتقالي والأزرق"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A split-complementary scheme uses one colour plus…",
+       "تستخدم المجموعة المتكاملة المنقسمة لونًا واحدًا مع…"
+      ],
+      "a": [
+       "the two colours on either side of its complement",
+       "اللونين المجاورين لمتمّمه"
+      ],
+      "wrong": [
+       [
+        "its complement only",
+        "متمّمه فقط"
+       ],
+       [
+        "black and white only",
+        "الأسود والأبيض فقط"
+       ],
+       [
+        "the two colours next to it",
+        "اللونين المجاورين له"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which colour scheme usually creates the strongest contrast?",
+       "أي مجموعة لونية تُحدث عادةً أقوى تباين؟"
+      ],
+      "a": [
+       "complementary",
+       "متكاملة"
+      ],
+      "wrong": [
+       [
+        "monochromatic",
+        "أحادية اللون"
+       ],
+       [
+        "analogous",
+        "متجاورة"
+       ],
+       [
+        "neutral (greys and beiges)",
+        "محايدة (رماديات وبيج)"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ART.G9.MEDIA.TECHNIQUES": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Painting on wet lime plaster so that the colour becomes part of the wall is called…",
+       "الرسم على الجص الرطب بحيث يصبح اللون جزءًا من الجدار يُسمّى…"
+      ],
+      "a": [
+       "fresco",
+       "الفريسكو"
+      ],
+      "wrong": [
+       [
+        "collage",
+        "الكولاج"
+       ],
+       [
+        "mosaic",
+        "الفسيفساء"
+       ],
+       [
+        "pointillism",
+        "التنقيطية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "An image made from small pieces of stone, glass or tile is a…",
+       "صورة مكوّنة من قطع صغيرة من الحجر أو الزجاج أو البلاط هي…"
+      ],
+      "a": [
+       "mosaic",
+       "فسيفساء"
+      ],
+      "wrong": [
+       [
+        "fresco",
+        "فريسكو"
+       ],
+       [
+        "watercolour",
+        "لوحة مائية"
+       ],
+       [
+        "linocut print",
+        "طبعة بقالب اللينوليوم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Gluing paper, fabric and photos onto a surface to make an artwork is called…",
+       "لصق الورق والقماش والصور على سطح لإنتاج عمل فني يُسمّى…"
+      ],
+      "a": [
+       "collage",
+       "الكولاج"
+      ],
+      "wrong": [
+       [
+        "fresco",
+        "الفريسكو"
+       ],
+       [
+        "mosaic",
+        "الفسيفساء"
+       ],
+       [
+        "stippling",
+        "التنقيط"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which paint is transparent, is thinned with water and is often used in light washes?",
+       "أي ألوان شفافة تُخفَّف بالماء وتُستخدم غالبًا في طبقات خفيفة؟"
+      ],
+      "a": [
+       "watercolour",
+       "الألوان المائية"
+      ],
+      "wrong": [
+       [
+        "oil paint",
+        "الألوان الزيتية"
+       ],
+       [
+        "oil pastel",
+        "الباستيل الزيتي"
+       ],
+       [
+        "charcoal",
+        "الفحم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which paint dries very slowly, so artists can keep blending it for days?",
+       "أي ألوان تجفّ ببطء شديد، فيستطيع الفنانون مزجها لأيام؟"
+      ],
+      "a": [
+       "oil paint",
+       "الألوان الزيتية"
+      ],
+      "wrong": [
+       [
+        "watercolour",
+        "الألوان المائية"
+       ],
+       [
+        "acrylic paint",
+        "الألوان الأكريليكية"
+       ],
+       [
+        "ink",
+        "الحبر"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Shading with many small dots is called…",
+       "التظليل بنقاط صغيرة كثيرة يُسمّى…"
+      ],
+      "a": [
+       "stippling",
+       "التنقيط"
+      ],
+      "wrong": [
+       [
+        "hatching",
+        "التظليل بخطوط متوازية"
+       ],
+       [
+        "cross-hatching",
+        "التظليل بخطوط متقاطعة"
+       ],
+       [
+        "blending",
+        "الدمج"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Shading with lines that cross each other is called…",
+       "التظليل بخطوط يقطع بعضها بعضًا يُسمّى…"
+      ],
+      "a": [
+       "cross-hatching",
+       "التظليل بخطوط متقاطعة"
+      ],
+      "wrong": [
+       [
+        "stippling",
+        "التنقيط"
+       ],
+       [
+        "hatching",
+        "التظليل بخطوط متوازية"
+       ],
+       [
+        "blending",
+        "الدمج"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Carving a statue out of a block of stone is an example of…",
+       "نحت تمثال من كتلة حجرية مثال على…"
+      ],
+      "a": [
+       "subtractive sculpture",
+       "النحت بالحذف"
+      ],
+      "wrong": [
+       [
+        "additive sculpture",
+        "النحت بالإضافة"
+       ],
+       [
+        "printmaking",
+        "الطباعة الفنية"
+       ],
+       [
+        "collage",
+        "الكولاج"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Clay objects are hardened by firing them in a…",
+       "تُصلَّب الأعمال الطينية بحرقها في…"
+      ],
+      "a": [
+       "kiln",
+       "فرن الفخار"
+      ],
+      "wrong": [
+       [
+        "refrigerator",
+        "الثلاجة"
+       ],
+       [
+        "water bath",
+        "حوض ماء"
+       ],
+       [
+        "freezer",
+        "المُجمِّد"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ART.G9.MUSIC.SCALES": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "The pattern of tones (T) and semitones (S) in a major scale is…",
+       "نمط الأبعاد الكاملة (ك) وأنصاف الأبعاد (ن) في السلم الكبير هو…"
+      ],
+      "a": [
+       "T–T–S–T–T–T–S",
+       "ك–ك–ن–ك–ك–ك–ن"
+      ],
+      "wrong": [
+       [
+        "T–S–T–T–S–T–T",
+        "ك–ن–ك–ك–ن–ك–ك"
+       ],
+       [
+        "T–T–T–S–T–T–S",
+        "ك–ك–ك–ن–ك–ك–ن"
+       ],
+       [
+        "S–T–T–T–S–T–T",
+        "ن–ك–ك–ك–ن–ك–ك"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which major scale has no sharps or flats?",
+       "أي سلم كبير ليس فيه دييز ولا بيمول؟"
+      ],
+      "a": [
+       "C major",
+       "دو الكبير"
+      ],
+      "wrong": [
+       [
+        "G major",
+        "صول الكبير"
+       ],
+       [
+        "F major",
+        "فا الكبير"
+       ],
+       [
+        "D major",
+        "ري الكبير"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Between which two natural notes is there a semitone?",
+       "بين أي نغمتين طبيعيتين يوجد نصف بعد؟"
+      ],
+      "a": [
+       "E and F",
+       "مي وفا"
+      ],
+      "wrong": [
+       [
+        "C and D",
+        "دو وري"
+       ],
+       [
+        "F and G",
+        "فا وصول"
+       ],
+       [
+        "A and B",
+        "لا وسي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A sharp sign (♯)…",
+       "علامة الدييز (♯)…"
+      ],
+      "a": [
+       "raises a note by a semitone",
+       "ترفع النغمة نصف بعد"
+      ],
+      "wrong": [
+       [
+        "lowers a note by a semitone",
+        "تخفض النغمة نصف بعد"
+       ],
+       [
+        "cancels a sharp or flat",
+        "تلغي الدييز أو البيمول"
+       ],
+       [
+        "makes a note louder",
+        "تجعل النغمة أقوى"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A flat sign (♭)…",
+       "علامة البيمول (♭)…"
+      ],
+      "a": [
+       "lowers a note by a semitone",
+       "تخفض النغمة نصف بعد"
+      ],
+      "wrong": [
+       [
+        "raises a note by a semitone",
+        "ترفع النغمة نصف بعد"
+       ],
+       [
+        "cancels a sharp or flat",
+        "تلغي الدييز أو البيمول"
+       ],
+       [
+        "makes a note longer",
+        "تطيل مدة النغمة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A natural sign (♮)…",
+       "علامة البيكار (♮)…"
+      ],
+      "a": [
+       "cancels a sharp or flat",
+       "تلغي الدييز أو البيمول"
+      ],
+      "wrong": [
+       [
+        "raises a note by a semitone",
+        "ترفع النغمة نصف بعد"
+       ],
+       [
+        "lowers a note by a semitone",
+        "تخفض النغمة نصف بعد"
+       ],
+       [
+        "makes a note louder",
+        "تجعل النغمة أقوى"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "G major has one sharp. Which note is it on?",
+       "في سلم صول الكبير دييز واحد. على أي نغمة هو؟"
+      ],
+      "a": [
+       "F♯",
+       "فا دييز"
+      ],
+      "wrong": [
+       [
+        "C♯",
+        "دو دييز"
+       ],
+       [
+        "G♯",
+        "صول دييز"
+       ],
+       [
+        "B♭",
+        "سي بيمول"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "F major has one flat. Which note is it on?",
+       "في سلم فا الكبير بيمول واحد. على أي نغمة هو؟"
+      ],
+      "a": [
+       "B♭",
+       "سي بيمول"
+      ],
+      "wrong": [
+       [
+        "E♭",
+        "مي بيمول"
+       ],
+       [
+        "A♭",
+        "لا بيمول"
+       ],
+       [
+        "F♯",
+        "فا دييز"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "From one note up to the next note with the same name (C up to the next C) is an interval called…",
+       "المسافة من نغمة إلى النغمة التالية التي تحمل الاسم نفسه (من دو إلى دو التالية) تُسمّى…"
+      ],
+      "a": [
+       "an octave",
+       "الديوان (الأوكتاف)"
+      ],
+      "wrong": [
+       [
+        "a fifth",
+        "الخامسة"
+       ],
+       [
+        "a semitone",
+        "نصف البعد"
+       ],
+       [
+        "a third",
+        "الثالثة"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ART.G9.ISLAMIC.ARCHITECTURE": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "The niche in a mosque wall that shows the direction of prayer (qibla) is the…",
+       "التجويف في جدار المسجد الذي يحدّد اتجاه القبلة هو…"
+      ],
+      "a": [
+       "mihrab",
+       "المحراب"
+      ],
+      "wrong": [
+       [
+        "minbar",
+        "المنبر"
+       ],
+       [
+        "minaret",
+        "المئذنة"
+       ],
+       [
+        "dome",
+        "القبة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The tall tower from which the call to prayer is traditionally given is the…",
+       "البرج العالي الذي يُرفع منه الأذان تقليديًا هو…"
+      ],
+      "a": [
+       "minaret",
+       "المئذنة"
+      ],
+      "wrong": [
+       [
+        "mihrab",
+        "المحراب"
+       ],
+       [
+        "minbar",
+        "المنبر"
+       ],
+       [
+        "courtyard",
+        "الصحن"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The raised pulpit with steps from which the Friday sermon is given is the…",
+       "المنصة المرتفعة ذات الدرجات التي تُلقى منها خطبة الجمعة هي…"
+      ],
+      "a": [
+       "minbar",
+       "المنبر"
+      ],
+      "wrong": [
+       [
+        "mihrab",
+        "المحراب"
+       ],
+       [
+        "minaret",
+        "المئذنة"
+       ],
+       [
+        "muqarnas",
+        "المقرنصات"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Honeycomb-like decorative vaulting made of many small niches is called…",
+       "الزخرفة المعمارية الشبيهة بخلايا النحل، المكوّنة من تجاويف صغيرة كثيرة، تُسمّى…"
+      ],
+      "a": [
+       "muqarnas",
+       "المقرنصات"
+      ],
+      "wrong": [
+       [
+        "mashrabiya",
+        "المشربية"
+       ],
+       [
+        "mihrab",
+        "المحراب"
+       ],
+       [
+        "arabesque",
+        "الأرابيسك"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A carved wooden lattice screen over a window that lets in air and light while keeping privacy is a…",
+       "حاجز خشبي مشبّك على النافذة يُدخل الهواء والضوء ويحفظ الخصوصية هو…"
+      ],
+      "a": [
+       "mashrabiya",
+       "المشربية"
+      ],
+      "wrong": [
+       [
+        "muqarnas",
+        "المقرنصات"
+       ],
+       [
+        "minbar",
+        "المنبر"
+       ],
+       [
+        "dome",
+        "القبة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The Alhambra, famous for its Islamic decoration, is in which country?",
+       "يقع قصر الحمراء، المشهور بزخارفه الإسلامية، في أي دولة؟"
+      ],
+      "a": [
+       "Spain",
+       "إسبانيا"
+      ],
+      "wrong": [
+       [
+        "Morocco",
+        "المغرب"
+       ],
+       [
+        "Turkey",
+        "تركيا"
+       ],
+       [
+        "India",
+        "الهند"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The Sheikh Zayed Grand Mosque is in which city?",
+       "يقع جامع الشيخ زايد الكبير في أي مدينة؟"
+      ],
+      "a": [
+       "Abu Dhabi",
+       "أبوظبي"
+      ],
+      "wrong": [
+       [
+        "Dubai",
+        "دبي"
+       ],
+       [
+        "Sharjah",
+        "الشارقة"
+       ],
+       [
+        "Al Ain",
+        "العين"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The traditional wind tower that cooled old Emirati houses is the…",
+       "البرج التقليدي الذي كان يبرّد البيوت الإماراتية القديمة هو…"
+      ],
+      "a": [
+       "barjeel",
+       "البارجيل"
+      ],
+      "wrong": [
+       [
+        "minaret",
+        "المئذنة"
+       ],
+       [
+        "mashrabiya",
+        "المشربية"
+       ],
+       [
+        "dome",
+        "القبة"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ART.G10.HISTORY.MODERN": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Edvard Munch's The Scream, which shows strong emotion through distorted forms and colours, is a key work of…",
+       "لوحة «الصرخة» لإدفارد مونك، التي تعبّر عن انفعال قوي بأشكال وألوان محرّفة، من أبرز أعمال…"
+      ],
+      "a": [
+       "Expressionism",
+       "التعبيرية"
+      ],
+      "wrong": [
+       [
+        "Cubism",
+        "التكعيبية"
+       ],
+       [
+        "Pop Art",
+        "فن البوب"
+       ],
+       [
+        "the Renaissance",
+        "عصر النهضة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Henri Matisse led which movement, known for bold, unnatural colours?",
+       "قاد هنري ماتيس أي حركة فنية عُرفت بالألوان الجريئة غير الواقعية؟"
+      ],
+      "a": [
+       "Fauvism",
+       "الوحشية"
+      ],
+      "wrong": [
+       [
+        "Surrealism",
+        "السريالية"
+       ],
+       [
+        "Cubism",
+        "التكعيبية"
+       ],
+       [
+        "Minimalism",
+        "التقليلية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Jackson Pollock dripped and poured paint onto canvases laid on the floor. His style belongs to…",
+       "كان جاكسون بولوك يقطّر الألوان ويسكبها على قماش ممدود على الأرض. ينتمي أسلوبه إلى…"
+      ],
+      "a": [
+       "Abstract Expressionism",
+       "التعبيرية التجريدية"
+      ],
+      "wrong": [
+       [
+        "Impressionism",
+        "الانطباعية"
+       ],
+       [
+        "the Renaissance",
+        "عصر النهضة"
+       ],
+       [
+        "Pop Art",
+        "فن البوب"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Marcel Duchamp presented everyday objects as art, calling them readymades. He is linked with…",
+       "قدّم مارسيل دوشامب أشياء يومية جاهزة بوصفها أعمالًا فنية. يرتبط اسمه بـ…"
+      ],
+      "a": [
+       "Dada",
+       "الدادائية"
+      ],
+      "wrong": [
+       [
+        "Fauvism",
+        "الوحشية"
+       ],
+       [
+        "Impressionism",
+        "الانطباعية"
+       ],
+       [
+        "the Renaissance",
+        "عصر النهضة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The Bauhaus, founded in Germany in 1919, was a school of…",
+       "الباوهاوس، التي تأسست في ألمانيا عام 1919، كانت مدرسة لـ…"
+      ],
+      "a": [
+       "art, design and architecture",
+       "الفنون والتصميم والعمارة"
+      ],
+      "wrong": [
+       [
+        "music only",
+        "الموسيقى فقط"
+       ],
+       [
+        "medicine",
+        "الطب"
+       ],
+       [
+        "theatre acting",
+        "التمثيل المسرحي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Art that uses shapes, colours and lines without showing recognisable objects is called…",
+       "الفن الذي يستخدم الأشكال والألوان والخطوط دون تصوير أشياء يمكن التعرّف عليها يُسمّى…"
+      ],
+      "a": [
+       "abstract art",
+       "الفن التجريدي"
+      ],
+      "wrong": [
+       [
+        "realism",
+        "الواقعية"
+       ],
+       [
+        "portraiture",
+        "فن البورتريه"
+       ],
+       [
+        "landscape painting",
+        "رسم المناظر الطبيعية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Wassily Kandinsky is often credited with painting some of the first…",
+       "يُنسب إلى فاسيلي كاندينسكي غالبًا رسم بعض أوائل…"
+      ],
+      "a": [
+       "purely abstract paintings",
+       "اللوحات التجريدية الخالصة"
+      ],
+      "wrong": [
+       [
+        "Renaissance portraits",
+        "بورتريهات عصر النهضة"
+       ],
+       [
+        "cave paintings",
+        "رسوم الكهوف"
+       ],
+       [
+        "Pop Art posters",
+        "ملصقات فن البوب"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Piet Mondrian's paintings use black grid lines and blocks of…",
+       "تستخدم لوحات بيت موندريان خطوطًا سوداء متعامدة ومساحات من…"
+      ],
+      "a": [
+       "primary colours with white",
+       "الألوان الأساسية مع الأبيض"
+      ],
+      "wrong": [
+       [
+        "pastel pinks and greens",
+        "الوردي والأخضر الفاتحين"
+       ],
+       [
+        "only brown and grey",
+        "البني والرمادي فقط"
+       ],
+       [
+        "gold leaf",
+        "ورق الذهب"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ART.G10.MUSIC.MAQAM": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "In Arabic music, a maqam is…",
+       "في الموسيقى العربية، المقام هو…"
+      ],
+      "a": [
+       "a melodic mode: a set of notes and rules for moving between them",
+       "نظام لحني يحدّد سلسلة النغمات وطريقة السير بينها"
+      ],
+      "wrong": [
+       [
+        "a type of drum",
+        "نوع من الطبول"
+       ],
+       [
+        "a dance step",
+        "خطوة رقص"
+       ],
+       [
+        "the words of a song",
+        "كلمات الأغنية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Many Arabic maqamat use intervals that do not exist on the piano, often described as…",
+       "تستخدم مقامات عربية كثيرة أبعادًا لا توجد على البيانو، تُوصف غالبًا بأنها…"
+      ],
+      "a": [
+       "quarter tones",
+       "أرباع الأصوات"
+      ],
+      "wrong": [
+       [
+        "octaves",
+        "دواوين"
+       ],
+       [
+        "whole tones",
+        "أبعاد كاملة"
+       ],
+       [
+        "chords",
+        "تآلفات"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which maqam is closest to the Western major scale?",
+       "أي مقام هو الأقرب إلى السلم الكبير الغربي؟"
+      ],
+      "a": [
+       "Ajam",
+       "العجم"
+      ],
+      "wrong": [
+       [
+        "Hijaz",
+        "الحجاز"
+       ],
+       [
+        "Saba",
+        "الصبا"
+       ],
+       [
+        "Bayati",
+        "البياتي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which maqam is closest to the Western minor scale?",
+       "أي مقام هو الأقرب إلى السلم الصغير الغربي؟"
+      ],
+      "a": [
+       "Nahawand",
+       "النهاوند"
+      ],
+      "wrong": [
+       [
+        "Ajam",
+        "العجم"
+       ],
+       [
+        "Rast",
+        "الراست"
+       ],
+       [
+        "Saba",
+        "الصبا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Maqam Hijaz is easily recognised by…",
+       "يُعرف مقام الحجاز بسهولة من خلال…"
+      ],
+      "a": [
+       "a wide step of three semitones between its second and third notes",
+       "بعد واسع من ثلاثة أنصاف أبعاد بين درجتيه الثانية والثالثة"
+      ],
+      "wrong": [
+       [
+        "having no semitones at all",
+        "خلوّه من أنصاف الأبعاد تمامًا"
+       ],
+       [
+        "using only 5 notes",
+        "استخدامه 5 نغمات فقط"
+       ],
+       [
+        "always being played very fast",
+        "عزفه بسرعة كبيرة دائمًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "An improvised instrumental solo that explores a maqam is called a…",
+       "العزف المنفرد المرتجل الذي يستكشف مقامًا يُسمّى…"
+      ],
+      "a": [
+       "taqsim",
+       "تقسيمًا (تقاسيم)"
+      ],
+      "wrong": [
+       [
+        "takht",
+        "تختًا"
+       ],
+       [
+        "iqa'",
+        "إيقاعًا"
+       ],
+       [
+        "bashraf",
+        "بشرفًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In Arabic music, an iqa' is…",
+       "في الموسيقى العربية، الإيقاع (الضرب) هو…"
+      ],
+      "a": [
+       "a rhythmic cycle of heavy and light beats (dum and tak)",
+       "دورة إيقاعية من نقرات ثقيلة وخفيفة (دُم وتَك)"
+      ],
+      "wrong": [
+       [
+        "a melodic mode",
+        "نظام لحني"
+       ],
+       [
+        "a string instrument",
+        "آلة وترية"
+       ],
+       [
+        "a kind of poem",
+        "نوع من الشعر"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A traditional takht ensemble usually includes…",
+       "تضم فرقة التخت التقليدية عادةً…"
+      ],
+      "a": [
+       "oud, qanun, ney, violin and riq",
+       "العود والقانون والناي والكمان والرق"
+      ],
+      "wrong": [
+       [
+        "piano, drum kit and electric guitar",
+        "البيانو وطقم الطبول والغيتار الكهربائي"
+       ],
+       [
+        "trumpets and tubas only",
+        "آلات الترومبيت والتوبا فقط"
+       ],
+       [
+        "a full symphony orchestra",
+        "أوركسترا سيمفونية كاملة"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ART.G10.DESIGN.COMPOSITION": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "The rule of thirds divides a picture into…",
+       "تقسم قاعدة الأثلاث الصورة إلى…"
+      ],
+      "a": [
+       "9 equal parts with 2 vertical and 2 horizontal lines",
+       "9 أجزاء متساوية بخطين رأسيين وخطين أفقيين"
+      ],
+      "wrong": [
+       [
+        "3 equal parts with 2 vertical lines only",
+        "3 أجزاء متساوية بخطين رأسيين فقط"
+       ],
+       [
+        "4 equal parts with 1 vertical and 1 horizontal line",
+        "4 أجزاء متساوية بخط رأسي وخط أفقي"
+       ],
+       [
+        "6 equal parts with 1 horizontal and 2 vertical lines",
+        "6 أجزاء متساوية بخط أفقي وخطين رأسيين"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Using the rule of thirds, the main subject is often placed…",
+       "وفق قاعدة الأثلاث، يوضع الموضوع الرئيسي غالبًا…"
+      ],
+      "a": [
+       "where the dividing lines cross",
+       "عند تقاطع خطوط التقسيم"
+      ],
+      "wrong": [
+       [
+        "exactly in the centre",
+        "في المركز تمامًا"
+       ],
+       [
+        "at the very edge of the frame",
+        "على حافة الإطار تمامًا"
+       ],
+       [
+        "outside the frame",
+        "خارج الإطار"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Lines in a picture, such as a road or a river, that guide the viewer's eye to the subject are called…",
+       "الخطوط في الصورة، مثل طريق أو نهر، التي توجّه عين المشاهد نحو الموضوع تُسمّى…"
+      ],
+      "a": [
+       "leading lines",
+       "الخطوط الموجِّهة"
+      ],
+      "wrong": [
+       [
+        "contour lines",
+        "الخطوط الخارجية"
+       ],
+       [
+        "hatching lines",
+        "خطوط التظليل"
+       ],
+       [
+        "horizon lines",
+        "خطوط الأفق"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The point in a composition that draws the viewer's eye first is the…",
+       "النقطة في التكوين التي تجذب عين المشاهد أولًا هي…"
+      ],
+      "a": [
+       "focal point",
+       "مركز الاهتمام"
+      ],
+      "wrong": [
+       [
+        "vanishing point",
+        "نقطة التلاشي"
+       ],
+       [
+        "horizon line",
+        "خط الأفق"
+       ],
+       [
+        "negative space",
+        "الفراغ السلبي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The golden ratio, used in some compositions, is approximately…",
+       "النسبة الذهبية المستخدمة في بعض التكوينات تساوي تقريبًا…"
+      ],
+      "a": [
+       "1.618",
+       "1.618"
+      ],
+      "wrong": [
+       [
+        "3.14",
+        "3.14"
+       ],
+       [
+        "2.5",
+        "2.5"
+       ],
+       [
+        "1.414",
+        "1.414"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A large dark shape seems to have more … than a small light shape.",
+       "يبدو الشكل الكبير الغامق ذا … أكبر من الشكل الصغير الفاتح."
+      ],
+      "a": [
+       "visual weight",
+       "وزن بصري"
+      ],
+      "wrong": [
+       [
+        "texture",
+        "ملمس"
+       ],
+       [
+        "perspective",
+        "منظور"
+       ],
+       [
+        "transparency",
+        "شفافية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Using parts of the scene, such as an arch or a window, to surround the subject is called…",
+       "استخدام عناصر من المشهد، مثل قوس أو نافذة، لإحاطة الموضوع يُسمّى…"
+      ],
+      "a": [
+       "framing",
+       "التأطير"
+      ],
+      "wrong": [
+       [
+        "stippling",
+        "التنقيط"
+       ],
+       [
+        "hatching",
+        "التظليل بالخطوط"
+       ],
+       [
+        "blending",
+        "الدمج"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ART.G11.CRITICISM.ANALYSIS": [
+   {
+    "kind": "order",
+    "stem": [
+     "In the four steps of art criticism, which step comes right after {item}?",
+     "في الخطوات الأربع للنقد الفني، أي خطوة تأتي مباشرة بعد {item}؟"
+    ],
+    "sequence": [
+     [
+      "description",
+      "الوصف"
+     ],
+     [
+      "analysis",
+      "التحليل"
+     ],
+     [
+      "interpretation",
+      "التفسير"
+     ],
+     [
+      "judgement",
+      "الحكم"
+     ]
+    ],
+    "first_stem": [
+     "Which is the first of the four steps of art criticism?",
+     "ما الخطوة الأولى من الخطوات الأربع للنقد الفني؟"
+    ]
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Explaining what an artwork means and which feelings and ideas it expresses is the step of…",
+       "بيان معنى العمل الفني وما يعبّر عنه من مشاعر وأفكار هو خطوة…"
+      ],
+      "a": [
+       "interpretation",
+       "التفسير"
+      ],
+      "wrong": [
+       [
+        "description",
+        "الوصف"
+       ],
+       [
+        "analysis",
+        "التحليل"
+       ],
+       [
+        "judgement",
+        "الحكم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A painting of arranged objects such as fruit, flowers and vases is a…",
+       "لوحة تصوّر أشياء مرتّبة مثل الفاكهة والزهور والمزهريات هي…"
+      ],
+      "a": [
+       "still life",
+       "طبيعة صامتة"
+      ],
+      "wrong": [
+       [
+        "portrait",
+        "صورة شخصية (بورتريه)"
+       ],
+       [
+        "landscape",
+        "منظر طبيعي"
+       ],
+       [
+        "history painting",
+        "لوحة تاريخية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A painting of a person that focuses on their face and character is a…",
+       "لوحة لشخص تركّز على وجهه وشخصيته هي…"
+      ],
+      "a": [
+       "portrait",
+       "صورة شخصية (بورتريه)"
+      ],
+      "wrong": [
+       [
+        "still life",
+        "طبيعة صامتة"
+       ],
+       [
+        "landscape",
+        "منظر طبيعي"
+       ],
+       [
+        "history painting",
+        "لوحة تاريخية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A painting whose main subject is natural scenery such as mountains, deserts and trees is a…",
+       "لوحة موضوعها الرئيسي مشاهد طبيعية كالجبال والصحارى والأشجار هي…"
+      ],
+      "a": [
+       "landscape",
+       "منظر طبيعي"
+      ],
+      "wrong": [
+       [
+        "still life",
+        "طبيعة صامتة"
+       ],
+       [
+        "portrait",
+        "صورة شخصية (بورتريه)"
+       ],
+       [
+        "history painting",
+        "لوحة تاريخية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In art criticism, the form of an artwork refers to…",
+       "في النقد الفني، يشير الشكل في العمل الفني إلى…"
+      ],
+      "a": [
+       "how it is made: its elements and principles",
+       "طريقة بنائه: عناصره وأسسه"
+      ],
+      "wrong": [
+       [
+        "the price it sold for",
+        "السعر الذي بيع به"
+       ],
+       [
+        "the artist's life story",
+        "سيرة حياة الفنان"
+       ],
+       [
+        "the place where it is shown",
+        "مكان عرضه"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ART.G11.MUSIC.PERIODS": [
+   {
+    "kind": "order",
+    "stem": [
+     "In the history of Western music, which period came right after {item}?",
+     "في تاريخ الموسيقى الغربية، أي حقبة جاءت مباشرة بعد {item}؟"
+    ],
+    "sequence": [
+     [
+      "the Medieval period",
+      "العصور الوسطى"
+     ],
+     [
+      "the Renaissance",
+      "عصر النهضة"
+     ],
+     [
+      "the Baroque period",
+      "عصر الباروك"
+     ],
+     [
+      "the Classical period",
+      "العصر الكلاسيكي"
+     ],
+     [
+      "the Romantic period",
+      "العصر الرومانسي"
+     ]
+    ]
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Antonio Vivaldi composed The Four Seasons. Which period does he belong to?",
+       "ألّف أنطونيو فيفالدي «الفصول الأربعة». إلى أي عصر ينتمي؟"
+      ],
+      "a": [
+       "the Baroque period",
+       "عصر الباروك"
+      ],
+      "wrong": [
+       [
+        "the Classical period",
+        "العصر الكلاسيكي"
+       ],
+       [
+        "the Romantic period",
+        "العصر الرومانسي"
+       ],
+       [
+        "the Medieval period",
+        "العصور الوسطى"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Wolfgang Amadeus Mozart is a leading composer of which period?",
+       "فولفغانغ أماديوس موتسارت من أبرز مؤلفي أي عصر؟"
+      ],
+      "a": [
+       "the Classical period",
+       "العصر الكلاسيكي"
+      ],
+      "wrong": [
+       [
+        "the Baroque period",
+        "عصر الباروك"
+       ],
+       [
+        "the Romantic period",
+        "العصر الرومانسي"
+       ],
+       [
+        "the Medieval period",
+        "العصور الوسطى"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Frédéric Chopin, known for expressive piano music, belongs to which period?",
+       "إلى أي عصر ينتمي فريدريك شوبان، المعروف بموسيقى البيانو المعبّرة؟"
+      ],
+      "a": [
+       "the Romantic period",
+       "العصر الرومانسي"
+      ],
+      "wrong": [
+       [
+        "the Baroque period",
+        "عصر الباروك"
+       ],
+       [
+        "the Classical period",
+        "العصر الكلاسيكي"
+       ],
+       [
+        "the Medieval period",
+        "العصور الوسطى"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A piece for a solo instrument accompanied by an orchestra is a…",
+       "مقطوعة لآلة منفردة بمصاحبة الأوركسترا هي…"
+      ],
+      "a": [
+       "concerto",
+       "الكونشرتو"
+      ],
+      "wrong": [
+       [
+        "symphony",
+        "السيمفونية"
+       ],
+       [
+        "opera",
+        "الأوبرا"
+       ],
+       [
+        "string quartet",
+        "الرباعي الوتري"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A drama in which the story is sung, with costumes, scenery and an orchestra, is an…",
+       "عمل درامي تُغنّى فيه القصة بالأزياء والديكور ومصاحبة الأوركسترا هو…"
+      ],
+      "a": [
+       "opera",
+       "الأوبرا"
+      ],
+      "wrong": [
+       [
+        "concerto",
+        "الكونشرتو"
+       ],
+       [
+        "symphony",
+        "السيمفونية"
+       ],
+       [
+        "sonata",
+        "السوناتا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A large work for full orchestra, usually in four movements, is a…",
+       "عمل كبير لأوركسترا كاملة يتكوّن عادةً من أربع حركات هو…"
+      ],
+      "a": [
+       "symphony",
+       "السيمفونية"
+      ],
+      "wrong": [
+       [
+        "concerto",
+        "الكونشرتو"
+       ],
+       [
+        "opera",
+        "الأوبرا"
+       ],
+       [
+        "sonata",
+        "السوناتا"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ART.G11.HERITAGE.UAE_ART": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Louvre Abu Dhabi, opened in 2017, was designed by which architect?",
+       "أيُّ معماري صمّم متحف اللوفر أبوظبي الذي افتُتح عام 2017؟"
+      ],
+      "a": [
+       "Jean Nouvel",
+       "جان نوفيل"
+      ],
+      "wrong": [
+       [
+        "Frank Gehry",
+        "فرانك غيري"
+       ],
+       [
+        "Zaha Hadid",
+        "زها حديد"
+       ],
+       [
+        "I. M. Pei",
+        "آي إم باي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The great dome of Louvre Abu Dhabi, made of layers of patterned openings, creates an effect known as…",
+       "تُحدث قبة متحف اللوفر أبوظبي الكبيرة، المكوّنة من طبقات مثقّبة بنقوش، تأثيرًا يُعرف بـ…"
+      ],
+      "a": [
+       "a rain of light",
+       "مطر الضوء"
+      ],
+      "wrong": [
+       [
+        "a sea of glass",
+        "بحر الزجاج"
+       ],
+       [
+        "a desert storm",
+        "عاصفة الصحراء"
+       ],
+       [
+        "a golden mirror",
+        "المرآة الذهبية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Louvre Abu Dhabi stands on which island?",
+       "في أي جزيرة يقع متحف اللوفر أبوظبي؟"
+      ],
+      "a": [
+       "Saadiyat Island",
+       "جزيرة السعديات"
+      ],
+      "wrong": [
+       [
+        "Yas Island",
+        "جزيرة ياس"
+       ],
+       [
+        "Al Maryah Island",
+        "جزيرة الماريه"
+       ],
+       [
+        "Sir Bani Yas Island",
+        "جزيرة صير بني ياس"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The Sharjah Biennial is…",
+       "بينالي الشارقة هو…"
+      ],
+      "a": [
+       "a major international exhibition of contemporary art",
+       "معرض دولي كبير للفن المعاصر"
+      ],
+      "wrong": [
+       [
+        "a car race",
+        "سباق سيارات"
+       ],
+       [
+        "a pearl-diving festival",
+        "مهرجان للغوص على اللؤلؤ"
+       ],
+       [
+        "a football tournament",
+        "بطولة لكرة القدم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Art Dubai, held every year, is an international…",
+       "«آرت دبي»، الذي يُقام كل عام، هو…"
+      ],
+      "a": [
+       "art fair",
+       "معرض دولي للفن"
+      ],
+      "wrong": [
+       [
+        "film festival",
+        "مهرجان سينمائي دولي"
+       ],
+       [
+        "sports tournament",
+        "بطولة رياضية دولية"
+       ],
+       [
+        "music competition",
+        "مسابقة موسيقية دولية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The Emirati artist Hassan Sharif is known as a pioneer of…",
+       "يُعرف الفنان الإماراتي حسن شريف بأنه رائد…"
+      ],
+      "a": [
+       "conceptual art in the UAE",
+       "الفن المفاهيمي في الإمارات"
+      ],
+      "wrong": [
+       [
+        "Renaissance fresco painting",
+        "التصوير الجصي على طريقة عصر النهضة"
+       ],
+       [
+        "opera singing",
+        "الغناء الأوبرالي"
+       ],
+       [
+        "classical ballet",
+        "الباليه الكلاسيكي"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ART.G12.MUSIC.HARMONY": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "A triad is a chord made of how many different notes?",
+       "التآلف الثلاثي مكوّن من كم نغمة مختلفة؟"
+      ],
+      "a": [
+       "3",
+       "3"
+      ],
+      "wrong": [
+       [
+        "2",
+        "2"
+       ],
+       [
+        "4",
+        "4"
+       ],
+       [
+        "5",
+        "5"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which notes form a C major triad?",
+       "ما النغمات التي تكوّن تآلف دو الكبير؟"
+      ],
+      "a": [
+       "C–E–G",
+       "دو–مي–صول"
+      ],
+      "wrong": [
+       [
+        "C–E♭–G",
+        "دو–مي بيمول–صول"
+       ],
+       [
+        "C–F–A",
+        "دو–فا–لا"
+       ],
+       [
+        "C–D–E",
+        "دو–ري–مي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which notes form an A minor triad?",
+       "ما النغمات التي تكوّن تآلف لا الصغير؟"
+      ],
+      "a": [
+       "A–C–E",
+       "لا–دو–مي"
+      ],
+      "wrong": [
+       [
+        "A–C♯–E",
+        "لا–دو دييز–مي"
+       ],
+       [
+        "A–D–F",
+        "لا–ري–فا"
+       ],
+       [
+        "A–B–C",
+        "لا–سي–دو"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which notes form a G major triad?",
+       "ما النغمات التي تكوّن تآلف صول الكبير؟"
+      ],
+      "a": [
+       "G–B–D",
+       "صول–سي–ري"
+      ],
+      "wrong": [
+       [
+        "G–B♭–D",
+        "صول–سي بيمول–ري"
+       ],
+       [
+        "G–C–E",
+        "صول–دو–مي"
+       ],
+       [
+        "G–A–B",
+        "صول–لا–سي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In C major, the dominant chord (V) is built on which note?",
+       "في سلم دو الكبير، على أي نغمة يُبنى تآلف الدرجة الخامسة (المسيطرة)؟"
+      ],
+      "a": [
+       "G",
+       "صول"
+      ],
+      "wrong": [
+       [
+        "F",
+        "فا"
+       ],
+       [
+        "D",
+        "ري"
+       ],
+       [
+        "A",
+        "لا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A perfect (authentic) cadence moves from…",
+       "تنتقل القفلة التامة من…"
+      ],
+      "a": [
+       "chord V to chord I",
+       "تآلف الدرجة الخامسة إلى تآلف الدرجة الأولى"
+      ],
+      "wrong": [
+       [
+        "chord I to chord V",
+        "تآلف الدرجة الأولى إلى تآلف الدرجة الخامسة"
+       ],
+       [
+        "chord IV to chord I",
+        "تآلف الدرجة الرابعة إلى تآلف الدرجة الأولى"
+       ],
+       [
+        "chord V to chord VI",
+        "تآلف الدرجة الخامسة إلى تآلف الدرجة السادسة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A plagal ('Amen') cadence moves from…",
+       "تنتقل القفلة البلاغالية (قفلة «آمين») من…"
+      ],
+      "a": [
+       "chord IV to chord I",
+       "تآلف الدرجة الرابعة إلى تآلف الدرجة الأولى"
+      ],
+      "wrong": [
+       [
+        "chord V to chord I",
+        "تآلف الدرجة الخامسة إلى تآلف الدرجة الأولى"
+       ],
+       [
+        "chord I to chord V",
+        "تآلف الدرجة الأولى إلى تآلف الدرجة الخامسة"
+       ],
+       [
+        "chord V to chord VI",
+        "تآلف الدرجة الخامسة إلى تآلف الدرجة السادسة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the relative minor of C major?",
+       "ما السلم الصغير النسبي لسلم دو الكبير؟"
+      ],
+      "a": [
+       "A minor",
+       "لا الصغير"
+      ],
+      "wrong": [
+       [
+        "C minor",
+        "دو الصغير"
+       ],
+       [
+        "E minor",
+        "مي الصغير"
+       ],
+       [
+        "D minor",
+        "ري الصغير"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the relative minor of G major?",
+       "ما السلم الصغير النسبي لسلم صول الكبير؟"
+      ],
+      "a": [
+       "E minor",
+       "مي الصغير"
+      ],
+      "wrong": [
+       [
+        "G minor",
+        "صول الصغير"
+       ],
+       [
+        "A minor",
+        "لا الصغير"
+       ],
+       [
+        "B minor",
+        "سي الصغير"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "D major has two sharps. Which are they?",
+       "في سلم ري الكبير علامتا دييز. ما هما؟"
+      ],
+      "a": [
+       "F♯ and C♯",
+       "فا دييز ودو دييز"
+      ],
+      "wrong": [
+       [
+        "F♯ and G♯",
+        "فا دييز وصول دييز"
+       ],
+       [
+        "C♯ and D♯",
+        "دو دييز وري دييز"
+       ],
+       [
+        "B♭ and E♭",
+        "سي بيمول ومي بيمول"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ART.G12.DESIGN.GRAPHIC": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Which colour model is used for screens such as phones and monitors?",
+       "أي نموذج لوني يُستخدم للشاشات مثل الهواتف والحواسيب؟"
+      ],
+      "a": [
+       "RGB (red, green, blue)",
+       "RGB (أحمر، أخضر، أزرق)"
+      ],
+      "wrong": [
+       [
+        "CMYK (cyan, magenta, yellow, black)",
+        "CMYK (سماوي، أرجواني، أصفر، أسود)"
+       ],
+       [
+        "RYB (red, yellow, blue)",
+        "RYB (أحمر، أصفر، أزرق)"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which colour model is used for printing with inks?",
+       "أي نموذج لوني يُستخدم في الطباعة بالأحبار؟"
+      ],
+      "a": [
+       "CMYK (cyan, magenta, yellow, black)",
+       "CMYK (سماوي، أرجواني، أصفر، أسود)"
+      ],
+      "wrong": [
+       [
+        "RGB (red, green, blue)",
+        "RGB (أحمر، أخضر، أزرق)"
+       ],
+       [
+        "RYB (red, yellow, blue)",
+        "RYB (أحمر، أصفر، أزرق)"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "An image made of mathematical paths that can be enlarged without losing quality is a…",
+       "الصورة المكوّنة من مسارات رياضية يمكن تكبيرها دون فقدان الجودة هي…"
+      ],
+      "a": [
+       "vector image",
+       "صورة متّجهة"
+      ],
+      "wrong": [
+       [
+        "raster (bitmap) image",
+        "صورة نقطية"
+       ],
+       [
+        "JPEG photograph",
+        "صورة فوتوغرافية بصيغة JPEG"
+       ],
+       [
+        "scanned drawing",
+        "رسم ممسوح ضوئيًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A typeface with small strokes at the ends of its letters, like Times New Roman, is a…",
+       "خط طباعي بزوائد صغيرة في أطراف حروفه، مثل Times New Roman، هو…"
+      ],
+      "a": [
+       "serif typeface",
+       "خط ذو زوائد"
+      ],
+      "wrong": [
+       [
+        "sans-serif typeface",
+        "خط بلا زوائد"
+       ],
+       [
+        "handwritten script typeface",
+        "خط يدوي متصل"
+       ],
+       [
+        "monospaced code typeface",
+        "خط برمجي متساوي العرض"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Arranging text and images so the most important information is seen first uses…",
+       "ترتيب النصوص والصور بحيث تُرى أهم المعلومات أولًا يعتمد على…"
+      ],
+      "a": [
+       "visual hierarchy",
+       "التسلسل الهرمي البصري"
+      ],
+      "wrong": [
+       [
+        "pointillism",
+        "التنقيطية"
+       ],
+       [
+        "fresco",
+        "الفريسكو"
+       ],
+       [
+        "tessellation",
+        "التبليط"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Objects placed close together are seen as a group. Which Gestalt principle is this?",
+       "تُدرَك الأشياء المتقاربة على أنها مجموعة. أي مبدأ من مبادئ الجشطالت هذا؟"
+      ],
+      "a": [
+       "proximity",
+       "التقارب"
+      ],
+      "wrong": [
+       [
+        "similarity",
+        "التشابه"
+       ],
+       [
+        "closure",
+        "الإغلاق"
+       ],
+       [
+        "continuity",
+        "الاستمرارية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The mind fills in the missing parts of an incomplete shape and sees it as whole. Which Gestalt principle is this?",
+       "يُكمل العقل الأجزاء الناقصة من شكل غير مكتمل فيراه كاملًا. أي مبدأ من مبادئ الجشطالت هذا؟"
+      ],
+      "a": [
+       "closure",
+       "الإغلاق"
+      ],
+      "wrong": [
+       [
+        "proximity",
+        "التقارب"
+       ],
+       [
+        "similarity",
+        "التشابه"
+       ],
+       [
+        "continuity",
+        "الاستمرارية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Objects that share a colour or shape are seen as belonging together. Which Gestalt principle is this?",
+       "تُدرَك الأشياء التي تشترك في اللون أو الشكل على أنها مترابطة. أي مبدأ من مبادئ الجشطالت هذا؟"
+      ],
+      "a": [
+       "similarity",
+       "التشابه"
+      ],
+      "wrong": [
+       [
+        "proximity",
+        "التقارب"
+       ],
+       [
+        "closure",
+        "الإغلاق"
+       ],
+       [
+        "continuity",
+        "الاستمرارية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Images for high-quality printing are commonly prepared at a resolution of about…",
+       "تُجهَّز الصور للطباعة عالية الجودة عادةً بدقة تقارب…"
+      ],
+      "a": [
+       "300 dpi",
+       "300 نقطة في البوصة"
+      ],
+      "wrong": [
+       [
+        "72 dpi",
+        "72 نقطة في البوصة"
+       ],
+       [
+        "10 dpi",
+        "10 نقاط في البوصة"
+       ],
+       [
+        "5000 dpi",
+        "5000 نقطة في البوصة"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ART.G12.HISTORY.CONTEMPORARY": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Art in which the idea matters more than the finished object is called…",
+       "الفن الذي تكون فيه الفكرة أهم من الشيء المنجَز يُسمّى…"
+      ],
+      "a": [
+       "conceptual art",
+       "الفن المفاهيمي"
+      ],
+      "wrong": [
+       [
+        "realism",
+        "الواقعية"
+       ],
+       [
+        "Impressionism",
+        "الانطباعية"
+       ],
+       [
+        "still life",
+        "الطبيعة الصامتة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A large artwork arranged in a space that visitors can walk into or around is…",
+       "العمل الفني الكبير المرتّب في مكان يدخله الزوار أو يتجولون حوله هو…"
+      ],
+      "a": [
+       "installation art",
+       "فن التجهيز في الفراغ"
+      ],
+      "wrong": [
+       [
+        "miniature painting",
+        "المنمنمات"
+       ],
+       [
+        "printmaking",
+        "الطباعة الفنية"
+       ],
+       [
+        "calligraphy",
+        "الخط"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Art made directly in nature with earth, rocks or sand, such as Robert Smithson's Spiral Jetty, is…",
+       "الفن المنجز مباشرة في الطبيعة بالتراب أو الصخور أو الرمال، مثل «الرصيف الحلزوني» لروبرت سميثسون، هو…"
+      ],
+      "a": [
+       "land art",
+       "فن الأرض"
+      ],
+      "wrong": [
+       [
+        "Pop Art",
+        "فن البوب"
+       ],
+       [
+        "the Baroque",
+        "الباروك"
+       ],
+       [
+        "pointillism",
+        "التنقيطية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Art in which the artist's live actions in front of an audience are the artwork is…",
+       "الفن الذي تكون فيه أفعال الفنان الحية أمام الجمهور هي العمل الفني هو…"
+      ],
+      "a": [
+       "performance art",
+       "فن الأداء"
+      ],
+      "wrong": [
+       [
+        "land art",
+        "فن الأرض"
+       ],
+       [
+        "still life",
+        "الطبيعة الصامتة"
+       ],
+       [
+        "mosaic",
+        "الفسيفساء"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Nam June Paik is known as a pioneer of…",
+       "يُعرف نام جون بايك بأنه رائد…"
+      ],
+      "a": [
+       "video art",
+       "فن الفيديو"
+      ],
+      "wrong": [
+       [
+        "fresco painting",
+        "التصوير الجصي"
+       ],
+       [
+        "Arabic calligraphy",
+        "الخط العربي"
+       ],
+       [
+        "Cubism",
+        "التكعيبية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Artworks made and shown with computers and software are called…",
+       "الأعمال الفنية التي تُنتج وتُعرض بالحواسيب والبرمجيات تُسمّى…"
+      ],
+      "a": [
+       "digital art",
+       "الفن الرقمي"
+      ],
+      "wrong": [
+       [
+        "fresco",
+        "الفريسكو"
+       ],
+       [
+        "land art",
+        "فن الأرض"
+       ],
+       [
+        "mosaic",
+        "الفسيفساء"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Art made in public places such as walls and streets, often with spray paint, is called…",
+       "الفن المنجز في الأماكن العامة كالجدران والشوارع، غالبًا بألوان الرذاذ، يُسمّى…"
+      ],
+      "a": [
+       "street art",
+       "فن الشارع"
+      ],
+      "wrong": [
+       [
+        "miniature painting",
+        "المنمنمات"
+       ],
+       [
+        "still life",
+        "الطبيعة الصامتة"
+       ],
+       [
+        "printmaking",
+        "الطباعة الفنية"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

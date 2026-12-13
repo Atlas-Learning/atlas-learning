@@ -135,6 +135,11 @@ def render_arabic(content_en: dict) -> Optional[dict]:
         content_ar["options"] = options
     if ar_fidelity_errors(content_en, content_ar):
         return None
+    fig = content_en.get("figure")
+    if isinstance(fig, dict) and isinstance(fig.get("spec"), dict):
+        # phase I, I2 : même image, texte alternatif arabe généré depuis la spec
+        from src.items.figure_gen import render
+        content_ar["figure"] = render(fig["spec"], "ar")
     return content_ar
 
 

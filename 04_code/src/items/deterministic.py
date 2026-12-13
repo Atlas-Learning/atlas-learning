@@ -14,7 +14,7 @@ from __future__ import annotations
 import math
 import re
 from fractions import Fraction
-from typing import Callable, Dict, List
+from typing import Callable, Dict, List, Optional
 
 GENERATORS: Dict[str, Callable[[], List[dict]]] = {}
 
@@ -61,7 +61,7 @@ def _value(s: str):
     return None
 
 
-def _mcq(stem: str, correct: str, distractors: List[str], salt: int) -> dict:
+def _mcq(stem: str, correct: str, distractors: List[str], salt: int, fig: Optional[dict] = None) -> dict:
     """Assemble un MCQ : réponse + distracteurs distincts (3 à 4 options), position variée.
 
     Rejette tout distracteur identique à la réponse PAR LA VALEUR (ex. 6/8 vs 3/4) :
@@ -80,7 +80,11 @@ def _mcq(stem: str, correct: str, distractors: List[str], salt: int) -> dict:
             break
     k = salt % len(opts)
     opts = opts[k:] + opts[:k]  # rotation déterministe (varie la position de la réponse)
-    return {"stem": stem, "options": opts, "answer": correct}
+    out = {"stem": stem, "options": opts, "answer": correct}
+    if fig:  # phase I, I2 : le modèle visuel est dessiné par le code, l'énoncé le décrit aussi
+        from src.items.figure_gen import render
+        out["figure"] = render(fig, "en")
+    return out
 
 
 def _take(items: List[dict], n: int) -> List[dict]:
@@ -186,7 +190,8 @@ def _number_line() -> List[dict]:
         out.append(_mcq(
             f"A number line from 0 to 1 is split into {b} equal intervals. "
             f"What fraction is at the {a}{'st' if a==1 else 'th'} tick after 0?",
-            raw(a, b), [raw(a, b + 1), raw(a - 1, b), raw(b, a)], i))
+            raw(a, b), [raw(a, b + 1), raw(a - 1, b), raw(b, a)], i,
+            fig={"kind": "number_line", "b": b, "mark": a}))
     return out
 
 
@@ -199,7 +204,8 @@ def _equal_shares() -> List[dict]:
     for i, b in enumerate([2, 3, 4, 6, 8]):
         sh = shapes[i % len(shapes)]
         out.append(_mcq(f"A {sh} is cut into {b} equal parts. What fraction is ONE part?",
-                        raw(1, b), [raw(b, 1), raw(2, b), raw(1, b + 1)], i))
+                        raw(1, b), [raw(b, 1), raw(2, b), raw(1, b + 1)], i,
+                        fig={"kind": "fraction_circle" if sh in ("circle", "pizza") else "fraction_bar", "a": 1, "b": b}))
     return out
 
 
@@ -223,7 +229,7 @@ def _name_fraction_visual() -> List[dict]:
         out.append(_mcq(
             f"A bar is divided into {b} equal parts and {a} parts are shaded. "
             "What fraction is shaded?", raw(a, b),
-            [raw(b - a, b), raw(b, a), raw(a, b - a)], i))
+            [raw(b - a, b), raw(b, a), raw(a, b - a)], i, fig={"kind": "fraction_bar", "a": a, "b": b}))
     return out
 
 
@@ -235,7 +241,8 @@ def _equivalence_visual() -> List[dict]:
         out.append(_mcq(
             # Retours test H31 : l'énoncé décrit le modèle (aucune image n'est affichée).
             f"A bar is split into {b} equal parts and {a} of them are shaded. Which fraction is equivalent (same amount)?",
-            raw(a * k, b * k), [raw(a + k, b + k), raw(a * k, b), raw(a, b * k)], i))
+            raw(a * k, b * k), [raw(a + k, b + k), raw(a * k, b), raw(a, b * k)], i,
+            fig={"kind": "fraction_bar", "a": a, "b": b}))
     return out
 
 

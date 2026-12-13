@@ -103,6 +103,8 @@ async function bothLangs(browser, tok, p, row, name, extra, opts = {}) {
 }
 
 async function step(row, fn) {
+  // ONLY=I2-FIG,I-FIG : rejouer quelques étapes seulement (mise au point)
+  if (process.env.ONLY && !process.env.ONLY.split(",").includes(row)) return;
   try { await fn(); } catch (e) { record(row, "exception", false, e.stack || e.message); }
 }
 
@@ -1046,6 +1048,35 @@ function latestEmailTo(addr) {
         await shot(lib.page, "I-FIG-preview-ar");
       }
       await lib.ctx.close();
+    }
+  });
+
+  // ---------- Phase I, I2 : figure générée par le code, dans la session élève ----------
+  await step("I2-FIG", async () => {
+    const row = "I2-FIG";
+    const py = `import sqlite3, json
+c = sqlite3.connect("atlas_dev.db")
+r = c.execute("select id, content_en, content_ar from item where status='active' and content_en like '%fraction_bar%' limit 1").fetchone()
+print(json.dumps({"id": r[0], "en": json.loads(r[1]), "ar": json.loads(r[2]) if r[2] else None}) if r else "null")`;
+    const found = JSON.parse(require("child_process").execFileSync(".venv/bin/python", ["-c", py]).toString().trim());
+    record(row, "questions de la démo avec figure générée (actives)", !!found && !!found.en?.figure?.svg);
+    if (!found) return;
+    const stu = await token("eleve01@demo.atlas");
+    const me = (await api(stu, "/me")).body;
+    const sess = (await api(stu, "/sessions", { method: "POST", body: JSON.stringify({ student_id: me.own_student_id }) })).body;
+    for (const lang of ["en", "ar"]) {
+      const { ctx, page } = await open(browser, stu, lang, null);
+      await page.route("**/sessions/*/next-item", (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify({
+        done: false, session_id: sess.session_id, competency_id: "c", item_id: found.id, answer_format: "MCQ",
+        content_en: found.en, content_ar: found.ar, position: 1, max_items: 15 }) }));
+      await page.goto(`${BASE}/student?session=${sess.session_id}`);
+      await page.waitForTimeout(1500);
+      const img = page.locator("main figure img").first();
+      const alt = (await img.count()) ? await img.getAttribute("alt") : "";
+      record(row, `figure affichée chez l'élève (${lang})`, !!alt);
+      record(row, `texte alternatif dans la langue (${lang})`, lang === "ar" ? /[\u0600-\u06FF]/.test(alt || "") : /bar/i.test(alt || ""));
+      await shot(page, `I2-FIG-student-${lang}`);
+      await ctx.close();
     }
   });
 

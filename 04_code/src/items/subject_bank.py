@@ -330,9 +330,14 @@ def generate(bank: dict) -> List[BankItem]:
                     rows = math_calcs.CALCS[name](int(t.get("n", 6)), rng, **(t.get("params") or {}))
                 else:
                     raise BankError(f"{where} : calcul inconnu {name!r}")
-            for qi, (stem, correct, wrong) in enumerate(rows[: int(t.get("max", 12))]):
+            for qi, row in enumerate(rows[: int(t.get("max", 12))]):
+                stem, correct, wrong = row[0], row[1], row[2]
                 rank += 1
                 en, ar = _mcq(stem, correct, wrong, salt=rank + ti)
+                fig = row[3] if len(row) > 3 else None
+                if fig:  # phase I, I2 : figure construite par le code, texte alternatif par langue
+                    from src.items import figure_gen
+                    en["figure"], ar["figure"] = figure_gen.figure_pair(fig)
                 out.append(BankItem(
                     competency_code=code, template_key=f"{code}#{rank:02d}", answer_format=AnswerFormat.MCQ,
                     content_en=en, content_ar=ar, difficulty_prior=prior(comp, t.get("level")),

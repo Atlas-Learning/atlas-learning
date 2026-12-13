@@ -12,7 +12,7 @@ from __future__ import annotations
 import math
 import random
 from fractions import Fraction
-from typing import Callable, Dict, List, Sequence, Tuple
+from typing import Callable, Dict, List, Optional, Sequence, Tuple
 
 Pair = Tuple[str, str]
 Row = Tuple[Pair, Pair, List[Pair]]
@@ -70,8 +70,11 @@ def near(ans, extra: Sequence = (), *, positive: bool = True, k: int = 3) -> Lis
     return out
 
 
-def R(en: str, ar: str, ans, wrong: Sequence, uen: str = "", uar: str = "") -> Row:
-    return ((en, ar), P(ans, uen, uar), [P(w, uen, uar) for w in wrong])
+def R(en: str, ar: str, ans, wrong: Sequence, uen: str = "", uar: str = "", fig: Optional[dict] = None):
+    """Une question. `fig` (phase I, I2) : spec d'une figure de `figure_gen`, construite avec les
+    mêmes nombres que la réponse ; elle ne consomme pas le générateur aléatoire."""
+    row = ((en, ar), P(ans, uen, uar), [P(w, uen, uar) for w in wrong])
+    return row + (fig,) if fig else row
 
 
 def _collect(n: int, rng: random.Random, make: Callable[[random.Random], Row], tries: int = 200) -> List[Row]:
@@ -237,7 +240,7 @@ def clock_after(n, rng, step=60):
         if step == 60 and add == 120:
             dur_ar = "ساعتين"
         return R(f"It is {hm(h, m)}. What time will it be in {dur_en}?", f"الساعة الآن {hm(h, m)}. كم ستكون الساعة بعد {dur_ar}؟",
-                 ans, [w for w in wrong if w != ans])
+                 ans, [w for w in wrong if w != ans], fig={"kind": "clock", "h": h, "m": m})
     return _collect(n, rng, mk)
 
 
@@ -672,7 +675,8 @@ def slope_two_points(n, rng):
         x2, y2 = x1 + dx, y1 + m * dx
         return R(f"What is the slope of the line through ({fmt(x1)}, {fmt(y1)}) and ({fmt(x2)}, {fmt(y2)})?",
                  f"ما ميل المستقيم المار بالنقطتين ({fmt(x1)}، {fmt(y1)}) و({fmt(x2)}، {fmt(y2)})؟",
-                 m, near(m, [Fraction(dx, m * dx) if m else 1, -m, m * dx], positive=False))
+                 m, near(m, [Fraction(dx, m * dx) if m else 1, -m, m * dx], positive=False),
+                 fig=({"kind": "points", "p": [x1, y1], "q": [x2, y2]} if max(abs(x1), abs(y1), abs(x2), abs(y2)) <= 6 else None))
     return _collect(n, rng, mk)
 
 
@@ -1002,9 +1006,11 @@ def area_perimeter(n, rng, ask="area", missing=False):
                      f"مستطيل مساحته {a} سم² وطوله {l} سم. ما عرضه؟", w, near(w, [a - l, a // 2, l]), "cm", "سم")
         if ask == "area":
             return R(f"A rectangle is {l} cm long and {w} cm wide. What is its area?", f"مستطيل طوله {l} سم وعرضه {w} سم. ما مساحته؟",
-                     l * w, near(l * w, [2 * (l + w), l + w, l * w + l]), "cm²", "سم²")
+                     l * w, near(l * w, [2 * (l + w), l + w, l * w + l]), "cm²", "سم²",
+                     fig={"kind": "rectangle", "w": str(l), "h": str(w)})
         return R(f"A rectangle is {l} cm long and {w} cm wide. What is its perimeter?", f"مستطيل طوله {l} سم وعرضه {w} سم. ما محيطه؟",
-                 2 * (l + w), near(2 * (l + w), [l * w, l + w, 2 * l + w]), "cm", "سم")
+                 2 * (l + w), near(2 * (l + w), [l * w, l + w, 2 * l + w]), "cm", "سم",
+                 fig={"kind": "rectangle", "w": str(l), "h": str(w)})
     return _collect(n, rng, mk)
 
 
@@ -1045,10 +1051,12 @@ def circle(n, rng, cylinder=False):
         if r.random() < 0.5:
             c = round(2 * 3.14 * rad, 2)
             return R(f"A circle has radius {rad} cm. Using π ≈ 3.14, what is its circumference?", f"دائرة نصف قطرها {rad} سم. باستخدام π ≈ 3.14، ما محيطها؟",
-                     c, near(c, [round(3.14 * rad, 2), round(3.14 * rad * rad, 2), round(c * 2, 2)]), "cm", "سم")
+                     c, near(c, [round(3.14 * rad, 2), round(3.14 * rad * rad, 2), round(c * 2, 2)]), "cm", "سم",
+                     fig={"kind": "circle_radius", "r": str(rad)})
         a = round(3.14 * rad * rad, 2)
         return R(f"A circle has radius {rad} cm. Using π ≈ 3.14, what is its area?", f"دائرة نصف قطرها {rad} سم. باستخدام π ≈ 3.14، ما مساحتها؟",
-                 a, near(a, [round(2 * 3.14 * rad, 2), round(3.14 * rad, 2), round(a * 2, 2)]), "cm²", "سم²")
+                 a, near(a, [round(2 * 3.14 * rad, 2), round(3.14 * rad, 2), round(a * 2, 2)]), "cm²", "سم²",
+                 fig={"kind": "circle_radius", "r": str(rad)})
     return _collect(n, rng, mk)
 
 
@@ -1058,11 +1066,13 @@ def angles(n, rng, kinds=("straight", "right", "triangle")):
         if kind == "straight":
             a = r.randint(20, 160)
             return R(f"Two angles make a straight line. One is {a}°. What is the other?", f"زاويتان على مستقيم واحد. إحداهما {a}°. ما الأخرى؟",
-                     180 - a, near(180 - a, [90 - a if a < 90 else a - 90, 360 - a, a]), "°", "°")
+                     180 - a, near(180 - a, [90 - a if a < 90 else a - 90, 360 - a, a]), "°", "°",
+                     fig={"kind": "straight_angles", "a": "?", "b": f"{a}°"})
         if kind == "right":
             a = r.randint(10, 80)
             return R(f"Two angles make a right angle. One is {a}°. What is the other?", f"زاويتان مجموعهما زاوية قائمة. إحداهما {a}°. ما الأخرى؟",
-                     90 - a, near(90 - a, [180 - a, a, 90 + a]), "°", "°")
+                     90 - a, near(90 - a, [180 - a, a, 90 + a]), "°", "°",
+                     fig={"kind": "right_angle_split", "a": f"{a}°", "b": "?"})
         if kind == "vertical":
             a = r.randint(20, 160)
             return R(f"Two straight lines cross. One angle is {a}°. What is the angle opposite to it?", f"تقاطع مستقيمان. إحدى الزوايا {a}°. ما الزاوية المقابلة لها بالرأس؟",
@@ -1074,7 +1084,8 @@ def angles(n, rng, kinds=("straight", "right", "triangle")):
                      a + b, near(a + b, [180 - a - b, 360 - a - b, a * 2]), "°", "°")
         a, b = r.randint(20, 90), r.randint(20, 70)
         return R(f"A triangle has angles of {a}° and {b}°. What is the third angle?", f"مثلث فيه زاويتان قياساهما {a}° و{b}°. ما قياس الزاوية الثالثة؟",
-                 180 - a - b, near(180 - a - b, [360 - a - b, a + b, 90 - b if b < 90 else b]), "°", "°")
+                 180 - a - b, near(180 - a - b, [360 - a - b, a + b, 90 - b if b < 90 else b]), "°", "°",
+                 fig={"kind": "triangle_angles", "a": f"{a}°", "b": f"{b}°", "c": "?"})
     return _collect(n, rng, mk)
 
 
@@ -1085,9 +1096,9 @@ def pythagoras(n, rng):
         a, b, c = r.choice(triples)
         if r.random() < 0.6:
             return R(f"A right triangle has legs {a} and {b}. How long is the hypotenuse?", f"مثلث قائم الزاوية طولا ضلعي القائمة {a} و{b}. ما طول الوتر؟",
-                     c, near(c, [a + b, a * a + b * b, c + 1]))
+                     c, near(c, [a + b, a * a + b * b, c + 1]), fig={"kind": "right_triangle", "a": str(a), "b": str(b), "c": "?"})
         return R(f"A right triangle has hypotenuse {c} and one leg {a}. How long is the other leg?", f"مثلث قائم الزاوية طول وتره {c} وطول أحد ضلعيه {a}. ما طول الضلع الآخر؟",
-                 b, near(b, [c - a, c + a, b + 1]))
+                 b, near(b, [c - a, c + a, b + 1]), fig={"kind": "right_triangle", "a": str(a), "b": "?", "c": str(c)})
     return _collect(n, rng, mk)
 
 

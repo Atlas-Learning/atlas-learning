@@ -204,3 +204,5 @@ captures, et les deux parcours marqués « à la main ».
 - [ ] Une formule `$\frac{3}{4}$` ou `$x^2 + 1$` dans un énoncé arabe reste lisible de gauche à droite ; relecture par le linguiste.
 - [ ] Lecteur d'écran (VoiceOver) : le texte alternatif de la figure est lu, en anglais et en arabe.
 - [ ] Juridique : les images déposées restent dans l'organisation (stockage en base pour l'instant, stockage objet aux Émirats avant la production).
+- [ ] Figures générées (I2) : un enseignant juge la lisibilité des 11 figures sur tablette et au vidéoprojecteur ; le linguiste relit les textes alternatifs arabes de `src/items/figure_gen.py` (fonction `_alt`).
+- [ ] En arabe, la barre de fractions se remplit de gauche à droite (comme en anglais) : à confirmer avec des enseignants arabophones.

@@ -51,6 +51,8 @@ def instruction(comp: Competency, items: List[Item]) -> str:
         "key": it.template_key, "stem_en": it.content_en.get("stem"), "options_en": it.content_en.get("options"),
         "answer_en": it.content_en.get("answer"), "stem_ar": (it.content_ar or {}).get("stem"),
         "options_ar": (it.content_ar or {}).get("options"), "answer_ar": (it.content_ar or {}).get("answer"),
+        # phase I : la figure est décrite par son texte alternatif (jamais l'image elle-même)
+        "figure_en": ((it.content_en.get("figure") or {}).get("alt")),
     } for it in items]
     return (f"Skill: {comp.label_en} ({comp.code}), grade {comp.grade}.\n"
             f"Questions (JSON):\n{json.dumps(rows, ensure_ascii=False)}\n"

@@ -576,9 +576,13 @@ export interface RemediationPreview {
   content?: { stem?: string; options?: string[]; [k: string]: unknown };
 }
 
+/** Phase I : figure d'une question — image déposée (asset_id) ou SVG généré par le code. */
+export interface ItemFigure { asset_id?: string; svg?: string; alt?: string }
 export interface ItemContent {
   stem?: string;
   options?: string[];
+  figure?: ItemFigure | null;
+  option_figures?: (ItemFigure | null)[] | null;
   [k: string]: unknown;
 }
 
@@ -969,8 +973,8 @@ export interface SchoolItem {
   status: "class_use" | "human_reviewed" | "linguist_validated" | "active" | "quarantined";
   answer_format: SchoolItemFormat;
   competency: DeptCompRef | null;
-  content_en: { stem: string; answer: string; options?: string[] };
-  content_ar: { stem: string; answer: string; options?: string[] } | null;
+  content_en: { stem: string; answer: string; options?: string[]; figure?: ItemFigure | null };
+  content_ar: { stem: string; answer: string; options?: string[]; figure?: ItemFigure | null } | null;
   ar_validated: boolean;
   share_scope: "private" | "department" | null;
   owner_school_id: string | null;

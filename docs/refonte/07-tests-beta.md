@@ -197,3 +197,10 @@ captures, et les deux parcours marqués « à la main ».
 - [ ] Vérifier le rattachement aux programmes (`data/subjects/SCI.curriculum.json`) pour un pays client, sur le manuel.
 - [ ] Maths K-12 : un enseignant de lycée (G10–G12) passe un check-in de sa classe ; vérifier que les questions et le plan restent à son niveau, et la justesse mathématique de 20 questions tirées au hasard par niveau.
 - [ ] Relecture de l'arabe des 772 questions de maths K-12 (notation mathématique de gauche à droite dans un énoncé arabe, unités « درهم », « سم »).
+
+## Images et formules (phase I, I1, 2026-12-13)
+
+- [ ] Un enseignant dépose une photo (téléphone) et un SVG dans le formulaire d'exercice ; l'image s'affiche dans l'aperçu, la bibliothèque et chez l'élève, sur tablette.
+- [ ] Une formule `$\frac{3}{4}$` ou `$x^2 + 1$` dans un énoncé arabe reste lisible de gauche à droite ; relecture par le linguiste.
+- [ ] Lecteur d'écran (VoiceOver) : le texte alternatif de la figure est lu, en anglais et en arabe.
+- [ ] Juridique : les images déposées restent dans l'organisation (stockage en base pour l'instant, stockage objet aux Émirats avant la production).

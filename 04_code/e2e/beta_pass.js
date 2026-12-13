@@ -1001,6 +1001,54 @@ function latestEmailTo(addr) {
     await bothLangs(browser, T.parent, `/parent/${child}`, row, "H-subj-parent", undefined, {});
   });
 
+  // ---------- Phase I, étape 1 : figures et formules ----------
+  await step("I-FIG", async () => {
+    const row = "I-FIG";
+    const svgPath = path.join(OUT, "bar.svg");
+    fs.writeFileSync(svgPath, '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="60" onload="alert(1)">'
+      + '<rect x="0" y="0" width="60" height="60" fill="#1f3c88"/><rect x="60" y="0" width="60" height="60" fill="#1f3c88"/>'
+      + '<rect x="120" y="0" width="60" height="60" fill="#1f3c88"/><rect x="180" y="0" width="60" height="60" fill="#e5e0d5"/></svg>');
+    const o = await open(browser, T.prof, "en", "/teacher/lessons/new");
+    await o.page.locator("#b-skill").selectOption({ index: 5 });
+    await o.page.getByRole("radio", { name: "Multiple choice" }).click();
+    await o.page.locator("#b-stem").fill("What fraction of the bar is shaded? Hint: $\\frac{3}{4} = 0.75$");
+    await o.page.locator("#b-answer").fill("3/4");
+    await o.page.locator("#b-options").fill("3/4\n1/4\n2/3");
+    await o.page.locator("#b-ar").fill("ما الكسر المظلل من الشريط؟");
+    await o.page.locator('input[type="file"]').setInputFiles(svgPath);
+    await o.page.waitForTimeout(1200);
+    record(row, "figure déposée et affichée dans le formulaire", (await o.page.locator("main figure img").count()) >= 1);
+    record(row, "formule rendue (KaTeX) dans l'aperçu", (await o.page.locator("aside .katex").count()) >= 1);
+    await o.page.getByLabel("Describe the image (English), for students who cannot see it").fill("A bar in 4 equal parts, 3 shaded");
+    await o.page.getByLabel("Describe the image (Arabic)").fill("شريط من 4 أجزاء متساوية، 3 منها مظللة");
+    await o.page.waitForTimeout(600);
+    await shot(o.page, "I-FIG-builder-en");
+    const save = o.page.getByRole("button", { name: "Save" });
+    if (await save.isEnabled()) { await save.click(); await o.page.waitForTimeout(1200); }
+    record(row, "exercice avec figure enregistré", /\/teacher\/lessons$/.test(o.page.url()));
+    await o.ctx.close();
+    const items = (await api(T.prof, "/school-items")).body.items || [];
+    const it = items.find((x) => x.content_en?.figure?.asset_id);
+    record(row, "figure dans le contenu (EN et AR)", !!it && !!it.content_ar?.figure?.alt);
+    if (it) {
+      const a = await fetch(`${BASE}/api/assets/${it.content_en.figure.asset_id}`, { headers: { Authorization: `Bearer ${T.prof}` } });
+      const txt = await a.text();
+      record(row, "SVG nettoyé à la lecture (pas de onload)", a.status === 200 && !/onload/.test(txt));
+      const other = await fetch(`${BASE}/api/assets/${it.content_en.figure.asset_id}`, { headers: { Authorization: `Bearer ${await token("prof2@demo.atlas")}` } });
+      record(row, "même groupe scolaire : lisible par une école sœur", other.status === 200);
+      const lib = await open(browser, T.prof, "ar", "/teacher/lessons");
+      const more = lib.page.getByRole("button", { name: "إجراءات أخرى" }).first();
+      if (await more.count()) {
+        await more.click();
+        await lib.page.getByRole("menuitem").first().click();
+        await lib.page.waitForTimeout(1200);
+        record(row, "aperçu élève (AR) : figure affichée", (await lib.page.locator('[role="dialog"] figure img').count()) >= 1);
+        await shot(lib.page, "I-FIG-preview-ar");
+      }
+      await lib.ctx.close();
+    }
+  });
+
   // ---------- O4 linguiste ----------
   await step("O4", async () => { await bothLangs(browser, T.ling, "/linguist", "O4", "O4-linguist"); });
 

@@ -8,6 +8,7 @@ import type {
   ExitQuestion,
   SchoolItem,
   SchoolItemCheck,
+  ItemFigure,
   GlossaryTerm,
   PilotCriterion,
   TenantPilot,
@@ -102,6 +103,14 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   }
   if (res.status === 204) return undefined as T;
   return res.json() as Promise<T>;
+}
+
+/** Phase I : image d'une question (route authentifiée → URL locale du navigateur). */
+export async function fetchAssetUrl(assetId: string): Promise<string> {
+  const token = getToken();
+  const res = await fetch(`/api/assets/${assetId}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  if (!res.ok) throw new ApiError(res.status, res.statusText);
+  return URL.createObjectURL(await res.blob());
 }
 
 export interface Integration {
@@ -327,9 +336,13 @@ export const api = {
     options?: string[];
     stem_ar?: string;
     share_scope: "private" | "department";
+    figure?: ItemFigure;
+    figure_alt_ar?: string;
   }) => request<SchoolItem>("/school-items", { method: "POST", body: JSON.stringify(body) }),
   schoolItems: (competencyId?: string) =>
     request<{ items: SchoolItem[]; min_responses: number }>(`/school-items${competencyId ? `?competency_id=${competencyId}` : ""}`),
+  assetUpload: (body: { school_id?: string; filename?: string; mime: string; data_base64: string }) =>
+    request<{ asset_id: string; mime: string; size: number }>("/assets", { method: "POST", body: JSON.stringify(body) }),
   schoolItemDuplicate: (id: string) => request<SchoolItem>(`/school-items/${id}/duplicate`, { method: "POST" }),
   schoolItemGet: (id: string) => request<SchoolItem>(`/school-items/${id}`),
   itemFlag: (itemId: string, body: { reason: ItemFlagReason; comment?: string }) =>
@@ -369,7 +382,8 @@ export const api = {
     request<HomeworkDetail>(`/homework/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
   homeworkRemind: (id: string) =>
     request<{ reminded: number; reminded_at: string }>(`/homework/${id}/remind`, { method: "POST" }),
-  schoolItemPatch: (id: string, body: { share_scope?: "private" | "department"; stem_en?: string; answer?: string; options?: string[]; stem_ar?: string }) =>
+  schoolItemPatch: (id: string, body: { share_scope?: "private" | "department"; stem_en?: string; answer?: string; options?: string[]; stem_ar?: string;
+    figure?: ItemFigure | null; clear_figure?: boolean }) =>
     request<SchoolItem>(`/school-items/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
   schoolItemDelete: (id: string) => request<{ deleted: string }>(`/school-items/${id}`, { method: "DELETE" }),
   exitQuestion: (sessionId: string, lang: string) =>

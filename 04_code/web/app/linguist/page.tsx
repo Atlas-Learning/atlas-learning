@@ -7,6 +7,9 @@ import { Button, EmptyState, ErrorPanel, Loading, PageHeader, StatusPill, cx } f
 import { api, ApiError } from "@/lib/api";
 import { fill, type DictKey } from "@/lib/i18n";
 import type { GlossaryTerm, LinguistItem, LinguistQueue } from "@/lib/types";
+import { MathText } from "@/components/MathText";
+import { Figure } from "@/components/Figure";
+import type { ItemFigure } from "@/lib/types";
 
 /**
  * Back-office LINGUISTE (persona dédié, Mouvement 02) — file de validation de l'arabe.
@@ -169,7 +172,7 @@ function Row({ item, onChanged }: { item: LinguistItem; onChanged: () => void })
         {/* Anglais (source) — LTR. */}
         <div className="rounded-xl bg-sand-50 p-4">
           <p className="text-sm text-sand-500">{t("ling.en")}</p>
-          <p className="mt-2 text-[15px] font-semibold text-sand-800" dir="ltr">{local.content_en.stem}</p>
+          <p className="mt-2 text-[15px] font-semibold text-sand-800" dir="ltr"><MathText text={local.content_en.stem} /></p>{!!local.content_en.figure && <div className="mt-2"><Figure figure={local.content_en.figure as ItemFigure} /></div>}
           <p className="mt-3 text-[15px] text-sand-800" dir="ltr">
             {local.content_en.options && <>{t("ling.options")}: {local.content_en.options.join(" · ")}. </>}
             {t("ling.answer")}: {local.content_en.answer}
@@ -215,7 +218,7 @@ function Row({ item, onChanged }: { item: LinguistItem; onChanged: () => void })
             </div>
           ) : local.content_ar ? (
             <>
-              <p className="mt-2 text-[15px] font-semibold text-sand-800" dir="rtl">{local.content_ar.stem}</p>
+              <p className="mt-2 text-[15px] font-semibold text-sand-800" dir="rtl"><MathText text={local.content_ar.stem} /></p>
               {local.content_ar.answer != null && <p className="mt-3 text-[15px] text-sand-800" dir="rtl">{t("ling.answer")}: <bdi>{local.content_ar.answer}</bdi></p>}
             </>
           ) : (

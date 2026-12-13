@@ -4,11 +4,13 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AppShell, useMe } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
-import { Button, ErrorPanel, PageHeader, cx } from "@/components/ui";
+import { MathText } from "@/components/MathText";
+import { Figure } from "@/components/Figure";
+import { Button, ErrorPanel, PageHeader, buttonClass, cx } from "@/components/ui";
 import { BackLink } from "@/components/BackLink";
 import { api } from "@/lib/api";
 import { fill, type DictKey } from "@/lib/i18n";
-import type { GraphNode, SchoolItemCheck, SchoolItemFormat } from "@/lib/types";
+import type { GraphNode, ItemFigure, SchoolItemCheck, SchoolItemFormat } from "@/lib/types";
 
 // E7 · Exercise builder (refonte E2). Compétence obligatoire, format, contrôles automatiques en
 // direct (réponse recalculée, une seule bonne réponse en QCM), partage moi seul / département,
@@ -66,6 +68,12 @@ function Builder() {
   const [answer, setAnswer] = useState("");
   const [optionsText, setOptionsText] = useState("");
   const [share, setShare] = useState<"private" | "department">("private");
+  // Phase I : figure de l'énoncé (image déposée), texte alternatif EN et AR.
+  const [figure, setFigure] = useState<ItemFigure | null>(null);
+  const [figAltAr, setFigAltAr] = useState("");
+  const [figBusy, setFigBusy] = useState(false);
+  const [figError, setFigError] = useState<string | null>(null);
+  const [figRemoved, setFigRemoved] = useState(false);
   const [checks, setChecks] = useState<SchoolItemCheck[]>([]);
   const [blocking, setBlocking] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -84,6 +92,8 @@ function Builder() {
       setOptionsText((it.content_en.options ?? []).join("\n"));
       setStemAr(it.content_ar?.stem ?? "");
       setShare(it.share_scope === "department" ? "department" : "private");
+      setFigure(it.content_en.figure ?? null);
+      setFigAltAr(it.content_ar?.figure?.alt ?? "");
       if (it.owner_school_id) setSchoolId(it.owner_school_id);
       setEditLoaded(true);
     }).catch((e) => setError((e as Error).message));
@@ -142,6 +152,7 @@ function Builder() {
       if (editId) {
         await api.schoolItemPatch(editId, {
           stem_en: stemEn, answer, options: format === "MCQ" ? options : undefined, stem_ar: stemAr, share_scope: share,
+          ...(figure ? { figure } : figRemoved ? { clear_figure: true } : {}),
         });
         router.push("/teacher/lessons");
         return;
@@ -155,6 +166,8 @@ function Builder() {
         options: format === "MCQ" ? options : undefined,
         stem_ar: stemAr || undefined,
         share_scope: share,
+        figure: figure ?? undefined,
+        figure_alt_ar: figAltAr.trim() || undefined,
       });
       router.push("/teacher/lessons");
     } catch (e) {
@@ -251,6 +264,47 @@ function Builder() {
             </div>
           )}
 
+          {/* Phase I : figure de l'énoncé */}
+          <div>
+            <p className={LABEL}>{t("builder.figure")}</p>
+            {figure ? (
+              <div className="space-y-3">
+                <Figure figure={figure} className="justify-start" />
+                <label className="block text-sm font-semibold text-sand-800">
+                  {t("builder.figure.alt")}
+                  <input value={figure.alt ?? ""} onChange={(e) => setFigure({ ...figure, alt: e.target.value })} dir="ltr" className={cx(INPUT, "mt-1")} />
+                </label>
+                <label className="block text-sm font-semibold text-sand-800">
+                  {t("builder.figure.alt.ar")}
+                  <input value={figAltAr} onChange={(e) => setFigAltAr(e.target.value)} dir="rtl" className={cx(INPUT, "mt-1")} />
+                </label>
+                <Button variant="text" onClick={() => { setFigure(null); setFigRemoved(true); }}>{t("builder.figure.remove")}</Button>
+              </div>
+            ) : (
+              <label className={cx(buttonClass("secondary"), "cursor-pointer", figBusy && "opacity-60")}>
+                {figBusy ? t("common.loading") : t("builder.figure.add")}
+                <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" className="sr-only" disabled={figBusy}
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    setFigError(null); setFigBusy(true);
+                    try {
+                      const b64 = await new Promise<string>((resolve, reject) => {
+                        const r = new FileReader();
+                        r.onload = () => resolve(String(r.result).split(",")[1] ?? "");
+                        r.onerror = () => reject(r.error);
+                        r.readAsDataURL(file);
+                      });
+                      const up = await api.assetUpload({ school_id: schoolId || undefined, filename: file.name, mime: file.type, data_base64: b64 });
+                      setFigure({ asset_id: up.asset_id, alt: "" }); setFigRemoved(false);
+                    } catch (err) { setFigError((err as Error).message); } finally { setFigBusy(false); e.target.value = ""; }
+                  }} />
+              </label>
+            )}
+            {figError && <p className="mt-2 text-sm text-sand-800">{figError}</p>}
+            <p className="mt-2 text-sm text-sand-500">{t("builder.figure.help")}</p>
+          </div>
+
           <div>
             <label htmlFor="b-ar" className={LABEL}>{t("builder.stem.ar2")}</label>
             <textarea id="b-ar" value={stemAr} onChange={(e) => setStemAr(e.target.value)} rows={3} dir="rtl" className={INPUT} />
@@ -281,11 +335,12 @@ function Builder() {
         <aside>
           <p className="mb-3 text-[15px] font-semibold text-sand-800">{t("builder.preview")}</p>
           <div className="rounded-2xl bg-white p-6 ring-1 ring-sand-200">
-            <p className="text-lg font-semibold leading-relaxed text-sand-800" dir="ltr">{stemEn || "…"}</p>
+            <p className="text-lg font-semibold leading-relaxed text-sand-800" dir="ltr">{stemEn ? <MathText text={stemEn} /> : "…"}</p>
+            <Figure figure={figure} className="mt-4" />
             {format === "MCQ" ? (
               <div className="mt-4 grid gap-2 sm:grid-cols-2">
                 {options.map((o) => (
-                  <span key={o} className="tabular-nums rounded-xl px-3 py-3 text-center text-[15px] font-semibold text-sand-800 ring-1 ring-sand-300">{o}</span>
+                  <span key={o} className="tabular-nums rounded-xl px-3 py-3 text-center text-[15px] font-semibold text-sand-800 ring-1 ring-sand-300"><MathText text={o} /></span>
                 ))}
               </div>
             ) : (

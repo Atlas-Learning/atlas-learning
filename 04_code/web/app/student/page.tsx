@@ -4,11 +4,14 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { AppShell, useMe, useSignOut } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
+import { MathText } from "@/components/MathText";
+import { Figure } from "@/components/Figure";
 import { Button, ErrorPanel, Loading, MasteryPill, Spinner, StatusPill, buttonClass, cx } from "@/components/ui";
 import { api, type MyHomework as MyHomeworkRow } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 import { fill } from "@/lib/i18n";
 import type {
+  ItemFigure,
   ExitQuestion, ItemContent, NextItem, Trajectory } from "@/lib/types";
 
 export default function StudentPage() {
@@ -234,6 +237,8 @@ function SessionFlow() {
         setSessionId(null); setItem(null); setAnswered(0); setExitQ(null); setExitChecked(false); setPhase("intro");
       }}
       stem={content?.stem ?? ""}
+      figure={content?.figure ?? null}
+      optionFigures={content?.option_figures ?? null}
       format={item?.answer_format}
       options={Array.isArray(content?.options) ? content!.options! : null}
       selected={selected}
@@ -262,11 +267,12 @@ function SessionFlow() {
  * cochée et les autres passent en gris. Aucun « juste / faux » : la session mesure, elle ne note pas. */
 function QuestionLayout({
   answered, saved, stem, format, options, selected, onSelect, footer, eyebrow, dots = true, stemDir,
-  maxItems, fixedLength, onPause,
+  maxItems, fixedLength, onPause, figure, optionFigures,
 }: {
   answered: number; saved: boolean; stem: string; format?: string | null; options: string[] | null;
   selected: string; onSelect: (v: string) => void; footer: React.ReactNode; eyebrow?: React.ReactNode;
   dots?: boolean; stemDir?: "ltr" | "rtl"; maxItems?: number; fixedLength?: boolean; onPause?: () => void;
+  figure?: ItemFigure | null; optionFigures?: (ItemFigure | null)[] | null;
 }) {
   const { t } = useLang();
   // H9/H10 : autant de points que le maximum annoncé (15 en check-in, n en devoir) ; les points
@@ -304,11 +310,14 @@ function QuestionLayout({
       <h1 className="text-2xl font-semibold leading-snug text-sand-800 sm:text-4xl" dir={stemDir ?? "auto"}>
         <MathText text={stem} />
       </h1>
+      {/* Phase I : figure de l'énoncé (image déposée ou SVG généré) */}
+      <Figure figure={figure} className="mt-6" />
 
       {format === "MCQ" && options && (
         <div className="mt-8 grid gap-4 sm:grid-cols-2" role="radiogroup">
-          {options.map((opt) => {
+          {options.map((opt, oi) => {
             const active = selected === opt;
+            const ofig = optionFigures?.[oi] ?? null;
             return (
               <button
                 key={opt}
@@ -323,7 +332,7 @@ function QuestionLayout({
                 )}
               >
                 {active && <CheckDot />}
-                <MathText text={opt} />
+                {ofig ? <span className="flex flex-col items-center gap-2"><Figure figure={ofig} /><MathText text={opt} /></span> : <MathText text={opt} />}
               </button>
             );
           })}
@@ -373,25 +382,6 @@ function SavedNote() {
   );
 }
 
-/** Les maths restent LTR dans une phrase arabe : chaque expression (fractions, nombres mixtes,
- * opérations) est isolée en LTR, le reste suit la direction de la langue. */
-function MathText({ text }: { text: string }) {
-  const parts = text.split(/((?:\d+\s+)?[\dx]+\/\d+(?:\s*[+\-−×=]\s*(?:\d+\s+)?[\dx]+(?:\/\d+)?)*)/);
-  return (
-    <>
-      {parts.map((p, i) =>
-        i % 2 === 1 ? (
-          <bdi key={i} dir="ltr" className="num whitespace-nowrap">
-            {p}
-          </bdi>
-        ) : (
-          <span key={i}>{p}</span>
-        ),
-      )}
-    </>
-  );
-}
-
 /** Refonte E2 / G3 : question de sortie écrite par l'école (au plus une), posée après la dernière
  * question dans la même mise en page. HORS MESURE : la réponse ne change jamais la maîtrise. */
 function ExitQuestionStep({ sessionId, question, onDone }: { sessionId: string; question: ExitQuestion | null; onDone: () => void }) {
@@ -421,6 +411,7 @@ function ExitQuestionStep({ sessionId, question, onDone }: { sessionId: string; 
       dots={false}
       saved={saved}
       stem={question.content.stem}
+      figure={(question.content as { figure?: ItemFigure | null }).figure ?? null}
       stemDir={question.language === "ar" ? "rtl" : "ltr"}
       format={question.answer_format}
       options={question.content.options ?? null}

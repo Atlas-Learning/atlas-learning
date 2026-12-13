@@ -6,6 +6,7 @@ import { Button, Spinner } from "@/components/ui";
 import { FlagButton } from "@/components/FlagButton";
 import { api } from "@/lib/api";
 import type { RemediationPreview } from "@/lib/types";
+import { MathText } from "@/components/MathText";
 
 /**
  * Déclenchement remédiation (écran C, P0). Montre que l'outil AGIT, pas seulement diagnostique.
@@ -112,7 +113,7 @@ export function RemediationModal({
             <div>
               <p className="mb-2 text-sm text-sand-500">{t("remediation.preview.note")}</p>
               <div className="rounded-xl bg-sand-50 p-4">
-                <p className="text-base font-medium text-sand-800">{preview.content.stem}</p>
+                <p className="text-base font-medium text-sand-800"><MathText text={preview.content.stem} /></p>
                 {Array.isArray(preview.content.options) && (
                   <ul className="mt-2 list-disc ps-5 text-sm text-sand-800">
                     {preview.content.options.map((o, i) => <li key={i} className="num">{o}</li>)}

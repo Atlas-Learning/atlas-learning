@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useLang } from "@/components/LanguageProvider";
 import { useMe } from "@/components/AppShell";
 import { Button, StatusPill, useDismiss, type StatusTone } from "@/components/ui";
+import { MathText } from "@/components/MathText";
+import { Figure } from "@/components/Figure";
 import { api } from "@/lib/api";
 import { fill, type DictKey } from "@/lib/i18n";
 import type { SchoolItem } from "@/lib/types";
@@ -44,7 +46,7 @@ export function SchoolItemRow({ it, onRemoved, onChanged }: { it: SchoolItem; on
     <li ref={ref} className="relative border-t border-sand-200 py-5 first:border-0">
       <div className="flex items-start gap-4">
         <div className="min-w-0 flex-1">
-          <p className="text-[17px] font-semibold leading-relaxed text-sand-800" dir="ltr">{it.content_en.stem}</p>
+          <p className="text-[17px] font-semibold leading-relaxed text-sand-800" dir="ltr"><MathText text={it.content_en.stem} /></p>
           <p className="mt-1 text-[15px] text-sand-500">{meta}{author && ` · ${author}`}</p>
           {it.status === "class_use" ? (
             <div className="mt-3 flex flex-wrap items-center gap-4">
@@ -123,11 +125,12 @@ function ItemPreview({ it, onClose }: { it: SchoolItem; onClose: () => void }) {
       <div role="dialog" aria-modal="true" aria-label={t("library.preview")}
         className="w-full max-w-lg rounded-t-2xl bg-white p-6 shadow-lift sm:rounded-2xl" onClick={(e) => e.stopPropagation()}>
         <p className="text-sm text-sand-500">{t("library.preview.note")}</p>
-        <p className="mt-3 text-xl font-semibold text-sand-800" dir={content === it.content_ar ? "rtl" : "ltr"}>{content.stem}</p>
+        <p className="mt-3 text-xl font-semibold text-sand-800" dir={content === it.content_ar ? "rtl" : "ltr"}><MathText text={content.stem} /></p>
+        <Figure figure={content.figure} className="mt-4" />
         {content.options && content.options.length > 0 && (
           <div className="mt-4 grid gap-2 sm:grid-cols-2">
             {content.options.map((o, i) => (
-              <div key={i} className="rounded-xl px-4 py-3 text-center text-[17px] font-semibold text-sand-800 ring-1 ring-inset ring-sand-200" dir="ltr">{o}</div>
+              <div key={i} className="rounded-xl px-4 py-3 text-center text-[17px] font-semibold text-sand-800 ring-1 ring-inset ring-sand-200" dir="ltr"><MathText text={o} /></div>
             ))}
           </div>
         )}

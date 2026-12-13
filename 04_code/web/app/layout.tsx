@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Sans, IBM_Plex_Sans_Arabic } from "next/font/google";
 import { LanguageProvider } from "@/components/LanguageProvider";
+import "katex/dist/katex.min.css";
 import "./globals.css";
 
 // Paire bilingue cohérente Latin/Arabe (Brief §5) : hauteurs d'x et dessin alignés.

@@ -7,6 +7,9 @@ import { Button, EmptyState, ErrorPanel, Loading, PageHeader, StatusPill, cx, us
 import { api, ApiError } from "@/lib/api";
 import type { ReviewAction, ReviewDetail, ReviewEntry, ReviewQueue, ReviewSource } from "@/lib/types";
 import { fill, translate, type DictKey } from "@/lib/i18n";
+import { MathText } from "@/components/MathText";
+import { Figure } from "@/components/Figure";
+import type { ItemFigure } from "@/lib/types";
 
 // O2 · File de revue (ticket A4) — relecteur de contenu et super admin.
 // Une file, quatre sources, regroupée par gabarit ; détail EN/AR côte à côte ; actions selon le
@@ -247,7 +250,7 @@ function Detail({ itemId, onChanged }: { itemId: string; onChanged: () => void }
 
   return (
     <section className="rounded-2xl bg-white p-6 ring-1 ring-sand-200">
-      <h2 className="text-xl font-semibold leading-snug text-sand-800" dir="ltr">{d.content_en.stem}</h2>
+      <h2 className="text-xl font-semibold leading-snug text-sand-800" dir="ltr"><MathText text={d.content_en.stem} /></h2>
       <p className="mt-1 text-[15px] text-sand-500">
         {[d.competency_code, `${t("review.item.version2")} ${d.version}`, statusLabel(t, d.status), fill(t("review.item.responses2"), { n: d.n_responses })].join(" · ")}
       </p>
@@ -256,14 +259,14 @@ function Detail({ itemId, onChanged }: { itemId: string; onChanged: () => void }
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
         <div className="rounded-xl bg-sand-50 p-4">
           <p className="text-sm text-sand-500">{t("review.item.en2")}</p>
-          <p className="mt-2 text-[15px] font-semibold text-sand-800" dir="ltr">{d.content_en.stem}</p>
+          <p className="mt-2 text-[15px] font-semibold text-sand-800" dir="ltr"><MathText text={d.content_en.stem} /></p>{!!d.content_en.figure && <div className="mt-2"><Figure figure={d.content_en.figure as ItemFigure} /></div>}
           <Options options={d.content_en.options} answer={answerEn} dir="ltr" labels={[translate("review.box.options", "en"), translate("review.box.answer", "en")]} />
         </div>
         <div className="rounded-xl bg-sand-50 p-4">
           <p className="text-sm text-sand-500">{t("review.item.ar2")}</p>
           {d.content_ar ? (
             <>
-              <p className="mt-2 font-ar text-[15px] font-semibold text-sand-800" dir="rtl">{d.content_ar.stem}</p>
+              <p className="mt-2 font-ar text-[15px] font-semibold text-sand-800" dir="rtl"><MathText text={d.content_ar.stem} /></p>
               <Options options={d.content_ar.options} answer={answerAr} dir="rtl" labels={[translate("review.box.options", "ar"), translate("review.box.answer", "ar")]} />
             </>
           ) : (

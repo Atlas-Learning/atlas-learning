@@ -90,11 +90,38 @@ def can_edit(ctx: UserContext, item: Item) -> bool:
 
 # --- E1 · création ---------------------------------------------------------------------
 
-def _content(stem: str, answer: str, options: Optional[List[str]]) -> dict:
+def _content(stem: str, answer: str, options: Optional[List[str]], figure: Optional[dict] = None,
+             option_figures: Optional[list] = None) -> dict:
     c = {"stem": stem.strip(), "answer": answer.strip()}
     if options:
         c["options"] = [str(o).strip() for o in options if str(o).strip()]
+    if figure:
+        c["figure"] = figure
+    if option_figures and any(option_figures):
+        c["option_figures"] = option_figures
     return c
+
+
+def _check_figures(s: Session, school_id: uuid.UUID, figure: Optional[dict], option_figures: Optional[list],
+                   n_options: int) -> tuple:
+    """Phase I : figures de l'énoncé et des options — image de la même organisation (ou globale)."""
+    from src.items.figures import FigureError, validate_figure
+    from src.models.asset import Asset
+    from src.models.measurement import School
+    org = s.get(School, school_id).organization_id if s.get(School, school_id) else None
+    try:
+        fig = validate_figure(figure)
+        opts = [validate_figure(f, f"option_figures[{i}]") if f else None for i, f in enumerate(option_figures or [])]
+    except FigureError as e:
+        raise SchoolItemError(str(e))
+    if opts and len(opts) != n_options:
+        raise SchoolItemError("option_figures : une entrée par option (null si pas de figure)")
+    for f in [fig] + opts:
+        if f and f.get("asset_id"):
+            a = s.get(Asset, uuid.UUID(f["asset_id"]))
+            if a is None or (a.organization_id is not None and a.organization_id != org):
+                raise SchoolItemError("figure : image introuvable ou d'une autre organisation")
+    return fig, (opts or None)
 
 
 def check_draft(*, stem_en: str, answer: str, answer_format: str, options: Optional[List[str]] = None,
@@ -107,7 +134,8 @@ def check_draft(*, stem_en: str, answer: str, answer_format: str, options: Optio
 def create_item(s: Session, ctx: UserContext, *, school_id: uuid.UUID, competency_id: uuid.UUID,
                 answer_format: str, stem_en: str, answer: str, options: Optional[List[str]] = None,
                 stem_ar: Optional[str] = None, options_ar: Optional[List[str]] = None,
-                share_scope: str = "private") -> Item:
+                share_scope: str = "private", figure: Optional[dict] = None, option_figures: Optional[list] = None,
+                figure_alt_ar: Optional[str] = None) -> Item:
     if share_scope not in SHARE_SCOPES:
         raise SchoolItemError(f"share_scope : {' | '.join(SHARE_SCOPES)}")
     try:
@@ -121,11 +149,15 @@ def create_item(s: Session, ctx: UserContext, *, school_id: uuid.UUID, competenc
                       subject=comp.subject or "MATH")
     if res["blocking"]:
         raise SchoolItemError("contrôles bloquants : " + ", ".join(c["key"] for c in school_checks.blocking(res["checks"])))
+    fig, opt_figs = _check_figures(s, school_id, figure, option_figures,
+                                   len(options or []) if fmt == AnswerFormat.MCQ else 0)
     content_ar = None
     if (stem_ar or "").strip():
-        content_ar = _content(stem_ar, answer, options_ar if options_ar else options)
+        fig_ar = dict(fig, alt=figure_alt_ar.strip()) if fig and (figure_alt_ar or "").strip() else fig
+        content_ar = _content(stem_ar, answer, options_ar if options_ar else options, fig_ar, opt_figs)
     it = Item(
-        competency_id=comp.id, content_en=_content(stem_en, answer, options if fmt == AnswerFormat.MCQ else None),
+        competency_id=comp.id, content_en=_content(stem_en, answer, options if fmt == AnswerFormat.MCQ else None,
+                                                   fig, opt_figs),
         content_ar=content_ar, answer_format=fmt, difficulty_prior=float(ELO_START), status=ItemStatus.CLASS_USE,
         origin=ItemOrigin.SCHOOL, owner_school_id=school_id, owner_user_id=ctx.user_id, share_scope=share_scope,
         ar_validated=False, n_responses=0,
@@ -138,14 +170,15 @@ def create_item(s: Session, ctx: UserContext, *, school_id: uuid.UUID, competenc
 
 def update_item(s: Session, item: Item, *, share_scope: Optional[str] = None, stem_en: Optional[str] = None,
                 answer: Optional[str] = None, options: Optional[List[str]] = None,
-                stem_ar: Optional[str] = None) -> Item:
+                stem_ar: Optional[str] = None, figure: Optional[dict] = None,
+                option_figures: Optional[list] = None, clear_figure: bool = False) -> Item:
     """Partage modifiable à tout moment ; contenu modifiable tant qu'aucun élève n'a répondu (les
     réponses resteraient attachées à un autre énoncé). Hors `class_use` : passer par la revue."""
     if share_scope is not None:
         if share_scope not in SHARE_SCOPES:
             raise SchoolItemError(f"share_scope : {' | '.join(SHARE_SCOPES)}")
         item.share_scope = share_scope
-    if any(v is not None for v in (stem_en, answer, options, stem_ar)):
+    if any(v is not None for v in (stem_en, answer, options, stem_ar, figure, option_figures)) or clear_figure:
         if item.status != ItemStatus.CLASS_USE:
             raise SchoolItemError("item en revue ou en mesure : contenu figé")
         if item.n_responses:
@@ -157,10 +190,25 @@ def update_item(s: Session, item: Item, *, share_scope: Optional[str] = None, st
                           options=new_opts, stem_ar=stem_ar)
         if res["blocking"]:
             raise SchoolItemError("contrôles bloquants : " + ", ".join(c["key"] for c in school_checks.blocking(res["checks"])))
-        item.content_en = _content(new_stem, new_answer, new_opts if item.answer_format == AnswerFormat.MCQ else None)
+        old_fig = None if clear_figure else en.get("figure")
+        old_opt_figs = None if clear_figure else en.get("option_figures")
+        fig, opt_figs = _check_figures(s, item.owner_school_id, figure if figure is not None else old_fig,
+                                       option_figures if option_figures is not None else old_opt_figs,
+                                       len(new_opts or []) if item.answer_format == AnswerFormat.MCQ else 0) \
+            if item.owner_school_id else (None, None)
+        item.content_en = _content(new_stem, new_answer, new_opts if item.answer_format == AnswerFormat.MCQ else None,
+                                   fig, opt_figs)
         if stem_ar is not None:
-            item.content_ar = _content(stem_ar, new_answer, new_opts) if stem_ar.strip() else None
+            item.content_ar = _content(stem_ar, new_answer, new_opts, fig, opt_figs) if stem_ar.strip() else None
             item.ar_validated = False
+        elif item.content_ar:
+            ar = dict(item.content_ar)
+            ar.pop("figure", None); ar.pop("option_figures", None)
+            if fig:
+                ar["figure"] = dict(fig, alt=(item.content_ar.get("figure") or {}).get("alt") or fig.get("alt"))
+            if opt_figs:
+                ar["option_figures"] = opt_figs
+            item.content_ar = ar
         prov = dict(item.provenance or {}); prov["checks"] = res["checks"]; item.provenance = prov
     s.flush()
     return item

@@ -44,6 +44,9 @@ class SchoolItemIn(DraftIn):
     competency_id: uuid.UUID
     options_ar: Optional[List[str]] = None
     share_scope: str = "private"
+    figure: Optional[dict] = None              # phase I : {"asset_id"} ou {"svg"}, avec "alt"
+    option_figures: Optional[List[Optional[dict]]] = None
+    figure_alt_ar: Optional[str] = None
 
 
 class SchoolItemPatch(BaseModel):
@@ -52,6 +55,9 @@ class SchoolItemPatch(BaseModel):
     answer: Optional[str] = None
     options: Optional[List[str]] = None
     stem_ar: Optional[str] = None
+    figure: Optional[dict] = None
+    option_figures: Optional[List[Optional[dict]]] = None
+    clear_figure: bool = False
 
 
 def _item_or_404(s: Session, ctx: UserContext, item_id: uuid.UUID) -> Item:
@@ -92,7 +98,8 @@ def school_item_create_ep(body: SchoolItemIn, ctx: UserContext = Depends(get_con
         it = svc.create_item(s, ctx, school_id=body.school_id, competency_id=body.competency_id,
                              answer_format=body.answer_format, stem_en=body.stem_en, answer=body.answer,
                              options=body.options, stem_ar=body.stem_ar, options_ar=body.options_ar,
-                             share_scope=body.share_scope)
+                             share_scope=body.share_scope, figure=body.figure, option_figures=body.option_figures,
+                             figure_alt_ar=body.figure_alt_ar)
     except svc.SchoolItemError as e:
         s.rollback()
         raise HTTPException(status_code=422, detail=str(e))

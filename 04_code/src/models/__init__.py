@@ -21,3 +21,4 @@ from . import subject  # noqa: F401
 from . import curriculum_import  # noqa: F401
 from . import ai_credential  # noqa: F401
 from . import requests  # noqa: F401
+from . import asset  # noqa: F401

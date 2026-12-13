@@ -107,7 +107,7 @@ def _backdate(s: Session, since: datetime, target: datetime) -> None:
 
 
 def _graph(s: Session):
-    comps = {c.id: c for c in s.execute(select(Competency)).scalars()}
+    comps = {c.id: c for c in s.execute(select(Competency).where(Competency.subject == "MATH")).scalars()}  # la simulation porte sur les maths
     code_of = {cid: c.code for cid, c in comps.items()}
     down: Dict[str, set] = {}
     for e in s.execute(select(CompetencyPrerequisite).where(CompetencyPrerequisite.edge_type == EdgeType.HARD)).scalars():
@@ -450,6 +450,31 @@ def add_department_decision(s: Session, school: School, *classes: Classroom, log
     log(f"Décision de département ({prev:%Y-%m}) : {root['code']}")
 
 
+def add_science(s: Session, school, teacher, students, *, log=print) -> None:
+    """Banque de sciences (décision du 2026-12-13) : chargée, relue en lot par le relecteur de
+    démo et mise en mesure avec arabe provisoire — par la machine à états, comme en vrai — puis
+    une classe « 4B Science » pour le même enseignant et les mêmes élèves que la 4B de maths."""
+    from src.items import review as _review
+    from src.items.subject_seed import seed_subject
+    rep = seed_subject(s, "SCI", actor="demo")
+    reviewer = s.execute(select(AppUser).where(AppUser.email == ACCOUNTS["reviewer"])).scalar_one()
+    pending = s.execute(select(Item).where(Item.status == ItemStatus.AI_GENERATED)).scalars().all()
+    n_live = 0
+    for it in pending:
+        if not _review.is_bank_item(it):
+            continue
+        _review.approve(s, it, reviewer=str(reviewer.id))
+        _review.activate_with_provisional_arabic(s, it, reviewer=str(reviewer.id))
+        n_live += 1
+    sci = Classroom(school_id=school.id, name="4B Science", grade=4, subject="SCI")
+    s.add(sci); s.flush()
+    s.add(TeacherClassroom(user_id=teacher.id, classroom_id=sci.id))
+    for st in students:
+        s.add(StudentClassroom(student_id=st.id, classroom_id=sci.id))
+    s.commit()
+    log(f"Sciences : {rep.competencies_created} compétences, {n_live} questions en mesure (arabe provisoire), classe 4B Science.")
+
+
 def main(argv: Optional[List[str]] = None) -> dict:
     p = argparse.ArgumentParser()
     p.add_argument("--weeks", type=int, default=6)
@@ -480,6 +505,7 @@ def main(argv: Optional[List[str]] = None) -> dict:
         add_department_decision(s, alnoor, cls4b, cls4c, log=log)
         add_school_items(s, t1, alnoor, st4b, rng, log=log)
         add_homework(s, t1, cls4b, st4b, latent4b, code_of, log=log)
+        add_science(s, alnoor, t1, st4b, log=log)
         summary = {
             "organization_id": str(org.id), "school_id": str(alnoor.id), "classroom_id": str(cls4b.id),
             "plans": len(s.execute(select(WeeklyPlan)).scalars().all()),

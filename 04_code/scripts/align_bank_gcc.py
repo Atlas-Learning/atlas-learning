@@ -1,0 +1,90 @@
+"""Rattache les compétences d'une banque aux programmes des six pays du GCC (dataset GCC K-12).
+
+    .venv/bin/python scripts/align_bank_gcc.py --dataset <dossier des CSV> --subject SCI [--write]
+
+Pour chaque compétence, cherche dans `units.csv` (et `lessons.csv`) les unités de la même
+classe et de la même matière dont le titre contient l'un de ses `keywords_ar`. Écrit
+`data/subjects/<CODE>.curriculum.json` : par compétence, les repères par pays (classe,
+trimestre, titre, origine officielle ou tierce, identifiant) et le trimestre le plus fréquent,
+qui sert à la difficulté a priori. Le dataset n'est pas versionné dans le dépôt.
+
+Couche d'affichage seulement (invariant 1) : le moteur ne lit jamais ces repères. Le dépôt est
+public : seuls les titres de sources OFFICIELLES sont écrits ; pour une source tierce, on garde la
+classe, le trimestre et l'identifiant dans le dataset.
+"""
+import argparse
+import csv
+import json
+import sys
+from collections import Counter, defaultdict
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from src.items import subject_bank  # noqa: E402
+
+# Matières du dataset regroupées sous chaque banque.
+DATASET_SUBJECTS = {"SCI": {"SCI", "PHY", "CHE", "BIO", "ESS"}}
+
+
+def rows(d: Path, name: str):
+    with open(d / name, encoding="utf-8-sig") as f:
+        return list(csv.DictReader(f))
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--dataset", required=True)
+    ap.add_argument("--subject", required=True)
+    ap.add_argument("--write", action="store_true")
+    a = ap.parse_args()
+    d = Path(a.dataset)
+    with open(subject_bank.bank_path(a.subject), encoding="utf-8") as f:
+        bank = json.load(f)
+    subjects = DATASET_SUBJECTS.get(a.subject.upper(), {a.subject.upper()})
+    units = [u for u in rows(d, "units.csv") if u["subject_id"] in subjects]
+    lessons = [x for x in rows(d, "lessons.csv") if x["subject_id"] in subjects]
+    out, unmatched = {}, []
+    for c in bank["competencies"]:
+        kws = c.get("keywords_ar") or []
+        g = str(c["grade"])
+        refs = defaultdict(list)
+        terms = Counter()
+        seen = set()
+        for src, title_col, id_col in ((units, "unit_name", "unit_id"), (lessons, "lesson_title", "lesson_id")):
+            for r in src:
+                # même classe, ou classe voisine : un pays enseigne parfois le sujet un an plus tôt ou plus tard
+                if not r["grade_num"].isdigit() or abs(int(r["grade_num"]) - int(g)) > 1:
+                    continue
+                title = (r.get(title_col) or "").strip()
+                if not title or not any(k in title for k in kws):
+                    continue
+                key = (r["country_id"], title, r["term"])
+                if key in seen:
+                    continue
+                seen.add(key)
+                refs[r["country_id"]].append({"grade": int(r["grade_num"]), "term": int(r["term"]) if r["term"].isdigit() else None,
+                                              "title": title[:120] if r["source_origin"] == "official" else None, "origin": r["source_origin"], "ref": r[id_col],
+                                              "kind": "unit" if src is units else "lesson"})
+                if r["term"].isdigit() and r["grade_num"] == g:
+                    terms[int(r["term"])] += 1
+        if not refs:
+            unmatched.append(c["code"])
+        for k in refs:   # la classe visée d'abord
+            refs[k].sort(key=lambda x: (x["grade"] != int(g), x["origin"] != "official", x["term"] or 9))
+        out[c["code"]] = {"term": terms.most_common(1)[0][0] if terms else c.get("term"),
+                          "countries": {k: v[:6] for k, v in sorted(refs.items())}}
+    n = sum(1 for v in out.values() if v["countries"])
+    print(f"{n}/{len(out)} compétences rattachées ; sans repère : {', '.join(unmatched) or 'aucune'}")
+    for code, v in list(out.items())[:5]:
+        print(" ", code, "T", v["term"], {k: len(x) for k, x in v["countries"].items()})
+    if a.write:
+        p = subject_bank.bank_path(a.subject).with_suffix(".curriculum.json")
+        p.write_text(json.dumps({"_note": "Généré par scripts/align_bank_gcc.py depuis le dataset GCC K-12 (12–14 déc. 2026). "
+                                 "origin = official | third_party : seules les références officielles s'affichent aux écoles.",
+                                 "competencies": out}, ensure_ascii=False, indent=1), encoding="utf-8")
+        print("écrit :", p)
+
+
+if __name__ == "__main__":
+    main()

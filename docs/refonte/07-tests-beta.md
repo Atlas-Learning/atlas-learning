@@ -188,3 +188,10 @@ captures, et les deux parcours marqués « à la main ».
 - Aucun rouge pour une lacune ; hachure pour l'estimé (invariant 9).
 - Aucun nom d'élève sur un écran projeté (invariant 5) — à vérifier dès les écrans de la phase B.
 - Les actions réservées au super admin n'apparaissent pas pour le relecteur (O2).
+
+## Banques de matières (phase H, 2026-12-13)
+
+- [ ] Évaluateur IA en vrai : clé saisie sur `/super/ai`, « Check with AI » sur `/ops/banks`, lire les questions à corriger.
+- [ ] Un fondateur approuve en lot puis met en mesure ; vérifier dans la démo que « 4B Science » sert les questions en anglais et en arabe (arabe provisoire).
+- [ ] Relecture de l'arabe des 292 questions de sciences par le linguiste (file « Arabic to validate »).
+- [ ] Vérifier le rattachement aux programmes (`data/subjects/SCI.curriculum.json`) pour un pays client, sur le manuel.

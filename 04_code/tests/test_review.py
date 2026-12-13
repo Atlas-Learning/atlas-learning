@@ -146,7 +146,9 @@ def test_a2_resolve_flag_never_bypasses_allowed_transitions():
     assert ALLOWED_TRANSITIONS == {
         ItemStatus.AI_GENERATED: {ItemStatus.HUMAN_REVIEWED},
         ItemStatus.CLASS_USE: {ItemStatus.HUMAN_REVIEWED},      # refonte E3 (garde : seuil Q7)
-        ItemStatus.HUMAN_REVIEWED: {ItemStatus.LINGUIST_VALIDATED},
+        # décision du 2026-12-13 : → active direct réservé aux banques de matières avec arabe
+        # provisoire (garde `_active_ready`, testée dans tests/test_subject_banks.py)
+        ItemStatus.HUMAN_REVIEWED: {ItemStatus.LINGUIST_VALIDATED, ItemStatus.ACTIVE},
         ItemStatus.LINGUIST_VALIDATED: {ItemStatus.ACTIVE},
         ItemStatus.ACTIVE: {ItemStatus.QUARANTINED},
         ItemStatus.QUARANTINED: {ItemStatus.ACTIVE},

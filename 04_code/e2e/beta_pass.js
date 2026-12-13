@@ -91,12 +91,12 @@ async function open(browser, tok, lang, p, opts = {}) {
 
 async function shot(page, name) { await page.screenshot({ path: path.join(OUT, `${name}.png`), fullPage: true }); }
 
-async function bothLangs(browser, tok, p, row, name, extra) {
+async function bothLangs(browser, tok, p, row, name, extra, opts = {}) {
   for (const lang of ["en", "ar"]) {
     const { ctx, page, errors } = await open(browser, tok, lang, p);
     record(row, `${name} ${lang} · dir`, (await page.evaluate(() => document.documentElement.dir)) === (lang === "ar" ? "rtl" : "ltr"));
     if (extra) await extra(page, lang, errors);
-    await inspect(page, row, `${name} ${lang}`, errors);
+    await inspect(page, row, `${name} ${lang}`, errors, opts);
     await shot(page, `${name}-${lang}`);
     await ctx.close();
   }
@@ -127,8 +127,10 @@ function latestEmailTo(addr) {
   for (const [k, e] of Object.entries({ prof: "prof@demo.atlas", admin: "admin@demo.atlas", coord: "coord@demo.atlas", group: "group@demo.atlas",
     it: "it@demo.atlas", ops: "ops@atlas.io", rev: "relecteur@atlas.io", ling: "linguiste@atlas.io", parent: "parent1@demo.atlas" })) T[k] = await token(e);
   const meProf = (await api(T.prof, "/me")).body;
-  const cls = meProf.classrooms[0].id;
-  const school = meProf.classrooms[0].school_id;
+  // la 4B de maths (l'enseignant a aussi « 4B Science » depuis la phase H)
+  const mathCls = meProf.classrooms.find((c) => c.name === "4B") || meProf.classrooms[0];
+  const cls = mathCls.id;
+  const school = mathCls.school_id;
   const org = (await api(T.group, "/me")).body.organizations[0].id;
   const child = (await api(T.parent, "/me")).body.child_student_ids[0];
 
@@ -454,7 +456,7 @@ function latestEmailTo(addr) {
     const row = "E7";
     await bothLangs(browser, T.prof, "/teacher/lessons", row, "E7-library");
     const { ctx, page, errors } = await open(browser, T.prof, "en", "/teacher/lessons/new");
-    await page.locator("main select").first().selectOption({ index: 5 });
+    await page.locator("#b-skill").selectOption({ index: 5 });
     await page.getByRole("radio", { name: "Multiple choice" }).click();
     await page.locator("textarea").first().fill("What is 1/3 + 1/6?");
     await page.locator("textarea").nth(1).fill("1/2\n2/4\n2/9");
@@ -921,6 +923,37 @@ function latestEmailTo(addr) {
     await bothLangs(browser, T.it, "/it/people", row, "H-E-it-people");
     await bothLangs(browser, T.admin, `/admin/${school}/classes`, row, "H-E-admin-classes");
     if (hws[0]) await bothLangs(browser, T.prof, `/teacher/${cls}/homework/${hws[0].id}`, row, "H-E-homework");
+  });
+
+  // ---------- Banques de matières (phase H) : écran Atlas et check-in de sciences ----------
+  await step("H-BANKS", async () => {
+    const row = "H-BANKS";
+    const banks = (await api(T.ops, "/ops/banks")).body.banks || [];
+    const sciBank = banks.find((b) => b.code === "SCI");
+    record(row, "banque SCI chargée et en mesure", !!sciBank && (sciBank.by_status.active || 0) >= 250, JSON.stringify(sciBank && sciBank.by_status));
+    record(row, "enseignant : pas d'accès aux banques", (await api(T.prof, "/ops/banks")).status === 403);
+    await bothLangs(browser, T.ops, "/ops/banks", row, "H-banks");
+    // check-in de sciences : classe 4B Science, un élève en arabe reçoit une question de sciences
+    const me = (await api(T.prof, "/me")).body;
+    const sci = (me.classrooms || []).find((c) => c.subject === "SCI");
+    record(row, "classe 4B Science pour l'enseignant", !!sci);
+    if (sci) {
+      const ci = (await api(T.prof, `/classrooms/${sci.id}/checkins`, { method: "POST", body: JSON.stringify({ kind: "full" }) })).body;
+      await api(T.prof, `/checkins/${ci.id}/start`, { method: "POST" });
+      const stu = await token("eleve05@demo.atlas");
+      const j = (await api(stu, "/checkins/join", { method: "POST", body: JSON.stringify({ code: ci.code, locale: "ar" }) })).body;
+      const nx = (await api(stu, `/sessions/${j.session_id}/next-item`)).body;
+      const stem = (nx.content_ar && nx.content_ar.stem) || (nx.content && nx.content.stem) || "";
+      record(row, "élève en arabe : question de sciences servie", !nx.done && /[\u0600-\u06FF]/.test(stem), stem.slice(0, 60));
+      const comp = (await api(T.ops, `/ops/banks/SCI`)).body.competencies || [];
+      record(row, "rattachement aux programmes affiché", comp.filter((c) => Object.keys(c.curriculum || {}).length).length === comp.length);
+      // classe neuve : pas encore de plan (404 attendu, l'écran affiche « lancez un check-in »)
+      await bothLangs(browser, T.prof, `/teacher/${sci.id}/week`, row, "H-science-week", undefined, { allowHttp: ["HTTP 404 /api/classrooms/"] });
+      const s1 = await open(browser, stu, "ar", "/student");
+      await s1.page.waitForTimeout(500);
+      await shot(s1.page, "H-science-student-ar");
+      await s1.ctx.close();
+    }
   });
 
   // ---------- O4 linguiste ----------

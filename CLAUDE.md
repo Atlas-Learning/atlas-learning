@@ -24,10 +24,12 @@ Une refonte est en cours. Sa spec complète est dans `docs/refonte/` : commence 
 2. **Aucun appel LLM sur des données d'élève, aucun appel LLM au runtime élève.** La génération d'items de maths est déterministe (`src/items/deterministic.py`, version arabe `src/items/arabic_deterministic.py` : un gabarit arabe par forme d'énoncé, proposé puis validé par le linguiste). Le tuteur (`src/restitution/tutor.py`) reste déterministe.
    Seules exceptions, hors runtime et réservées au staff Atlas (`src/imports/ai.py`) : l'import de programmes (F5) envoie à l'IA le document importé, et rien d'autre ; les propositions d'exercices hors maths (F6) lui envoient la compétence visée et les énoncés déjà en banque. L'IA propose, la revue humaine (par une autre personne que l'auteur) puis linguistique valide avant toute mesure (invariant 6). Les maths gardent leurs gabarits déterministes.
    Les gabarits vivent dans le code : une faute se corrige dans le générateur, puis `scripts/regenerate_template.py` crée les nouvelles versions (`src/items/templates.py`). Jamais d'édition d'item en base pour contourner le gabarit.
+   Banques de matières (décision du 2026-12-13) : les autres matières suivent le même principe que les maths. `src/items/subject_bank.py` produit les questions par du code à partir de `data/subjects/<CODE>.json` (rédigé hors runtime, par l'IA ou l'équipe, aligné sur les programmes du GCC par `scripts/align_bank_gcc.py`). Une faute se corrige dans ce fichier, puis `scripts/seed_subject.py` crée les nouvelles versions. L'évaluateur IA (`src/items/ai_review.py`) relit les questions, côté staff, sans donnée d'élève ; il ne change jamais un statut.
 3. **Mesuré et estimé sont toujours distingués.** Toute réponse d'API qui expose une maîtrise expose aussi `measured` et la confiance. L'UI hachure l'estimé.
 4. **Pas de classement d'enseignants.** Aucun endpoint accessible à `ped_admin` ou `group_admin` ne renvoie de résultat agrégé par enseignant. L'usage (adoption) peut être agrégé par classe ou par école, jamais les résultats.
 5. **Mode projection anonyme.** Les endpoints de progression d'un check-in en cours ne renvoient ni nom, ni identifiant d'élève.
 6. **Un item n'entre dans la mesure que par la machine à états** de `src/items/review.py` (`ai_generated → human_reviewed → linguist_validated → active`, `quarantined`). Aucun raccourci, aucun `UPDATE` direct du statut.
+   Exception décidée le 2026-12-13 : une question de **banque de matières** passe `human_reviewed → active` avec un arabe provisoire (`ar_provisional`), par `review.activate_with_provisional_arabic` (garde dans la machine à états, refusée pour les maths et les items d'école). Le linguiste valide ou corrige ensuite cet arabe.
 7. **Isolation tenant.** Chaque nouvel endpoint a un test d'accès croisé entre écoles (voir `tests/test_rbac.py`).
 8. **Migrations réversibles.** Chaque migration passe l'aller-retour upgrade → downgrade → upgrade (`tests/test_migrations.py`). IDs de révision ≤ 32 caractères, une seule tête.
 9. **Pas de rouge pour une lacune.** Sémantique couleur : teal = maîtrisé, ambre = prochaine étape, sable = non mesuré, hachure = estimé.
@@ -50,6 +52,8 @@ make demo-up       # démo neuve + API + front, sélecteur de persona sur /login
 .venv/bin/python scripts/seed_lessons.py [--dry-run]   # B3 : mini-leçons depuis data/lessons/ (contenu humain)
 .venv/bin/python scripts/send_weekly_plan.py [--dry-run] [--now …] [--school …]   # B6 : cron horaire « votre plan est prêt »
 .venv/bin/python scripts/send_family_update.py [--dry-run] [--now …] [--school …]   # D4 : cron horaire, message famille mensuel (opt-in école)
+.venv/bin/python scripts/seed_subject.py --subject SCI [--dry-run]   # banque de matière → compétences, prérequis, questions
+.venv/bin/python scripts/align_bank_gcc.py --dataset <csv> --subject SCI --write   # repères de programme des six pays (dataset GCC)
 cd web && npm install && npm run dev
 ```
 

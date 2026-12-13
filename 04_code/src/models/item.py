@@ -10,7 +10,7 @@ from datetime import datetime
 from typing import List, Optional
 
 from pydantic import BaseModel, ConfigDict
-from sqlalchemy import JSON, Boolean, DateTime, ForeignKey, Integer, String
+from sqlalchemy import JSON, Boolean, DateTime, ForeignKey, Integer, String, false
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, validates
 
@@ -73,6 +73,9 @@ class Item(Base, TimestampMixin):
     )
     provenance: Mapped[dict] = mapped_column(JSONType, default=dict)
     ar_validated: Mapped[bool] = mapped_column(default=False)
+    # Décision du 2026-12-13 (banques de matières) : arabe PROVISOIRE, servi avant la validation
+    # du linguiste ; celui-ci le corrige ou le valide ensuite (`review.validate_arabic`).
+    ar_provisional: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
 
     # --- Refonte A2 : origine, gabarit, versions (docs/refonte/03, « 0024 ») ---
     origin: Mapped[ItemOrigin] = mapped_column(

@@ -351,6 +351,17 @@ export const api = {
       `/console/support-requests?status=${status}${organizationId ? `&organization_id=${organizationId}` : ""}`),
   consoleSupportResolve: (id: string, note?: string) =>
     request<SupportRequest>(`/console/support-requests/${id}/resolve`, { method: "POST", body: JSON.stringify({ note: note || null }) }),
+  banks: () => request<{ banks: BankRow[]; ai_available: boolean; can_seed: boolean }>("/ops/banks"),
+  bank: (code: string) => request<BankDetail>(`/ops/banks/${code}`),
+  bankSeed: (code: string) => request<Record<string, number>>(`/ops/banks/${code}/seed`, { method: "POST" }),
+  bankAiReview: (code: string) =>
+    request<{ reviewed: number; ok: number; fix: number }>(`/ops/banks/${code}/ai-review`, { method: "POST", body: JSON.stringify({}) }),
+  bankApprove: (code: string, includeUnchecked: boolean) =>
+    request<{ approved: number; skipped: number }>(`/ops/banks/${code}/approve`, {
+      method: "POST", body: JSON.stringify({ include_unchecked: includeUnchecked }),
+    }),
+  bankActivate: (code: string) =>
+    request<{ activated: number }>(`/ops/banks/${code}/activate`, { method: "POST", body: JSON.stringify({}) }),
   itPeople: (schoolId: string) => request<ItPeople>(`/it/schools/${schoolId}/people`),
   familyStatus: (classroomId: string) =>
     request<{ enabled: boolean; next_send_on: string | null }>(`/classrooms/${classroomId}/family-status`),
@@ -692,6 +703,23 @@ export interface MyHomework {
   id: string; classroom: string | null; competencies: HomeworkSkill[]; n_questions: number; due_on: string;
   note: string | null; status: HomeworkStatus; answered: number; session_id: string | null;
   reminded?: boolean;
+}
+
+// Banques de matières (2026-12-13)
+export interface BankSummary {
+  total: number; by_status: Record<string, number>; ai_ok: number; ai_fix: number; ai_pending: number;
+  arabic_provisional: number; arabic_validated: number;
+}
+export interface BankRow extends BankSummary { code: string; name_en: string; name_ar: string; n_competencies: number; n_questions: number }
+export interface BankCurriculumRef { grade: number; term: number | null; title: string | null; origin: string; ref: string; kind: string }
+export interface BankCompetency extends BankSummary {
+  code: string; grade: number; domain: string; term: number | null; label_en: string; label_ar: string; loaded: boolean;
+  curriculum: Record<string, BankCurriculumRef[]>;
+}
+export interface BankDetail {
+  code: string; subject: { code: string; name_en: string; name_ar: string }; competencies: BankCompetency[];
+  to_fix: { id: string; key: string; status: string; stem_en: string; answer_en: string; stem_ar: string | null; issues: string[] }[];
+  summary: BankSummary; ai_available: boolean; can_seed: boolean;
 }
 
 // Retours de test · lot E

@@ -1,0 +1,441 @@
+{
+  "_note": "Banque de sciences G3–G6 (décision du 2026-12-13). Rédigée par l'IA à partir du dataset GCC (programmes des six pays) et de connaissances générales, sans expert humain. Arabe PROVISOIRE : à valider par le linguiste. Toute correction se fait ici, puis scripts/seed_subject.py --subject SCI crée les nouvelles versions.",
+  "subject": {"code": "SCI", "name_en": "Science", "name_ar": "العلوم"},
+  "competencies": [
+    {"code": "SCI.G3.LIFE.LIVING", "grade": 3, "term": 1, "level": 1, "domain": "life", "label_en": "Tell living things from non-living things", "label_ar": "التمييز بين الكائنات الحية وغير الحية", "keywords_ar": ["المخلوقات الحية", "الكائنات الحية", "نظرة على الكائنات"]},
+    {"code": "SCI.G3.LIFE.NEEDS", "grade": 3, "term": 1, "level": 1, "domain": "life", "label_en": "Know what plants and animals need to live", "label_ar": "معرفة ما تحتاجه النباتات والحيوانات لتعيش", "keywords_ar": ["الاعتناء بالنبات", "تنمو وتتغير"]},
+    {"code": "SCI.G3.LIFE.PLANT_PARTS", "grade": 3, "term": 1, "level": 1, "domain": "life", "label_en": "Name the parts of a plant and their jobs", "label_ar": "تسمية أجزاء النبات ووظائفها", "keywords_ar": ["أجزاء النبات", "النبات"]},
+    {"code": "SCI.G3.LIFE.SENSES", "grade": 3, "term": 2, "level": 1, "domain": "life", "label_en": "Match the five senses to their organs", "label_ar": "ربط الحواس الخمس بأعضائها", "keywords_ar": ["حواسنا", "الحواس"]},
+    {"code": "SCI.G4.LIFE.KINGDOMS", "grade": 4, "term": 1, "level": 1, "domain": "life", "label_en": "Sort living things into kingdoms", "label_ar": "تصنيف الكائنات الحية في ممالك", "keywords_ar": ["ممالك", "التصنيف", "تصنيف الكائنات"]},
+    {"code": "SCI.G4.LIFE.VERTEBRATES", "grade": 4, "term": 1, "level": 2, "domain": "life", "label_en": "Classify vertebrates: mammals, birds, fish, reptiles, amphibians", "label_ar": "تصنيف الفقاريات: الثدييات والطيور والأسماك والزواحف والبرمائيات", "keywords_ar": ["مملكة الحيوان", "الفقاريات", "الإنسان والحيوان"]},
+    {"code": "SCI.G4.LIFE.LIFE_CYCLES", "grade": 4, "term": 1, "level": 1, "domain": "life", "label_en": "Put the stages of an animal life cycle in order", "label_ar": "ترتيب مراحل دورة حياة الحيوان", "keywords_ar": ["دورات حياة", "دورة حياة", "الاباء والابناء"]},
+    {"code": "SCI.G4.LIFE.ADAPTATION", "grade": 4, "term": 1, "level": 2, "domain": "life", "label_en": "Explain how adaptations help living things survive", "label_ar": "تفسير كيف تساعد مظاهر التكيف الكائنات الحية على البقاء", "keywords_ar": ["التكيف"]},
+    {"code": "SCI.G4.LIFE.HEALTH", "grade": 4, "term": 1, "level": 1, "domain": "life", "label_en": "Choose habits that keep the body healthy and stop germs spreading", "label_ar": "اختيار العادات التي تحافظ على صحة الجسم وتمنع انتشار الجراثيم", "keywords_ar": ["صحة", "الأمراض والعدوى", "الحياة الصحية", "الاعتناء بأنفسنا"]},
+    {"code": "SCI.G5.LIFE.ECOSYSTEMS", "grade": 5, "term": 1, "level": 1, "domain": "life", "label_en": "Identify producers, consumers and decomposers", "label_ar": "تحديد المنتجات والمستهلكات والمحللات", "keywords_ar": ["النظام البيئي", "الأنظمة البيئية", "الانظمة البيئية", "التفاعلات في"]},
+    {"code": "SCI.G5.LIFE.FOOD_CHAINS", "grade": 5, "term": 1, "level": 2, "domain": "life", "label_en": "Read and complete a food chain", "label_ar": "قراءة سلسلة غذائية وإكمالها", "keywords_ar": ["السلاسل الغذائية", "السلسلة الغذائية"]},
+    {"code": "SCI.G5.LIFE.PLANT_LIFE_CYCLE", "grade": 5, "term": 1, "level": 2, "domain": "life", "label_en": "Describe the life cycle of a flowering plant", "label_ar": "وصف دورة حياة النبات الزهري", "keywords_ar": ["النباتات الزهرية", "نمو النبات"]},
+    {"code": "SCI.G6.LIFE.CELLS", "grade": 6, "term": 1, "level": 2, "domain": "life", "label_en": "Name cell parts and what they do", "label_ar": "تسمية أجزاء الخلية ووظائفها", "keywords_ar": ["الخلية", "الخلايا"]},
+    {"code": "SCI.G6.LIFE.BODY_SYSTEMS", "grade": 6, "term": 1, "level": 2, "domain": "life", "label_en": "Match body organs to their systems", "label_ar": "ربط أعضاء الجسم بأجهزتها", "keywords_ar": ["عمليات الحياة", "أجهزة الجسم", "النمو والتطور"]},
+
+    {"code": "SCI.G3.EARTH.ROCKS_SOIL", "grade": 3, "term": 2, "level": 1, "domain": "earth", "label_en": "Describe rocks, soil and their uses", "label_ar": "وصف الصخور والتربة واستخداماتها", "keywords_ar": ["الصخور", "التربة", "الأرض ومواردها", "الارض ومواردها"]},
+    {"code": "SCI.G3.EARTH.WEATHER", "grade": 3, "term": 2, "level": 1, "domain": "earth", "label_en": "Describe the weather and the tools that measure it", "label_ar": "وصف الطقس وأدوات قياسه", "keywords_ar": ["الطقس", "تغيرات الطقس"]},
+    {"code": "SCI.G4.EARTH.WATER_CYCLE", "grade": 4, "term": 2, "level": 2, "domain": "earth", "label_en": "Put the stages of the water cycle in order", "label_ar": "ترتيب مراحل دورة الماء", "keywords_ar": ["دورة الماء"]},
+    {"code": "SCI.G4.EARTH.RESOURCES", "grade": 4, "term": 2, "level": 1, "domain": "earth", "label_en": "Tell renewable from non-renewable resources", "label_ar": "التمييز بين الموارد المتجددة وغير المتجددة", "keywords_ar": ["موارد الأرض", "الموارد الطبيعية", "موارد الارض"]},
+    {"code": "SCI.G5.EARTH.EARTH_MOTION", "grade": 5, "term": 2, "level": 2, "domain": "earth", "label_en": "Explain day, night and the seasons", "label_ar": "تفسير الليل والنهار والفصول", "keywords_ar": ["حركة الأرض", "حركات الأرض", "الأرض في الفضاء"]},
+    {"code": "SCI.G5.EARTH.SOLAR_SYSTEM", "grade": 5, "term": 2, "level": 1, "domain": "earth", "label_en": "Order the planets of the solar system", "label_ar": "ترتيب كواكب المجموعة الشمسية", "keywords_ar": ["الفضاء", "المجموعة الشمسية"]},
+    {"code": "SCI.G6.EARTH.LAYERS", "grade": 6, "term": 1, "level": 2, "domain": "earth", "label_en": "Name the layers of the Earth", "label_ar": "تسمية طبقات الأرض", "keywords_ar": ["طبقات الأرض", "كوكبنا الأرض", "تغيرات الأرض", "الأرض تتغير"]},
+    {"code": "SCI.G6.EARTH.CONSERVATION", "grade": 6, "term": 1, "level": 2, "domain": "earth", "label_en": "Choose ways to protect the environment and resources", "label_ar": "اختيار طرق حماية البيئة والموارد", "keywords_ar": ["حماية موارد", "الحفاظ عليها", "التأثيرات البيئية"]},
+
+    {"code": "SCI.G3.MAT.STATES", "grade": 3, "term": 1, "level": 1, "domain": "matter", "label_en": "Name the three states of matter", "label_ar": "تسمية حالات المادة الثلاث", "keywords_ar": ["المادة", "حالات المادة"]},
+    {"code": "SCI.G3.MAT.PROPERTIES", "grade": 3, "term": 2, "level": 1, "domain": "matter", "label_en": "Describe materials by their properties", "label_ar": "وصف المواد بخصائصها", "keywords_ar": ["ملاحظة المواد", "خصائص المادة", "الخصائص الفيزيائية"]},
+    {"code": "SCI.G4.MAT.CHANGES_STATE", "grade": 4, "term": 2, "level": 2, "domain": "matter", "label_en": "Name changes of state: melting, freezing, evaporation, condensation", "label_ar": "تسمية تغيرات حالة المادة: الانصهار والتجمد والتبخر والتكاثف", "keywords_ar": ["تغيرات المادة", "تغييرات المادة", "المادة وتغيراتها", "حالات الماء"]},
+    {"code": "SCI.G5.MAT.PHYS_CHEM", "grade": 5, "term": 2, "level": 2, "domain": "matter", "label_en": "Tell physical changes from chemical changes", "label_ar": "التمييز بين التغيرات الفيزيائية والكيميائية", "keywords_ar": ["التغيرات الفيزيائية والكيميائية", "الخواص والتغيرات"]},
+    {"code": "SCI.G5.MAT.MIXTURES", "grade": 5, "term": 2, "level": 2, "domain": "matter", "label_en": "Separate mixtures and recognise solutions", "label_ar": "فصل المخاليط والتعرف على المحاليل", "keywords_ar": ["المخاليط", "المقارنة بين أنواع المادة", "الذائبية", "تصنيف المادة"]},
+    {"code": "SCI.G6.MAT.ACIDS_BASES", "grade": 6, "term": 1, "level": 3, "domain": "matter", "label_en": "Classify everyday substances as acids or bases", "label_ar": "تصنيف مواد من الحياة اليومية إلى أحماض وقواعد", "keywords_ar": ["الحمضية والقاعدية", "الأحماض والقواعد"]},
+    {"code": "SCI.G6.MAT.ATOMS", "grade": 6, "term": 1, "level": 3, "domain": "matter", "label_en": "Describe atoms, elements and compounds", "label_ar": "وصف الذرات والعناصر والمركبات", "keywords_ar": ["الذرات", "المادة والذرات"]},
+
+    {"code": "SCI.G3.PHYS.FORCES_MOTION", "grade": 3, "term": 2, "level": 1, "domain": "physics", "label_en": "Describe pushes, pulls and motion", "label_ar": "وصف الدفع والسحب والحركة", "keywords_ar": ["القوة والحركة", "القوى", "تأثيرات القوى", "استعمال القوى"]},
+    {"code": "SCI.G3.PHYS.ENERGY_FORMS", "grade": 3, "term": 2, "level": 1, "domain": "physics", "label_en": "Name forms of energy", "label_ar": "تسمية أشكال الطاقة", "keywords_ar": ["أشكال الطاقة", "أشكال من الطاقة", "الشغل والطاقة", "الطاقة"]},
+    {"code": "SCI.G3.PHYS.MAGNETS", "grade": 3, "term": 2, "level": 1, "domain": "physics", "label_en": "Predict what magnets attract", "label_ar": "توقع ما يجذبه المغناطيس", "keywords_ar": ["المغانط", "المغناطيس", "المغناطيسية"]},
+    {"code": "SCI.G4.PHYS.HEAT", "grade": 4, "term": 2, "level": 1, "domain": "physics", "label_en": "Measure temperature and sort heat conductors and insulators", "label_ar": "قياس درجة الحرارة وتصنيف موصلات الحرارة وعوازلها", "keywords_ar": ["الحرارة ودرجة الحرارة", "للحرارة", "الحرارة"]},
+    {"code": "SCI.G4.PHYS.SOUND", "grade": 4, "term": 2, "level": 1, "domain": "physics", "label_en": "Explain how sound is made and heard", "label_ar": "تفسير كيف ينشأ الصوت وكيف نسمعه", "keywords_ar": ["الصوت", "الصوت والسمع", "الصوت والضوء"]},
+    {"code": "SCI.G4.PHYS.LIGHT", "grade": 4, "term": 2, "level": 2, "domain": "physics", "label_en": "Explain how light travels, reflects and makes shadows", "label_ar": "تفسير انتقال الضوء وانعكاسه وتكوّن الظلال", "keywords_ar": ["الضوء"]},
+    {"code": "SCI.G4.PHYS.ELECTRICITY", "grade": 4, "term": 2, "level": 2, "domain": "physics", "label_en": "Build a simple circuit and sort electrical conductors", "label_ar": "بناء دائرة كهربائية بسيطة وتصنيف الموصلات الكهربائية", "keywords_ar": ["الكهرباء", "الكهرباء والمغناطيسية", "الكهرباء والمغناطيس"]},
+    {"code": "SCI.G5.PHYS.FRICTION", "grade": 5, "term": 2, "level": 2, "domain": "physics", "label_en": "Explain how friction affects motion", "label_ar": "تفسير أثر الاحتكاك في الحركة", "keywords_ar": ["الاحتكاك"]},
+    {"code": "SCI.G5.PHYS.SPEED", "grade": 5, "term": 2, "level": 2, "domain": "physics", "label_en": "Calculate speed from distance and time", "label_ar": "حساب السرعة من المسافة والزمن", "keywords_ar": ["السرعة"]},
+    {"code": "SCI.G5.PHYS.SIMPLE_MACHINES", "grade": 5, "term": 2, "level": 2, "domain": "physics", "label_en": "Name simple machines and what they do", "label_ar": "تسمية الآلات البسيطة ووظائفها", "keywords_ar": ["الآلات البسيطة", "الطاقة والآلات"]},
+    {"code": "SCI.G6.PHYS.LEVERS", "grade": 6, "term": 1, "level": 3, "domain": "physics", "label_en": "Balance a lever with load, effort and distance", "label_ar": "تحقيق اتزان الرافعة بالحمل والقوة والمسافة", "keywords_ar": ["الشغل والآلات البسيطة", "الرافعة"]}
+  ],
+  "prerequisites": [
+    {"source": "SCI.G3.LIFE.LIVING", "target": "SCI.G3.LIFE.NEEDS", "type": "HARD"},
+    {"source": "SCI.G3.LIFE.LIVING", "target": "SCI.G4.LIFE.KINGDOMS", "type": "HARD"},
+    {"source": "SCI.G4.LIFE.KINGDOMS", "target": "SCI.G4.LIFE.VERTEBRATES", "type": "HARD"},
+    {"source": "SCI.G3.LIFE.PLANT_PARTS", "target": "SCI.G5.LIFE.PLANT_LIFE_CYCLE", "type": "HARD"},
+    {"source": "SCI.G4.LIFE.LIFE_CYCLES", "target": "SCI.G5.LIFE.PLANT_LIFE_CYCLE", "type": "SOFT"},
+    {"source": "SCI.G3.LIFE.NEEDS", "target": "SCI.G4.LIFE.ADAPTATION", "type": "SOFT"},
+    {"source": "SCI.G4.LIFE.VERTEBRATES", "target": "SCI.G4.LIFE.ADAPTATION", "type": "SOFT"},
+    {"source": "SCI.G3.LIFE.NEEDS", "target": "SCI.G5.LIFE.ECOSYSTEMS", "type": "HARD"},
+    {"source": "SCI.G5.LIFE.ECOSYSTEMS", "target": "SCI.G5.LIFE.FOOD_CHAINS", "type": "HARD"},
+    {"source": "SCI.G4.LIFE.KINGDOMS", "target": "SCI.G6.LIFE.CELLS", "type": "SOFT"},
+    {"source": "SCI.G3.LIFE.SENSES", "target": "SCI.G4.LIFE.HEALTH", "type": "SOFT"},
+    {"source": "SCI.G4.LIFE.HEALTH", "target": "SCI.G6.LIFE.BODY_SYSTEMS", "type": "HARD"},
+    {"source": "SCI.G6.LIFE.CELLS", "target": "SCI.G6.LIFE.BODY_SYSTEMS", "type": "SOFT"},
+    {"source": "SCI.G3.EARTH.ROCKS_SOIL", "target": "SCI.G4.EARTH.RESOURCES", "type": "SOFT"},
+    {"source": "SCI.G3.EARTH.WEATHER", "target": "SCI.G4.EARTH.WATER_CYCLE", "type": "HARD"},
+    {"source": "SCI.G4.MAT.CHANGES_STATE", "target": "SCI.G4.EARTH.WATER_CYCLE", "type": "HARD"},
+    {"source": "SCI.G4.EARTH.RESOURCES", "target": "SCI.G6.EARTH.CONSERVATION", "type": "HARD"},
+    {"source": "SCI.G5.EARTH.EARTH_MOTION", "target": "SCI.G5.EARTH.SOLAR_SYSTEM", "type": "SOFT"},
+    {"source": "SCI.G3.EARTH.ROCKS_SOIL", "target": "SCI.G6.EARTH.LAYERS", "type": "SOFT"},
+    {"source": "SCI.G3.MAT.STATES", "target": "SCI.G3.MAT.PROPERTIES", "type": "SOFT"},
+    {"source": "SCI.G3.MAT.STATES", "target": "SCI.G4.MAT.CHANGES_STATE", "type": "HARD"},
+    {"source": "SCI.G4.MAT.CHANGES_STATE", "target": "SCI.G5.MAT.PHYS_CHEM", "type": "HARD"},
+    {"source": "SCI.G3.MAT.PROPERTIES", "target": "SCI.G5.MAT.MIXTURES", "type": "HARD"},
+    {"source": "SCI.G5.MAT.MIXTURES", "target": "SCI.G6.MAT.ACIDS_BASES", "type": "SOFT"},
+    {"source": "SCI.G5.MAT.PHYS_CHEM", "target": "SCI.G6.MAT.ATOMS", "type": "SOFT"},
+    {"source": "SCI.G3.PHYS.FORCES_MOTION", "target": "SCI.G5.PHYS.FRICTION", "type": "HARD"},
+    {"source": "SCI.G3.PHYS.FORCES_MOTION", "target": "SCI.G5.PHYS.SPEED", "type": "HARD"},
+    {"source": "SCI.G3.PHYS.FORCES_MOTION", "target": "SCI.G5.PHYS.SIMPLE_MACHINES", "type": "HARD"},
+    {"source": "SCI.G5.PHYS.SIMPLE_MACHINES", "target": "SCI.G6.PHYS.LEVERS", "type": "HARD"},
+    {"source": "SCI.G3.PHYS.ENERGY_FORMS", "target": "SCI.G4.PHYS.HEAT", "type": "HARD"},
+    {"source": "SCI.G3.PHYS.ENERGY_FORMS", "target": "SCI.G4.PHYS.SOUND", "type": "HARD"},
+    {"source": "SCI.G3.PHYS.ENERGY_FORMS", "target": "SCI.G4.PHYS.LIGHT", "type": "HARD"},
+    {"source": "SCI.G3.PHYS.ENERGY_FORMS", "target": "SCI.G4.PHYS.ELECTRICITY", "type": "HARD"},
+    {"source": "SCI.G3.PHYS.MAGNETS", "target": "SCI.G4.PHYS.ELECTRICITY", "type": "SOFT"},
+    {"source": "SCI.G4.PHYS.HEAT", "target": "SCI.G4.MAT.CHANGES_STATE", "type": "SOFT"}
+  ],
+  "templates": {
+    "SCI.G3.LIFE.LIVING": [
+      {"kind": "classify", "stem": ["Which of these is {category}?", "أيٌّ مما يلي {category}؟"], "per_group": 5, "groups": {
+        "living": {"label": ["a living thing", "كائن حي"], "members": [["a tree", "شجرة"], ["a cat", "قطة"], ["a mushroom", "فطر"], ["a fish", "سمكة"], ["a flower", "زهرة"]]},
+        "nonliving": {"label": ["a non-living thing", "شيء غير حي"], "members": [["a rock", "صخرة"], ["a chair", "كرسي"], ["a cloud", "سحابة"], ["a bicycle", "دراجة"], ["a spoon", "ملعقة"]]}
+      }},
+      {"kind": "qa", "pairs": [
+        {"q": ["Which of these can every living thing do?", "أيٌّ مما يلي تستطيع كل الكائنات الحية القيام به؟"], "a": ["Grow", "تنمو"], "wrong": [["Fly", "تطير"], ["Talk", "تتكلم"], ["Swim", "تسبح"]]},
+        {"q": ["A seed is planted and becomes a plant. This shows that living things…", "تُزرع بذرة فتصبح نباتًا. هذا يبيّن أن الكائنات الحية…"], "a": ["grow and change", "تنمو وتتغير"], "wrong": [["never change", "لا تتغير أبدًا"], ["are always hard", "صلبة دائمًا"], ["do not need water", "لا تحتاج إلى الماء"]]}
+      ]}
+    ],
+    "SCI.G3.LIFE.NEEDS": [
+      {"kind": "qa", "pairs": [
+        {"q": ["What do green plants need to make their own food?", "ماذا تحتاج النباتات الخضراء لتصنع غذاءها؟"], "a": ["Sunlight, water and air", "ضوء الشمس والماء والهواء"], "wrong": [["Only soil", "التربة فقط"], ["Darkness and sand", "الظلام والرمل"], ["Meat and milk", "اللحم والحليب"]]},
+        {"q": ["What do all animals need to stay alive?", "ماذا تحتاج كل الحيوانات لتبقى حية؟"], "a": ["Food, water, air and shelter", "الغذاء والماء والهواء والمأوى"], "wrong": [["Toys and light", "الألعاب والضوء"], ["Only sunlight", "ضوء الشمس فقط"], ["Rocks and metal", "الصخور والمعادن"]]},
+        {"q": ["A plant is kept in a dark cupboard for two weeks. What will most likely happen?", "وُضع نبات في خزانة مظلمة أسبوعين. ماذا سيحدث على الأرجح؟"], "a": ["It turns pale and weak", "يصبح شاحبًا وضعيفًا"], "wrong": [["It grows faster", "ينمو أسرع"], ["It turns into a rock", "يتحول إلى صخرة"], ["It makes more flowers", "يكوّن أزهارًا أكثر"]]},
+        {"q": ["Why do fish need water?", "لماذا تحتاج الأسماك إلى الماء؟"], "a": ["They take oxygen from the water", "تأخذ الأكسجين من الماء"], "wrong": [["To keep warm", "لتبقى دافئة"], ["To see in the dark", "لترى في الظلام"], ["To grow feathers", "لتنمو لها ريش"]]},
+        {"q": ["Where does a bird find shelter?", "أين يجد الطائر مأواه؟"], "a": ["In a nest", "في العش"], "wrong": [["In a burrow under water", "في جحر تحت الماء"], ["In a shell on its back", "في صدفة على ظهره"], ["In a beehive", "في خلية نحل"]]}
+      ]}
+    ],
+    "SCI.G3.LIFE.PLANT_PARTS": [
+      {"kind": "qa", "pairs": [
+        {"q": ["Which part of a plant takes in water from the soil?", "أي جزء من النبات يمتص الماء من التربة؟"], "a": ["The roots", "الجذور"], "wrong": [["The leaves", "الأوراق"], ["The flower", "الزهرة"], ["The fruit", "الثمرة"]]},
+        {"q": ["Which part of a plant makes food using sunlight?", "أي جزء من النبات يصنع الغذاء باستخدام ضوء الشمس؟"], "a": ["The leaves", "الأوراق"], "wrong": [["The roots", "الجذور"], ["The seeds", "البذور"], ["The stem", "الساق"]]},
+        {"q": ["Which part of a plant holds it up and carries water to the leaves?", "أي جزء من النبات يحمله وينقل الماء إلى الأوراق؟"], "a": ["The stem", "الساق"], "wrong": [["The flower", "الزهرة"], ["The leaves", "الأوراق"], ["The fruit", "الثمرة"]]},
+        {"q": ["Which part of a plant makes seeds?", "أي جزء من النبات يكوّن البذور؟"], "a": ["The flower", "الزهرة"], "wrong": [["The roots", "الجذور"], ["The stem", "الساق"], ["The leaves", "الأوراق"]]},
+        {"q": ["Which part of a plant protects the seeds?", "أي جزء من النبات يحمي البذور؟"], "a": ["The fruit", "الثمرة"], "wrong": [["The roots", "الجذور"], ["The stem", "الساق"], ["The leaves", "الأوراق"]]}
+      ]}
+    ],
+    "SCI.G3.LIFE.SENSES": [
+      {"kind": "qa", "pairs": [
+        {"q": ["Which sense organ do we use to smell?", "ما عضو الحس الذي نستخدمه للشم؟"], "a": ["The nose", "الأنف"], "wrong": [["The ears", "الأذنان"], ["The skin", "الجلد"], ["The eyes", "العينان"]]},
+        {"q": ["Which sense organ do we use to hear?", "ما عضو الحس الذي نستخدمه للسمع؟"], "a": ["The ears", "الأذنان"], "wrong": [["The tongue", "اللسان"], ["The nose", "الأنف"], ["The eyes", "العينان"]]},
+        {"q": ["Which sense organ tells us that a drink is sweet?", "ما عضو الحس الذي يخبرنا أن المشروب حلو؟"], "a": ["The tongue", "اللسان"], "wrong": [["The ears", "الأذنان"], ["The skin", "الجلد"], ["The nose", "الأنف"]]},
+        {"q": ["Which sense organ tells us that a stone is rough?", "ما عضو الحس الذي يخبرنا أن الحجر خشن؟"], "a": ["The skin", "الجلد"], "wrong": [["The tongue", "اللسان"], ["The ears", "الأذنان"], ["The nose", "الأنف"]]},
+        {"q": ["Which sense organ do we use to see colours?", "ما عضو الحس الذي نستخدمه لرؤية الألوان؟"], "a": ["The eyes", "العينان"], "wrong": [["The nose", "الأنف"], ["The skin", "الجلد"], ["The tongue", "اللسان"]]}
+      ]}
+    ],
+    "SCI.G4.LIFE.KINGDOMS": [
+      {"kind": "classify", "stem": ["Which of these belongs to {category}?", "أيٌّ مما يلي ينتمي إلى {category}؟"], "per_group": 3, "groups": {
+        "plants": {"label": ["the plant kingdom", "مملكة النبات"], "members": [["a palm tree", "نخلة"], ["grass", "العشب"], ["a fern", "السرخس"]]},
+        "animals": {"label": ["the animal kingdom", "مملكة الحيوان"], "members": [["a camel", "جمل"], ["a spider", "عنكبوت"], ["an eagle", "نسر"]]},
+        "fungi": {"label": ["the fungi kingdom", "مملكة الفطريات"], "members": [["a mushroom", "فطر عيش الغراب"], ["bread mould", "عفن الخبز"], ["yeast", "الخميرة"]]}
+      }}
+    ],
+    "SCI.G4.LIFE.VERTEBRATES": [
+      {"kind": "classify", "stem": ["Which animal is {category}?", "أي حيوان من {category}؟"], "per_group": 3, "groups": {
+        "mammal": {"label": ["a mammal", "الثدييات"], "members": [["a camel", "الجمل"], ["a whale", "الحوت"], ["a bat", "الخفاش"]]},
+        "bird": {"label": ["a bird", "الطيور"], "members": [["a falcon", "الصقر"], ["a penguin", "البطريق"], ["an ostrich", "النعامة"]]},
+        "fish": {"label": ["a fish", "الأسماك"], "members": [["a shark", "القرش"], ["a hammour", "الهامور"], ["a clownfish", "سمكة المهرج"]]},
+        "reptile": {"label": ["a reptile", "الزواحف"], "members": [["a lizard", "السحلية"], ["a sea turtle", "السلحفاة البحرية"], ["a snake", "الثعبان"]]},
+        "amphibian": {"label": ["an amphibian", "البرمائيات"], "members": [["a frog", "الضفدع"], ["a toad", "العلجوم"], ["a salamander", "السلمندر"]]}
+      }},
+      {"kind": "qa", "pairs": [
+        {"q": ["Which group of animals feeds its young on milk?", "أي مجموعة من الحيوانات ترضع صغارها الحليب؟"], "a": ["Mammals", "الثدييات"], "wrong": [["Birds", "الطيور"], ["Reptiles", "الزواحف"], ["Fish", "الأسماك"]]},
+        {"q": ["Which group of animals has feathers?", "أي مجموعة من الحيوانات لها ريش؟"], "a": ["Birds", "الطيور"], "wrong": [["Mammals", "الثدييات"], ["Amphibians", "البرمائيات"], ["Fish", "الأسماك"]]},
+        {"q": ["Which group of animals breathes with gills all its life?", "أي مجموعة من الحيوانات تتنفس بالخياشيم طوال حياتها؟"], "a": ["Fish", "الأسماك"], "wrong": [["Reptiles", "الزواحف"], ["Birds", "الطيور"], ["Mammals", "الثدييات"]]}
+      ]}
+    ],
+    "SCI.G4.LIFE.LIFE_CYCLES": [
+      {"kind": "order", "stem": ["In the life cycle of a butterfly, what comes right after {item}?", "في دورة حياة الفراشة، ما المرحلة التي تأتي مباشرة بعد {item}؟"], "first_stem": ["What is the first stage in the life cycle of a butterfly?", "ما المرحلة الأولى في دورة حياة الفراشة؟"], "sequence": [["egg", "البيضة"], ["caterpillar", "اليرقة"], ["pupa", "العذراء"], ["adult butterfly", "الفراشة البالغة"]]},
+      {"kind": "order", "stem": ["In the life cycle of a frog, what comes right after {item}?", "في دورة حياة الضفدع، ما المرحلة التي تأتي مباشرة بعد {item}؟"], "first_stem": ["What is the first stage in the life cycle of a frog?", "ما المرحلة الأولى في دورة حياة الضفدع؟"], "sequence": [["egg", "البيضة"], ["tadpole", "أبو ذنيبة"], ["young frog", "الضفدع الصغير"], ["adult frog", "الضفدع البالغ"]]},
+      {"kind": "order", "stem": ["In the life cycle of a chicken, what comes right after {item}?", "في دورة حياة الدجاجة، ما المرحلة التي تأتي مباشرة بعد {item}؟"], "sequence": [["egg", "البيضة"], ["chick", "الكتكوت"], ["young chicken", "الدجاجة الصغيرة"], ["adult hen", "الدجاجة البالغة"]]}
+    ],
+    "SCI.G4.LIFE.ADAPTATION": [
+      {"kind": "qa", "pairs": [
+        {"q": ["How do a camel's wide feet help it survive in the desert?", "كيف تساعد أقدام الجمل العريضة على البقاء في الصحراء؟"], "a": ["They stop it sinking into the sand", "تمنعه من الغوص في الرمل"], "wrong": [["They help it swim", "تساعده على السباحة"], ["They keep it cool at night", "تبقيه باردًا في الليل"], ["They help it climb trees", "تساعده على تسلق الأشجار"]]},
+        {"q": ["Why does a polar bear have thick fur?", "لماذا للدب القطبي فراء كثيف؟"], "a": ["To keep warm in the cold", "ليبقى دافئًا في البرد"], "wrong": [["To run faster", "ليجري أسرع"], ["To hide in the sand", "ليختبئ في الرمل"], ["To breathe under water", "ليتنفس تحت الماء"]]},
+        {"q": ["How does a cactus store water?", "كيف يخزن الصبار الماء؟"], "a": ["In its thick stem", "في ساقه السميكة"], "wrong": [["In its flowers", "في أزهاره"], ["In its spines", "في أشواكه"], ["In the air around it", "في الهواء من حوله"]]},
+        {"q": ["Why do many desert animals come out at night?", "لماذا تخرج كثير من حيوانات الصحراء ليلًا؟"], "a": ["It is cooler at night", "الجو أبرد في الليل"], "wrong": [["There is more sunlight", "يكون ضوء الشمس أكثر"], ["They are afraid of the moon", "تخاف من القمر"], ["Plants grow only at night", "النباتات تنمو ليلًا فقط"]]},
+        {"q": ["How does a chameleon's colour change help it?", "كيف يفيد تغيّر لون الحرباء؟"], "a": ["It hides from predators", "تختبئ من المفترسات"], "wrong": [["It keeps warm", "تبقى دافئة"], ["It swims faster", "تسبح أسرع"], ["It makes food", "تصنع غذاءها"]]},
+        {"q": ["Why does a duck have webbed feet?", "لماذا للبطة أقدام مكففة؟"], "a": ["To swim well", "لتسبح جيدًا"], "wrong": [["To dig holes", "لتحفر الحفر"], ["To climb walls", "لتتسلق الجدران"], ["To catch insects in the air", "لتصطاد الحشرات في الهواء"]]}
+      ]}
+    ],
+    "SCI.G4.LIFE.HEALTH": [
+      {"kind": "qa", "pairs": [
+        {"q": ["What is the best way to stop germs spreading from your hands?", "ما أفضل طريقة لمنع انتشار الجراثيم من يديك؟"], "a": ["Wash them with soap and water", "غسلهما بالماء والصابون"], "wrong": [["Wipe them on your clothes", "مسحهما في الملابس"], ["Blow on them", "النفخ عليهما"], ["Put them in your pocket", "وضعهما في الجيب"]]},
+        {"q": ["Which meal is the most balanced?", "أي وجبة هي الأكثر توازنًا؟"], "a": ["Rice, vegetables, fish and fruit", "أرز وخضروات وسمك وفاكهة"], "wrong": [["Sweets and soft drinks", "حلويات ومشروبات غازية"], ["Only bread", "خبز فقط"], ["Chips and cake", "رقائق البطاطس وكعك"]]},
+        {"q": ["Why should you cover your mouth when you cough?", "لماذا يجب أن تغطي فمك عند السعال؟"], "a": ["To stop germs reaching other people", "لمنع وصول الجراثيم إلى الآخرين"], "wrong": [["To keep your mouth warm", "لتبقي فمك دافئًا"], ["To cough louder", "لتسعل بصوت أعلى"], ["To help your teeth grow", "لتساعد أسنانك على النمو"]]},
+        {"q": ["How much sleep does a child your age need each night?", "كم ساعة نوم يحتاجها طفل في عمرك كل ليلة؟"], "a": ["About 9 to 11 hours", "من 9 إلى 11 ساعة تقريبًا"], "wrong": [["About 3 hours", "نحو 3 ساعات"], ["About 15 hours", "نحو 15 ساعة"], ["No sleep at all", "لا نوم على الإطلاق"]]},
+        {"q": ["What should you drink most often to stay healthy?", "ماذا يجب أن تشرب في أغلب الأوقات لتبقى بصحة جيدة؟"], "a": ["Water", "الماء"], "wrong": [["Soft drinks", "المشروبات الغازية"], ["Energy drinks", "مشروبات الطاقة"], ["Sweet juice only", "العصير المحلى فقط"]]}
+      ]}
+    ],
+    "SCI.G5.LIFE.ECOSYSTEMS": [
+      {"kind": "classify", "stem": ["Which of these is {category}?", "أيٌّ مما يلي {category}؟"], "per_group": 3, "groups": {
+        "producer": {"label": ["a producer", "منتِج"], "members": [["grass", "العشب"], ["a date palm", "نخلة التمر"], ["seaweed", "الطحالب البحرية"]]},
+        "consumer": {"label": ["a consumer", "مستهلِك"], "members": [["a goat", "الماعز"], ["a lion", "الأسد"], ["a grasshopper", "الجندب"]]},
+        "decomposer": {"label": ["a decomposer", "محلِّل"], "members": [["a mushroom", "فطر عيش الغراب"], ["bacteria in soil", "بكتيريا التربة"], ["mould", "العفن"]]}
+      }},
+      {"kind": "qa", "pairs": [
+        {"q": ["Where do producers get their energy?", "من أين تحصل المنتجات على طاقتها؟"], "a": ["From sunlight", "من ضوء الشمس"], "wrong": [["From eating animals", "من أكل الحيوانات"], ["From the soil only", "من التربة فقط"], ["From decomposers", "من المحللات"]]},
+        {"q": ["What do decomposers do in an ecosystem?", "ما دور المحللات في النظام البيئي؟"], "a": ["Break down dead plants and animals", "تحلل النباتات والحيوانات الميتة"], "wrong": [["Make food from sunlight", "تصنع الغذاء من ضوء الشمس"], ["Hunt other animals", "تصطاد الحيوانات الأخرى"], ["Make rain", "تصنع المطر"]]}
+      ]}
+    ],
+    "SCI.G5.LIFE.FOOD_CHAINS": [
+      {"kind": "order", "stem": ["In the food chain grass → grasshopper → lizard → hawk, what eats {item}?", "في السلسلة الغذائية عشب ← جندب ← سحلية ← صقر، ما الذي يأكل {item}؟"], "sequence": [["grass", "العشب"], ["the grasshopper", "الجندب"], ["the lizard", "السحلية"], ["the hawk", "الصقر"]]},
+      {"kind": "order", "stem": ["In the sea food chain algae → shrimp → small fish → shark, what eats {item}?", "في السلسلة الغذائية البحرية طحالب ← روبيان ← سمكة صغيرة ← قرش، ما الذي يأكل {item}؟"], "sequence": [["algae", "الطحالب"], ["the shrimp", "الروبيان"], ["the small fish", "السمكة الصغيرة"], ["the shark", "القرش"]]},
+      {"kind": "qa", "pairs": [
+        {"q": ["What does an arrow in a food chain show?", "ماذا يبيّن السهم في السلسلة الغذائية؟"], "a": ["The direction energy moves", "اتجاه انتقال الطاقة"], "wrong": [["Which animal is bigger", "أي حيوان أكبر"], ["Where animals sleep", "أين تنام الحيوانات"], ["The way the wind blows", "اتجاه هبوب الرياح"]]},
+        {"q": ["What is at the start of almost every food chain?", "ماذا يوجد في بداية كل سلسلة غذائية تقريبًا؟"], "a": ["A green plant", "نبات أخضر"], "wrong": [["A predator", "حيوان مفترس"], ["A decomposer", "محلِّل"], ["A rock", "صخرة"]]}
+      ]}
+    ],
+    "SCI.G5.LIFE.PLANT_LIFE_CYCLE": [
+      {"kind": "order", "stem": ["In the life cycle of a flowering plant, what comes right after {item}?", "في دورة حياة النبات الزهري، ما المرحلة التي تأتي مباشرة بعد {item}؟"], "first_stem": ["What starts the life cycle of a flowering plant?", "بماذا تبدأ دورة حياة النبات الزهري؟"], "sequence": [["seed", "البذرة"], ["germination", "الإنبات"], ["seedling", "البادرة"], ["adult plant with flowers", "النبات البالغ المزهر"], ["pollination", "التلقيح"], ["fruit with seeds", "الثمرة والبذور"]]},
+      {"kind": "qa", "pairs": [
+        {"q": ["What is pollination?", "ما التلقيح؟"], "a": ["Moving pollen to another flower", "نقل حبوب اللقاح إلى زهرة أخرى"], "wrong": [["A seed starting to grow", "بدء نمو البذرة"], ["Leaves falling in autumn", "تساقط الأوراق في الخريف"], ["Roots taking in water", "امتصاص الجذور للماء"]]},
+        {"q": ["Which animal often helps pollinate flowers?", "أي حيوان يساعد غالبًا في تلقيح الأزهار؟"], "a": ["A bee", "النحلة"], "wrong": [["A fish", "السمكة"], ["A snake", "الثعبان"], ["A camel", "الجمل"]]}
+      ]}
+    ],
+    "SCI.G6.LIFE.CELLS": [
+      {"kind": "qa", "pairs": [
+        {"q": ["Which part of a cell controls what the cell does?", "أي جزء من الخلية يتحكم في أنشطتها؟"], "a": ["The nucleus", "النواة"], "wrong": [["The cell wall", "الجدار الخلوي"], ["The cytoplasm", "السيتوبلازم"], ["The vacuole", "الفجوة"]]},
+        {"q": ["Which part controls what goes in and out of a cell?", "أي جزء يتحكم في دخول المواد إلى الخلية وخروجها؟"], "a": ["The cell membrane", "الغشاء الخلوي"], "wrong": [["The nucleus", "النواة"], ["The chloroplast", "البلاستيدة الخضراء"], ["The vacuole", "الفجوة"]]},
+        {"q": ["Where does photosynthesis happen in a plant cell?", "أين يحدث البناء الضوئي في الخلية النباتية؟"], "a": ["In the chloroplasts", "في البلاستيدات الخضراء"], "wrong": [["In the nucleus", "في النواة"], ["In the cell membrane", "في الغشاء الخلوي"], ["In the mitochondria", "في الميتوكوندريا"]]},
+        {"q": ["Which part releases energy from food in a cell?", "أي جزء يطلق الطاقة من الغذاء في الخلية؟"], "a": ["The mitochondria", "الميتوكوندريا"], "wrong": [["The cell wall", "الجدار الخلوي"], ["The nucleus", "النواة"], ["The vacuole", "الفجوة"]]},
+        {"q": ["Which part do plant cells have but animal cells do not?", "أي جزء موجود في الخلية النباتية وغير موجود في الخلية الحيوانية؟"], "a": ["A cell wall", "الجدار الخلوي"], "wrong": [["A nucleus", "النواة"], ["A cell membrane", "الغشاء الخلوي"], ["Cytoplasm", "السيتوبلازم"]]}
+      ]}
+    ],
+    "SCI.G6.LIFE.BODY_SYSTEMS": [
+      {"kind": "classify", "stem": ["Which organ belongs to {category}?", "أي عضو ينتمي إلى {category}؟"], "per_group": 2, "groups": {
+        "digestive": {"label": ["the digestive system", "الجهاز الهضمي"], "members": [["the stomach", "المعدة"], ["the small intestine", "الأمعاء الدقيقة"]]},
+        "respiratory": {"label": ["the respiratory system", "الجهاز التنفسي"], "members": [["the lungs", "الرئتان"], ["the trachea", "القصبة الهوائية"]]},
+        "circulatory": {"label": ["the circulatory system", "جهاز الدوران"], "members": [["the heart", "القلب"], ["the arteries", "الشرايين"]]},
+        "nervous": {"label": ["the nervous system", "الجهاز العصبي"], "members": [["the brain", "الدماغ"], ["the spinal cord", "الحبل الشوكي"]]}
+      }}
+    ],
+
+    "SCI.G3.EARTH.ROCKS_SOIL": [
+      {"kind": "qa", "pairs": [
+        {"q": ["What is soil made of?", "مِمَّ تتكون التربة؟"], "a": ["Bits of rock, water, air and dead plants", "فتات الصخور والماء والهواء وبقايا النباتات"], "wrong": [["Only water", "الماء فقط"], ["Plastic and glass", "البلاستيك والزجاج"], ["Only sand", "الرمل فقط"]]},
+        {"q": ["Which soil holds the most water?", "أي تربة تحتفظ بأكبر كمية من الماء؟"], "a": ["Clay soil", "التربة الطينية"], "wrong": [["Sandy soil", "التربة الرملية"], ["Gravel", "الحصى"], ["Dry sand", "الرمل الجاف"]]},
+        {"q": ["What slowly breaks big rocks into small pieces?", "ما الذي يفتت الصخور الكبيرة إلى قطع صغيرة ببطء؟"], "a": ["Wind and water", "الرياح والماء"], "wrong": [["Sunlight on plants", "ضوء الشمس على النباتات"], ["Animals sleeping", "نوم الحيوانات"], ["Moonlight", "ضوء القمر"]]},
+        {"q": ["Which of these is made from rock?", "أيٌّ مما يلي مصنوع من الصخر؟"], "a": ["A marble floor", "أرضية من الرخام"], "wrong": [["A wooden door", "باب خشبي"], ["A cotton shirt", "قميص قطني"], ["A plastic bottle", "زجاجة بلاستيكية"]]}
+      ]}
+    ],
+    "SCI.G3.EARTH.WEATHER": [
+      {"kind": "qa", "pairs": [
+        {"q": ["Which tool measures temperature?", "أي أداة تقيس درجة الحرارة؟"], "a": ["A thermometer", "مقياس الحرارة"], "wrong": [["A rain gauge", "مقياس المطر"], ["A wind vane", "دوارة الرياح"], ["A ruler", "المسطرة"]]},
+        {"q": ["Which tool measures how much rain falls?", "أي أداة تقيس كمية المطر؟"], "a": ["A rain gauge", "مقياس المطر"], "wrong": [["A thermometer", "مقياس الحرارة"], ["A compass", "البوصلة"], ["A wind vane", "دوارة الرياح"]]},
+        {"q": ["Which tool shows the direction of the wind?", "أي أداة تبيّن اتجاه الرياح؟"], "a": ["A wind vane", "دوارة الرياح"], "wrong": [["A rain gauge", "مقياس المطر"], ["A thermometer", "مقياس الحرارة"], ["A scale", "الميزان"]]},
+        {"q": ["What kind of weather is a sandstorm?", "ما نوع الطقس عند هبوب عاصفة رملية؟"], "a": ["Strong wind carrying dust", "رياح قوية تحمل الغبار"], "wrong": [["Heavy snow", "ثلوج كثيفة"], ["Calm and clear", "هادئ وصافٍ"], ["Light rain", "مطر خفيف"]]}
+      ]},
+      {"kind": "calc", "fn": "temperature_change", "n": 4, "level": 2}
+    ],
+    "SCI.G4.EARTH.WATER_CYCLE": [
+      {"kind": "order", "stem": ["In the water cycle, what comes right after {item}?", "في دورة الماء، ما المرحلة التي تأتي مباشرة بعد {item}؟"], "sequence": [["evaporation", "التبخر"], ["condensation", "التكاثف"], ["precipitation", "الهطول"], ["collection", "التجمع"]]},
+      {"kind": "qa", "pairs": [
+        {"q": ["What makes water evaporate from the sea?", "ما الذي يجعل ماء البحر يتبخر؟"], "a": ["Heat from the Sun", "حرارة الشمس"], "wrong": [["The wind only", "الرياح فقط"], ["Fish swimming", "سباحة الأسماك"], ["Moonlight", "ضوء القمر"]]},
+        {"q": ["How do clouds form?", "كيف تتكون الغيوم؟"], "a": ["Water vapour cools and condenses", "يبرد بخار الماء ويتكاثف"], "wrong": [["Smoke rises from fires", "يتصاعد الدخان من الحرائق"], ["Sand is blown up", "يتطاير الرمل"], ["Ice melts on mountains", "يذوب الجليد على الجبال"]]},
+        {"q": ["Which of these is precipitation?", "أيٌّ مما يلي هطول؟"], "a": ["Rain", "المطر"], "wrong": [["Fog lying on the ground", "الضباب على الأرض"], ["A river", "النهر"], ["Steam from a kettle", "بخار الغلاية"]]}
+      ]}
+    ],
+    "SCI.G4.EARTH.RESOURCES": [
+      {"kind": "classify", "stem": ["Which of these is {category}?", "أيٌّ مما يلي {category}؟"], "per_group": 4, "groups": {
+        "renewable": {"label": ["a renewable resource", "مورد متجدد"], "members": [["sunlight", "ضوء الشمس"], ["wind", "الرياح"], ["trees", "الأشجار"], ["fresh water from rain", "الماء العذب من المطر"]]},
+        "nonrenewable": {"label": ["a non-renewable resource", "مورد غير متجدد"], "members": [["oil", "النفط"], ["natural gas", "الغاز الطبيعي"], ["coal", "الفحم"], ["iron ore", "خام الحديد"]]}
+      }}
+    ],
+    "SCI.G5.EARTH.EARTH_MOTION": [
+      {"kind": "qa", "pairs": [
+        {"q": ["What causes day and night?", "ما سبب حدوث الليل والنهار؟"], "a": ["The Earth spinning on its axis", "دوران الأرض حول محورها"], "wrong": [["The Earth going around the Sun", "دوران الأرض حول الشمس"], ["The Moon covering the Sun", "حجب القمر للشمس"], ["Clouds hiding the Sun", "حجب الغيوم للشمس"]]},
+        {"q": ["How long does the Earth take to spin once on its axis?", "كم تستغرق الأرض لتدور حول محورها دورة كاملة؟"], "a": ["About 24 hours", "نحو 24 ساعة"], "wrong": [["About one week", "نحو أسبوع"], ["About one month", "نحو شهر"], ["About one year", "نحو سنة"]]},
+        {"q": ["How long does the Earth take to go once around the Sun?", "كم تستغرق الأرض لتدور حول الشمس دورة كاملة؟"], "a": ["About one year", "نحو سنة"], "wrong": [["About 24 hours", "نحو 24 ساعة"], ["About one month", "نحو شهر"], ["About ten years", "نحو عشر سنوات"]]},
+        {"q": ["What causes the seasons?", "ما سبب حدوث الفصول؟"], "a": ["The tilt of the Earth as it orbits the Sun", "ميل محور الأرض أثناء دورانها حول الشمس"], "wrong": [["The Earth spinning faster in summer", "دوران الأرض أسرع في الصيف"], ["The Moon getting bigger", "كِبر حجم القمر"], ["Clouds moving", "حركة الغيوم"]]},
+        {"q": ["Why does the Sun seem to rise in the east?", "لماذا تبدو الشمس وكأنها تشرق من الشرق؟"], "a": ["The Earth spins from west to east", "الأرض تدور من الغرب إلى الشرق"], "wrong": [["The Sun moves around the Earth", "الشمس تدور حول الأرض"], ["The wind pushes the Sun", "الرياح تدفع الشمس"], ["The Moon pulls the Sun", "القمر يجذب الشمس"]]}
+      ]}
+    ],
+    "SCI.G5.EARTH.SOLAR_SYSTEM": [
+      {"kind": "order", "stem": ["Moving out from the Sun, which planet comes right after {item}?", "ابتعادًا عن الشمس، أي كوكب يأتي مباشرة بعد {item}؟"], "first_stem": ["Which planet is closest to the Sun?", "أي كوكب هو الأقرب إلى الشمس؟"], "sequence": [["Mercury", "عطارد"], ["Venus", "الزهرة"], ["Earth", "الأرض"], ["Mars", "المريخ"], ["Jupiter", "المشتري"], ["Saturn", "زحل"], ["Uranus", "أورانوس"], ["Neptune", "نبتون"]]},
+      {"kind": "qa", "pairs": [
+        {"q": ["Which is the largest planet in the solar system?", "ما أكبر كوكب في المجموعة الشمسية؟"], "a": ["Jupiter", "المشتري"], "wrong": [["Earth", "الأرض"], ["Mars", "المريخ"], ["Mercury", "عطارد"]]},
+        {"q": ["Which planet is known as the red planet?", "أي كوكب يُعرف بالكوكب الأحمر؟"], "a": ["Mars", "المريخ"], "wrong": [["Venus", "الزهرة"], ["Saturn", "زحل"], ["Neptune", "نبتون"]]},
+        {"q": ["What is the Sun?", "ما الشمس؟"], "a": ["A star", "نجم"], "wrong": [["A planet", "كوكب"], ["A moon", "قمر"], ["A comet", "مذنب"]]}
+      ]}
+    ],
+    "SCI.G6.EARTH.LAYERS": [
+      {"kind": "order", "stem": ["Going from the surface to the centre of the Earth, which layer comes right after {item}?", "من السطح إلى مركز الأرض، أي طبقة تأتي مباشرة بعد {item}؟"], "first_stem": ["Which layer of the Earth do we live on?", "على أي طبقة من طبقات الأرض نعيش؟"], "sequence": [["the crust", "القشرة"], ["the mantle", "الوشاح"], ["the outer core", "اللب الخارجي"], ["the inner core", "اللب الداخلي"]]},
+      {"kind": "qa", "pairs": [
+        {"q": ["Which layer of the Earth is the hottest?", "أي طبقة من طبقات الأرض هي الأشد حرارة؟"], "a": ["The inner core", "اللب الداخلي"], "wrong": [["The crust", "القشرة"], ["The mantle", "الوشاح"], ["The atmosphere", "الغلاف الجوي"]]},
+        {"q": ["What comes out of a volcano when it erupts?", "ماذا يخرج من البركان عندما يثور؟"], "a": ["Lava, ash and gas", "الحمم والرماد والغازات"], "wrong": [["Snow and ice", "الثلج والجليد"], ["Sea water", "ماء البحر"], ["Sand only", "الرمل فقط"]]}
+      ]}
+    ],
+    "SCI.G6.EARTH.CONSERVATION": [
+      {"kind": "qa", "pairs": [
+        {"q": ["Which action saves the most electricity at home?", "أي تصرف يوفر أكبر قدر من الكهرباء في المنزل؟"], "a": ["Turning off lights in empty rooms", "إطفاء الأنوار في الغرف الفارغة"], "wrong": [["Leaving the TV on", "ترك التلفاز يعمل"], ["Opening the fridge often", "فتح الثلاجة كثيرًا"], ["Using more air conditioning", "زيادة استخدام المكيف"]]},
+        {"q": ["Which is the best way to reduce plastic waste?", "ما أفضل طريقة لتقليل نفايات البلاستيك؟"], "a": ["Use a refillable water bottle", "استخدام قارورة ماء قابلة لإعادة التعبئة"], "wrong": [["Buy more plastic bags", "شراء مزيد من الأكياس البلاستيكية"], ["Burn plastic in the garden", "حرق البلاستيك في الحديقة"], ["Throw plastic into the sea", "رمي البلاستيك في البحر"]]},
+        {"q": ["Why are mangrove forests important on the Gulf coast?", "لماذا تُعد غابات القرم مهمة على ساحل الخليج؟"], "a": ["They protect the coast and shelter young fish", "تحمي الساحل وتؤوي صغار الأسماك"], "wrong": [["They produce oil", "تنتج النفط"], ["They make the sea saltier", "تزيد ملوحة البحر"], ["They stop the rain", "توقف المطر"]]},
+        {"q": ["Which energy source does not pollute the air when it makes electricity?", "أي مصدر طاقة لا يلوث الهواء عند توليد الكهرباء؟"], "a": ["Solar panels", "الألواح الشمسية"], "wrong": [["Burning coal", "حرق الفحم"], ["Burning oil", "حرق النفط"], ["Burning wood", "حرق الخشب"]]}
+      ]}
+    ],
+
+    "SCI.G3.MAT.STATES": [
+      {"kind": "classify", "stem": ["Which of these is {category}?", "أيٌّ مما يلي {category}؟"], "per_group": 4, "groups": {
+        "solid": {"label": ["a solid", "مادة صلبة"], "members": [["ice", "الجليد"], ["a stone", "حجر"], ["a pencil", "قلم رصاص"], ["sand", "الرمل"]]},
+        "liquid": {"label": ["a liquid", "سائل"], "members": [["milk", "الحليب"], ["juice", "العصير"], ["oil", "الزيت"], ["sea water", "ماء البحر"]]},
+        "gas": {"label": ["a gas", "غاز"], "members": [["steam", "البخار"], ["the air in a balloon", "الهواء في البالون"], ["oxygen", "الأكسجين"], ["the bubbles in a fizzy drink", "فقاعات المشروب الغازي"]]}
+      }},
+      {"kind": "qa", "pairs": [
+        {"q": ["Which state of matter keeps its own shape?", "أي حالة من حالات المادة تحتفظ بشكلها؟"], "a": ["Solid", "الصلبة"], "wrong": [["Liquid", "السائلة"], ["Gas", "الغازية"]]},
+        {"q": ["Which state of matter takes the shape of its container but keeps the same volume?", "أي حالة من حالات المادة تأخذ شكل الإناء وتحتفظ بحجمها؟"], "a": ["Liquid", "السائلة"], "wrong": [["Solid", "الصلبة"], ["Gas", "الغازية"]]},
+        {"q": ["Which state of matter spreads out to fill any container?", "أي حالة من حالات المادة تنتشر لتملأ أي إناء؟"], "a": ["Gas", "الغازية"], "wrong": [["Solid", "الصلبة"], ["Liquid", "السائلة"]]}
+      ]}
+    ],
+    "SCI.G3.MAT.PROPERTIES": [
+      {"kind": "qa", "pairs": [
+        {"q": ["Which material is the best choice for a window?", "ما أنسب مادة لصنع نافذة؟"], "a": ["Glass, because it is transparent", "الزجاج لأنه شفاف"], "wrong": [["Wood, because it is hard", "الخشب لأنه صلب"], ["Cotton, because it is soft", "القطن لأنه ناعم"], ["Iron, because it is strong", "الحديد لأنه متين"]]},
+        {"q": ["Which of these floats on water?", "أيٌّ مما يلي يطفو على الماء؟"], "a": ["A piece of wood", "قطعة خشب"], "wrong": [["A stone", "حجر"], ["An iron nail", "مسمار حديد"], ["A coin", "قطعة نقود"]]},
+        {"q": ["Why is a raincoat made of plastic?", "لماذا يُصنع معطف المطر من البلاستيك؟"], "a": ["Plastic is waterproof", "البلاستيك لا ينفذ منه الماء"], "wrong": [["Plastic is heavy", "البلاستيك ثقيل"], ["Plastic is magnetic", "البلاستيك مغناطيسي"], ["Plastic soaks up water", "البلاستيك يمتص الماء"]]},
+        {"q": ["Which material bends easily without breaking?", "أي مادة تنثني بسهولة دون أن تنكسر؟"], "a": ["Rubber", "المطاط"], "wrong": [["Glass", "الزجاج"], ["Stone", "الحجر"], ["Clay pottery", "الفخار"]]}
+      ]}
+    ],
+    "SCI.G4.MAT.CHANGES_STATE": [
+      {"kind": "qa", "pairs": [
+        {"q": ["Ice turns into water in the sun. What is this change called?", "يتحول الجليد إلى ماء تحت الشمس. ما اسم هذا التغير؟"], "a": ["Melting", "الانصهار"], "wrong": [["Freezing", "التجمد"], ["Condensation", "التكاثف"], ["Evaporation", "التبخر"]]},
+        {"q": ["Water turns into ice in the freezer. What is this change called?", "يتحول الماء إلى جليد في المجمّد. ما اسم هذا التغير؟"], "a": ["Freezing", "التجمد"], "wrong": [["Melting", "الانصهار"], ["Evaporation", "التبخر"], ["Condensation", "التكاثف"]]},
+        {"q": ["A puddle dries up on a hot day. What is this change called?", "تجف بركة ماء في يوم حار. ما اسم هذا التغير؟"], "a": ["Evaporation", "التبخر"], "wrong": [["Freezing", "التجمد"], ["Condensation", "التكاثف"], ["Melting", "الانصهار"]]},
+        {"q": ["Drops of water form on a cold glass. What is this change called?", "تتكون قطرات ماء على كأس بارد. ما اسم هذا التغير؟"], "a": ["Condensation", "التكاثف"], "wrong": [["Evaporation", "التبخر"], ["Melting", "الانصهار"], ["Freezing", "التجمد"]]},
+        {"q": ["At what temperature does pure water boil at sea level?", "عند أي درجة حرارة يغلي الماء النقي عند مستوى سطح البحر؟"], "a": ["100 °C", "100 °س"], "wrong": [["0 °C", "0 °س"], ["50 °C", "50 °س"], ["37 °C", "37 °س"]]},
+        {"q": ["At what temperature does pure water freeze?", "عند أي درجة حرارة يتجمد الماء النقي؟"], "a": ["0 °C", "0 °س"], "wrong": [["100 °C", "100 °س"], ["10 °C", "10 °س"], ["−50 °C", "−50 °س"]]}
+      ]}
+    ],
+    "SCI.G5.MAT.PHYS_CHEM": [
+      {"kind": "classify", "stem": ["Which of these is {category}?", "أيٌّ مما يلي {category}؟"], "per_group": 4, "groups": {
+        "physical": {"label": ["a physical change", "تغير فيزيائي"], "members": [["cutting paper", "قص الورق"], ["melting chocolate", "انصهار الشوكولاتة"], ["dissolving sugar in water", "إذابة السكر في الماء"], ["breaking a glass", "كسر كأس"]]},
+        "chemical": {"label": ["a chemical change", "تغير كيميائي"], "members": [["burning wood", "احتراق الخشب"], ["an iron nail rusting", "صدأ مسمار حديد"], ["baking a cake", "خَبز كعكة"], ["a banana going brown", "اسوداد الموزة"]]}
+      }},
+      {"kind": "qa", "pairs": [
+        {"q": ["Which sign shows that a chemical change has happened?", "أي علامة تدل على حدوث تغير كيميائي؟"], "a": ["A new substance forms", "تتكون مادة جديدة"], "wrong": [["The shape changes", "يتغير الشكل"], ["The size changes", "يتغير الحجم"], ["It is cut into pieces", "يُقطع إلى أجزاء"]]}
+      ]}
+    ],
+    "SCI.G5.MAT.MIXTURES": [
+      {"kind": "qa", "pairs": [
+        {"q": ["How can you separate sand from water?", "كيف تفصل الرمل عن الماء؟"], "a": ["Filtering", "الترشيح"], "wrong": [["Using a magnet", "باستخدام مغناطيس"], ["Freezing", "التجميد"], ["Shaking", "الرج"]]},
+        {"q": ["How can you separate iron filings from sand?", "كيف تفصل برادة الحديد عن الرمل؟"], "a": ["Using a magnet", "باستخدام مغناطيس"], "wrong": [["Filtering", "الترشيح"], ["Adding water", "إضافة الماء"], ["Heating", "التسخين"]]},
+        {"q": ["How can you get salt back from salty water?", "كيف تستعيد الملح من الماء المالح؟"], "a": ["Evaporating the water", "تبخير الماء"], "wrong": [["Filtering", "الترشيح"], ["Using a magnet", "باستخدام مغناطيس"], ["Stirring", "التحريك"]]},
+        {"q": ["How can you separate rice from small stones?", "كيف تفصل الأرز عن الحصى الصغيرة؟"], "a": ["Picking them out by hand or with a sieve", "التقاطها باليد أو بالغربال"], "wrong": [["Evaporation", "التبخير"], ["Using a magnet", "باستخدام مغناطيس"], ["Freezing", "التجميد"]]},
+        {"q": ["Which of these makes a solution in water?", "أيٌّ مما يلي يكوّن محلولًا في الماء؟"], "a": ["Sugar", "السكر"], "wrong": [["Sand", "الرمل"], ["Oil", "الزيت"], ["Pebbles", "الحصى"]]}
+      ]}
+    ],
+    "SCI.G6.MAT.ACIDS_BASES": [
+      {"kind": "classify", "stem": ["Which of these is {category}?", "أيٌّ مما يلي {category}؟"], "per_group": 3, "groups": {
+        "acid": {"label": ["an acid", "حمض"], "members": [["lemon juice", "عصير الليمون"], ["vinegar", "الخل"], ["orange juice", "عصير البرتقال"]]},
+        "base": {"label": ["a base", "قاعدة"], "members": [["soap", "الصابون"], ["baking soda", "صودا الخبز"], ["toothpaste", "معجون الأسنان"]]},
+        "neutral": {"label": ["neutral", "متعادل"], "members": [["pure water", "الماء النقي"], ["sugar water", "الماء المحلى بالسكر"], ["salt water", "الماء المالح"]]}
+      }},
+      {"kind": "qa", "pairs": [
+        {"q": ["What colour does blue litmus paper turn in an acid?", "ما اللون الذي تتحول إليه ورقة تباع الشمس الزرقاء في الحمض؟"], "a": ["Red", "الأحمر"], "wrong": [["Green", "الأخضر"], ["It stays blue", "تبقى زرقاء"], ["Yellow", "الأصفر"]]},
+        {"q": ["What is the pH of pure water?", "ما الرقم الهيدروجيني للماء النقي؟"], "a": ["7", "7"], "wrong": [["1", "1"], ["14", "14"], ["3", "3"]]}
+      ]}
+    ],
+    "SCI.G6.MAT.ATOMS": [
+      {"kind": "qa", "pairs": [
+        {"q": ["What is the smallest part of an element that is still that element?", "ما أصغر جزء من العنصر يحتفظ بخصائصه؟"], "a": ["An atom", "الذرة"], "wrong": [["A cell", "الخلية"], ["A grain of sand", "حبة الرمل"], ["A drop", "القطرة"]]},
+        {"q": ["Water is made of hydrogen and oxygen joined together. Water is…", "يتكون الماء من الهيدروجين والأكسجين متحدين. الماء…"], "a": ["a compound", "مركب"], "wrong": [["an element", "عنصر"], ["a mixture of sand", "مخلوط من الرمل"], ["an atom", "ذرة"]]},
+        {"q": ["Which of these is an element?", "أيٌّ مما يلي عنصر؟"], "a": ["Gold", "الذهب"], "wrong": [["Salt", "الملح"], ["Water", "الماء"], ["Sugar", "السكر"]]},
+        {"q": ["Which particle has a negative charge?", "أي جسيم يحمل شحنة سالبة؟"], "a": ["The electron", "الإلكترون"], "wrong": [["The proton", "البروتون"], ["The neutron", "النيوترون"], ["The nucleus", "النواة"]]}
+      ]}
+    ],
+
+    "SCI.G3.PHYS.FORCES_MOTION": [
+      {"kind": "classify", "stem": ["Which of these is {category}?", "أيٌّ مما يلي {category}؟"], "per_group": 3, "groups": {
+        "push": {"label": ["a push", "دفع"], "members": [["kicking a ball", "ركل الكرة"], ["closing a door", "إغلاق الباب"], ["pressing a button", "الضغط على زر"]]},
+        "pull": {"label": ["a pull", "سحب"], "members": [["opening a drawer", "فتح الدرج"], ["lifting a bucket from a well", "رفع دلو من البئر"], ["walking a dog on a lead", "قيادة كلب بالمقود"]]}
+      }},
+      {"kind": "qa", "pairs": [
+        {"q": ["What happens to a ball when you push it harder?", "ماذا يحدث للكرة عندما تدفعها بقوة أكبر؟"], "a": ["It moves faster and farther", "تتحرك أسرع وأبعد"], "wrong": [["It stops at once", "تتوقف فورًا"], ["It gets heavier", "يزداد وزنها"], ["It changes colour", "يتغير لونها"]]},
+        {"q": ["Which force pulls objects down towards the Earth?", "ما القوة التي تجذب الأجسام نحو الأرض؟"], "a": ["Gravity", "الجاذبية"], "wrong": [["Friction", "الاحتكاك"], ["Magnetism", "المغناطيسية"], ["Wind", "الرياح"]]}
+      ]}
+    ],
+    "SCI.G3.PHYS.ENERGY_FORMS": [
+      {"kind": "qa", "pairs": [
+        {"q": ["A guitar string vibrates. What form of energy does it make?", "يهتز وتر الغيتار. ما شكل الطاقة الذي ينتجه؟"], "a": ["Sound energy", "الطاقة الصوتية"], "wrong": [["Light energy", "الطاقة الضوئية"], ["Chemical energy", "الطاقة الكيميائية"], ["Electrical energy", "الطاقة الكهربائية"]]},
+        {"q": ["What form of energy is stored in food?", "ما شكل الطاقة المخزنة في الغذاء؟"], "a": ["Chemical energy", "الطاقة الكيميائية"], "wrong": [["Sound energy", "الطاقة الصوتية"], ["Light energy", "الطاقة الضوئية"], ["Kinetic energy", "الطاقة الحركية"]]},
+        {"q": ["A moving car has which form of energy?", "أي شكل من أشكال الطاقة تملكه سيارة متحركة؟"], "a": ["Kinetic energy", "الطاقة الحركية"], "wrong": [["Sound energy only", "الطاقة الصوتية فقط"], ["Light energy", "الطاقة الضوئية"], ["No energy", "لا طاقة"]]},
+        {"q": ["What form of energy does the Sun give us that lets us see?", "ما شكل الطاقة الذي تمنحنا إياه الشمس فنرى؟"], "a": ["Light energy", "الطاقة الضوئية"], "wrong": [["Sound energy", "الطاقة الصوتية"], ["Chemical energy", "الطاقة الكيميائية"], ["Kinetic energy", "الطاقة الحركية"]]},
+        {"q": ["A battery stores energy for a torch. Which form of energy does the torch use?", "تخزن البطارية الطاقة لمصباح يدوي. ما شكل الطاقة الذي يستخدمه المصباح؟"], "a": ["Electrical energy", "الطاقة الكهربائية"], "wrong": [["Sound energy", "الطاقة الصوتية"], ["Kinetic energy", "الطاقة الحركية"], ["Heat energy only", "الطاقة الحرارية فقط"]]}
+      ]}
+    ],
+    "SCI.G3.PHYS.MAGNETS": [
+      {"kind": "classify", "stem": ["Which of these is {category}?", "أيٌّ مما يلي {category}؟"], "per_group": 4, "groups": {
+        "magnetic": {"label": ["attracted by a magnet", "ينجذب إلى المغناطيس"], "members": [["an iron nail", "مسمار حديد"], ["a steel paper clip", "مشبك ورق فولاذي"], ["a steel spoon", "ملعقة فولاذية"], ["iron filings", "برادة الحديد"]]},
+        "nonmagnetic": {"label": ["not attracted by a magnet", "لا ينجذب إلى المغناطيس"], "members": [["a plastic ruler", "مسطرة بلاستيكية"], ["a wooden block", "مكعب خشبي"], ["an aluminium can", "علبة ألومنيوم"], ["a glass marble", "كرة زجاجية"]]}
+      }},
+      {"kind": "qa", "pairs": [
+        {"q": ["What happens when you bring two north poles of magnets together?", "ماذا يحدث عند تقريب قطبين شماليين لمغناطيسين؟"], "a": ["They push apart", "يتنافران"], "wrong": [["They pull together", "يتجاذبان"], ["Nothing happens", "لا يحدث شيء"], ["They get hot", "يسخنان"]]}
+      ]}
+    ],
+    "SCI.G4.PHYS.HEAT": [
+      {"kind": "classify", "stem": ["Which of these is {category}?", "أيٌّ مما يلي {category}؟"], "per_group": 3, "groups": {
+        "conductor": {"label": ["a good conductor of heat", "موصل جيد للحرارة"], "members": [["a metal pan", "قِدر معدني"], ["a copper wire", "سلك نحاسي"], ["an aluminium tray", "صينية ألومنيوم"]]},
+        "insulator": {"label": ["a heat insulator", "عازل للحرارة"], "members": [["a wooden spoon", "ملعقة خشبية"], ["a wool blanket", "بطانية صوفية"], ["a plastic handle", "مقبض بلاستيكي"]]}
+      }},
+      {"kind": "qa", "pairs": [
+        {"q": ["Heat always moves from…", "تنتقل الحرارة دائمًا من…"], "a": ["a hotter object to a colder one", "الجسم الأسخن إلى الجسم الأبرد"], "wrong": [["a colder object to a hotter one", "الجسم الأبرد إلى الجسم الأسخن"], ["a big object to a small one", "الجسم الكبير إلى الجسم الصغير"], ["a dark object to a light one", "الجسم الداكن إلى الجسم الفاتح"]]}
+      ]},
+      {"kind": "calc", "fn": "temperature_change", "n": 3, "level": 2}
+    ],
+    "SCI.G4.PHYS.SOUND": [
+      {"kind": "qa", "pairs": [
+        {"q": ["What makes a sound?", "ما الذي يُحدث الصوت؟"], "a": ["Something vibrating", "اهتزاز جسم ما"], "wrong": [["Something shining", "لمعان جسم ما"], ["Something cooling down", "برودة جسم ما"], ["Something standing still", "سكون جسم ما"]]},
+        {"q": ["Sound travels fastest through…", "ينتقل الصوت أسرع عبر…"], "a": ["solids", "المواد الصلبة"], "wrong": [["gases", "الغازات"], ["empty space", "الفراغ"], ["liquids", "السوائل"]]},
+        {"q": ["Why can't sound travel in space?", "لماذا لا ينتقل الصوت في الفضاء؟"], "a": ["There is nothing to vibrate", "لا يوجد ما يهتز"], "wrong": [["It is too cold", "لأنه بارد جدًا"], ["It is too dark", "لأنه مظلم جدًا"], ["The Sun blocks it", "لأن الشمس تحجبه"]]},
+        {"q": ["A short guitar string makes a sound that is…", "الوتر القصير في الغيتار يُصدر صوتًا…"], "a": ["higher", "أكثر حدة"], "wrong": [["lower", "أكثر غلظة"], ["silent", "صامتًا"], ["always louder", "أعلى دائمًا"]]}
+      ]}
+    ],
+    "SCI.G4.PHYS.LIGHT": [
+      {"kind": "qa", "pairs": [
+        {"q": ["How does light travel?", "كيف ينتقل الضوء؟"], "a": ["In straight lines", "في خطوط مستقيمة"], "wrong": [["In circles", "في دوائر"], ["Around corners", "حول الزوايا"], ["Only at night", "ليلًا فقط"]]},
+        {"q": ["Why does a shadow form?", "لماذا يتكون الظل؟"], "a": ["An object blocks the light", "يحجب جسم ما الضوء"], "wrong": [["The light gets brighter", "يزداد الضوء سطوعًا"], ["The object reflects all the light", "يعكس الجسم كل الضوء"], ["The air turns dark", "يصبح الهواء مظلمًا"]]},
+        {"q": ["Which surface reflects light best?", "أي سطح يعكس الضوء أفضل من غيره؟"], "a": ["A mirror", "المرآة"], "wrong": [["A black cloth", "قماش أسود"], ["A wooden board", "لوح خشبي"], ["A brick", "طوبة"]]},
+        {"q": ["Which material lets almost all light pass through?", "أي مادة يمر الضوء عبرها كله تقريبًا؟"], "a": ["Clear glass", "الزجاج الشفاف"], "wrong": [["Wood", "الخشب"], ["Metal", "المعدن"], ["Cardboard", "الكرتون"]]}
+      ]}
+    ],
+    "SCI.G4.PHYS.ELECTRICITY": [
+      {"kind": "classify", "stem": ["Which of these is {category}?", "أيٌّ مما يلي {category}؟"], "per_group": 3, "groups": {
+        "conductor": {"label": ["an electrical conductor", "موصل للكهرباء"], "members": [["a copper wire", "سلك نحاسي"], ["a steel key", "مفتاح فولاذي"], ["an aluminium foil strip", "شريط من ورق الألومنيوم"]]},
+        "insulator": {"label": ["an electrical insulator", "عازل للكهرباء"], "members": [["a rubber band", "شريط مطاطي"], ["a plastic straw", "ماصة بلاستيكية"], ["a dry wooden stick", "عصا خشبية جافة"]]}
+      }},
+      {"kind": "qa", "pairs": [
+        {"q": ["What does a bulb need to light up in a circuit?", "ماذا يحتاج المصباح ليضيء في دائرة كهربائية؟"], "a": ["A complete loop with a battery", "دائرة مغلقة متصلة ببطارية"], "wrong": [["A gap in the wire", "فجوة في السلك"], ["Only a switch", "مفتاح فقط"], ["A magnet", "مغناطيس"]]},
+        {"q": ["What does a switch do in a circuit?", "ما وظيفة المفتاح في الدائرة الكهربائية؟"], "a": ["Opens or closes the circuit", "يفتح الدائرة أو يغلقها"], "wrong": [["Makes the battery bigger", "يكبّر البطارية"], ["Stores electricity", "يخزن الكهرباء"], ["Changes the bulb's colour", "يغيّر لون المصباح"]]}
+      ]}
+    ],
+    "SCI.G5.PHYS.FRICTION": [
+      {"kind": "qa", "pairs": [
+        {"q": ["What does friction do to a moving object?", "ما أثر الاحتكاك في جسم متحرك؟"], "a": ["It slows it down", "يبطئ حركته"], "wrong": [["It speeds it up", "يسرّع حركته"], ["It makes it lighter", "يجعله أخف"], ["It makes it float", "يجعله يطفو"]]},
+        {"q": ["On which surface does a toy car roll the farthest?", "على أي سطح تتدحرج سيارة لعبة أبعد مسافة؟"], "a": ["A smooth floor", "أرضية ملساء"], "wrong": [["A thick carpet", "سجادة سميكة"], ["Sand", "الرمل"], ["Grass", "العشب"]]},
+        {"q": ["Why do shoes have patterned soles?", "لماذا تحتوي نعال الأحذية على نقوش؟"], "a": ["To increase friction so we do not slip", "لزيادة الاحتكاك فلا ننزلق"], "wrong": [["To make them lighter", "لتصبح أخف"], ["To reduce friction", "لتقليل الاحتكاك"], ["To keep feet cool", "لتبقى القدمان باردتين"]]},
+        {"q": ["What happens to your hands when you rub them together?", "ماذا يحدث ليديك عندما تفركهما معًا؟"], "a": ["They get warm", "تصبحان دافئتين"], "wrong": [["They get wet", "تصبحان مبللتين"], ["They get colder", "تصبحان أبرد"], ["They become magnetic", "تصبحان مغناطيسيتين"]]},
+        {"q": ["Which helps reduce friction in a bicycle chain?", "ما الذي يساعد على تقليل الاحتكاك في سلسلة الدراجة؟"], "a": ["Oil", "الزيت"], "wrong": [["Sand", "الرمل"], ["Glue", "الغراء"], ["Water and mud", "الماء والطين"]]}
+      ]}
+    ],
+    "SCI.G5.PHYS.SPEED": [
+      {"kind": "qa", "pairs": [
+        {"q": ["Which formula gives speed?", "ما القانون الذي يعطي السرعة؟"], "a": ["distance ÷ time", "المسافة ÷ الزمن"], "wrong": [["time ÷ distance", "الزمن ÷ المسافة"], ["distance × time", "المسافة × الزمن"], ["distance + time", "المسافة + الزمن"]]}
+      ]},
+      {"kind": "calc", "fn": "speed", "n": 6}
+    ],
+    "SCI.G5.PHYS.SIMPLE_MACHINES": [
+      {"kind": "qa", "pairs": [
+        {"q": ["Which simple machine is a ramp?", "أي آلة بسيطة هي المنحدر؟"], "a": ["An inclined plane", "السطح المائل"], "wrong": [["A pulley", "البكرة"], ["A lever", "الرافعة"], ["A wheel and axle", "العجلة والمحور"]]},
+        {"q": ["Which simple machine is used to raise a flag on a pole?", "أي آلة بسيطة تُستخدم لرفع العلم على السارية؟"], "a": ["A pulley", "البكرة"], "wrong": [["A wedge", "الإسفين"], ["A screw", "البرغي"], ["An inclined plane", "السطح المائل"]]},
+        {"q": ["A see-saw is an example of which simple machine?", "الأرجوحة المتوازنة مثال على أي آلة بسيطة؟"], "a": ["A lever", "الرافعة"], "wrong": [["A pulley", "البكرة"], ["A wedge", "الإسفين"], ["A screw", "البرغي"]]},
+        {"q": ["An axe blade is which simple machine?", "نصل الفأس مثال على أي آلة بسيطة؟"], "a": ["A wedge", "الإسفين"], "wrong": [["A pulley", "البكرة"], ["A wheel and axle", "العجلة والمحور"], ["A lever", "الرافعة"]]},
+        {"q": ["How does a simple machine help us?", "كيف تساعدنا الآلة البسيطة؟"], "a": ["It makes work easier", "تجعل الشغل أسهل"], "wrong": [["It creates energy", "تصنع الطاقة"], ["It removes all friction", "تزيل الاحتكاك كله"], ["It works without any force", "تعمل دون أي قوة"]]}
+      ]}
+    ],
+    "SCI.G6.PHYS.LEVERS": [
+      {"kind": "qa", "pairs": [
+        {"q": ["What is the fixed point a lever turns on called?", "ما اسم النقطة الثابتة التي تدور حولها الرافعة؟"], "a": ["The pivot (fulcrum)", "نقطة الارتكاز"], "wrong": [["The load", "الحمل"], ["The effort", "القوة المؤثرة"], ["The handle", "المقبض"]]},
+        {"q": ["To lift a heavy load with less effort, you should push…", "لرفع حمل ثقيل بقوة أقل، يجب أن تدفع…"], "a": ["far from the pivot", "بعيدًا عن نقطة الارتكاز"], "wrong": [["right at the pivot", "عند نقطة الارتكاز تمامًا"], ["on the load", "على الحمل نفسه"], ["close to the pivot", "قريبًا من نقطة الارتكاز"]]}
+      ]},
+      {"kind": "calc", "fn": "lever", "n": 6, "level": 3}
+    ]
+  }
+}

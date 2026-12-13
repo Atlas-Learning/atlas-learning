@@ -1131,7 +1131,8 @@ def me(ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
         "email": me_user.email if me_user is not None else None,
         "roles": sorted(r.value for r in ctx.roles),
         "schools": schools,
-        "classrooms": classrooms,
+        # ordre stable (retours de test, phase H) : par nom, « 4B » avant « 4B Science »
+        "classrooms": sorted(classrooms, key=lambda c: (c["name"] or "", c["id"])),
         "organizations": organizations,
         # dept_lead : couples (école, niveau) couverts — pilote l'écran de département
         "department_scopes": sorted(
@@ -2715,6 +2716,7 @@ from src.api.routers import curriculum_import as _r_imports  # noqa: E402
 from src.api.routers import atlas_items as _r_atlas_items  # noqa: E402
 from src.api.routers import ai_settings as _r_ai_settings  # noqa: E402
 from src.api.routers import requests as _r_requests  # noqa: E402
+from src.api.routers import subject_banks as _r_subject_banks  # noqa: E402
 
 app.include_router(_r_department.router)
 app.include_router(_r_school.router)
@@ -2730,6 +2732,7 @@ app.include_router(_r_imports.router)
 app.include_router(_r_atlas_items.router)
 app.include_router(_r_ai_settings.router)
 app.include_router(_r_requests.router)
+app.include_router(_r_subject_banks.router)
 
 
 _static = Path(__file__).resolve().parent / "static"

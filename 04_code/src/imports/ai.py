@@ -210,6 +210,21 @@ class AnthropicImportClient:
             raise ImportAIError("document trop long pour un seul import : découpez-le par niveau")
         return _text_of(msg)
 
+    def review(self, *, system: str, instruction: str, schema: dict) -> str:
+        """Évaluation de questions déjà écrites (banques de matières) : jamais de donnée d'élève."""
+        with self._client.beta.messages.stream(
+            model=self.model,
+            max_tokens=32000,
+            betas=["server-side-fallback-2026-07-01"],
+            fallbacks="default",
+            system=system,
+            thinking={"type": "adaptive"},
+            output_config={"effort": "high", "format": {"type": "json_schema", "schema": schema}},
+            messages=[{"role": "user", "content": instruction}],
+        ) as stream:
+            msg = stream.get_final_message()
+        return _text_of(msg)
+
     def propose(self, *, instruction: str) -> str:
         with self._client.beta.messages.stream(
             model=self.model,
@@ -251,6 +266,10 @@ class FakeImportClient:
 
     def propose(self, *, instruction: str) -> str:
         self.calls.append({"instruction": instruction})
+        return self._response
+
+    def review(self, *, system: str, instruction: str, schema: dict) -> str:
+        self.calls.append({"system": system, "instruction": instruction})
         return self._response
 
 

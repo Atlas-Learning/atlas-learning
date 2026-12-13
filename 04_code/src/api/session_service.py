@@ -91,7 +91,8 @@ def _build(s: Session, session: AssessmentSession):
     # par le linguiste sont servables. `promote_to_active` l'exige déjà, mais un signalement
     # ultérieur repose ar_validated=False : l'item ne doit plus sortir en arabe.
     if ResponseLanguage(session.locale) == ResponseLanguage.AR:
-        items_db = [it for it in items_db if it.content_ar and it.ar_validated]
+        # Décision du 2026-12-13 : l'arabe provisoire des banques de matières est servi aussi.
+        items_db = [it for it in items_db if it.content_ar and (it.ar_validated or it.ar_provisional)]
     # F4 : seules les compétences de la matière de la session sont proposées (le moteur, lui, ne
     # connaît pas les matières : on filtre ses entrées ici).
     subject_ids = set(s.execute(select(Competency.id).where(

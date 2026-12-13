@@ -25,7 +25,9 @@ ALLOWED_TRANSITIONS = {
     # Refonte E3 : un item d'école en usage de classe entre dans la revue (puis le cycle normal)
     # seulement après assez de réponses de sortie (garde ci-dessous, seuil Q7).
     ItemStatus.CLASS_USE: {ItemStatus.HUMAN_REVIEWED},
-    ItemStatus.HUMAN_REVIEWED: {ItemStatus.LINGUIST_VALIDATED},
+    # Décision du 2026-12-13 : une question de banque de matières peut passer en mesure avec un
+    # arabe PROVISOIRE (`activate_with_provisional_arabic`) ; garde ci-dessous.
+    ItemStatus.HUMAN_REVIEWED: {ItemStatus.LINGUIST_VALIDATED, ItemStatus.ACTIVE},
     ItemStatus.LINGUIST_VALIDATED: {ItemStatus.ACTIVE},
     ItemStatus.ACTIVE: {ItemStatus.QUARANTINED},
     ItemStatus.QUARANTINED: {ItemStatus.ACTIVE},
@@ -39,14 +41,29 @@ def _school_item_ready(it) -> bool:
     return (it.n_responses or 0) >= min_responses()
 
 
+def is_bank_item(it) -> bool:
+    """Question produite par une banque de matières (`src/items/subject_bank.py`)."""
+    return (it.provenance or {}).get("generator") == "subject_bank"
+
+
+def _active_ready(it) -> bool:
+    """→ active : depuis human_reviewed, seulement une question de banque marquée arabe
+    provisoire (décision du 2026-12-13) ; depuis les autres statuts, rien de plus."""
+    if it.status != ItemStatus.HUMAN_REVIEWED:
+        return True
+    return bool(is_bank_item(it) and it.ar_provisional and it.content_ar)
+
+
 # Préconditions par statut cible. L'AR doit être validée pour franchir l'étape linguiste.
 TRANSITION_GUARDS = {
     ItemStatus.LINGUIST_VALIDATED: lambda it: bool(it.ar_validated and it.content_ar),
     ItemStatus.HUMAN_REVIEWED: _school_item_ready,
+    ItemStatus.ACTIVE: _active_ready,
 }
 GUARD_MESSAGES = {
     ItemStatus.LINGUIST_VALIDATED: "AR non validée : ar_validated requis.",
     ItemStatus.HUMAN_REVIEWED: "item d'école : pas encore assez de réponses de sortie (seuil Q7).",
+    ItemStatus.ACTIVE: "human_reviewed → active réservé aux banques de matières avec arabe provisoire.",
 }
 
 
@@ -172,16 +189,16 @@ def edit(
 # --- T2.4 : version arabe ---
 
 def list_pending_arabic(session: Session) -> List[Item]:
-    """Worklist du linguiste : items revus en EN (human_reviewed) dont l'AR n'est pas validée.
-
-    C'est là que se joue la « descente » de l'arabe : ces items attendent une traduction
-    proposée puis validée avant de pouvoir être servis (gate ar_validated).
+    """Worklist du linguiste : items revus en EN (human_reviewed) dont l'AR n'est pas validée,
+    et (décision du 2026-12-13) questions de banque déjà en mesure avec un arabe provisoire.
     """
+    from sqlalchemy import and_, or_
     return list(
         session.execute(
             select(Item)
             .where(
-                Item.status == ItemStatus.HUMAN_REVIEWED,
+                or_(Item.status == ItemStatus.HUMAN_REVIEWED,
+                    and_(Item.status == ItemStatus.ACTIVE, Item.ar_provisional.is_(True))),
                 Item.ar_validated.is_(False),
                 Item.deleted_at.is_(None),
             )
@@ -221,8 +238,25 @@ def validate_arabic(session: Session, item: Item, *, linguist: str) -> Item:
         )
     item.ar_validated = True
     _stamp_reviewer(item, linguist, ar_validated_by=linguist)
+    if item.status == ItemStatus.ACTIVE and item.ar_provisional:
+        # Question de banque déjà en mesure : l'arabe provisoire devient validé, sans changer de statut.
+        item.ar_provisional = False
+        session.commit()
+        return item
     session.commit()
     return promote(session, item, ItemStatus.LINGUIST_VALIDATED, reviewer=linguist)
+
+
+def activate_with_provisional_arabic(session: Session, item: Item, reviewer: str) -> Item:
+    """Décision du 2026-12-13 : une question de banque relue en anglais (human_reviewed) entre en
+    mesure avec son arabe PROVISOIRE ; le linguiste le valide ou le corrige ensuite. Passe par la
+    machine à états (garde `_active_ready`) ; jamais pour les maths ni les items d'école."""
+    if not is_bank_item(item):
+        raise InvalidTransition("Arabe provisoire réservé aux questions des banques de matières.")
+    if not item.content_ar:
+        raise InvalidTransition("Pas d'arabe : rien à servir en session arabe.")
+    item.ar_provisional = True
+    return promote(session, item, ItemStatus.ACTIVE, reviewer=reviewer)
 
 
 # --- T2.5 : promotion en pool actif ---

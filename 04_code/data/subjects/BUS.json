@@ -1,0 +1,2027 @@
+{
+ "_note": "Banque de sciences commerciales G9–G10, programme du ministère de l'Éducation des Émirats. Rédigée par l'IA à partir de connaissances générales, sans expert humain et sans dataset d'unités pour cette matière. Les réponses chiffrées (recettes, coûts, profit, seuil de rentabilité, TVA) sont calculées par le script de génération puis figées ici. Arabe PROVISOIRE : à valider par le linguiste. Toute correction se fait ici, puis scripts/seed_subject.py --subject BUS crée les nouvelles versions.",
+ "subject": {
+  "code": "BUS",
+  "name_en": "Business Studies",
+  "name_ar": "الدراسات التجارية"
+ },
+ "competencies": [
+  {
+   "code": "BUS.G9.ECON.NEEDS",
+   "grade": 9,
+   "term": 1,
+   "level": 1,
+   "domain": "economics",
+   "label_en": "Distinguish needs and wants; explain scarcity and opportunity cost",
+   "label_ar": "التمييز بين الحاجات والرغبات وشرح الندرة وتكلفة الفرصة البديلة",
+   "keywords_ar": [
+    "الحاجات والرغبات",
+    "الندرة",
+    "تكلفة الفرصة البديلة"
+   ]
+  },
+  {
+   "code": "BUS.G9.ECON.SECTORS",
+   "grade": 9,
+   "term": 1,
+   "level": 1,
+   "domain": "economics",
+   "label_en": "Classify goods, services and sectors of the economy",
+   "label_ar": "تصنيف السلع والخدمات وقطاعات الاقتصاد",
+   "keywords_ar": [
+    "السلع والخدمات",
+    "القطاعات الاقتصادية",
+    "الأنشطة الاقتصادية"
+   ]
+  },
+  {
+   "code": "BUS.G9.ORG.OWNERSHIP",
+   "grade": 9,
+   "term": 2,
+   "level": 2,
+   "domain": "organisation",
+   "label_en": "Compare types of business ownership",
+   "label_ar": "المقارنة بين أشكال ملكية المشروعات التجارية",
+   "keywords_ar": [
+    "أشكال ملكية المشروعات",
+    "الشركات التجارية",
+    "المؤسسة الفردية"
+   ]
+  },
+  {
+   "code": "BUS.G9.MKT.SUPPLYDEMAND",
+   "grade": 9,
+   "term": 2,
+   "level": 2,
+   "domain": "markets",
+   "label_en": "Explain simple supply and demand",
+   "label_ar": "شرح مبادئ العرض والطلب",
+   "keywords_ar": [
+    "العرض والطلب",
+    "السوق والأسعار",
+    "سعر التوازن"
+   ]
+  },
+  {
+   "code": "BUS.G9.FIN.BUDGET",
+   "grade": 9,
+   "term": 3,
+   "level": 2,
+   "domain": "finance",
+   "label_en": "Plan a personal budget and save",
+   "label_ar": "إعداد ميزانية شخصية والادخار",
+   "keywords_ar": [
+    "الميزانية الشخصية",
+    "الادخار",
+    "الثقافة المالية"
+   ]
+  },
+  {
+   "code": "BUS.G10.FIN.PROFIT",
+   "grade": 10,
+   "term": 1,
+   "level": 2,
+   "domain": "finance",
+   "label_en": "Calculate revenue, costs and profit",
+   "label_ar": "حساب الإيرادات والتكاليف والربح",
+   "keywords_ar": [
+    "الإيرادات والتكاليف",
+    "الربح والخسارة",
+    "الحسابات المالية للمشروع"
+   ]
+  },
+  {
+   "code": "BUS.G10.FIN.BREAKEVEN",
+   "grade": 10,
+   "term": 2,
+   "level": 3,
+   "domain": "finance",
+   "label_en": "Find and interpret the break-even point",
+   "label_ar": "إيجاد نقطة التعادل وتفسيرها",
+   "keywords_ar": [
+    "نقطة التعادل",
+    "التكاليف الثابتة والمتغيرة",
+    "تحليل التعادل"
+   ]
+  },
+  {
+   "code": "BUS.G10.MKT.MIX",
+   "grade": 10,
+   "term": 2,
+   "level": 2,
+   "domain": "marketing",
+   "label_en": "Use the marketing mix (the 4Ps)",
+   "label_ar": "استخدام المزيج التسويقي (العناصر الأربعة)",
+   "keywords_ar": [
+    "المزيج التسويقي",
+    "التسويق",
+    "الترويج والتسعير"
+   ]
+  },
+  {
+   "code": "BUS.G10.ENT.PLANNING",
+   "grade": 10,
+   "term": 3,
+   "level": 2,
+   "domain": "enterprise",
+   "label_en": "Describe entrepreneurs and plan a small business",
+   "label_ar": "وصف رواد الأعمال وتخطيط مشروع صغير",
+   "keywords_ar": [
+    "ريادة الأعمال",
+    "خطة العمل",
+    "تحليل SWOT"
+   ]
+  },
+  {
+   "code": "BUS.G10.ECON.UAE",
+   "grade": 10,
+   "term": 3,
+   "level": 2,
+   "domain": "economics",
+   "label_en": "Describe key features of the UAE economy",
+   "label_ar": "وصف السمات الرئيسة لاقتصاد دولة الإمارات",
+   "keywords_ar": [
+    "اقتصاد دولة الإمارات",
+    "التنويع الاقتصادي",
+    "المناطق الحرة"
+   ]
+  }
+ ],
+ "prerequisites": [
+  {
+   "source": "BUS.G9.ECON.NEEDS",
+   "target": "BUS.G9.ECON.SECTORS",
+   "type": "SOFT"
+  },
+  {
+   "source": "BUS.G9.ECON.NEEDS",
+   "target": "BUS.G9.MKT.SUPPLYDEMAND",
+   "type": "HARD"
+  },
+  {
+   "source": "BUS.G9.ECON.NEEDS",
+   "target": "BUS.G9.FIN.BUDGET",
+   "type": "SOFT"
+  },
+  {
+   "source": "BUS.G9.ECON.SECTORS",
+   "target": "BUS.G9.ORG.OWNERSHIP",
+   "type": "SOFT"
+  },
+  {
+   "source": "BUS.G9.FIN.BUDGET",
+   "target": "BUS.G10.FIN.PROFIT",
+   "type": "SOFT"
+  },
+  {
+   "source": "BUS.G10.FIN.PROFIT",
+   "target": "BUS.G10.FIN.BREAKEVEN",
+   "type": "HARD"
+  },
+  {
+   "source": "BUS.G9.MKT.SUPPLYDEMAND",
+   "target": "BUS.G10.MKT.MIX",
+   "type": "SOFT"
+  },
+  {
+   "source": "BUS.G9.ORG.OWNERSHIP",
+   "target": "BUS.G10.ENT.PLANNING",
+   "type": "HARD"
+  },
+  {
+   "source": "BUS.G10.FIN.PROFIT",
+   "target": "BUS.G10.ENT.PLANNING",
+   "type": "SOFT"
+  },
+  {
+   "source": "BUS.G10.MKT.MIX",
+   "target": "BUS.G10.ENT.PLANNING",
+   "type": "SOFT"
+  },
+  {
+   "source": "BUS.G9.ECON.SECTORS",
+   "target": "BUS.G10.ECON.UAE",
+   "type": "HARD"
+  },
+  {
+   "source": "BUS.G9.MKT.SUPPLYDEMAND",
+   "target": "BUS.G10.ECON.UAE",
+   "type": "SOFT"
+  }
+ ],
+ "templates": {
+  "BUS.G9.ECON.NEEDS": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which of these is {category}?",
+     "أيٌّ مما يلي {category}؟"
+    ],
+    "per_group": 3,
+    "groups": {
+     "need": {
+      "label": [
+       "a need",
+       "حاجة"
+      ],
+      "members": [
+       [
+        "drinking water",
+        "مياه الشرب"
+       ],
+       [
+        "basic food",
+        "الغذاء الأساسي"
+       ],
+       [
+        "shelter (a home)",
+        "المأوى (المسكن)"
+       ]
+      ]
+     },
+     "want": {
+      "label": [
+       "a want",
+       "رغبة"
+      ],
+      "members": [
+       [
+        "a new games console",
+        "جهاز ألعاب جديد"
+       ],
+       [
+        "designer sunglasses",
+        "نظارة شمسية فاخرة"
+       ],
+       [
+        "a holiday abroad",
+        "عطلة في الخارج"
+       ]
+      ]
+     }
+    }
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "The basic economic problem is that resources are limited while wants are…",
+       "تتمثل المشكلة الاقتصادية الأساسية في أن الموارد محدودة بينما الرغبات…"
+      ],
+      "a": [
+       "unlimited",
+       "غير محدودة"
+      ],
+      "wrong": [
+       [
+        "limited",
+        "محدودة"
+       ],
+       [
+        "free",
+        "مجانية"
+       ],
+       [
+        "the same for everyone",
+        "متماثلة لدى الجميع"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Sara has AED 100. She buys a book instead of going to the cinema. What is her opportunity cost?",
+       "مع سارة 100 درهم. اشترت كتابًا بدلًا من الذهاب إلى السينما. ما تكلفة الفرصة البديلة؟"
+      ],
+      "a": [
+       "The cinema trip she gave up",
+       "الذهاب إلى السينما الذي تخلّت عنه"
+      ],
+      "wrong": [
+       [
+        "The book",
+        "الكتاب"
+       ],
+       [
+        "Nothing",
+        "لا شيء"
+       ],
+       [
+        "The bookshop's profit",
+        "ربح المكتبة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What does scarcity mean in economics?",
+       "ماذا تعني الندرة في علم الاقتصاد؟"
+      ],
+      "a": [
+       "There are not enough resources to satisfy all wants",
+       "الموارد لا تكفي لتلبية جميع الرغبات"
+      ],
+      "wrong": [
+       [
+        "Prices always fall",
+        "الأسعار تنخفض دائمًا"
+       ],
+       [
+        "Everything is free",
+        "كل شيء مجاني"
+       ],
+       [
+        "There are more resources than wants",
+        "الموارد أكثر من الرغبات"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which is an example of the factor of production called land?",
+       "أيٌّ مما يلي مثال على عنصر الإنتاج المسمّى الأرض (الموارد الطبيعية)؟"
+      ],
+      "a": [
+       "Oil under the ground",
+       "النفط في باطن الأرض"
+      ],
+      "wrong": [
+       [
+        "A machine in a factory",
+        "آلة في مصنع"
+       ],
+       [
+        "A worker in a shop",
+        "عامل في متجر"
+       ],
+       [
+        "A business owner's idea",
+        "فكرة صاحب المشروع"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "BUS.G9.ECON.SECTORS": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which of these is {category}?",
+     "أيٌّ مما يلي {category}؟"
+    ],
+    "per_group": 3,
+    "groups": {
+     "good": {
+      "label": [
+       "a good",
+       "سلعة"
+      ],
+      "members": [
+       [
+        "a mobile phone",
+        "هاتف محمول"
+       ],
+       [
+        "a bag of rice",
+        "كيس أرز"
+       ],
+       [
+        "a pair of shoes",
+        "زوج من الأحذية"
+       ]
+      ]
+     },
+     "service": {
+      "label": [
+       "a service",
+       "خدمة"
+      ],
+      "members": [
+       [
+        "a haircut",
+        "قص الشعر"
+       ],
+       [
+        "a taxi ride",
+        "رحلة بسيارة أجرة"
+       ],
+       [
+        "a check-up at the doctor's",
+        "فحص لدى الطبيب"
+       ]
+      ]
+     }
+    }
+   },
+   {
+    "kind": "classify",
+    "stem": [
+     "Which activity is {category}?",
+     "أيّ نشاط {category}؟"
+    ],
+    "per_group": 2,
+    "groups": {
+     "primary": {
+      "label": [
+       "in the primary sector",
+       "من القطاع الأولي"
+      ],
+      "members": [
+       [
+        "fishing",
+        "صيد الأسماك"
+       ],
+       [
+        "extracting oil",
+        "استخراج النفط"
+       ]
+      ]
+     },
+     "secondary": {
+      "label": [
+       "in the secondary sector",
+       "من القطاع الثانوي"
+      ],
+      "members": [
+       [
+        "building cars in a factory",
+        "صناعة السيارات في مصنع"
+       ],
+       [
+        "constructing buildings",
+        "تشييد المباني"
+       ]
+      ]
+     },
+     "tertiary": {
+      "label": [
+       "in the tertiary (services) sector",
+       "من القطاع الثالث (قطاع الخدمات)"
+      ],
+      "members": [
+       [
+        "banking",
+        "الخدمات المصرفية"
+       ],
+       [
+        "running hotels for tourists",
+        "إدارة الفنادق للسياح"
+       ]
+      ]
+     }
+    }
+   }
+  ],
+  "BUS.G9.ORG.OWNERSHIP": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Which type of business is owned and run by one person?",
+       "أيّ نوع من المشروعات يملكه ويديره شخص واحد؟"
+      ],
+      "a": [
+       "Sole trader",
+       "مؤسسة فردية"
+      ],
+      "wrong": [
+       [
+        "Partnership",
+        "شركة تضامن (شراكة)"
+       ],
+       [
+        "Public joint-stock company",
+        "شركة مساهمة عامة"
+       ],
+       [
+        "Cooperative",
+        "جمعية تعاونية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which type of business is owned by two or more people who share decisions and profits?",
+       "أيّ نوع من المشروعات يملكه شخصان أو أكثر يتقاسمون القرارات والأرباح؟"
+      ],
+      "a": [
+       "Partnership",
+       "شركة تضامن (شراكة)"
+      ],
+      "wrong": [
+       [
+        "Sole trader",
+        "مؤسسة فردية"
+       ],
+       [
+        "Public joint-stock company",
+        "شركة مساهمة عامة"
+       ],
+       [
+        "Cooperative",
+        "جمعية تعاونية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which type of business can sell shares to the public on a stock exchange?",
+       "أيّ نوع من المشروعات يمكنه طرح أسهمه للجمهور في سوق الأوراق المالية؟"
+      ],
+      "a": [
+       "Public joint-stock company",
+       "شركة مساهمة عامة"
+      ],
+      "wrong": [
+       [
+        "Sole trader",
+        "مؤسسة فردية"
+       ],
+       [
+        "Partnership",
+        "شركة تضامن (شراكة)"
+       ],
+       [
+        "Private limited liability company",
+        "شركة ذات مسؤولية محدودة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A business pays to use another company's brand name and way of working. What is this?",
+       "مشروع يدفع مقابل استخدام العلامة التجارية لشركة أخرى وأسلوب عملها. ماذا يسمّى؟"
+      ],
+      "a": [
+       "Franchise",
+       "امتياز تجاري"
+      ],
+      "wrong": [
+       [
+        "Cooperative",
+        "جمعية تعاونية"
+       ],
+       [
+        "Partnership",
+        "شركة تضامن (شراكة)"
+       ],
+       [
+        "Sole trader",
+        "مؤسسة فردية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which business is owned and run by its members, who share the benefits?",
+       "أيّ مشروع يملكه أعضاؤه ويديرونه ويتقاسمون منافعه؟"
+      ],
+      "a": [
+       "Cooperative",
+       "جمعية تعاونية"
+      ],
+      "wrong": [
+       [
+        "Franchise",
+        "امتياز تجاري"
+       ],
+       [
+        "Sole trader",
+        "مؤسسة فردية"
+       ],
+       [
+        "Public joint-stock company",
+        "شركة مساهمة عامة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A sole trader has unlimited liability. What does this mean?",
+       "المسؤولية في المؤسسة الفردية غير محدودة. ماذا يعني ذلك؟"
+      ],
+      "a": [
+       "The owner's personal belongings can be used to pay the business's debts",
+       "يمكن استخدام ممتلكات المالك الشخصية لسداد ديون المشروع"
+      ],
+      "wrong": [
+       [
+        "The owner can lose only the money invested",
+        "لا يخسر المالك إلا المال الذي استثمره"
+       ],
+       [
+        "The government pays the business's debts",
+        "تسدّد الحكومة ديون المشروع"
+       ],
+       [
+        "The business never has debts",
+        "لا تكون على المشروع ديون أبدًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What does limited liability mean for the owners of a company?",
+       "ماذا تعني المسؤولية المحدودة لمالكي الشركة؟"
+      ],
+      "a": [
+       "They can lose only the money they invested",
+       "لا يخسرون إلا الأموال التي استثمروها"
+      ],
+      "wrong": [
+       [
+        "They must pay all debts from their personal savings",
+        "عليهم سداد جميع الديون من مدخراتهم الشخصية"
+       ],
+       [
+        "They pay no taxes",
+        "لا يدفعون أي ضرائب"
+       ],
+       [
+        "They can never make a profit",
+        "لا يمكنهم تحقيق الربح أبدًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which is an advantage of being a sole trader?",
+       "أيٌّ مما يلي ميزة للمؤسسة الفردية؟"
+      ],
+      "a": [
+       "The owner keeps all the profit and makes decisions alone",
+       "يحتفظ المالك بكل الربح ويتخذ القرارات بمفرده"
+      ],
+      "wrong": [
+       [
+        "Unlimited money for growth",
+        "أموال غير محدودة للتوسع"
+       ],
+       [
+        "Limited liability",
+        "المسؤولية المحدودة"
+       ],
+       [
+        "No risk at all",
+        "عدم وجود أي مخاطرة"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "BUS.G9.MKT.SUPPLYDEMAND": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "When the price of a product rises and nothing else changes, the quantity demanded usually…",
+       "عندما يرتفع سعر منتج مع ثبات العوامل الأخرى، فإن الكمية المطلوبة عادةً…"
+      ],
+      "a": [
+       "falls",
+       "تنخفض"
+      ],
+      "wrong": [
+       [
+        "rises",
+        "ترتفع"
+       ],
+       [
+        "stays the same",
+        "تبقى ثابتة"
+       ],
+       [
+        "doubles",
+        "تتضاعف"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "When the price of a product rises and nothing else changes, the quantity supplied usually…",
+       "عندما يرتفع سعر منتج مع ثبات العوامل الأخرى، فإن الكمية المعروضة عادةً…"
+      ],
+      "a": [
+       "rises",
+       "ترتفع"
+      ],
+      "wrong": [
+       [
+        "falls",
+        "تنخفض"
+       ],
+       [
+        "stays the same",
+        "تبقى ثابتة"
+       ],
+       [
+        "drops to zero",
+        "تهبط إلى الصفر"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the price at which quantity demanded equals quantity supplied called?",
+       "ماذا يسمّى السعر الذي تتساوى عنده الكمية المطلوبة والكمية المعروضة؟"
+      ],
+      "a": [
+       "The equilibrium price",
+       "سعر التوازن"
+      ],
+      "wrong": [
+       [
+        "The maximum price",
+        "السعر الأقصى"
+       ],
+       [
+        "The cost price",
+        "سعر التكلفة"
+       ],
+       [
+        "The discount price",
+        "سعر الخصم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In a very hot summer, demand for ice cream rises while supply stays the same. The price will most likely…",
+       "في صيف شديد الحرارة يرتفع الطلب على المثلجات بينما يبقى العرض ثابتًا. على الأرجح فإن السعر…"
+      ],
+      "a": [
+       "rise",
+       "سيرتفع"
+      ],
+      "wrong": [
+       [
+        "fall",
+        "سينخفض"
+       ],
+       [
+        "stay the same",
+        "سيبقى ثابتًا"
+       ],
+       [
+        "drop to zero",
+        "سيهبط إلى الصفر"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A very good harvest increases the supply of dates while demand stays the same. The price will most likely…",
+       "أدى موسم حصاد وفير إلى زيادة عرض التمور بينما بقي الطلب ثابتًا. على الأرجح فإن السعر…"
+      ],
+      "a": [
+       "fall",
+       "سينخفض"
+      ],
+      "wrong": [
+       [
+        "rise",
+        "سيرتفع"
+       ],
+       [
+        "stay the same",
+        "سيبقى ثابتًا"
+       ],
+       [
+        "double",
+        "سيتضاعف"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "If the price is set above the equilibrium price, the market will have…",
+       "إذا حُدّد السعر فوق سعر التوازن، فسيكون في السوق…"
+      ],
+      "a": [
+       "a surplus (excess supply)",
+       "فائض (عرض زائد)"
+      ],
+      "wrong": [
+       [
+        "a shortage (excess demand)",
+        "نقص (طلب زائد)"
+       ],
+       [
+        "equilibrium",
+        "توازن"
+       ],
+       [
+        "no sellers",
+        "لا بائعون"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "If the price is set below the equilibrium price, the market will have…",
+       "إذا حُدّد السعر دون سعر التوازن، فسيكون في السوق…"
+      ],
+      "a": [
+       "a shortage (excess demand)",
+       "نقص (طلب زائد)"
+      ],
+      "wrong": [
+       [
+        "a surplus (excess supply)",
+        "فائض (عرض زائد)"
+       ],
+       [
+        "equilibrium",
+        "توازن"
+       ],
+       [
+        "no buyers",
+        "لا مشترون"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "At a price of AED 10, buyers want 50 units and sellers offer 80 units. What is the situation?",
+       "عند سعر 10 دراهم، يرغب المشترون في 50 وحدة ويعرض البائعون 80 وحدة. ما الوضع في السوق؟"
+      ],
+      "a": [
+       "A surplus of 30 units",
+       "فائض قدره 30 وحدة"
+      ],
+      "wrong": [
+       [
+        "A shortage of 30 units",
+        "نقص قدره 30 وحدة"
+       ],
+       [
+        "A surplus of 130 units",
+        "فائض قدره 130 وحدة"
+       ],
+       [
+        "A shortage of 80 units",
+        "نقص قدره 80 وحدة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "At a price of AED 6, buyers want 90 units and sellers offer 40 units. What is the situation?",
+       "عند سعر 6 دراهم، يرغب المشترون في 90 وحدة ويعرض البائعون 40 وحدة. ما الوضع في السوق؟"
+      ],
+      "a": [
+       "A shortage of 50 units",
+       "نقص قدره 50 وحدة"
+      ],
+      "wrong": [
+       [
+        "A surplus of 50 units",
+        "فائض قدره 50 وحدة"
+       ],
+       [
+        "A shortage of 130 units",
+        "نقص قدره 130 وحدة"
+       ],
+       [
+        "A surplus of 90 units",
+        "فائض قدره 90 وحدة"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "BUS.G9.FIN.BUDGET": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which of these is {category}?",
+     "أيٌّ مما يلي {category}؟"
+    ],
+    "per_group": 3,
+    "groups": {
+     "fixed": {
+      "label": [
+       "a fixed expense (the same each month)",
+       "نفقة ثابتة (لا تتغير من شهر إلى آخر)"
+      ],
+      "members": [
+       [
+        "the monthly rent",
+        "الإيجار الشهري"
+       ],
+       [
+        "the monthly internet subscription",
+        "الاشتراك الشهري في الإنترنت"
+       ],
+       [
+        "a monthly gym membership",
+        "اشتراك شهري في نادٍ رياضي"
+       ]
+      ]
+     },
+     "variable": {
+      "label": [
+       "a variable expense (changes each month)",
+       "نفقة متغيرة (تتغير من شهر إلى آخر)"
+      ],
+      "members": [
+       [
+        "food shopping",
+        "شراء الطعام"
+       ],
+       [
+        "fuel for the car",
+        "وقود السيارة"
+       ],
+       [
+        "eating out at restaurants",
+        "تناول الطعام في المطاعم"
+       ]
+      ]
+     }
+    }
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Omar earns AED 2000 a month and spends AED 1650. How much can he save each month?",
+       "يكسب عمر 2000 درهم شهريًا وينفق 1650 درهمًا. كم يستطيع أن يدّخر كل شهر؟"
+      ],
+      "a": [
+       "AED 350",
+       "350 درهمًا"
+      ],
+      "wrong": [
+       [
+        "AED 3650",
+        "3650 درهمًا"
+       ],
+       [
+        "AED 450",
+        "450 درهمًا"
+       ],
+       [
+        "AED 1650",
+        "1650 درهمًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Mariam saves AED 150 every month. How much will she have saved after 8 months?",
+       "تدّخر مريم 150 درهمًا كل شهر. كم ستكون قد ادّخرت بعد 8 أشهر؟"
+      ],
+      "a": [
+       "AED 1200",
+       "1200 درهم"
+      ],
+      "wrong": [
+       [
+        "AED 158",
+        "158 درهمًا"
+       ],
+       [
+        "AED 1500",
+        "1500 درهم"
+       ],
+       [
+        "AED 900",
+        "900 درهم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A phone costs AED 1800. Ali saves AED 200 a week. How many weeks does he need to save?",
+       "ثمن هاتف 1800 درهم. يدّخر علي 200 درهم أسبوعيًا. كم أسبوعًا يحتاج إليه للادخار؟"
+      ],
+      "a": [
+       "9 weeks",
+       "9 أسابيع"
+      ],
+      "wrong": [
+       [
+        "12 weeks",
+        "12 أسبوعًا"
+       ],
+       [
+        "18 weeks",
+        "18 أسبوعًا"
+       ],
+       [
+        "7 weeks",
+        "7 أسابيع"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A family spends AED 600 of its AED 2400 monthly budget on transport. What percentage is this?",
+       "تنفق أسرة 600 درهم من ميزانيتها الشهرية البالغة 2400 درهم على المواصلات. ما النسبة المئوية لذلك؟"
+      ],
+      "a": [
+       "25%",
+       "25%"
+      ],
+      "wrong": [
+       [
+        "40%",
+        "40%"
+       ],
+       [
+        "50%",
+        "50%"
+       ],
+       [
+        "75%",
+        "75%"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Using the 50/30/20 rule, how much of a monthly income of AED 4000 should go to savings (20%)?",
+       "وفق قاعدة 50/30/20، كم يجب أن يُخصَّص للادخار (20%) من دخل شهري قدره 4000 درهم؟"
+      ],
+      "a": [
+       "AED 800",
+       "800 درهم"
+      ],
+      "wrong": [
+       [
+        "AED 400",
+        "400 درهم"
+       ],
+       [
+        "AED 2000",
+        "2000 درهم"
+       ],
+       [
+        "AED 1200",
+        "1200 درهم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the main reason to keep an emergency fund?",
+       "ما السبب الرئيس للاحتفاظ بصندوق للطوارئ؟"
+      ],
+      "a": [
+       "To pay for unexpected costs without borrowing",
+       "لتغطية النفقات غير المتوقعة دون اقتراض"
+      ],
+      "wrong": [
+       [
+        "To buy luxury items on impulse",
+        "لشراء الكماليات بدافع اللحظة"
+       ],
+       [
+        "To avoid making a budget",
+        "لتجنّب إعداد ميزانية"
+       ],
+       [
+        "To pay for things you do not need",
+        "لدفع ثمن أشياء لا تحتاج إليها"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "BUS.G10.FIN.PROFIT": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "A stall sells 200 juices at AED 5 each. What is its revenue?",
+       "يبيع كشك 200 عصير بسعر 5 دراهم للواحد. كم إيراده؟"
+      ],
+      "a": [
+       "AED 1000",
+       "1000 درهم"
+      ],
+      "wrong": [
+       [
+        "AED 205",
+        "205 دراهم"
+       ],
+       [
+        "AED 40",
+        "40 درهمًا"
+       ],
+       [
+        "AED 2000",
+        "2000 درهم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Fixed costs are AED 800 and the variable cost is AED 3 per unit. What is the total cost of making 150 units?",
+       "التكاليف الثابتة 800 درهم والتكلفة المتغيرة 3 دراهم للوحدة. كم التكلفة الكلية لإنتاج 150 وحدة؟"
+      ],
+      "a": [
+       "AED 1250",
+       "1250 درهمًا"
+      ],
+      "wrong": [
+       [
+        "AED 450",
+        "450 درهمًا"
+       ],
+       [
+        "AED 2400",
+        "2400 درهم"
+       ],
+       [
+        "AED 953",
+        "953 درهمًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A business has revenue of AED 5000 and total costs of AED 3800. What is the result?",
+       "بلغت إيرادات مشروع 5000 درهم وتكاليفه الكلية 3800 درهم. ما النتيجة؟"
+      ],
+      "a": [
+       "A profit of AED 1200",
+       "ربح قدره 1200 درهم"
+      ],
+      "wrong": [
+       [
+        "A loss of AED 1200",
+        "خسارة قدرها 1200 درهم"
+       ],
+       [
+        "A profit of AED 8800",
+        "ربح قدره 8800 درهم"
+       ],
+       [
+        "A profit of AED 3800",
+        "ربح قدره 3800 درهم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A business has revenue of AED 2500 and total costs of AED 3100. What is the result?",
+       "بلغت إيرادات مشروع 2500 درهم وتكاليفه الكلية 3100 درهم. ما النتيجة؟"
+      ],
+      "a": [
+       "A loss of AED 600",
+       "خسارة قدرها 600 درهم"
+      ],
+      "wrong": [
+       [
+        "A profit of AED 600",
+        "ربح قدره 600 درهم"
+       ],
+       [
+        "A profit of AED 5600",
+        "ربح قدره 5600 درهم"
+       ],
+       [
+        "A loss of AED 5600",
+        "خسارة قدرها 5600 درهم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A product sells for AED 12 and costs AED 7 per unit to make. Fixed costs are AED 900. What is the profit on 300 units?",
+       "يُباع منتج بسعر 12 درهمًا وتبلغ تكلفة إنتاج الوحدة 7 دراهم، والتكاليف الثابتة 900 درهم. كم الربح عند بيع 300 وحدة؟"
+      ],
+      "a": [
+       "AED 600",
+       "600 درهم"
+      ],
+      "wrong": [
+       [
+        "AED 3600",
+        "3600 درهم"
+       ],
+       [
+        "AED 1500",
+        "1500 درهم"
+       ],
+       [
+        "AED 2700",
+        "2700 درهم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A shop makes a profit of AED 300 on revenue of AED 1500. What is its profit margin (profit ÷ revenue × 100)?",
+       "حقّق متجر ربحًا قدره 300 درهم من إيرادات قدرها 1500 درهم. كم هامش الربح (الربح ÷ الإيرادات × 100)؟"
+      ],
+      "a": [
+       "20%",
+       "20%"
+      ],
+      "wrong": [
+       [
+        "5%",
+        "5%"
+       ],
+       [
+        "25%",
+        "25%"
+       ],
+       [
+        "80%",
+        "80%"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What are fixed costs?",
+       "ما التكاليف الثابتة؟"
+      ],
+      "a": [
+       "Costs that do not change with the amount produced",
+       "تكاليف لا تتغير بتغير كمية الإنتاج"
+      ],
+      "wrong": [
+       [
+        "Costs that rise with every unit made",
+        "تكاليف تزداد مع كل وحدة تُنتج"
+       ],
+       [
+        "Costs that are always zero",
+        "تكاليف تساوي صفرًا دائمًا"
+       ],
+       [
+        "Costs paid by the customers",
+        "تكاليف يدفعها العملاء"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which is a variable cost for a bakery?",
+       "أيٌّ مما يلي تكلفة متغيرة لمخبز؟"
+      ],
+      "a": [
+       "Flour",
+       "الدقيق"
+      ],
+      "wrong": [
+       [
+        "The monthly shop rent",
+        "الإيجار الشهري للمحل"
+       ],
+       [
+        "The yearly insurance",
+        "التأمين السنوي"
+       ],
+       [
+        "The manager's fixed salary",
+        "الراتب الثابت للمدير"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "BUS.G10.FIN.BREAKEVEN": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Fixed costs are AED 1200, the selling price is AED 10 and the variable cost is AED 4 per unit. How many units must be sold to break even?",
+       "التكاليف الثابتة 1200 درهم، وسعر البيع 10 دراهم، والتكلفة المتغيرة 4 دراهم للوحدة. كم وحدة يجب بيعها لبلوغ نقطة التعادل؟"
+      ],
+      "a": [
+       "200 units",
+       "200 وحدة"
+      ],
+      "wrong": [
+       [
+        "120 units",
+        "120 وحدة"
+       ],
+       [
+        "300 units",
+        "300 وحدة"
+       ],
+       [
+        "400 units",
+        "400 وحدة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Fixed costs are AED 4500, the selling price is AED 15 and the variable cost is AED 6 per unit. How many units must be sold to break even?",
+       "التكاليف الثابتة 4500 درهم، وسعر البيع 15 درهمًا، والتكلفة المتغيرة 6 دراهم للوحدة. كم وحدة يجب بيعها لبلوغ نقطة التعادل؟"
+      ],
+      "a": [
+       "500 units",
+       "500 وحدة"
+      ],
+      "wrong": [
+       [
+        "300 units",
+        "300 وحدة"
+       ],
+       [
+        "750 units",
+        "750 وحدة"
+       ],
+       [
+        "1000 units",
+        "1000 وحدة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Fixed costs are AED 900, the selling price is AED 9 and the variable cost is AED 6 per unit. How many units must be sold to break even?",
+       "التكاليف الثابتة 900 درهم، وسعر البيع 9 دراهم، والتكلفة المتغيرة 6 دراهم للوحدة. كم وحدة يجب بيعها لبلوغ نقطة التعادل؟"
+      ],
+      "a": [
+       "300 units",
+       "300 وحدة"
+      ],
+      "wrong": [
+       [
+        "100 units",
+        "100 وحدة"
+       ],
+       [
+        "150 units",
+        "150 وحدة"
+       ],
+       [
+        "600 units",
+        "600 وحدة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Fixed costs are AED 6000, the selling price is AED 40 and the variable cost is AED 25 per unit. How many units must be sold to break even?",
+       "التكاليف الثابتة 6000 درهم، وسعر البيع 40 درهمًا، والتكلفة المتغيرة 25 درهمًا للوحدة. كم وحدة يجب بيعها لبلوغ نقطة التعادل؟"
+      ],
+      "a": [
+       "400 units",
+       "400 وحدة"
+      ],
+      "wrong": [
+       [
+        "150 units",
+        "150 وحدة"
+       ],
+       [
+        "240 units",
+        "240 وحدة"
+       ],
+       [
+        "800 units",
+        "800 وحدة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A product sells for AED 18 and has a variable cost of AED 11 per unit. What is the contribution per unit?",
+       "يُباع منتج بسعر 18 درهمًا وتكلفته المتغيرة 11 درهمًا للوحدة. كم هامش المساهمة للوحدة؟"
+      ],
+      "a": [
+       "AED 7",
+       "7 دراهم"
+      ],
+      "wrong": [
+       [
+        "AED 29",
+        "29 درهمًا"
+       ],
+       [
+        "AED 18",
+        "18 درهمًا"
+       ],
+       [
+        "AED 11",
+        "11 درهمًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "At the break-even point, a business makes…",
+       "عند نقطة التعادل يحقق المشروع…"
+      ],
+      "a": [
+       "no profit and no loss",
+       "لا ربحًا ولا خسارة"
+      ],
+      "wrong": [
+       [
+        "its highest profit",
+        "أعلى ربح له"
+       ],
+       [
+        "a loss equal to its revenue",
+        "خسارة تساوي إيراداته"
+       ],
+       [
+        "a profit equal to its costs",
+        "ربحًا يساوي تكاليفه"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "If the selling price rises and costs do not change, the break-even point…",
+       "إذا ارتفع سعر البيع وبقيت التكاليف ثابتة، فإن نقطة التعادل…"
+      ],
+      "a": [
+       "falls (fewer units are needed)",
+       "تنخفض (يلزم بيع وحدات أقل)"
+      ],
+      "wrong": [
+       [
+        "rises (more units are needed)",
+        "ترتفع (يلزم بيع وحدات أكثر)"
+       ],
+       [
+        "stays the same",
+        "تبقى كما هي"
+       ],
+       [
+        "disappears",
+        "تختفي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "If fixed costs rise and everything else stays the same, the break-even point…",
+       "إذا ارتفعت التكاليف الثابتة مع ثبات العوامل الأخرى، فإن نقطة التعادل…"
+      ],
+      "a": [
+       "rises (more units are needed)",
+       "ترتفع (يلزم بيع وحدات أكثر)"
+      ],
+      "wrong": [
+       [
+        "falls (fewer units are needed)",
+        "تنخفض (يلزم بيع وحدات أقل)"
+       ],
+       [
+        "stays the same",
+        "تبقى كما هي"
+       ],
+       [
+        "disappears",
+        "تختفي"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "BUS.G10.MKT.MIX": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which of these is {category}?",
+     "أيٌّ مما يلي {category}؟"
+    ],
+    "per_group": 2,
+    "groups": {
+     "product": {
+      "label": [
+       "a Product decision",
+       "قرار يخص المنتج"
+      ],
+      "members": [
+       [
+        "adding a new flavour to a juice range",
+        "إضافة نكهة جديدة إلى مجموعة العصائر"
+       ],
+       [
+        "improving the quality of the product",
+        "تحسين جودة المنتج"
+       ]
+      ]
+     },
+     "price": {
+      "label": [
+       "a Price decision",
+       "قرار يخص السعر"
+      ],
+      "members": [
+       [
+        "setting a lower price than competitors",
+        "تحديد سعر أقل من أسعار المنافسين"
+       ],
+       [
+        "charging a higher price to signal premium quality",
+        "تحديد سعر مرتفع للدلالة على الجودة العالية"
+       ]
+      ]
+     },
+     "place": {
+      "label": [
+       "a Place (distribution) decision",
+       "قرار يخص المكان (التوزيع)"
+      ],
+      "members": [
+       [
+        "selling through an online store",
+        "البيع عبر متجر إلكتروني"
+       ],
+       [
+        "opening a branch in a shopping mall",
+        "افتتاح فرع في مركز تجاري"
+       ]
+      ]
+     },
+     "promotion": {
+      "label": [
+       "a Promotion decision",
+       "قرار يخص الترويج"
+      ],
+      "members": [
+       [
+        "advertising on social media",
+        "الإعلان على وسائل التواصل الاجتماعي"
+       ],
+       [
+        "sponsoring a school sports day",
+        "رعاية يوم رياضي في مدرسة"
+       ]
+      ]
+     }
+    }
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "A business asks customers in a survey what they want. This is an example of…",
+       "يسأل مشروع عملاءه في استبانة عمّا يريدونه. هذا مثال على…"
+      ],
+      "a": [
+       "market research",
+       "بحوث السوق"
+      ],
+      "wrong": [
+       [
+        "advertising",
+        "الإعلان"
+       ],
+       [
+        "production",
+        "الإنتاج"
+       ],
+       [
+        "accounting",
+        "المحاسبة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Dividing a market into groups of customers with similar needs is called…",
+       "تقسيم السوق إلى مجموعات من العملاء ذوي الاحتياجات المتشابهة يسمّى…"
+      ],
+      "a": [
+       "market segmentation",
+       "تجزئة السوق"
+      ],
+      "wrong": [
+       [
+        "a merger",
+        "الاندماج"
+       ],
+       [
+        "inflation",
+        "التضخم"
+       ],
+       [
+        "budgeting",
+        "إعداد الميزانية"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "BUS.G10.ENT.PLANNING": [
+   {
+    "kind": "classify",
+    "stem": [
+     "A new healthy-snack shop is doing a SWOT analysis. Which of these is {category}?",
+     "يجري محل جديد للوجبات الصحية تحليل SWOT. أيٌّ مما يلي يُعدّ {category}؟"
+    ],
+    "per_group": 2,
+    "groups": {
+     "s": {
+      "label": [
+       "a strength",
+       "نقطة قوة"
+      ],
+      "members": [
+       [
+        "a skilled chef in the team",
+        "طاهٍ ماهر ضمن الفريق"
+       ],
+       [
+        "a location right next to a busy school",
+        "موقع بجوار مدرسة مزدحمة"
+       ]
+      ]
+     },
+     "w": {
+      "label": [
+       "a weakness",
+       "نقطة ضعف"
+      ],
+      "members": [
+       [
+        "little money for advertising",
+        "ميزانية محدودة للإعلان"
+       ],
+       [
+        "staff with no sales experience",
+        "موظفون بلا خبرة في البيع"
+       ]
+      ]
+     },
+     "o": {
+      "label": [
+       "an opportunity",
+       "فرصة"
+      ],
+      "members": [
+       [
+        "more parents want healthy food for their children",
+        "تزايد رغبة أولياء الأمور في الغذاء الصحي لأبنائهم"
+       ],
+       [
+        "a new housing area opening nearby",
+        "افتتاح حي سكني جديد بالقرب من المحل"
+       ]
+      ]
+     },
+     "t": {
+      "label": [
+       "a threat",
+       "تهديد"
+      ],
+      "members": [
+       [
+        "a large competitor opening next door",
+        "افتتاح منافس كبير بجوار المحل"
+       ],
+       [
+        "rising prices of ingredients",
+        "ارتفاع أسعار المكوّنات"
+       ]
+      ]
+     }
+    }
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "What is an entrepreneur?",
+       "من هو رائد الأعمال؟"
+      ],
+      "a": [
+       "Someone who starts a business and takes risks to make a profit",
+       "شخص يبدأ مشروعًا ويتحمّل المخاطرة لتحقيق الربح"
+      ],
+      "wrong": [
+       [
+        "Someone who only works for a fixed salary",
+        "شخص يعمل مقابل راتب ثابت فقط"
+       ],
+       [
+        "Someone who avoids every risk",
+        "شخص يتجنّب كل مخاطرة"
+       ],
+       [
+        "Someone who only buys shares",
+        "شخص يشتري الأسهم فقط"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which document sets out a business idea, its market, its finances and its goals?",
+       "أيّ وثيقة تعرض فكرة المشروع وسوقه وأوضاعه المالية وأهدافه؟"
+      ],
+      "a": [
+       "A business plan",
+       "خطة العمل"
+      ],
+      "wrong": [
+       [
+        "A receipt",
+        "إيصال"
+       ],
+       [
+        "An invoice",
+        "فاتورة"
+       ],
+       [
+        "A CV",
+        "سيرة ذاتية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which quality is most typical of a successful entrepreneur?",
+       "أيّ صفة هي الأكثر تميّزًا لرائد الأعمال الناجح؟"
+      ],
+      "a": [
+       "Willingness to take calculated risks",
+       "الاستعداد لتحمّل مخاطر محسوبة"
+      ],
+      "wrong": [
+       [
+        "Avoiding all new ideas",
+        "تجنّب كل الأفكار الجديدة"
+       ],
+       [
+        "Giving up after the first problem",
+        "الاستسلام عند أول مشكلة"
+       ],
+       [
+        "Refusing to listen to customers",
+        "رفض الاستماع إلى العملاء"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "BUS.G10.ECON.UAE": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "What is the currency of the United Arab Emirates?",
+       "ما عملة دولة الإمارات العربية المتحدة؟"
+      ],
+      "a": [
+       "The UAE dirham (AED)",
+       "الدرهم الإماراتي"
+      ],
+      "wrong": [
+       [
+        "The riyal",
+        "الريال"
+       ],
+       [
+        "The dinar",
+        "الدينار"
+       ],
+       [
+        "The pound",
+        "الجنيه"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which institution issues the UAE currency and sets monetary policy?",
+       "أيّ مؤسسة تُصدر عملة الدولة وتضع السياسة النقدية؟"
+      ],
+      "a": [
+       "The Central Bank of the UAE",
+       "مصرف الإمارات العربية المتحدة المركزي"
+      ],
+      "wrong": [
+       [
+        "The Ministry of Economy",
+        "وزارة الاقتصاد"
+       ],
+       [
+        "The Abu Dhabi Securities Exchange",
+        "سوق أبوظبي للأوراق المالية"
+       ],
+       [
+        "The Federal Tax Authority",
+        "الهيئة الاتحادية للضرائب"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The UAE dirham is pegged to which currency?",
+       "يرتبط سعر صرف الدرهم الإماراتي بأيّ عملة؟"
+      ],
+      "a": [
+       "The US dollar",
+       "الدولار الأمريكي"
+      ],
+      "wrong": [
+       [
+        "The euro",
+        "اليورو"
+       ],
+       [
+        "The pound sterling",
+        "الجنيه الإسترليني"
+       ],
+       [
+        "The Japanese yen",
+        "الين الياباني"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the standard rate of VAT in the UAE (introduced in 2018)?",
+       "ما النسبة الأساسية لضريبة القيمة المضافة في دولة الإمارات (المطبّقة منذ 2018)؟"
+      ],
+      "a": [
+       "5%",
+       "5%"
+      ],
+      "wrong": [
+       [
+        "10%",
+        "10%"
+       ],
+       [
+        "15%",
+        "15%"
+       ],
+       [
+        "20%",
+        "20%"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "An item costs AED 200 before VAT. What is the price with 5% VAT?",
+       "سعر سلعة 200 درهم قبل ضريبة القيمة المضافة. كم سعرها مع ضريبة 5%؟"
+      ],
+      "a": [
+       "AED 210",
+       "210 دراهم"
+      ],
+      "wrong": [
+       [
+        "AED 205",
+        "205 دراهم"
+       ],
+       [
+        "AED 220",
+        "220 درهمًا"
+       ],
+       [
+        "AED 10",
+        "10 دراهم"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "An item costs AED 1200 before VAT. What is the price with 5% VAT?",
+       "سعر سلعة 1200 درهم قبل ضريبة القيمة المضافة. كم سعرها مع ضريبة 5%؟"
+      ],
+      "a": [
+       "AED 1260",
+       "1260 درهمًا"
+      ],
+      "wrong": [
+       [
+        "AED 1205",
+        "1205 دراهم"
+       ],
+       [
+        "AED 1320",
+        "1320 درهمًا"
+       ],
+       [
+        "AED 60",
+        "60 درهمًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What does economic diversification mean for the UAE?",
+       "ماذا يعني التنويع الاقتصادي لدولة الإمارات؟"
+      ],
+      "a": [
+       "Growing sectors other than oil and gas, such as tourism, logistics and technology",
+       "تنمية قطاعات غير النفط والغاز مثل السياحة والخدمات اللوجستية والتكنولوجيا"
+      ],
+      "wrong": [
+       [
+        "Relying only on oil",
+        "الاعتماد على النفط وحده"
+       ],
+       [
+        "Closing all factories",
+        "إغلاق جميع المصانع"
+       ],
+       [
+        "Stopping all foreign trade",
+        "وقف التجارة الخارجية كلها"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is a free zone?",
+       "ما المنطقة الحرة؟"
+      ],
+      "a": [
+       "An area where businesses get benefits such as full foreign ownership and customs advantages",
+       "منطقة تحصل فيها الشركات على مزايا مثل التملك الأجنبي الكامل والتسهيلات الجمركية"
+      ],
+      "wrong": [
+       [
+        "An area where no business is allowed",
+        "منطقة لا يُسمح فيها بأي نشاط تجاري"
+       ],
+       [
+        "An area where all goods are given away for free",
+        "منطقة توزَّع فيها السلع مجانًا"
+       ],
+       [
+        "An area with government offices only",
+        "منطقة للمكاتب الحكومية فقط"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which emirate holds most of the UAE's oil reserves?",
+       "أيّ إمارة تملك معظم احتياطيات النفط في الدولة؟"
+      ],
+      "a": [
+       "Abu Dhabi",
+       "أبوظبي"
+      ],
+      "wrong": [
+       [
+        "Dubai",
+        "دبي"
+       ],
+       [
+        "Sharjah",
+        "الشارقة"
+       ],
+       [
+        "Ajman",
+        "عجمان"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the standard UAE corporate tax rate on taxable profit above the threshold (in force since 2023)?",
+       "ما النسبة الأساسية لضريبة الشركات في الدولة على الأرباح الخاضعة للضريبة فوق حد الإعفاء (المطبّقة منذ 2023)؟"
+      ],
+      "a": [
+       "9%",
+       "9%"
+      ],
+      "wrong": [
+       [
+        "1%",
+        "1%"
+       ],
+       [
+        "20%",
+        "20%"
+       ],
+       [
+        "25%",
+        "25%"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -3247,8 +3247,8 @@
    {
     "kind": "order",
     "stem": [
-     "In RICE first aid for a sprain, which step comes right after {item}?",
-     "في طريقة RICE لإسعاف الالتواء، ما الخطوة التي تأتي مباشرة بعد {item}؟"
+     "In RICE first aid for a sprain, which step comes right after \"{item}\"?",
+     "في طريقة RICE لإسعاف الالتواء، ما الخطوة التي تأتي مباشرة بعد «{item}»؟"
     ],
     "sequence": [
      [
@@ -5921,37 +5921,37 @@
    {
     "kind": "order",
     "stem": [
-     "In the DRSABCD action plan, which step comes right after {item}?",
-     "في خطة الإسعاف DRSABCD، ما الخطوة التي تأتي مباشرة بعد {item}؟"
+     "In the DRSABCD action plan, which step comes right after \"{item}\"?",
+     "في خطة الإسعاف DRSABCD، ما الخطوة التي تأتي مباشرة بعد «{item}»؟"
     ],
     "sequence": [
      [
-      "D: check for danger",
-      "D: التحقق من وجود خطر"
+      "Check for danger",
+      "التحقق من وجود خطر"
      ],
      [
-      "R: check for a response",
-      "R: التحقق من الاستجابة"
+      "Check for a response",
+      "التحقق من الاستجابة"
      ],
      [
-      "S: send for help (call 998)",
-      "S: طلب المساعدة (الاتصال بالرقم 998)"
+      "Send for help (call 998)",
+      "طلب المساعدة (الاتصال بالرقم 998)"
      ],
      [
-      "A: open the airway",
-      "A: فتح مجرى الهواء"
+      "Open the airway",
+      "فتح مجرى الهواء"
      ],
      [
-      "B: check breathing",
-      "B: التحقق من التنفس"
+      "Check breathing",
+      "التحقق من التنفس"
      ],
      [
-      "C: start CPR",
-      "C: بدء الإنعاش القلبي الرئوي"
+      "Start CPR",
+      "بدء الإنعاش القلبي الرئوي"
      ],
      [
-      "D: attach a defibrillator (AED)",
-      "D: توصيل جهاز إزالة الرجفان (AED)"
+      "Attach a defibrillator (AED)",
+      "توصيل جهاز إزالة الرجفان (AED)"
      ]
     ],
     "first_stem": [

@@ -12,8 +12,8 @@
    "term": 1,
    "level": 1,
    "domain": "body",
-   "label_en": "Identify the organs of the main body systems",
-   "label_ar": "تحديد أعضاء أجهزة الجسم الرئيسة",
+   "label_en": "Identify the parts of the main body systems",
+   "label_ar": "تحديد مكونات أجهزة الجسم الرئيسة",
    "keywords_ar": [
     "أجهزة جسم الإنسان",
     "تشريح جسم الإنسان",
@@ -199,8 +199,8 @@
    {
     "kind": "classify",
     "stem": [
-     "Which organ is {category}?",
-     "أيّ عضو {category}؟"
+     "Which body part is {category}?",
+     "أيّ جزء من الجسم {category}؟"
     ],
     "per_group": 2,
     "groups": {
@@ -539,7 +539,12 @@
        "Night blindness",
        "العشى الليلي"
       ]
-     },
+     }
+    ]
+   },
+   {
+    "kind": "qa",
+    "pairs": [
      {
       "q": [
        "Which vitamin does the skin make when it is exposed to sunlight?",
@@ -1426,25 +1431,25 @@
    {
     "kind": "order",
     "stem": [
-     "In the FAST check for a stroke, what comes right after {item}?",
-     "في فحص FAST للسكتة الدماغية، ما الذي يأتي مباشرة بعد {item}؟"
+     "In the FAST check for a stroke, what comes right after \"{item}\"?",
+     "في فحص FAST للسكتة الدماغية، ما الذي يأتي مباشرة بعد «{item}»؟"
     ],
     "sequence": [
      [
-      "F: Face (is one side drooping?)",
-      "F: الوجه (هل يتدلّى أحد جانبيه؟)"
+      "Face (is one side drooping?)",
+      "الوجه (هل يتدلّى أحد جانبيه؟)"
      ],
      [
-      "A: Arms (is one arm weak?)",
-      "A: الذراعان (هل إحداهما ضعيفة؟)"
+      "Arms (is one arm weak?)",
+      "الذراعان (هل إحداهما ضعيفة؟)"
      ],
      [
-      "S: Speech (is it slurred?)",
-      "S: الكلام (هل هو متلعثم؟)"
+      "Speech (is it slurred?)",
+      "الكلام (هل هو متلعثم؟)"
      ],
      [
-      "T: Time (call 998 at once)",
-      "T: الوقت (الاتصال بالرقم 998 فورًا)"
+      "Time (call 998 at once)",
+      "الوقت (الاتصال بالرقم 998 فورًا)"
      ]
     ]
    },

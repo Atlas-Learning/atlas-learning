@@ -1,0 +1,3758 @@
+{
+ "_note": "Banque de chimie G10–G12, programme du ministère de l'Éducation des Émirats (décision du 2026-12-13). Rédigée par l'IA à partir du dataset GCC (titres d'unités et de leçons du MoE) et de connaissances générales, sans expert humain. Arabe PROVISOIRE : à valider par le linguiste. Toute correction se fait ici, puis scripts/seed_subject.py --subject CHE crée les nouvelles versions.",
+ "subject": {
+  "code": "CHE",
+  "name_en": "Chemistry",
+  "name_ar": "الكيمياء"
+ },
+ "competencies": [
+  {
+   "code": "CHE.G10.ATOM.ELECTRONS",
+   "grade": 10,
+   "term": 1,
+   "level": 2,
+   "domain": "atomic structure",
+   "label_en": "Write electron configurations and link light to energy levels",
+   "label_ar": "كتابة التوزيع الإلكتروني وربط الضوء بمستويات الطاقة",
+   "keywords_ar": [
+    "الإلكترونات في الذرات",
+    "الترتيب الإلكتروني"
+   ]
+  },
+  {
+   "code": "CHE.G10.ATOM.PERIODIC",
+   "grade": 10,
+   "term": 1,
+   "level": 1,
+   "domain": "atomic structure",
+   "label_en": "Classify elements and explain periodic trends",
+   "label_ar": "تصنيف العناصر وتفسير التدرج في خواصها الدورية",
+   "keywords_ar": [
+    "الجدول الدوري والقانون الدوري",
+    "الاتجاهات الدورية",
+    "تصنيف العناصر"
+   ]
+  },
+  {
+   "code": "CHE.G10.BOND.IONIC",
+   "grade": 10,
+   "term": 1,
+   "level": 2,
+   "domain": "bonding",
+   "label_en": "Predict ions and write formulas and names of ionic compounds",
+   "label_ar": "توقع الأيونات وكتابة صيغ المركبات الأيونية وأسمائها",
+   "keywords_ar": [
+    "المركبات الأيونية والفلزات",
+    "تكون الأيون"
+   ]
+  },
+  {
+   "code": "CHE.G10.BOND.COVALENT",
+   "grade": 10,
+   "term": 2,
+   "level": 3,
+   "domain": "bonding",
+   "label_en": "Describe covalent bonds, molecular shapes and polarity",
+   "label_ar": "وصف الروابط التساهمية والأشكال الهندسية للجزيئات وقطبيتها",
+   "keywords_ar": [
+    "الترابط التساهمي",
+    "الشكل الهندسي للجزيئات",
+    "السالبية الكهربائية والقطبية"
+   ]
+  },
+  {
+   "code": "CHE.G10.REACT.REACTIONS",
+   "grade": 10,
+   "term": 2,
+   "level": 2,
+   "domain": "reactions",
+   "label_en": "Classify chemical reactions and balance equations",
+   "label_ar": "تصنيف التفاعلات الكيميائية ووزن معادلاتها",
+   "keywords_ar": [
+    "التفاعلات الكيميائية"
+   ]
+  },
+  {
+   "code": "CHE.G10.STOICH.MOLE",
+   "grade": 10,
+   "term": 3,
+   "level": 2,
+   "domain": "stoichiometry",
+   "label_en": "Use the mole, molar mass and Avogadro's number",
+   "label_ar": "استخدام المول والكتلة المولية وعدد أفوجادرو",
+   "keywords_ar": [
+    "المول"
+   ]
+  },
+  {
+   "code": "CHE.G11.STOICH.STOICHIOMETRY",
+   "grade": 11,
+   "term": 1,
+   "level": 2,
+   "domain": "stoichiometry",
+   "label_en": "Use mole ratios, limiting reactants and percent yield",
+   "label_ar": "استخدام النسب المولية والمادة المحددة للتفاعل ونسبة المردود",
+   "keywords_ar": [
+    "حسابات المعادلات الكيميائية",
+    "حساب كميات المواد"
+   ]
+  },
+  {
+   "code": "CHE.G11.SOL.SOLUTIONS",
+   "grade": 11,
+   "term": 2,
+   "level": 2,
+   "domain": "solutions",
+   "label_en": "Calculate concentration and describe the properties of solutions",
+   "label_ar": "حساب التركيز ووصف خصائص المحاليل",
+   "keywords_ar": [
+    "المخاليط والمحاليل"
+   ]
+  },
+  {
+   "code": "CHE.G11.MATTER.GASES",
+   "grade": 11,
+   "term": 2,
+   "level": 3,
+   "domain": "states of matter",
+   "label_en": "Apply the gas laws and the ideal gas law",
+   "label_ar": "تطبيق قوانين الغازات وقانون الغاز المثالي",
+   "keywords_ar": [
+    "الغازات",
+    "حالات المادة"
+   ]
+  },
+  {
+   "code": "CHE.G11.REDOX.REDOX",
+   "grade": 11,
+   "term": 1,
+   "level": 2,
+   "domain": "redox",
+   "label_en": "Identify oxidation, reduction and oxidation numbers",
+   "label_ar": "تحديد الأكسدة والاختزال وأعداد التأكسد",
+   "keywords_ar": [
+    "تفاعلات الأكسدة والاختزال",
+    "الأكسدة والاختزال"
+   ]
+  },
+  {
+   "code": "CHE.G11.ORG.HYDROCARBONS",
+   "grade": 11,
+   "term": 3,
+   "level": 2,
+   "domain": "organic",
+   "label_en": "Name hydrocarbons and tell alkanes, alkenes and alkynes apart",
+   "label_ar": "تسمية الهيدروكربونات والتمييز بين الألكانات والألكينات والألكاينات",
+   "keywords_ar": [
+    "الهيدروكربونات",
+    "الألكانات",
+    "الألكينات والألكاينات"
+   ]
+  },
+  {
+   "code": "CHE.G11.ORG.FUNCTIONAL_GROUPS",
+   "grade": 11,
+   "term": 3,
+   "level": 3,
+   "domain": "organic",
+   "label_en": "Identify the functional groups of hydrocarbon derivatives",
+   "label_ar": "تمييز المجموعات الوظيفية في مشتقات الهيدروكربونات",
+   "keywords_ar": [
+    "الهيدروكربونات المستبدلة وتفاعلاتها",
+    "مشتقات المركبات الهيدروكربونية وتفاعلاتها",
+    "الكحولات والإيثرات والأمينات",
+    "مركبات الكربونيل"
+   ]
+  },
+  {
+   "code": "CHE.G12.ACID.ACIDS_BASES",
+   "grade": 12,
+   "term": 1,
+   "level": 2,
+   "domain": "acids and bases",
+   "label_en": "Calculate pH and compare acids and bases",
+   "label_ar": "حساب الرقم الهيدروجيني (pH) والمقارنة بين الأحماض والقواعد",
+   "keywords_ar": [
+    "الأحماض والقواعد",
+    "أيونات الهيدروجين والـ PH",
+    "قوة الأحماض والقواعد",
+    "التعادل"
+   ]
+  },
+  {
+   "code": "CHE.G12.EQUIL.EQUILIBRIUM",
+   "grade": 12,
+   "term": 1,
+   "level": 3,
+   "domain": "equilibrium",
+   "label_en": "Write equilibrium expressions and apply Le Chatelier's principle",
+   "label_ar": "كتابة تعبير ثابت الاتزان وتطبيق مبدأ لوشاتلييه",
+   "keywords_ar": [
+    "الاتزان الكيميائي",
+    "العوامل المؤثرة في الاتزان الكيميائي",
+    "حالة الاتزان الديناميكي",
+    "استخدام ثوابت الاتزان"
+   ]
+  },
+  {
+   "code": "CHE.G12.THERMO.ENERGY",
+   "grade": 12,
+   "term": 1,
+   "level": 2,
+   "domain": "thermochemistry",
+   "label_en": "Calculate heat and enthalpy changes of reactions",
+   "label_ar": "حساب الحرارة والتغير في المحتوى الحراري للتفاعلات",
+   "keywords_ar": [
+    "الطاقة والتغييرات الكيميائية",
+    "المعادلات الكيميائية الحرارية",
+    "حساب التغيير في المحتوى الحراري",
+    "تلقائية حدوث التفاعلات"
+   ]
+  },
+  {
+   "code": "CHE.G12.ELECTRO.CELLS",
+   "grade": 12,
+   "term": 2,
+   "level": 3,
+   "domain": "electrochemistry",
+   "label_en": "Describe voltaic cells, batteries and electrolysis",
+   "label_ar": "وصف الخلايا الجلفانية والبطاريات والتحليل الكهربائي",
+   "keywords_ar": [
+    "الكيمياء الكهربائية",
+    "الخلايا الفولتية",
+    "البطاريات",
+    "التحليل الكهربائي"
+   ]
+  },
+  {
+   "code": "CHE.G12.NUCLEAR.NUCLEAR",
+   "grade": 12,
+   "term": 2,
+   "level": 2,
+   "domain": "nuclear",
+   "label_en": "Describe radioactive decay, half-life and nuclear reactions",
+   "label_ar": "وصف الانحلال الإشعاعي وعمر النصف والتفاعلات النووية",
+   "keywords_ar": [
+    "الكيمياء النووية",
+    "الانحلال الإشعاعي",
+    "التفاعلات النووية",
+    "الإشعاع النووي"
+   ]
+  }
+ ],
+ "external_competencies": [
+  "SCI.G6.MAT.ATOMS",
+  "SCI.G5.MAT.MIXTURES",
+  "SCI.G6.MAT.ACIDS_BASES"
+ ],
+ "prerequisites": [
+  {
+   "source": "CHE.G10.ATOM.ELECTRONS",
+   "target": "CHE.G10.ATOM.PERIODIC",
+   "type": "HARD"
+  },
+  {
+   "source": "CHE.G10.ATOM.PERIODIC",
+   "target": "CHE.G10.BOND.IONIC",
+   "type": "HARD"
+  },
+  {
+   "source": "CHE.G10.ATOM.PERIODIC",
+   "target": "CHE.G10.BOND.COVALENT",
+   "type": "HARD"
+  },
+  {
+   "source": "CHE.G10.BOND.IONIC",
+   "target": "CHE.G10.REACT.REACTIONS",
+   "type": "HARD"
+  },
+  {
+   "source": "CHE.G10.BOND.COVALENT",
+   "target": "CHE.G10.REACT.REACTIONS",
+   "type": "SOFT"
+  },
+  {
+   "source": "CHE.G10.REACT.REACTIONS",
+   "target": "CHE.G10.STOICH.MOLE",
+   "type": "SOFT"
+  },
+  {
+   "source": "CHE.G10.BOND.IONIC",
+   "target": "CHE.G10.STOICH.MOLE",
+   "type": "SOFT"
+  },
+  {
+   "source": "CHE.G10.STOICH.MOLE",
+   "target": "CHE.G11.STOICH.STOICHIOMETRY",
+   "type": "HARD"
+  },
+  {
+   "source": "CHE.G10.REACT.REACTIONS",
+   "target": "CHE.G11.STOICH.STOICHIOMETRY",
+   "type": "HARD"
+  },
+  {
+   "source": "CHE.G10.STOICH.MOLE",
+   "target": "CHE.G11.SOL.SOLUTIONS",
+   "type": "HARD"
+  },
+  {
+   "source": "CHE.G10.STOICH.MOLE",
+   "target": "CHE.G11.MATTER.GASES",
+   "type": "HARD"
+  },
+  {
+   "source": "CHE.G10.BOND.IONIC",
+   "target": "CHE.G11.REDOX.REDOX",
+   "type": "HARD"
+  },
+  {
+   "source": "CHE.G10.REACT.REACTIONS",
+   "target": "CHE.G11.REDOX.REDOX",
+   "type": "SOFT"
+  },
+  {
+   "source": "CHE.G10.BOND.COVALENT",
+   "target": "CHE.G11.ORG.HYDROCARBONS",
+   "type": "HARD"
+  },
+  {
+   "source": "CHE.G11.ORG.HYDROCARBONS",
+   "target": "CHE.G11.ORG.FUNCTIONAL_GROUPS",
+   "type": "HARD"
+  },
+  {
+   "source": "CHE.G11.SOL.SOLUTIONS",
+   "target": "CHE.G12.ACID.ACIDS_BASES",
+   "type": "HARD"
+  },
+  {
+   "source": "CHE.G11.STOICH.STOICHIOMETRY",
+   "target": "CHE.G12.EQUIL.EQUILIBRIUM",
+   "type": "SOFT"
+  },
+  {
+   "source": "CHE.G11.MATTER.GASES",
+   "target": "CHE.G12.EQUIL.EQUILIBRIUM",
+   "type": "SOFT"
+  },
+  {
+   "source": "CHE.G12.EQUIL.EQUILIBRIUM",
+   "target": "CHE.G12.ACID.ACIDS_BASES",
+   "type": "SOFT"
+  },
+  {
+   "source": "CHE.G11.STOICH.STOICHIOMETRY",
+   "target": "CHE.G12.THERMO.ENERGY",
+   "type": "SOFT"
+  },
+  {
+   "source": "CHE.G11.REDOX.REDOX",
+   "target": "CHE.G12.ELECTRO.CELLS",
+   "type": "HARD"
+  },
+  {
+   "source": "CHE.G10.ATOM.ELECTRONS",
+   "target": "CHE.G12.NUCLEAR.NUCLEAR",
+   "type": "SOFT"
+  },
+  {
+   "source": "SCI.G6.MAT.ATOMS",
+   "target": "CHE.G10.ATOM.ELECTRONS",
+   "type": "SOFT"
+  },
+  {
+   "source": "SCI.G5.MAT.MIXTURES",
+   "target": "CHE.G11.SOL.SOLUTIONS",
+   "type": "SOFT"
+  },
+  {
+   "source": "SCI.G6.MAT.ACIDS_BASES",
+   "target": "CHE.G12.ACID.ACIDS_BASES",
+   "type": "SOFT"
+  }
+ ],
+ "templates": {
+  "CHE.G10.ATOM.ELECTRONS": [
+   {
+    "kind": "order",
+    "stem": [
+     "Following the aufbau principle, which sublevel fills right after {item}?",
+     "وفق مبدأ أوفباو، ما المستوى الفرعي الذي يُملأ مباشرة بعد {item}؟"
+    ],
+    "sequence": [
+     [
+      "1s",
+      "1s"
+     ],
+     [
+      "2s",
+      "2s"
+     ],
+     [
+      "2p",
+      "2p"
+     ],
+     [
+      "3s",
+      "3s"
+     ],
+     [
+      "3p",
+      "3p"
+     ],
+     [
+      "4s",
+      "4s"
+     ],
+     [
+      "3d",
+      "3d"
+     ],
+     [
+      "4p",
+      "4p"
+     ]
+    ]
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "What is the electron configuration of sodium (Z = 11)?",
+       "ما التوزيع الإلكتروني لذرة الصوديوم (Z = 11)؟"
+      ],
+      "a": [
+       "1s² 2s² 2p⁶ 3s¹",
+       "1s² 2s² 2p⁶ 3s¹"
+      ],
+      "wrong": [
+       [
+        "1s² 2s² 2p⁶ 3p¹",
+        "1s² 2s² 2p⁶ 3p¹"
+       ],
+       [
+        "1s² 2s² 2p⁷",
+        "1s² 2s² 2p⁷"
+       ],
+       [
+        "1s² 2s² 2p⁵ 3s²",
+        "1s² 2s² 2p⁵ 3s²"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the maximum number of electrons in a p sublevel?",
+       "ما أقصى عدد من الإلكترونات يتسع له المستوى الفرعي p؟"
+      ],
+      "a": [
+       "6",
+       "6"
+      ],
+      "wrong": [
+       [
+        "2",
+        "2"
+       ],
+       [
+        "10",
+        "10"
+       ],
+       [
+        "14",
+        "14"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How many valence electrons does an oxygen atom (Z = 8) have?",
+       "كم إلكترون تكافؤ في ذرة الأكسجين (Z = 8)؟"
+      ],
+      "a": [
+       "6",
+       "6"
+      ],
+      "wrong": [
+       [
+        "8",
+        "8"
+       ],
+       [
+        "2",
+        "2"
+       ],
+       [
+        "4",
+        "4"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which rule says that electrons occupy each orbital of a sublevel singly before any orbital takes a second electron?",
+       "أي قاعدة تنص على أن الإلكترونات تشغل أفلاك المستوى الفرعي فرادى قبل أن يستقبل أي فلك إلكترونًا ثانيًا؟"
+      ],
+      "a": [
+       "Hund's rule",
+       "قاعدة هوند"
+      ],
+      "wrong": [
+       [
+        "the Pauli exclusion principle",
+        "مبدأ باولي للاستبعاد"
+       ],
+       [
+        "the aufbau principle",
+        "مبدأ أوفباو"
+       ],
+       [
+        "the Heisenberg uncertainty principle",
+        "مبدأ عدم التأكد لهايزنبرغ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "An atom gives off light when one of its electrons…",
+       "تُطلق الذرة ضوءًا عندما ينتقل أحد إلكتروناتها…"
+      ],
+      "a": [
+       "drops from a higher energy level to a lower one",
+       "من مستوى طاقة أعلى إلى مستوى طاقة أدنى"
+      ],
+      "wrong": [
+       [
+        "jumps from a lower energy level to a higher one",
+        "من مستوى طاقة أدنى إلى مستوى طاقة أعلى"
+       ],
+       [
+        "moves into the nucleus",
+        "إلى داخل النواة"
+       ],
+       [
+        "stays in the same energy level",
+        "داخل مستوى الطاقة نفسه دون تغيير"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "CHE.G10.ATOM.PERIODIC": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which of these elements is {category}?",
+     "أيٌّ من العناصر الآتية من {category}؟"
+    ],
+    "per_group": 2,
+    "groups": {
+     "alkali": {
+      "label": [
+       "an alkali metal",
+       "الفلزات القلوية"
+      ],
+      "members": [
+       [
+        "lithium",
+        "الليثيوم"
+       ],
+       [
+        "sodium",
+        "الصوديوم"
+       ],
+       [
+        "potassium",
+        "البوتاسيوم"
+       ],
+       [
+        "rubidium",
+        "الروبيديوم"
+       ]
+      ]
+     },
+     "halogen": {
+      "label": [
+       "a halogen",
+       "الهالوجينات"
+      ],
+      "members": [
+       [
+        "chlorine",
+        "الكلور"
+       ],
+       [
+        "fluorine",
+        "الفلور"
+       ],
+       [
+        "bromine",
+        "البروم"
+       ],
+       [
+        "iodine",
+        "اليود"
+       ]
+      ]
+     },
+     "noble": {
+      "label": [
+       "a noble gas",
+       "الغازات النبيلة"
+      ],
+      "members": [
+       [
+        "neon",
+        "النيون"
+       ],
+       [
+        "argon",
+        "الأرجون"
+       ],
+       [
+        "helium",
+        "الهيليوم"
+       ],
+       [
+        "krypton",
+        "الكريبتون"
+       ]
+      ]
+     }
+    }
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "The modern periodic table arranges elements in order of increasing…",
+       "يُرتّب الجدول الدوري الحديث العناصر حسب الزيادة في…"
+      ],
+      "a": [
+       "atomic number",
+       "العدد الذري"
+      ],
+      "wrong": [
+       [
+        "atomic mass",
+        "الكتلة الذرية"
+       ],
+       [
+        "number of neutrons",
+        "عدد النيوترونات"
+       ],
+       [
+        "density",
+        "الكثافة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Moving left to right across a period, atomic radius generally…",
+       "بالانتقال من اليسار إلى اليمين عبر الدورة، فإن نصف القطر الذري بوجه عام…"
+      ],
+      "a": [
+       "decreases",
+       "يقل"
+      ],
+      "wrong": [
+       [
+        "increases",
+        "يزداد"
+       ],
+       [
+        "stays the same",
+        "يبقى ثابتًا"
+       ],
+       [
+        "doubles",
+        "يتضاعف"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Moving down a group, the first ionisation energy generally…",
+       "بالانتقال إلى أسفل المجموعة، فإن طاقة التأين الأولى بوجه عام…"
+      ],
+      "a": [
+       "decreases",
+       "تقل"
+      ],
+      "wrong": [
+       [
+        "increases",
+        "تزداد"
+       ],
+       [
+        "stays the same",
+        "تبقى ثابتة"
+       ],
+       [
+        "becomes zero",
+        "تصبح صفرًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which element has the highest electronegativity?",
+       "أي العناصر الآتية له أعلى سالبية كهربائية؟"
+      ],
+      "a": [
+       "fluorine",
+       "الفلور"
+      ],
+      "wrong": [
+       [
+        "caesium",
+        "السيزيوم"
+       ],
+       [
+        "sodium",
+        "الصوديوم"
+       ],
+       [
+        "iodine",
+        "اليود"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Elements in the same group of the periodic table have the same number of…",
+       "العناصر في المجموعة نفسها من الجدول الدوري لها العدد نفسه من…"
+      ],
+      "a": [
+       "valence electrons",
+       "إلكترونات التكافؤ"
+      ],
+      "wrong": [
+       [
+        "neutrons",
+        "النيوترونات"
+       ],
+       [
+        "protons",
+        "البروتونات"
+       ],
+       [
+        "occupied energy levels",
+        "مستويات الطاقة المشغولة"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "CHE.G10.BOND.IONIC": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "What is the formula of the compound formed by magnesium and chlorine?",
+       "ما صيغة المركب الناتج من اتحاد المغنيسيوم والكلور؟"
+      ],
+      "a": [
+       "MgCl₂",
+       "MgCl₂"
+      ],
+      "wrong": [
+       [
+        "MgCl",
+        "MgCl"
+       ],
+       [
+        "Mg₂Cl",
+        "Mg₂Cl"
+       ],
+       [
+        "Mg₂Cl₃",
+        "Mg₂Cl₃"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the formula of aluminium oxide?",
+       "ما صيغة أكسيد الألومنيوم؟"
+      ],
+      "a": [
+       "Al₂O₃",
+       "Al₂O₃"
+      ],
+      "wrong": [
+       [
+        "AlO",
+        "AlO"
+       ],
+       [
+        "Al₃O₂",
+        "Al₃O₂"
+       ],
+       [
+        "AlO₃",
+        "AlO₃"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which ion does a calcium atom usually form?",
+       "ما الأيون الذي تكوّنه ذرة الكالسيوم عادةً؟"
+      ],
+      "a": [
+       "Ca²⁺",
+       "Ca²⁺"
+      ],
+      "wrong": [
+       [
+        "Ca²⁻",
+        "Ca²⁻"
+       ],
+       [
+        "Ca⁺",
+        "Ca⁺"
+       ],
+       [
+        "Ca³⁺",
+        "Ca³⁺"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which ion does a sulfur atom usually form in ionic compounds?",
+       "ما الأيون الذي تكوّنه ذرة الكبريت عادةً في المركبات الأيونية؟"
+      ],
+      "a": [
+       "S²⁻",
+       "S²⁻"
+      ],
+      "wrong": [
+       [
+        "S²⁺",
+        "S²⁺"
+       ],
+       [
+        "S⁻",
+        "S⁻"
+       ],
+       [
+        "S⁶⁺",
+        "S⁶⁺"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the name of Na₂SO₄?",
+       "ما اسم المركب Na₂SO₄؟"
+      ],
+      "a": [
+       "sodium sulfate",
+       "كبريتات الصوديوم"
+      ],
+      "wrong": [
+       [
+        "sodium sulfite",
+        "كبريتيت الصوديوم"
+       ],
+       [
+        "sodium sulfide",
+        "كبريتيد الصوديوم"
+       ],
+       [
+        "sodium hydrogen sulfate",
+        "كبريتات الصوديوم الهيدروجينية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the name of FeCl₃?",
+       "ما اسم المركب FeCl₃؟"
+      ],
+      "a": [
+       "iron(III) chloride",
+       "كلوريد الحديد (III)"
+      ],
+      "wrong": [
+       [
+        "iron(II) chloride",
+        "كلوريد الحديد (II)"
+       ],
+       [
+        "iron(III) chlorate",
+        "كلورات الحديد (III)"
+       ],
+       [
+        "iron(I) chloride",
+        "كلوريد الحديد (I)"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Ionic compounds conduct electricity…",
+       "توصل المركبات الأيونية التيار الكهربائي…"
+      ],
+      "a": [
+       "when molten or dissolved in water",
+       "عندما تكون منصهرة أو مذابة في الماء"
+      ],
+      "wrong": [
+       [
+        "as solid crystals",
+        "وهي بلورات صلبة"
+       ],
+       [
+        "never, in any state",
+        "أبدًا وفي أي حالة"
+       ],
+       [
+        "only as gases",
+        "وهي غازات فقط"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Metallic bonding is best described as…",
+       "أفضل وصف للرابطة الفلزية هو…"
+      ],
+      "a": [
+       "positive metal ions in a sea of delocalised electrons",
+       "أيونات فلزية موجبة في بحر من الإلكترونات الحرة"
+      ],
+      "wrong": [
+       [
+        "a shared pair of electrons between two atoms",
+        "زوج إلكترونات مشترك بين ذرتين"
+       ],
+       [
+        "electrons transferred from a metal to a nonmetal",
+        "إلكترونات منتقلة من فلز إلى لافلز"
+       ],
+       [
+        "weak attractions between neutral molecules",
+        "قوى تجاذب ضعيفة بين جزيئات متعادلة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "An ionic bond usually forms between…",
+       "تتكوّن الرابطة الأيونية عادةً بين…"
+      ],
+      "a": [
+       "a metal and a nonmetal, by electron transfer",
+       "فلز ولافلز بانتقال الإلكترونات"
+      ],
+      "wrong": [
+       [
+        "two nonmetals, by sharing electrons",
+        "لافلزين بالمشاركة في الإلكترونات"
+       ],
+       [
+        "two noble gas atoms",
+        "ذرتين من الغازات النبيلة"
+       ],
+       [
+        "metal atoms sharing a sea of electrons",
+        "ذرات فلزية تتشارك بحرًا من الإلكترونات"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "CHE.G10.BOND.COVALENT": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "According to VSEPR theory, what is the shape of a methane molecule (CH₄)?",
+       "وفق نظرية تنافر أزواج إلكترونات التكافؤ (VSEPR)، ما الشكل الهندسي لجزيء الميثان (CH₄)؟"
+      ],
+      "a": [
+       "tetrahedral",
+       "رباعي الأوجه"
+      ],
+      "wrong": [
+       [
+        "trigonal planar",
+        "مثلث مستوٍ"
+       ],
+       [
+        "linear",
+        "خطي"
+       ],
+       [
+        "bent",
+        "منحنٍ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the shape of a carbon dioxide molecule (CO₂)?",
+       "ما الشكل الهندسي لجزيء ثاني أكسيد الكربون (CO₂)؟"
+      ],
+      "a": [
+       "linear",
+       "خطي"
+      ],
+      "wrong": [
+       [
+        "bent",
+        "منحنٍ"
+       ],
+       [
+        "tetrahedral",
+        "رباعي الأوجه"
+       ],
+       [
+        "trigonal pyramidal",
+        "هرمي ثلاثي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the shape of a water molecule (H₂O)?",
+       "ما الشكل الهندسي لجزيء الماء (H₂O)؟"
+      ],
+      "a": [
+       "bent",
+       "منحنٍ"
+      ],
+      "wrong": [
+       [
+        "linear",
+        "خطي"
+       ],
+       [
+        "trigonal planar",
+        "مثلث مستوٍ"
+       ],
+       [
+        "octahedral",
+        "ثماني الأوجه"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the shape of an ammonia molecule (NH₃)?",
+       "ما الشكل الهندسي لجزيء الأمونيا (NH₃)؟"
+      ],
+      "a": [
+       "trigonal pyramidal",
+       "هرمي ثلاثي"
+      ],
+      "wrong": [
+       [
+        "trigonal planar",
+        "مثلث مستوٍ"
+       ],
+       [
+        "linear",
+        "خطي"
+       ],
+       [
+        "bent",
+        "منحنٍ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the H–C–H bond angle in methane (CH₄)?",
+       "ما مقدار زاوية الرابطة H–C–H في جزيء الميثان (CH₄)؟"
+      ],
+      "a": [
+       "109.5°",
+       "109.5°"
+      ],
+      "wrong": [
+       [
+        "90°",
+        "90°"
+       ],
+       [
+        "120°",
+        "120°"
+       ],
+       [
+        "180°",
+        "180°"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How many shared pairs of electrons make up the triple bond in N₂?",
+       "كم زوجًا من الإلكترونات المشتركة تكوّن الرابطة الثلاثية في جزيء N₂؟"
+      ],
+      "a": [
+       "3",
+       "3"
+      ],
+      "wrong": [
+       [
+        "1",
+        "1"
+       ],
+       [
+        "2",
+        "2"
+       ],
+       [
+        "6",
+        "6"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which of these molecules is polar?",
+       "أيٌّ من الجزيئات الآتية قطبي؟"
+      ],
+      "a": [
+       "H₂O",
+       "H₂O"
+      ],
+      "wrong": [
+       [
+        "CO₂",
+        "CO₂"
+       ],
+       [
+        "CH₄",
+        "CH₄"
+       ],
+       [
+        "N₂",
+        "N₂"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the name of N₂O₄?",
+       "ما اسم المركب N₂O₄؟"
+      ],
+      "a": [
+       "dinitrogen tetroxide",
+       "رباعي أكسيد ثنائي النيتروجين"
+      ],
+      "wrong": [
+       [
+        "nitrogen oxide",
+        "أكسيد النيتروجين"
+       ],
+       [
+        "dinitrogen pentoxide",
+        "خماسي أكسيد ثنائي النيتروجين"
+       ],
+       [
+        "tetranitrogen dioxide",
+        "ثنائي أكسيد رباعي النيتروجين"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A bond between two atoms whose electronegativity difference is greater than 1.7 is mostly…",
+       "الرابطة بين ذرتين يزيد فرق السالبية الكهربائية بينهما على 1.7 تكون في الغالب…"
+      ],
+      "a": [
+       "ionic",
+       "أيونية"
+      ],
+      "wrong": [
+       [
+        "nonpolar covalent",
+        "تساهمية غير قطبية"
+       ],
+       [
+        "polar covalent",
+        "تساهمية قطبية"
+       ],
+       [
+        "metallic",
+        "فلزية"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "CHE.G10.REACT.REACTIONS": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which of these reactions is {category}?",
+     "أيٌّ من التفاعلات الآتية {category}؟"
+    ],
+    "per_group": 2,
+    "groups": {
+     "synthesis": {
+      "label": [
+       "a synthesis reaction",
+       "تفاعل تكوين"
+      ],
+      "members": [
+       [
+        "N₂ + 3H₂ → 2NH₃",
+        "N₂ + 3H₂ → 2NH₃"
+       ],
+       [
+        "CaO + H₂O → Ca(OH)₂",
+        "CaO + H₂O → Ca(OH)₂"
+       ],
+       [
+        "2Na + Cl₂ → 2NaCl",
+        "2Na + Cl₂ → 2NaCl"
+       ]
+      ]
+     },
+     "decomposition": {
+      "label": [
+       "a decomposition reaction",
+       "تفاعل تفكك"
+      ],
+      "members": [
+       [
+        "2H₂O₂ → 2H₂O + O₂",
+        "2H₂O₂ → 2H₂O + O₂"
+       ],
+       [
+        "CaCO₃ → CaO + CO₂",
+        "CaCO₃ → CaO + CO₂"
+       ],
+       [
+        "2KClO₃ → 2KCl + 3O₂",
+        "2KClO₃ → 2KCl + 3O₂"
+       ]
+      ]
+     },
+     "single": {
+      "label": [
+       "a single-replacement reaction",
+       "تفاعل إحلال بسيط"
+      ],
+      "members": [
+       [
+        "Zn + 2HCl → ZnCl₂ + H₂",
+        "Zn + 2HCl → ZnCl₂ + H₂"
+       ],
+       [
+        "Fe + CuSO₄ → FeSO₄ + Cu",
+        "Fe + CuSO₄ → FeSO₄ + Cu"
+       ],
+       [
+        "Cl₂ + 2NaBr → 2NaCl + Br₂",
+        "Cl₂ + 2NaBr → 2NaCl + Br₂"
+       ]
+      ]
+     },
+     "double": {
+      "label": [
+       "a double-replacement reaction",
+       "تفاعل إحلال مزدوج"
+      ],
+      "members": [
+       [
+        "AgNO₃ + NaCl → AgCl + NaNO₃",
+        "AgNO₃ + NaCl → AgCl + NaNO₃"
+       ],
+       [
+        "BaCl₂ + Na₂SO₄ → BaSO₄ + 2NaCl",
+        "BaCl₂ + Na₂SO₄ → BaSO₄ + 2NaCl"
+       ],
+       [
+        "Pb(NO₃)₂ + 2KI → PbI₂ + 2KNO₃",
+        "Pb(NO₃)₂ + 2KI → PbI₂ + 2KNO₃"
+       ]
+      ]
+     },
+     "combustion": {
+      "label": [
+       "a combustion reaction",
+       "تفاعل احتراق"
+      ],
+      "members": [
+       [
+        "CH₄ + 2O₂ → CO₂ + 2H₂O",
+        "CH₄ + 2O₂ → CO₂ + 2H₂O"
+       ],
+       [
+        "C₃H₈ + 5O₂ → 3CO₂ + 4H₂O",
+        "C₃H₈ + 5O₂ → 3CO₂ + 4H₂O"
+       ],
+       [
+        "C₂H₅OH + 3O₂ → 2CO₂ + 3H₂O",
+        "C₂H₅OH + 3O₂ → 2CO₂ + 3H₂O"
+       ]
+      ]
+     }
+    }
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Which coefficients balance the equation _Al + _O₂ → _Al₂O₃?",
+       "ما المعاملات التي تجعل المعادلة _Al + _O₂ → _Al₂O₃ موزونة؟"
+      ],
+      "a": [
+       "4, 3, 2",
+       "4, 3, 2"
+      ],
+      "wrong": [
+       [
+        "2, 3, 1",
+        "2, 3, 1"
+       ],
+       [
+        "4, 3, 1",
+        "4, 3, 1"
+       ],
+       [
+        "2, 1, 1",
+        "2, 1, 1"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which law is the reason chemical equations must be balanced?",
+       "ما القانون الذي يوجب وزن المعادلات الكيميائية؟"
+      ],
+      "a": [
+       "the law of conservation of mass",
+       "قانون حفظ الكتلة"
+      ],
+      "wrong": [
+       [
+        "Boyle's law",
+        "قانون بويل"
+       ],
+       [
+        "Charles's law",
+        "قانون شارل"
+       ],
+       [
+        "Avogadro's law",
+        "قانون أفوجادرو"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "CHE.G10.STOICH.MOLE": [
+   {
+    "kind": "calc",
+    "fn": "molar_mass",
+    "n": 6
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "How many particles are there in 1 mol of a substance?",
+       "كم جسيمًا يوجد في 1 مول من أي مادة؟"
+      ],
+      "a": [
+       "6.02 × 10²³",
+       "6.02 × 10²³"
+      ],
+      "wrong": [
+       [
+        "6.02 × 10²²",
+        "6.02 × 10²²"
+       ],
+       [
+        "3.01 × 10²³",
+        "3.01 × 10²³"
+       ],
+       [
+        "1.66 × 10⁻²⁴",
+        "1.66 × 10⁻²⁴"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How many moles are there in 36 g of water? (H₂O = 18 g/mol)",
+       "كم مولًا يوجد في 36 غ من الماء؟ (H₂O = 18 غ/مول)"
+      ],
+      "a": [
+       "2 mol",
+       "2 مول"
+      ],
+      "wrong": [
+       [
+        "0.5 mol",
+        "0.5 مول"
+       ],
+       [
+        "648 mol",
+        "648 مول"
+       ],
+       [
+        "18 mol",
+        "18 مول"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the mass of 0.5 mol of carbon dioxide? (CO₂ = 44 g/mol)",
+       "ما كتلة 0.5 مول من ثاني أكسيد الكربون؟ (CO₂ = 44 غ/مول)"
+      ],
+      "a": [
+       "22 g",
+       "22 غ"
+      ],
+      "wrong": [
+       [
+        "88 g",
+        "88 غ"
+       ],
+       [
+        "44.5 g",
+        "44.5 غ"
+       ],
+       [
+        "11 g",
+        "11 غ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How many molecules are there in 2 mol of oxygen gas (O₂)?",
+       "كم جزيئًا يوجد في 2 مول من غاز الأكسجين (O₂)؟"
+      ],
+      "a": [
+       "1.20 × 10²⁴",
+       "1.20 × 10²⁴"
+      ],
+      "wrong": [
+       [
+        "6.02 × 10²³",
+        "6.02 × 10²³"
+       ],
+       [
+        "3.01 × 10²³",
+        "3.01 × 10²³"
+       ],
+       [
+        "1.20 × 10²³",
+        "1.20 × 10²³"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the percent by mass of oxygen in water? (H = 1, O = 16)",
+       "ما النسبة المئوية بالكتلة للأكسجين في الماء؟ (H = 1، O = 16)"
+      ],
+      "a": [
+       "88.9 %",
+       "88.9 %"
+      ],
+      "wrong": [
+       [
+        "11.1 %",
+        "11.1 %"
+       ],
+       [
+        "50 %",
+        "50 %"
+       ],
+       [
+        "66.7 %",
+        "66.7 %"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the empirical formula of glucose, C₆H₁₂O₆?",
+       "ما الصيغة الأولية للجلوكوز C₆H₁₂O₆؟"
+      ],
+      "a": [
+       "CH₂O",
+       "CH₂O"
+      ],
+      "wrong": [
+       [
+        "C₂H₄O₂",
+        "C₂H₄O₂"
+       ],
+       [
+        "C₆H₁₂O₆",
+        "C₆H₁₂O₆"
+       ],
+       [
+        "CHO",
+        "CHO"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "CHE.G11.STOICH.STOICHIOMETRY": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "In the reaction 2H₂ + O₂ → 2H₂O, what is the mole ratio of H₂ to O₂?",
+       "في التفاعل 2H₂ + O₂ → 2H₂O، ما النسبة المولية بين H₂ وO₂؟"
+      ],
+      "a": [
+       "2 : 1",
+       "2 : 1"
+      ],
+      "wrong": [
+       [
+        "1 : 2",
+        "1 : 2"
+       ],
+       [
+        "1 : 1",
+        "1 : 1"
+       ],
+       [
+        "3 : 1",
+        "3 : 1"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In 2H₂ + O₂ → 2H₂O, how many moles of water form from 4 mol of H₂ with excess oxygen?",
+       "في التفاعل 2H₂ + O₂ → 2H₂O، كم مولًا من الماء يتكوّن من 4 مول من H₂ مع وفرة من الأكسجين؟"
+      ],
+      "a": [
+       "4 mol",
+       "4 مول"
+      ],
+      "wrong": [
+       [
+        "2 mol",
+        "2 مول"
+       ],
+       [
+        "8 mol",
+        "8 مول"
+       ],
+       [
+        "6 mol",
+        "6 مول"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In N₂ + 3H₂ → 2NH₃, how many moles of NH₃ form from 3 mol of N₂ with excess hydrogen?",
+       "في التفاعل N₂ + 3H₂ → 2NH₃، كم مولًا من NH₃ يتكوّن من 3 مول من N₂ مع وفرة من الهيدروجين؟"
+      ],
+      "a": [
+       "6 mol",
+       "6 مول"
+      ],
+      "wrong": [
+       [
+        "3 mol",
+        "3 مول"
+       ],
+       [
+        "2 mol",
+        "2 مول"
+       ],
+       [
+        "9 mol",
+        "9 مول"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In N₂ + 3H₂ → 2NH₃, how many moles of H₂ are needed to react completely with 2 mol of N₂?",
+       "في التفاعل N₂ + 3H₂ → 2NH₃، كم مولًا من H₂ يلزم للتفاعل كليًا مع 2 مول من N₂؟"
+      ],
+      "a": [
+       "6 mol",
+       "6 مول"
+      ],
+      "wrong": [
+       [
+        "2 mol",
+        "2 مول"
+       ],
+       [
+        "3 mol",
+        "3 مول"
+       ],
+       [
+        "4 mol",
+        "4 مول"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "2 mol of H₂ react with 2 mol of O₂ (2H₂ + O₂ → 2H₂O). Which substance is the limiting reactant?",
+       "يتفاعل 2 مول من H₂ مع 2 مول من O₂ (2H₂ + O₂ → 2H₂O). ما المادة المحددة للتفاعل؟"
+      ],
+      "a": [
+       "H₂ (hydrogen)",
+       "H₂ (الهيدروجين)"
+      ],
+      "wrong": [
+       [
+        "O₂ (oxygen)",
+        "O₂ (الأكسجين)"
+       ],
+       [
+        "H₂O (water)",
+        "H₂O (الماء)"
+       ],
+       [
+        "both reactants run out together",
+        "تنفد المادتان المتفاعلتان معًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A reaction has a theoretical yield of 20 g but produces 15 g. What is the percent yield?",
+       "المردود النظري لتفاعل 20 غ لكنه أنتج 15 غ. ما نسبة المردود المئوية؟"
+      ],
+      "a": [
+       "75 %",
+       "75 %"
+      ],
+      "wrong": [
+       [
+        "133 %",
+        "133 %"
+       ],
+       [
+        "25 %",
+        "25 %"
+       ],
+       [
+        "5 %",
+        "5 %"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What mass of water forms from 4 g of H₂ with excess oxygen? (2H₂ + O₂ → 2H₂O; H₂ = 2 g/mol, H₂O = 18 g/mol)",
+       "ما كتلة الماء الناتجة من 4 غ من H₂ مع وفرة من الأكسجين؟ (2H₂ + O₂ → 2H₂O؛ H₂ = 2 غ/مول، H₂O = 18 غ/مول)"
+      ],
+      "a": [
+       "36 g",
+       "36 غ"
+      ],
+      "wrong": [
+       [
+        "18 g",
+        "18 غ"
+       ],
+       [
+        "72 g",
+        "72 غ"
+       ],
+       [
+        "4 g",
+        "4 غ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What mass of CO₂ forms when 100 g of CaCO₃ decomposes? (CaCO₃ → CaO + CO₂; CaCO₃ = 100 g/mol, CO₂ = 44 g/mol)",
+       "ما كتلة CO₂ الناتجة من تفكك 100 غ من CaCO₃؟ (CaCO₃ → CaO + CO₂؛ CaCO₃ = 100 غ/مول، CO₂ = 44 غ/مول)"
+      ],
+      "a": [
+       "44 g",
+       "44 غ"
+      ],
+      "wrong": [
+       [
+        "56 g",
+        "56 غ"
+       ],
+       [
+        "100 g",
+        "100 غ"
+       ],
+       [
+        "22 g",
+        "22 غ"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "CHE.G11.SOL.SOLUTIONS": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "2 mol of NaCl are dissolved to make 4 L of solution. What is the molarity?",
+       "أُذيب 2 مول من NaCl لتحضير 4 لتر من المحلول. ما المولارية؟"
+      ],
+      "a": [
+       "0.5 mol/L",
+       "0.5 مول/لتر"
+      ],
+      "wrong": [
+       [
+        "8 mol/L",
+        "8 مول/لتر"
+       ],
+       [
+        "2 mol/L",
+        "2 مول/لتر"
+       ],
+       [
+        "6 mol/L",
+        "6 مول/لتر"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How many moles of solute are in 0.25 L of a 2 mol/L solution?",
+       "كم مولًا من المذاب يوجد في 0.25 لتر من محلول تركيزه 2 مول/لتر؟"
+      ],
+      "a": [
+       "0.5 mol",
+       "0.5 مول"
+      ],
+      "wrong": [
+       [
+        "8 mol",
+        "8 مول"
+       ],
+       [
+        "0.125 mol",
+        "0.125 مول"
+       ],
+       [
+        "2.25 mol",
+        "2.25 مول"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "100 mL of a 6 mol/L solution is diluted to 300 mL. What is the new concentration?",
+       "خُفّف 100 مل من محلول تركيزه 6 مول/لتر إلى 300 مل. ما التركيز الجديد؟"
+      ],
+      "a": [
+       "2 mol/L",
+       "2 مول/لتر"
+      ],
+      "wrong": [
+       [
+        "18 mol/L",
+        "18 مول/لتر"
+       ],
+       [
+        "3 mol/L",
+        "3 مول/لتر"
+       ],
+       [
+        "0.5 mol/L",
+        "0.5 مول/لتر"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "20 g of sugar is dissolved in 80 g of water. What is the percent by mass of sugar?",
+       "أُذيب 20 غ من السكر في 80 غ من الماء. ما النسبة المئوية بالكتلة للسكر؟"
+      ],
+      "a": [
+       "20 %",
+       "20 %"
+      ],
+      "wrong": [
+       [
+        "25 %",
+        "25 %"
+       ],
+       [
+        "80 %",
+        "80 %"
+       ],
+       [
+        "16 %",
+        "16 %"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "For most solid solutes, solubility in water as temperature rises…",
+       "لمعظم المواد الصلبة المذابة، عند ارتفاع درجة الحرارة فإن ذوبانيتها في الماء…"
+      ],
+      "a": [
+       "increases",
+       "تزداد"
+      ],
+      "wrong": [
+       [
+        "decreases",
+        "تقل"
+       ],
+       [
+        "stays the same",
+        "تبقى ثابتة"
+       ],
+       [
+        "becomes zero",
+        "تصبح صفرًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The solubility of a gas in a liquid increases when…",
+       "تزداد ذوبانية غاز في سائل عندما…"
+      ],
+      "a": [
+       "the pressure of the gas above the liquid increases",
+       "يزداد ضغط الغاز فوق السائل"
+      ],
+      "wrong": [
+       [
+        "the temperature of the liquid increases",
+        "ترتفع درجة حرارة السائل"
+       ],
+       [
+        "the pressure of the gas above the liquid decreases",
+        "يقل ضغط الغاز فوق السائل"
+       ],
+       [
+        "the container is left open",
+        "يُترك الوعاء مفتوحًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Dissolving salt in water makes the water's…",
+       "إذابة الملح في الماء تجعل…"
+      ],
+      "a": [
+       "boiling point rise and freezing point fall",
+       "درجة غليانه ترتفع ودرجة تجمده تنخفض"
+      ],
+      "wrong": [
+       [
+        "boiling point fall and freezing point rise",
+        "درجة غليانه تنخفض ودرجة تجمده ترتفع"
+       ],
+       [
+        "boiling and freezing points both rise",
+        "درجتي غليانه وتجمده ترتفعان معًا"
+       ],
+       [
+        "boiling and freezing points stay the same",
+        "درجتي غليانه وتجمده دون تغيير"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A mixture whose particles scatter a light beam (Tyndall effect) but do not settle out is…",
+       "مخلوط تشتت جسيماته حزمة الضوء (ظاهرة تندال) لكنها لا تترسب هو…"
+      ],
+      "a": [
+       "a colloid",
+       "مخلوط غروي"
+      ],
+      "wrong": [
+       [
+        "a true solution",
+        "محلول حقيقي"
+       ],
+       [
+        "a suspension",
+        "مخلوط معلّق"
+       ],
+       [
+        "a pure compound",
+        "مركب نقي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which substance dissolves best in water, a polar solvent?",
+       "أي مادة تذوب بصورة أفضل في الماء، وهو مذيب قطبي؟"
+      ],
+      "a": [
+       "sodium chloride",
+       "كلوريد الصوديوم"
+      ],
+      "wrong": [
+       [
+        "cooking oil",
+        "زيت الطهي"
+       ],
+       [
+        "hexane",
+        "الهكسان"
+       ],
+       [
+        "candle wax",
+        "شمع الشموع"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "CHE.G11.MATTER.GASES": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "A gas occupies 6 L at 100 kPa. At constant temperature it is compressed to 200 kPa. What is its new volume?",
+       "يشغل غاز حجمًا قدره 6 لتر عند ضغط 100 كيلوباسكال، ثم ضُغط عند درجة حرارة ثابتة إلى 200 كيلوباسكال. ما حجمه الجديد؟"
+      ],
+      "a": [
+       "3 L",
+       "3 لتر"
+      ],
+      "wrong": [
+       [
+        "12 L",
+        "12 لتر"
+       ],
+       [
+        "6 L",
+        "6 لتر"
+       ],
+       [
+        "2 L",
+        "2 لتر"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A gas occupies 2 L at 300 K. At constant pressure it is heated to 600 K. What is its new volume?",
+       "يشغل غاز حجمًا قدره 2 لتر عند 300 كلفن، ثم سُخّن عند ضغط ثابت إلى 600 كلفن. ما حجمه الجديد؟"
+      ],
+      "a": [
+       "4 L",
+       "4 لتر"
+      ],
+      "wrong": [
+       [
+        "1 L",
+        "1 لتر"
+       ],
+       [
+        "2 L",
+        "2 لتر"
+       ],
+       [
+        "8 L",
+        "8 لتر"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A sealed rigid container of gas is at 100 kPa and 250 K. It is heated to 500 K. What is the new pressure?",
+       "وعاء صلب محكم الإغلاق فيه غاز عند 100 كيلوباسكال و250 كلفن، ثم سُخّن إلى 500 كلفن. ما الضغط الجديد؟"
+      ],
+      "a": [
+       "200 kPa",
+       "200 كيلوباسكال"
+      ],
+      "wrong": [
+       [
+        "50 kPa",
+        "50 كيلوباسكال"
+       ],
+       [
+        "100 kPa",
+        "100 كيلوباسكال"
+       ],
+       [
+        "400 kPa",
+        "400 كيلوباسكال"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Calculations with Charles's law must use temperatures in…",
+       "يجب أن تُستخدم درجات الحرارة في حسابات قانون شارل بوحدة…"
+      ],
+      "a": [
+       "kelvin",
+       "الكلفن"
+      ],
+      "wrong": [
+       [
+        "degrees Celsius",
+        "الدرجة السيليزية"
+       ],
+       [
+        "degrees Fahrenheit",
+        "الدرجة الفهرنهايتية"
+       ],
+       [
+        "any unit, it does not matter",
+        "أي وحدة، لا فرق"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "At STP, what volume does 1 mol of an ideal gas occupy?",
+       "في الظروف المعيارية (STP)، ما الحجم الذي يشغله 1 مول من غاز مثالي؟"
+      ],
+      "a": [
+       "22.4 L",
+       "22.4 لتر"
+      ],
+      "wrong": [
+       [
+        "11.2 L",
+        "11.2 لتر"
+       ],
+       [
+        "1 L",
+        "1 لتر"
+       ],
+       [
+        "44.8 L",
+        "44.8 لتر"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "2 mol of gas are held in 10 L at 300 K. What is the pressure? (PV = nRT, R = 8.31 L·kPa/(mol·K))",
+       "2 مول من غاز في وعاء حجمه 10 لتر عند 300 كلفن. ما الضغط؟ (PV = nRT، R = 8.31 لتر·كيلوباسكال/(مول·كلفن))"
+      ],
+      "a": [
+       "498.6 kPa",
+       "498.6 كيلوباسكال"
+      ],
+      "wrong": [
+       [
+        "49.86 kPa",
+        "49.86 كيلوباسكال"
+       ],
+       [
+        "4986 kPa",
+        "4986 كيلوباسكال"
+       ],
+       [
+        "166.2 kPa",
+        "166.2 كيلوباسكال"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A gas mixture contains N₂ at 60 kPa, O₂ at 30 kPa and Ar at 10 kPa. What is the total pressure?",
+       "مخلوط غازي فيه N₂ بضغط 60 كيلوباسكال وO₂ بضغط 30 كيلوباسكال وAr بضغط 10 كيلوباسكال. ما الضغط الكلي؟"
+      ],
+      "a": [
+       "100 kPa",
+       "100 كيلوباسكال"
+      ],
+      "wrong": [
+       [
+        "60 kPa",
+        "60 كيلوباسكال"
+       ],
+       [
+        "33.3 kPa",
+        "33.3 كيلوباسكال"
+       ],
+       [
+        "18000 kPa",
+        "18000 كيلوباسكال"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "At the same temperature, which gas diffuses fastest?",
+       "عند درجة الحرارة نفسها، أي الغازات الآتية ينتشر أسرع؟"
+      ],
+      "a": [
+       "hydrogen (H₂)",
+       "الهيدروجين (H₂)"
+      ],
+      "wrong": [
+       [
+        "oxygen (O₂)",
+        "الأكسجين (O₂)"
+       ],
+       [
+        "carbon dioxide (CO₂)",
+        "ثاني أكسيد الكربون (CO₂)"
+       ],
+       [
+        "chlorine (Cl₂)",
+        "الكلور (Cl₂)"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "According to the kinetic-molecular theory, collisions between gas particles are…",
+       "وفق نظرية الحركة الجزيئية، التصادمات بين جسيمات الغاز…"
+      ],
+      "a": [
+       "elastic",
+       "مرنة"
+      ],
+      "wrong": [
+       [
+        "perfectly inelastic",
+        "عديمة المرونة كليًا"
+       ],
+       [
+        "impossible",
+        "مستحيلة"
+       ],
+       [
+        "always followed by the particles sticking together",
+        "يعقبها دائمًا التصاق الجسيمات"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "CHE.G11.REDOX.REDOX": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "Oxidation is…",
+       "الأكسدة هي…"
+      ],
+      "a": [
+       "a loss of electrons",
+       "فقدان إلكترونات"
+      ],
+      "wrong": [
+       [
+        "a gain of electrons",
+        "اكتساب إلكترونات"
+       ],
+       [
+        "a gain of protons",
+        "اكتساب بروتونات"
+       ],
+       [
+        "a loss of neutrons",
+        "فقدان نيوترونات"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Reduction is…",
+       "الاختزال هو…"
+      ],
+      "a": [
+       "a decrease in oxidation number",
+       "نقصان في عدد التأكسد"
+      ],
+      "wrong": [
+       [
+        "an increase in oxidation number",
+        "زيادة في عدد التأكسد"
+       ],
+       [
+        "a loss of electrons",
+        "فقدان إلكترونات"
+       ],
+       [
+        "a loss of protons",
+        "فقدان بروتونات"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In the reaction Zn + Cu²⁺ → Zn²⁺ + Cu, which species is the oxidising agent?",
+       "في التفاعل Zn + Cu²⁺ → Zn²⁺ + Cu، ما العامل المؤكسد؟"
+      ],
+      "a": [
+       "Cu²⁺",
+       "Cu²⁺"
+      ],
+      "wrong": [
+       [
+        "Zn",
+        "Zn"
+       ],
+       [
+        "Zn²⁺",
+        "Zn²⁺"
+       ],
+       [
+        "Cu",
+        "Cu"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In 2Na + Cl₂ → 2NaCl, which reactant is oxidised?",
+       "في التفاعل 2Na + Cl₂ → 2NaCl، أي المتفاعلات يتأكسد؟"
+      ],
+      "a": [
+       "Na",
+       "Na"
+      ],
+      "wrong": [
+       [
+        "Cl₂",
+        "Cl₂"
+       ],
+       [
+        "NaCl",
+        "NaCl"
+       ],
+       [
+        "Cl⁻",
+        "Cl⁻"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the oxidation number of sulfur in H₂SO₄?",
+       "ما عدد تأكسد الكبريت في H₂SO₄؟"
+      ],
+      "a": [
+       "+6",
+       "+6"
+      ],
+      "wrong": [
+       [
+        "+4",
+        "+4"
+       ],
+       [
+        "-2",
+        "-2"
+       ],
+       [
+        "+2",
+        "+2"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the oxidation number of manganese in KMnO₄?",
+       "ما عدد تأكسد المنجنيز في KMnO₄؟"
+      ],
+      "a": [
+       "+7",
+       "+7"
+      ],
+      "wrong": [
+       [
+        "+4",
+        "+4"
+       ],
+       [
+        "+2",
+        "+2"
+       ],
+       [
+        "-7",
+        "-7"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the usual oxidation number of oxygen in its compounds?",
+       "ما عدد تأكسد الأكسجين المعتاد في مركباته؟"
+      ],
+      "a": [
+       "-2",
+       "-2"
+      ],
+      "wrong": [
+       [
+        "+2",
+        "+2"
+       ],
+       [
+        "-1",
+        "-1"
+       ],
+       [
+        "0",
+        "0"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the oxidation number of an element in its free state, such as O₂ or Na?",
+       "ما عدد تأكسد العنصر في حالته الحرة، مثل O₂ أو Na؟"
+      ],
+      "a": [
+       "0",
+       "0"
+      ],
+      "wrong": [
+       [
+        "+1",
+        "+1"
+       ],
+       [
+        "-1",
+        "-1"
+       ],
+       [
+        "+2",
+        "+2"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "CHE.G11.ORG.HYDROCARBONS": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which of these compounds is {category}?",
+     "أيٌّ من المركبات الآتية {category}؟"
+    ],
+    "per_group": 2,
+    "groups": {
+     "alkane": {
+      "label": [
+       "an alkane",
+       "ألكان"
+      ],
+      "members": [
+       [
+        "CH₃CH₃",
+        "CH₃CH₃"
+       ],
+       [
+        "CH₃CH₂CH₃",
+        "CH₃CH₂CH₃"
+       ],
+       [
+        "CH₃CH₂CH₂CH₃",
+        "CH₃CH₂CH₂CH₃"
+       ]
+      ]
+     },
+     "alkene": {
+      "label": [
+       "an alkene",
+       "ألكين"
+      ],
+      "members": [
+       [
+        "CH₂=CH₂",
+        "CH₂=CH₂"
+       ],
+       [
+        "CH₂=CHCH₃",
+        "CH₂=CHCH₃"
+       ],
+       [
+        "CH₃CH=CHCH₃",
+        "CH₃CH=CHCH₃"
+       ]
+      ]
+     },
+     "alkyne": {
+      "label": [
+       "an alkyne",
+       "ألكاين"
+      ],
+      "members": [
+       [
+        "HC≡CH",
+        "HC≡CH"
+       ],
+       [
+        "HC≡CCH₃",
+        "HC≡CCH₃"
+       ],
+       [
+        "CH₃C≡CCH₃",
+        "CH₃C≡CCH₃"
+       ]
+      ]
+     }
+    }
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "What is the general formula of the alkanes?",
+       "ما الصيغة العامة للألكانات؟"
+      ],
+      "a": [
+       "CₙH₂ₙ₊₂",
+       "CₙH₂ₙ₊₂"
+      ],
+      "wrong": [
+       [
+        "CₙH₂ₙ",
+        "CₙH₂ₙ"
+       ],
+       [
+        "CₙH₂ₙ₋₂",
+        "CₙH₂ₙ₋₂"
+       ],
+       [
+        "CₙHₙ",
+        "CₙHₙ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the name of CH₃CH₂CH₂CH₂CH₃?",
+       "ما اسم المركب CH₃CH₂CH₂CH₂CH₃؟"
+      ],
+      "a": [
+       "pentane",
+       "البنتان"
+      ],
+      "wrong": [
+       [
+        "butane",
+        "البيوتان"
+       ],
+       [
+        "hexane",
+        "الهكسان"
+       ],
+       [
+        "propane",
+        "البروبان"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A hydrocarbon that contains a benzene ring is classified as…",
+       "يُصنّف الهيدروكربون الذي يحتوي على حلقة بنزين على أنه…"
+      ],
+      "a": [
+       "aromatic",
+       "أروماتي"
+      ],
+      "wrong": [
+       [
+        "an alkane",
+        "ألكان"
+       ],
+       [
+        "an alkyne",
+        "ألكاين"
+       ],
+       [
+        "a cycloalkane",
+        "ألكان حلقي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Compounds with the same molecular formula but different structures are called…",
+       "تُسمّى المركبات التي لها الصيغة الجزيئية نفسها وتختلف في تركيبها…"
+      ],
+      "a": [
+       "isomers",
+       "متشكلات (أيزومرات)"
+      ],
+      "wrong": [
+       [
+        "isotopes",
+        "نظائر"
+       ],
+       [
+        "allotropes",
+        "متآصلات"
+       ],
+       [
+        "polymers",
+        "بوليمرات"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A saturated hydrocarbon contains…",
+       "يحتوي الهيدروكربون المشبع على…"
+      ],
+      "a": [
+       "only single carbon–carbon bonds",
+       "روابط أحادية فقط بين ذرات الكربون"
+      ],
+      "wrong": [
+       [
+        "at least one C=C double bond",
+        "رابطة ثنائية C=C واحدة على الأقل"
+       ],
+       [
+        "at least one C≡C triple bond",
+        "رابطة ثلاثية C≡C واحدة على الأقل"
+       ],
+       [
+        "a benzene ring",
+        "حلقة بنزين"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "CHE.G11.ORG.FUNCTIONAL_GROUPS": [
+   {
+    "kind": "classify",
+    "stem": [
+     "Which of these compounds is {category}?",
+     "أيٌّ من المركبات الآتية {category}؟"
+    ],
+    "per_group": 2,
+    "groups": {
+     "alcohol": {
+      "label": [
+       "an alcohol",
+       "كحول"
+      ],
+      "members": [
+       [
+        "CH₃OH",
+        "CH₃OH"
+       ],
+       [
+        "CH₃CH₂OH",
+        "CH₃CH₂OH"
+       ]
+      ]
+     },
+     "acid": {
+      "label": [
+       "a carboxylic acid",
+       "حمض كربوكسيلي"
+      ],
+      "members": [
+       [
+        "CH₃COOH",
+        "CH₃COOH"
+       ],
+       [
+        "CH₃CH₂COOH",
+        "CH₃CH₂COOH"
+       ]
+      ]
+     },
+     "amine": {
+      "label": [
+       "an amine",
+       "أمين"
+      ],
+      "members": [
+       [
+        "CH₃NH₂",
+        "CH₃NH₂"
+       ],
+       [
+        "CH₃CH₂NH₂",
+        "CH₃CH₂NH₂"
+       ]
+      ]
+     },
+     "halide": {
+      "label": [
+       "an alkyl halide",
+       "هاليد ألكيل"
+      ],
+      "members": [
+       [
+        "CH₃Cl",
+        "CH₃Cl"
+       ],
+       [
+        "CH₃CH₂Br",
+        "CH₃CH₂Br"
+       ]
+      ]
+     }
+    }
+   },
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "What is the –OH functional group of alcohols called?",
+       "ماذا تُسمّى المجموعة الوظيفية –OH في الكحولات؟"
+      ],
+      "a": [
+       "hydroxyl group",
+       "مجموعة الهيدروكسيل"
+      ],
+      "wrong": [
+       [
+        "carbonyl group",
+        "مجموعة الكربونيل"
+       ],
+       [
+        "carboxyl group",
+        "مجموعة الكربوكسيل"
+       ],
+       [
+        "amino group",
+        "مجموعة الأمين"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A ketone contains…",
+       "يحتوي الكيتون على…"
+      ],
+      "a": [
+       "a C=O carbonyl group bonded to two carbon atoms",
+       "مجموعة كربونيل C=O مرتبطة بذرتي كربون"
+      ],
+      "wrong": [
+       [
+        "a –COOH group",
+        "مجموعة –COOH"
+       ],
+       [
+        "an –NH₂ group",
+        "مجموعة –NH₂"
+       ],
+       [
+        "an oxygen atom between two carbon atoms with single bonds only",
+        "ذرة أكسجين بين ذرتي كربون بروابط أحادية فقط"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "An ester is formed when a carboxylic acid reacts with…",
+       "يتكوّن الإستر عند تفاعل حمض كربوكسيلي مع…"
+      ],
+      "a": [
+       "an alcohol",
+       "كحول"
+      ],
+      "wrong": [
+       [
+        "an alkane",
+        "ألكان"
+       ],
+       [
+        "a noble gas",
+        "غاز نبيل"
+       ],
+       [
+        "a metal oxide",
+        "أكسيد فلزي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Ethene reacts with water to form ethanol (CH₂=CH₂ + H₂O → CH₃CH₂OH). What type of reaction is this?",
+       "يتفاعل الإيثين مع الماء مكوّنًا الإيثانول (CH₂=CH₂ + H₂O → CH₃CH₂OH). ما نوع هذا التفاعل؟"
+      ],
+      "a": [
+       "an addition reaction (hydration)",
+       "تفاعل إضافة (إماهة)"
+      ],
+      "wrong": [
+       [
+        "a substitution reaction",
+        "تفاعل استبدال"
+       ],
+       [
+        "an elimination reaction",
+        "تفاعل حذف"
+       ],
+       [
+        "a combustion reaction",
+        "تفاعل احتراق"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "CHE.G12.ACID.ACIDS_BASES": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "What is the pH of a solution with [H⁺] = 1 × 10⁻³ mol/L?",
+       "ما الرقم الهيدروجيني (pH) لمحلول فيه [H⁺] = 1 × 10⁻³ مول/لتر؟"
+      ],
+      "a": [
+       "3",
+       "3"
+      ],
+      "wrong": [
+       [
+        "11",
+        "11"
+       ],
+       [
+        "-3",
+        "-3"
+       ],
+       [
+        "0.001",
+        "0.001"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the pH of a 0.01 mol/L solution of HCl, a strong acid?",
+       "ما الرقم الهيدروجيني (pH) لمحلول HCl تركيزه 0.01 مول/لتر، وهو حمض قوي؟"
+      ],
+      "a": [
+       "2",
+       "2"
+      ],
+      "wrong": [
+       [
+        "12",
+        "12"
+       ],
+       [
+        "1",
+        "1"
+       ],
+       [
+        "0.01",
+        "0.01"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A solution at 25 °C has pOH = 4. What is its pH?",
+       "محلول عند 25 °س قيمة pOH له تساوي 4. ما قيمة pH له؟"
+      ],
+      "a": [
+       "10",
+       "10"
+      ],
+      "wrong": [
+       [
+        "4",
+        "4"
+       ],
+       [
+        "18",
+        "18"
+       ],
+       [
+        "3",
+        "3"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "At 25 °C, what is the value of Kw = [H⁺][OH⁻]?",
+       "عند 25 °س، ما قيمة Kw = [H⁺][OH⁻]؟"
+      ],
+      "a": [
+       "1 × 10⁻¹⁴",
+       "1 × 10⁻¹⁴"
+      ],
+      "wrong": [
+       [
+        "1 × 10⁻⁷",
+        "1 × 10⁻⁷"
+       ],
+       [
+        "1 × 10⁷",
+        "1 × 10⁷"
+       ],
+       [
+        "14",
+        "14"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "According to Brønsted–Lowry, an acid is…",
+       "وفق تعريف برونستد–لوري، الحمض هو…"
+      ],
+      "a": [
+       "a proton (H⁺) donor",
+       "مادة مانحة للبروتون (H⁺)"
+      ],
+      "wrong": [
+       [
+        "a proton (H⁺) acceptor",
+        "مادة مستقبلة للبروتون (H⁺)"
+       ],
+       [
+        "an electron-pair donor",
+        "مادة مانحة لزوج من الإلكترونات"
+       ],
+       [
+        "a hydroxide-ion acceptor",
+        "مادة مستقبلة لأيون الهيدروكسيد"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the conjugate base of water (H₂O)?",
+       "ما القاعدة المرافقة للماء (H₂O)؟"
+      ],
+      "a": [
+       "OH⁻",
+       "OH⁻"
+      ],
+      "wrong": [
+       [
+        "H₃O⁺",
+        "H₃O⁺"
+       ],
+       [
+        "O²⁻",
+        "O²⁻"
+       ],
+       [
+        "H₂",
+        "H₂"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which of these is a strong acid?",
+       "أيٌّ مما يلي حمض قوي؟"
+      ],
+      "a": [
+       "HNO₃",
+       "HNO₃"
+      ],
+      "wrong": [
+       [
+        "CH₃COOH",
+        "CH₃COOH"
+       ],
+       [
+        "HF",
+        "HF"
+       ],
+       [
+        "H₂CO₃",
+        "H₂CO₃"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What does hydrochloric acid produce when it neutralises sodium hydroxide?",
+       "ما نواتج تعادل حمض الهيدروكلوريك مع هيدروكسيد الصوديوم؟"
+      ],
+      "a": [
+       "sodium chloride and water",
+       "كلوريد الصوديوم والماء"
+      ],
+      "wrong": [
+       [
+        "sodium hydroxide and hydrogen",
+        "هيدروكسيد الصوديوم والهيدروجين"
+       ],
+       [
+        "chlorine and sodium metal",
+        "الكلور وفلز الصوديوم"
+       ],
+       [
+        "hydrogen chloride and oxygen",
+        "كلوريد الهيدروجين والأكسجين"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "25 mL of 0.1 mol/L HCl is exactly neutralised by 0.05 mol/L NaOH. What volume of NaOH is needed?",
+       "يتعادل 25 مل من HCl تركيزه 0.1 مول/لتر تمامًا مع NaOH تركيزه 0.05 مول/لتر. ما حجم NaOH اللازم؟"
+      ],
+      "a": [
+       "50 mL",
+       "50 مل"
+      ],
+      "wrong": [
+       [
+        "12.5 mL",
+        "12.5 مل"
+       ],
+       [
+        "25 mL",
+        "25 مل"
+       ],
+       [
+        "100 mL",
+        "100 مل"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "CHE.G12.EQUIL.EQUILIBRIUM": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "At dynamic chemical equilibrium…",
+       "عند الاتزان الكيميائي الديناميكي…"
+      ],
+      "a": [
+       "the forward and reverse reaction rates are equal",
+       "يتساوى معدلا التفاعلين الأمامي والعكسي"
+      ],
+      "wrong": [
+       [
+        "the concentrations of reactants and products are always equal",
+        "تتساوى دائمًا تراكيز المتفاعلات والنواتج"
+       ],
+       [
+        "both reactions have stopped",
+        "يتوقف التفاعلان كلاهما"
+       ],
+       [
+        "only the forward reaction continues",
+        "يستمر التفاعل الأمامي فقط"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What is the equilibrium expression for N₂(g) + 3H₂(g) ⇌ 2NH₃(g)?",
+       "ما تعبير ثابت الاتزان للتفاعل N₂(g) + 3H₂(g) ⇌ 2NH₃(g)؟"
+      ],
+      "a": [
+       "Keq = [NH₃]² / ([N₂][H₂]³)",
+       "Keq = [NH₃]² / ([N₂][H₂]³)"
+      ],
+      "wrong": [
+       [
+        "Keq = [N₂][H₂]³ / [NH₃]²",
+        "Keq = [N₂][H₂]³ / [NH₃]²"
+       ],
+       [
+        "Keq = [NH₃] / ([N₂][H₂])",
+        "Keq = [NH₃] / ([N₂][H₂])"
+       ],
+       [
+        "Keq = 2[NH₃] / ([N₂] × 3[H₂])",
+        "Keq = 2[NH₃] / ([N₂] × 3[H₂])"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "For N₂(g) + 3H₂(g) ⇌ 2NH₃(g), more N₂ is added. The equilibrium shifts…",
+       "في التفاعل N₂(g) + 3H₂(g) ⇌ 2NH₃(g)، أُضيف مزيد من N₂. يُزاح الاتزان…"
+      ],
+      "a": [
+       "toward the products, making more NH₃",
+       "نحو النواتج فيتكوّن مزيد من NH₃"
+      ],
+      "wrong": [
+       [
+        "toward the reactants",
+        "نحو المتفاعلات"
+       ],
+       [
+        "in neither direction",
+        "في أي من الاتجاهين"
+       ],
+       [
+        "until the reaction stops",
+        "حتى يتوقف التفاعل"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "For N₂(g) + 3H₂(g) ⇌ 2NH₃(g), the pressure is increased by reducing the volume. The equilibrium shifts…",
+       "في التفاعل N₂(g) + 3H₂(g) ⇌ 2NH₃(g)، زِيد الضغط بتقليل الحجم. يُزاح الاتزان…"
+      ],
+      "a": [
+       "toward the products, which have fewer moles of gas",
+       "نحو النواتج لأن عدد مولات الغاز فيها أقل"
+      ],
+      "wrong": [
+       [
+        "toward the reactants, which have more moles of gas",
+        "نحو المتفاعلات لأن عدد مولات الغاز فيها أكبر"
+       ],
+       [
+        "in neither direction",
+        "في أي من الاتجاهين"
+       ],
+       [
+        "until the reaction stops",
+        "حتى يتوقف التفاعل"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The forward reaction N₂ + 3H₂ → 2NH₃ is exothermic. If the temperature is raised, the equilibrium shifts…",
+       "التفاعل الأمامي N₂ + 3H₂ → 2NH₃ طارد للحرارة. إذا رُفعت درجة الحرارة يُزاح الاتزان…"
+      ],
+      "a": [
+       "toward the reactants",
+       "نحو المتفاعلات"
+      ],
+      "wrong": [
+       [
+        "toward the products",
+        "نحو النواتج"
+       ],
+       [
+        "in neither direction",
+        "في أي من الاتجاهين"
+       ],
+       [
+        "until the reaction stops",
+        "حتى يتوقف التفاعل"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Adding a catalyst to a reaction mixture at equilibrium…",
+       "إضافة عامل حفّاز إلى خليط تفاعل في حالة اتزان…"
+      ],
+      "a": [
+       "does not change the position of equilibrium",
+       "لا تغيّر موضع الاتزان"
+      ],
+      "wrong": [
+       [
+        "shifts it toward the products",
+        "تزيحه نحو النواتج"
+       ],
+       [
+        "shifts it toward the reactants",
+        "تزيحه نحو المتفاعلات"
+       ],
+       [
+        "increases the value of Keq",
+        "تزيد قيمة Keq"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A reaction has Keq much greater than 1. This means that at equilibrium…",
+       "تفاعل قيمة Keq له أكبر كثيرًا من 1. هذا يعني أنه عند الاتزان…"
+      ],
+      "a": [
+       "products are favoured",
+       "تكون النواتج هي المفضّلة"
+      ],
+      "wrong": [
+       [
+        "reactants are favoured",
+        "تكون المتفاعلات هي المفضّلة"
+       ],
+       [
+        "the reaction is very fast",
+        "يكون التفاعل سريعًا جدًا"
+       ],
+       [
+        "no products form",
+        "لا تتكوّن نواتج"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "For H₂ + I₂ ⇌ 2HI at equilibrium, [H₂] = 0.1, [I₂] = 0.1 and [HI] = 0.8 mol/L. What is Keq?",
+       "للتفاعل H₂ + I₂ ⇌ 2HI عند الاتزان: [H₂] = 0.1 و[I₂] = 0.1 و[HI] = 0.8 مول/لتر. ما قيمة Keq؟"
+      ],
+      "a": [
+       "64",
+       "64"
+      ],
+      "wrong": [
+       [
+        "80",
+        "80"
+       ],
+       [
+        "8",
+        "8"
+       ],
+       [
+        "0.016",
+        "0.016"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "CHE.G12.THERMO.ENERGY": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "For an exothermic reaction…",
+       "في التفاعل الطارد للحرارة…"
+      ],
+      "a": [
+       "ΔH is negative and heat is released",
+       "تكون ΔH سالبة وتنطلق حرارة"
+      ],
+      "wrong": [
+       [
+        "ΔH is positive and heat is released",
+        "تكون ΔH موجبة وتنطلق حرارة"
+       ],
+       [
+        "ΔH is negative and heat is absorbed",
+        "تكون ΔH سالبة وتُمتص حرارة"
+       ],
+       [
+        "ΔH is always zero",
+        "تكون ΔH صفرًا دائمًا"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "How much heat is needed to warm 50 g of water from 20 °C to 30 °C? (q = mcΔT, c = 4.18 J/(g·°C))",
+       "ما كمية الحرارة اللازمة لتسخين 50 غ من الماء من 20 °س إلى 30 °س؟ (q = mcΔT، c = 4.18 جول/(غ·°س))"
+      ],
+      "a": [
+       "2090 J",
+       "2090 جول"
+      ],
+      "wrong": [
+       [
+        "209 J",
+        "209 جول"
+       ],
+       [
+        "20900 J",
+        "20900 جول"
+       ],
+       [
+        "6270 J",
+        "6270 جول"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A → B has ΔH = +90 kJ. What is ΔH for B → A?",
+       "للتفاعل A → B قيمة ΔH = +90 كيلوجول. ما قيمة ΔH للتفاعل B → A؟"
+      ],
+      "a": [
+       "-90 kJ",
+       "-90 كيلوجول"
+      ],
+      "wrong": [
+       [
+        "+90 kJ",
+        "+90 كيلوجول"
+       ],
+       [
+        "+180 kJ",
+        "+180 كيلوجول"
+       ],
+       [
+        "0 kJ",
+        "0 كيلوجول"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "2A → 2B has ΔH = -100 kJ. What is ΔH for A → B?",
+       "للتفاعل 2A → 2B قيمة ΔH = -100 كيلوجول. ما قيمة ΔH للتفاعل A → B؟"
+      ],
+      "a": [
+       "-50 kJ",
+       "-50 كيلوجول"
+      ],
+      "wrong": [
+       [
+        "-100 kJ",
+        "-100 كيلوجول"
+       ],
+       [
+        "-200 kJ",
+        "-200 كيلوجول"
+       ],
+       [
+        "+50 kJ",
+        "+50 كيلوجول"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "C + O₂ → CO₂ has ΔH = -394 kJ and CO + ½O₂ → CO₂ has ΔH = -283 kJ. Use Hess's law to find ΔH for C + ½O₂ → CO.",
+       "للتفاعل C + O₂ → CO₂ قيمة ΔH = -394 كيلوجول، وللتفاعل CO + ½O₂ → CO₂ قيمة ΔH = -283 كيلوجول. استخدم قانون هس لإيجاد ΔH للتفاعل C + ½O₂ → CO."
+      ],
+      "a": [
+       "-111 kJ",
+       "-111 كيلوجول"
+      ],
+      "wrong": [
+       [
+        "-677 kJ",
+        "-677 كيلوجول"
+       ],
+       [
+        "+111 kJ",
+        "+111 كيلوجول"
+       ],
+       [
+        "-283 kJ",
+        "-283 كيلوجول"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Using ΔG = ΔH - TΔS, a reaction is spontaneous at every temperature when…",
+       "باستخدام ΔG = ΔH - TΔS، يكون التفاعل تلقائيًا عند جميع درجات الحرارة عندما…"
+      ],
+      "a": [
+       "ΔH is negative and ΔS is positive",
+       "تكون ΔH سالبة وΔS موجبة"
+      ],
+      "wrong": [
+       [
+        "ΔH is positive and ΔS is negative",
+        "تكون ΔH موجبة وΔS سالبة"
+       ],
+       [
+        "ΔH and ΔS are both positive",
+        "تكون ΔH وΔS موجبتين"
+       ],
+       [
+        "ΔH and ΔS are both negative",
+        "تكون ΔH وΔS سالبتين"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "One calorie is equal to…",
+       "السعر الحراري الواحد (calorie) يساوي…"
+      ],
+      "a": [
+       "4.184 J",
+       "4.184 جول"
+      ],
+      "wrong": [
+       [
+        "1 J",
+        "1 جول"
+       ],
+       [
+        "1000 J",
+        "1000 جول"
+       ],
+       [
+        "0.239 J",
+        "0.239 جول"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In which change does entropy increase?",
+       "في أي تغيّر تزداد الإنتروبيا؟"
+      ],
+      "a": [
+       "ice melting into liquid water",
+       "انصهار الجليد إلى ماء سائل"
+      ],
+      "wrong": [
+       [
+        "liquid water freezing",
+        "تجمد الماء السائل"
+       ],
+       [
+        "steam condensing to water",
+        "تكاثف بخار الماء"
+       ],
+       [
+        "a gas being compressed into a smaller volume",
+        "ضغط غاز في حجم أصغر"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "CHE.G12.ELECTRO.CELLS": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "In a voltaic cell, oxidation takes place at…",
+       "في الخلية الجلفانية، تحدث الأكسدة عند…"
+      ],
+      "a": [
+       "the anode",
+       "المصعد (الأنود)"
+      ],
+      "wrong": [
+       [
+        "the cathode",
+        "المهبط (الكاثود)"
+       ],
+       [
+        "the salt bridge",
+        "القنطرة الملحية"
+       ],
+       [
+        "the voltmeter",
+        "الفولتميتر"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The salt bridge in a voltaic cell…",
+       "القنطرة الملحية في الخلية الجلفانية…"
+      ],
+      "a": [
+       "lets ions flow so that each half-cell stays electrically neutral",
+       "تسمح بحركة الأيونات ليبقى كل نصف خلية متعادلًا كهربائيًا"
+      ],
+      "wrong": [
+       [
+        "carries the electrons between the electrodes",
+        "تنقل الإلكترونات بين القطبين"
+       ],
+       [
+        "produces electrons",
+        "تُنتج الإلكترونات"
+       ],
+       [
+        "stores the cell's energy as heat",
+        "تختزن طاقة الخلية على شكل حرارة"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "E°(Cu²⁺/Cu) = +0.34 V and E°(Zn²⁺/Zn) = -0.76 V. What is the standard potential of a zinc–copper cell?",
+       "E°(Cu²⁺/Cu) = +0.34 فولت وE°(Zn²⁺/Zn) = -0.76 فولت. ما جهد الخلية المعياري لخلية خارصين–نحاس؟"
+      ],
+      "a": [
+       "1.10 V",
+       "1.10 فولت"
+      ],
+      "wrong": [
+       [
+        "0.42 V",
+        "0.42 فولت"
+       ],
+       [
+        "-1.10 V",
+        "-1.10 فولت"
+       ],
+       [
+        "0.76 V",
+        "0.76 فولت"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "In the external circuit of a voltaic cell, electrons flow…",
+       "في الدائرة الخارجية للخلية الجلفانية، تتدفق الإلكترونات…"
+      ],
+      "a": [
+       "from the anode to the cathode",
+       "من المصعد إلى المهبط"
+      ],
+      "wrong": [
+       [
+        "from the cathode to the anode",
+        "من المهبط إلى المصعد"
+       ],
+       [
+        "through the salt bridge",
+        "عبر القنطرة الملحية"
+       ],
+       [
+        "in both directions equally",
+        "في الاتجاهين بالتساوي"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Electrolysis converts…",
+       "يحوّل التحليل الكهربائي…"
+      ],
+      "a": [
+       "electrical energy into chemical energy",
+       "الطاقة الكهربائية إلى طاقة كيميائية"
+      ],
+      "wrong": [
+       [
+        "chemical energy into electrical energy",
+        "الطاقة الكيميائية إلى طاقة كهربائية"
+       ],
+       [
+        "thermal energy into chemical energy",
+        "الطاقة الحرارية إلى طاقة كيميائية"
+       ],
+       [
+        "light energy into chemical energy",
+        "الطاقة الضوئية إلى طاقة كيميائية"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "What forms in the electrolysis of molten sodium chloride?",
+       "ما الذي يتكوّن في التحليل الكهربائي لمصهور كلوريد الصوديوم؟"
+      ],
+      "a": [
+       "sodium at the cathode and chlorine at the anode",
+       "الصوديوم عند المهبط والكلور عند المصعد"
+      ],
+      "wrong": [
+       [
+        "chlorine at the cathode and sodium at the anode",
+        "الكلور عند المهبط والصوديوم عند المصعد"
+       ],
+       [
+        "hydrogen at the cathode and oxygen at the anode",
+        "الهيدروجين عند المهبط والأكسجين عند المصعد"
+       ],
+       [
+        "only sodium hydroxide",
+        "هيدروكسيد الصوديوم فقط"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A redox reaction with a positive standard cell potential (E°cell > 0) is…",
+       "تفاعل الأكسدة والاختزال الذي جهد خليته المعياري موجب (E°cell > 0) يكون…"
+      ],
+      "a": [
+       "spontaneous",
+       "تلقائيًا"
+      ],
+      "wrong": [
+       [
+        "non-spontaneous",
+        "غير تلقائي"
+       ],
+       [
+        "at equilibrium",
+        "في حالة اتزان"
+       ],
+       [
+        "only possible by electrolysis",
+        "ممكنًا بالتحليل الكهربائي فقط"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Galvanising protects iron from rusting by coating it with…",
+       "تحمي الجلفنة الحديد من الصدأ بطلائه بـ…"
+      ],
+      "a": [
+       "zinc",
+       "الخارصين"
+      ],
+      "wrong": [
+       [
+        "copper",
+        "النحاس"
+       ],
+       [
+        "lead",
+        "الرصاص"
+       ],
+       [
+        "silver",
+        "الفضة"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "CHE.G12.NUCLEAR.NUCLEAR": [
+   {
+    "kind": "qa",
+    "pairs": [
+     {
+      "q": [
+       "An alpha particle is…",
+       "جسيم ألفا هو…"
+      ],
+      "a": [
+       "a helium-4 nucleus (2 protons and 2 neutrons)",
+       "نواة هيليوم-4 (بروتونان ونيوترونان)"
+      ],
+      "wrong": [
+       [
+        "an electron",
+        "إلكترون"
+       ],
+       [
+        "a high-energy photon",
+        "فوتون عالي الطاقة"
+       ],
+       [
+        "a single neutron",
+        "نيوترون منفرد"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Carbon-14 undergoes beta decay. What nucleus does it become?",
+       "يتحلل الكربون-14 بإطلاق جسيم بيتا. إلى أي نواة يتحول؟"
+      ],
+      "a": [
+       "nitrogen-14",
+       "النيتروجين-14"
+      ],
+      "wrong": [
+       [
+        "boron-14",
+        "البورون-14"
+       ],
+       [
+        "carbon-13",
+        "الكربون-13"
+       ],
+       [
+        "oxygen-18",
+        "الأكسجين-18"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Uranium-238 emits an alpha particle. What nucleus is produced?",
+       "تُطلق نواة اليورانيوم-238 جسيم ألفا. ما النواة الناتجة؟"
+      ],
+      "a": [
+       "thorium-234",
+       "الثوريوم-234"
+      ],
+      "wrong": [
+       [
+        "uranium-234",
+        "اليورانيوم-234"
+       ],
+       [
+        "plutonium-242",
+        "البلوتونيوم-242"
+       ],
+       [
+        "protactinium-238",
+        "البروتكتينيوم-238"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "A radioisotope has a half-life of 5 days. What fraction of a sample remains after 15 days?",
+       "نظير مشع عمر النصف له 5 أيام. ما الكسر المتبقي من عينة منه بعد 15 يومًا؟"
+      ],
+      "a": [
+       "1/8",
+       "1/8"
+      ],
+      "wrong": [
+       [
+        "1/3",
+        "1/3"
+       ],
+       [
+        "1/6",
+        "1/6"
+       ],
+       [
+        "1/4",
+        "1/4"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "An 80 g sample has a half-life of 2 years. What mass remains after 6 years?",
+       "عينة كتلتها 80 غ وعمر النصف لها سنتان. ما الكتلة المتبقية بعد 6 سنوات؟"
+      ],
+      "a": [
+       "10 g",
+       "10 غ"
+      ],
+      "wrong": [
+       [
+        "20 g",
+        "20 غ"
+       ],
+       [
+        "40 g",
+        "40 غ"
+       ],
+       [
+        "5 g",
+        "5 غ"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "Which type of radiation is the most penetrating?",
+       "أي أنواع الإشعاع الآتية الأكبر قدرة على النفاذ؟"
+      ],
+      "a": [
+       "gamma rays",
+       "أشعة جاما"
+      ],
+      "wrong": [
+       [
+        "alpha particles",
+        "جسيمات ألفا"
+       ],
+       [
+        "beta particles",
+        "جسيمات بيتا"
+       ],
+       [
+        "protons",
+        "البروتونات"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The splitting of a heavy nucleus into smaller nuclei is called…",
+       "يُسمّى انقسام نواة ثقيلة إلى نوى أصغر…"
+      ],
+      "a": [
+       "nuclear fission",
+       "الانشطار النووي"
+      ],
+      "wrong": [
+       [
+        "nuclear fusion",
+        "الاندماج النووي"
+       ],
+       [
+        "alpha decay",
+        "انحلال ألفا"
+       ],
+       [
+        "ionisation",
+        "التأين"
+       ]
+      ]
+     },
+     {
+      "q": [
+       "The Sun's energy comes mainly from…",
+       "تأتي طاقة الشمس أساسًا من…"
+      ],
+      "a": [
+       "nuclear fusion of hydrogen into helium",
+       "الاندماج النووي للهيدروجين لتكوين الهيليوم"
+      ],
+      "wrong": [
+       [
+        "nuclear fission of uranium",
+        "الانشطار النووي لليورانيوم"
+       ],
+       [
+        "burning hydrogen with oxygen",
+        "احتراق الهيدروجين مع الأكسجين"
+       ],
+       [
+        "radioactive decay of carbon-14",
+        "الانحلال الإشعاعي للكربون-14"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

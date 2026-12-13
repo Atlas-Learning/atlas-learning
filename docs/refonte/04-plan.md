@@ -155,8 +155,27 @@ Objectif : faire pour toutes les matières ce qui existe pour les maths — une 
 - **H1 · Socle — fait.** `src/items/subject_bank.py` (gabarits `classify`, `qa`, `order`, `calc` ; options EN et AR alignées ; une seule bonne réponse vérifiée ; difficulté a priori = 1100 + 100 × classe + 40 × (trimestre − 1) + 50 × (niveau − 1)), `src/items/subject_seed.py` + `scripts/seed_subject.py` (idempotent, nouvelles versions), `scripts/align_bank_gcc.py` (repères par pays, classe réelle quand un pays enseigne le sujet plus tôt ou plus tard), `src/items/ai_review.py` (évaluateur IA), écran `/ops/banks` (charger, faire relire par l'IA, approuver en lot, mettre en mesure), arabe provisoire (`item.ar_provisional`, migration 0047). Tests : `tests/test_subject_banks.py`.
 - **H2 · Sciences G3–G6 — fait.** `data/subjects/SCI.json` : 40 compétences en quatre domaines (vivant, Terre et espace, matière, énergie et forces), 35 prérequis, 292 questions. 40/40 compétences rattachées au dataset. Démo : classe « 4B Science ».
 - **H3 · Maths K-12, programme du MoE émirien — fait (2026-12-13).** Décision : pilote Émirats, une matière sur toute la K-12, puis passage à l'échelle si ça marche. `data/subjects/MATH.json` : 109 compétences de la maternelle à la 12e (nombres, algèbre, géométrie et mesure, données et probabilités, analyse), 128 prérequis raccordés aux 32 compétences de fractions du référentiel (`external_competencies`), 772 questions produites par 71 générateurs de calcul déterministes (`src/items/math_calcs.py`). 106/109 compétences rattachées aux unités du MoE (dataset GCC, `--countries AE`). **Bande de niveaux** : une session sans compétences visées, le plan de la semaine, les priorités, la carte de classe, la fiche élève et la page parent restent entre « classe − 2 » et « classe + 1 » (une 4e : G2–G5) ; le diagnostic ne remonte pas en maternelle sur la seule foi d'estimations. Tests : `tests/test_subject_banks.py`.
-- **H4 · Suite, une banque à la fois** (même méthode) : sciences G7–G12, anglais (vocabulaire, grammaire), arabe (grammaire, avec linguiste), géographie, informatique et littératie IA (cadre officiel des Émirats, 364 objectifs). Hors mesure adaptative : rédaction, oral, récitation, arts, musique, sport.
-- [À CLARIFIER] Écoles qui suivent un programme : afficher aux enseignants les repères par pays (couche d'affichage) — aujourd'hui visibles sur `/ops/banks` seulement ; la plupart des lignes du dataset viennent de sites tiers.
+- **H4 · Toutes les matières du MoE émirien, K-12 — fait (2026-12-13).** Décision : priorité numéro 1, toutes les matières pour toute la K-12 aux Émirats. Même méthode que H3 (carte, prérequis, questions produites par du code, une seule bonne réponse vérifiée), banques rédigées à partir du dataset GCC et des objectifs officiels, sans titre de leçon d'une source tierce. 14 banques, 595 compétences, 5 134 questions :
+
+  | Banque | Classes | Compétences | Questions | Repères EAU |
+  |---|---|---|---|---|
+  | `MATH` Mathématiques | K–12 | 109 | 775 | 106 |
+  | `SCI` Sciences | K–8 | 64 | 572 | 63 (six pays) |
+  | `PHY` Physique | 9–12 | 24 | 223 | 22 |
+  | `CHE` Chimie | 10–12 | 17 | 163 | 17 |
+  | `BIO` Biologie | 9–12 | 22 | 199 | 20 |
+  | `ENG` Anglais | K–12 | 54 | 489 | 20 |
+  | `ARA` Arabe | K–12 | 55 | 529 | 19 |
+  | `ISL` Éducation islamique | K–12 | 49 | 430 | 40 |
+  | `SOC` Études sociales et éducation morale | K–12 | 56 | 464 | 53 |
+  | `ICT` Informatique, conception et IA | K–12 | 52 | 484 | 39 (objectifs officiels du cadre IA) |
+  | `PE` Éducation physique et santé | K–12 | 34 | 283 | — |
+  | `ART` Arts et musique | K–12 | 39 | 332 | — |
+  | `BUS` Études commerciales | 9–10 | 10 | 98 | — |
+  | `HSC` Sciences de la santé | 11–12 | 10 | 93 | — |
+
+  Seules les connaissances vérifiables par une réponse unique sont en mesure : la rédaction, l'oral, la récitation, la pratique artistique et sportive restent hors mesure adaptative (les banques PE et ART portent sur les connaissances : règles, sécurité, vocabulaire, histoire de l'art). « — » : le dataset n'a pas d'unité pour cette matière aux Émirats. `align_bank_gcc.py` rattache aussi aux objectifs officiels (`learning_outcomes.csv`, deux mots porteurs communs, même classe) quand il n'y a pas d'unité. **Éducation islamique** : `"expert_review": true` dans `ISL.json` ; la voie rapide avec arabe provisoire lui est refusée (`review.expert_review_required`, testé) — ses questions passent par la revue humaine complète, par une personne qualifiée, avant toute mesure ; la démo ne les active pas. Garde commune : `tests/test_all_banks.py` (validité, classes couvertes par banque, 5 questions au moins par compétence, déterminisme, arabe et mots-clés arabes présents). Démo : toutes les banques sont chargées ; seules les classes de maths et « 4B Science » les servent.
+- **H5 · Suite** : autres pays du GCC (mêmes banques, `align_bank_gcc.py` sans `--countries`), classes de démo pour les nouvelles matières, recalibrage des difficultés sur les réponses réelles. Les repères par pays sont visibles des enseignants depuis le 2026-12-13 (voir « Repères de programme »).
 
 ## Point 13 — Une matière à la fois dans les vues d'école — fait (2026-12-14)
 

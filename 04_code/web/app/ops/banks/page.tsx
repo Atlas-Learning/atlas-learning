@@ -5,7 +5,7 @@ import { AppShell } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
 import { Button, ErrorPanel, Loading, PageHeader, StatRow, StatusPill, cx } from "@/components/ui";
 import { api, ApiError, type BankDetail, type BankRow } from "@/lib/api";
-import { fill, type DictKey } from "@/lib/i18n";
+import { DICT, fill, type DictKey } from "@/lib/i18n";
 
 // Banques de matières (décision du 2026-12-13) : questions générées par du code depuis
 // data/subjects/*.json, relues par l'IA puis en lot par l'équipe, mises en mesure avec un arabe
@@ -162,7 +162,7 @@ function Banks() {
                         <td className="py-3 pe-4">
                           <span className="font-semibold text-sand-800">{lang === "ar" ? c.label_ar : c.label_en}</span>
                           <span className="block text-sm text-sand-500">
-                            {t(`banks.domain.${c.domain}` as DictKey)}{c.term ? ` · ${fill(t("banks.term"), { n: c.term })}` : ""}
+                            {domainLabel(t, code, c.domain)}{c.term ? ` · ${fill(t("banks.term"), { n: c.term })}` : ""}
                             {c.ai_fix > 0 && <> · <span className="text-gold-700">{fill(t("banks.fix.n"), { n: c.ai_fix })}</span></>}
                           </span>
                         </td>
@@ -205,4 +205,13 @@ function Step({ n, title, body, children }: { n: number; title: string; body: st
       {children}
     </li>
   );
+}
+
+// Domaine d'une compétence : clé propre à la matière d'abord (« ICT.data »), puis clé commune ;
+// à défaut, le code du domaine lisible (jamais une clé brute à l'écran).
+function domainLabel(t: (k: DictKey) => string, subject: string | null, domain: string): string {
+  for (const k of [`banks.domain.${subject}.${domain}`, `banks.domain.${domain}`]) {
+    if (k in DICT) return t(k as DictKey);
+  }
+  return domain.replace(/_/g, " ").replace(/^./, (m) => m.toUpperCase());
 }

@@ -233,6 +233,23 @@ captures, et les deux parcours marqués « à la main ».
 - [ ] Joindre une photo de page de manuel et demander des exercices « dans le même esprit ».
 - [ ] Juridique : la dictée passe par le service vocal du navigateur (données vocales de l'enseignant hors des Émirats). Valider, ou prévoir une transcription hébergée aux Émirats.
 
+## Toutes les matières, Émirats K-12 (phase H, H4, 2026-12-13)
+
+Contenu rédigé sans expert humain (décision du 2026-12-13) : à relire avant de vendre une matière. Points signalés par la rédaction, banque par banque :
+
+- [ ] **Éducation islamique (`ISL`)** : relecture complète par une personne qualifiée avant toute mise en mesure (bloquée dans le code). Vérifier en priorité les points de jurisprudence (ablutions, prière, jeûne, zakat : avis majoritaire retenu, sans divergences d'écoles), les dates et noms de la sīra, les versets cités (référence sourate et verset exacte, graphie), et que les questions ne portent jamais sur la récitation.
+- [ ] **Arabe (`ARA`)** : linguiste — graphies de la hamza, exemples de kināya et d'istiʿāra, écriture prosodique (ʿarūḍ), choix des exemples de grammaire (iʿrāb) par niveau.
+- [ ] **Anglais (`ENG`)** : le dataset émirien est mince ; plusieurs sujets viennent de la pratique courante (phonics en KG, temps verbaux) — vérifier la progression par classe.
+- [ ] **Sciences 7–12 (`SCI` 7–8, `PHY`, `CHE`, `BIO`)** : termes scientifiques arabes (usage des manuels émiriens), place de certains sujets dans les classes (ex. moles en 10e, génétique en 11e), unités SI.
+- [ ] **Études sociales (`SOC`)** : faits datés à revérifier (population, dirigeants, dates de fondation) ; les questions territoriales et politiques disputées ont été volontairement exclues.
+- [ ] **Informatique et IA (`ICT`)** : convention « code sur une ligne » dans les énoncés ; faits sur la stratégie et la loi émiriennes de l'IA à revérifier ; 13 compétences sans repère officiel.
+- [ ] **Éducation physique (`PE`)** : ordre DRSABCD des premiers secours, numéros d'urgence émiriens (998 ambulance, 999 police, 997 pompiers).
+- [ ] **Arts et musique (`ART`)** : certains distracteurs trop évidents ; vocabulaire musical arabe (maqām, īqāʿ).
+- [ ] **Études commerciales (`BUS`)** : taux de 9 % (impôt sur les sociétés) et 5 % (TVA) à jour ; questions d'intérêts volontairement évitées (finance islamique).
+- [ ] **Sciences de la santé (`HSC`)** : vérifier les valeurs de référence (fréquence cardiaque, tension) avec un professionnel.
+- [ ] Toutes les banques : relecture IA sur `/ops/banks` avec la clé de `/super/ai`, puis approbation en lot ; relecture de l'arabe par le linguiste (`relecture-arabe.csv`).
+- [ ] Créer une classe de démo par nouvelle matière (aujourd'hui seules les maths et « 4B Science » servent des questions).
+
 ## Variantes (phase I, I7, 2026-12-13)
 
 - [ ] Un enseignant fait 5 variantes d'un de ses exercices (PPCM, fractions) et juge si elles ont la même difficulté que l'original.

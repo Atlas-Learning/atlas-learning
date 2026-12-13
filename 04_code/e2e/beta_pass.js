@@ -949,7 +949,9 @@ function latestEmailTo(addr) {
       const stem = (nx.content_ar && nx.content_ar.stem) || (nx.content && nx.content.stem) || "";
       record(row, "élève en arabe : question de sciences servie", !nx.done && /[\u0600-\u06FF]/.test(stem), stem.slice(0, 60));
       const comp = (await api(T.ops, `/ops/banks/SCI`)).body.competencies || [];
-      record(row, "rattachement aux programmes affiché", comp.filter((c) => Object.keys(c.curriculum || {}).length).length === comp.length);
+      const aligned = comp.filter((c) => Object.keys(c.curriculum || {}).length).length;
+      // Banque K-8 (2026-12-13) : une compétence de maternelle sans unité dans le dataset, pas de repère inventé.
+      record(row, "rattachement aux programmes affiché", comp.length > 0 && aligned >= 0.9 * comp.length, `${aligned}/${comp.length}`);
       // classe neuve : pas encore de plan (404 attendu, l'écran affiche « lancez un check-in »)
       await bothLangs(browser, T.prof, `/teacher/${sci.id}/week`, row, "H-science-week", undefined, { allowHttp: ["HTTP 404 /api/classrooms/"] });
       const s1 = await open(browser, stu, "ar", "/student");

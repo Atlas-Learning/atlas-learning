@@ -50,7 +50,7 @@ def test_bank_figures_do_not_change_the_questions():
         assert len(row) == 4 and row[3]["kind"] == "right_triangle"
     bank = json.loads((ROOT / "data/subjects/MATH.json").read_text())
     items = subject_bank.generate(bank)
-    assert len(items) == 772
+    assert len(items) == 775  # 772 + 3 questions (MATH.G1.GEO.SHAPES2D, banques K-12)
     with_fig = [i for i in items if i.content_en.get("figure")]
     assert len(with_fig) >= 40
     for i in with_fig:

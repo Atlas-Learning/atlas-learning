@@ -12,7 +12,7 @@ import uuid
 from datetime import date, datetime
 from typing import Optional
 
-from sqlalchemy import Date, DateTime, ForeignKey, Integer, Text
+from sqlalchemy import String, Date, DateTime, ForeignKey, Integer, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .base import Base, utcnow, uuid_pk
@@ -23,6 +23,8 @@ class DepartmentDecision(Base):
     id: Mapped[uuid.UUID] = uuid_pk()
     school_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("school.id", ondelete="CASCADE"), index=True)
     grade: Mapped[int] = mapped_column(Integer, index=True)
+    # Point 13 (après la phase H) : une décision porte sur une matière (maths par défaut).
+    subject: Mapped[str] = mapped_column(String(32), default="MATH", server_default="MATH")
     month: Mapped[date] = mapped_column(Date, index=True)          # 1er du mois
     text: Mapped[str] = mapped_column(Text)
     root_cause_competency_id: Mapped[Optional[uuid.UUID]] = mapped_column(

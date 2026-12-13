@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
+import { SubjectTabs } from "@/components/SubjectTabs";
 import { Button, EmptyState, ErrorPanel, Loading, PageHeader, StatRow } from "@/components/ui";
 import { api } from "@/lib/api";
 import { fill } from "@/lib/i18n";
@@ -26,10 +27,11 @@ function GroupView({ organizationId }: { organizationId: string }) {
   const { t, lang } = useLang();
   const [data, setData] = useState<OrganizationOverview | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [subject, setSubject] = useState("MATH");
 
   useEffect(() => {
-    api.organizationOverview(organizationId, WINDOW_DAYS).then(setData).catch((e) => setError(e.message));
-  }, [organizationId]);
+    api.organizationOverview(organizationId, WINDOW_DAYS, subject).then(setData).catch((e) => setError(e.message));
+  }, [organizationId, subject]);
 
   if (error) return <ErrorPanel detail={error} />;
   if (!data) return <Loading label={t("common.loading")} />;
@@ -68,6 +70,7 @@ function GroupView({ organizationId }: { organizationId: string }) {
         title={headline}
         actions={<Button onClick={download}>{t("group.download")}</Button>}
       />
+      <SubjectTabs subjects={data.subjects} value={subject} onChange={(c) => { setData(null); setSubject(c); }} />
 
       <section className="mb-6 rounded-2xl bg-white p-6 ring-1 ring-sand-200">
         <p className="text-sm text-sand-500">{t("group.common.title")}</p>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AppShell, useMe } from "@/components/AppShell";
 import { BackLink } from "@/components/BackLink";
 import { useLang } from "@/components/LanguageProvider";
+import { SubjectTabs } from "@/components/SubjectTabs";
 import { Button, ErrorPanel, Loading, PageHeader, SHOW_FIRST, StatRow } from "@/components/ui";
 import { api } from "@/lib/api";
 import { fill } from "@/lib/i18n";
@@ -32,19 +33,20 @@ function Report({ schoolId }: { schoolId: string }) {
   const [proof, setProof] = useState<ProofSurfaces | null>(null);
   const [pack, setPack] = useState<EvidencePack | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [subject, setSubject] = useState("MATH");
 
   useEffect(() => {
-    Promise.all([api.schoolEvidence(schoolId, WINDOW_DAYS), api.schoolProof(schoolId)])
+    Promise.all([api.schoolEvidence(schoolId, WINDOW_DAYS, subject), api.schoolProof(schoolId)])
       .then(([e, p]) => {
         setEv(e);
         setProof(p);
       })
       .catch((e) => setError(e.message));
-  }, [schoolId]);
+  }, [schoolId, subject]);
 
   async function download() {
     try {
-      const p = pack ?? (await api.schoolEvidencePack(schoolId, WINDOW_DAYS));
+      const p = pack && pack.subject === subject ? pack : await api.schoolEvidencePack(schoolId, WINDOW_DAYS, subject);
       setPack(p);
       const blob = new Blob([JSON.stringify(p, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
@@ -80,6 +82,7 @@ function Report({ schoolId }: { schoolId: string }) {
           </div>
         }
       />
+      <SubjectTabs subjects={ev.subjects} value={subject} onChange={(c) => { setEv(null); setSubject(c); }} />
       {/* Q18 : adoption en MAU / QAU, total d'école seulement (invariant 4). */}
       <StatRow
         items={[

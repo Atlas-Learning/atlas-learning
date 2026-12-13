@@ -23,7 +23,7 @@ router = APIRouter()
 
 @router.get("/organizations/{organization_id}/overview")
 def organization_overview_ep(organization_id: uuid.UUID, since: Optional[date] = None, until: Optional[date] = None,
-                             window_days: int = 90, ctx: UserContext = Depends(get_context),
+                             window_days: int = 90, subject: Optional[str] = None, ctx: UserContext = Depends(get_context),
                              s: Session = Depends(get_db)):
     org = s.get(Organization, organization_id)
     if org is None or org.deleted_at is not None:
@@ -34,4 +34,4 @@ def organization_overview_ep(organization_id: uuid.UUID, since: Optional[date] =
                resource_id=organization_id)
     s.commit()
     return group_service.organization_overview(s, organization_id, since=since, until=until,
-                                               window_days=min(max(window_days, 7), 366))
+                                               window_days=min(max(window_days, 7), 366), subject=subject)

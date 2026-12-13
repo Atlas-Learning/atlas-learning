@@ -49,11 +49,14 @@ function ProfileView({ classroomId, studentId }: { classroomId: string; studentI
   const [family, setFamily] = useState<FamilySummary | null>(null);
   const [tab, setTab] = useState<Tab>("diagnosis");
 
+  // Point 13 : la fiche suit la matière de la classe ouverte (maths, sciences…).
+  const classSubject = me?.classrooms.find((c) => c.id === classroomId)?.subject;
   useEffect(() => {
-    api.studentProfile(studentId).then(setProfile).catch((e) => setError(e.message));
+    if (!me) return;
+    api.studentProfile(studentId, classSubject).then(setProfile).catch((e) => setError(e.message));
     api.studentUnlocks(studentId).then(setUnlocks).catch(() => setUnlocks(null));
-    api.familySummary(studentId).then(setFamily).catch(() => setFamily(null));
-  }, [studentId]);
+    api.familySummary(studentId, undefined, classSubject).then(setFamily).catch(() => setFamily(null));
+  }, [studentId, classSubject, me]);
 
   if (error) return <ErrorPanel detail={error} />;
   if (!profile) return <Loading label={t("common.loading")} />;

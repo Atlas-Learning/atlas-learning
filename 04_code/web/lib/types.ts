@@ -344,6 +344,8 @@ export interface Diagnosis {
 }
 
 export interface StudentProfile {
+  subject?: string;
+  subjects?: { code: string; name_en: string; name_ar: string }[];
   student_id: string;
   external_ref: string;
   display_name: string;
@@ -373,6 +375,8 @@ export interface NextStep {
 }
 
 export interface Trajectory {
+  subject?: string;
+  subjects?: { code: string; name_en: string; name_ar: string }[];
   student_id: string;
   restitution: Restitution;
   n_mastered: number; // mesuré seulement (invariant 3)
@@ -412,6 +416,8 @@ export interface ClassDigest {
 }
 
 export interface SchoolOverview {
+  subject?: string;
+  subjects?: { code: string; name_en: string; name_ar: string }[];
   school_id: string;
   n_students: number;
   competencies: {
@@ -694,6 +700,8 @@ export interface DeptDecision {
   created_at: string | null;
 }
 export interface DepartmentReview {
+  subject?: string;
+  subjects?: { code: string; name_en: string; name_ar: string }[];
   school_id: string;
   grade: number;
   month: string;
@@ -731,6 +739,8 @@ export interface SchoolEvidenceGrade {
   common_cause_recent?: boolean;
 }
 export interface SchoolEvidence {
+  subject?: string;
+  subjects?: { code: string; name_en: string; name_ar: string }[];
   school_id: string;
   school_name?: string | null;
   organization_id?: string | null;
@@ -796,6 +806,8 @@ export interface ClassesUsage {
 
 // Refonte phase D — G1 vue multi-écoles (agrégats par école, comparaison sur le graphe).
 export interface OrganizationOverview {
+  subject?: string;
+  subjects?: { code: string; name_en: string; name_ar: string }[];
   organization_id: string;
   name: string | null;
   window: { since: string; until: string } | null;
@@ -836,6 +848,8 @@ export interface OrganizationOverview {
 
 // Refonte phase D — P1 résumé famille (sans note, sans comparaison).
 export interface FamilySummary {
+  subject?: string;
+  subjects?: { code: string; name_en: string; name_ar: string }[];
   student_id: string;
   school_name: string | null;
   month: string;

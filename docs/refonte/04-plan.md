@@ -158,6 +158,10 @@ Objectif : faire pour toutes les matières ce qui existe pour les maths — une 
 - **H4 · Suite, une banque à la fois** (même méthode) : sciences G7–G12, anglais (vocabulaire, grammaire), arabe (grammaire, avec linguiste), géographie, informatique et littératie IA (cadre officiel des Émirats, 364 objectifs). Hors mesure adaptative : rédaction, oral, récitation, arts, musique, sport.
 - [À CLARIFIER] Écoles qui suivent un programme : afficher aux enseignants les repères par pays (couche d'affichage) — aujourd'hui visibles sur `/ops/banks` seulement ; la plupart des lignes du dataset viennent de sites tiers.
 
+## Point 13 — Une matière à la fois dans les vues d'école — fait (2026-12-14)
+
+Preuves de la direction, pack de preuves, revue de département (et ses décisions, colonne `department_decision.subject`, migration 0048), vue groupe, vue d'ensemble de l'école, fiche élève, trajectoire et message famille prennent un paramètre `subject` (maths par défaut ; la fiche élève suit la classe ouverte). Sélecteur de matière (`web/components/SubjectTabs.tsx`) quand l'école, l'organisation ou l'élève en a plusieurs. `src/api/subjects_scope.py`. Tests : `tests/test_subject_scope_views.py` (dont l'accès croisé entre écoles). [À CLARIFIER] l'e-mail mensuel aux familles ne porte encore que sur la matière de la classe principale.
+
 ## Phase I — Chaîne de l'enseignant (décisions du 2026-12-13)
 
 Cadre complet : `docs/refonte/12-chaine-enseignant.md` (dépôt libre de documents, exercices de l'organisation sans validation humaine, évaluations de l'enseignant dans le dossier de l'élève mais hors mesures Atlas, figures, agent conversationnel). Pas encore commencée.

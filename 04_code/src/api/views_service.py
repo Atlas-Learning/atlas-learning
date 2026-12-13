@@ -396,10 +396,13 @@ def class_digest(s: Session, classroom_id: uuid.UUID, *, days: int = 7,
     }
 
 
-def school_overview(s: Session, school_id: uuid.UUID) -> dict:
-    """Agrégat établissement (T5.5) : maîtrise par compétence et par classe. SANS PII élève."""
+def school_overview(s: Session, school_id: uuid.UUID, subject: Optional[str] = None) -> dict:
+    """Agrégat établissement (T5.5) : maîtrise par compétence et par classe. SANS PII élève.
+    Point 13 : une matière à la fois (maths par défaut)."""
+    from src.api import subjects_scope as scope
+    subject = scope.norm(subject)
     crosswalk = _curriculum_context(s, school_id)   # B4 : colonne « standard » si vue ≠ ATLAS
-    code_of, label_of, _, label_ar_of = _code_maps(s)
+    code_of, label_of, _, label_ar_of = _code_maps(s, subject)
     students = s.execute(
         select(Student).where(Student.school_id == school_id, Student.deleted_at.is_(None))
     ).scalars().all()
@@ -439,6 +442,8 @@ def school_overview(s: Session, school_id: uuid.UUID) -> dict:
     grade_of = {c.id: c.grade for c in s.execute(select(Competency)).scalars()}
     by_comp: dict = {}
     for r in rows:
+        if r.competency_id not in code_of:      # point 13 : autres matières hors de cette vue
+            continue
         by_comp.setdefault(r.competency_id, []).append(r.ability_elo)
     competencies = [
         _attach_standard(
@@ -456,7 +461,8 @@ def school_overview(s: Session, school_id: uuid.UUID) -> dict:
 
     classes = []
     for cls in s.execute(
-        select(Classroom).where(Classroom.school_id == school_id, Classroom.deleted_at.is_(None))
+        select(Classroom).where(Classroom.school_id == school_id, Classroom.deleted_at.is_(None),
+                                Classroom.subject == subject)
     ).scalars():
         # Refonte D2 (invariant 4) : plus de résultat par classe ici — une classe, c'est un
         # enseignant. La direction et le groupe lisent les résultats par niveau
@@ -466,7 +472,10 @@ def school_overview(s: Session, school_id: uuid.UUID) -> dict:
             "n_students": sum(1 for st in students if cls.id in classes_of.get(st.id, ())),
         })
 
-    return {"school_id": str(school_id), "n_students": len(students),
+    # point 13 : les élèves comptés sont ceux des classes de la matière
+    subject_class_ids = {c["classroom_id"] for c in classes}
+    n_students = sum(1 for st in students if {str(x) for x in classes_of.get(st.id, ())} & subject_class_ids)
+    return {"school_id": str(school_id), "n_students": n_students,
             "competencies": competencies, "classes": classes}
 
 
@@ -588,17 +597,30 @@ def list_students(s: Session, classroom_id: uuid.UUID) -> List[dict]:
     return out
 
 
-def student_profile(s: Session, student_id: uuid.UUID) -> dict:
-    """Fiche élève (écran héros) : profil de maîtrise + diagnostic causal + restitution."""
+def student_subject(s: Session, student_id: uuid.UUID, subject: Optional[str] = None) -> str:
+    """Matière de la fiche : celle demandée, sinon celle de la classe principale, sinon les maths."""
+    if subject:
+        return subject.strip().upper()
+    st = s.get(Student, student_id)
+    cls = s.get(Classroom, st.classroom_id) if st is not None and st.classroom_id else None
+    return (cls.subject if cls is not None and cls.subject else "MATH")
+
+
+def student_profile(s: Session, student_id: uuid.UUID, subject: Optional[str] = None) -> dict:
+    """Fiche élève (écran héros) : profil de maîtrise + diagnostic causal + restitution.
+    Point 13 : une matière à la fois (celle de la classe principale par défaut)."""
+    from src.api import subjects_scope as scope
+    subject = student_subject(s, student_id, subject)
     st = s.get(Student, student_id)
     # B4 : badge standard par compétence si le tenant a une vue curriculaire
     crosswalk = _curriculum_context(s, st.school_id) if st is not None else None
     # Phase H : la fiche reste dans la bande de niveaux de la classe principale de l'élève.
-    code_of, label_of, hard_codes, label_ar_of = _code_maps(s, None, _student_grade(s, student_id))
+    code_of, label_of, hard_codes, label_ar_of = _code_maps(s, subject, _student_grade(s, student_id))
     meta = _competency_meta(s)
     rows = s.execute(
         select(StudentCompetencyAbility).where(StudentCompetencyAbility.student_id == student_id)
     ).scalars().all()
+    rows = [r for r in rows if r.competency_id in code_of]     # matière et bande de niveaux de la fiche
 
     abilities_by_code = {code_of[r.competency_id]: r.ability_elo
                          for r in rows if r.competency_id in code_of}
@@ -642,6 +664,7 @@ def student_profile(s: Session, student_id: uuid.UUID) -> dict:
     restitution = _overall_restitution(rows)
     return {
         "student_id": str(student_id),
+        "subject": subject, "subjects": scope.student_subjects(s, student_id),   # point 13
         "external_ref": (st.external_ref if st and st.external_ref else "—"),
         "display_name": student_display_name(st) or "—",
         "restitution": restitution,
@@ -674,9 +697,9 @@ def _overall_restitution(rows: List[StudentCompetencyAbility]) -> dict:
     }
 
 
-def student_trajectory(s: Session, student_id: uuid.UUID) -> dict:
+def student_trajectory(s: Session, student_id: uuid.UUID, subject: Optional[str] = None) -> dict:
     """Vue parent (lecture seule) : trajectoire vers le supérieur, lacunes en comblement."""
-    profile = student_profile(s, student_id)
+    profile = student_profile(s, student_id, subject)
     rest = profile["restitution"]
     # Lacunes « en cours de comblement » = mesurées, non maîtrisées, présentées positivement.
     closing = [
@@ -696,6 +719,7 @@ def student_trajectory(s: Session, student_id: uuid.UUID) -> dict:
                       if not c["measured"] and c["ability_elo"] > MASTERY_ELO)
     return {
         "student_id": str(student_id), "restitution": rest,
+        "subject": profile["subject"], "subjects": profile["subjects"],
         "n_mastered": len(mastered), "mastered": mastered,
         "n_mastered_estimated": n_estimated,
         "closing_gaps": sorted(closing, key=lambda x: -x["progress"]),

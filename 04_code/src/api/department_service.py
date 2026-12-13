@@ -85,10 +85,11 @@ def _in_month(dt: Optional[datetime], m: date) -> bool:
 
 # --- périmètre --------------------------------------------------------------------------
 
-def grade_classes(s: Session, school_id: uuid.UUID, grade: int) -> List[Classroom]:
-    return list(s.execute(select(Classroom).where(
-        Classroom.school_id == school_id, Classroom.grade == grade, Classroom.deleted_at.is_(None))
-        .order_by(Classroom.name, Classroom.id)).scalars())
+def grade_classes(s: Session, school_id: uuid.UUID, grade: int, subject: Optional[str] = None) -> List[Classroom]:
+    q = select(Classroom).where(Classroom.school_id == school_id, Classroom.grade == grade, Classroom.deleted_at.is_(None))
+    if subject:   # point 13 : une matière à la fois
+        q = q.where(Classroom.subject == subject)
+    return list(s.execute(q.order_by(Classroom.name, Classroom.id)).scalars())
 
 
 def _students_by_class(s: Session, classes: List[Classroom]) -> Dict[uuid.UUID, Set[uuid.UUID]]:
@@ -257,8 +258,9 @@ def actions_taken(s: Session, classes: List[Classroom], m: date) -> List[dict]:
 
 # --- couverture du mois -----------------------------------------------------------------
 
-def skills_measured(s: Session, student_ids: Set[uuid.UUID], m: date, grade: int) -> dict:
-    grade_ids = set(s.execute(select(Competency.id).where(Competency.grade == grade)).scalars())
+def skills_measured(s: Session, student_ids: Set[uuid.UUID], m: date, grade: int, subject: str = "MATH") -> dict:
+    grade_ids = set(s.execute(select(Competency.id).where(Competency.grade == grade,
+                                                          Competency.subject == subject)).scalars())
     measured: Set[uuid.UUID] = set()
     if student_ids and grade_ids:
         for cid, created in s.execute(select(Response.competency_id, Response.created_at).where(
@@ -273,19 +275,23 @@ def skills_measured(s: Session, student_ids: Set[uuid.UUID], m: date, grade: int
 def decision_payload(s: Session, d: DepartmentDecision) -> dict:
     root = s.get(Competency, d.root_cause_competency_id) if d.root_cause_competency_id else None
     return {"id": str(d.id), "school_id": str(d.school_id), "grade": d.grade, "month": _month_key(d.month),
-            "text": d.text, "root_cause": _comp_payload(root),
+            "text": d.text, "root_cause": _comp_payload(root), "subject": d.subject or "MATH",
             "created_at": ensure_utc(d.created_at).isoformat() if d.created_at else None}
 
 
-def decisions(s: Session, school_id: uuid.UUID, grade: Optional[int] = None) -> List[DepartmentDecision]:
+def decisions(s: Session, school_id: uuid.UUID, grade: Optional[int] = None,
+              subject: Optional[str] = None) -> List[DepartmentDecision]:
     q = select(DepartmentDecision).where(DepartmentDecision.school_id == school_id)
     if grade is not None:
         q = q.where(DepartmentDecision.grade == grade)
+    if subject:
+        q = q.where(DepartmentDecision.subject == subject)
     return list(s.execute(q.order_by(DepartmentDecision.month.desc(), DepartmentDecision.created_at.desc())).scalars())
 
 
 def record_decision(s: Session, *, school_id: uuid.UUID, grade: int, month: date, text: str,
-                    root_cause_competency_id: Optional[uuid.UUID], by: uuid.UUID) -> DepartmentDecision:
+                    root_cause_competency_id: Optional[uuid.UUID], by: uuid.UUID,
+                    subject: str = "MATH") -> DepartmentDecision:
     text = (text or "").strip()
     if not text:
         raise DepartmentError("text : la décision ne peut pas être vide")
@@ -294,7 +300,7 @@ def record_decision(s: Session, *, school_id: uuid.UUID, grade: int, month: date
     if root_cause_competency_id is not None and s.get(Competency, root_cause_competency_id) is None:
         raise DepartmentError("root_cause_competency_id : compétence inconnue")
     d = DepartmentDecision(school_id=school_id, grade=grade, month=date(month.year, month.month, 1), text=text,
-                           root_cause_competency_id=root_cause_competency_id, created_by=by)
+                           root_cause_competency_id=root_cause_competency_id, created_by=by, subject=subject)
     s.add(d)
     s.flush()
     return d
@@ -331,21 +337,24 @@ def available_months(s: Session, classes: List[Classroom], current: date) -> Lis
     return sorted(months, reverse=True)
 
 
-def department_review(s: Session, school_id: uuid.UUID, grade: int, m: date) -> dict:
-    classes = grade_classes(s, school_id, grade)
+def department_review(s: Session, school_id: uuid.UUID, grade: int, m: date, subject: Optional[str] = None) -> dict:
+    from src.api import subjects_scope as scope
+    subject = scope.norm(subject)
+    classes = grade_classes(s, school_id, grade, subject)
     by_class = _students_by_class(s, classes)
     all_students: Set[uuid.UUID] = set().union(*by_class.values()) if by_class else set()
-    this_month = [d for d in decisions(s, school_id, grade) if d.month == m]
-    previous = next((d for d in decisions(s, school_id, grade) if d.month < m), None)
+    this_month = [d for d in decisions(s, school_id, grade, subject) if d.month == m]
+    previous = next((d for d in decisions(s, school_id, grade, subject) if d.month < m), None)
     return {
         "school_id": str(school_id),
+        "subject": subject, "subjects": scope.school_subjects(s, school_id),
         "grade": grade,
         "month": _month_key(m),
         "months": available_months(s, classes, parse_month(None)),
         "classes": [{"classroom_id": str(c.id), "name": c.name, "n_students": len(by_class.get(c.id, ()))}
                     for c in classes],
         "n_students": len(all_students),
-        "skills": skills_measured(s, all_students, m, grade),
+        "skills": skills_measured(s, all_students, m, grade, subject),
         "root_causes": root_cause_rows(s, classes, m, grade),
         "actions": actions_taken(s, classes, m),
         "decisions": [decision_payload(s, d) for d in this_month],

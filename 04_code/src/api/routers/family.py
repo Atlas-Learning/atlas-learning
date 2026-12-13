@@ -31,7 +31,7 @@ def get_family_sender():
 
 
 @router.get("/students/{student_id}/family-summary")
-def family_summary_ep(student_id: uuid.UUID, month: Optional[str] = None,
+def family_summary_ep(student_id: uuid.UUID, month: Optional[str] = None, subject: Optional[str] = None,
                       ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
     st = authorize_student(ctx, s, student_id)
     try:
@@ -41,7 +41,7 @@ def family_summary_ep(student_id: uuid.UUID, month: Optional[str] = None,
     log_action(s, action="student.view_family_summary", school_id=st.school_id, user_id=ctx.user_id,
                resource_type="student", resource_id=st.id)
     s.commit()
-    return family_summary(s, student_id, month=m)
+    return family_summary(s, student_id, month=m, subject=subject)
 
 
 @router.post("/admin/notify/family-update")

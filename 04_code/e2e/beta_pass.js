@@ -973,6 +973,34 @@ function latestEmailTo(addr) {
     await bothLangs(browser, t10, `/teacher/${c10.id}`, row, "H-lycee-class");
   });
 
+  // ---------- Point 13 : une matière à la fois dans les vues d'école ----------
+  await step("H-SUBJ", async () => {
+    const row = "H-SUBJ";
+    const ev = (await api(T.admin, `/schools/${school}/evidence?subject=SCI`)).body;
+    record(row, "preuves : matière Sciences et liste des matières", ev.subject === "SCI" && (ev.subjects || []).length === 2);
+    let o = await open(browser, T.admin, "en", `/admin/${school}/report`);
+    const tab = o.page.getByRole("tab", { name: "Science" });
+    record(row, "rapport : onglet Sciences", (await tab.count()) === 1);
+    if (await tab.count()) { await tab.click(); await o.page.waitForTimeout(800); }
+    record(row, "rapport : bascule en Sciences", (await o.page.getByRole("tab", { name: "Science", selected: true }).count()) === 1);
+    await o.ctx.close();
+    const dep = (await api(T.coord, `/schools/${school}/department-review?grade=4&subject=SCI`)).body;
+    record(row, "département : classes de sciences seulement", (dep.classes || []).every((c) => /Science/.test(c.name)) && (dep.classes || []).length >= 1);
+    const sci = ((await api(T.prof, "/me")).body.classrooms || []).find((c) => c.subject === "SCI");
+    if (sci) {
+      const st = (await api(T.prof, `/classrooms/${sci.id}/students`)).body.students?.[0];
+      if (st) {
+        o = await open(browser, T.prof, "en", `/teacher/${sci.id}/s/${st.student_id}`);
+        await o.page.waitForTimeout(800);
+        const prof = (await api(T.prof, `/students/${st.student_id}/profile?subject=SCI`)).body;
+        record(row, "fiche élève ouverte depuis la classe de sciences : profil de sciences", prof.subject === "SCI");
+        await o.ctx.close();
+      }
+    }
+    await bothLangs(browser, T.admin, `/admin/${school}`, row, "H-subj-overview");
+    await bothLangs(browser, T.parent, `/parent/${child}`, row, "H-subj-parent", undefined, {});
+  });
+
   // ---------- O4 linguiste ----------
   await step("O4", async () => { await bothLangs(browser, T.ling, "/linguist", "O4", "O4-linguist"); });
 

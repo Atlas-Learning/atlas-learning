@@ -953,6 +953,7 @@ export const DICT = {
   "common.students": { en: "students", ar: "طلاب" },
   "common.student": { en: "Student", ar: "طالب" },
   "common.close": { en: "Close", ar: "إغلاق" },
+  "subject.pick": { en: "Subject", ar: "المادة" },
   "banks.grade.kg": { en: "Kindergarten", ar: "رياض الأطفال" },
   "banks.domain.number": { en: "Number and operations", ar: "الأعداد والعمليات" },
   "banks.domain.algebra": { en: "Algebra and functions", ar: "الجبر والدوال" },

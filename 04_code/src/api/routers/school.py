@@ -30,19 +30,19 @@ def _days(window_days: int) -> int:
 
 @router.get("/schools/{school_id}/evidence")
 def school_evidence_ep(school_id: uuid.UUID, since: Optional[date] = None, until: Optional[date] = None,
-                       window_days: int = 90, ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+                       window_days: int = 90, subject: Optional[str] = None, ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
     get_live_school(s, school_id)
     if not can_read_school_evidence(ctx, school_id):
         raise HTTPException(status_code=403, detail="accès refusé aux preuves de cet établissement")
     log_action(s, action="school.view_evidence", school_id=school_id, user_id=ctx.user_id,
                resource_type="school", resource_id=school_id)
     s.commit()
-    return lead.school_evidence(s, school_id, since=since, until=until, window_days=_days(window_days))
+    return lead.school_evidence(s, school_id, since=since, until=until, window_days=_days(window_days), subject=subject)
 
 
 @router.get("/schools/{school_id}/evidence-pack")
 def school_evidence_pack_ep(school_id: uuid.UUID, since: Optional[date] = None, until: Optional[date] = None,
-                            window_days: int = 90, ctx: UserContext = Depends(get_context),
+                            window_days: int = 90, subject: Optional[str] = None, ctx: UserContext = Depends(get_context),
                             s: Session = Depends(get_db)):
     get_live_school(s, school_id)
     if not can_read_school_evidence(ctx, school_id):
@@ -50,7 +50,7 @@ def school_evidence_pack_ep(school_id: uuid.UUID, since: Optional[date] = None, 
     log_action(s, action="school.export_evidence", school_id=school_id, user_id=ctx.user_id,
                resource_type="school", resource_id=school_id)
     s.commit()
-    return lead.evidence_pack(s, school_id, since=since, until=until, window_days=_days(window_days))
+    return lead.evidence_pack(s, school_id, since=since, until=until, window_days=_days(window_days), subject=subject)
 
 
 @router.get("/schools/{school_id}/classes-usage")

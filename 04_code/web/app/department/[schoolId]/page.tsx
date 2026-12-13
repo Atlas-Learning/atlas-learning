@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AppShell, useMe } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
+import { SubjectTabs } from "@/components/SubjectTabs";
 import { Button, EmptyState, ErrorPanel, Legend, Loading, PageHeader, SHOW_FIRST, ShowAll, StatusPill, Tabs, cx } from "@/components/ui";
 import { api } from "@/lib/api";
 import { fill } from "@/lib/i18n";
@@ -100,11 +101,12 @@ function Review({
   const [data, setData] = useState<DepartmentReview | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
+  const [subject, setSubject] = useState("MATH");
 
   const load = useCallback(() => {
     setError(null);
-    api.departmentReview(schoolId, grade, month).then(setData).catch((e) => setError(e.message));
-  }, [schoolId, grade, month]);
+    api.departmentReview(schoolId, grade, month, subject).then(setData).catch((e) => setError(e.message));
+  }, [schoolId, grade, month, subject]);
   useEffect(() => {
     setData(null);
     load();
@@ -150,6 +152,7 @@ function Review({
           </select>
         }
       />
+      <SubjectTabs subjects={data.subjects} value={subject} onChange={setSubject} />
       {grades.length > 1 && (
         <Tabs
           tabs={grades.map((g) => ({ key: String(g), label: `${t("department.grade")} ${g}` }))}
@@ -337,6 +340,7 @@ function DecisionCard({ data, schoolId, onSaved }: { data: DepartmentReview; sch
         month: data.month,
         text,
         root_cause_competency_id: root || null,
+        subject: data.subject,
       });
       setText("");
       onSaved();

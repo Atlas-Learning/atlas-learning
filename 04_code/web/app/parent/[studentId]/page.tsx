@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { AppShell, useSignOut } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
+import { SubjectTabs } from "@/components/SubjectTabs";
 import { Button, ErrorPanel, Loading, SHOW_FIRST, ShowAll, Swatch } from "@/components/ui";
 import { FamilyNextStep, familyEyebrow, monthLabel } from "@/components/FamilyNextStep";
 import { BackLink } from "@/components/BackLink";
@@ -32,13 +33,14 @@ function ParentView({ studentId }: { studentId: string }) {
   const [childName, setChildName] = useState<string | null>(null);
   const [more, setMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [subject, setSubject] = useState<string | undefined>(undefined);
 
   useEffect(() => {
     setData(null);
     setFamily(null);
     setMore(false);
-    api.studentTrajectory(studentId).then(setData).catch((e) => setError(e.message));
-    api.familySummary(studentId).then(setFamily).catch(() => setFamily(null));
+    api.studentTrajectory(studentId, subject).then(setData).catch((e) => setError(e.message));
+    api.familySummary(studentId, undefined, subject).then(setFamily).catch(() => setFamily(null));
     api.parentChildren()
       .then((r) => {
         const label = r.children.find((c) => c.student_id === studentId)?.label ?? null;
@@ -46,7 +48,7 @@ function ParentView({ studentId }: { studentId: string }) {
         setChildName(label && !label.includes("@") ? label : null);
       })
       .catch(() => setChildName(null));
-  }, [studentId]);
+  }, [studentId, subject]);
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
@@ -70,6 +72,8 @@ function ParentView({ studentId }: { studentId: string }) {
         <h1 className="mt-2 text-3xl font-semibold text-sand-800">
           {childName ? fill(t("parent.next.title"), { name: childName }) : t("family.title")}
         </h1>
+        <SubjectTabs className="mt-4" subjects={family?.subjects} value={family?.subject ?? "MATH"}
+          onChange={(c) => { setData(null); setSubject(c); }} />
         <div className="mt-6">
           {family ? <FamilyNextStep data={family} /> : <p className="text-[15px] text-sand-500">{t("parent.position")}</p>}
         </div>

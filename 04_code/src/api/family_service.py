@@ -78,22 +78,26 @@ def _in_class_this_week(s: Session, student_id: uuid.UUID, root_id: uuid.UUID, t
 
 
 def family_summary(s: Session, student_id: uuid.UUID, *, month: Optional[date] = None,
-                   today: Optional[date] = None) -> dict:
+                   today: Optional[date] = None, subject: Optional[str] = None) -> dict:
+    """Point 13 : une matière à la fois (celle de la classe principale par défaut)."""
+    from src.api import subjects_scope as scope
+    from src.api.views_service import student_subject
+    subject = student_subject(s, student_id, subject)
     st = s.get(Student, student_id)
     today = today or utcnow().date()
     m = month or dept.parse_month(None, today=today)
     lo = datetime(m.year, m.month, 1, tzinfo=timezone.utc)
     hi = datetime(dept.next_month(m).year, dept.next_month(m).month, 1, tzinfo=timezone.utc)
-    comps = {c.id: c for c in s.execute(select(Competency)).scalars()}
+    comps = {c.id: c for c in s.execute(select(Competency).where(Competency.subject == subject)).scalars()}
 
     unlocked = [{**_comp(comps[c]), "source": "after_lesson"}
                 for c in _unlocked_proofs(s, student_id, lo, hi) if c in comps]
 
     term_lo = datetime.combine(today - timedelta(days=TERM_DAYS), datetime.min.time(), tzinfo=timezone.utc)
     term_hi = datetime.combine(today + timedelta(days=1), datetime.min.time(), tzinfo=timezone.utc)
-    term: Set[uuid.UUID] = set(_unlocked_proofs(s, student_id, term_lo, term_hi))
+    term: Set[uuid.UUID] = {c for c in _unlocked_proofs(s, student_id, term_lo, term_hi) if c in comps}
 
-    profile = student_profile(s, student_id)
+    profile = student_profile(s, student_id, subject)
     working = None
     if profile["diagnoses"]:
         top = profile["diagnoses"][0]
@@ -114,6 +118,7 @@ def family_summary(s: Session, student_id: uuid.UUID, *, month: Optional[date] =
     school = s.get(School, st.school_id) if st is not None else None
     return {
         "student_id": str(student_id),
+        "subject": subject, "subjects": scope.student_subjects(s, student_id),
         "school_name": school.name if school else None,
         "month": f"{m.year:04d}-{m.month:02d}",
         "unlocked_this_month": unlocked,

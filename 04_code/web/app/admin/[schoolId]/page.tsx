@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AppShell, useMe } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
+import { SubjectTabs } from "@/components/SubjectTabs";
 import { ErrorPanel, Legend, Loading, PageHeader, SHOW_FIRST, ShowAll, StatRow } from "@/components/ui";
 import { api } from "@/lib/api";
 import { fill } from "@/lib/i18n";
@@ -29,10 +30,11 @@ function Dashboard({ schoolId }: { schoolId: string }) {
   const [data, setData] = useState<SchoolOverview | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [all, setAll] = useState(false);
+  const [subject, setSubject] = useState("MATH");
 
   useEffect(() => {
-    api.schoolOverview(schoolId).then(setData).catch((e) => setError(e.message));
-  }, [schoolId]);
+    api.schoolOverview(schoolId, subject).then(setData).catch((e) => setError(e.message));
+  }, [schoolId, subject]);
 
   if (error) return <ErrorPanel detail={error} />;
   if (!data) return <Loading label={t("common.loading")} />;
@@ -58,6 +60,7 @@ function Dashboard({ schoolId }: { schoolId: string }) {
         eyebrow={t("school.eyebrow")}
         title={weakest ? fill(t("school.headline"), { skill: label(weakest), grade: weakest.grade ?? "" }) : t("school.headline.none")}
       />
+      <SubjectTabs subjects={data.subjects} value={subject} onChange={(c) => { setData(null); setSubject(c); }} />
       <StatRow
         items={[
           { value: data.n_students, label: t("school.kpi.students") },

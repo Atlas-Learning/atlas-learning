@@ -23,14 +23,18 @@ from src.api.views_service import school_framework
 from src.models.base import PlanActionStatus
 from src.models.competency import Competency
 from src.models.measurement import School
-from src.models.org import Organization
+from src.models.org import Classroom, Organization
 from src.models.plan import PlanAction, PlanActionMember, WeeklyPlan
 
 
-def _school_roots(s: Session, school_id: uuid.UUID, since: date, until: date) -> Counter:
-    """Racine → élèves distincts bloqués, sur les plans actifs de l'école dans la fenêtre."""
-    plans = [p.id for p in s.execute(select(WeeklyPlan).where(WeeklyPlan.school_id == school_id)).scalars()
-             if since <= p.week_start <= until]
+def _school_roots(s: Session, school_id: uuid.UUID, since: date, until: date, subject: str = "MATH") -> Counter:
+    """Racine → élèves distincts bloqués, sur les plans actifs de l'école dans la fenêtre (classes
+    de la matière)."""
+    cls_ids = list(s.execute(select(Classroom.id).where(Classroom.school_id == school_id,
+                                                        Classroom.subject == subject)).scalars())
+    plans = [p.id for p in s.execute(select(WeeklyPlan).where(WeeklyPlan.school_id == school_id,
+                                                              WeeklyPlan.classroom_id.in_(cls_ids))).scalars()
+             if since <= p.week_start <= until] if cls_ids else []
     if not plans:
         return Counter()
     actions = list(s.execute(select(PlanAction).where(PlanAction.plan_id.in_(plans),
@@ -45,20 +49,31 @@ def _school_roots(s: Session, school_id: uuid.UUID, since: date, until: date) ->
     return Counter({rid: len(v) for rid, v in students.items() if v})
 
 
+def _org_subjects(s: Session, school_ids) -> List[dict]:
+    from src.api import subjects_scope as scope
+    seen = {}
+    for sid in school_ids:
+        for x in scope.school_subjects(s, sid):
+            seen[x["code"]] = x
+    return sorted(seen.values(), key=lambda x: (x["code"] != "MATH", x["code"]))
+
+
 def organization_overview(s: Session, organization_id: uuid.UUID, *, since: Optional[date] = None,
-                          until: Optional[date] = None, window_days: int = 90) -> dict:
+                          until: Optional[date] = None, window_days: int = 90, subject: Optional[str] = None) -> dict:
+    from src.api import subjects_scope as scope
+    subject = scope.norm(subject)
     org = s.get(Organization, organization_id)
     schools = list(s.execute(select(School).where(School.organization_id == organization_id,
                                                   School.deleted_at.is_(None)).order_by(School.name)).scalars())
-    comps = {c.id: c for c in s.execute(select(Competency)).scalars()}
+    comps = {c.id: c for c in s.execute(select(Competency).where(Competency.subject == subject)).scalars()}
     rows: List[dict] = []
     roots_by_school: Dict[uuid.UUID, Counter] = {}
     window = None
     for sch in schools:
-        ev = lead.school_evidence(s, sch.id, since=since, until=until, window_days=window_days)
+        ev = lead.school_evidence(s, sch.id, since=since, until=until, window_days=window_days, subject=subject)
         window = ev["window"]
         lo, hi = date.fromisoformat(ev["window"]["since"]), date.fromisoformat(ev["window"]["until"])
-        roots = _school_roots(s, sch.id, lo, hi)
+        roots = _school_roots(s, sch.id, lo, hi, subject)
         roots_by_school[sch.id] = roots
         grades = [g["grade"] for g in ev["grades"]]
         n_students = sum(g["n_students"] for g in ev["grades"])
@@ -99,6 +114,8 @@ def organization_overview(s: Session, organization_id: uuid.UUID, *, since: Opti
     common.sort(key=lambda c: (-c["n_schools"], -c["students"], c["root_cause"]["code"] if c["root_cause"] else ""))
     return {
         "organization_id": str(organization_id),
+        "subject": subject,
+        "subjects": _org_subjects(s, [sch.id for sch in schools]),
         "name": org.name if org else None,
         "window": window,
         "schools": rows,

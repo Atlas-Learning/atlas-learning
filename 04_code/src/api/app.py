@@ -1403,25 +1403,25 @@ def student_unlocks_ep(student_id: uuid.UUID, ctx: UserContext = Depends(get_con
 
 
 @app.get("/students/{student_id}/profile")
-def get_student_profile(student_id: uuid.UUID, ctx: UserContext = Depends(get_context),
+def get_student_profile(student_id: uuid.UUID, subject: Optional[str] = None, ctx: UserContext = Depends(get_context),
                         s: Session = Depends(get_db)):
     """Fiche élève — profil de maîtrise + diagnostic causal (écran héros). RBAC."""
     st = _authorize_student(ctx, s, student_id)
     log_action(s, action="student.view_profile", school_id=st.school_id, user_id=ctx.user_id,
                resource_type="student", resource_id=st.id)
     s.commit()
-    return student_profile(s, student_id)
+    return student_profile(s, student_id, subject)
 
 
 @app.get("/students/{student_id}/trajectory")
-def get_student_trajectory(student_id: uuid.UUID, ctx: UserContext = Depends(get_context),
+def get_student_trajectory(student_id: uuid.UUID, subject: Optional[str] = None, ctx: UserContext = Depends(get_context),
                            s: Session = Depends(get_db)):
     """Trajectoire (vue parent, lecture seule). RBAC."""
     st = _authorize_student(ctx, s, student_id)
     log_action(s, action="student.view_trajectory", school_id=st.school_id, user_id=ctx.user_id,
                resource_type="student", resource_id=st.id)
     s.commit()
-    return student_trajectory(s, student_id)
+    return student_trajectory(s, student_id, subject)
 
 
 @app.get("/students/{student_id}/tutor")
@@ -2674,7 +2674,7 @@ def admin_notify_weekly_plan(dry_run: bool = True, school_id: Optional[uuid.UUID
 
 
 @app.get("/schools/{school_id}/overview")
-def school_overview_ep(school_id: uuid.UUID, ctx: UserContext = Depends(get_context),
+def school_overview_ep(school_id: uuid.UUID, subject: Optional[str] = None, ctx: UserContext = Depends(get_context),
                        s: Session = Depends(get_db)):
     """T5.5 — vue admin pédagogique : agrégat établissement (RBAC + tenant)."""
     _get_live_school(s, school_id)   # école soft-deleted → 404 (soft delete filtré)
@@ -2683,7 +2683,10 @@ def school_overview_ep(school_id: uuid.UUID, ctx: UserContext = Depends(get_cont
     log_action(s, action="school.view_overview", school_id=school_id, user_id=ctx.user_id,
                resource_type="school", resource_id=school_id)
     s.commit()
-    return school_overview(s, school_id)
+    out = school_overview(s, school_id, subject)
+    from src.api import subjects_scope as _scope
+    out["subject"], out["subjects"] = _scope.norm(subject), _scope.school_subjects(s, school_id)
+    return out
 
 
 @app.get("/schools/{school_id}/proof")

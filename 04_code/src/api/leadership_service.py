@@ -24,6 +24,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from src.api import activity
+from src.api import subjects_scope as scope
 from src.api import department_service as dept
 from src.api.views_service import school_framework
 from src.licensing.service import seat_usage
@@ -53,9 +54,11 @@ def _between(dt: Optional[datetime], lo: datetime, hi: datetime) -> bool:
     return dt is not None and lo <= ensure_utc(dt) < hi
 
 
-def _live_classes(s: Session, school_id: uuid.UUID) -> List[Classroom]:
-    return list(s.execute(select(Classroom).where(Classroom.school_id == school_id, Classroom.deleted_at.is_(None))
-                          .order_by(Classroom.grade, Classroom.name, Classroom.id)).scalars())
+def _live_classes(s: Session, school_id: uuid.UUID, subject: Optional[str] = None) -> List[Classroom]:
+    q = select(Classroom).where(Classroom.school_id == school_id, Classroom.deleted_at.is_(None))
+    if subject:   # point 13 : une matière à la fois (les classes portent leur matière depuis F4)
+        q = q.where(Classroom.subject == subject)
+    return list(s.execute(q.order_by(Classroom.grade, Classroom.name, Classroom.id)).scalars())
 
 
 def _students_of(s: Session, class_ids: List[uuid.UUID]) -> Dict[uuid.UUID, Set[uuid.UUID]]:
@@ -82,22 +85,25 @@ def _comp(c: Optional[Competency]) -> Optional[dict]:
 # --- D1 · preuves par niveau --------------------------------------------------------------
 
 def school_evidence(s: Session, school_id: uuid.UUID, *, since: Optional[date] = None,
-                    until: Optional[date] = None, window_days: int = 90) -> dict:
+                    until: Optional[date] = None, window_days: int = 90, subject: Optional[str] = None) -> dict:
     lo, hi = _window(since, until, window_days)
-    classes = _live_classes(s, school_id)
+    subject = scope.norm(subject)
+    classes = _live_classes(s, school_id, subject)
     class_ids = [c.id for c in classes]
     grade_of = {c.id: c.grade for c in classes}
     students_of = _students_of(s, class_ids)
 
-    checkins = list(s.execute(select(CheckIn).where(CheckIn.school_id == school_id)).scalars()) if class_ids else []
+    checkins = list(s.execute(select(CheckIn).where(CheckIn.school_id == school_id,
+                                                    CheckIn.classroom_id.in_(class_ids))).scalars()) if class_ids else []
 
     # Usage (MAU / QAU, Q18) mesuré à la fin de la fenêtre ; adoption en total d'école uniquement.
     ref = min(utcnow(), hi)
     cls_act = activity.class_activity(s, class_ids, now=ref)
     users = activity.active_users(s, [school_id], now=ref)
 
-    # Plans, actions, preuves de l'école.
-    plans = {p.id: p for p in s.execute(select(WeeklyPlan).where(WeeklyPlan.school_id == school_id)).scalars()}
+    # Plans, actions, preuves de l'école (classes de la matière).
+    plans = {p.id: p for p in s.execute(select(WeeklyPlan).where(WeeklyPlan.school_id == school_id,
+                                                                 WeeklyPlan.classroom_id.in_(class_ids))).scalars()} if class_ids else {}
     actions = list(s.execute(select(PlanAction).where(PlanAction.plan_id.in_(list(plans))))
                    .scalars()) if plans else []
     action_by_id = {a.id: a for a in actions}
@@ -150,7 +156,7 @@ def school_evidence(s: Session, school_id: uuid.UUID, *, since: Optional[date] =
             recent_classes[g][a.root_cause_competency_id].add(cls_id)
             recent_students[g][a.root_cause_competency_id] += members[a.id]
 
-    comps = {c.id: c for c in s.execute(select(Competency)).scalars()}
+    comps = {c.id: c for c in s.execute(select(Competency).where(Competency.subject == subject)).scalars()}
     skills_by_grade: Dict[int, Set[uuid.UUID]] = defaultdict(set)
     for c in comps.values():
         skills_by_grade[c.grade].add(c.id)
@@ -197,6 +203,7 @@ def school_evidence(s: Session, school_id: uuid.UUID, *, since: Optional[date] =
 
     return {
         "school_id": str(school_id),
+        "subject": subject, "subjects": scope.school_subjects(s, school_id),     # point 13
         "school_name": (s.get(School, school_id).name if s.get(School, school_id) else None),   # H34
         "organization_id": (str(s.get(School, school_id).organization_id)
                             if s.get(School, school_id) and s.get(School, school_id).organization_id else None),
@@ -217,7 +224,7 @@ def school_evidence(s: Session, school_id: uuid.UUID, *, since: Optional[date] =
 
 
 def evidence_pack(s: Session, school_id: uuid.UUID, *, since: Optional[date] = None,
-                  until: Optional[date] = None, window_days: int = 90) -> dict:
+                  until: Optional[date] = None, window_days: int = 90, subject: Optional[str] = None) -> dict:
     """Pack de preuves exportable (D1) : par niveau, jamais par classe ni par enseignant.
 
     - growth : par compétence et niveau, part des élèves mesurés qui la maîtrisent, avec la
@@ -226,9 +233,10 @@ def evidence_pack(s: Session, school_id: uuid.UUID, *, since: Optional[date] = N
     - decisions : décisions de département de la fenêtre ;
     - coverage : compétences mesurées vs seulement estimées, par niveau.
     """
-    base = school_evidence(s, school_id, since=since, until=until, window_days=window_days)
+    subject = scope.norm(subject)
+    base = school_evidence(s, school_id, since=since, until=until, window_days=window_days, subject=subject)
     lo, hi = _window(since, until, window_days)
-    classes = _live_classes(s, school_id)
+    classes = _live_classes(s, school_id, subject)
     grade_of = {c.id: c.grade for c in classes}
     students_of = _students_of(s, [c.id for c in classes])
     grade_of_student: Dict[uuid.UUID, Set[int]] = defaultdict(set)
@@ -236,7 +244,7 @@ def evidence_pack(s: Session, school_id: uuid.UUID, *, since: Optional[date] = N
         for sid in sids:
             if grade_of[cid] is not None:
                 grade_of_student[sid].add(grade_of[cid])
-    comps = {c.id: c for c in s.execute(select(Competency)).scalars()}
+    comps = {c.id: c for c in s.execute(select(Competency).where(Competency.subject == subject)).scalars()}
 
     # growth + coverage (état courant des estimations ; mesuré = confiance ≥ 0,5 et réponses directes)
     cell: Dict[Tuple[int, uuid.UUID], Dict[str, int]] = defaultdict(lambda: {"measured": 0, "mastered": 0, "estimated": 0})
@@ -269,7 +277,8 @@ def evidence_pack(s: Session, school_id: uuid.UUID, *, since: Optional[date] = N
                 coverage[g]["not_measured"] += 1
 
     # leçons enseignées par niveau × racine × leçon (jamais par classe)
-    plans = {p.id: p for p in s.execute(select(WeeklyPlan).where(WeeklyPlan.school_id == school_id)).scalars()}
+    plans = {p.id: p for p in s.execute(select(WeeklyPlan).where(WeeklyPlan.school_id == school_id,
+                                                                 WeeklyPlan.classroom_id.in_(list(grade_of)))).scalars()} if grade_of else {}
     done = [a for a in s.execute(select(PlanAction).where(PlanAction.plan_id.in_(list(plans)),
                                                           PlanAction.status == PlanActionStatus.DONE)).scalars()
             if _between(a.done_at, lo, hi)] if plans else []
@@ -292,7 +301,8 @@ def evidence_pack(s: Session, school_id: uuid.UUID, *, since: Optional[date] = N
                             "lesson": None if l is None else {"title_en": l.title_en, "title_ar": l.title_ar},
                             **v})
 
-    decisions = [d for d in s.execute(select(DepartmentDecision).where(DepartmentDecision.school_id == school_id)
+    decisions = [d for d in s.execute(select(DepartmentDecision).where(DepartmentDecision.school_id == school_id,
+                                                                       DepartmentDecision.subject == subject)
                                       .order_by(DepartmentDecision.month, DepartmentDecision.created_at)).scalars()
                  if lo.date() <= d.month < hi.date() or (d.month <= lo.date() < dept.next_month(d.month))]
     school = s.get(School, school_id)

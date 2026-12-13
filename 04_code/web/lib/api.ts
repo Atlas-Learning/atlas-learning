@@ -246,11 +246,11 @@ export const api = {
   classDigest: (classroomId: string) =>
     request<ClassDigest>(`/classrooms/${classroomId}/digest`),
 
-  studentProfile: (studentId: string) =>
-    request<StudentProfile>(`/students/${studentId}/profile`),
+  studentProfile: (studentId: string, subject?: string) =>
+    request<StudentProfile>(`/students/${studentId}/profile${subject ? `?subject=${subject}` : ""}`),
 
-  studentTrajectory: (studentId: string) =>
-    request<Trajectory>(`/students/${studentId}/trajectory`),
+  studentTrajectory: (studentId: string, subject?: string) =>
+    request<Trajectory>(`/students/${studentId}/trajectory${subject ? `?subject=${subject}` : ""}`),
 
   tutorExplain: (studentId: string, competencyCode: string) =>
     request<TutorExplanation>(
@@ -264,9 +264,9 @@ export const api = {
     }),
 
   // Refonte D1 — revue de département (coordinateur) et décisions.
-  departmentReview: (schoolId: string, grade: number, month?: string) =>
+  departmentReview: (schoolId: string, grade: number, month?: string, subject?: string) =>
     request<DepartmentReview>(
-      `/schools/${schoolId}/department-review?grade=${grade}${month ? `&month=${month}` : ""}`,
+      `/schools/${schoolId}/department-review?grade=${grade}${month ? `&month=${month}` : ""}${subject ? `&subject=${subject}` : ""}`,
     ),
   departmentDecisions: (schoolId: string, grade?: number) =>
     request<{ decisions: DeptDecision[] }>(
@@ -274,24 +274,24 @@ export const api = {
     ),
   recordDecision: (
     schoolId: string,
-    body: { grade: number; month?: string; text: string; root_cause_competency_id?: string | null },
+    body: { grade: number; month?: string; text: string; root_cause_competency_id?: string | null; subject?: string },
   ) =>
     request<DeptDecision>(`/schools/${schoolId}/department-decisions`, {
       method: "POST",
       body: JSON.stringify(body),
     }),
   // Refonte D2 — direction : preuves par niveau, pack exportable, usage par classe.
-  schoolEvidence: (schoolId: string, windowDays = 90) =>
-    request<SchoolEvidence>(`/schools/${schoolId}/evidence?window_days=${windowDays}`),
-  schoolEvidencePack: (schoolId: string, windowDays = 90) =>
-    request<EvidencePack>(`/schools/${schoolId}/evidence-pack?window_days=${windowDays}`),
+  schoolEvidence: (schoolId: string, windowDays = 90, subject?: string) =>
+    request<SchoolEvidence>(`/schools/${schoolId}/evidence?window_days=${windowDays}${subject ? `&subject=${subject}` : ""}`),
+  schoolEvidencePack: (schoolId: string, windowDays = 90, subject?: string) =>
+    request<EvidencePack>(`/schools/${schoolId}/evidence-pack?window_days=${windowDays}${subject ? `&subject=${subject}` : ""}`),
   classesUsage: (schoolId: string) => request<ClassesUsage>(`/schools/${schoolId}/classes-usage`),
   // Refonte D3 — vue multi-écoles.
-  organizationOverview: (organizationId: string, windowDays = 90) =>
-    request<OrganizationOverview>(`/organizations/${organizationId}/overview?window_days=${windowDays}`),
+  organizationOverview: (organizationId: string, windowDays = 90, subject?: string) =>
+    request<OrganizationOverview>(`/organizations/${organizationId}/overview?window_days=${windowDays}${subject ? `&subject=${subject}` : ""}`),
   // Refonte D4 — résumé famille (parent, aperçu enseignant).
-  familySummary: (studentId: string, month?: string) =>
-    request<FamilySummary>(`/students/${studentId}/family-summary${month ? `?month=${month}` : ""}`),
+  familySummary: (studentId: string, month?: string, subject?: string) =>
+    request<FamilySummary>(`/students/${studentId}/family-summary?${month ? `month=${month}&` : ""}${subject ? `subject=${subject}` : ""}`),
   // Refonte D5 — console IT.
   adminSso: () => request<SsoStatus>("/admin/sso"),
   rosterWarnings: () => request<RosterWarnings>("/admin/roster/warnings"),
@@ -379,8 +379,8 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ item_id: itemId, answer }),
     }),
-  schoolOverview: (schoolId: string) =>
-    request<SchoolOverview>(`/schools/${schoolId}/overview`),
+  schoolOverview: (schoolId: string, subject?: string) =>
+    request<SchoolOverview>(`/schools/${schoolId}/overview${subject ? `?subject=${subject}` : ""}`),
 
   schoolProof: (schoolId: string) =>
     request<ProofSurfaces>(`/schools/${schoolId}/proof`),

@@ -92,7 +92,7 @@ glossaire, libellés d'alignement), avec colonnes de verdict. Régénérée par
 - [ ] Relecture arabe des libellés `super.subject.*` et `console.class.subject`.
 - [ ] Le super admin ajoute une matière (« Add a subject » sur `/super`), passe une classe dans cette matière depuis la fiche école de la console, puis la retrouve dans le sélecteur.
 - [ ] Une classe passée dans une matière sans programme affiche des vues vides sans erreur (normal jusqu'à l'import, F5).
-- [ ] `[À CLARIFIER]` Vues école (direction, département, groupe), fiche élève et message famille : elles agrègent encore toutes les matières ; à scinder quand une deuxième matière aura des élèves.
+- [x] Vues école (direction, département, groupe), fiche élève et message famille : une matière à la fois, maths par défaut, sélecteur quand il y en a plusieurs (point 13, 2026-12-14). Reste à vérifier à l'œil par une direction et un parent.
 
 ## Import de programmes (F5)
 

@@ -6,6 +6,7 @@ import { useLang } from "@/components/LanguageProvider";
 import { useMe } from "@/components/AppShell";
 import { Button, StatusPill, useDismiss, type StatusTone } from "@/components/ui";
 import { MathText } from "@/components/MathText";
+import { SuspectNote } from "@/components/SuspectNote";
 import { Figure } from "@/components/Figure";
 import { api } from "@/lib/api";
 import { fill, type DictKey } from "@/lib/i18n";
@@ -48,6 +49,21 @@ export function SchoolItemRow({ it, onRemoved, onChanged }: { it: SchoolItem; on
         <div className="min-w-0 flex-1">
           <p className="text-[17px] font-semibold leading-relaxed text-sand-800" dir="ltr"><MathText text={it.content_en.stem} /></p>
           <p className="mt-1 text-[15px] text-sand-500">{meta}{author && ` · ${author}`}</p>
+          {it.suspect && it.mine && (
+            <SuspectNote sig={it.suspect}>
+              <div className="mt-2 flex flex-wrap items-center gap-4">
+                <button type="button" className="text-sm font-semibold text-brand-700 hover:underline" onClick={async () => {
+                  const copy = await api.schoolItemDuplicate(it.id);
+                  router.push(`/teacher/lessons/new?edit=${copy.id}`);
+                }}>{t("suspect.fix")}</button>
+                <button type="button" className="text-sm font-semibold text-brand-700 hover:underline" onClick={async () => {
+                  await api.schoolItemSuspectOk(it.id);
+                  onChanged?.();
+                }}>{t("suspect.ok")}</button>
+              </div>
+              {it.content_editable === false && <p className="mt-1 text-xs text-sand-600">{t("suspect.fix.help")}</p>}
+            </SuspectNote>
+          )}
           {it.status === "class_use" ? (
             <div className="mt-3 flex flex-wrap items-center gap-4">
               <span className="h-2 w-40 overflow-hidden rounded-full bg-sand-100" data-ltr aria-hidden>

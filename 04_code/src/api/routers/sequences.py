@@ -81,6 +81,16 @@ def sequence_create_ep(classroom_id: uuid.UUID, body: SequenceIn, ctx: UserConte
     return svc.summary(s, seq)
 
 
+@router.get("/classrooms/{classroom_id}/sequence-bank")
+def sequence_bank_ep(classroom_id: uuid.UUID, competency_id: uuid.UUID, ctx: UserContext = Depends(get_context),
+                     s: Session = Depends(get_db)):
+    """Questions en mesure de la banque Atlas pour une compétence, à ajouter à une séquence."""
+    cls = _classroom(s, classroom_id)
+    if not can_run_checkin(ctx, cls.id):
+        raise HTTPException(status_code=403, detail="réservé à l'enseignant de cette classe")
+    return {"items": svc.bank_items(s, cls, competency_id)}
+
+
 @router.get("/classrooms/{classroom_id}/sequences")
 def sequence_list_ep(classroom_id: uuid.UUID, ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
     cls = _classroom(s, classroom_id)

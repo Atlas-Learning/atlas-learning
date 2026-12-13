@@ -191,6 +191,23 @@ class ExitAnswerIn(BaseModel):
     answer: str
 
 
+@router.post("/school-items/{item_id}/suspect-ok")
+def school_item_suspect_ok_ep(item_id: uuid.UUID, ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+    """I5 : l'auteur a vérifié un exercice signalé et le juge juste ; le signal se tait jusqu'à ce
+    que les réponses doublent."""
+    from src.api.suspect_service import mark_checked
+    it = s.get(Item, item_id)
+    if it is None or it.origin != ItemOrigin.SCHOOL or it.deleted_at is not None or not svc.can_see(s, ctx, it):
+        raise HTTPException(status_code=404, detail="exercice introuvable")
+    if not svc.can_edit(ctx, it):
+        raise HTTPException(status_code=403, detail="réservé à l'auteur de l'exercice")
+    mark_checked(s, it)
+    log_action(s, action="school_item.suspect_checked", school_id=it.owner_school_id, user_id=ctx.user_id,
+               resource_type="item", resource_id=it.id, details={})
+    s.commit()
+    return _out(s, ctx, it)
+
+
 @router.get("/sessions/{session_id}/exit-question")
 def exit_question_ep(session_id: uuid.UUID, lang: str = "en", ctx: UserContext = Depends(get_context),
                      s: Session = Depends(get_db)):

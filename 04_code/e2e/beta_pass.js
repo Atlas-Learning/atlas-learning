@@ -1150,6 +1150,17 @@ print(json.dumps({"id": r[0], "en": json.loads(r[1]), "ar": json.loads(r[2]) if 
     await o.page.getByRole("button", { name: "Move down" }).first().click();
     const firstAfter = await o.page.locator("main ol li").first().textContent();
     record(row, "ordre modifiable", firstBefore !== firstAfter);
+    // banque Atlas : une question en mesure de la matière, ajoutée à la suite
+    const skillSel = o.page.locator("#seq-bank-skill");
+    const nOpts = await skillSel.locator("option").count();
+    for (let k = 1; k < Math.min(nOpts, 8); k++) {
+      await skillSel.selectOption({ index: k });
+      await o.page.waitForTimeout(500);
+      if (await o.page.locator("#seq-bank input[type=checkbox]").count()) break;
+    }
+    const bankBox = o.page.locator("#seq-bank input[type=checkbox]").first();
+    if (await bankBox.count()) await bankBox.check();
+    record(row, "banque Atlas proposée et ajoutée", (await o.page.locator("main ol li").count()) === 3);
     await inspect(o.page, row, "I4 composer en", o.errors);
     await shot(o.page, "I4-new-en");
     await o.page.getByRole("button", { name: "Assign the assessment" }).click();
@@ -1165,7 +1176,7 @@ print(json.dumps({"id": r[0], "en": json.loads(r[1]), "ar": json.loads(r[2]) if 
     await st.page.waitForTimeout(600);
     await inspect(st.page, row, "I4 student ar", st.errors);
     await shot(st.page, "I4-student-ar");
-    for (let k = 0; k < 2; k++) {
+    for (let k = 0; k < 3; k++) {
       const radio = st.page.getByRole("radio").first();
       if (await radio.count()) await radio.click();
       else await st.page.locator("main input").first().fill("12");
@@ -1197,6 +1208,27 @@ print(json.dumps({"id": r[0], "en": json.loads(r[1]), "ar": json.loads(r[2]) if 
     record(row, "fiche élève : onglet des évaluations", (await pf.page.getByText("Friday check").count()) >= 1);
     await shot(pf.page, "I4-profile-en");
     await pf.ctx.close();
+  });
+
+  // ---------- Phase I, I5 : exercices suspects d'après les réponses des élèves ----------
+  await step("I5", async () => {
+    const row = "I5";
+    const o = await open(browser, T.prof, "en", "/teacher/lessons");
+    await o.page.getByText("may have a wrong answer").waitFor({ timeout: 8000 }).catch(() => undefined);
+    record(row, "bandeau : exercices à vérifier", (await o.page.getByText("may have a wrong answer").count()) === 1);
+    record(row, "explication sur l'exercice (option choisie par la majorité)", (await o.page.getByText(/answers chose “6”, more than the expected answer/).count()) >= 1);
+    await inspect(o.page, row, "I5 library en", o.errors);
+    await shot(o.page, "I5-library-en");
+    const ar = await open(browser, T.prof, "ar", "/teacher/lessons");
+    await ar.page.waitForTimeout(800);
+    record(row, "arabe : « راجع هذا التمرين »", (await ar.page.getByText("راجع هذا التمرين").count()) >= 1);
+    await inspect(ar.page, row, "I5 library ar", ar.errors);
+    await shot(ar.page, "I5-library-ar");
+    await ar.ctx.close();
+    await o.page.getByRole("button", { name: "It is correct" }).first().click();
+    await o.page.waitForTimeout(1000);
+    record(row, "« It is correct » : le signal se tait", (await o.page.getByText("may have a wrong answer").count()) === 0);
+    await o.ctx.close();
   });
 
   // ---------- O4 linguiste ----------

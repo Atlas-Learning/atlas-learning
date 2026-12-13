@@ -111,3 +111,42 @@ def test_targeting_access_and_isolation():
         assert s.execute(select(func.count()).select_from(SequenceAnswer)).scalar() == 0
     finally:
         teardown()
+
+
+def test_atlas_bank_questions_can_be_used_without_entering_the_measure():
+    """Décision du 2026-12-13 : la banque Atlas est proposée dans les séquences ; ses questions y
+    restent hors mesure comme les autres."""
+    from src.models.base import AnswerFormat, ItemOrigin, ItemStatus
+    from src.models.item import Item
+    client, ids, s = build()
+    try:
+        bank = s.execute(select(Item).where(Item.status == ItemStatus.ACTIVE, Item.origin != ItemOrigin.SCHOOL)).scalars().first()
+        if bank is None:   # fixtures sans banque : on en crée une question active
+            bank = Item(competency_id=ids["R3"], content_en={"stem": "What is 2 x 3?", "answer": "6"},
+                        answer_format=AnswerFormat.NUMERIC,
+                        difficulty_prior=1500.0, status=ItemStatus.ACTIVE, origin=ItemOrigin.ATLAS_TEMPLATE)
+            s.add(bank)
+            s.commit()
+        listed = client.get(f"/classrooms/{ids['c4a']}/sequence-bank?competency_id={bank.competency_id}",
+                            headers=auth(ids["t4a"]))
+        assert listed.status_code == 200 and str(bank.id) in {x["id"] for x in listed.json()["items"]}
+        assert client.get(f"/classrooms/{ids['c4a']}/sequence-bank?competency_id={bank.competency_id}",
+                          headers=auth(ids["t4b"])).status_code == 403
+        kid = _student_user(s, ids["child"], "kid@a1.io")
+        seq = client.post(f"/classrooms/{ids['c4a']}/sequences", json={"title": "Bank", "item_ids": [str(bank.id)]},
+                          headers=auth(ids["t4a"]))
+        assert seq.status_code == 200, seq.text
+        n_before = s.execute(select(func.count()).select_from(Response)).scalar()
+        q = client.get(f"/sequences/{seq.json()['id']}/next", headers=auth(kid.id)).json()
+        client.post(f"/sequences/{seq.json()['id']}/answers", json={"item_id": q["item_id"], "answer": bank.content_en["answer"]},
+                    headers=auth(kid.id))
+        assert s.execute(select(func.count()).select_from(Response)).scalar() == n_before
+        det = client.get(f"/sequences/{seq.json()['id']}", headers=auth(ids["t4a"])).json()
+        assert det["students"][0]["answers"] == [True] or any(x["answers"] == [True] for x in det["students"])
+        # une question retirée de la mesure n'est plus proposée
+        bank.status = ItemStatus.QUARANTINED
+        s.commit()
+        assert client.post(f"/classrooms/{ids['c4a']}/sequences", json={"title": "x", "item_ids": [str(bank.id)]},
+                           headers=auth(ids["t4a"])).status_code == 400
+    finally:
+        teardown()

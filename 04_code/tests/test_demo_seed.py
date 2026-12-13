@@ -57,7 +57,7 @@ def test_demo_seed_fills_every_phase_b_screen(demo_db):
         assert all(it.template_key and it.content_ar for it in bank)
         # phase E : exercices d'école en usage de classe (hors mesure), dont un avec réponses de sortie
         school = [it for it in s.execute(select(Item)).scalars() if it.origin == ItemOrigin.SCHOOL]
-        assert len(school) == 2 and all(it.status == ItemStatus.CLASS_USE for it in school)
+        assert len(school) == 3 and all(it.status == ItemStatus.CLASS_USE for it in school)  # + exercice faux (démo I5)
         assert max(it.n_responses for it in school) > 0
         # un plan actif par classe, daté d'un lundi, avec des actions et une leçon attachée
         # un plan actif par (classe, semaine) : 2 semaines × 4 classes (4B, 4C, 4A, 10A) ; tous datés d'un lundi

@@ -19,6 +19,7 @@ from src.api.views_service import _class_student_ids
 from src.audit import log_action
 from src.items import school_checks
 from src.models.base import ItemOrigin, ItemStatus, utcnow
+from src.models.competency import Competency
 from src.models.item import Item
 from src.models.measurement import Student
 from src.models.org import Classroom
@@ -46,10 +47,8 @@ def create(s: Session, ctx: UserContext, cls: Classroom, *, title: str, item_ids
     if len(ids) > MAX_ITEMS:
         raise SequenceError(f"{MAX_ITEMS} exercices au plus")
     for iid in ids:
-        it = s.get(Item, iid)
-        if it is None or it.origin != ItemOrigin.SCHOOL or it.status != ItemStatus.CLASS_USE \
-                or not items_svc.can_see(s, ctx, it):
-            raise SequenceError("exercice indisponible : seuls vos exercices et ceux partagés avec vous")
+        if not usable(s, ctx, cls, s.get(Item, iid)):
+            raise SequenceError("exercice indisponible : vos exercices, ceux partagés avec vous, ou la banque Atlas de la matière")
     members = _class_student_ids(s, cls.id)
     chosen = None
     if student_ids:
@@ -67,6 +66,31 @@ def create(s: Session, ctx: UserContext, cls: Classroom, *, title: str, item_ids
                resource_type="teacher_sequence", resource_id=seq.id,
                details={"classroom_id": str(cls.id), "n_items": len(ids), "targeted": bool(chosen)})
     return seq
+
+
+def usable(s: Session, ctx: UserContext, cls: Classroom, it: Optional[Item]) -> bool:
+    """Exercice utilisable dans une séquence : exercice d'école visible par l'enseignant, ou
+    question EN MESURE de la banque Atlas dans la matière de la classe (décision du 2026-12-13).
+    Dans une séquence, même une question de banque ne compte pas dans la mesure."""
+    if it is None or it.deleted_at is not None:
+        return False
+    if it.origin == ItemOrigin.SCHOOL:
+        return it.status == ItemStatus.CLASS_USE and items_svc.can_see(s, ctx, it)
+    if it.status != ItemStatus.ACTIVE:
+        return False
+    comp = s.get(Competency, it.competency_id)
+    return comp is not None and (comp.subject or "MATH") == (cls.subject or "MATH")
+
+
+def bank_items(s: Session, cls: Classroom, competency_id: uuid.UUID, limit: int = 40) -> List[dict]:
+    comp = s.get(Competency, competency_id)
+    if comp is None or (comp.subject or "MATH") != (cls.subject or "MATH"):
+        return []
+    rows = s.execute(select(Item).where(Item.competency_id == comp.id, Item.status == ItemStatus.ACTIVE,
+                                        Item.origin != ItemOrigin.SCHOOL, Item.deleted_at.is_(None))
+                     .order_by(Item.difficulty_prior, Item.id).limit(limit)).scalars()
+    return [{"id": str(it.id), "stem": (it.content_en or {}).get("stem", ""), "answer_format": it.answer_format.value,
+             "has_figure": bool((it.content_en or {}).get("figure")), "source": "atlas"} for it in rows]
 
 
 def assigned_ids(s: Session, seq: TeacherSequence) -> set:
@@ -132,13 +156,17 @@ def detail(s: Session, seq: TeacherSequence) -> dict:
             "answers": [got.get(i) for i in seq.item_ids],          # None = pas encore répondu
         })
     students.sort(key=lambda r: ({"done": 0, "in_progress": 1, "not_started": 2}[r["status"]], r["display_name"] or ""))
+    from src.api.suspect_service import suspicions
+    flags = suspicions(s, [it for it in items.values() if it is not None])
     item_rows = []
     for pos, i in enumerate(seq.item_ids):
         got = [a.is_correct for a in ans if str(a.item_id) == i]
         it = items[i]
         item_rows.append({"item_id": i, "position": pos + 1, "stem": _stem(it),
                           "answer_format": it.answer_format.value if it else None,
-                          "n_answers": len(got), "pct_correct": round(100 * sum(got) / len(got)) if got else None})
+                          "n_answers": len(got), "pct_correct": round(100 * sum(got) / len(got)) if got else None,
+                          "source": "school" if it is not None and it.origin == ItemOrigin.SCHOOL else "atlas",
+                          "suspect": flags.get(i)})
     return dict(summary(s, seq), students=students, items=item_rows)
 
 
@@ -211,6 +239,8 @@ def answer(s: Session, seq: TeacherSequence, st: Student, *, item_id: uuid.UUID,
     ok = school_checks.is_correct(it.answer_format.value, (it.content_en or {}).get("answer", ""), given)
     s.add(SequenceAnswer(sequence_id=seq.id, student_id=st.id, item_id=item_id,
                          position=seq.item_ids.index(str(item_id)) + 1, selected=(given or "")[:200], is_correct=ok))
+    if it.origin == ItemOrigin.SCHOOL and it.status == ItemStatus.CLASS_USE:
+        it.n_responses = (it.n_responses or 0) + 1     # compteur du seuil Q7, comme une question de sortie
 
 
 # --- dossier de l'élève ------------------------------------------------------------------

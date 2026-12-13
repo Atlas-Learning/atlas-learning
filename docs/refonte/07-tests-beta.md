@@ -220,3 +220,8 @@ captures, et les deux parcours marqués « à la main ».
 - [ ] Un enseignant compose une évaluation de 8 à 10 exercices sur tablette, la réordonne, l'assigne à quelques élèves, puis lit les résultats.
 - [ ] Des élèves la passent en classe (anglais et arabe) ; vérifier qu'aucun « juste / faux » n'apparaît et que la reprise après interruption fonctionne.
 - [ ] Décider s'il faut proposer aussi les exercices de la banque Atlas dans une séquence, et si l'élève doit voir son score à la fin.
+
+## Exercices suspects (phase I, I5, 2026-12-13)
+
+- [ ] Sur une vraie classe, relever les exercices signalés après deux semaines : vrais problèmes (clé fausse, énoncé ambigu) ou fausses alertes ? Ajuster les seuils de `src/items/suspect.py` si besoin.
+- [ ] Un enseignant comprend la note « Check this exercise » et sait corriger dans une copie (anglais et arabe).

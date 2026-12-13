@@ -7,6 +7,7 @@ import { AppShell } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
 import { BackLink } from "@/components/BackLink";
 import { MathText } from "@/components/MathText";
+import { SuspectNote } from "@/components/SuspectNote";
 import { Button, ErrorPanel, Loading, PageHeader, StatusPill, cx, type StatusTone } from "@/components/ui";
 import { api } from "@/lib/api";
 import { formatDate } from "@/lib/format";
@@ -91,6 +92,13 @@ function Detail() {
               <span className="min-w-0 text-sand-800" dir="ltr"><MathText text={it.stem} /></span>
             </span>
             <span className="text-sm text-sand-600">{it.pct_correct === null ? t("seq.detail.noanswer") : fill(t("seq.correct"), { p: String(it.pct_correct) })}</span>
+            {it.suspect && (
+              <div className="w-full">
+                <SuspectNote sig={it.suspect}>
+                  {it.source === "atlas" && <p className="mt-1 text-xs text-sand-600">{t("suspect.atlas")}</p>}
+                </SuspectNote>
+              </div>
+            )}
           </li>
         ))}
       </ol>

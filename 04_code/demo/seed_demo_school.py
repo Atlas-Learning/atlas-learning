@@ -412,6 +412,30 @@ def add_school_items(s: Session, teacher: AppUser, school: School, students: Lis
     add_teacher_sequence(s, ctx, teacher, school, students, [lcm, bus], rng, log=log)
 
 
+def add_suspect_exercise(s: Session, teacher: AppUser, school: School, students: List[Student], rng: random.Random,
+                         log=print) -> None:
+    """Phase I (I5) : un exercice de l'enseignant dont la réponse attendue est FAUSSE (8 côtés pour
+    un hexagone), volontairement, pour montrer le signalement « exercice suspect » dans la démo."""
+    from src.api import school_items_service as si
+    from src.models.item import SchoolItemResponse
+    from src.rbac.authz import UserContext
+    ctx = UserContext(teacher.id, roles=frozenset({Role.TEACHER}))
+    comp = s.execute(select(Competency).where(Competency.code.in_(["MATH.G1.GEO.SHAPES2D", "MATH.K.GEO.SHAPES"]))
+                     .order_by(Competency.grade.desc())).scalars().first()
+    if comp is None:
+        return
+    it = si.create_item(s, ctx, school_id=school.id, competency_id=comp.id, answer_format="MCQ",
+                        stem_en="How many sides does a hexagon have?", answer="8", options=["6", "8", "5", "7"],
+                        share_scope="private")
+    for k, st in enumerate(students[2:14]):
+        right_key = k % 5 != 0                               # la plupart choisissent 6, la vraie réponse
+        s.add(SchoolItemResponse(item_id=it.id, student_id=st.id, school_id=school.id,
+                                 selected="6" if right_key else "8", is_correct=not right_key))
+        it.n_responses += 1
+    s.commit()
+    log("Exercice suspect (démo I5) : « hexagone », réponse attendue fausse")
+
+
 def add_teacher_sequence(s: Session, ctx, teacher: AppUser, school: School, students: List[Student], items,
                          rng: random.Random, log=print) -> None:
     """Phase I (I4) : une évaluation de l'enseignant de 4B avec ses deux exercices, faite par une
@@ -431,6 +455,7 @@ def add_teacher_sequence(s: Session, ctx, teacher: AppUser, school: School, stud
             ok = rng.random() < (0.75 if pos == 0 else 0.55)
             s.add(SequenceAnswer(sequence_id=seq.id, student_id=st.id, item_id=it.id, position=pos + 1,
                                  selected=it.content_en["answer"] if ok else "0", is_correct=ok))
+            it.n_responses += 1
         done += 1
     s.commit()
     log(f"Évaluation de l'enseignant : « {seq.title} », {done} élèves ont répondu")
@@ -590,6 +615,7 @@ def main(argv: Optional[List[str]] = None) -> dict:
         add_homework(s, t1, cls4b, st4b, latent4b, code_of, log=log)
         link_parent_to_student_with_next_step(s, st4b, log=log)
         add_science(s, alnoor, t1, st4b, log=log)
+        add_suspect_exercise(s, t1, alnoor, st4b, rng, log=log)     # après la banque K-12 (géométrie)
         add_lycee(s, alnoor, rng, log=log)
         summary = {
             "organization_id": str(org.id), "school_id": str(alnoor.id), "classroom_id": str(cls4b.id),

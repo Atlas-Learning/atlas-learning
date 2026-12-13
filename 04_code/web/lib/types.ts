@@ -985,6 +985,7 @@ export interface SchoolItem {
   stats: { n_responses: number; success_rate: number | null; min_responses: number; eligible_for_review: boolean };
   author_email?: string | null;
   content_editable?: boolean;
+  suspect?: ItemSuspect | null;
   created_at: string | null;
 }
 export interface ExitQuestion {
@@ -1064,7 +1065,7 @@ export interface SequenceDetail extends SequenceSummary {
   students: { student_id: string; display_name: string | null; status: "done" | "in_progress" | "not_started";
     n_answered: number; n_correct: number; answers: (boolean | null)[] }[];
   items: { item_id: string; position: number; stem: string; answer_format: SchoolItemFormat | null;
-    n_answers: number; pct_correct: number | null }[];
+    n_answers: number; pct_correct: number | null; source?: "school" | "atlas"; suspect?: ItemSuspect | null }[];
 }
 export interface MySequence { id: string; title: string; n_items: number; n_answered: number;
   status: "done" | "in_progress" | "not_started"; due_on: string | null; note: string | null }
@@ -1074,3 +1075,14 @@ export interface SequenceQuestion {
 }
 export interface StudentSequenceRecord { sequence_id: string; title: string; classroom_id: string; n_items: number;
   n_answered: number; n_correct: number; last_answer_at: string | null }
+
+// Phase I, I5 : exercice signalé d'après les réponses des élèves (jamais modifié automatiquement)
+export interface ItemSuspect {
+  reason: "almost_nobody" | "best_miss_more" | "one_option_wins";
+  n_answers: number;
+  success_rate: number;
+  option?: string;
+  option_share?: number;
+  rate_high?: number;
+  rate_low?: number;
+}

@@ -193,7 +193,7 @@ def update_item(s: Session, item: Item, *, share_scope: Optional[str] = None, st
     if any(v is not None for v in (stem_en, answer, options, stem_ar, figure, option_figures)) or clear_figure:
         if item.status != ItemStatus.CLASS_USE:
             raise SchoolItemError("item en revue ou en mesure : contenu figé")
-        if item.n_responses:
+        if _answered(s, item):
             raise SchoolItemError("des élèves ont déjà répondu : créer un nouvel exercice")
         en = dict(item.content_en)
         new_stem, new_answer = stem_en if stem_en is not None else en["stem"], answer if answer is not None else en["answer"]
@@ -226,8 +226,19 @@ def update_item(s: Session, item: Item, *, share_scope: Optional[str] = None, st
     return item
 
 
+def _class_answers(s: Session, item: Item) -> list:
+    """(élève, juste) de toutes les réponses en usage de classe : questions de sortie et séquences
+    de l'enseignant (phase I) — mêmes chiffres partout (compteur, réussite, signalement)."""
+    from src.models.sequence import SequenceAnswer
+    rows = list(s.execute(select(SchoolItemResponse.student_id, SchoolItemResponse.is_correct)
+                          .where(SchoolItemResponse.item_id == item.id)).all())
+    rows += list(s.execute(select(SequenceAnswer.student_id, SequenceAnswer.is_correct)
+                           .where(SequenceAnswer.item_id == item.id)).all())
+    return rows
+
+
 def stats(s: Session, item: Item) -> dict:
-    rows = s.execute(select(SchoolItemResponse.is_correct).where(SchoolItemResponse.item_id == item.id)).scalars().all()
+    rows = [ok for _, ok in _class_answers(s, item)]
     n = len(rows)
     return {"n_responses": n, "success_rate": round(sum(rows) / n, 2) if n else None,
             "min_responses": min_responses(), "eligible_for_review": n >= min_responses()}
@@ -272,9 +283,21 @@ def payload(s: Session, item: Item, *, comps: Optional[Dict[uuid.UUID, Competenc
         "checks": (item.provenance or {}).get("checks", []),
         "stats": stats(s, item),
         "author_email": _author_email(s, item),
-        "content_editable": item.status == ItemStatus.CLASS_USE and not item.n_responses,
+        "content_editable": item.status == ItemStatus.CLASS_USE and not _answered(s, item),
+        # Phase I (I5) : signal « exercice suspect » d'après les réponses des élèves (ou None)
+        "suspect": _suspect(s, item),
         "created_at": item.created_at.isoformat() if item.created_at else None,
     }
+
+
+def _answered(s: Session, item: Item) -> bool:
+    from src.api.suspect_service import has_answers
+    return has_answers(s, item)
+
+
+def _suspect(s: Session, item: Item) -> Optional[dict]:
+    from src.api.suspect_service import suspicion
+    return suspicion(s, item) if item.origin == ItemOrigin.SCHOOL else None
 
 
 def visible_items(s: Session, ctx: UserContext, *, competency_id: Optional[uuid.UUID] = None) -> List[Item]:
@@ -366,11 +389,10 @@ def record_exit_answer(s: Session, sess: AssessmentSession, *, item_id: uuid.UUI
 # --- E3 · difficulté estimée au passage en mesure -----------------------------------------
 
 def estimated_difficulty(s: Session, item: Item) -> Optional[dict]:
-    """Difficulté Elo estimée depuis les réponses de sortie : d = ā + 400·log10((1−p)/p), avec ā
+    """Difficulté Elo estimée depuis les réponses en classe (sortie et séquences) : d = ā + 400·log10((1−p)/p), avec ā
     l'estimation moyenne des répondants sur la compétence (1500 si inconnue) et p le taux de
     réussite borné à [0,05 ; 0,95]. Déterministe ; consigné dans la provenance."""
-    rows = s.execute(select(SchoolItemResponse.student_id, SchoolItemResponse.is_correct)
-                     .where(SchoolItemResponse.item_id == item.id)).all()
+    rows = _class_answers(s, item)
     if not rows:
         return None
     p = sum(1 for _, ok in rows if ok) / len(rows)

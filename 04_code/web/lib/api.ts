@@ -353,6 +353,9 @@ export const api = {
     request<{ sequences: SequenceSummary[]; can_assign: boolean }>(`/classrooms/${classroomId}/sequences`),
   sequenceCreate: (classroomId: string, body: { title: string; item_ids: string[]; student_ids?: string[]; due_on?: string; note?: string }) =>
     request<SequenceSummary>(`/classrooms/${classroomId}/sequences`, { method: "POST", body: JSON.stringify(body) }),
+  sequenceBank: (classroomId: string, competencyId: string) =>
+    request<{ items: { id: string; stem: string; answer_format: string; has_figure: boolean; source: "atlas" }[] }>(
+      `/classrooms/${classroomId}/sequence-bank?competency_id=${competencyId}`),
   sequence: (id: string) => request<SequenceDetail>(`/sequences/${id}`),
   sequenceClose: (id: string) => request<SequenceSummary>(`/sequences/${id}/close`, { method: "POST" }),
   sequenceCancel: (id: string) => request<{ ok: boolean }>(`/sequences/${id}`, { method: "DELETE" }),
@@ -376,6 +379,7 @@ export const api = {
   docImportSourceUrl: (id: string) => fetchAssetUrlPath(`/doc-imports/${id}/source`),
   schoolItemDuplicate: (id: string) => request<SchoolItem>(`/school-items/${id}/duplicate`, { method: "POST" }),
   schoolItemGet: (id: string) => request<SchoolItem>(`/school-items/${id}`),
+  schoolItemSuspectOk: (id: string) => request<SchoolItem>(`/school-items/${id}/suspect-ok`, { method: "POST" }),
   itemFlag: (itemId: string, body: { reason: ItemFlagReason; comment?: string }) =>
     request<unknown>(`/items/${itemId}/flags`, { method: "POST", body: JSON.stringify(body) }),
   lessonRequest: (classroomId: string, competencyId: string) =>

@@ -23,3 +23,4 @@ from . import ai_credential  # noqa: F401
 from . import requests  # noqa: F401
 from . import asset  # noqa: F401
 from . import doc_import  # noqa: F401
+from . import sequence  # noqa: F401

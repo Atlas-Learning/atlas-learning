@@ -1129,6 +1129,76 @@ print(json.dumps({"id": r[0], "en": json.loads(r[1]), "ar": json.loads(r[2]) if 
     record(row, "visible dans l'école sœur du groupe", sister.some((x) => x.content_en?.stem === "What is 6 x 7?"));
   });
 
+  // ---------- Phase I, I4 : séquences de l'enseignant (hors mesures Atlas) ----------
+  await step("I4", async () => {
+    const row = "I4";
+    const stu = await token("eleve01@demo.atlas");
+    const stuMe = (await api(stu, "/me")).body;
+    const before = (await api(T.prof, `/students/${stuMe.own_student_id}/profile`)).body;
+    const o = await open(browser, T.prof, "en", `/teacher/${cls}?tab=assessments`);
+    await o.page.getByRole("link", { name: "New assessment" }).waitFor({ timeout: 8000 });
+    record(row, "onglet « Assessments » : évaluation de la démo listée", (await o.page.getByText("Quick quiz: least common multiple").count()) >= 1);
+    await shot(o.page, "I4-list-en");
+    await o.page.getByRole("link", { name: "New assessment" }).click();
+    await o.page.waitForURL(/\/assessments\/new$/, { timeout: 10000 });
+    await o.page.locator("#seq-title").fill("Friday check");
+    const boxes = o.page.locator("main ul input[type=checkbox]");
+    record(row, "exercices de l'enseignant proposés", (await boxes.count()) >= 2);
+    await boxes.nth(0).check();
+    await boxes.nth(1).check();
+    const firstBefore = await o.page.locator("main ol li").first().textContent();
+    await o.page.getByRole("button", { name: "Move down" }).first().click();
+    const firstAfter = await o.page.locator("main ol li").first().textContent();
+    record(row, "ordre modifiable", firstBefore !== firstAfter);
+    await inspect(o.page, row, "I4 composer en", o.errors);
+    await shot(o.page, "I4-new-en");
+    await o.page.getByRole("button", { name: "Assign the assessment" }).click();
+    await o.page.waitForURL(/\/assessments\/[0-9a-f-]{36}$/, { timeout: 10000 });
+    const seqUrl = o.page.url();
+    const seqId = seqUrl.split("/").pop();
+    await o.ctx.close();
+    // l'élève la passe, en arabe
+    const st = await open(browser, stu, "ar", "/student");
+    await st.page.waitForTimeout(800);
+    record(row, "élève : « من معلّمك » sur l'accueil", (await st.page.getByText("من معلّمك").count()) >= 1);
+    await st.page.goto(`${BASE}/student/assessment/${seqId}`, { waitUntil: "networkidle" });
+    await st.page.waitForTimeout(600);
+    await inspect(st.page, row, "I4 student ar", st.errors);
+    await shot(st.page, "I4-student-ar");
+    for (let k = 0; k < 2; k++) {
+      const radio = st.page.getByRole("radio").first();
+      if (await radio.count()) await radio.click();
+      else await st.page.locator("main input").first().fill("12");
+      await st.page.getByRole("button", { name: "إرسال" }).click();
+      await st.page.waitForTimeout(500);
+      record(row, `réponse ${k + 1} : « réponse enregistrée », sans note`, (await st.page.getByRole("status").count()) >= 1);
+      await st.page.locator("main button").last().click();
+      await st.page.waitForTimeout(600);
+    }
+    record(row, "fin : « انتهيت »", (await st.page.getByText("انتهيت").count()) >= 1);
+    await st.ctx.close();
+    const after = (await api(T.prof, `/students/${stuMe.own_student_id}/profile`)).body;
+    record(row, "maîtrise Atlas inchangée", JSON.stringify(before.competencies) === JSON.stringify(after.competencies));
+    // l'enseignant voit le résultat, puis dans la fiche élève
+    const d = await open(browser, T.prof, "en", seqUrl.replace(BASE, ""));
+    record(row, "résultats : élève « Done »", (await d.page.getByText("Done", { exact: true }).count()) >= 1);
+    await inspect(d.page, row, "I4 results en", d.errors);
+    await shot(d.page, "I4-results-en");
+    await d.ctx.close();
+    const dar = await open(browser, T.prof, "ar", seqUrl.replace(BASE, ""));
+    await inspect(dar.page, row, "I4 results ar", dar.errors);
+    await shot(dar.page, "I4-results-ar");
+    await dar.ctx.close();
+    const rec = (await api(T.prof, `/students/${stuMe.own_student_id}/sequences`)).body;
+    record(row, "dossier de l'élève : évaluation présente", (rec.sequences || []).some((x) => x.sequence_id === seqId));
+    const pf = await open(browser, T.prof, "en", `/teacher/${cls}/s/${stuMe.own_student_id}`);
+    await pf.page.getByRole("tab", { name: "Teacher assessments" }).click().catch(() => undefined);
+    await pf.page.waitForTimeout(600);
+    record(row, "fiche élève : onglet des évaluations", (await pf.page.getByText("Friday check").count()) >= 1);
+    await shot(pf.page, "I4-profile-en");
+    await pf.ctx.close();
+  });
+
   // ---------- O4 linguiste ----------
   await step("O4", async () => { await bothLangs(browser, T.ling, "/linguist", "O4", "O4-linguist"); });
 

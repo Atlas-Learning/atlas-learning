@@ -226,4 +226,14 @@ def export_student(s: Session, student: Student) -> dict:
         # Refonte E2 : réponses aux questions de sortie (items d'école), hors mesure.
         "exit_answers": [{"item_id": str(r.item_id), "is_correct": r.is_correct, "selected": r.selected,
                           "created_at": iso(r.created_at)} for r in exit_answers],
+        # Phase I (I4) : réponses aux évaluations de l'enseignant, hors mesure Atlas.
+        "sequence_answers": _sequence_answers(s, student.id, iso),
     }
+
+
+def _sequence_answers(s, student_id, iso) -> list:
+    from src.models.sequence import SequenceAnswer
+    rows = s.execute(select(SequenceAnswer).where(SequenceAnswer.student_id == student_id)
+                     .order_by(SequenceAnswer.answered_at)).scalars()
+    return [{"sequence_id": str(r.sequence_id), "item_id": str(r.item_id), "position": r.position,
+             "selected": r.selected, "is_correct": r.is_correct, "answered_at": iso(r.answered_at)} for r in rows]

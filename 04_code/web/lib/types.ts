@@ -1041,3 +1041,36 @@ export interface DocImportCaps {
   max_mb: number;
   formats: { structured: string[]; ai: string[] };
 }
+
+// Phase I, I4 : séquences de l'enseignant (hors mesures Atlas)
+export interface SequenceSummary {
+  id: string;
+  classroom_id: string;
+  title: string;
+  n_items: number;
+  due_on: string | null;
+  note: string | null;
+  targeted: boolean;
+  n_assigned: number;
+  n_done: number;
+  n_started: number;
+  pct_correct: number | null;
+  status: "open" | "closed" | "cancelled";
+  created_at: string | null;
+  counts_in_mastery: false;
+}
+export interface SequenceDetail extends SequenceSummary {
+  can_manage: boolean;
+  students: { student_id: string; display_name: string | null; status: "done" | "in_progress" | "not_started";
+    n_answered: number; n_correct: number; answers: (boolean | null)[] }[];
+  items: { item_id: string; position: number; stem: string; answer_format: SchoolItemFormat | null;
+    n_answers: number; pct_correct: number | null }[];
+}
+export interface MySequence { id: string; title: string; n_items: number; n_answered: number;
+  status: "done" | "in_progress" | "not_started"; due_on: string | null; note: string | null }
+export interface SequenceQuestion {
+  done: boolean; sequence_id: string; title: string; total: number; n_answered?: number;
+  item_id?: string; position?: number; answer_format?: SchoolItemFormat; content?: ItemContent; language?: "en" | "ar";
+}
+export interface StudentSequenceRecord { sequence_id: string; title: string; classroom_id: string; n_items: number;
+  n_answered: number; n_correct: number; last_answer_at: string | null }

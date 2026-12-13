@@ -1,7 +1,7 @@
 // Client API minimal. Le token Bearer est stocké en localStorage (démo MVP).
 // Toutes les requêtes passent par /api/* (proxy Next → FastAPI), donc same-origin.
 
-import type { DocImport, DocImportCaps, DocImportExercise } from "@/lib/types";
+import type { DocImport, DocImportCaps, DocImportExercise, MySequence, SequenceDetail, SequenceQuestion, SequenceSummary, StudentSequenceRecord } from "@/lib/types";
 import type {
   ArCoverage,
   ArItem,
@@ -348,6 +348,19 @@ export const api = {
     request<{ items: SchoolItem[]; min_responses: number }>(`/school-items${competencyId ? `?competency_id=${competencyId}` : ""}`),
   assetUpload: (body: { school_id?: string; filename?: string; mime: string; data_base64: string }) =>
     request<{ asset_id: string; mime: string; size: number }>("/assets", { method: "POST", body: JSON.stringify(body) }),
+  // Phase I, I4 : séquences de l'enseignant (hors mesures Atlas)
+  sequences: (classroomId: string) =>
+    request<{ sequences: SequenceSummary[]; can_assign: boolean }>(`/classrooms/${classroomId}/sequences`),
+  sequenceCreate: (classroomId: string, body: { title: string; item_ids: string[]; student_ids?: string[]; due_on?: string; note?: string }) =>
+    request<SequenceSummary>(`/classrooms/${classroomId}/sequences`, { method: "POST", body: JSON.stringify(body) }),
+  sequence: (id: string) => request<SequenceDetail>(`/sequences/${id}`),
+  sequenceClose: (id: string) => request<SequenceSummary>(`/sequences/${id}/close`, { method: "POST" }),
+  sequenceCancel: (id: string) => request<{ ok: boolean }>(`/sequences/${id}`, { method: "DELETE" }),
+  mySequences: () => request<{ sequences: MySequence[] }>("/me/sequences"),
+  sequenceNext: (id: string, lang: string) => request<SequenceQuestion>(`/sequences/${id}/next?lang=${lang}`),
+  sequenceAnswer: (id: string, body: { item_id: string; answer: string; lang: string }) =>
+    request<SequenceQuestion>(`/sequences/${id}/answers`, { method: "POST", body: JSON.stringify(body) }),
+  studentSequences: (studentId: string) => request<{ sequences: StudentSequenceRecord[] }>(`/students/${studentId}/sequences`),
   // Phase I, I3 : chaîne de dépôt
   docImportCaps: (schoolId: string) => request<DocImportCaps>(`/doc-imports/capabilities?school_id=${schoolId}`),
   docImportCreate: (body: { school_id: string; subject: string; filename: string; data_base64: string }) =>

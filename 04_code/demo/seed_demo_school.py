@@ -401,14 +401,39 @@ def add_school_items(s: Session, teacher: AppUser, school: School, students: Lis
                          stem_en="Two school buses leave at 8:00. One is back every 4 minutes, the other every 6 minutes. "
                                  "After how many minutes are they back together for the first time?",
                          answer="12", share_scope="department")
-    si.create_item(s, ctx, school_id=school.id, competency_id=comp.id, answer_format="MCQ",
-                   stem_en="What is the least common multiple of 6 and 8?", answer="24",
-                   options=["12", "24", "48", "14"], share_scope="private")
+    lcm = si.create_item(s, ctx, school_id=school.id, competency_id=comp.id, answer_format="MCQ",
+                         stem_en="What is the least common multiple of 6 and 8?", answer="24",
+                         options=["12", "24", "48", "14"], share_scope="private")
     for st in students[:18]:
         s.add(SchoolItemResponse(item_id=bus.id, student_id=st.id, school_id=school.id, is_correct=rng.random() < 0.6))
         bus.n_responses += 1
     s.commit()
     log(f"Exercices d'école : 2 (dont 1 avec {bus.n_responses} réponses de sortie)")
+    add_teacher_sequence(s, ctx, teacher, school, students, [lcm, bus], rng, log=log)
+
+
+def add_teacher_sequence(s: Session, ctx, teacher: AppUser, school: School, students: List[Student], items,
+                         rng: random.Random, log=print) -> None:
+    """Phase I (I4) : une évaluation de l'enseignant de 4B avec ses deux exercices, faite par une
+    partie de la classe. Hors mesures Atlas (table de réponses séparée) ; eleve01 ne l'a pas faite
+    pour que la démo puisse la passer."""
+    from src.api import sequence_service as seqs
+    from src.models.sequence import SequenceAnswer
+    cls = s.get(Classroom, students[0].classroom_id) if students and students[0].classroom_id else None
+    if cls is None:
+        return
+    seq = seqs.create(s, ctx, cls, title="Quick quiz: least common multiple", item_ids=[i.id for i in items])
+    done = 0
+    for st in students[1:15]:
+        for pos, it in enumerate(items):
+            if pos == 1 and rng.random() < 0.2:
+                break                                          # quelques élèves en cours
+            ok = rng.random() < (0.75 if pos == 0 else 0.55)
+            s.add(SequenceAnswer(sequence_id=seq.id, student_id=st.id, item_id=it.id, position=pos + 1,
+                                 selected=it.content_en["answer"] if ok else "0", is_correct=ok))
+        done += 1
+    s.commit()
+    log(f"Évaluation de l'enseignant : « {seq.title} », {done} élèves ont répondu")
 
 
 def add_homework(s: Session, teacher: AppUser, cls: Classroom, students: List[Student], latent: "Latent",

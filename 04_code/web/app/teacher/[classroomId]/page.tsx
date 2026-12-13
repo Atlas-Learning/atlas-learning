@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
+import { SequenceList } from "@/components/SequenceList";
 import { useLang } from "@/components/LanguageProvider";
 import { Button, EmptyState, ErrorPanel, Legend, Loading, PageHeader, SHOW_FIRST, ShowAll, Tabs, cx } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -19,7 +20,7 @@ export default function TeacherClassPage({ params }: { params: { classroomId: st
   );
 }
 
-type Tab = "priorities" | "map" | "students";
+type Tab = "priorities" | "map" | "students" | "assessments";
 
 function ClassView({ classroomId }: { classroomId: string }) {
   const { t, lang } = useLang();
@@ -31,6 +32,10 @@ function ClassView({ classroomId }: { classroomId: string }) {
   const [className, setClassName] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("priorities");
+  // Phase I (I4) : ?tab=assessments ouvre l'onglet des évaluations (liens retour)
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("tab") === "assessments") setTab("assessments");
+  }, []);
 
   const [reload, setReload] = useState(0);
   useEffect(() => {
@@ -80,12 +85,14 @@ function ClassView({ classroomId }: { classroomId: string }) {
               { key: "priorities", label: t("class.tab.priorities") },
               { key: "map", label: t("class.tab.map") },
               { key: "students", label: t("class.tab.students"), count: students.length },
+              { key: "assessments", label: t("seq.tab") },
             ]}
           />
           {tab === "priorities" && <Priorities gaps={gaps} plan={plan} classSize={students.length} classroomId={classroomId}
             onAdded={() => setReload((x) => x + 1)} />}
           {tab === "map" && matrix && <SkillsMap matrix={matrix} />}
           {tab === "students" && <Students students={students} classroomId={classroomId} highlight={leadMembers} lead={lead} />}
+          {tab === "assessments" && <SequenceList classroomId={classroomId} />}
         </>
       )}
     </div>

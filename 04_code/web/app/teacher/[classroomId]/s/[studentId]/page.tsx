@@ -13,6 +13,7 @@ import { FamilyNextStep } from "@/components/FamilyNextStep";
 import { isEstimatedMastered } from "@/lib/mastery";
 import { fill, type DictKey } from "@/lib/i18n";
 import { formatDate } from "@/lib/format";
+import type { StudentSequenceRecord } from "@/lib/types";
 
 export default function StudentProfilePage({
   params,
@@ -26,7 +27,7 @@ export default function StudentProfilePage({
   );
 }
 
-type Tab = "diagnosis" | "skills" | "family";
+type Tab = "diagnosis" | "skills" | "family" | "assessments";
 type Group = "next_measured" | "next_estimated" | "mastered_measured" | "mastered_estimated";
 const GROUP_ORDER: Group[] = ["next_measured", "next_estimated", "mastered_measured", "mastered_estimated"];
 const GROUP_SWATCH: Record<Group, SwatchKind> = {
@@ -80,8 +81,10 @@ function ProfileView({ classroomId, studentId }: { classroomId: string; studentI
           { key: "diagnosis", label: t("profile.tab.diagnosis") },
           { key: "skills", label: t("profile.tab.skills"), count: profile.competencies.length },
           { key: "family", label: t("profile.tab.family") },
+          { key: "assessments", label: t("seq.record.title") },
         ]}
       />
+      {tab === "assessments" && <TeacherAssessments studentId={studentId} classroomId={classroomId} />}
       {tab === "diagnosis" && (
         <div className="space-y-6">
           <Diagnosis profile={profile} studentId={studentId} onRemediate={setRemediate} />
@@ -345,6 +348,36 @@ function GuardiansSection({ studentId }: { studentId: string }) {
           <Button type="submit" variant="secondary" disabled={busy || !email}>{t("guardians.add")}</Button>
         </div>
       </form>
+    </section>
+  );
+}
+
+/** Phase I (I4) : les évaluations de l'enseignant dans le dossier de l'élève. Séparées de la
+ * maîtrise Atlas, qu'elles ne changent jamais (décision du 2026-12-13). */
+function TeacherAssessments({ studentId, classroomId }: { studentId: string; classroomId: string }) {
+  const { t, lang } = useLang();
+  const [rows, setRows] = useState<StudentSequenceRecord[] | null>(null);
+  useEffect(() => {
+    api.studentSequences(studentId).then((r) => setRows(r.sequences)).catch(() => setRows([]));
+  }, [studentId]);
+  if (!rows) return <Loading label={t("common.loading")} />;
+  return (
+    <section className="rounded-2xl bg-white p-6 ring-1 ring-sand-200">
+      <h2 className="text-lg font-semibold text-sand-800">{t("seq.record.title")}</h2>
+      <p className="mb-4 mt-1 text-[15px] text-sand-500">{t("seq.not_mastery")}</p>
+      {rows.length === 0 ? <p className="text-sm text-sand-500">{t("seq.record.empty")}</p> : (
+        <ul>
+          {rows.map((r) => (
+            <li key={r.sequence_id} className="flex flex-wrap items-center justify-between gap-3 border-t border-sand-200 py-3 text-[15px]">
+              <a href={`/teacher/${r.classroom_id || classroomId}/assessments/${r.sequence_id}`} className="font-semibold text-brand-700 hover:underline" dir="auto">{r.title}</a>
+              <span className="text-sand-600">
+                {fill(t("seq.detail.answers"), { c: r.n_correct, n: r.n_items })}
+                {r.last_answer_at ? ` · ${formatDate(r.last_answer_at, lang)}` : ""}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }

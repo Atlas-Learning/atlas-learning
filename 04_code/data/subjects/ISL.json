@@ -1851,7 +1851,7 @@
      },
      {
       "q": [
-       "When did the Prophet's father, Abdullah, pass away?",
+       "When did Abdullah, the father of the Prophet (peace be upon him), pass away?",
        "متى تُوفّي عبد الله والد النبي ﷺ؟"
       ],
       "a": [
@@ -2057,7 +2057,7 @@
     "groups": {
      "kind": {
       "label": [
-       "being kind to animals",
+       "kind to animals",
        "رحمة بالحيوان"
       ],
       "members": [
@@ -2077,7 +2077,7 @@
      },
      "unkind": {
       "label": [
-       "being unkind to animals",
+       "unkind to animals",
        "قسوة على الحيوان"
       ],
       "members": [
@@ -3244,7 +3244,7 @@
     "groups": {
      "good": {
       "label": [
-       "kindness to family and neighbours",
+       "kind to family or neighbours",
        "إحسان إلى الأهل والجيران"
       ],
       "members": [
@@ -3268,7 +3268,7 @@
      },
      "bad": {
       "label": [
-       "harm or neglect towards family and neighbours",
+       "unkind to family or neighbours",
        "إساءة إلى الأهل والجيران"
       ],
       "members": [
@@ -4346,7 +4346,7 @@
     "kind": "order",
     "stem": [
      "Which rightly guided caliph came right after {item}?",
-     "أيّ خليفة راشد جاء مباشرة بعد {item}؟"
+     "تولّى {item} الخلافة، فمن الخليفة الراشد الذي تولّاها بعده مباشرة؟"
     ],
     "sequence": [
      [
@@ -4791,7 +4791,7 @@
     "pairs": [
      {
       "q": [
-       "The Prophet's Hijra (peace be upon him) was a journey…",
+       "The Hijra of the Prophet (peace be upon him) was a journey…",
        "كانت هجرة النبي ﷺ رحلة…"
       ],
       "a": [
@@ -4863,7 +4863,7 @@
      },
      {
       "q": [
-       "Who slept in the Prophet's bed on the night of the Hijra?",
+       "Who slept in the bed of the Prophet (peace be upon him) on the night of the Hijra?",
        "من نام في فراش النبي ﷺ ليلة الهجرة؟"
       ],
       "a": [
@@ -5016,7 +5016,7 @@
       ],
       "wrong": [
        [
-        "The birth of the Prophet",
+        "The birth of the Prophet (peace be upon him)",
         "مولد النبي ﷺ"
        ],
        [
@@ -5863,8 +5863,8 @@
         "بالفخر بالذنب"
        ],
        [
-        "nothing at all",
-        "بلا شيء"
+        "indifferent",
+        "باللامبالاة"
        ],
        [
         "happy to repeat it",
@@ -6183,12 +6183,12 @@
       "الإحرام من الميقات"
      ],
      [
-      "tawaf: going 7 times around the Kaaba",
-      "الطواف حول الكعبة سبعة أشواط"
+      "tawaf around the Kaaba",
+      "الطواف بالكعبة"
      ],
      [
-      "sa'i: going 7 times between Safa and Marwah",
-      "السعي بين الصفا والمروة سبعة أشواط"
+      "sa'i between Safa and Marwah",
+      "السعي بين الصفا والمروة"
      ],
      [
       "shaving or shortening the hair",
@@ -6254,7 +6254,7 @@
      {
       "q": [
        "During tawaf, on which side of the pilgrim is the Kaaba?",
-       "أثناء الطواف، في أيّ جهة من الطائف تكون الكعبة؟"
+       "أثناء الطواف، في أيّ جهة من الحاجّ أو المعتمر تكون الكعبة؟"
       ],
       "a": [
        "On the left",
@@ -6720,7 +6720,7 @@
      {
       "q": [
        "Ahmed has saved 4000 dirhams for a full Hijri year, and this is above the nisab. How much zakat must Ahmed pay?",
-       "ادّخر أحمد 4000 درهم مدة سنة هجرية كاملة، وهذا المبلغ فوق النصاب. كم درهمًا يُخرج زكاةً؟"
+       "ادّخر أحمد 4000 درهم مدة سنة هجرية كاملة، وهذا المبلغ فوق النصاب. كم يُخرج زكاةً؟"
       ],
       "a": [
        "100 dirhams",
@@ -6733,7 +6733,7 @@
        ],
        [
         "40 dirhams",
-        "40 درهم"
+        "40 درهمًا"
        ],
        [
         "200 dirhams",
@@ -6743,12 +6743,12 @@
      },
      {
       "q": [
-       "Mariam has saved 10000 dirhams for a full Hijri year, and this is above the nisab. How much zakat must Mariam pay?",
-       "ادّخر مريم 10000 درهم مدة سنة هجرية كاملة، وهذا المبلغ فوق النصاب. كم درهمًا يُخرج زكاةً؟"
+       "Saeed has saved 10000 dirhams for a full Hijri year, and this is above the nisab. How much zakat must Saeed pay?",
+       "ادّخر سعيد 10000 درهم مدة سنة هجرية كاملة، وهذا المبلغ فوق النصاب. كم يُخرج زكاةً؟"
       ],
       "a": [
        "250 dirhams",
-       "250 درهم"
+       "250 درهمًا"
       ],
       "wrong": [
        [
@@ -6757,7 +6757,7 @@
        ],
        [
         "25 dirhams",
-        "25 درهم"
+        "25 درهمًا"
        ],
        [
         "500 dirhams",
@@ -6768,7 +6768,7 @@
      {
       "q": [
        "Khalid has saved 20000 dirhams for a full Hijri year, and this is above the nisab. How much zakat must Khalid pay?",
-       "ادّخر خالد 20000 درهم مدة سنة هجرية كاملة، وهذا المبلغ فوق النصاب. كم درهمًا يُخرج زكاةً؟"
+       "ادّخر خالد 20000 درهم مدة سنة هجرية كاملة، وهذا المبلغ فوق النصاب. كم يُخرج زكاةً؟"
       ],
       "a": [
        "500 dirhams",
@@ -6781,11 +6781,11 @@
        ],
        [
         "50 dirhams",
-        "50 درهم"
+        "50 درهمًا"
        ],
        [
         "250 dirhams",
-        "250 درهم"
+        "250 درهمًا"
        ]
       ]
      },
@@ -6945,25 +6945,25 @@
     ],
     "sequence": [
      [
-      "staying in Mina on the Day of Tarwiyah (8 Dhul-Hijjah)",
-      "المبيت بمنى يوم التروية (8 ذي الحجة)"
+      "going to Mina on the Day of Tarwiyah",
+      "التوجّه إلى منى يوم التروية"
      ],
      [
-      "standing at Arafah (9 Dhul-Hijjah)",
-      "الوقوف بعرفة (9 ذي الحجة)"
+      "standing at Arafah",
+      "الوقوف بعرفة"
      ],
      [
       "spending the night at Muzdalifah",
       "المبيت بمزدلفة"
      ],
      [
-      "stoning Jamrat al-Aqabah (10 Dhul-Hijjah)",
-      "رمي جمرة العقبة (10 ذي الحجة)"
+      "stoning Jamrat al-Aqabah",
+      "رمي جمرة العقبة"
      ]
     ],
     "first_stem": [
-     "What do pilgrims do on the 8th of Dhul-Hijjah, the Day of Tarwiyah?",
-     "ماذا يفعل الحجاج في اليوم الثامن من ذي الحجة، يوم التروية؟"
+     "What do pilgrims do on the 8th of Dhul-Hijjah?",
+     "ماذا يفعل الحجاج في اليوم الثامن من ذي الحجة؟"
     ]
    },
    {
@@ -6995,8 +6995,8 @@
      },
      {
       "q": [
-       "Which rite of Hajj is so important that there is no Hajj without it?",
-       "ما المنسك الذي لا يصحّ الحج من دونه لعظم مكانته؟"
+       "Which of these is the greatest pillar of Hajj, without which there is no Hajj?",
+       "أيّ مما يلي هو الركن الأعظم للحج، ولا يصحّ الحج من دونه؟"
       ],
       "a": [
        "Standing at Arafah",
@@ -7687,7 +7687,7 @@
      },
      {
       "q": [
-       "In the Prophet's lifetime, the Quran was written on…",
+       "In the lifetime of the Prophet (peace be upon him), the Quran was written on…",
        "في عهد النبي ﷺ، كُتب القرآن الكريم على…"
       ],
       "a": [
@@ -7741,12 +7741,12 @@
     "kind": "order",
     "stem": [
      "Which of the four imams of fiqh was born right after {item}?",
-     "أيّ الأئمة الأربعة وُلد مباشرة بعد {item}؟"
+     "وُلد {item}، فأيّ الأئمة الأربعة وُلد بعده مباشرة؟"
     ],
     "sequence": [
      [
       "Imam Abu Hanifah",
-      "الإمام أبي حنيفة"
+      "الإمام أبو حنيفة"
      ],
      [
       "Imam Malik ibn Anas",
@@ -7847,8 +7847,8 @@
        "في أيّ مدينة قضى الإمام الشافعي آخر سنوات حياته؟"
       ],
       "a": [
-       "Cairo (Egypt)",
-       "القاهرة (مصر)"
+       "Al-Fustat in Egypt (today part of Cairo)",
+       "الفسطاط بمصر (وهي اليوم جزء من القاهرة)"
       ],
       "wrong": [
        [
@@ -8130,7 +8130,7 @@
        "ما الإجماع؟"
       ],
       "a": [
-       "The agreement of the qualified scholars (mujtahids) of the ummah, after the Prophet's time, on a ruling",
+       "The agreement of the qualified scholars (mujtahids) of the ummah, after the time of the Prophet (peace be upon him), on a ruling",
        "اتفاق المجتهدين من الأمة بعد وفاة النبي ﷺ على حكم شرعي"
       ],
       "wrong": [
@@ -8167,14 +8167,14 @@
         "اتباع عادات البلد"
        ],
        [
-        "A saying of the Prophet",
+        "A saying of the Prophet (peace be upon him)",
         "قول من أقوال النبي ﷺ"
        ]
       ]
      },
      {
       "q": [
-       "The Sunnah is made up of the Prophet's sayings, his actions and his…",
+       "The Sunnah is made up of the sayings of the Prophet (peace be upon him), his actions and his…",
        "تتكوّن السنة النبوية من أقوال النبي ﷺ وأفعاله و…"
       ],
       "a": [
@@ -8716,7 +8716,7 @@
     "pairs": [
      {
       "q": [
-       "How many essential objectives (al-daruriyyat al-khams) of Islamic law are usually taught?",
+       "How many essential objectives (al-daruriyyat) of Islamic law are usually taught?",
        "كم عدد الضروريات التي تُدرَّس عادةً بوصفها مقاصد الشريعة؟"
       ],
       "a": [
@@ -8998,16 +8998,16 @@
      {
       "q": [
        "Whom should a Muslim ask about a religious ruling?",
-       "من يسأل المسلم عن حكم شرعي؟"
+       "إلى من يرجع المسلم ليعرف حكمًا شرعيًّا؟"
       ],
       "a": [
        "A qualified, trusted scholar or an official fatwa authority",
-       "عالمًا مؤهَّلًا موثوقًا أو جهة إفتاء رسمية"
+       "عالم مؤهَّل موثوق أو جهة إفتاء رسمية"
       ],
       "wrong": [
        [
         "An unknown account on social media",
-        "حسابًا مجهولًا على وسائل التواصل"
+        "حساب مجهول على وسائل التواصل"
        ],
        [
         "Anyone who speaks confidently",
@@ -9015,7 +9015,7 @@
        ],
        [
         "A friend who guesses",
-        "صديقًا يخمّن الإجابة"
+        "صديق يخمّن الإجابة"
        ]
       ]
      }

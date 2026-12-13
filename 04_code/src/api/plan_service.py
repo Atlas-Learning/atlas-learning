@@ -230,6 +230,13 @@ def _members(s: Session, action_id: uuid.UUID) -> List[PlanActionMember]:
                           .order_by(PlanActionMember.student_id)).scalars())
 
 
+def _mark(s: Session, a: PlanAction, code: str) -> Optional[dict]:
+    """Repère de programme de la cause racine (affichage seulement, invariant 1)."""
+    from src.api.views_service import _class_mark_fn
+    plan = s.get(WeeklyPlan, a.plan_id)
+    return _class_mark_fn(s, plan.classroom_id)(code) if plan is not None else None
+
+
 def action_payload(s: Session, a: PlanAction, *, with_members: bool = True) -> dict:
     comps = {c.id: c for c in s.execute(select(Competency).where(
         Competency.id.in_([a.root_cause_competency_id, a.blocked_competency_id]))).scalars()}
@@ -239,7 +246,8 @@ def action_payload(s: Session, a: PlanAction, *, with_members: bool = True) -> d
     out = {
         "id": str(a.id), "plan_id": str(a.plan_id), "kind": a.kind.value, "rank": a.rank,
         "status": a.status.value, "confidence": a.confidence.value,
-        "root_cause": {"competency_id": str(root.id), "code": root.code, "label_en": root.label_en, "label_ar": root.label_ar},
+        "root_cause": {"competency_id": str(root.id), "code": root.code, "label_en": root.label_en, "label_ar": root.label_ar,
+                       "curriculum_mark": _mark(s, a, root.code)},
         "blocked": {"competency_id": str(blocked.id), "code": blocked.code, "label_en": blocked.label_en, "label_ar": blocked.label_ar},
         "because_en": a.because_en, "because_ar": a.because_ar,
         "lesson_id": str(a.lesson_id) if a.lesson_id else None,

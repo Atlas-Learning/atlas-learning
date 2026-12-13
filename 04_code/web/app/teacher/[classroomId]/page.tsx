@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
 import { SequenceList } from "@/components/SequenceList";
+import { CurriculumMark } from "@/components/CurriculumMark";
 import { useLang } from "@/components/LanguageProvider";
 import { Button, EmptyState, ErrorPanel, Legend, Loading, PageHeader, SHOW_FIRST, ShowAll, Tabs, cx } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -130,6 +131,7 @@ function Priorities({ gaps, plan, classSize, classroomId, onAdded }: {
                 ) : (
                   <p className="text-lg font-semibold text-sand-800">{lang === "ar" ? g.root_cause_label_ar : g.root_cause_label_en}</p>
                 )}
+                <CurriculumMark mark={g.curriculum_mark} className="mt-1" />
                 {!(g.in_plan ?? inPlan.has(g.root_cause)) && g.not_in_plan_reason && (
                   <p className="mt-0.5 text-sm text-sand-500">{t(`class.notinplan.${g.not_in_plan_reason}` as DictKey)}</p>
                 )}
@@ -263,6 +265,7 @@ function SkillRow({ c, n, matrix, open, onToggle }: {
           <button onClick={onToggle} aria-expanded={open} className="text-start hover:text-brand-600 hover:underline">
             {lang === "ar" ? c.label_ar : c.label_en}
           </button>
+          <CurriculumMark mark={c.curriculum_mark} className="mt-0.5" />
         </td>
         <td className="hidden py-3 pe-4 sm:table-cell"><ClassBar n={n} /></td>
         <td className="py-3 text-end tabular-nums text-sand-800">{n.nm + n.ne}</td>

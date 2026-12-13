@@ -23,6 +23,30 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.items import subject_bank  # noqa: E402
 
+# Référentiel des fractions (G2–G5, `data/referentiel_fractions.json`) : mots-clés arabes tels qu'ils
+# figurent dans les titres d'unités et de leçons des manuels (le référentiel n'en porte pas). Le
+# dataset n'a pas d'unité « facteurs et multiples » aux Émirats en G2–G5 : facteurs, PPCM et PGCD
+# restent sans repère plutôt qu'avec un repère inventé.
+REFERENTIAL_KEYWORDS = {
+    "MATH.G2.NS.EQUAL_SHARES": ["أجزاء متساوية", "الكسور"], "MATH.G2.NS.HALVES_QUARTERS": ["النصف", "الربع", "الكسور"],
+    "MATH.G2.NS.NAME_FRACTION_VISUAL": ["الكسور", "الكسر"], "MATH.G3.NF.UNIT_FRACTION": ["كسر الوحدة", "الكسور"],
+    "MATH.G3.NF.FRACTION_AS_PART": ["أجزاء من الكل", "الكسور"], "MATH.G3.NF.FRACTION_OF_SET": ["مفهوم الكسور", "الكسور"],
+    "MATH.G3.NF.NUMBER_LINE_PLACE": ["خط الأعداد", "مفهوم الكسور", "الكسور"], "MATH.G3.NF.WHOLE_AS_FRACTION": ["الكسور", "الأعداد الكلية"],
+    "MATH.G3.NF.EQUIVALENCE_VISUAL": ["تكافؤ", "الكسور المتكافئة", "الكسور"], "MATH.G4.NF.EQUIVALENCE_COMPUTE": ["تكافؤ", "الكسور المتكافئة", "الكسور"],
+    "MATH.G4.NF.SIMPLIFY_FRACTION": ["أبسط صورة", "العمليات الخاصة بالكسور", "الكسور"], "MATH.G3.NF.COMPARE_SAME_DENOM": ["مقارنة الكسور", "مقارنة الكسور وترتيبها"],
+    "MATH.G3.NF.COMPARE_SAME_NUM": ["مقارنة الكسور"], "MATH.G4.NF.COMPARE_BENCHMARK": ["مقارنة الكسور"],
+    "MATH.G4.NF.COMPARE_DIFF_DENOM": ["مقارنة الكسور", "ترتيب الكسور"], "MATH.G3.NF.ADD_SAME_NOSIMP": ["جمع الكسور", "العمليات الخاصة بالكسور", "الكسور"],
+    "MATH.G4.NF.ADD_SAME_SIMPLIFY": ["جمع الكسور"], "MATH.G4.NF.ADD_SAME_IMPROPER": ["جمع الكسور"],
+    "MATH.G3.NF.SUB_SAME_NOSIMP": ["طرح الكسور", "العمليات الخاصة بالكسور", "الكسور"], "MATH.G4.NF.SUB_SAME_SIMPLIFY": ["طرح الكسور", "العمليات الخاصة بالكسور", "جمع الكسور وطرحها"],
+    "MATH.G3.NS.MULT_FACTS": ["الضرب", "حقائق الضرب"], "MATH.G4.NS.FACTORS": ["العوامل", "عوامل"],
+    "MATH.G4.NS.LCM": ["المضاعف المشترك", "المضاعفات"], "MATH.G4.NS.GCD": ["القاسم المشترك", "العامل المشترك"],
+    "MATH.G4.NF.COMMON_DENOM": ["مقام مشترك", "العمليات الخاصة بالكسور", "جمع الكسور وطرحها"], "MATH.G4.NF.ADD_UNLIKE_SIMPLE": ["جمع الكسور"],
+    "MATH.G4.NF.ADD_UNLIKE_LCM": ["جمع الكسور"], "MATH.G5.NF.ADD_UNLIKE_FULL": ["جمع الكسور"],
+    "MATH.G5.NF.SUB_UNLIKE_LCM": ["جمع الكسور وطرحها", "طرح الكسور"], "MATH.G5.NF.MIXED_TO_IMPROPER": ["الأعداد الكسرية", "الكسور والكسور العشرية", "جمع الكسور وطرحها"],
+    "MATH.G5.NF.IMPROPER_TO_MIXED": ["الأعداد الكسرية", "الكسور والكسور العشرية", "جمع الكسور وطرحها"], "MATH.G5.NF.ADD_MIXED": ["جمع الأعداد الكسرية", "جمع الكسور وطرحها"],
+}
+REFERENTIAL = Path(__file__).resolve().parents[1] / "data" / "referentiel_fractions.json"
+
 # Matières du dataset regroupées sous chaque banque.
 DATASET_SUBJECTS = {"SCI": {"SCI", "PHY", "CHE", "BIO", "ESS"}, "MATH": {"MAT"}}
 
@@ -35,13 +59,21 @@ def rows(d: Path, name: str):
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dataset", required=True)
-    ap.add_argument("--subject", required=True)
+    ap.add_argument("--subject", default="MATH")
+    ap.add_argument("--referential", action="store_true",
+                    help="rattacher le référentiel des fractions (data/referentiel_fractions.json) au lieu d'une banque")
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--countries", help="pays retenus, ex. AE ou AE,SA (défaut : les six)")
     a = ap.parse_args()
     d = Path(a.dataset)
-    with open(subject_bank.bank_path(a.subject), encoding="utf-8") as f:
-        bank = json.load(f)
+    if a.referential:
+        ref = json.loads(REFERENTIAL.read_text(encoding="utf-8"))
+        bank = {"competencies": [{"code": n["code"], "grade": n["grade"], "keywords_ar": REFERENTIAL_KEYWORDS.get(n["code"], [])}
+                                 for n in ref["nodes"]]}
+        a.subject = "MATH"
+    else:
+        with open(subject_bank.bank_path(a.subject), encoding="utf-8") as f:
+            bank = json.load(f)
     subjects = DATASET_SUBJECTS.get(a.subject.upper(), {a.subject.upper()})
     countries = set(a.countries.upper().split(",")) if a.countries else None
     keep = (lambda r: r["subject_id"] in subjects and (countries is None or r["country_id"] in countries))
@@ -82,7 +114,8 @@ def main() -> None:
     for code, v in list(out.items())[:5]:
         print(" ", code, "T", v["term"], {k: len(x) for k, x in v["countries"].items()})
     if a.write:
-        p = subject_bank.bank_path(a.subject).with_suffix(".curriculum.json")
+        p = REFERENTIAL.with_suffix(".curriculum.json") if a.referential else \
+            subject_bank.bank_path(a.subject).with_suffix(".curriculum.json")
         p.write_text(json.dumps({"_note": "Généré par scripts/align_bank_gcc.py depuis le dataset GCC K-12 (12–14 déc. 2026). "
                                  "origin = official | third_party : seules les références officielles s'affichent aux écoles.",
                                  "competencies": out}, ensure_ascii=False, indent=1), encoding="utf-8")

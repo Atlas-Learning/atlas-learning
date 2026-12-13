@@ -236,3 +236,8 @@ captures, et les deux parcours marqués « à la main ».
 ## Variantes (phase I, I7, 2026-12-13)
 
 - [ ] Un enseignant fait 5 variantes d'un de ses exercices (PPCM, fractions) et juge si elles ont la même difficulté que l'original.
+
+## Repères de programme (2026-12-13)
+
+- [ ] Un enseignant émirien compare 10 repères (classe, trimestre) avec son manuel ; noter les écarts.
+- [ ] Donner le calendrier scolaire réel (dates des trimestres) par pays, pour la pastille « This term ».

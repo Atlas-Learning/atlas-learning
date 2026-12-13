@@ -11,6 +11,7 @@ import { api, ApiError, type HomeworkSummary } from "@/lib/api";
 import { fill } from "@/lib/i18n";
 import { formatDate } from "@/lib/format";
 import type { CheckInInfo, ClassroomProofs, PlanAction, WeeklyPlan } from "@/lib/types";
+import { CurriculumMark } from "@/components/CurriculumMark";
 
 // E1 · Cette semaine — refonte G2, maquette v2 « Enseignant · Cette semaine ».
 // Le titre est la conclusion (première action ouverte) ; une seule action pleine : le check-in.
@@ -203,6 +204,7 @@ function ActionRow({ action, classroomId, lead, first }: { action: PlanAction; c
       <div className="min-w-0 flex-1">
         <p className="text-lg font-semibold text-sand-800">{title}</p>
         <p className="mt-1 text-[15px] text-sand-500">{detail}</p>
+        <CurriculumMark mark={action.root_cause.curriculum_mark} className="mt-1" />
       </div>
       {done && <StatusPill tone="teal">{t("week.action.done")}</StatusPill>}
       {dismissed && <StatusPill>{t("week.action.dismissed")}</StatusPill>}

@@ -12,6 +12,7 @@ import type { Lesson, PlanAction, SchoolItem, StudentRow } from "@/lib/types";
 import { SchoolItemRow } from "@/components/SchoolItemRow";
 import { fill, type DictKey } from "@/lib/i18n";
 import { formatDate } from "@/lib/format";
+import { CurriculumMark } from "@/components/CurriculumMark";
 
 // E3 · Groupe et mini-leçon — refonte G2, maquettes v2 « Groupe et leçon » et « mode édition ».
 export default function ActionPage({ params }: { params: { classroomId: string; actionId: string } }) {
@@ -98,7 +99,7 @@ function ActionView({ classroomId, actionId }: { classroomId: string; actionId: 
       <div className="mb-6 print:hidden"><BackLink href={`/teacher/${classroomId}/week`}>{t("week.title")}</BackLink></div>
       <PageHeader
         title={fill(t("group.headline"), { skill: label(action.root_cause), n: active.length })}
-        subtitle={subtitle}
+        subtitle={<>{subtitle}{action.root_cause.curriculum_mark && <span className="mt-1 block"><CurriculumMark mark={action.root_cause.curriculum_mark} /></span>}</>}
       />
 
       <div className="grid gap-6 lg:grid-cols-5">

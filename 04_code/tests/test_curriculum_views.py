@@ -209,8 +209,11 @@ PROFILE_COMP_KEYS = {"code", "label_en", "label_ar", "grade", "strand", "ability
 GAP_KEYS = {"root_cause", "label", "root_cause_label_en", "root_cause_label_ar",
             "gap_label_en", "gap_label_ar", "is_self", "student_count", "diagnosis",
             # retours test 2026-12 (H2/H3) : priorité au plan ou non, et pourquoi
-            "live_count", "in_plan", "plan_action_id", "not_in_plan_reason"}
-EMERGING_KEYS = GAP_KEYS - {"label", "diagnosis", "live_count", "in_plan", "plan_action_id", "not_in_plan_reason"}
+            "live_count", "in_plan", "plan_action_id", "not_in_plan_reason",
+            # repères de programme national (pays de l'école), indépendants du framework du tenant
+            "curriculum_mark"}
+EMERGING_KEYS = GAP_KEYS - {"label", "diagnosis", "live_count", "in_plan", "plan_action_id", "not_in_plan_reason",
+                            "curriculum_mark"}
 # G4 (invariant 3) : `label_ar`, `measured` et `n_estimated` s'ajoutent — aucun champ de curriculum.
 OVERVIEW_COMP_KEYS = {"code", "label", "label_ar", "grade", "mean_ability", "mastery_rate", "measured",
                       "n_measured", "n_estimated"}

@@ -242,6 +242,17 @@ def _student_grade(s: Session, student_id: uuid.UUID) -> Optional[int]:
     return cls.grade if cls is not None else None
 
 
+def _class_mark_fn(s: Session, classroom_id: uuid.UUID):
+    """Repère de programme (pays de l'école, classe, trimestre) d'une compétence, pour les vues de
+    l'enseignant ; None hors des pays couverts. Couche d'affichage (invariant 1)."""
+    from src.items import curriculum_marks
+    cls = s.get(Classroom, classroom_id)
+    school = s.get(School, cls.school_id) if cls is not None else None
+    country = school.country if school is not None else None
+    grade = cls.grade if cls is not None else None
+    return lambda code: curriculum_marks.with_now(curriculum_marks.mark(code, country), grade)
+
+
 def _classroom_subject(s: Session, classroom_id: uuid.UUID) -> str:
     cls = s.get(Classroom, classroom_id)
     return (cls.subject if cls is not None else None) or "MATH"
@@ -287,6 +298,7 @@ def class_gaps(s: Session, classroom_id: uuid.UUID, *, crosswalk=_UNRESOLVED) ->
                   for a in plan_actions.values()]
     smallest = min(plan_sizes) if plan_sizes else 0
 
+    mark_of = _class_mark_fn(s, classroom_id)
     out = []
     for d in sorted(live["drafts"], key=lambda d: (-d.n_unlockable, d.root_cause)):
         first = d.members[0].student_id if d.members else None
@@ -319,6 +331,7 @@ def class_gaps(s: Session, classroom_id: uuid.UUID, *, crosswalk=_UNRESOLVED) ->
             "in_plan": action is not None,
             "plan_action_id": str(action.id) if action is not None else None,
             "not_in_plan_reason": reason,
+            "curriculum_mark": mark_of(d.root_cause),
         }, d.root_cause, crosswalk))
     out.sort(key=lambda g: (not g["in_plan"], -g["student_count"], g["root_cause"]))
     return out
@@ -866,10 +879,12 @@ def class_matrix(s: Session, classroom_id: uuid.UUID) -> dict:
                              "display_name": student_display_name(st) or "—",
                              "cells": cells,
                              "n_mastered": sum(1 for c in cells.values() if c["state"] == "mastered")})
+    mark_of = _class_mark_fn(s, classroom_id)
     return {
         "classroom_id": str(classroom_id),
         "competencies": [{"code": code_of[c], "label_en": label_of.get(code_of[c], code_of[c]),
                           "label_ar": label_ar_of.get(code_of[c], code_of[c]),
-                          "grade": meta.get(code_of[c], {}).get("grade")} for c in comp_ids],
+                          "grade": meta.get(code_of[c], {}).get("grade"),
+                          "curriculum_mark": mark_of(code_of[c])} for c in comp_ids],
         "students": out_students,
     }

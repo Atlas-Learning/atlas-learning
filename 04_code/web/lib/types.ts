@@ -21,6 +21,12 @@ export interface CompRef {
   code: string;
   label_en: string;
   label_ar: string;
+  curriculum_mark?: CurriculumMark | null;
+}
+// Repère de programme (pays de l'école, classe, trimestre) — indicatif, affichage seulement
+export interface CurriculumMark {
+  country: string; programme_en: string; programme_ar: string; grade: number; term: number | null;
+  indicative: boolean; this_term?: boolean; current_term?: number;
 }
 export type CellState = "mastered" | "progress" | "estimated" | "unmeasured";
 
@@ -153,7 +159,7 @@ export interface ClassroomProofs {
 }
 export interface ClassMatrix {
   classroom_id: string;
-  competencies: { code: string; label_en: string; label_ar: string; grade: number | null }[];
+  competencies: { code: string; label_en: string; label_ar: string; grade: number | null; curriculum_mark?: CurriculumMark | null }[];
   students: {
     student_id: string;
     external_ref: string;
@@ -277,6 +283,7 @@ export interface StandardRef {
 }
 
 export interface ClassGap {
+  curriculum_mark?: CurriculumMark | null;
   root_cause: string;
   label: string;
   root_cause_label_en: string;

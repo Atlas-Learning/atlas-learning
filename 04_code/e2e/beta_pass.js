@@ -1335,6 +1335,29 @@ p1.save(${JSON.stringify(pdfPath)}, format="PDF", save_all=True, append_images=[
     await api(T.it, `/schools/${school}/settings`, { method: "PATCH", body: JSON.stringify({ ai_import_enabled: false }) });
   });
 
+  // ---------- Repères de programme pour les enseignants ----------
+  await step("MARK", async () => {
+    const row = "MARK";
+    const o = await open(browser, T.prof, "en", `/teacher/${cls}`);
+    await o.page.getByText("UAE curriculum").first().waitFor({ timeout: 8000 }).catch(() => undefined);
+    record(row, "priorités : repère « UAE curriculum · Grade » affiché", (await o.page.getByText(/UAE curriculum · Grade \d/).count()) >= 1);
+    await o.page.getByRole("tab", { name: "Skills map" }).click();
+    await o.page.waitForTimeout(500);
+    record(row, "carte des compétences : repères", (await o.page.getByText(/UAE curriculum · Grade \d/).count()) >= 3);
+    await shot(o.page, "MARK-map-en");
+    await o.page.goto(`${BASE}/teacher/${cls}/week`, { waitUntil: "networkidle" });
+    await o.page.waitForTimeout(500);
+    record(row, "plan de la semaine : repère sur les actions", (await o.page.getByText(/UAE curriculum · Grade \d/).count()) >= 1);
+    await inspect(o.page, row, "MARK week en", o.errors);
+    await o.ctx.close();
+    const ar = await open(browser, T.prof, "ar", `/teacher/${cls}`);
+    await ar.page.waitForTimeout(800);
+    record(row, "arabe : « المنهج الإماراتي »", (await ar.page.getByText("المنهج الإماراتي").count()) >= 1);
+    await inspect(ar.page, row, "MARK class ar", ar.errors);
+    await shot(ar.page, "MARK-class-ar");
+    await ar.ctx.close();
+  });
+
   // ---------- O4 linguiste ----------
   await step("O4", async () => { await bothLangs(browser, T.ling, "/linguist", "O4", "O4-linguist"); });
 

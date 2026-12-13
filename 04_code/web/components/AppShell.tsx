@@ -110,6 +110,7 @@ function sideNav(me: Me, schoolName: (id: string) => string | undefined, pathnam
       { href: "/it", key: "nav.setup" },
       { href: "/it/sign-in", key: "nav.signin" },
       { href: "/it/rosters", key: "nav.rosters" },
+      { href: "/it/people", key: "nav.people" },
       { href: "/it/notifications", key: "nav.notifications" },
       { href: "/it/data", key: "nav.data" },
     ] });

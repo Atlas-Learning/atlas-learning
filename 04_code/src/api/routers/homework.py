@@ -105,6 +105,38 @@ def homework_cancel_ep(homework_id: uuid.UUID, ctx: UserContext = Depends(get_co
     return {"ok": True}
 
 
+class HomeworkPatch(BaseModel):
+    due_on: Optional[date] = None
+    note: Optional[str] = None
+
+
+@router.patch("/homework/{homework_id}")
+def homework_update_ep(homework_id: uuid.UUID, body: HomeworkPatch, ctx: UserContext = Depends(get_context),
+                       s: Session = Depends(get_db)):
+    hw = _homework(s, homework_id)
+    if not can_run_checkin(ctx, hw.classroom_id):
+        raise HTTPException(status_code=403, detail="réservé à l'enseignant de cette classe")
+    try:
+        svc.update(s, hw, due_on=body.due_on, note=body.note, actor=ctx.user_id)
+    except svc.HomeworkError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    s.commit()
+    return svc.detail(s, hw)
+
+
+@router.post("/homework/{homework_id}/remind")
+def homework_remind_ep(homework_id: uuid.UUID, ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+    hw = _homework(s, homework_id)
+    if not can_run_checkin(ctx, hw.classroom_id):
+        raise HTTPException(status_code=403, detail="réservé à l'enseignant de cette classe")
+    try:
+        n = svc.remind(s, hw, ctx.user_id)
+    except svc.HomeworkError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    s.commit()
+    return {"reminded": n, "reminded_at": hw.reminded_at.isoformat()}
+
+
 @router.get("/me/homework")
 def my_homework_ep(ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
     return {"homework": svc.for_student(s, _own_student(ctx, s))}

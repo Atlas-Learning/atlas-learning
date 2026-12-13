@@ -146,12 +146,35 @@ function LessonTable({ coverage, onEdit, onNew, onChanged }: {
   const { t, lang } = useLang();
   const [filter, setFilter] = useState<LessonFilter>("all");
   const [all, setAll] = useState(false);
+  // H38 : demandes de leçon des enseignants, par compétence (nombre de classes et d'écoles).
+  const [requests, setRequests] = useState<Record<string, { n_classes: number; n_schools: number; code: string | null;
+    label_en: string | null; label_ar: string | null; grade: number | null }>>({});
+  useEffect(() => { api.opsLessonRequests().then((r) => setRequests(r.requests)).catch(() => setRequests({})); }, []);
   const label = (c: { label_en: string; label_ar: string }) => (lang === "ar" ? c.label_ar : c.label_en);
   const best = (c: LessonCoverage) => c.lessons.find((l) => l.status === c.best_status) ?? c.lessons[0] ?? null;
   const rows = [...coverage].sort((a, b) => b.unlocks - a.unlocks).filter((c) => filter === "all" || best(c)?.status === filter);
   const shown = all ? rows : rows.slice(0, SHOW_FIRST + 1);
+  // Étapes demandées qui n'ont encore aucune leçon : elles ne figurent pas dans la couverture.
+  const covered = new Set(coverage.map((c) => c.competency_id));
+  const orphans = Object.entries(requests).filter(([id, r]) => !covered.has(id) && r.code)
+    .sort((a, b) => b[1].n_classes - a[1].n_classes);
   return (
     <>
+      {orphans.length > 0 && (
+        <section className="mb-6 rounded-2xl bg-white p-6 ring-1 ring-sand-200">
+          <h2 className="text-lg font-semibold text-sand-800">{t("lessonreq.orphans")}</h2>
+          <ul className="mt-3">
+            {orphans.map(([id, r]) => (
+              <li key={id} className="flex flex-wrap items-center gap-3 border-t border-sand-200 py-3 first:border-0">
+                <span className="text-[15px] font-semibold text-sand-800">{lang === "ar" ? r.label_ar : r.label_en}</span>
+                {r.grade != null && <span className="text-sm text-sand-500">{t("usage.grade")} {r.grade}</span>}
+                <StatusPill tone="amber">{fill(t("lessonreq.ops"), { n: r.n_classes, k: r.n_schools })}</StatusPill>
+                <Button variant="secondary" className="ms-auto" onClick={() => onNew(r.code!)}>{t("lessons.new")}</Button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <div className="mb-6 flex flex-wrap gap-2" role="tablist">
         {FILTERS.map((f) => (
           <button key={f} role="tab" aria-selected={f === filter} onClick={() => { setFilter(f); setAll(false); }}
@@ -182,7 +205,14 @@ function LessonTable({ coverage, onEdit, onNew, onChanged }: {
                   const l = best(c);
                   return (
                     <tr key={c.code} className="border-t border-sand-200 align-top">
-                      <td className="py-3 pe-4 font-semibold text-sand-800">{label(c)}</td>
+                      <td className="py-3 pe-4 font-semibold text-sand-800">
+                        {label(c)}
+                        {requests[c.competency_id] && (
+                          <StatusPill tone="amber" className="ms-2">
+                            {fill(t("lessonreq.ops"), { n: requests[c.competency_id].n_classes, k: requests[c.competency_id].n_schools })}
+                          </StatusPill>
+                        )}
+                      </td>
                       <td className="py-3 pe-4 whitespace-nowrap text-sand-800">{t("usage.grade")} {c.grade}</td>
                       <td className="py-3 pe-4 text-end tabular-nums text-sand-800">{c.unlocks}</td>
                       <td className="py-3 pe-4 text-sand-800">

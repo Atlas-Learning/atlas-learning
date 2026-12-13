@@ -330,7 +330,35 @@ export const api = {
   }) => request<SchoolItem>("/school-items", { method: "POST", body: JSON.stringify(body) }),
   schoolItems: (competencyId?: string) =>
     request<{ items: SchoolItem[]; min_responses: number }>(`/school-items${competencyId ? `?competency_id=${competencyId}` : ""}`),
-  schoolItemPatch: (id: string, body: { share_scope?: "private" | "department" }) =>
+  schoolItemDuplicate: (id: string) => request<SchoolItem>(`/school-items/${id}/duplicate`, { method: "POST" }),
+  schoolItemGet: (id: string) => request<SchoolItem>(`/school-items/${id}`),
+  itemFlag: (itemId: string, body: { reason: ItemFlagReason; comment?: string }) =>
+    request<unknown>(`/items/${itemId}/flags`, { method: "POST", body: JSON.stringify(body) }),
+  lessonRequest: (classroomId: string, competencyId: string) =>
+    request<{ competency_id: string; requested_at: string }>(`/classrooms/${classroomId}/lesson-requests`, {
+      method: "POST", body: JSON.stringify({ competency_id: competencyId }),
+    }),
+  lessonRequests: (classroomId: string) =>
+    request<{ requested: Record<string, string> }>(`/classrooms/${classroomId}/lesson-requests`),
+  opsLessonRequests: () =>
+    request<{ requests: Record<string, { n_classes: number; n_schools: number; last_at: string | null;
+      code: string | null; label_en: string | null; label_ar: string | null; grade: number | null }> }>("/lesson-requests"),
+  supportRequests: (schoolId: string) => request<{ requests: SupportRequest[] }>(`/schools/${schoolId}/support-requests`),
+  supportRequestCreate: (schoolId: string, body: { kind: SupportKind; message: string }) =>
+    request<SupportRequest>(`/schools/${schoolId}/support-requests`, { method: "POST", body: JSON.stringify(body) }),
+  consoleSupportRequests: (status: "open" | "all" = "open", organizationId?: string) =>
+    request<{ requests: SupportRequest[] }>(
+      `/console/support-requests?status=${status}${organizationId ? `&organization_id=${organizationId}` : ""}`),
+  consoleSupportResolve: (id: string, note?: string) =>
+    request<SupportRequest>(`/console/support-requests/${id}/resolve`, { method: "POST", body: JSON.stringify({ note: note || null }) }),
+  itPeople: (schoolId: string) => request<ItPeople>(`/it/schools/${schoolId}/people`),
+  familyStatus: (classroomId: string) =>
+    request<{ enabled: boolean; next_send_on: string | null }>(`/classrooms/${classroomId}/family-status`),
+  homeworkUpdate: (id: string, body: { due_on?: string; note?: string }) =>
+    request<HomeworkDetail>(`/homework/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
+  homeworkRemind: (id: string) =>
+    request<{ reminded: number; reminded_at: string }>(`/homework/${id}/remind`, { method: "POST" }),
+  schoolItemPatch: (id: string, body: { share_scope?: "private" | "department"; stem_en?: string; answer?: string; options?: string[]; stem_ar?: string }) =>
     request<SchoolItem>(`/school-items/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
   schoolItemDelete: (id: string) => request<{ deleted: string }>(`/school-items/${id}`, { method: "DELETE" }),
   exitQuestion: (sessionId: string, lang: string) =>
@@ -653,6 +681,7 @@ export interface HomeworkSkill { id: string; code: string; label_en: string; lab
 export interface HomeworkSummary {
   id: string; classroom_id: string; competencies: HomeworkSkill[]; n_questions: number; due_on: string;
   note: string | null; targeted: boolean; created_at: string | null; cancelled: boolean;
+  reminded_at?: string | null;
   n_assigned: number; n_done: number; n_started: number; answered: number; correct: number;
 }
 export type HomeworkStatus = "not_started" | "in_progress" | "done";
@@ -662,4 +691,19 @@ export interface HomeworkDetail extends HomeworkSummary {
 export interface MyHomework {
   id: string; classroom: string | null; competencies: HomeworkSkill[]; n_questions: number; due_on: string;
   note: string | null; status: HomeworkStatus; answered: number; session_id: string | null;
+  reminded?: boolean;
 }
+
+// Retours de test · lot E
+export type SupportKind = "add_class" | "seats" | "document" | "contact";
+export interface SupportRequest {
+  id: string; kind: SupportKind; message: string; status: "open" | "done"; created_at: string | null;
+  created_by: string | null; resolved_at: string | null; resolution_note: string | null; school_id: string | null;
+  organization_id?: string; organization_name?: string | null; school_name?: string | null;
+}
+export interface ItPeople {
+  school_id: string; school_name: string;
+  students: { student_id: string; display_name: string | null; code: string | null; classes: string[]; last_active: string | null; has_account: boolean }[];
+  teachers: { user_id: string; email: string; classes: string[]; last_active: string | null }[];
+}
+export type ItemFlagReason = "wrong_answer_key" | "several_correct" | "unclear_wording" | "arabic" | "other";

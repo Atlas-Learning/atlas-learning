@@ -71,6 +71,23 @@ function Builder() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [minResponses, setMinResponses] = useState(30);
+  // H39 : « Edit » ouvre le même formulaire sur un exercice existant (compétence et format fixes).
+  const editId = search.get("edit");
+  const [editLoaded, setEditLoaded] = useState(!editId);
+  useEffect(() => {
+    if (!editId) return;
+    api.schoolItemGet(editId).then((it) => {
+      if (it.competency) setCompetencyId(it.competency.competency_id);
+      setFormat(it.answer_format);
+      setStemEn(it.content_en.stem);
+      setAnswer(it.content_en.answer);
+      setOptionsText((it.content_en.options ?? []).join("\n"));
+      setStemAr(it.content_ar?.stem ?? "");
+      setShare(it.share_scope === "department" ? "department" : "private");
+      if (it.owner_school_id) setSchoolId(it.owner_school_id);
+      setEditLoaded(true);
+    }).catch((e) => setError((e as Error).message));
+  }, [editId]);
 
   useEffect(() => {
     api.schoolItems().then((r) => setMinResponses(r.min_responses)).catch(() => undefined);   // seuil Q7
@@ -122,6 +139,13 @@ function Builder() {
     setBusy(true);
     setError(null);
     try {
+      if (editId) {
+        await api.schoolItemPatch(editId, {
+          stem_en: stemEn, answer, options: format === "MCQ" ? options : undefined, stem_ar: stemAr, share_scope: share,
+        });
+        router.push("/teacher/lessons");
+        return;
+      }
       await api.schoolItemCreate({
         school_id: schoolId,
         competency_id: competencyId,
@@ -142,12 +166,12 @@ function Builder() {
   const label = (n: GraphNode) => `${fill(t("profile.grade"), { g: n.grade })} · ${lang === "ar" ? n.label_ar : n.label_en}`;
   const INPUT = "min-h-[44px] w-full rounded-xl bg-white px-4 py-2.5 text-[15px] text-sand-800 ring-1 ring-sand-300 outline-none focus:ring-2 focus:ring-brand-600";
   const LABEL = "mb-2 block text-[15px] font-semibold text-sand-800";
-  const canSave = !!schoolId && !!competencyId && !blocking && !busy;
+  const canSave = !!schoolId && !!competencyId && !blocking && !busy && editLoaded;
 
   return (
     <div>
       <div className="mb-6"><BackLink href="/teacher/lessons">{t("library.title")}</BackLink></div>
-      <PageHeader title={t("builder.title")} />
+      <PageHeader title={t(editId ? "builder.title.edit" : "builder.title")} />
       {error && <div className="mb-6"><ErrorPanel detail={error} /></div>}
 
       <div className="grid gap-8 lg:grid-cols-[1fr_24rem]">
@@ -165,7 +189,7 @@ function Builder() {
                 </div>
               )}
               <label htmlFor="b-skill" className={LABEL}>{t("builder.skill")}</label>
-              <select id="b-skill" value={competencyId} onChange={(e) => setCompetencyId(e.target.value)} className={INPUT}>
+              <select id="b-skill" value={competencyId} onChange={(e) => setCompetencyId(e.target.value)} className={INPUT} disabled={!!editId}>
                 <option value="">{t("builder.skill.pick")}</option>
                 {nodes.map((n) => <option key={n.id} value={n.id}>{label(n)}</option>)}
               </select>
@@ -197,7 +221,7 @@ function Builder() {
               <p className={LABEL}>{t("builder.format")}</p>
               <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("builder.format")}>
                 {FORMATS.map((f) => (
-                  <button key={f} role="radio" aria-checked={format === f} onClick={() => setFormat(f)}
+                  <button key={f} role="radio" aria-checked={format === f} onClick={() => setFormat(f)} disabled={!!editId && format !== f}
                     className={cx("min-h-[44px] whitespace-nowrap rounded-xl px-4 text-[15px] font-semibold ring-1",
                       format === f ? "bg-brand-50 text-brand-600 ring-2 ring-brand-600" : "bg-white text-sand-800 ring-sand-300 hover:bg-sand-50")}>
                     {t(`builder.format.${f}` as DictKey)}

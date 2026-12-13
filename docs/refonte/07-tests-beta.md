@@ -39,6 +39,8 @@ glossaire, libellés d'alignement), avec colonnes de verdict. Régénérée par
 
 - [ ] Relecture arabe des nouveaux libellés G2 (lignes `week.*`, `group.*`, `proof.*`, `class.*`, `map.*`, `domain.*`, `profile.*`, `builder.*`, `checkin.*` de `relecture-arabe.csv`), en particulier les titres-phrases (« ابدأ بـ… »), « س1 » sur les tuiles projetées et le vocabulaire « خطوة ناقصة ».
 - [ ] Relecture arabe des libellés des lots C et D (retours de test) : glossaire « الخطوة الناقصة », « لم يبدأ » (au lieu de « في الانتظار » / « غائب »), énoncé visuel décrit en mots (`EQUIVALENCE_VISUAL`), option « متساويان », note parent sur la réponse non montrée, retours (« العودة… »).
+- [ ] Relecture arabe des libellés du lot E (lignes `lessonreq.*`, `library.*`, `hw.*`, `flag.*`, `support.*`, `people.*`, `familystatus.*`, `it2.doc.request*` de `relecture-arabe.csv`).
+- [ ] Lot E en vrai : une direction envoie une demande « Add a class », le super admin la traite depuis la console ; un enseignant relance un devoir et un élève voit le tag sur sa tablette.
 - [ ] Regroupement des compétences en domaines sur la carte de classe (`web/lib/domains.ts`) : à valider par l'admin pédagogique, provisoire tant que F4 (multi-matières) n'est pas fait.
 - [ ] Un enseignant du pilote suit la boucle complète sur tablette : semaine → groupe → leçon projetée → « Mark as taught » → re-check → preuve, puis la projection du check-in sur vidéoprojecteur (lisibilité au fond de la classe).
 - [ ] Juger à l'œil la fiche élève sur téléphone (onglets, boîtes du diagnostic empilées).

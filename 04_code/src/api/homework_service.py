@@ -100,6 +100,7 @@ def summary(s: Session, hw: Homework) -> dict:
         "due_on": hw.due_on.isoformat(), "note": hw.note, "targeted": bool(hw.student_ids),
         "created_at": hw.created_at.isoformat() if hw.created_at else None,
         "cancelled": hw.cancelled_at is not None,
+        "reminded_at": hw.reminded_at.isoformat() if hw.reminded_at else None,
         "n_assigned": len(assigned), "n_done": done, "n_started": len(sess) - done,
         "answered": answered, "correct": correct,
     }
@@ -137,6 +138,7 @@ def for_student(s: Session, st: Student) -> List[dict]:
         out.append({"id": str(hw.id), "classroom": cls.name if cls else None,
                     "competencies": _labels(s, hw.competency_ids), "n_questions": hw.n_questions,
                     "due_on": hw.due_on.isoformat(), "note": hw.note,
+                    "reminded": hw.reminded_at is not None and (x is None or x.status != "completed"),
                     "status": "not_started" if x is None else ("done" if x.status == "completed" else "in_progress"),
                     "answered": int(n or 0), "session_id": str(x.id) if x else None})
     return out
@@ -157,6 +159,35 @@ def start(s: Session, hw: Homework, st: Student, locale: str) -> AssessmentSessi
     x.homework_id = hw.id
     s.commit()
     return x
+
+
+def update(s: Session, hw: Homework, *, due_on: Optional[date] = None, note: Optional[str] = None,
+           actor: Optional[uuid.UUID] = None) -> None:
+    """H40 : prolonger ou modifier la consigne. Compétences et nombre de questions restent
+    fixés (des élèves ont pu commencer) : pour changer le contenu, annuler et réassigner."""
+    if hw.cancelled_at is not None:
+        raise HomeworkError("devoir annulé")
+    if due_on is not None:
+        if due_on < date.today():
+            raise HomeworkError("échéance dans le passé")
+        hw.due_on = due_on
+    if note is not None:
+        hw.note = note.strip()[:280] or None
+    log_action(s, action="homework.update", school_id=hw.school_id, user_id=actor, resource_type="homework",
+               resource_id=hw.id, details={"due_on": hw.due_on.isoformat()})
+
+
+def remind(s: Session, hw: Homework, actor: Optional[uuid.UUID]) -> int:
+    """H40 : relance. Les élèves qui n'ont pas fini voient « Reminder from your teacher »
+    sur leur accueil. Renvoie le nombre d'élèves concernés."""
+    if hw.cancelled_at is not None:
+        raise HomeworkError("devoir annulé")
+    sess = _sessions(s, hw)
+    pending = [sid for sid in assigned_ids(s, hw) if sid not in sess or sess[sid].status != "completed"]
+    hw.reminded_at = utcnow()
+    log_action(s, action="homework.remind", school_id=hw.school_id, user_id=actor, resource_type="homework",
+               resource_id=hw.id, details={"n_students": len(pending)})
+    return len(pending)
 
 
 def cancel(s: Session, hw: Homework, actor: Optional[uuid.UUID]) -> None:

@@ -173,6 +173,32 @@ def stats(s: Session, item: Item) -> dict:
             "min_responses": min_responses(), "eligible_for_review": n >= min_responses()}
 
 
+def _author_email(s: Session, item: Item) -> Optional[str]:
+    """H39 : auteur visible des collègues de l'école (exercices partagés au département)."""
+    if item.owner_user_id is None:
+        return None
+    from src.models.org import AppUser
+    u = s.get(AppUser, item.owner_user_id)
+    return u.email if u is not None else None
+
+
+def duplicate_item(s: Session, ctx: UserContext, item: Item) -> Item:
+    """H39 : copie privée, modifiable, à l'auteur appelant (même école, même compétence).
+    Sert aussi à « modifier » un exercice déjà répondu, dont le contenu est figé."""
+    en, ar = dict(item.content_en or {}), dict(item.content_ar or {}) if item.content_ar else None
+    copy = Item(
+        competency_id=item.competency_id, content_en=en, content_ar=ar, answer_format=item.answer_format,
+        difficulty_prior=float(ELO_START), status=ItemStatus.CLASS_USE, origin=ItemOrigin.SCHOOL,
+        owner_school_id=item.owner_school_id, owner_user_id=ctx.user_id, share_scope="private",
+        ar_validated=False, n_responses=0,
+        provenance={"author": str(ctx.user_id), "created_via": "duplicate", "duplicated_from": str(item.id),
+                    "checks": (item.provenance or {}).get("checks", [])},
+    )
+    s.add(copy)
+    s.flush()
+    return copy
+
+
 def payload(s: Session, item: Item, *, comps: Optional[Dict[uuid.UUID, Competency]] = None) -> dict:
     comp = (comps or {}).get(item.competency_id) or s.get(Competency, item.competency_id)
     return {
@@ -185,6 +211,8 @@ def payload(s: Session, item: Item, *, comps: Optional[Dict[uuid.UUID, Competenc
         "mine": None, "in_measurement": item.status in (ItemStatus.ACTIVE,),
         "checks": (item.provenance or {}).get("checks", []),
         "stats": stats(s, item),
+        "author_email": _author_email(s, item),
+        "content_editable": item.status == ItemStatus.CLASS_USE and not item.n_responses,
         "created_at": item.created_at.isoformat() if item.created_at else None,
     }
 

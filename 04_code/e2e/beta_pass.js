@@ -814,6 +814,115 @@ function latestEmailTo(addr) {
     await bothLangs(browser, T.coord, `/department/${school}`, row, "H-CD-department");
   });
 
+  // ---------- Retours du test, lot E (fonctions absentes) ----------
+  await step("H-E", async () => {
+    const row = "H-E";
+    const go = async (tok, p) => { const o = await open(browser, tok, "en", p); await o.page.waitForTimeout(900); return o; };
+    const body = async (o) => o.page.evaluate(() => document.body.innerText);
+    // H38 : demander une leçon depuis un groupe sans mini-leçon
+    let plan = (await api(T.prof, `/classrooms/${cls}/plan`)).body;
+    let noLesson = (plan.actions || []).find((x) => !x.lesson_id && x.status !== "dismissed");
+    if (!noLesson) {
+      // la démo n'a pas forcément d'étape sans leçon : en ajouter une au plan (« Add to this week »)
+      const gaps = (await api(T.prof, `/classrooms/${cls}/gaps`)).body.gaps || [];
+      const lessons = (await api(T.rev, "/ops/lessons")).body.coverage || [];
+      const withLesson = new Set(lessons.filter((c) => c.lessons.length).map((c) => c.code));
+      const g = gaps.find((x) => !x.in_plan && !withLesson.has(x.root_cause));
+      if (g) {
+        await api(T.prof, `/classrooms/${cls}/plan/actions`, { method: "POST", body: JSON.stringify({ root_cause: g.root_cause }) });
+        plan = (await api(T.prof, `/classrooms/${cls}/plan`)).body;
+        noLesson = (plan.actions || []).find((x) => !x.lesson_id && x.status !== "dismissed");
+      }
+    }
+    if (noLesson) {
+      const o = await go(T.prof, `/teacher/${cls}/actions/${noLesson.id}`);
+      const ask = o.page.getByRole("button", { name: "Ask Atlas for a lesson" });
+      if (await ask.count()) { await ask.click(); await o.page.waitForTimeout(600); }
+      record(row, "H38 · leçon demandée", /Lesson requested on/.test(await body(o)));
+      await shot(o.page, "H-E-lessonreq-en");
+      await o.ctx.close();
+      const ops = await go(T.rev, "/ops/lessons");
+      record(row, "H38 · visible côté Atlas", /Requested by 1 classes/.test(await body(ops)));
+      await ops.ctx.close();
+    } else record(row, "H38 · groupe sans leçon dans la démo", false, "aucun");
+    // H45 : statut du message aux familles
+    let o = await go(T.prof, `/teacher/${cls}/week`);
+    record(row, "H45 · statut du message famille", /Monthly message to families/.test(await body(o)));
+    await o.ctx.close();
+    // H42 : priorité cliquable vers le groupe
+    o = await go(T.prof, `/teacher/${cls}`);
+    const first = (plan.actions || [])[0];
+    record(row, "H42 · ligne de priorité cliquable", first ? (await o.page.locator(`a[href="/teacher/${cls}/actions/${first.id}"]`).count()) >= 1 : false);
+    await o.page.getByRole("tab", { name: /Skills map/ }).click().catch(() => undefined);
+    await o.page.waitForTimeout(400);
+    const skillBtn = o.page.locator("table tbody button[aria-expanded]").first();
+    if (await skillBtn.count()) { await skillBtn.click(); await o.page.waitForTimeout(200); }
+    record(row, "H42 · carte : une compétence s'ouvre sur les élèves", (await o.page.locator("table tbody button[aria-expanded=true]").count()) === 1);
+    await o.ctx.close();
+    // H39 : menu d'un exercice (aperçu, dupliquer, devoir)
+    o = await go(T.prof, "/teacher/lessons");
+    const more = o.page.getByRole("button", { name: "More actions" }).first();
+    if (await more.count()) {
+      await more.click();
+      const items = await o.page.getByRole("menuitem").allInnerTexts();
+      record(row, "H39 · menu : aperçu, dupliquer, devoir", ["Preview", "Set as homework"].every((x) => items.includes(x)) && items.some((x) => /^Duplicate/.test(x)), items.join(" | "));
+      await o.page.getByRole("menuitem", { name: "Preview" }).click();
+      await o.page.waitForTimeout(200);
+      record(row, "H39 · aperçu élève", (await o.page.getByRole("dialog").count()) === 1 && /What the student sees/.test(await body(o)));
+      await shot(o.page, "H-E-preview-en");
+      await o.page.keyboard.press("Escape");
+    } else record(row, "H39 · exercice dans la bibliothèque", false, "aucun");
+    await o.ctx.close();
+    // H40 : devoir modifiable et relance
+    // le devoir de la classe auquel eleve01 est assigné (pas le devoir ciblé créé plus haut)
+    const kid = await token("eleve01@demo.atlas");
+    const kidHw = ((await api(kid, "/me/homework")).body.homework || [])[0];
+    const hws = (await api(T.prof, `/classrooms/${cls}/homework`)).body.homework || [];
+    if (kidHw) hws.sort((a, b) => (a.id === kidHw.id ? -1 : b.id === kidHw.id ? 1 : 0));
+    if (hws[0]) {
+      o = await go(T.prof, `/teacher/${cls}/homework/${hws[0].id}`);
+      await o.page.getByRole("button", { name: "Edit" }).click();
+      await o.page.getByRole("button", { name: "Extend by one week" }).click();
+      await o.page.getByRole("button", { name: "Save changes" }).click();
+      await o.page.waitForTimeout(600);
+      record(row, "H40 · échéance prolongée", /Changes saved/.test(await body(o)));
+      const rem = o.page.getByRole("button", { name: "Remind students who have not finished" });
+      if (await rem.isEnabled()) { await rem.click(); await o.page.waitForTimeout(600); }
+      record(row, "H40 · relance", /Reminder shown to \d+ students/.test(await body(o)));
+      record(row, "H40 · annuler en bouton", (await o.page.getByRole("button", { name: "Cancel this homework" }).count()) === 1);
+      await shot(o.page, "H-E-homework-en");
+      await o.ctx.close();
+      o = await go(kid, "/student");
+      record(row, "H40 · élève : tag de relance", /Reminder from your teacher/.test(await body(o)));
+      await o.ctx.close();
+    }
+    // H43 : direction → demander une classe ; super admin → la voir et la clore
+    o = await go(T.admin, `/admin/${school}/classes`);
+    await o.page.getByRole("button", { name: "Add a class" }).first().click();
+    await o.page.getByLabel("Details").fill("4D, Grade 4, teacher: new.teacher@example.com");
+    await o.page.getByRole("button", { name: "Send request" }).click();
+    await o.page.waitForTimeout(600);
+    record(row, "H43 · demande envoyée", /Sent\. Atlas will reply here/.test(await body(o)));
+    await o.ctx.close();
+    o = await go(T.ops, "/console");
+    record(row, "H43 · console : demande à traiter", /School requests to handle · [1-9]/.test(await body(o)) && /4D, Grade 4/.test(await body(o)));
+    await o.page.getByRole("button", { name: "Mark as done" }).first().click();
+    await o.page.waitForTimeout(600);
+    await o.ctx.close();
+    // H44 : IT · personnes et documents
+    o = await go(T.it, "/it/people");
+    record(row, "H44 · IT : liste des élèves", (await o.page.locator("tbody tr").count()) > 10);
+    await o.page.getByRole("tab", { name: /Teachers/ }).click();
+    record(row, "H44 · IT : liste des enseignants", /prof@demo\.atlas/.test(await body(o)));
+    await o.ctx.close();
+    o = await go(T.it, "/it/data");
+    record(row, "H44 · documents : plus de « Coming soon »", !/Coming soon/.test(await body(o)) && (await o.page.getByRole("button", { name: "Request from Atlas" }).count()) > 0);
+    await o.ctx.close();
+    await bothLangs(browser, T.it, "/it/people", row, "H-E-it-people");
+    await bothLangs(browser, T.admin, `/admin/${school}/classes`, row, "H-E-admin-classes");
+    if (hws[0]) await bothLangs(browser, T.prof, `/teacher/${cls}/homework/${hws[0].id}`, row, "H-E-homework");
+  });
+
   // ---------- O4 linguiste ----------
   await step("O4", async () => { await bothLangs(browser, T.ling, "/linguist", "O4", "O4-linguist"); });
 

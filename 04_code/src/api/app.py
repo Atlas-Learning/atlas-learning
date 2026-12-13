@@ -2714,6 +2714,7 @@ from src.api.routers import homework as _r_homework  # noqa: E402
 from src.api.routers import curriculum_import as _r_imports  # noqa: E402
 from src.api.routers import atlas_items as _r_atlas_items  # noqa: E402
 from src.api.routers import ai_settings as _r_ai_settings  # noqa: E402
+from src.api.routers import requests as _r_requests  # noqa: E402
 
 app.include_router(_r_department.router)
 app.include_router(_r_school.router)
@@ -2728,6 +2729,7 @@ app.include_router(_r_homework.router)
 app.include_router(_r_imports.router)
 app.include_router(_r_atlas_items.router)
 app.include_router(_r_ai_settings.router)
+app.include_router(_r_requests.router)
 
 
 _static = Path(__file__).resolve().parent / "static"

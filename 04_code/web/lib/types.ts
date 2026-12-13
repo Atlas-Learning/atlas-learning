@@ -965,6 +965,8 @@ export interface SchoolItem {
   in_measurement: boolean;
   checks: SchoolItemCheck[];
   stats: { n_responses: number; success_rate: number | null; min_responses: number; eligible_for_review: boolean };
+  author_email?: string | null;
+  content_editable?: boolean;
   created_at: string | null;
 }
 export interface ExitQuestion {

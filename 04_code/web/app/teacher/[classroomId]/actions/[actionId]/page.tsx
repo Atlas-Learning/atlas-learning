@@ -194,6 +194,9 @@ function ActionView({ classroomId, actionId }: { classroomId: string; actionId: 
               </div>
             )}
           </div>
+          {!lesson && (
+            <NoLesson classroomId={classroomId} competencyId={action.root_cause.competency_id} canRequest={isTeacher} />
+          )}
           {lesson && lang === "ar" && !useAr && <p className="mb-2 text-sm text-sand-500">{t("group.lesson.noar")}</p>}
           {lesson && (
             <ol>
@@ -244,6 +247,34 @@ function ActionView({ classroomId, actionId }: { classroomId: string; actionId: 
           )}
         </div>
       )}
+    </div>
+  );
+}
+
+/** H38 : pas de mini-leçon pour cette étape manquante → la demander à Atlas, ou écrire un exercice. */
+function NoLesson({ classroomId, competencyId, canRequest }: { classroomId: string; competencyId: string; canRequest: boolean }) {
+  const { t, lang } = useLang();
+  const [requestedAt, setRequestedAt] = useState<string | null | undefined>(undefined);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    api.lessonRequests(classroomId).then((r) => setRequestedAt(r.requested[competencyId] ?? null)).catch(() => setRequestedAt(null));
+  }, [classroomId, competencyId]);
+  return (
+    <div className="mt-3 border-t border-sand-200 pt-4 print:hidden">
+      <p className="text-[15px] text-sand-500">{t("lessonreq.body")}</p>
+      <div className="mt-4 flex flex-wrap items-center gap-4">
+        {requestedAt ? (
+          <StatusPill tone="amber">{fill(t("lessonreq.done"), { d: formatDate(requestedAt, lang) })}</StatusPill>
+        ) : canRequest && requestedAt === null ? (
+          <Button variant="secondary" disabled={busy} onClick={async () => {
+            setBusy(true);
+            try { const r = await api.lessonRequest(classroomId, competencyId); setRequestedAt(r.requested_at); } finally { setBusy(false); }
+          }}>{t("lessonreq.ask")}</Button>
+        ) : null}
+        <Link href={`/teacher/lessons/new?competency=${competencyId}`} className="text-[15px] font-semibold text-brand-600 hover:underline">
+          {t("library.forskill.write")}
+        </Link>
+      </div>
     </div>
   );
 }

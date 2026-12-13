@@ -115,7 +115,14 @@ function Priorities({ gaps, plan, classSize, classroomId, onAdded }: {
             <li key={g.root_cause} className={cx("flex flex-wrap items-center gap-x-6 gap-y-2 px-6 py-5", i > 0 && "border-t border-sand-200")}>
               <span className="w-6 text-lg font-semibold text-sand-500 tabular-nums">{i + 1}</span>
               <div className="min-w-0 flex-1">
-                <p className="text-lg font-semibold text-sand-800">{lang === "ar" ? g.root_cause_label_ar : g.root_cause_label_en}</p>
+                {/* H42 : la ligne mène au groupe de la semaine quand l'étape y est */}
+                {g.plan_action_id ? (
+                  <Link href={`/teacher/${classroomId}/actions/${g.plan_action_id}`} className="text-lg font-semibold text-sand-800 hover:text-brand-600 hover:underline">
+                    {lang === "ar" ? g.root_cause_label_ar : g.root_cause_label_en}
+                  </Link>
+                ) : (
+                  <p className="text-lg font-semibold text-sand-800">{lang === "ar" ? g.root_cause_label_ar : g.root_cause_label_en}</p>
+                )}
                 {!(g.in_plan ?? inPlan.has(g.root_cause)) && g.not_in_plan_reason && (
                   <p className="mt-0.5 text-sm text-sand-500">{t(`class.notinplan.${g.not_in_plan_reason}` as DictKey)}</p>
                 )}
@@ -162,6 +169,7 @@ function SkillsMap({ matrix }: { matrix: ClassMatrix }) {
   const { t, lang } = useLang();
   const [onlyToWork, setOnlyToWork] = useState(true);
   const [openDomains, setOpenDomains] = useState<Set<Domain>>(new Set());
+  const [openSkill, setOpenSkill] = useState<string | null>(null);
   const rows = useMemo(() => matrix.competencies.map((c) => ({ c, n: countsFor(matrix, c.code), d: domainOf(c.code) })), [matrix]);
   const domains = DOMAIN_ORDER.filter((d) => rows.some((r) => r.d === d));
   return (
@@ -215,12 +223,8 @@ function SkillsMap({ matrix }: { matrix: ClassMatrix }) {
                   </thead>
                   <tbody>
                     {shown.map(({ c, n }) => (
-                      <tr key={c.code} className="border-t border-sand-200">
-                        <td className="py-3 pe-4 font-medium text-sand-800">{lang === "ar" ? c.label_ar : c.label_en}</td>
-                        <td className="hidden py-3 pe-4 sm:table-cell"><ClassBar n={n} /></td>
-                        <td className="py-3 text-end tabular-nums text-sand-800">{n.nm + n.ne}</td>
-                        <td className="py-3 text-end tabular-nums text-sand-800">{n.mm}</td>
-                      </tr>
+                      <SkillRow key={c.code} c={c} n={n} matrix={matrix} open={openSkill === c.code}
+                        onToggle={() => setOpenSkill((o) => (o === c.code ? null : c.code))} />
                     ))}
                   </tbody>
                 </table>
@@ -229,6 +233,42 @@ function SkillsMap({ matrix }: { matrix: ClassMatrix }) {
           );
         })}
       </div>
+    </>
+  );
+}
+
+/** H42 : une compétence de la carte s'ouvre sur les élèves concernés (prénoms, comptes de l'école). */
+function SkillRow({ c, n, matrix, open, onToggle }: {
+  c: ClassMatrix["competencies"][number]; n: Counts; matrix: ClassMatrix; open: boolean; onToggle: () => void;
+}) {
+  const { t, lang } = useLang();
+  const names = (pred: (st: ClassMatrix["students"][number]) => boolean) =>
+    matrix.students.filter(pred).map((st) => st.display_name || st.external_ref).sort((a, b) => a.localeCompare(b));
+  const next = names((st) => {
+    const cell = st.cells[c.code];
+    return !!cell && (cell.state === "progress" || (cell.state === "estimated" && cell.elo != null && cell.elo < 1500));
+  });
+  const mastered = names((st) => st.cells[c.code]?.state === "mastered");
+  return (
+    <>
+      <tr className="border-t border-sand-200">
+        <td className="py-3 pe-4 font-medium text-sand-800">
+          <button onClick={onToggle} aria-expanded={open} className="text-start hover:text-brand-600 hover:underline">
+            {lang === "ar" ? c.label_ar : c.label_en}
+          </button>
+        </td>
+        <td className="hidden py-3 pe-4 sm:table-cell"><ClassBar n={n} /></td>
+        <td className="py-3 text-end tabular-nums text-sand-800">{n.nm + n.ne}</td>
+        <td className="py-3 text-end tabular-nums text-sand-800">{n.mm}</td>
+      </tr>
+      {open && (
+        <tr>
+          <td colSpan={4} className="pb-4 text-sm text-sand-800">
+            <p><span className="font-semibold">{t("map.col.next")} :</span> {next.length ? next.join(", ") : "—"}</p>
+            <p className="mt-1"><span className="font-semibold">{t("map.col.mastered")} :</span> {mastered.length ? mastered.join(", ") : "—"}</p>
+          </td>
+        </tr>
+      )}
     </>
   );
 }

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
 import { Button, ErrorPanel, Loading, PageHeader, StatusPill } from "@/components/ui";
+import { SupportInbox } from "@/components/SupportInbox";
 import { BackLink } from "@/components/BackLink";
 import { Card, Field, GrantForm, HistoryList, MembershipList, ShortId, stageLabel } from "@/components/Console";
 import { api, ApiError, type ConsoleOrg } from "@/lib/api";
@@ -42,6 +43,7 @@ function OrgView({ id }: { id: string }) {
         title={org.name}
         actions={<ShortId value={org.short_id} />}
       />
+      <SupportInbox organizationId={org.id} compact />
       <div className="grid gap-6 lg:grid-cols-2">
         <Card title={t("console.licence")} action={<Link href="/ops/tenants" className="text-[15px] font-semibold text-brand-600 hover:underline">{t("nav.tenants")}</Link>}>
           <dl>
@@ -49,7 +51,11 @@ function OrgView({ id }: { id: string }) {
               {org.seats != null ? fill(t("evidence.of"), { a: org.seats_used, n: org.seats }) : org.seats_used}
               {org.over_capacity && <StatusPill tone="amber" className="ms-2">{t("console.over")}</StatusPill>}
             </Field>
-            <Field label={t("usage.plan")}>{[org.stage ? stageLabel(t, org.stage) : null, org.plan_label].filter(Boolean).join(" · ") || "—"}</Field>
+            <Field label={t("usage.plan")}>{(() => {
+              const stage = org.stage ? stageLabel(t, org.stage) : null;
+              if (stage && org.plan_label && org.plan_label.toLowerCase().startsWith(stage.toLowerCase())) return org.plan_label;
+              return [stage, org.plan_label].filter(Boolean).join(" · ") || "—";
+            })()}</Field>
             <Field label={t("console.pilot")}>{org.pilot_start ? `${formatDate(org.pilot_start, lang)} → ${formatDate(org.pilot_end, lang)}` : "—"}</Field>
           </dl>
           <SeatsForm org={org} onSaved={setOrg} />

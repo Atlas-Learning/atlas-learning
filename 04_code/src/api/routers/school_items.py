@@ -139,6 +139,18 @@ def school_item_patch_ep(item_id: uuid.UUID, body: SchoolItemPatch, ctx: UserCon
     return _out(s, ctx, it)
 
 
+@router.post("/school-items/{item_id}/duplicate", status_code=201)
+def school_item_duplicate_ep(item_id: uuid.UUID, ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+    it = _item_or_404(s, ctx, item_id)
+    if it.owner_school_id is None or not (svc.can_author(s, ctx, it.owner_school_id) or is_super(ctx)):
+        raise HTTPException(status_code=403, detail="réservé aux enseignants de cette école")
+    copy = svc.duplicate_item(s, ctx, it)
+    log_action(s, action="school_item.duplicate", school_id=it.owner_school_id, user_id=ctx.user_id,
+               resource_type="item", resource_id=copy.id, details={"from": str(it.id)})
+    s.commit()
+    return _out(s, ctx, copy)
+
+
 @router.delete("/school-items/{item_id}")
 def school_item_delete_ep(item_id: uuid.UUID, ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
     """Retrait (soft delete) par l'auteur, tant que l'item n'est pas entré en revue."""

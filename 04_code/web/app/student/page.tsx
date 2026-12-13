@@ -470,6 +470,7 @@ function MyHomework({ busy, onStart }: { busy: boolean; onStart: (id: string) =>
                   r.status === "in_progress" ? fill(t("hw.mine.progress"), { a: r.answered, n: r.n_questions }) : null].filter(Boolean).join(" · ")}
               </p>
               {r.note && <p className="mt-1 text-[15px] text-sand-800" dir="auto">{r.note}</p>}
+              {r.reminded && <StatusPill tone="amber" className="mt-2">{t("hw.mine.reminded")}</StatusPill>}
             </div>
             <Button disabled={busy} onClick={() => onStart(r.id)}>{r.status === "in_progress" ? t("hw.mine.continue") : t("hw.mine.start")}</Button>
           </li>

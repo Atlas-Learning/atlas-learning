@@ -4,9 +4,10 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AppShell, useMe } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
-import { ErrorPanel, Loading, PageHeader, StatRow, StatusPill, buttonClass, type StatusTone } from "@/components/ui";
+import { Button, ErrorPanel, Loading, PageHeader, StatRow, StatusPill, buttonClass, type StatusTone } from "@/components/ui";
+import { SupportRequests } from "@/components/SupportRequests";
 import { formatDate } from "@/lib/format";
-import { api } from "@/lib/api";
+import { api, type SupportKind } from "@/lib/api";
 import { fill } from "@/lib/i18n";
 import type { ClassUsageStatus, ClassesUsage } from "@/lib/types";
 
@@ -34,6 +35,7 @@ function Classes({ schoolId }: { schoolId: string }) {
   const me = useMe();
   const [data, setData] = useState<ClassesUsage | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [askKind, setAskKind] = useState<SupportKind>("add_class");
 
   useEffect(() => {
     api.classesUsage(schoolId).then(setData).catch((e) => setError(e.message));
@@ -48,13 +50,24 @@ function Classes({ schoolId }: { schoolId: string }) {
   const canSeeEvidence = me?.roles.some((r) => r === "ped_admin" || r === "super_admin");
   // Q19 (tranché le 2026-12-12) : la direction ouvre le plan et les preuves d'une classe.
   const canOpenClass = canSeeEvidence;
+  // H43 : la direction (et l'admin IT) demande à Atlas une classe, des places ou un contact.
+  const canAsk = me?.roles.some((r) => r === "ped_admin" || r === "it_admin" || r === "super_admin");
+  const ask = (k: SupportKind) => {
+    setAskKind(k);
+    requestAnimationFrame(() => document.getElementById("ask-atlas")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  };
 
   return (
     <div>
       <PageHeader
         eyebrow={t("usage.eyebrow")}
         title={t("usage.title")}
-        actions={me?.roles.includes("it_admin") ? <Link href="/it/rosters" className={buttonClass("secondary")}>{t("usage.invite")}</Link> : undefined}
+        actions={(
+          <div className="flex flex-wrap items-center gap-3">
+            {canAsk && <Button variant="secondary" onClick={() => ask("add_class")}>{t("support.addclass")}</Button>}
+            {me?.roles.includes("it_admin") && <Link href="/it/rosters" className={buttonClass("secondary")}>{t("usage.invite")}</Link>}
+          </div>
+        )}
       />
       <StatRow
         items={[
@@ -115,9 +128,13 @@ function Classes({ schoolId }: { schoolId: string }) {
             <dt className="text-sm text-sand-500">{t("usage.plan")}</dt>
             <dd className="mt-1 text-[17px] font-semibold text-sand-800">
               {/* H29 : pas de « Pilot · Pilot » quand l'offre porte le même nom que l'étape */}
-              {Array.from(new Set([stageKey ? t(stageKey) : null, lic.plan_label].filter(Boolean)
-                .map((x) => String(x)))).filter((x, i, arr) => arr.findIndex((y) => y.toLowerCase() === x.toLowerCase()) === i)
-                .join(" · ") || "—"}
+              {(() => {
+                const stage = stageKey ? t(stageKey) : null;
+                const plan = lic.plan_label ?? null;
+                // « Pilot · Pilot · … » : l'offre commence souvent par le nom de l'étape
+                if (stage && plan && plan.toLowerCase().startsWith(stage.toLowerCase())) return plan;
+                return [stage, plan].filter(Boolean).join(" · ") || "—";
+              })()}
             </dd>
           </div>
           {lic.pilot_end && (
@@ -133,12 +150,17 @@ function Classes({ schoolId }: { schoolId: string }) {
             </dd>
           </div>
         </dl>
-        {canSeeEvidence && (
-          <Link href={`/admin/${schoolId}/report`} className="mt-6 inline-block text-[15px] font-semibold text-brand-600 hover:underline">
-            {t("usage.evidence2")}
-          </Link>
-        )}
+        <div className="mt-6 flex flex-wrap items-center gap-6">
+          {canAsk && <Button variant="secondary" onClick={() => ask("seats")}>{t("support.licence")}</Button>}
+          {canAsk && <Button variant="text" onClick={() => ask("contact")}>{t("support.contact")}</Button>}
+          {canSeeEvidence && (
+            <Link href={`/admin/${schoolId}/report`} className="text-[15px] font-semibold text-brand-600 hover:underline">
+              {t("usage.evidence2")}
+            </Link>
+          )}
+        </div>
       </section>
+      {canAsk && <SupportRequests schoolId={schoolId} kinds={["add_class", "seats", "contact"]} initialKind={askKind} />}
     </div>
   );
 }

@@ -133,7 +133,21 @@ function WeekView({ classroomId }: { classroomId: string }) {
         </>
       )}
       <HomeworkSection classroomId={classroomId} />
+      <FamilyStatusLine classroomId={classroomId} />
     </div>
+  );
+}
+
+/** H45 : l'enseignant sait si le message mensuel aux familles part, et quand. */
+function FamilyStatusLine({ classroomId }: { classroomId: string }) {
+  const { t, lang } = useLang();
+  const [st, setSt] = useState<{ enabled: boolean; next_send_on: string | null } | null>(null);
+  useEffect(() => { api.familyStatus(classroomId).then(setSt).catch(() => setSt(null)); }, [classroomId]);
+  if (!st) return null;
+  return (
+    <p className="mt-8 text-[15px] text-sand-500">
+      {st.enabled ? fill(t("familystatus.on"), { d: formatDate(st.next_send_on, lang) }) : t("familystatus.off")}
+    </p>
   );
 }
 

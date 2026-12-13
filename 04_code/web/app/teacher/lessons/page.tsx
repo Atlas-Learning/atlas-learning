@@ -41,7 +41,7 @@ function Library() {
         <EmptyState title={t("library.title")} body={t("library.empty")} />
       ) : (
         <ul className="rounded-2xl bg-white px-6 ring-1 ring-sand-200">
-          {items.map((it) => <SchoolItemRow key={it.id} it={it} onRemoved={load} />)}
+          {items.map((it) => <SchoolItemRow key={it.id} it={it} onRemoved={load} onChanged={load} />)}
         </ul>
       )}
     </div>

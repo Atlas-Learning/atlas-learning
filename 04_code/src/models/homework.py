@@ -38,3 +38,5 @@ class Homework(Base):
     note: Mapped[Optional[str]] = mapped_column(String(280), default=None)   # consigne courte
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     cancelled_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), default=None)
+    # Retours de test (H40) : dernière relance de l'enseignant, affichée aux élèves pas encore finis.
+    reminded_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), default=None)

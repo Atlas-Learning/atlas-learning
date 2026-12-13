@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
 import { Button, ErrorPanel, Loading, PageHeader, StatusPill } from "@/components/ui";
+import { SupportInbox } from "@/components/SupportInbox";
 import { Card, roleLabel, stageLabel } from "@/components/Console";
 import { api, ApiError, type ConsoleSearch } from "@/lib/api";
 import { fill } from "@/lib/i18n";
@@ -44,6 +45,7 @@ function ConsoleHome() {
         actions={!creating ? <Button variant="secondary" onClick={() => setCreating(true)}>{t("console.org.new")}</Button> : undefined}
       />
       {creating && <NewOrg onCancel={() => setCreating(false)} />}
+      {!q && <SupportInbox compact />}
       <label htmlFor="console-q" className="block text-[15px] font-semibold text-sand-800">{t("console.search")}</label>
       <input id="console-q" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("console.search.ph")} autoFocus
         className="mb-6 mt-2 min-h-[48px] w-full max-w-xl rounded-xl border border-sand-300 bg-white px-4 text-[15px] outline-none focus:border-brand-600" />

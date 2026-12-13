@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useLang } from "@/components/LanguageProvider";
 import { Button, Spinner } from "@/components/ui";
+import { FlagButton } from "@/components/FlagButton";
 import { api } from "@/lib/api";
 import type { RemediationPreview } from "@/lib/types";
 
@@ -118,6 +119,7 @@ export function RemediationModal({
                   </ul>
                 )}
               </div>
+              {preview.item_id && <div className="mt-3"><FlagButton itemId={preview.item_id} /></div>}
             </div>
           )}
         </div>

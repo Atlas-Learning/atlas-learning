@@ -29,6 +29,11 @@ function Detail({ classroomId, homeworkId }: { classroomId: string; homeworkId: 
   const [hw, setHw] = useState<HomeworkDetail | null>(null);
   const [canCancel, setCanCancel] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [due, setDue] = useState("");
+  const [note, setNote] = useState("");
+  const [notice, setNotice] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
   useEffect(() => {
     api.homeworkDetail(homeworkId).then(setHw).catch((e) => setError(e.message));
     api.classroomHomework(classroomId).then((r) => setCanCancel(r.can_assign)).catch(() => setCanCancel(false));
@@ -45,15 +50,64 @@ function Detail({ classroomId, homeworkId }: { classroomId: string; homeworkId: 
       setError(e instanceof ApiError ? e.detail : (e as Error).message);
     }
   }
+  async function run(fn: () => Promise<void>) {
+    setBusy(true); setError(null);
+    try { await fn(); } catch (e) { setError(e instanceof ApiError ? e.detail : (e as Error).message); } finally { setBusy(false); }
+  }
+  const plusWeek = () => {
+    const d = new Date(`${hw.due_on}T00:00:00`); d.setDate(d.getDate() + 7);
+    return d.toISOString().slice(0, 10);
+  };
+  const pending = hw.n_assigned - hw.n_done;
   return (
     <div>
       <BackLink href={`/teacher/${classroomId}/homework`}>{t("hw.title")}</BackLink>
       <PageHeader
         eyebrow={[fill(t("hw.due"), { d: formatDate(hw.due_on, lang) }), fill(t("hw.questions"), { n: hw.n_questions })].join(" · ")}
         title={skills}
-        subtitle={hw.note ?? undefined}
-        actions={canCancel ? <Button variant="text" onClick={cancel}>{t("hw.cancel")}</Button> : undefined}
+        subtitle={hw.note ? <span dir="auto">{hw.note}</span> : undefined}
+        actions={canCancel ? (
+          <div className="flex flex-wrap items-center gap-3">
+            <Button variant="secondary" disabled={busy || pending === 0} onClick={() => run(async () => {
+              const r = await api.homeworkRemind(homeworkId);
+              setNotice(fill(t("hw.remind.done"), { n: r.reminded }));
+              setHw(await api.homeworkDetail(homeworkId));
+            })}>{t("hw.remind")}</Button>
+            <Button variant="secondary" disabled={busy} onClick={() => { setDue(hw.due_on); setNote(hw.note ?? ""); setEditing((e) => !e); }}>
+              {t("hw.edit")}
+            </Button>
+          </div>
+        ) : undefined}
       />
+      {notice && <p className="-mt-4 mb-6 text-[15px] text-teal-700" role="status">{notice}</p>}
+      {hw.reminded_at && !notice && (
+        <p className="-mt-4 mb-6 text-[15px] text-sand-500">{fill(t("hw.reminded.on"), { d: formatDate(hw.reminded_at, lang) })}</p>
+      )}
+      {editing && (
+        <form className="mb-8 grid gap-4 rounded-2xl bg-white p-6 ring-1 ring-sand-200 sm:grid-cols-[14rem_1fr]"
+          onSubmit={(e) => { e.preventDefault(); run(async () => {
+            setHw(await api.homeworkUpdate(homeworkId, { due_on: due, note }));
+            setEditing(false); setNotice(t("hw.edit.saved"));
+          }); }}>
+          <label className="text-[15px] font-semibold text-sand-800">
+            {t("hw.due.label")}
+            <input type="date" value={due} min={new Date().toISOString().slice(0, 10)} onChange={(e) => setDue(e.target.value)}
+              className="mt-2 block min-h-[44px] w-full rounded-xl bg-white px-3 ring-1 ring-sand-300" />
+            <button type="button" onClick={() => setDue(plusWeek())} className="mt-2 text-sm font-semibold text-brand-600 hover:underline">
+              {t("hw.extend.week")}
+            </button>
+          </label>
+          <label className="text-[15px] font-semibold text-sand-800">
+            {t("hw.note")}
+            <input value={note} maxLength={280} onChange={(e) => setNote(e.target.value)}
+              className="mt-2 block min-h-[44px] w-full rounded-xl bg-white px-3 ring-1 ring-sand-300" />
+          </label>
+          <div className="flex justify-end gap-3 sm:col-span-2">
+            <Button type="button" variant="text" onClick={() => setEditing(false)}>{t("common.cancel")}</Button>
+            <Button type="submit" disabled={busy || !due}>{t("hw.edit.save")}</Button>
+          </div>
+        </form>
+      )}
       <StatRow items={[
         { value: fill(t("evidence.of"), { a: hw.n_done, n: hw.n_assigned }), label: t("hw.stat.done") },
         { value: hw.n_started, label: t("hw.stat.started") },
@@ -82,6 +136,11 @@ function Detail({ classroomId, homeworkId }: { classroomId: string; homeworkId: 
         </table>
         <p className="mt-4 text-sm text-sand-500">{t("hw.counts.note")}</p>
       </section>
+      {canCancel && (
+        <div className="mt-8 border-t border-sand-200 pt-6">
+          <Button variant="secondary" onClick={cancel}>{t("hw.cancel")}</Button>
+        </div>
+      )}
     </div>
   );
 }

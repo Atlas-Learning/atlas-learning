@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
 import { Button, ErrorPanel, Loading, PageHeader, SHOW_FIRST, ShowAll, StatusPill } from "@/components/ui";
-import { SchoolToggles } from "@/components/ItConsole";
+import { SchoolToggles, useAdminSchools } from "@/components/ItConsole";
 import { AUDIT_TEXT } from "@/lib/audit";
 import { api, type AuditEntry } from "@/lib/api";
 import { fill, type DictKey } from "@/lib/i18n";
@@ -136,13 +136,38 @@ function DataView() {
             {gov.documents.map((d) => (
               <li key={d.key} className="flex items-center justify-between gap-3 border-t border-sand-200 py-3 text-[15px] first:border-0">
                 <span className="text-sand-800">{t(`it2.doc.${d.key}` as DictKey)}</span>
-                <StatusPill>{t(`it2.doc.${d.status}` as DictKey)}</StatusPill>
+                {d.status === "to_be_written" ? <DocRequest docKey={d.key} /> : <StatusPill>{t(`it2.doc.${d.status}` as DictKey)}</StatusPill>}
               </li>
             ))}
           </ul>
         </section>
       </div>
     </div>
+  );
+}
+
+/** H44 : un document pas encore publié se demande à Atlas (demande visible dans la console). */
+function DocRequest({ docKey }: { docKey: string }) {
+  const { t } = useLang();
+  const [schools] = useAdminSchools();
+  const schoolId = schools?.[0]?.id;
+  const [state, setState] = useState<"idle" | "busy" | "sent">("idle");
+  useEffect(() => {
+    if (!schoolId) return;
+    api.supportRequests(schoolId).then((r) => {
+      if (r.requests.some((x) => x.kind === "document" && x.status === "open" && x.message.includes(`[${docKey}]`))) setState("sent");
+    }).catch(() => undefined);
+  }, [schoolId, docKey]);
+  if (!schoolId) return <StatusPill>{t("it2.doc.to_be_written")}</StatusPill>;
+  if (state === "sent") return <StatusPill tone="navy">{t("it2.doc.requested")}</StatusPill>;
+  return (
+    <Button variant="secondary" disabled={state === "busy"} onClick={async () => {
+      setState("busy");
+      try {
+        await api.supportRequestCreate(schoolId, { kind: "document", message: `${t(`it2.doc.${docKey}` as DictKey)} [${docKey}]` });
+        setState("sent");
+      } catch { setState("idle"); }
+    }}>{t("it2.doc.request")}</Button>
   );
 }
 

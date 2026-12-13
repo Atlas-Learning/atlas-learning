@@ -1,8 +1,10 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useLang } from "@/components/LanguageProvider";
-import { StatusPill, useDismiss, type StatusTone } from "@/components/ui";
+import { useMe } from "@/components/AppShell";
+import { Button, StatusPill, useDismiss, type StatusTone } from "@/components/ui";
 import { api } from "@/lib/api";
 import { fill, type DictKey } from "@/lib/i18n";
 import type { SchoolItem } from "@/lib/types";
@@ -17,9 +19,12 @@ const STATUS_TONE: Record<SchoolItem["status"], StatusTone> = {
   quarantined: "amber",
 };
 
-export function SchoolItemRow({ it, onRemoved }: { it: SchoolItem; onRemoved?: () => void }) {
+export function SchoolItemRow({ it, onRemoved, onChanged }: { it: SchoolItem; onRemoved?: () => void; onChanged?: () => void }) {
   const { t, lang } = useLang();
+  const me = useMe();
+  const router = useRouter();
   const [menu, setMenu] = useState(false);
+  const [preview, setPreview] = useState(false);
   const ref = useRef<HTMLLIElement>(null);
   useDismiss(ref, menu, useCallback(() => setMenu(false), []));
   const st = it.stats;
@@ -30,12 +35,17 @@ export function SchoolItemRow({ it, onRemoved }: { it: SchoolItem; onRemoved?: (
     t(`builder.share.${it.share_scope ?? "private"}` as DictKey),
   ].filter(Boolean).join(" · ");
   const canRemove = it.status === "class_use" && it.can_edit && !!onRemoved;
+  // H39 : modifier (tant qu'aucun élève n'a répondu), dupliquer, donner en devoir, aperçu.
+  const canEditContent = it.can_edit && it.content_editable !== false && it.status === "class_use";
+  const isAuthor = !!me?.roles.some((r) => r === "teacher" || r === "dept_lead" || r === "super_admin");
+  const firstClass = me?.classrooms?.[0]?.id;
+  const author = !it.mine && it.author_email ? fill(t("library.by"), { who: it.author_email }) : null;
   return (
     <li ref={ref} className="relative border-t border-sand-200 py-5 first:border-0">
       <div className="flex items-start gap-4">
         <div className="min-w-0 flex-1">
           <p className="text-[17px] font-semibold leading-relaxed text-sand-800" dir="ltr">{it.content_en.stem}</p>
-          <p className="mt-1 text-[15px] text-sand-500">{meta}</p>
+          <p className="mt-1 text-[15px] text-sand-500">{meta}{author && ` · ${author}`}</p>
           {it.status === "class_use" ? (
             <div className="mt-3 flex flex-wrap items-center gap-4">
               <span className="h-2 w-40 overflow-hidden rounded-full bg-sand-100" data-ltr aria-hidden>
@@ -51,7 +61,7 @@ export function SchoolItemRow({ it, onRemoved }: { it: SchoolItem; onRemoved?: (
             <StatusPill tone={STATUS_TONE[it.status]} className="mt-3">{t(`library.status.${it.status}` as DictKey)}</StatusPill>
           )}
         </div>
-        {canRemove && (
+        {true && (
           <button aria-label={t("guardians.more")} aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu((m) => !m)}
             className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-sand-800 hover:bg-sand-50">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg>
@@ -59,13 +69,71 @@ export function SchoolItemRow({ it, onRemoved }: { it: SchoolItem; onRemoved?: (
         )}
       </div>
       {menu && (
-        <div role="menu" className="absolute end-0 top-16 z-10 w-48 rounded-xl bg-white p-1.5 shadow-lift ring-1 ring-sand-200">
-          <button role="menuitem" onClick={async () => { setMenu(false); await api.schoolItemDelete(it.id); onRemoved?.(); }}
-            className="block w-full rounded-lg px-3 py-2.5 text-start text-[15px] text-sand-800 hover:bg-sand-50">
-            {t("library.remove")}
-          </button>
+        <div role="menu" className="absolute end-0 top-16 z-10 w-60 rounded-xl bg-white p-1.5 shadow-lift ring-1 ring-sand-200">
+          <MenuItem onClick={() => { setMenu(false); setPreview(true); }}>{t("library.preview")}</MenuItem>
+          {canEditContent && (
+            <MenuItem onClick={() => { setMenu(false); router.push(`/teacher/lessons/new?edit=${it.id}`); }}>{t("library.edit")}</MenuItem>
+          )}
+          {isAuthor && (
+            <MenuItem onClick={async () => {
+              setMenu(false);
+              const copy = await api.schoolItemDuplicate(it.id);
+              if (!canEditContent) router.push(`/teacher/lessons/new?edit=${copy.id}`); else onChanged?.();
+            }}>{it.can_edit && !canEditContent ? t("library.duplicate.edit") : t("library.duplicate")}</MenuItem>
+          )}
+          {firstClass && it.competency && (
+            <MenuItem onClick={() => { setMenu(false); router.push(`/teacher/${firstClass}/homework/new?competency=${it.competency!.competency_id}`); }}>
+              {t("library.homework")}
+            </MenuItem>
+          )}
+          {canRemove && (
+            <MenuItem onClick={async () => {
+              setMenu(false);
+              if (!window.confirm(t("library.remove.confirm"))) return;
+              await api.schoolItemDelete(it.id); onRemoved?.();
+            }}>{t("library.remove")}</MenuItem>
+          )}
         </div>
       )}
+      {preview && <ItemPreview it={it} onClose={() => setPreview(false)} />}
     </li>
+  );
+}
+
+function MenuItem({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button role="menuitem" onClick={onClick}
+      className="block w-full rounded-lg px-3 py-2.5 text-start text-[15px] text-sand-800 hover:bg-sand-50">
+      {children}
+    </button>
+  );
+}
+
+/** Aperçu élève : l'énoncé et les choix tels que l'élève les voit, puis la réponse attendue. */
+function ItemPreview({ it, onClose }: { it: SchoolItem; onClose: () => void }) {
+  const { t, lang, dir } = useLang();
+  const content = lang === "ar" && it.content_ar ? it.content_ar : it.content_en;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onClose]);
+  return (
+    <div className="fixed inset-0 z-40 flex items-end justify-center bg-sand-900/40 sm:items-center sm:p-4" onClick={onClose} dir={dir}>
+      <div role="dialog" aria-modal="true" aria-label={t("library.preview")}
+        className="w-full max-w-lg rounded-t-2xl bg-white p-6 shadow-lift sm:rounded-2xl" onClick={(e) => e.stopPropagation()}>
+        <p className="text-sm text-sand-500">{t("library.preview.note")}</p>
+        <p className="mt-3 text-xl font-semibold text-sand-800" dir={content === it.content_ar ? "rtl" : "ltr"}>{content.stem}</p>
+        {content.options && content.options.length > 0 && (
+          <div className="mt-4 grid gap-2 sm:grid-cols-2">
+            {content.options.map((o, i) => (
+              <div key={i} className="rounded-xl px-4 py-3 text-center text-[17px] font-semibold text-sand-800 ring-1 ring-inset ring-sand-200" dir="ltr">{o}</div>
+            ))}
+          </div>
+        )}
+        <p className="mt-4 text-[15px] text-sand-800">{t("library.preview.answer")} <span className="font-semibold" dir="ltr">{content.answer}</span></p>
+        <div className="mt-6 flex justify-end"><Button variant="secondary" onClick={onClose}>{t("common.close")}</Button></div>
+      </div>
+    </div>
   );
 }

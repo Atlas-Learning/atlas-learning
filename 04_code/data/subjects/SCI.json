@@ -284,7 +284,11 @@
         {"q": ["What is soil made of?", "مِمَّ تتكون التربة؟"], "a": ["Bits of rock, water, air and dead plants", "فتات الصخور والماء والهواء وبقايا النباتات"], "wrong": [["Only water", "الماء فقط"], ["Plastic and glass", "البلاستيك والزجاج"], ["Only sand", "الرمل فقط"]]},
         {"q": ["Which soil holds the most water?", "أي تربة تحتفظ بأكبر كمية من الماء؟"], "a": ["Clay soil", "التربة الطينية"], "wrong": [["Sandy soil", "التربة الرملية"], ["Gravel", "الحصى"], ["Dry sand", "الرمل الجاف"]]},
         {"q": ["What slowly breaks big rocks into small pieces?", "ما الذي يفتت الصخور الكبيرة إلى قطع صغيرة ببطء؟"], "a": ["Wind and water", "الرياح والماء"], "wrong": [["Sunlight on plants", "ضوء الشمس على النباتات"], ["Animals sleeping", "نوم الحيوانات"], ["Moonlight", "ضوء القمر"]]},
-        {"q": ["Which of these is made from rock?", "أيٌّ مما يلي مصنوع من الصخر؟"], "a": ["A marble floor", "أرضية من الرخام"], "wrong": [["A wooden door", "باب خشبي"], ["A cotton shirt", "قميص قطني"], ["A plastic bottle", "زجاجة بلاستيكية"]]}
+        {"q": ["Which of these is made from rock?", "أيٌّ مما يلي مصنوع من الصخر؟"], "a": ["A marble floor", "أرضية من الرخام"], "wrong": [["A wooden door", "باب خشبي"], ["A cotton shirt", "قميص قطني"], ["A plastic bottle", "زجاجة بلاستيكية"]]},
+        {"q": ["Which soil lets water drain through fastest?", "أي تربة يتسرب منها الماء بأسرع ما يمكن؟"], "a": ["Sandy soil", "التربة الرملية"], "wrong": [["Clay soil", "التربة الطينية"], ["Solid rock", "الصخر الصلب"]]},
+        {"q": ["What is the dark, rich layer of soil made from rotting plants called?", "ما اسم الطبقة الداكنة الغنية من التربة التي تتكوّن من بقايا النباتات المتحللة؟"], "a": ["Humus", "الدُّبال"], "wrong": [["Sand", "الرمل"], ["Gravel", "الحصى"], ["Marble", "الرخام"]]},
+        {"q": ["Which properties help you tell one rock from another?", "أي خصائص تساعدك على التمييز بين صخرة وأخرى؟"], "a": ["Its colour and hardness", "لونها وصلابتها"], "wrong": [["Whether it is alive", "ما إذا كانت حية"], ["How much it eats", "مقدار ما تأكله"], ["The time of day you find it", "وقت العثور عليها من اليوم"]]},
+        {"q": ["Why is soil important for plants?", "لماذا تُعدّ التربة مهمة للنباتات؟"], "a": ["It holds water and nutrients for the roots", "تحفظ الماء والمواد الغذائية للجذور"], "wrong": [["It gives plants light", "تمنح النباتات الضوء"], ["It makes plants move", "تجعل النباتات تتحرك"], ["It keeps plants dry all the time", "تبقي النباتات جافة دائمًا"]]}
       ]}
     ],
     "SCI.G3.EARTH.WEATHER": [
@@ -339,7 +343,11 @@
         {"q": ["Which action saves the most electricity at home?", "أي تصرف يوفر أكبر قدر من الكهرباء في المنزل؟"], "a": ["Turning off lights in empty rooms", "إطفاء الأنوار في الغرف الفارغة"], "wrong": [["Leaving the TV on", "ترك التلفاز يعمل"], ["Opening the fridge often", "فتح الثلاجة كثيرًا"], ["Using more air conditioning", "زيادة استخدام المكيف"]]},
         {"q": ["Which is the best way to reduce plastic waste?", "ما أفضل طريقة لتقليل نفايات البلاستيك؟"], "a": ["Use a refillable water bottle", "استخدام قارورة ماء قابلة لإعادة التعبئة"], "wrong": [["Buy more plastic bags", "شراء مزيد من الأكياس البلاستيكية"], ["Burn plastic in the garden", "حرق البلاستيك في الحديقة"], ["Throw plastic into the sea", "رمي البلاستيك في البحر"]]},
         {"q": ["Why are mangrove forests important on the Gulf coast?", "لماذا تُعد غابات القرم مهمة على ساحل الخليج؟"], "a": ["They protect the coast and shelter young fish", "تحمي الساحل وتؤوي صغار الأسماك"], "wrong": [["They produce oil", "تنتج النفط"], ["They make the sea saltier", "تزيد ملوحة البحر"], ["They stop the rain", "توقف المطر"]]},
-        {"q": ["Which energy source does not pollute the air when it makes electricity?", "أي مصدر طاقة لا يلوث الهواء عند توليد الكهرباء؟"], "a": ["Solar panels", "الألواح الشمسية"], "wrong": [["Burning coal", "حرق الفحم"], ["Burning oil", "حرق النفط"], ["Burning wood", "حرق الخشب"]]}
+        {"q": ["Which energy source does not pollute the air when it makes electricity?", "أي مصدر طاقة لا يلوث الهواء عند توليد الكهرباء؟"], "a": ["Solar panels", "الألواح الشمسية"], "wrong": [["Burning coal", "حرق الفحم"], ["Burning oil", "حرق النفط"], ["Burning wood", "حرق الخشب"]]},
+        {"q": ["What does recycling mean?", "ماذا تعني إعادة التدوير؟"], "a": ["Making used materials into new products", "تحويل المواد المستعملة إلى منتجات جديدة"], "wrong": [["Throwing everything into one bin", "رمي كل شيء في سلة واحدة"], ["Burning waste in the open air", "حرق النفايات في الهواء الطلق"], ["Buying new things more often", "شراء أشياء جديدة أكثر"]]},
+        {"q": ["Which habit saves the most water at home?", "أي عادة توفر أكبر قدر من الماء في المنزل؟"], "a": ["Turning off the tap while brushing your teeth", "إغلاق الصنبور أثناء تنظيف الأسنان"], "wrong": [["Washing the car with a running hose", "غسل السيارة بخرطوم مفتوح"], ["Taking very long showers", "الاستحمام لفترات طويلة جدًا"], ["Leaving a tap dripping", "ترك الصنبور يقطر"]]},
+        {"q": ["Why are protected areas such as nature reserves set up?", "لماذا تُنشأ المناطق المحمية مثل المحميات الطبيعية؟"], "a": ["To protect habitats and endangered species", "لحماية المواطن البيئية والأنواع المهددة بالانقراض"], "wrong": [["To build new factories", "لبناء مصانع جديدة"], ["To allow unlimited hunting", "للسماح بالصيد دون حدود"], ["To store rubbish", "لتخزين النفايات"]]},
+        {"q": ["Which gas released by burning fossil fuels adds most to global warming?", "أي غاز ينطلق من حرق الوقود الأحفوري يسهم أكثر من غيره في الاحترار العالمي؟"], "a": ["Carbon dioxide", "ثاني أكسيد الكربون"], "wrong": [["Oxygen", "الأكسجين"], ["Nitrogen", "النيتروجين"], ["Helium", "الهيليوم"]]}
       ]}
     ],
 
@@ -360,7 +368,11 @@
         {"q": ["Which material is the best choice for a window?", "ما أنسب مادة لصنع نافذة؟"], "a": ["Glass, because it is transparent", "الزجاج لأنه شفاف"], "wrong": [["Wood, because it is hard", "الخشب لأنه صلب"], ["Cotton, because it is soft", "القطن لأنه ناعم"], ["Iron, because it is strong", "الحديد لأنه متين"]]},
         {"q": ["Which of these floats on water?", "أيٌّ مما يلي يطفو على الماء؟"], "a": ["A piece of wood", "قطعة خشب"], "wrong": [["A stone", "حجر"], ["An iron nail", "مسمار حديد"], ["A coin", "قطعة نقود"]]},
         {"q": ["Why is a raincoat made of plastic?", "لماذا يُصنع معطف المطر من البلاستيك؟"], "a": ["Plastic is waterproof", "البلاستيك لا ينفذ منه الماء"], "wrong": [["Plastic is heavy", "البلاستيك ثقيل"], ["Plastic is magnetic", "البلاستيك مغناطيسي"], ["Plastic soaks up water", "البلاستيك يمتص الماء"]]},
-        {"q": ["Which material bends easily without breaking?", "أي مادة تنثني بسهولة دون أن تنكسر؟"], "a": ["Rubber", "المطاط"], "wrong": [["Glass", "الزجاج"], ["Stone", "الحجر"], ["Clay pottery", "الفخار"]]}
+        {"q": ["Which material bends easily without breaking?", "أي مادة تنثني بسهولة دون أن تنكسر؟"], "a": ["Rubber", "المطاط"], "wrong": [["Glass", "الزجاج"], ["Stone", "الحجر"], ["Clay pottery", "الفخار"]]},
+        {"q": ["Which material is the best choice for a cooking pot?", "ما أنسب مادة لصنع قدر طبخ؟"], "a": ["Metal, because heat passes through it easily", "المعدن لأن الحرارة تنتقل عبره بسهولة"], "wrong": [["Paper, because it is light", "الورق لأنه خفيف"], ["Wool, because it is soft", "الصوف لأنه ناعم"], ["Ice, because it is cold", "الجليد لأنه بارد"]]},
+        {"q": ["Which word describes the surface of sandpaper?", "أي كلمة تصف سطح ورق الصنفرة؟"], "a": ["Rough", "خشن"], "wrong": [["Smooth", "أملس"], ["Transparent", "شفاف"], ["Stretchy", "مطاطي"]]},
+        {"q": ["Which material soaks up water best?", "أي مادة تمتص الماء أفضل من غيرها؟"], "a": ["A sponge", "الإسفنج"], "wrong": [["A plastic plate", "طبق بلاستيكي"], ["A glass marble", "كرة زجاجية صغيرة"], ["A metal spoon", "ملعقة معدنية"]]},
+        {"q": ["Why are many chairs made of wood?", "لماذا تُصنع كراسٍ كثيرة من الخشب؟"], "a": ["Wood is strong and hard", "الخشب متين وصلب"], "wrong": [["Wood is transparent", "الخشب شفاف"], ["Wood is a liquid", "الخشب سائل"], ["Wood is magnetic", "الخشب مغناطيسي"]]}
       ]}
     ],
     "SCI.G4.MAT.CHANGES_STATE": [
@@ -407,7 +419,11 @@
         {"q": ["What is the smallest part of an element that is still that element?", "ما أصغر جزء من العنصر يحتفظ بخصائصه؟"], "a": ["An atom", "الذرة"], "wrong": [["A cell", "الخلية"], ["A grain of sand", "حبة الرمل"], ["A drop", "القطرة"]]},
         {"q": ["Water is made of hydrogen and oxygen joined together. Water is…", "يتكون الماء من الهيدروجين والأكسجين متحدين. الماء…"], "a": ["a compound", "مركب"], "wrong": [["an element", "عنصر"], ["a mixture of sand", "مخلوط من الرمل"], ["an atom", "ذرة"]]},
         {"q": ["Which of these is an element?", "أيٌّ مما يلي عنصر؟"], "a": ["Gold", "الذهب"], "wrong": [["Salt", "الملح"], ["Water", "الماء"], ["Sugar", "السكر"]]},
-        {"q": ["Which particle has a negative charge?", "أي جسيم يحمل شحنة سالبة؟"], "a": ["The electron", "الإلكترون"], "wrong": [["The proton", "البروتون"], ["The neutron", "النيوترون"], ["The nucleus", "النواة"]]}
+        {"q": ["Which particle has a negative charge?", "أي جسيم يحمل شحنة سالبة؟"], "a": ["The electron", "الإلكترون"], "wrong": [["The proton", "البروتون"], ["The neutron", "النيوترون"], ["The nucleus", "النواة"]]},
+        {"q": ["Which particles are found in the nucleus of an atom?", "ما الجسيمات الموجودة في نواة الذرة؟"], "a": ["Protons and neutrons", "البروتونات والنيوترونات"], "wrong": [["Electrons only", "الإلكترونات فقط"], ["Electrons and protons", "الإلكترونات والبروتونات"], ["Molecules", "الجزيئات"]]},
+        {"q": ["What does the atomic number of an element tell you?", "ماذا يبيّن العدد الذري للعنصر؟"], "a": ["The number of protons in each atom", "عدد البروتونات في كل ذرة"], "wrong": [["The number of molecules", "عدد الجزيئات"], ["The mass of one litre of it", "كتلة لتر واحد منه"], ["The year it was discovered", "سنة اكتشافه"]]},
+        {"q": ["What is the chemical symbol for oxygen?", "ما الرمز الكيميائي للأكسجين؟"], "a": ["O", "O"], "wrong": [["Ox", "Ox"], ["Au", "Au"], ["Og", "Og"]]},
+        {"q": ["Which of these is a mixture, not a compound?", "أيٌّ مما يلي مخلوط وليس مركبًا؟"], "a": ["Salt dissolved in water", "ملح مذاب في الماء"], "wrong": [["Pure water", "الماء النقي"], ["Carbon dioxide", "ثاني أكسيد الكربون"], ["Table salt", "ملح الطعام"]]}
       ]}
     ],
 
@@ -454,7 +470,11 @@
         {"q": ["What makes a sound?", "ما الذي يُحدث الصوت؟"], "a": ["Something vibrating", "اهتزاز جسم ما"], "wrong": [["Something shining", "لمعان جسم ما"], ["Something cooling down", "برودة جسم ما"], ["Something standing still", "سكون جسم ما"]]},
         {"q": ["Sound travels fastest through…", "ينتقل الصوت أسرع عبر…"], "a": ["solids", "المواد الصلبة"], "wrong": [["gases", "الغازات"], ["empty space", "الفراغ"], ["liquids", "السوائل"]]},
         {"q": ["Why can't sound travel in space?", "لماذا لا ينتقل الصوت في الفضاء؟"], "a": ["There is nothing to vibrate", "لا يوجد ما يهتز"], "wrong": [["It is too cold", "لأنه بارد جدًا"], ["It is too dark", "لأنه مظلم جدًا"], ["The Sun blocks it", "لأن الشمس تحجبه"]]},
-        {"q": ["A short guitar string makes a sound that is…", "الوتر القصير في الغيتار يُصدر صوتًا…"], "a": ["higher", "أكثر حدة"], "wrong": [["lower", "أكثر غلظة"], ["silent", "صامتًا"], ["always louder", "أعلى دائمًا"]]}
+        {"q": ["A short guitar string makes a sound that is…", "الوتر القصير في الغيتار يُصدر صوتًا…"], "a": ["higher", "أكثر حدة"], "wrong": [["lower", "أكثر غلظة"], ["silent", "صامتًا"], ["always louder", "أعلى دائمًا"]]},
+        {"q": ["Which part inside your ear vibrates when sound reaches it?", "أي جزء داخل الأذن يهتز عندما يصل إليه الصوت؟"], "a": ["The eardrum", "طبلة الأذن"], "wrong": [["The tongue", "اللسان"], ["The eyelid", "الجفن"], ["The fingernail", "الظفر"]]},
+        {"q": ["What is an echo?", "ما الصدى؟"], "a": ["Sound bouncing back from a surface", "صوت يرتد عن سطح ما"], "wrong": [["Sound travelling through empty space", "صوت ينتقل عبر الفراغ"], ["A very dim light", "ضوء خافت جدًا"], ["Sound that makes things hot", "صوت يجعل الأشياء ساخنة"]]},
+        {"q": ["You hit a drum harder. What happens to the sound?", "تضرب الطبل بقوة أكبر. ماذا يحدث للصوت؟"], "a": ["It gets louder", "يصبح أقوى"], "wrong": [["It gets quieter", "يصبح أضعف"], ["It stops", "يتوقف"], ["It turns into light", "يتحول إلى ضوء"]]},
+        {"q": ["Which material is best for soundproofing a music room?", "أي مادة هي الأفضل لعزل الصوت في غرفة الموسيقى؟"], "a": ["Thick foam panels", "ألواح إسفنجية سميكة"], "wrong": [["Thin glass", "زجاج رقيق"], ["Bare metal sheets", "صفائح معدنية مكشوفة"], ["Open windows", "نوافذ مفتوحة"]]}
       ]}
     ],
     "SCI.G4.PHYS.LIGHT": [
@@ -462,7 +482,11 @@
         {"q": ["How does light travel?", "كيف ينتقل الضوء؟"], "a": ["In straight lines", "في خطوط مستقيمة"], "wrong": [["In circles", "في دوائر"], ["Around corners", "حول الزوايا"], ["Only at night", "ليلًا فقط"]]},
         {"q": ["Why does a shadow form?", "لماذا يتكون الظل؟"], "a": ["An object blocks the light", "يحجب جسم ما الضوء"], "wrong": [["The light gets brighter", "يزداد الضوء سطوعًا"], ["The object reflects all the light", "يعكس الجسم كل الضوء"], ["The air turns dark", "يصبح الهواء مظلمًا"]]},
         {"q": ["Which surface reflects light best?", "أي سطح يعكس الضوء أفضل من غيره؟"], "a": ["A mirror", "المرآة"], "wrong": [["A black cloth", "قماش أسود"], ["A wooden board", "لوح خشبي"], ["A brick", "طوبة"]]},
-        {"q": ["Which material lets almost all light pass through?", "أي مادة يمر الضوء عبرها كله تقريبًا؟"], "a": ["Clear glass", "الزجاج الشفاف"], "wrong": [["Wood", "الخشب"], ["Metal", "المعدن"], ["Cardboard", "الكرتون"]]}
+        {"q": ["Which material lets almost all light pass through?", "أي مادة يمر الضوء عبرها كله تقريبًا؟"], "a": ["Clear glass", "الزجاج الشفاف"], "wrong": [["Wood", "الخشب"], ["Metal", "المعدن"], ["Cardboard", "الكرتون"]]},
+        {"q": ["We see an object when light…", "نرى الجسم عندما…"], "a": ["reflects off it into our eyes", "ينعكس الضوء عنه ويدخل أعيننا"], "wrong": [["leaves our eyes and hits it", "يخرج الضوء من أعيننا ويسقط عليه"], ["stops before reaching it", "يتوقف الضوء قبل أن يصل إليه"], ["bends around it", "يلتف الضوء حوله"]]},
+        {"q": ["Which of these gives off its own light?", "أيٌّ مما يلي يُصدر ضوءه بنفسه؟"], "a": ["The Sun", "الشمس"], "wrong": [["The Moon", "القمر"], ["A mirror", "المرآة"], ["A white wall", "جدار أبيض"]]},
+        {"q": ["A torch moves closer to an object. What happens to the object's shadow on the wall?", "يقترب مصباح يدوي من جسم. ماذا يحدث لظل الجسم على الجدار؟"], "a": ["It gets bigger", "يكبر"], "wrong": [["It gets smaller", "يصغر"], ["It disappears", "يختفي"], ["It changes colour", "يتغير لونه"]]},
+        {"q": ["Which material lets some light through, but you cannot see clearly through it?", "أي مادة يمر عبرها بعض الضوء لكن لا يمكنك الرؤية من خلالها بوضوح؟"], "a": ["Frosted glass", "الزجاج المصنفر"], "wrong": [["A brick wall", "جدار من الطوب"], ["Clear glass", "الزجاج الشفاف"], ["A metal sheet", "صفيحة معدنية"]]}
       ]}
     ],
     "SCI.G4.PHYS.ELECTRICITY": [

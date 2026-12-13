@@ -267,6 +267,9 @@ def class_gaps(s: Session, classroom_id: uuid.UUID, *, crosswalk=_UNRESOLVED) ->
             if a.status.value != "dismissed":
                 plan_actions[code_of.get(a.root_cause_competency_id)] = a
     n_plan = len(plan_actions)
+    plan_sizes = [len([m for m in plan_service._members(s, a.id) if not m.removed_by_teacher])
+                  for a in plan_actions.values()]
+    smallest = min(plan_sizes) if plan_sizes else 0
 
     out = []
     for d in sorted(live["drafts"], key=lambda d: (-d.n_unlockable, d.root_cause)):
@@ -281,8 +284,11 @@ def class_gaps(s: Session, classroom_id: uuid.UUID, *, crosswalk=_UNRESOLVED) ->
             n_plan_members = len([m for m in plan_service._members(s, action.id) if not m.removed_by_teacher])
         reason = None
         if action is None:
-            reason = "no_plan" if plan is None else ("plan_full" if n_plan >= plan_service.MAX_PLAN_ACTIONS
-                                                    else "new_since_plan")
+            # « plan complet » seulement si ce groupe n'est pas plus gros que le plus petit du plan ;
+            # sinon il a grossi depuis la création du plan (nouvelles réponses).
+            reason = "no_plan" if plan is None else (
+                "plan_full" if n_plan >= plan_service.MAX_PLAN_ACTIONS and d.n_unlockable <= smallest
+                else "new_since_plan")
         out.append(_attach_standard({
             "root_cause": d.root_cause,
             "label": label_of.get(d.root_cause, d.root_cause),              # rétro-compat

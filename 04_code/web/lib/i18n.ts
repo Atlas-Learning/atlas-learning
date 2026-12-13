@@ -624,7 +624,7 @@ export const DICT = {
   "guardians.link": { en: "Link another parent by email", ar: "اربط وليّ أمر آخر بالبريد" },
   "guardians.more": { en: "More actions", ar: "إجراءات أخرى" },
   "class.notinplan.plan_full": { en: "Not in this week's plan: the plan keeps the 4 largest groups.", ar: "ليست ضمن خطة هذا الأسبوع: تحتفظ الخطة بأكبر 4 مجموعات." },
-  "class.notinplan.new_since_plan": { en: "New since this week's plan was made.", ar: "جديدة منذ إعداد خطة هذا الأسبوع." },
+  "class.notinplan.new_since_plan": { en: "Grew since this week's plan was made, from newer answers.", ar: "كبرت منذ إعداد خطة هذا الأسبوع، بعد إجابات أحدث." },
   "class.notinplan.no_plan": { en: "No plan this week yet: run a check-in first.", ar: "لا توجد خطة لهذا الأسبوع بعد: ابدأ بتقييم سريع." },
   "class.addtoplan": { en: "Add to this week", ar: "أضِف إلى هذا الأسبوع" },
   "class.map.note": { en: "This map counts every student not yet mastering a skill, whatever the cause. Priorities count students blocked first by a missing step, like the plan.", ar: "تحصي هذه الخريطة كل طالب لم يتقن المهارة بعد، أيًّا كان السبب. أما الأولويات فتحصي الطلاب المتوقفين أولًا عند خطوة ناقصة، كما في الخطة." },

@@ -272,7 +272,9 @@ function QuestionLayout({
   // H9/H10 : autant de points que le maximum annoncé (15 en check-in, n en devoir) ; les points
   // suivent le sens de lecture (pas de data-ltr : en arabe, ils partent de la droite, H16).
   const current = saved ? answered : answered + 1;
-  const total = maxItems && maxItems > 0 ? Math.max(maxItems, current) : Math.max(answered + 1, 6);
+  // tous les points si la longueur est fixe (devoir) ou courte (check-in, 15) ; sinon (entraînement
+  // libre, 25 au plus) l'affichage compact, le texte donne le maximum
+  const total = maxItems && maxItems > 0 && (fixedLength || maxItems <= 15) ? Math.max(maxItems, current) : Math.max(answered + 1, 6);
   // Points : répondues en plein, la suivante cerclée (maquettes v2 « question », « après validation »).
   return (
     <div className="mx-auto max-w-3xl py-8 sm:py-14">

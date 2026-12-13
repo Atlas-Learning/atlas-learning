@@ -452,6 +452,23 @@ def add_department_decision(s: Session, school: School, *classes: Classroom, log
     log(f"Décision de département ({prev:%Y-%m}) : {root['code']}")
 
 
+def link_parent_to_student_with_next_step(s: Session, students, *, log=print) -> None:
+    """Le compte parent de démo suit un élève de 4B qui a une prochaine étape mesurée (le message
+    famille montre alors une vraie étape et une activité à la maison, pas seulement « rien à signaler »)."""
+    from src.api.views_service import student_profile
+    parent = s.execute(select(AppUser).where(AppUser.email == ACCOUNTS["parent"])).scalar_one()
+    link = s.execute(select(ParentStudent).where(ParentStudent.user_id == parent.id)).scalars().first()
+    for st in students:
+        prof = student_profile(s, st.id)
+        if prof["diagnoses"]:
+            if link is not None and link.student_id != st.id:
+                s.delete(link); s.flush()
+                s.add(ParentStudent(user_id=parent.id, student_id=st.id, source="staff"))
+                s.commit()
+                log(f"Parent de démo : suit {st.first_name} (prochaine étape mesurée).")
+            return
+
+
 def add_science(s: Session, school, teacher, students, *, log=print) -> None:
     """Banque de sciences (décision du 2026-12-13) : chargée, relue en lot par le relecteur de
     démo et mise en mesure avec arabe provisoire — par la machine à états, comme en vrai — puis
@@ -546,6 +563,7 @@ def main(argv: Optional[List[str]] = None) -> dict:
         add_department_decision(s, alnoor, cls4b, cls4c, log=log)
         add_school_items(s, t1, alnoor, st4b, rng, log=log)
         add_homework(s, t1, cls4b, st4b, latent4b, code_of, log=log)
+        link_parent_to_student_with_next_step(s, st4b, log=log)
         add_science(s, alnoor, t1, st4b, log=log)
         add_lycee(s, alnoor, rng, log=log)
         summary = {

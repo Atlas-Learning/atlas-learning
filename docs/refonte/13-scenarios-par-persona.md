@@ -1,8 +1,8 @@
-# Scénarios de test UI/UX, de fond en comble (v2, 2026-12-13)
+# Scénarios de test UI/UX, de fond en comble (v3, 2026-12-14 — test 4)
 
-Objectif : passer **tout** Atlas au peigne fin, persona par persona, écran par écran. Pour chaque écran, on vérifie ce qu'on voit, ce qu'on peut faire, ce qui est actif ou grisé et pourquoi, ce qu'on ne doit **pas** pouvoir faire, et comment l'écran se comporte quand c'est vide, long, faux ou refusé. Coche au fil de l'eau ; chaque écart va dans `07-tests-beta.md` (persona, écran, langue, capture, ce qui était attendu).
+Objectif : passer **tout** Atlas au peigne fin, persona par persona, écran par écran. Pour chaque écran : ce qu'on voit, ce qu'on peut faire, ce qui est actif ou grisé et pourquoi, ce qu'on ne doit **pas** pouvoir faire, et le comportement quand c'est vide, long, faux ou refusé. Coche au fil de l'eau ; chaque écart va dans `07-tests-beta.md`.
 
-Version 2 : intègre les corrections du test 2 (`14-retours-test-2.md`) et la décision Q32 (le seuil de maîtrise suit la difficulté de chaque compétence : les chiffres de maîtrise ont changé par rapport au premier passage, c'est normal).
+Version 3 : refonte visuelle v3 (design system, maquettes `docs/refonte/maquettes/v3/`, univers élève par âge, son, Dalil) et corrections du test 3 (`15-retours-test-3.md`). Le parcours navigateur automatique (`e2e/beta_pass.js`) passe déjà 961 contrôles : ce test-ci cherche ce qu'un script ne voit pas — compréhension, hiérarchie, confort, ton, cohérence d'un écran à l'autre.
 
 ---
 
@@ -12,13 +12,14 @@ Version 2 : intègre les corrections du test 2 (`14-retours-test-2.md`) et la d�
 cd ~/atlas-learning && git pull && cd 04_code && make demo-up
 ```
 
-- [ ] Le terminal affiche « Démo prête » et l'adresse ; http://localhost:3000/login affiche l'encadré « Demo · sign in as a persona ».
-- [ ] Après un `git pull` qui ajoute une bibliothèque, `make demo-up` réinstalle seul les dépendances (pas de « Module not found »).
+- [ ] Le terminal affiche « Démo prête » ; http://localhost:3000/login montre la carte de connexion et le choix d'un persona (« Show all N students » pour la liste complète des élèves).
 - Chaque `make demo-up` repart d'une démo neuve : on peut tout casser, tout supprimer.
-- **Deux onglets = deux comptes** : chaque onglet garde le compte avec lequel il a été ouvert. Onglet A en enseignant, onglet B en élève.
-- **IA** : sans clé, l'import de photos / PDF / Word, l'assistant, la relecture IA des banques et « Propose with AI » sont indisponibles (et doivent le dire, ou ne pas apparaître). Pour les tester : `ops@atlas.io` → `/super/ai` (clé), puis `it@demo.atlas` → `/it/data` (activer l'IA de l'école).
+- **Deux onglets = deux comptes** (chaque onglet garde son compte). Onglet A enseignant, onglet B élève.
+- **IA** : sans clé, l'import de photo / PDF / Word, l'assistant, la relecture IA des banques et « Propose with AI » sont absents ou disent pourquoi. Pour les tester : `ops@atlas.io` → `/super/ai` (clé), puis `it@demo.atlas` → `/it/data` (activer l'IA de l'école).
 - **E-mails** : écrits dans `04_code/.demo-outbox`, jamais envoyés.
-- **Tailles** : outils de développement du navigateur → mode appareil (iPhone 14, iPad, 1280 px, 1920 px). Zoom navigateur à 200 % pour l'accessibilité.
+- **Tailles** : mode appareil du navigateur (iPhone 14, iPad, 1280 px, 1920 px) ; zoom 200 %.
+- **Son** : côté élève, activé avec un bouton muet visible ; côté adulte et en projection, coupé par défaut.
+- **Âges élève** : `?age=young` ou `?age=senior` dans l'adresse force une variante pour la relire.
 
 ### Comptes
 
@@ -31,356 +32,339 @@ cd ~/atlas-learning && git pull && cd 04_code && make demo-up
 | Admin IT | `it@demo.atlas` | organisation Al Noor Education (Al Noor + Riverside) |
 | Admin pédagogique école | `coord@demo.atlas` | revue de département, 4e et 10e |
 | Groupe scolaire | `group@demo.atlas` | Al Noor + Riverside |
-| Enseignant maths | `prof@demo.atlas` | 4B maths (6 semaines d'historique) + 4B Science (2 semaines) |
+| Enseignant maths | `prof@demo.atlas` | 4B maths (6 semaines) + 4B Science |
 | Autres enseignants | `prof2@` (Riverside 4A), `prof3@` (4C), `prof10@` (10A, lycée) | |
 | Enseignant toutes matières | `matieres@demo.atlas` | 12 classes, une par matière, KG à 12e |
-| Élèves | `eleve01…26` (4B), `lycee01…18` (10A), `art01…`, `eng01…`, `isl01…`, `pe01…`, `ara01…`, `soc01…`, `ict01…`, `bio01…`, `bus01…`, `che01…`, `phy01…`, `hsc01…` (12 chacun) | |
-| Parent | `parent1@demo.atlas` | un enfant de 4B |
+| Élèves | `eleve01…26` (4B, G3–G8), `lycee01…18` (10A, lycée), `art01…` (KG2, jeunes), `eng01…` (2A, jeunes), `isl01…`, `pe01…`, `ara01…`, `soc01…`, `ict01…`, `bio01…`, `bus01…`, `che01…`, `phy01…`, `hsc01…` | |
+| Parent | `parent1@demo.atlas` | Adam (4B), maths et sciences |
 
-Classes de `matieres@` : KG2 Arts · 2A English · 4B Islamic Education (**aucune question en mesure : écran vide attendu**) · 5A Physical Education · 6A Arabic · 7A Social Studies · 8A Computing and AI · 9A Biology · 9B Business · 10B Chemistry · 11A Physics · 12A Health Sciences.
+Classes de `matieres@` : KG2 Arts · 2A English · 4B Islamic Education (**aucune question en mesure : écran sans check-in attendu**) · 5A Physical Education · 6A Arabic · 7A Social Studies · 8A Computing and AI · 9A Biology · 9B Business · 10B Chemistry · 11A Physics · 12A Health Sciences.
 
 ---
 
 ## 1. Grille commune — à appliquer sur CHAQUE écran
 
+**Design system (refonte v3)**
+- [ ] Titres en Rubik gras, texte en IBM Plex ; cartes blanches à coins arrondis ; boutons « à tranche » qui s'enfoncent à l'appui.
+- [ ] Un seul bouton principal (plein) par écran ; les autres sont secondaires (contour) ou des liens.
+- [ ] Dalil (le guide) : une fois par écran adulte, à côté du titre ; aucun personnage au lycée pendant une séance.
+- [ ] La couleur d'une matière vit dans sa pastille (`SubjectBadge`) et ne dit jamais un état.
+- [ ] Illustrations et icônes : bon sens en arabe (pas d'image retournée deux fois), nettes en zoom 200 %.
+- [ ] Animations discrètes ; avec « réduire les animations » activé dans le système, plus de mouvement ni de vibration.
+
 **Langue et sens de lecture**
-- [ ] Bascule « العربية / English » : tout l'écran change, sans recharger ni perdre ce qu'on a saisi.
-- [ ] En arabe, la page entière est de droite à gauche : menus, flèches et chevrons (retournés), onglets, tableaux (première colonne à droite), barres de progression (remplissage depuis la droite), pastilles, champs de saisie.
-- [ ] Aucun texte anglais oublié dans la page arabe (hors contenu écrit par une personne : titre d'évaluation, consigne de devoir), aucune clé brute (`xxx.yyy`), aucun « {n} » visible.
-- [ ] Chiffres occidentaux 0-9 partout ; formules mathématiques de gauche à droite, même dans un énoncé arabe ; un prénom latin dans une phrase arabe reste lisible (pas de lettre arabe collée au mauvais endroit).
-- [ ] Ponctuation arabe dans les phrases arabes (، ؟) ; pas de « ? » latin en début de ligne.
-- [ ] Pluriels justes en anglais : « 1 student », « 2 students », « 1 class ».
+- [ ] Bascule « العربية / English » : tout l'écran change, sans perdre la saisie ni la réponse choisie.
+- [ ] En arabe, tout est de droite à gauche : menus, chevrons, onglets, tableaux, barres de progression (remplissage depuis la droite), pastilles, champs.
+- [ ] Aucun texte anglais oublié dans la page arabe (hors contenu écrit par une personne), aucune clé brute (`xxx.yyy`), aucun « {n} ».
+- [ ] Chiffres 0-9 ; formules de gauche à droite dans un énoncé arabe (« 598 ÷ 23 », « g = 9.8 », « -8 », « H₂O → … ») ; prénom latin bien placé dans une phrase arabe.
+- [ ] Ponctuation arabe (، ؟) ; pas de « ? » latin en début de ligne.
+- [ ] Pluriels : anglais (« 1 student », « 2 students ») et **arabe** (« طالب واحد », « طالبان », « 5 طلاب », « 26 طالبًا », « 16 مهارة »).
+- [ ] Un nombre et son unité ne se séparent pas en fin de ligne (« 0.2 s ») ; « 272° » collé.
 
 **Hiérarchie et texte**
-- [ ] Un seul bouton principal (plein) par écran ; les autres sont secondaires ou des liens.
-- [ ] Le titre dit l'essentiel en une phrase ; le sous-titre précise ; rien de répété deux fois.
-- [ ] Aucune phrase contredite par ce que montre l'écran (« plan done » avec un plan vide, « this week » sans plan, chiffres différents d'une zone à l'autre).
+- [ ] Le titre dit l'essentiel en une phrase ; rien de répété.
+- [ ] Aucune phrase contredite par l'écran ; mêmes chiffres d'une zone à l'autre et d'un écran à l'autre.
 - [ ] Aucune promesse de gain chiffré, aucune note, aucun classement d'élève ou d'enseignant.
-- [ ] Vocabulaire constant : « missing step », « check-in », « re-check », « estimated / measured ».
+- [ ] Vocabulaire constant : « missing step », « check-in », « re-check », « estimated / measured », « To teach / Taught ».
 
 **Couleurs et mesure**
-- [ ] Teal = maîtrisé, ambre = prochaine étape, sable = non mesuré, hachure = estimé. **Jamais de rouge** pour une lacune (une erreur technique peut avoir un ton d'alerte, sans rouge).
+- [ ] Teal = maîtrisé, ambre = prochaine étape, sable = non mesuré, hachure = estimé. **Jamais de rouge pour une lacune.**
+- [ ] **Rouge seulement pour une erreur du système** (message d'erreur, clé IA invalide). **Une suppression est en gris foncé** (« Remove », « Cancel this homework », « Discard this import », « Delete the assessment », effacer un élève) — décision du 2026-12-14.
 - [ ] Partout où une maîtrise s'affiche, on sait si elle est mesurée ou estimée.
 
-**États**
-- [ ] Chargement : indicateur discret, dans la langue choisie (jamais « Loading… » en anglais sur une page arabe).
-- [ ] Vide : explique pourquoi et propose l'action suivante (ou dit qu'il n'y en a pas).
-- [ ] Erreur et refus : phrase claire dans la langue de l'utilisateur, ton neutre, bouton « Back to my home page » ; jamais de message technique en français.
-- [ ] Listes longues : coupées (« Show all », « Show 30 more ») et le total réel est annoncé.
+**États** (modèles de `maquettes/v3/etats.md`)
+- [ ] Chargement : la forme de la page en gris, dans la langue choisie ; pas de « No lesson yet » ou autre état vide qui clignote avant le contenu.
+- [ ] Vide : illustration, titre, une phrase, une action au plus.
+- [ ] Erreur et refus : phrase claire dans la langue de l'utilisateur, retour à l'accueil, jamais de message technique.
+- [ ] Listes longues : coupées (« Show all », « Show 30 more ») avec le vrai total.
 
 **Interaction**
-- [ ] Toute action destructive ou engageante demande une confirmation **dans la page** (fenêtre avec titre, « Cancel » et le bouton d'action), qui se ferme avec Échap et par un clic à côté. Aucune boîte native du navigateur.
-- [ ] Les menus (compte, « … ») se ferment avec Échap et par un clic à côté ; ils ne cachent pas le bouton principal ; la page ne saute pas en haut à leur ouverture.
-- [ ] Double clic rapide sur un bouton d'action : une seule action.
-- [ ] Bouton grisé : on comprend pourquoi (texte à côté ou infobulle).
-- [ ] Après une action : retour visible (« Saved », « Link copied », bandeau) puis écran à jour sans recharger.
+- [ ] Action destructive ou engageante : confirmation **dans la page** (titre, annuler, action), fermée par Échap et par un clic à côté ; quand l'action est risquée, l'option sans risque est le bouton principal (« Keep it open »).
+- [ ] Après une action : retour visible (bandeau « Homework set… », « Saved », « Link copied », message de la file de revue) puis écran à jour sans recharger.
+- [ ] Menus (compte, « … ») : se ferment par Échap et clic à côté, ne cachent pas le bouton principal, la page ne saute pas.
+- [ ] Double clic : une seule action. Bouton grisé : on comprend pourquoi.
 
 **Navigation**
-- [ ] Lien retour ou fil d'Ariane sur chaque écran de détail ; le menu surligne la bonne entrée.
-- [ ] Bouton « précédent » du navigateur : revient à l'écran d'avant sans erreur.
-- [ ] Actualiser la page (F5) : on reste au même endroit, même état.
-- [ ] URL tapée à la main vers un écran d'un autre rôle ou d'une autre école : refus propre (voir §3).
+- [ ] Lien retour ou fil d'Ariane sur chaque écran de détail ; menu surligné.
+- [ ] Précédent du navigateur, F5 : même écran, même état (onglet de « My class » compris : `?tab=`).
+- [ ] URL d'un autre rôle ou d'une autre école : refus propre (§2).
 
 **Accessibilité et formats**
-- [ ] Tab atteint tout, dans l'ordre visuel (droite → gauche en arabe), focus visible ; Entrée et Espace activent.
-- [ ] Chaque bouton et champ a un nom lisible par un lecteur d'écran (pas de bouton sans nom, pas de sélecteur sans libellé).
-- [ ] Zoom 200 % : rien ne se chevauche ni ne disparaît.
-- [ ] Téléphone (élève, parent) : rien ne déborde horizontalement, boutons de 44 px au moins. Tablette (enseignant) : projection lisible.
+- [ ] Tab atteint tout dans l'ordre visuel (droite → gauche en arabe), focus visible ; Entrée et Espace activent.
+- [ ] Chaque bouton, case et sélecteur a un nom lisible (pas de case « on », pas de sélecteur sans libellé).
+- [ ] Zoom 200 % : rien ne se chevauche. Téléphone (élève, parent) : aucun défilement horizontal, cibles de 44 px. Tablette 730 px (enseignant) : en-tête et menus tiennent.
 
 ---
 
 ## 2. Carte des écrans et des accès
 
-À vérifier : chaque persona atteint ses écrans par le menu, et chaque URL d'un autre rôle est refusée proprement (message clair + retour à l'accueil) ou renvoie à son propre accueil.
-
 | Écran | URL | Doit y accéder | Doit être refusé ou redirigé |
 |---|---|---|---|
-| Connexion, sélecteur de persona | `/login` | tous | — |
-| Accueil (redirige selon le rôle) | `/` | tous | — |
-| Cette semaine | `/teacher/<classe>/week` | enseignant de la classe, super admin | enseignant d'une autre classe, élève, parent, IT |
-| Ma classe | `/teacher/<classe>` | enseignant, coordinateur et direction (lecture seule), super admin | autre école, élève, parent |
+| Connexion | `/login` | tous | — |
+| Accueil | `/` | tous (redirige selon le rôle) | — |
+| Cette semaine | `/teacher/<classe>/week` | enseignant de la classe, super admin | autre enseignant, élève, parent, IT |
+| Ma classe | `/teacher/<classe>` | enseignant ; coordinateur et direction en lecture seule ; super admin | autre école, élève, parent |
 | Groupe et leçon | `/teacher/<classe>/actions/<action>` | enseignant, super admin | autres |
-| Carte de preuve | `…/actions/<action>/proof` | enseignant, coordinateur (lien partagé), direction | autre école |
-| Check-in projeté | `/teacher/<classe>/checkin/<check-in>` | enseignant, super admin | élève, autre enseignant |
+| Carte de preuve | `…/actions/<action>/proof` | enseignant, coordinateur, direction | autre école |
+| Check-in projeté | `/teacher/<classe>/checkin/<id>` | enseignant, super admin | élève, autre enseignant |
 | Fiche élève | `/teacher/<classe>/s/<élève>` | enseignant, coordinateur, direction, super admin | autre école, parent, élève |
-| Devoirs | `/teacher/<classe>/homework`, `…/new`, `…/<devoir>` | enseignant, super admin | autres |
-| Évaluations | `/teacher/<classe>/assessments/new`, `…/<évaluation>` | enseignant | autres |
-| Mes exercices, écrire | `/teacher/lessons`, `/teacher/lessons/new` | enseignant, coordinateur | élève, parent, IT |
-| Import, assistant | `/teacher/imports…`, `/teacher/assistant` | enseignant (assistant seulement si l'IA est utilisable) | autres |
+| Devoirs | `/teacher/<classe>/homework…` | enseignant, super admin | autres |
+| Évaluations | `/teacher/<classe>/assessments…` | enseignant | autres |
+| Exercices, écrire | `/teacher/lessons`, `/teacher/lessons/new` | enseignant, coordinateur | élève, parent, IT |
+| Import, assistant | `/teacher/imports…`, `/teacher/assistant` | enseignant (assistant si l'IA est utilisable) | autres |
 | Élève | `/student`, `/student/join`, `/student/assessment/<id>` | élève | enseignant, parent |
 | Parent | `/parent/<élève>` | parent de cet élève | autre parent, enseignant |
-| Revue de département | `/department/<école>` | coordinateur | enseignant seul, autre école |
+| Département | `/department/<école>` | coordinateur de cette école | enseignant, `prof2@` sur Al Noor |
 | Direction | `/admin/<école>`, `…/classes`, `…/report`, `…/arabic` | direction | enseignant, autre école |
-| Groupe | `/group/<organisation>` | groupe | direction d'une seule école |
+| Groupe | `/group/<organisation>` | groupe | direction d'une école |
 | IT | `/it`, `/it/sign-in`, `/it/rosters`, `/it/people`, `/it/notifications`, `/it/data` | IT | enseignant, direction |
 | Linguiste | `/linguist` | linguiste, super admin | autres |
-| Équipe Atlas | `/ops/review`, `/ops/banks`, `/ops/questions`, `/ops/lessons` | relecteur, super admin | clients |
+| Contenu Atlas | `/ops/review`, `/ops/banks`, `/ops/questions`, `/ops/lessons` | relecteur, super admin | clients |
 | Super admin seul | `/super`, `/super/ai`, `/super/imports…`, `/console…`, `/ops/curricula…`, `/ops/tenants` | super admin | relecteur, clients |
-| Adresses incomplètes | `/admin`, `/teacher`, `/department`, `/group` | — | renvoient à l'accueil du compte |
-| Adresse inconnue | `/nimporte-quoi` | — | page 404 Atlas, EN/AR, retour à l'accueil |
+| Adresses incomplètes | `/admin`, `/teacher`, `/department`, `/group` | — | accueil du compte |
+| Adresse inconnue | `/nimporte-quoi`, `/parent/<id inconnu>` | — | page « introuvable » Atlas, EN/AR avec bascule de langue, retour à l'accueil (jamais « [object Object] ») |
 
 ---
 
-## 3. Enseignant — `prof@demo.atlas`, puis `prof3@`, `prof10@`, `matieres@`
+## 3. Enseignant — `prof@`, puis `prof3@`, `prof10@`, `matieres@`
 
 **Ce qu'il vient faire** : savoir quoi enseigner cette semaine et à qui ; mesurer sa classe en 10 minutes ; prouver qu'une leçon a marché ; suivre un élève ; donner du travail à la maison ; évaluer à sa façon ; créer des exercices vite.
 
-### 3.1 En-tête et navigation
-- [ ] Logo, sélecteur de classe (libellé lisible, classes triées par niveau : KG avant 2A avant 10B), « This week », « My class », « Homework », « My exercises », langue, menu du compte (e-mail, « Switch persona », « Sign out » avec confirmation).
-- [ ] Changer de classe garde le même type d'écran (semaine → semaine, ma classe → ma classe).
-- [ ] Sur l'URL d'une classe qui n'est pas la sienne : message clair, et le sélecteur ne montre aucune classe à tort.
+### 3.1 En-tête
+- [ ] Logo, sélecteur de classe (libellé, classes triées par niveau : KG, 2A… 10B), « This week », « My class », « Homework », « My exercises », langue, menu du compte (« Switch persona », « Sign out »).
+- [ ] À 730 px : rien ne sort de l'écran (navigation sur une seconde ligne).
+- [ ] Changer de classe garde le même écran (semaine → semaine, ma classe → ma classe, fiche élève → ma classe).
+- [ ] URL d'une classe qui n'est pas la sienne : refus clair, sélecteur sans classe choisie à tort.
 
 ### 3.2 Cette semaine
-- [ ] Titre : « Start with “<étape>”: N students are blocked on it » ; date de la semaine.
-- [ ] Bouton principal « Launch a check-in » (+ « About 10 minutes · 4-digit code ») ; si un check-in est ouvert : « Resume · Full check-in » à la place.
-- [ ] Ligne : boucles bouclées du trimestre ; dernière preuve (« X of Y unlocked ») seulement si au moins un élève a été re-mesuré ; « Open the proof ».
-- [ ] Re-check planifié : bandeau « Start the re-check » avec le nombre d'élèves.
-- [ ] Liste des 4 actions au plus : rang, « N students are missing “…” », repère « UAE curriculum · Grade · Term » (absent pour PPCM, PGCD, facteurs : normal), leçon ou « No lesson yet », statut (« Taught », « Re-check ready »…), « Open the group ».
+- [ ] Titre « Start with “<étape>”: N students are blocked on it » ; date de la semaine (« Plan from the week of … » si le plan date d'une semaine passée).
+- [ ] Bouton principal « Launch a check-in » + « About 10 minutes · 4-digit code » ; check-in ouvert → « Resume ».
+- [ ] Ligne : boucles du trimestre ; dernière preuve seulement si un élève a été re-mesuré ; « Open proof ».
+- [ ] Re-check planifié : bandeau « Start the re-check ».
+- [ ] 4 actions au plus : rang, « N students are missing “…” », repère « UAE curriculum · Grade · Term » (absent pour PPCM, PGCD, facteurs : normal), leçon ou « No lesson yet », **pastille « To teach » ou « Taught »**, lien vers le groupe.
 - [ ] Légende de l'estimé (hachure) quand des groupes sont en partie estimés.
-- [ ] Section Homework : 3 devoirs au plus, « Show all », « Set homework » (absent si la matière n'a pas de question en mesure).
-- [ ] Ligne du message mensuel aux familles : « on · next one on … » ou « off ».
-- [ ] Classe sans plan : « No plan yet » + lancer un check-in.
-- [ ] **4B Islamic Education** (`matieres@`) : « No Atlas check-in for this subject yet », explication, bouton grisé, pas de « Set homework », pas de carte « No plan yet » contradictoire.
+- [ ] Section Homework (3 au plus, « Show all », « Set homework ») ; ligne « Monthly message to families: on · next one on … · N of M families have a parent account to read it ».
+- [ ] Après fermeture d'un check-in : bandeau qui dit si le plan est neuf ou inchangé.
+- [ ] **4B Islamic Education** (`matieres@`) : pas de check-in possible, explication, pas de « Set homework », pas de « 0 loops closed ».
 
-### 3.3 Check-in complet (onglet A enseignant, onglet B élève)
-- [ ] « Launch a check-in » ouvre l'écran : code à 4 chiffres, compteurs (Joined, In progress, Finished, Not started), une tuile anonyme par élève (aucun nom, aucun identifiant), légende.
-- [ ] « Project » : plein écran, code géant ; Échap et « Exit projection » en sortent.
-- [ ] Onglet B (`eleve01`) : « Join a class check-in », taper le code (chiffres visibles, case suivante automatiquement, retour arrière qui efface), un mauvais code → message sous les cases sans faire bouger la page.
-- [ ] Les tuiles avancent en direct (« Q3 ») sans recharger.
-- [ ] Fermer avec très peu d'élèves : fenêtre « Few students have answered… your current plan will stay as it is », « Keep it open » / « Close anyway » ; après « Close anyway », le plan n'a pas changé.
-- [ ] Fermer avec assez d'élèves (au moins 3 et 40 % de la classe, 3 questions chacun) : retour à « This week », plan refait.
-- [ ] Actualiser pendant la projection, revenir par « This week » : on retrouve le check-in.
+### 3.3 Check-in (onglet A enseignant, onglet B élève)
+- [ ] Écran : code en 4 grands chiffres, compteurs (Joined, In progress, Finished, Not started), une tuile anonyme par élève (aucun nom), légende.
+- [ ] « Project » : plein écran sur fond sombre ; Échap et « Exit projection » en sortent ; son coupé.
+- [ ] Onglet B (`eleve01`) : « Join a class check-in », 4 cases (chiffres visibles, case suivante automatique, retour arrière qui efface) ; mauvais code → message sous les cases sans faire bouger la page ; son « join » à l'entrée.
+- [ ] Les tuiles avancent en direct (« Q3 »).
+- [ ] Fermer avec peu d'élèves : « Few students have answered… », **« Keep it open » en bouton principal**, « Close anyway » ; ensuite le plan est inchangé et la semaine le dit.
+- [ ] Fermer avec assez d'élèves (3 au moins et 40 % de la classe, 3 questions chacun) : plan refait, bandeau.
+- [ ] Check-in fermé : « This check-in is closed: the code no longer works » ; l'élève encore en séance est prévenu.
 
 ### 3.4 Groupe et leçon
-- [ ] Prénoms du groupe, ce qui bloque chacun (étape manquante, ce qu'elle bloque), erreur observée quand elle existe.
-- [ ] « Edit group » : ajouter, retirer, enregistrer ; la page ne saute pas ; annuler sans enregistrer.
-- [ ] Leçon : étapes et minutes ; « Project lesson » (plein écran, étape par étape, Échap pour sortir) ; leçon « Not reviewed yet » signalée comme telle.
-- [ ] « No lesson yet » : « Ask Atlas for a lesson » → « Lesson requested on … ».
-- [ ] Exercices de l'école sur cette compétence (repliés) ; aperçu de pratique ciblée pour un élève ; « Report a problem with this question » (motif, commentaire, envoi, confirmation).
-- [ ] « Set as homework » : la compétence et les élèves du groupe arrivent cochés.
-- [ ] « Mark as taught » : confirmation dans la page, puis re-check programmé ; « Undo » possible tant que le re-check n'a pas commencé ; lien « Back to the group ».
+- [ ] Prénoms, ce qui bloque chacun ; légende claire entre erreur observée et élève placé par estimation.
+- [ ] « Edit group » : ajouter, retirer, **« Cancel » rétablit le groupe d'avant**, « Done ».
+- [ ] Leçon : étapes et minutes ; « Project lesson » (plein écran, étape par étape, Échap) ; leçon « Generic demo lesson · Not reviewed yet » signalée.
+- [ ] « No lesson yet » → « Ask Atlas for a lesson » → « Lesson requested on … » (double clic : une seule demande).
+- [ ] Exercices de l'école (repliés, chevron qui tourne, aussi en arabe) ; pratique ciblée ; « Report a problem with this question ».
+- [ ] « Set as homework » : compétence et élèves déjà cochés.
+- [ ] « Mark as taught » : confirmation, re-check programmé ; « Undo » tant que le re-check n'a pas commencé, puis bandeau « Undone… ».
 
 ### 3.5 Re-check et preuve
-- [ ] Re-check ciblé : seuls les élèves du groupe sont attendus (« Waiting » pour les autres).
-- [ ] Fermer : carte de preuve, une ligne avant / après par élève, résultat (« Unlocked », « Unchanged », « Not re-checked »), légende du point et de la bande.
-- [ ] « Copy link for coordinator » → « Link copied » ; le lien ouvert par `coord@` montre la même preuve.
-- [ ] Élève « Unchanged » : action proposée (pratiquer encore, ajouter au prochain re-check) qui fonctionne vraiment.
+- [ ] Re-check ciblé : seuls les élèves du groupe sont attendus.
+- [ ] Avant le re-check : « Waiting for the re-check », sans conseil prématuré.
+- [ ] Après : une ligne avant / après par élève, résultat, légende du point et de la bande ; « Copy link for the coordinator » → « Link copied » (enseignant seulement).
+- [ ] Ouverte par `coord@` : même preuve, sans bouton de partage, retour vers la classe.
 
 ### 3.6 Ma classe
-- [ ] Titre = prochaine action du plan (ou première priorité) ; lien vers la semaine.
-- [ ] **Priorités** : lignes cliquables vers le groupe ; « In this week's plan » ou raison de l'absence (« plan full », « new since the plan ») ; « Add to this week » ajoute vraiment ; tailles de groupe identiques à « This week ». Aucune étape au-dessus du niveau de la classe.
-- [ ] **Skills map** : domaines (noms lisibles dans les deux langues), filtre « to work on », barres alignées, hachure pour l'estimé, repères de programme ; cliquer une compétence → prénoms concernés ; KG écrit « Kindergarten ».
-- [ ] **Students** : prénoms, nombre mesuré, ouverture de la fiche.
-- [ ] **Assessments** : évaluations de l'enseignant, « New assessment ».
-- [ ] Classe toute neuve ou de lycée avec peu de réponses : les priorités s'affichent dès qu'il y en a (pas de « No data » contradictoire).
+- [ ] Titre = prochaine action ; onglets Priorities / Skills map / Students / Assessments, **gardés à l'actualisation**.
+- [ ] Priorities : tailles identiques à la semaine, « In this week's plan » ou raison, « Add to this week » ; pluriels justes (« 1 student »).
+- [ ] Skills map : domaines de la matière nommés (jamais « Other skills » seul), filtre, barres dans le sens de lecture, hachure, prénoms au clic ; KG écrit « Kindergarten ».
+- [ ] Students, Assessments (« New assessment »).
 
 ### 3.7 Fiche élève
-- [ ] Prénom, classe, matière (choix de la matière si l'élève a plusieurs classes).
-- [ ] **Diagnosis** : étape manquante, ce qu'elle bloque, pourquoi ; cohérent avec la carte de la classe.
-- [ ] **Skills** : mesuré / estimé, maîtrisé / en cours ; « Show all » au-delà de 5 ; une compétence de 12e ou de maternelle est jugée par rapport à sa propre difficulté (Q32).
-- [ ] **Teacher assessments** : résultats aux évaluations de l'enseignant, avec la mention « hors mesure Atlas ».
-- [ ] **Family** : ce que la famille voit ; « travaillé en classe cette semaine » seulement si l'élève est dans un groupe du plan en cours.
-- [ ] Ouverte depuis 4B Science : la fiche de sciences (avec historique), pas celle de maths.
+- [ ] Prénom, classe ; **pastilles vers les autres classes de l'élève** (4B ↔ 4B Science) ; « skills in this subject at this level ».
+- [ ] Diagnosis, Skills (mesuré / estimé, « Show all »), Teacher assessments (hors mesure Atlas), Family (cohérent avec le parent).
 
 ### 3.8 Devoirs
-- [ ] « Set homework » : compétences par domaine, 5 / 8 / 10 / 15 questions, échéance (pas dans le passé), toute la classe ou quelques élèves, consigne ; « Assign » grisé tant qu'aucune compétence n'est choisie.
-- [ ] Liste des devoirs : avancement, « 32 % correct ».
-- [ ] Détail : par élève « done / in progress / not started » et « 3 correct of 5 answered » ; prolonger l'échéance ; relancer les élèves ; annuler (confirmation, ton de danger).
-- [ ] Onglet B (`eleve05`) : commencer, interrompre, reprendre (même question), finir au nombre exact.
+- [ ] « Set homework » : compétences par domaine **du niveau de la classe seulement**, 5/8/10/15 questions, échéance (passé refusé, un an accepté), destinataires (cases nommées), consigne ; bandeau « Homework set… » après création.
+- [ ] Détail : « done / in progress / not started », bonnes réponses ; prolonger, relancer ; **« Cancel this homework » en gris foncé**, confirmation, bandeau « Homework cancelled ».
+- [ ] Onglet B (`eleve05`) : commencer, interrompre, reprendre à la même question, finir au nombre exact.
 
 ### 3.9 Évaluations de l'enseignant
-- [ ] Composer : exercices de l'école et « From the Atlas bank » (compétence de la matière), ordre avec les flèches, retrait, assignation, échéance, consigne ; titre obligatoire.
-- [ ] Onglet B : l'élève la voit dans « From your teacher », la passe dans l'ordre, **sans score à la fin**.
-- [ ] Résultats : élève × question, taux par exercice ; « Close » et « Delete » avec confirmation ; signaler une question de banque à Atlas.
-- [ ] La maîtrise Atlas de l'élève n'a pas bougé après l'évaluation.
+- [ ] Composer : exercices de l'école et « From the Atlas bank », ordre, titre obligatoire (« Assign » grisé dit pourquoi).
+- [ ] Onglet B : « From your teacher », passée dans l'ordre, **sans score**.
+- [ ] Résultats élève × question ; « Close » ; **« Delete the assessment » en gris foncé** avec confirmation ; signalement d'une question de banque.
+- [ ] La maîtrise Atlas de l'élève n'a pas bougé.
 
 ### 3.10 Mes exercices, écrire, importer, assistant, variantes
-- [ ] Liste : auteur (« written by you » ou e-mail du collègue), partage, avancement vers 30 réponses, menu « … » (modifier, dupliquer, variantes, aperçu, retirer avec confirmation).
-- [ ] Exercice suspect (« hexagone », réponse attendue 8) : bandeau ambre, « Fix in a copy », « The exercise is right ».
-- [ ] **Écrire** : QCM / nombre / réponse courte ; aperçu élève en direct ; contrôles pendant la saisie (réponse recalculée, deux bonnes réponses refusées comme 1/2 et 2/4) ; « Save » grisé dit ce qui manque ; image + textes alternatifs EN/AR ; formule `$\frac{3}{4}$` ; partage (moi, département, groupe scolaire) ; matière (chez `matieres@` : 12 matières, compétences de la matière choisie, pas de recalcul hors maths).
-- [ ] « Cancel » et le lien retour demandent confirmation si un brouillon existe.
-- [ ] **Import sans IA** : « Import from a file (CSV, JSON) » ; écran de relecture (compétence proposée et comment, doublons décochés, contrôles) ; corriger ; publier ; abandonner (confirmation).
-- [ ] **Avec IA** (clé + IT) : « Import from a document » (photo, PDF avec recadrage et changement de page, Word) ; **« Ask the assistant »** apparaît : demande écrite, dictée (micro), manuscrite (tablette), page jointe, réponse écrite, « Review and publish ».
-- [ ] **Sans IA** : « Ask the assistant » n'apparaît pas ; `/teacher/assistant` tapé à la main explique que l'IA est désactivée.
-- [ ] **Variantes** (maths) : « Make 5 variants » → relecture ; mêmes relations entre les nombres ; arabe cohérent ; action absente hors maths.
+- [ ] Liste : auteur, partage, « N of M answers needed » puis « N answers: enough for Atlas to review it » ; **« Preview » sur la ligne** ; menu « … » : Edit, Make 5 variants (maths), Duplicate, Set as homework, Remove.
+- [ ] Exercice suspect (hexagone, réponse 8) : bandeau ambre, « Fix in a copy », « The exercise is correct ».
+- [ ] **Écrire** : QCM / nombre / réponse courte ; aperçu élève en direct (un mot très long passe à la ligne) ; contrôles en direct (« Write the question » ou « To save: write the correct answer », réponse recalculée, 1/2 et 2/4 refusées) ; menu « Skill » trié par niveau puis nom ; image + textes alternatifs ; formule `$\frac{3}{4}$` ; partage (moi, département, groupe scolaire) ; matière par défaut = celle de la dernière classe ouverte.
+- [ ] Quitter avec un brouillon (« Cancel », lien retour) : confirmation.
+- [ ] **Import sans IA** (CSV, JSON) : relecture ; contrôles visibles en échec ou en ouvrant l'exercice (« Edit ») ; publier (barre collante) ; **« Discard this import » en gris foncé** avec confirmation.
+- [ ] **Avec IA** (clé + IT) : « Import from a document » (photo, PDF avec recadrage et pages, Word) ; « Ask the assistant » (écrit, dicté, manuscrit).
+- [ ] **Sans IA** : pas de lien vers l'assistant ; `/teacher/assistant` tapé à la main explique que l'IA est désactivée, **sans zone de saisie**.
+- [ ] **Variantes** : relecture, partage de l'original, note si moins de 5 (« Atlas made N of the 5… ») ; arabe seulement si l'original en a.
 
-### 3.11 Toutes les matières (`matieres@`), en anglais puis en arabe
+### 3.11 Toutes les matières (`matieres@`), EN puis AR
 Pour chacune des 12 classes :
-- [ ] Plan : la matière et le niveau de la classe (aucune étape au-dessus du niveau, rien de maternelle en 11e).
-- [ ] Carte des compétences : domaines de la matière nommés dans les deux langues.
-- [ ] Check-in avec `<code>01` (onglet B) : questions de la matière et du niveau ; formules de chimie (H₂O, →), √, π lisibles ; questions longues lisibles sur tablette.
-- [ ] Classes de maternelle et de 12e : niveau des questions adapté.
-- [ ] Après 4 semaines simulées, les classes à peu de compétences (santé, commerce, arts) ont des compétences « mesurées » ; les grandes banques (physique, chimie, anglais…) sont encore surtout « estimées », hachurées : une compétence devient « mesurée » après 6 réponses directes, et un check-in de 15 questions se répartit sur toutes les compétences de la classe. Vérifier que l'écran le rend compréhensible (légende, hachure, mot « estimated »).
+- [ ] Plan de la matière et du niveau (rien au-dessus du niveau, rien de maternelle en 11e).
+- [ ] Carte : domaines de la matière dans les deux langues.
+- [ ] Check-in avec `<code>01` : questions de la matière et du niveau ; chimie (H₂O, →), √, π lisibles et dans l'ordre en arabe ; questions longues lisibles sur tablette.
+- [ ] Grandes banques (physique, chimie, anglais) surtout estimées (hachure, mot « estimated ») : normal après 4 semaines.
 
 ### 3.12 Ce que l'enseignant ne doit PAS pouvoir faire
-- [ ] Voir une classe ou un élève d'un autre enseignant (sauf rôle coordinateur).
-- [ ] Ouvrir `/ops/…`, `/it/…`, `/admin/…`, `/console`, `/super`, `/linguist`.
-- [ ] Modifier un exercice déjà répondu (il doit passer par « Fix in a copy »).
+- [ ] Voir la classe ou l'élève d'un autre enseignant ; ouvrir `/ops`, `/it`, `/admin`, `/console`, `/super`, `/linguist`.
+- [ ] Modifier un exercice déjà répondu (passer par « Fix in a copy »).
 - [ ] Lancer un check-in ou donner un devoir dans une matière sans question en mesure.
 
 ---
 
-## 4. Élève — `eleve01`, puis `lycee01`, `eng01`, `ara01`, `phy01`, `isl01`
+## 4. Élève — trois âges : `art01` ou `eng01` (jeunes), `eleve01` (G3–G8), `lycee01` (lycée) ; puis `ara01`, `phy01`, `isl01`
 
-**Ce qu'il vient faire** : rejoindre l'activité de la classe sans friction, faire ses devoirs, savoir ce qui l'attend, sans stress.
+**Ce qu'il vient faire** : rejoindre l'activité de la classe sans friction, faire ses devoirs, voir sa progression, sans stress.
 
-- [ ] Accueil : « Hello <prénom> » ; « From your teacher » ; « My homework » ; un seul bouton principal (« Join a class check-in ») ; les « Start » des listes sont secondaires.
-- [ ] Session interrompue : bandeau « You paused in the middle of a session » + « Continue where I stopped » (reprend à la même question).
-- [ ] Rejoindre : retour possible ; code (voir 3.3) ; check-in fermé ou d'une autre classe → message clair.
-- [ ] Question : énoncé, figure (texte alternatif lisible par lecteur d'écran), options ; la sélection se voit ; « Submit » grisé tant que rien n'est choisi ; « Answer saved » (jamais juste / faux) ; « Next question ».
-- [ ] Progression : « Question n of 15 at most » (check-in) ou « n of 5 » (devoir), points dans le sens de lecture.
-- [ ] Pause : fenêtre « Take a break? », la session reste ouverte ; retour à l'accueil avec le bandeau de reprise.
-- [ ] « Sign out » en pleine session : confirmation.
-- [ ] Fin : « You unlocked… » seulement si c'est vrai, « Next step », bouton vers l'accueil.
-- [ ] Question de sortie de l'école (au plus une, hors mesure), jamais en arabe si l'exercice n'a pas d'arabe.
-- [ ] Devoir : nombre exact de questions ; état vide « All your homework is done ».
-- [ ] Évaluation de l'enseignant : dans l'ordre, sans score.
-- [ ] Arabe : tout de droite à gauche, formules de gauche à droite, « ؟ » arabe, cases vides « □ » dans les égalités.
-- [ ] Téléphone et tablette partagée (déconnexion, un autre élève se connecte, rien du premier ne reste).
-- [ ] `isl01` : rien à faire en check-in d'éducation islamique (le check-in ne peut pas être lancé).
-- [ ] Ne doit PAS pouvoir : voir un autre élève, une page enseignant ou parent, ses scores aux évaluations de l'enseignant.
+**Accueil**
+- [ ] « Hello <prénom> » ; reprise si une séance est en pause (« Continue where I stopped », seul bouton principal alors) ; « From your teacher » ; devoirs (« Homework · Due … · N questions · k of N answered », « Start » / « Continue ») ; « Join a class check-in » ; « Free practice ».
+- [ ] **Carte en tuiles** « Your <matière> map » : « Unlocked », « Next », « In the mist (estimated) » ; animation et son à l'ouverture ; compteur de tuiles ; carte vide expliquée avant le premier check-in.
+- [ ] Rien à faire : état vide bienveillant (« All your homework is done »).
+
+**Séance**
+- [ ] Barre du haut : fermer (pause), barre de progression, « 1 of 15 at most » (check-in) ou « 1 of 5 » (devoir), son (muet possible), compte.
+- [ ] Question : énoncé en grand, figure avec texte alternatif, réponses en grosses cartes (taille selon la longueur), choix visible, son « select » ; « Submit » grisé tant que rien n'est choisi ; « No timer. Questions get easier or harder to fit you. »
+- [ ] Après l'envoi : « Answer saved » neutre (jamais juste / faux en mesure), « Next question ».
+- [ ] Pause : fenêtre « Take a break? », la séance reste ouverte ; reprise à la même question.
+- [ ] « Sign out » en séance : confirmation ; le menu du compte ne reste pas ouvert derrière.
+- [ ] Fin : « Session complete », « Mastered today » seulement si c'est vrai, « Next step », retour à l'accueil ; son « done » ; pas de vibration avant un geste de l'élève.
+- [ ] Question de sortie de l'école (au plus une), jamais en arabe si l'exercice n'a pas d'arabe.
+
+**Par âge**
+- [ ] Jeunes (KG–G2) : Dalil jeune, réponses très grandes, consignes courtes.
+- [ ] G3–G8 : Dalil, tuiles, ton encourageant.
+- [ ] Lycée (G9–G12) : **aucun personnage** en séance, ton sobre.
+
+**Partout**
+- [ ] Arabe : tout de droite à gauche, formules de gauche à droite, « ؟ », barre de progression depuis la droite ; la réponse choisie reste choisie au changement de langue.
+- [ ] Téléphone ; tablette partagée (déconnexion, un autre élève se connecte, rien du premier ne reste).
+- [ ] `isl01` : pas de séance libre de maths ; message clair.
+- [ ] Ne doit PAS pouvoir : voir un autre élève, une page adulte, un score d'évaluation de l'enseignant.
 
 ---
 
 ## 5. Parent — `parent1@demo.atlas`
 
-**Ce qu'il vient faire** : comprendre où en est son enfant, l'aider 5 minutes, sans jargon ni comparaison.
-
-- [ ] Arrivée directe sur la page de l'enfant ; en-tête « <école> · <matière> · <mois> update ».
-- [ ] Ce que l'enfant vient de débloquer (seulement si prouvé après une leçon) ; mois sans déblocage : message rassurant.
-- [ ] Ce qu'il travaille en ce moment ; « travaillé en classe cette semaine » seulement si c'est vrai.
-- [ ] Activité de 5 minutes à faire ensemble ; la réponse n'est pas donnée, une note dit pourquoi.
-- [ ] « See more » : acquis mesurés, estimés à part, en cours.
-- [ ] Choix de la matière (maths, sciences) : en-tête et contenu suivent ; en arabe « العلوم » et non « الرياضيات ».
-- [ ] Prénom latin dans les phrases arabes bien placé (« الخطوة التالية: Adam »).
-- [ ] Menu du compte : sélecteur d'enfant, déconnexion accessible sans faire défiler.
-- [ ] Téléphone, EN et AR.
-- [ ] Lien d'accès reçu par e-mail (`.demo-outbox`) : page de confirmation, lien vers la connexion.
+- [ ] En-tête : sélecteur d'enfant, langue, compte (déconnexion sans défiler).
+- [ ] « <école> · <matière> · <mois> update » ; titre « Next step: Adam » (en arabe « الخطوة التالية: Adam »).
+- [ ] Onglets de matière (Maths, Science) : en arabe « العلوم » quand on est en sciences.
+- [ ] Débloqué ce mois (seulement si prouvé) ou message rassurant ; ce qu'il travaille ; « travaillé en classe cette semaine » seulement si vrai.
+- [ ] Activité de 5 minutes : énoncé **et ses choix** ; réponse non donnée, note qui dit pourquoi.
+- [ ] « See more » : acquis mesurés, estimés à part (hachure).
+- [ ] Téléphone, EN et AR ; lien d'accès par e-mail (`.demo-outbox`).
 - [ ] Ne doit PAS pouvoir : voir un autre enfant, une note, un classement, un écran enseignant.
 
 ---
 
 ## 6. Admin pédagogique école — `coord@demo.atlas`
 
-**Ce qu'il vient faire** : voir les blocages communs par classe, décider d'une action de département, vérifier l'effet de la décision précédente.
-
-- [ ] Revue de département : niveau (4e / 10e), matière (liste déroulante au-delà de 5), mois.
-- [ ] Tableau des étapes manquantes communes par classe, colonne de lecture, sans nom d'enseignant.
-- [ ] Décision du mois : étape liée vide par défaut, texte, enregistrer, retour visible ; mois passé en lecture seule.
-- [ ] Décision de novembre et son effet (« X → Y students blocked »), cohérent avec les preuves.
-- [ ] Ouvrir une classe : vue en lecture seule (aucun bouton d'action, aucun texte qui invite à agir), retour au département.
-- [ ] « My exercises » : exercices partagés au département.
+- [ ] Revue de département : niveau (4e / 10e), matière, mois.
+- [ ] Étapes manquantes communes par classe, sans nom d'enseignant ; noms de compétences lisibles.
+- [ ] Décision du mois (étape liée vide par défaut), enregistrée, statut « Recorded on … » ; mois passé en lecture seule.
+- [ ] Décision de novembre et son effet (« X → Y students blocked »), cohérent avec les priorités des classes.
+- [ ] Ouvrir une classe : **lecture seule** (aucun « Add to this week », titre « … holds back the most students », « See this week's plan »), menu sur « Department review », retour au département.
 - [ ] Ne doit PAS pouvoir : agir dans une classe, voir une autre école, un classement d'enseignants.
 
 ---
 
 ## 7. Admin école (direction) — `admin@demo.atlas`
 
-**Ce qu'il vient faire** : voir l'usage, montrer des preuves par niveau, gérer classes et licences, contacter Atlas.
-
-- [ ] **Vue d'ensemble** : titre = compétence la moins maîtrisée du niveau enseigné (mesurée sur 3 élèves au moins) ; la liste dessous suit la même règle ; « Show all grades » ; mesuré / estimé ; matière.
-- [ ] **Rapport** : matière (liste déroulante) → sous-titre « <école> · <matière> », gains et compétences de cette matière ; chaque bloc dit sa période (« in the last 90 days », « last 30 days compared with the 30 days before ») ; « teachers active this month, all subjects » ; « Print » ; « Download evidence pack » (fichier lisible).
-- [ ] « What leadership does not see » : vrai sur tout l'écran (aucun résultat par enseignant).
-- [ ] **Classes et licences** : classes actives ce mois / trimestre / inactives ; places de l'école (300) ; offre « Pilot · all subjects K-12 » ; nom de classe → son plan.
-- [ ] « Add a class », « Manage licence », « Contact Atlas » : formulaire, envoi, statut, puis réponse d'Atlas visible (voir §12).
-- [ ] Relecture de l'arabe de l'école (`/admin/<école>/arabic`) : barre de progression dans le sens de lecture.
+- [ ] **Vue d'ensemble** : titre = compétence la moins maîtrisée du niveau enseigné ; liste cohérente ; « Skills measured with confidence » ; matière.
+- [ ] **Rapport** : onglets de matière (+ liste pour les autres) → « Al Noor Academy · <matière> » ; périodes explicites ; « Skills with answers in the period » ; « Print » ; « Download evidence pack ».
+- [ ] « What leadership does not see » vrai sur tout l'écran.
+- [ ] **Classes et licences** : statuts (actif, inactif, « No measure yet » pour l'éducation islamique) ; places ; demande à Atlas (« Add a class », « Manage licence », « Contact Atlas ») → statut → réponse d'Atlas affichée.
 - [ ] Ne doit PAS pouvoir : voir Riverside, un classement d'enseignants, les réglages IT.
 
 ---
 
 ## 8. Groupe scolaire — `group@demo.atlas`
 
-- [ ] Tableau des écoles : usage « this month / this quarter », conclusion du groupe, matière, sous-titre « <matière> · last N days ».
-- [ ] Ouvrir le rapport de Riverside : nom de l'école, lien retour au groupe, menu surligné ; pas de sélecteur de matière (une seule matière à Riverside).
+- [ ] Tableau des écoles, usage « this month / this quarter », cause commune.
+- [ ] Rapport de Riverside : nom de l'école, retour au groupe, menu surligné.
 - [ ] Ne doit PAS pouvoir : voir des classes, des élèves, des enseignants nommés.
 
 ---
 
 ## 9. Admin IT — `it@demo.atlas`
 
-**Ce qu'il vient faire** : brancher la connexion et l'annuaire, gérer les personnes, régler les notifications, répondre à la conformité, décider de l'IA.
-
-- [ ] Mise en place (4 étapes) : état de chaque étape, liens vers les écrans.
-- [ ] Connexion : fournisseurs, domaines, accès parents.
-- [ ] Annuaire : « No directory connected… managed by hand » ; pas de « Sync now » (normal en saisie manuelle) ; vue de programme « Atlas (neutral) » + phrase qui explique les repères « UAE curriculum » vus par les enseignants.
-- [ ] Personnes : recherche, classes, dernière activité ; « Export » et « Delete » séparés, suppression avec confirmation (ton de danger) et effet visible.
-- [ ] Notifications : message famille par école (interrupteur), jour et heure du plan (listes) ; « Each change is saved as soon as you make it » ; « Saved » après chaque changement.
-- [ ] Données et conformité : hébergement aux Émirats, données collectées / non collectées (prénom fourni par l'école), droit applicable, 30 jours, journal en phrases (une ligne par action), « Request from Atlas ».
-- [ ] **IA de l'école** : l'activer → chez `prof@`, « Ask the assistant » et « Import from a document » apparaissent ; la désactiver → ils disparaissent.
-- [ ] Voit les deux écoles de l'organisation (normal : IT de l'organisation).
+- [ ] Mise en place (4 étapes) ; l'étape « parents » est faite dès qu'un parent est lié.
+- [ ] Connexion, annuaire (« managed by hand », pas de « Sync now »), personnes (recherche ; « Export » et **« Delete » en gris foncé**, séparés, confirmation).
+- [ ] Notifications : interrupteurs et listes enregistrés aussitôt, « Saved » visible.
+- [ ] Données et conformité : hébergement aux Émirats, données collectées, 30 jours, journal en phrases (une ligne par action, vrai total, rôles justes).
+- [ ] **IA de l'école** : texte clair de ce qu'elle active ; l'activer → chez `prof@` l'assistant et l'import de document apparaissent ; la désactiver → ils disparaissent.
 - [ ] Ne doit PAS pouvoir : voir des résultats d'élèves, des plans, des fiches.
 
 ---
 
 ## 10. Admin linguistique — `linguiste@atlas.io`
 
-- [ ] Titre « N items to validate » ; même total que la file de revue ; 30 questions à la fois, « Show 30 more », « k of n shown ».
-- [ ] Colonne anglaise (de gauche à droite) et colonne arabe (de droite à gauche), **libellés et options en arabe** dans la colonne arabe, figure et textes alternatifs.
-- [ ] Contrôles automatiques : chiffres, structure du QCM, mots anglais (non appliqué aux questions d'anglais, d'informatique et de sciences), caractères suspects (₂, →, √, π, □ acceptés).
-- [ ] « Edit Arabic » / « Add a translation » : énoncé, options (l'option anglaise au-dessus de chaque champ), bonne réponse ; rien ne déborde ; enregistrer, valider, renvoyer.
-- [ ] Banques à arabe provisoire : corriger une question d'arabe et une de chimie.
-- [ ] Glossaire (aujourd'hui seulement les maths, connu).
+- [ ] « N items to validate » au vrai total ; recherche dans les énoncés ; 30 à la fois, « Show 30 more ».
+- [ ] Anglais (gauche à droite) et arabe (droite à gauche) côte à côte, options en arabe ; un seul « Validate » en bouton principal (première question).
+- [ ] « Edit Arabic » / « Add a translation » : rien ne déborde ; enregistrer, valider, renvoyer.
+- [ ] Contrôles automatiques justes (pas de faux « mots anglais » en anglais, ₂ → √ π acceptés).
+- [ ] **Relire l'accord des noms après un nombre** (طالب واحد، طالبان، 5 طلاب، 16 مهارة) sur les écrans enseignant et direction.
 - [ ] Aucun exercice « Only me » d'enseignant dans la file.
 
 ---
 
 ## 11. Admin pédagogique Atlas — `relecteur@atlas.io`
 
-- [ ] **File de revue** : titre au vrai total (« 1 item » au singulier ; « The first 500 are listed » si plus), filtres par source avec compteurs ; détail anglais / arabe côte à côte.
-- [ ] Signalements d'enseignants : le motif correspond à la question ; « Accept flag » / « Reject flag » avec confirmation.
-- [ ] Exercice d'école à 30 réponses : « More actions » → « Bring into measurement ».
-- [ ] Règle des quatre yeux : impossible d'approuver sa propre question.
-- [ ] **Banques** : 14 matières ; étape 1 indique que le chargement est réservé au super admin ; « Check with AI » (avec clé) ; approbation en lot ; mise en mesure ; **éducation islamique** : étapes 3 et 4 remplacées par l'explication de la relecture qualifiée, l'API refuse le lot.
-- [ ] **Questions hors maths** : choisir matière et compétence, « Write a question », « Propose 3 with AI » ; maths refusées.
-- [ ] **Leçons** : « Students it could unlock », statut « Not reviewed yet · shown to teachers », demandes des enseignants (« Requested by 1 class »).
+- [ ] File de revue : vrai total, filtres avec compteurs, **liste triée par urgence** (signalements d'abord), libellé de la compétence (pas de code brut) ; sur tablette, le clic descend au détail.
+- [ ] Signalements : motif correspondant ; « Accept flag » / « Reject flag » ; **message qui dit ce qui s'est passé et où va la question**.
+- [ ] Exercice d'école à 30 réponses (partagé au département ou au groupe) : « Bring into measurement » → « Starting difficulty from N class answers ».
+- [ ] Banques : 14 matières ; éducation islamique en relecture qualifiée ; règle des quatre yeux.
+- [ ] Questions hors maths, leçons.
 - [ ] Ne doit PAS pouvoir : `/super`, `/console`, `/ops/tenants`, `/ops/curricula`.
 
 ---
 
 ## 12. Super admin — `ops@atlas.io`
 
-- [ ] **/super** : matière → école (nombre de classes et d'élèves **de cette matière**) → classe ou élève, bandeau « as super admin » ; agir dans 6A Arabic (lancer un check-in) ; le journal compte **une** ouverture par visite.
-- [ ] **Console** : recherche (nom, e-mail, O-, S-, U-) ; fiche organisation (type, écoles, notes, demandes à traiter quand il y en a) ; fiche école (sièges, admins, domaines, rôles à donner) ; fiche personne (rôles, verrouillage avec confirmation) ; « New organisation ».
-- [ ] **Demandes d'école** : depuis `admin@`, « Add a class » → ici, « Mark as done » + réponse → visible chez la direction.
-- [ ] **Programmes** (`/ops/curricula`) et **imports** (`/super/imports`, fichier `data/imports/example_science_g4.json`) : relire, publier, abandonner.
-- [ ] **Clé IA** (`/super/ai`) : vraie clé → « Valid » ; fausse clé → erreur lisible ; jamais affichée en entier.
-- [ ] **Écoles et pilotes** : étapes, critères (changer un statut), usage, brouillon de rapport.
-- [ ] Barre latérale : toutes les entrées visibles (défilement si besoin), entrée active surlignée.
+- [ ] Barre latérale : toutes les entrées visibles, dont « Arabic review » ; libellé « Super admin » partout.
+- [ ] **/super** : matière → école (classes et élèves de cette matière) → classe ou élève ; bandeau ; une ligne de journal par ouverture.
+- [ ] **Console** : recherche (O-, S-, U-) ; fiches organisation, école, personne ; **« Remove » en gris foncé** ; demandes d'école : « Mark as done » ouvre un champ de réponse (« Send and mark as done »), réponse visible chez la direction.
+- [ ] **Programmes** : « N of M <matière> skills mapped » ; tableau lisible sous 1280 px.
+- [ ] **Clé IA** : vraie clé → « Valid » ; fausse → erreur lisible (pastille rouge : seul rouge permis, erreur du système) ; jamais affichée en entier.
+- [ ] **Écoles et pilotes** : critères, enregistrement rapide (« Saved. »), indicateurs toutes matières, rapport mis en forme (pas de Markdown brut).
 
 ---
 
 ## 13. Parcours à plusieurs personas (deux onglets)
 
-- [ ] **Boucle complète** : check-in → réponses (au moins 11 élèves de 4B, 3 questions chacun) → plan → leçon « Mark as taught » → re-check → preuve → `coord@` voit la preuve → `admin@` la retrouve agrégée dans le rapport.
-- [ ] **Check-in presque vide** : 1 élève répond → avertissement → « Close anyway » → plan inchangé partout (semaine, priorités, famille, coordinateur).
-- [ ] **Exercice d'école jusqu'à la mesure** : exercice partagé → 30 réponses (sortie + évaluations) → « Bring into measurement » → linguiste valide l'arabe → l'exercice sort dans un check-in.
-- [ ] **Signalement** : enseignant signale une question → relecteur l'accepte → la question sort de la mesure.
-- [ ] **IA** : `ops@` colle la clé → `it@` active l'IA → `prof@` importe une photo, publie → un élève la voit en question de sortie.
-- [ ] **Demande d'école** : direction → console → réponse visible.
-- [ ] **Famille** : `it@` active le message famille → `.venv/bin/python scripts/send_family_update.py --dry-run` → e-mail dans `.demo-outbox` → `parent1@` ouvre le lien.
-- [ ] **Isolation** : `prof2@` (Riverside) ne voit rien d'Al Noor, et inversement ; `group@` voit les deux.
-- [ ] **Rôles croisés** : chaque persona tape les URL de la carte §2 qui ne sont pas les siennes.
+- [ ] **Boucle complète** : check-in (11 élèves de 4B, via « Show all 26 students ») → plan → « Mark as taught » → re-check → preuve → `coord@` → `admin@` (rapport).
+- [ ] **Check-in presque vide** : 1 élève → « Keep it open » principal → « Close anyway » → plan inchangé partout.
+- [ ] **Exercice d'école jusqu'à la mesure** : partagé → 30 réponses → « Bring into measurement » → linguiste → sort dans un check-in.
+- [ ] **Signalement** : enseignant → relecteur accepte → question hors mesure.
+- [ ] **IA** : clé → IT active → import d'une photo → question de sortie.
+- [ ] **Demande d'école** : direction → console (réponse) → direction lit la réponse.
+- [ ] **Famille** : IT active le message → `scripts/send_family_update.py --dry-run` → `.demo-outbox` → parent ouvre le lien.
+- [ ] **Isolation** : `prof2@` ne voit rien d'Al Noor ; `group@` voit les deux.
+- [ ] **Rôles croisés** : chaque persona tape les URL de §2 qui ne sont pas les siennes.
 
 ---
 
-## 14. Cas limites à provoquer
+## 14. Cas limites
 
-- [ ] Session expirée (supprimer `atlas.token` dans le stockage du navigateur) : message « Your session has ended » et retour à la connexion.
-- [ ] API arrêtée (Ctrl-C côté API seulement) : message « Atlas couldn't complete this request », pas d'écran blanc.
-- [ ] Deux onglets sur le même check-in, fermer dans l'un : l'autre se met à jour.
-- [ ] Texte très long (énoncé de 500 caractères, nom de classe long, e-mail long) : pas de débordement.
-- [ ] Saisie arabe dans un champ anglais et inversement : affichage correct.
-- [ ] Échéance de devoir aujourd'hui, dans le passé (refusée), dans un an.
-- [ ] Élève supprimé par l'IT : disparaît des classes, de la carte, des groupes ; l'export avant suppression contient tout.
+- [ ] Session expirée (supprimer `atlas.token`) : « Your session has ended », retour à la connexion.
+- [ ] API arrêtée : message clair, pas d'écran blanc.
+- [ ] Deux onglets sur le même check-in : fermer dans l'un met l'autre à jour.
+- [ ] Textes très longs (énoncé de 500 caractères, nom de classe, e-mail) ; saisie arabe dans un champ anglais.
+- [ ] Échéance aujourd'hui, passée (refusée), dans un an.
+- [ ] Élève supprimé par l'IT : disparaît partout ; l'export avant suppression contient tout.
+- [ ] Réduire les animations (réglage système) : plus de mouvement ni de vibration.
 
 ---
 
 ## 15. Pas testable en démo
 
-Le vrai SSO de l'école, la vraie synchronisation d'annuaire, l'envoi réel des e-mails, l'IA sans clé, le calendrier scolaire réel (la pastille « This term » suppose septembre–décembre, janvier–mars, avril–juillet), la charge réelle (centaines de classes en parallèle).
+Vrai SSO, vraie synchronisation d'annuaire, envoi réel des e-mails, IA sans clé, calendrier scolaire réel (« This term » suppose sept.–déc., janv.–mars, avril–juillet), charge réelle.
 
 ---
 
 ## Noter un écart
 
-Une ligne par écart dans `07-tests-beta.md` : **persona · écran (URL) · langue · taille · ce qui se passe · ce qui était attendu · capture**. Classer : bloquant (empêche la tâche), incohérent (deux écrans se contredisent), gênant (on comprend mais c'est confus), cosmétique.
+Une ligne par écart dans `07-tests-beta.md` : **persona · écran (URL) · langue · taille · ce qui se passe · ce qui était attendu · capture**. Classer : bloquant, incohérent, gênant, cosmétique.

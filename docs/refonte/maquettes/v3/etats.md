@@ -7,7 +7,7 @@ Règles communes :
 - **État vide** : l'illustration du lot C4 indiquée, un titre, une phrase, une action au plus.
 - **Erreur** : jamais de rouge sur toute la page ; le texte dit ce qui s'est passé et quoi faire.
 - **Chargement** : la forme de la page en gris, jamais une roue seule.
-- **Dialogue danger** : le bouton d'action est dans la couleur `danger`, le bouton d'annulation reste le plus proche du pouce.
+- **Dialogue danger** : le bouton d'action est en gris foncé (décision du 2026-12-14 : le rouge `danger` est réservé aux erreurs du système), le bouton d'annulation reste le plus proche du pouce.
 - **Bandeau** : fond pastel, texte en `ink`, une action au plus.
 
 | Écran | État | Modèle | Illustration | Texte affiché | Action |

@@ -204,3 +204,40 @@ Phase I terminée.
 ## Repères de programme pour les enseignants (2026-12-13)
 
 **Livré.** `src/items/curriculum_marks.py` : pour chaque compétence, la classe et le trimestre où le programme national du pays de l'école la travaille (« UAE curriculum · Grade 4 · Term 1 »), avec une pastille « This term » quand c'est la classe et le trimestre en cours. Sources versionnées : `data/subjects/<CODE>.curriculum.json` (banques) et, nouveau, `data/referentiel_fractions.curriculum.json` (les 32 compétences de fractions, `scripts/align_bank_gcc.py --referential`, mots-clés calés sur les vrais titres des manuels émiriens ; facteurs, PPCM et PGCD restent sans repère, le dataset n'ayant pas d'unité correspondante en G2–G5). Jamais de titre de leçon d'une source tierce ; repères indicatifs, l'infobulle le dit. Affichés dans « Ma classe » (priorités, carte des compétences), le plan de la semaine et la page groupe et leçon. Couche d'affichage seulement (invariant 1). `[À CLARIFIER]` : calendrier scolaire exact par pays et par école (le trimestre en cours suit pour l'instant septembre–décembre, janvier–mars, avril–juillet). `tests/test_curriculum_marks.py`, étape « MARK » du parcours navigateur.
+
+## Phase J — Connecteur d'assistants (décisions du 2026-12-14)
+
+Cadre complet : `18-connecteur-assistants.md`. L'enseignant crée ses exercices dans son propre assistant (Claude, ChatGPT, Gemini, Copilot…), qui appelle les outils d'Atlas par MCP ; Atlas ne paie aucun appel à un modèle. À faire, dans l'ordre.
+
+**J1 · Autorisation et réglages**
+- Objectif : un client externe agit au nom d'un enseignant, avec son consentement, et seulement sur les outils du connecteur.
+- Fichiers : `src/rbac/` (nouveau module OAuth), `src/models/`, migration (`school.assistant_connector_enabled`, connexions et activation par enseignant), `src/api/routers/it.py`, écrans `/it/…` et « Assistants connectés » côté enseignant, `web/lib/i18n-screens/`.
+- Fait quand : sans l'accord de l'admin IT ET de l'enseignant, aucun jeton n'est émis ; l'enseignant et l'admin IT révoquent une connexion, effet immédiat ; un jeton de connecteur est refusé par toutes les routes hors connecteur.
+- Tests : accès croisé entre écoles, révocation, compte désactivé, jeton de connecteur sur une route ordinaire (403). `[À CLARIFIER]` Q33, Q35.
+
+**J2 · Point d'entrée MCP, préparation et relecture**
+- Objectif : `list_classes`, `list_skills`, `submit_draft`, `get_draft`, `update_draft` au-dessus de `doc_import_service`.
+- Fichiers : nouveau `src/api/routers/mcp.py`, `src/api/connector_service.py`, `deploy/prod/Caddyfile`.
+- Fait quand : un exercice incomplet revient avec une erreur par champ ; le brouillon apparaît sur l'écran des dépôts de l'enseignant ; aucune liste d'élèves ne sort.
+- Tests : parcours sans clé d'IA avec `src/imports/ai.py` et `src/llm/client.py` piégés (zéro appel), accès croisé, clés renvoyées vérifiées une à une. `[À CLARIFIER]` Q34.
+
+**J3 · Distribution confirmée dans Atlas**
+- Objectif : `request_assignment` crée une demande en attente et renvoie un lien ; l'écran de confirmation montre le corrigé et l'arabe ; le clic publie les exercices et crée la séquence ; `get_assignment` renvoie le reçu.
+- Fichiers : migration (table de demandes : brouillon, classe, échéance, clé d'idempotence, auteur, version, date), `src/api/connector_service.py`, écran `/teacher/…/confirm`.
+- Fait quand : la même demande rejouée deux fois donne une seule assignation ; rien n'est distribué sans le clic ; une demande expirée ou d'une autre classe est refusée.
+- Tests : idempotence, accès croisé, migration aller-retour, EN et AR.
+
+**J4 · Bilan agrégé**
+- Objectif : `get_results_summary`, effectifs et période, aucun groupe de moins de 5.
+- Fichiers : `src/api/connector_service.py` (nouvelle fonction, jamais `sequence_service.detail`).
+- Fait quand : une séquence à 4 répondants ne renvoie aucun chiffre ; aucune clé de nom, d'identifiant ou de réponse d'élève.
+- Tests : test explicite sur les clés renvoyées, seuil, accès croisé. Reformuler l'invariant 2 de `CLAUDE.md` (Q36).
+
+**J5 · Mode sans connecteur**
+- Objectif : consigne à copier, réponse à coller, « Copier le bilan pour mon assistant » ; même brouillon, mêmes contrôles, même confirmation.
+- Fichiers : `web/app/teacher/imports/**`, `src/api/routers/doc_imports.py`.
+- Fait quand : le parcours complet se joue avec un assistant sans outil, sans rien installer.
+
+**J6 · Fournisseurs**
+- Objectif : parcours complet joué sur Claude, ChatGPT, Gemini et Copilot, sur données fictives ; agent empaqueté pour Microsoft 365 Copilot ; page d'aide par fournisseur, EN et AR.
+- Fait quand : les quatre critères de la note passent pour chaque fournisseur annoncé ; ce qu'un fournisseur ne permet pas est écrit sur la page d'aide. Résultats dans `07-tests-beta.md`.

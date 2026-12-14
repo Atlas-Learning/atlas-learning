@@ -59,3 +59,13 @@ Recommandation : niveau de départ et seuil de maîtrise relatifs à la compéte
 priori, `competency.difficulty_prior`, déjà calibrée par classe et trimestre dans les banques), au
 lieu d'une constante. Change la mesure de toutes les classes : à décider, puis recalibrer sur de
 vraies réponses.
+
+### Phase J — connecteur d'assistants (2026-12-14)
+
+| # | Question | Bloque | Proposition par défaut |
+| --- | --- | --- | --- |
+| Q33 | Serveur d'autorisation OAuth : dans l'API, ou Keycloak (déjà dans `deploy/prod`) ? | J1 | À instruire en début de J1 ; revue sécurité obligatoire |
+| Q34 | SDK MCP officiel (Python ≥ 3.10, CI en 3.9) ou point d'entrée écrit à la main dans FastAPI ? | J2 | Écrit à la main : outils seuls, sans état, testable en 3.9 |
+| Q35 | Enseignant en offre gratuite : l'app n'a aujourd'hui aucun compte hors école (connexion par le SSO d'une école seulement, pas d'inscription libre). Comment s'inscrit-il, à quelle organisation appartient-il, que peut-il faire sans classe synchronisée ? | J1 | Sans admin IT, l'enseignant active seul le connecteur. L'inscription libre est un chantier à part `[À CLARIFIER]` |
+| Q36 | Des agrégats tirés de réponses d'élèves partent vers l'assistant de l'enseignant, hébergé hors des Émirats : formulation de l'invariant 2, mention sur la page conformité, PDPL | J4 | Relecture juridique avant J4 ; l'admin IT voit la mention en activant le connecteur |
+| Q37 | Offres gratuites de ChatGPT et comptes scolaires de Gemini : connecteur personnalisé autorisé ? Licence exacte pour Copilot ? | J6 | Vérifier sur de vrais comptes ; le mode sans connecteur (J5) couvre le reste |

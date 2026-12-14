@@ -299,7 +299,7 @@ Cadre complet : `19-enseignant-individuel-ai-pass.md`. Maquettes : `maquettes/b2
 - Tests : invariant 4 (usage seulement), réservé à l'IT et à l'administration, accès croisé.
 
 **K10 · Clé d'IA par école** (Q31)
-- Objectif : clé chiffrée, testée avant enregistrement, bascule hors crédits.
+- Objectif : clé chiffrée, testée avant enregistrement, bascule hors crédits. Claude et ChatGPT au minimum (un client par fournisseur, mêmes tests de lecture de documents et de sortie structurée) ; Gemini et Copilot ensuite.
 
 **K11 · Rattachement à l'école** (écran E4, e-mail)
 - Objectif : proposer, jamais imposer ; l'école personnelle change d'organisation ; les crédits achetés restent à l'enseignant. `[À CLARIFIER]` Q44.

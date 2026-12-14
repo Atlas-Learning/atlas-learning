@@ -165,7 +165,7 @@ Ce que la lecture des écrans fait ressortir, en plus des 15 suppositions du des
 - Une demande à l'assistant avec une pièce jointe coûte 3 crédits.
 - Pas de plafond de pages par document : 3 crédits quelle que soit la longueur. K0 mesurera ce que cela coûte.
 - Recharge du 1er à l'heure des Émirats, pour tous.
-- Une réponse inutilisable n'est pas débitée. Lecture retenue : aucun exercice exploitable n'en sort (réponse vide, illisible, refus du modèle). Pas de bouton de remboursement manuel `[À CLARIFIER]` Q47.
+- Seule une réponse vide (rien ne s'affiche) n'est pas débitée, comme un appel en échec. Une réponse hors sujet est débitée ; pas de remboursement à la demande.
 
 **AI Pass et paiement**
 - Prestataire : Stripe, compte de la société française. Atlas porte donc la TVA du pays de l'acheteur (Q43, expert-comptable).
@@ -178,10 +178,17 @@ Ce que la lecture des écrans fait ressortir, en plus des 15 suppositions du des
 - « Later » sans limite : l'enseignant garde son compte individuel et ses 15 crédits.
 
 **Clé de l'école**
-- Fournisseurs acceptés : Claude, ChatGPT, Gemini, Copilot. Aujourd'hui le client d'IA ne parle qu'à Anthropic (`AnthropicImportClient` : sortie imposée par schéma, PDF et images en entrée). Chaque fournisseur de plus demande son client, ses tests de lecture de documents et de sortie structurée ; « Copilot » passe par Azure OpenAI (adresse, déploiement, clé), pas par une clé simple. `[À CLARIFIER]` Q48 : ordre d'ouverture.
+- Fournisseurs acceptés : Claude, ChatGPT, Gemini, Copilot. **Au minimum Claude et ChatGPT (clé OpenAI) à la livraison de K10** ; Gemini et Copilot ensuite. Aujourd'hui le client d'IA ne parle qu'à Anthropic (`AnthropicImportClient` : sortie imposée par schéma, PDF et images en entrée). Chaque fournisseur de plus demande son client, ses tests de lecture de documents et de sortie structurée ; « Copilot » passe par Azure OpenAI (adresse, déploiement, clé), pas par une clé simple. 
 
 **Arabe**
 - La tech propose l'arabe de tous les écrans ; la linguiste relit.
 
 **Calendrier**
-- Lancement de la nouvelle page d'accueil au plus tôt. Périmètre minimal proposé : K0 à K6 et, dans K8, l'export et la suppression du compte. K7 (paiement) suit ; K9 à K11 (école) après.
+- Le produit n'est pas encore en service : la nouvelle page d'accueil sort quand toute la phase K est livrée, AI Pass compris. Ordre des tickets inchangé (K0 à K12), puis la phase J.
+- Il n'y a pas encore d'école cliente : les crédits s'appliquent à tous dès le départ, sans transition à gérer.
+
+**Offre et calendrier scolaire**
+- L'offre gratuite s'appelle **Atlas One**.
+- Fin d'année scolaire : celle des Émirats, pour tous pour l'instant. Année 2026-2027 : dernier jour le vendredi 2 juillet 2027 (sources secondaires concordantes, pas de page officielle trouvée ; Sharjah : 1er juillet). Valeur réglable, à revoir chaque année `[À CLARIFIER]`.
+- Apple et UAE PASS : plus tard dans la feuille de route.
+- TVA : portée par Atlas avec Stripe ; modalités avec l'expert-comptable avant K7.

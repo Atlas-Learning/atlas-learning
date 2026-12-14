@@ -76,15 +76,15 @@ vraies réponses.
 | --- | --- | --- | --- |
 | Q38 | Texte de l'attestation de l'enseignant (il est autorisé à inscrire ses élèves) et conditions d'utilisation ; responsabilité des données de mineurs sans contrat d'école | K2 | Hors code ; l'écran garde l'emplacement, l'acceptation est tracée (version, date) |
 | Q39 | Forme du compte d'un élève à carte | K4 | Un `app_user` technique sans e-mail réel, rôle `student`, pour ne pas retoucher le cœur des droits |
-| Q40 | ~~Durées~~ **Tranché le 2026-12-14** : comptes d'élèves jusqu'à la fin de l'année scolaire (l'enseignant vide ses élèves, garde ses exercices) ; déconnexion après 1 h d'inactivité ; lien et code 15 minutes | — | Reste : date de fin d'année scolaire par pays `[À CLARIFIER]` |
+| Q40 | ~~Durées~~ **Tranché le 2026-12-14** : comptes d'élèves jusqu'à la fin de l'année scolaire des Émirats (2 juillet 2027 pour 2026-2027, valeur réglable) ; l'enseignant vide ses élèves et garde ses exercices ; déconnexion après 1 h d'inactivité ; lien et code 15 minutes | — | Date à confirmer sur une source officielle, et à revoir chaque année |
 | Q41 | ~~Seuil et fuseau~~ **Tranché le 2026-12-14** : solde total ≤ 20 % du forfait mensuel ; recharge à l'heure des Émirats | — | — |
 | Q42 | ~~Longueur d'un document, pièce jointe~~ **Tranché le 2026-12-14** : pas de plafond de pages, 3 crédits quelle que soit la longueur ; une demande avec pièce jointe = 3 crédits | — | K0 mesure le coût réel |
 | Q43 | Stripe retenu le 2026-12-14 (société française, AED seulement). Reste : TVA aux Émirats pour un vendeur étranger, mentions des reçus et factures, virements en AED | K7 | Avec un expert-comptable, avant K7 |
 | Q44 | ~~Rattachement à l'école~~ **Tranché le 2026-12-14** : rapprochement des élèves à la main par l'enseignant ; « Later » sans limite ; école reconnue par le domaine de l'e-mail, une adresse personnelle crée un compte individuel | — | — |
 | Q45 | ~~Crédits à la suppression du compte~~ **Tranché le 2026-12-14** : perdus, aucun remboursement ; reçus gardés | — | — |
 | Q46 | Prix définitifs des AI Pass (AED 55 et AED 550 sont des prix de départ) | K7 | À fixer après la mesure K0 |
-| Q47 | « Réponse inutilisable non débitée » : comment la reconnaître ? | K6 | Automatique seulement : aucun exercice exploitable (vide, illisible, refus). Pas de remboursement à la demande |
-| Q48 | Clé de l'école : Claude, ChatGPT, Gemini, Copilot. Ordre d'ouverture, et forme de « Copilot » (Azure OpenAI) | K10 | Claude d'abord, les autres un par un, chacun avec ses tests |
-| Q49 | Apple et UAE PASS : au lancement ou plus tard ? | K1 | Plus tard |
-| Q50 | Nom de l'offre gratuite (les écrans affichent « [Free plan name] ») | K2 | — |
-| Q51 | Les écoles déjà clientes ont aujourd'hui l'IA sans limite : les crédits (100 par enseignant) s'appliquent-ils dès le lancement ? | K6, K9 | Oui, avec K9, annoncé à l'avance |
+| Q47 | ~~Réponse inutilisable~~ **Tranché le 2026-12-14** : seule une réponse vide n'est pas débitée ; une réponse hors sujet l'est | — | — |
+| Q48 | ~~Clé de l'école~~ **Tranché le 2026-12-14** : au minimum Claude et ChatGPT à la livraison de K10 ; Gemini et Copilot (Azure OpenAI) ensuite | — | — |
+| Q49 | ~~Apple et UAE PASS~~ **Tranché le 2026-12-14** : plus tard dans la feuille de route | — | — |
+| Q50 | ~~Nom de l'offre gratuite~~ **Tranché le 2026-12-14** : Atlas One | — | — |
+| Q51 | ~~Écoles déjà clientes~~ **Sans objet** (2026-12-14) : pas encore d'école cliente, les crédits s'appliquent dès le départ | — | — |

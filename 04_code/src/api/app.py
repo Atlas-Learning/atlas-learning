@@ -12,9 +12,9 @@ import uuid
 from pathlib import Path
 from typing import Callable, List, Literal, Optional
 
-from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ValidationError
 from sqlalchemy import select
@@ -92,6 +92,7 @@ from src.notify.templates import (
 from src.onboarding.service import onboard_tenant
 from src.restitution.proof import proof_surfaces
 from src.rbac import oidc
+from src.rbac import identity as identity_mod, ratelimit, sessions as auth_sessions
 from src.rostering import google as gdir
 from src.rostering import oneroster, oneroster_csv, wonde
 from src.rostering.sync import sync_directory
@@ -146,6 +147,28 @@ app.add_middleware(
 # Pour le DEV / la démo / les tests e2e (sans IdP externe), un simulateur SSO permet
 # d'ouvrir une session pour un utilisateur EXISTANT. Il est FERMÉ par défaut et en prod.
 
+def _session_json(opened: auth_sessions.Opened, extra: Optional[dict] = None) -> JSONResponse:
+    """Réponse d'une connexion réussie (K1) : jeton d'accès et identifiant de session dans le
+    corps, jeton de renouvellement dans un cookie HttpOnly — jamais dans le corps."""
+    resp = JSONResponse({"token": opened.token, "sid": str(opened.sid), **(extra or {})})
+    auth_sessions.set_cookie(resp, opened)
+    return resp
+
+
+def _session_redirect(opened: auth_sessions.Opened) -> RedirectResponse:
+    """Retour d'un fournisseur d'identité : jeton d'accès dans le fragment (jamais envoyé au
+    serveur ni journalisé), jeton de renouvellement dans le cookie."""
+    resp = RedirectResponse(f"{_web_base()}/oauth/callback#token={opened.token}&sid={opened.sid}", status_code=302)
+    auth_sessions.set_cookie(resp, opened)
+    return resp
+
+
+def _link_rules(request: Request, email: str) -> list:
+    """Demandes de lien magique : 5 par heure et par adresse, 60 par heure et par adresse IP."""
+    return [ratelimit.Rule("link:mail", ratelimit.digest(email), 5, 3600),
+            ratelimit.Rule("link:ip", ratelimit.client_ip(request), 60, 3600)]
+
+
 def _dev_login_enabled() -> bool:
     is_prod = os.environ.get("ATLAS_ENV", "dev").lower() in ("prod", "production")
     return (not is_prod) and os.environ.get("OIDC_DEV_LOGIN") == "1"
@@ -171,8 +194,9 @@ def dev_login(body: DevLoginIn, s: Session = Depends(get_db)):
     if user is None or not user.is_active:
         raise HTTPException(status_code=401, detail="utilisateur inconnu")
     log_action(s, action="auth.dev_login", user_id=user.id)
+    opened = auth_sessions.open_session(s, user.id, "dev")
     s.commit()
-    return {"token": make_token(str(user.id)), "user_id": str(user.id)}
+    return _session_json(opened, {"user_id": str(user.id)})
 
 
 # ---------- SSO / OIDC (fallback compte direct conservé) ----------
@@ -287,16 +311,18 @@ def oauth_callback(provider_key: str, code: Optional[str] = None, state: Optiona
         return RedirectResponse(f"{web}/login?sso_error=token", status_code=302)
     except Exception:
         return RedirectResponse(f"{web}/login?sso_error=exchange", status_code=302)
-    email = oidc.extract_email(claims)
-    if not email:
-        return RedirectResponse(f"{web}/login?sso_error=email", status_code=302)
-
-    # 3) l'utilisateur doit déjà exister (pas d'auto-provisioning d'un email inconnu).
-    user = s.execute(
-        select(AppUser).where(AppUser.email == email, AppUser.deleted_at.is_(None))
-    ).scalar_one_or_none()
-    if user is None or not user.is_active:
-        return RedirectResponse(f"{web}/login?sso_error=unknown", status_code=302)
+    # 3) K1 : le compte se retrouve par l'identité (émetteur + sujet), plus par l'e-mail. Une
+    #    première connexion ne rattache l'identité à un compte existant que si le fournisseur
+    #    GARANTIT l'e-mail (src/rbac/identity.py). Aucun compte n'est créé ici.
+    res = identity_mod.resolve(s, p, claims)
+    if res.user is None:
+        s.rollback()
+        issuer, _subject = oidc.identity_of(p, claims)
+        log_action(s, action="auth.sso_refused", details={"provider": provider_key, "reason": res.reason,
+                                                          "issuer": issuer})
+        s.commit()
+        return RedirectResponse(f"{web}/login?sso_error={res.reason}", status_code=302)
+    user = res.user
 
     # Refonte G0 (Q26) : l'IdP fait foi pour le prénom d'un élève ; le roster l'a déjà posé
     # en général, la connexion le complète ou le corrige.
@@ -308,11 +334,11 @@ def oauth_callback(provider_key: str, code: Optional[str] = None, state: Optiona
             st.first_name = first
 
     # MFA porté par l'IdP côté SSO : on ouvre directement la session applicative.
-    log_action(s, action="auth.sso_login", user_id=user.id)
+    log_action(s, action="auth.sso_login", user_id=user.id,
+               details={"provider": provider_key, "identity_bound": res.bound})
+    opened = auth_sessions.open_session(s, user.id, f"oidc:{provider_key}")
     s.commit()
-    session_token = make_token(str(user.id))
-    # token dans le fragment (#) : jamais envoyé au serveur ni journalisé.
-    return RedirectResponse(f"{web}/oauth/callback#token={session_token}", status_code=302)
+    return _session_redirect(opened)
 
 
 # ---------- onboarding self-service (création de tenant par l'IT admin) ----------
@@ -367,7 +393,7 @@ def onboarding_callback(code: Optional[str] = None, state: Optional[str] = None,
     except Exception:
         return RedirectResponse(f"{web}/login?onboarding_error=exchange", status_code=302)
 
-    email = oidc.extract_email(claims)
+    email = oidc.trusted_email(p, claims)   # K1 : e-mail garanti par Google, pas seulement annoncé
     hd = claims.get("hd")  # domaine Workspace (claim signé ; absent pour un compte perso)
     if not email or not hd:
         return RedirectResponse(f"{web}/login?onboarding_error=workspace", status_code=302)
@@ -380,9 +406,9 @@ def onboarding_callback(code: Optional[str] = None, state: Optional[str] = None,
                          seats=int(default_seats) if default_seats else None)
     log_action(s, action="onboarding.tenant_created" if res.created else "onboarding.admin_login",
                user_id=res.user.id)
+    opened = auth_sessions.open_session(s, res.user.id, "oidc:google")
     s.commit()
-    token = make_token(str(res.user.id))
-    return RedirectResponse(f"{web}/oauth/callback#token={token}", status_code=302)
+    return _session_redirect(opened)
 
 
 # ---------- console IT admin : rostering (statut, sync, historique) ----------
@@ -704,9 +730,10 @@ class ParentRequestIn(BaseModel):
 
 
 @app.post("/parent/request-link")
-def parent_request_link(body: ParentRequestIn, s: Session = Depends(get_db),
+def parent_request_link(body: ParentRequestIn, request: Request, s: Session = Depends(get_db),
                         sender=Depends(get_email_sender)):
     """Auto-demande d'un lien magique. Réponse constante → pas d'énumération de comptes."""
+    ratelimit.enforce(s, _link_rules(request, body.email))     # K1 : avant tout envoi d'e-mail
     user = s.execute(
         select(AppUser).where(AppUser.email == body.email.strip().lower(),
                               AppUser.deleted_at.is_(None))
@@ -772,9 +799,10 @@ def parent_login_confirm(body: MagicLinkConfirmIn, s: Session = Depends(get_db))
     if user is None or not user.is_active or user.deleted_at is not None:
         raise HTTPException(status_code=401, detail="invalid")
     log_action(s, action="parent.login", user_id=user.id)
+    opened = auth_sessions.open_session(s, user.id, "magic_link")
     s.commit()
     # La racine route le parent → /parent/{enfant}.
-    return {"token": make_token(str(user.id))}
+    return _session_json(opened)
 
 
 # ---------- accès par lien magique : super-admin Atlas, et rôles attribués hors roster ----------
@@ -802,13 +830,14 @@ def _magic_link_role(ctx: UserContext) -> Optional[Role]:
 
 
 @app.post("/admin/request-link")
-def admin_request_link(body: ParentRequestIn, s: Session = Depends(get_db),
+def admin_request_link(body: ParentRequestIn, request: Request, s: Session = Depends(get_db),
                        sender=Depends(get_email_sender)):
     """Auto-demande d'un lien magique. Réservé aux rôles de `grants.MAGIC_LINK_ROLES`
     (super_admin, group_admin, dept_lead).
 
     Réponse constante (anti-énumération) : on ne révèle jamais si l'email y a droit.
     """
+    ratelimit.enforce(s, _link_rules(request, body.email))     # K1 : avant tout envoi d'e-mail
     user = s.execute(
         select(AppUser).where(AppUser.email == body.email.strip().lower(),
                               AppUser.deleted_at.is_(None))
@@ -871,8 +900,9 @@ def admin_login_confirm(body: MagicLinkConfirmIn, s: Session = Depends(get_db)):
     if role is None:
         raise HTTPException(status_code=403, detail="forbidden")
     log_action(s, action="admin.login", user_id=user.id, details={"role": role.value})
+    opened = auth_sessions.open_session(s, user.id, "magic_link")
     s.commit()
-    return {"token": make_token(str(user.id))}
+    return _session_json(opened)
 
 
 # ---------- accès linguiste Atlas (staff éditeur global) : lien magique interne ----------
@@ -886,12 +916,13 @@ _LINGUIST_LINK_TTL = 30 * 60  # 30 min : accès éditeur, fenêtre courte (comme
 
 
 @app.post("/linguist/request-link")
-def linguist_request_link(body: ParentRequestIn, s: Session = Depends(get_db),
+def linguist_request_link(body: ParentRequestIn, request: Request, s: Session = Depends(get_db),
                           sender=Depends(get_email_sender)):
     """Auto-demande d'un lien magique d'accès linguiste. Réservé aux comptes `linguist`.
 
     Réponse constante (anti-énumération) : on ne révèle jamais si l'email est linguiste.
     """
+    ratelimit.enforce(s, _link_rules(request, body.email))     # K1 : avant tout envoi d'e-mail
     user = s.execute(
         select(AppUser).where(AppUser.email == body.email.strip().lower(),
                               AppUser.deleted_at.is_(None))
@@ -951,8 +982,9 @@ def linguist_login_confirm(body: MagicLinkConfirmIn, s: Session = Depends(get_db
     if not can_review_arabic(build_user_context(s, user.id)):
         raise HTTPException(status_code=403, detail="forbidden")
     log_action(s, action="linguist.login", user_id=user.id)
+    opened = auth_sessions.open_session(s, user.id, "magic_link")
     s.commit()
-    return {"token": make_token(str(user.id))}
+    return _session_json(opened)
 
 
 @app.post("/admin/parents/invite")
@@ -2834,6 +2866,7 @@ from src.api.routers import assets as _r_assets  # noqa: E402
 from src.api.routers import doc_imports as _r_doc_imports  # noqa: E402
 from src.api.routers import sequences as _r_sequences  # noqa: E402
 from src.api.routers import assistant as _r_assistant  # noqa: E402
+from src.api.routers import auth_session as _r_auth_session  # noqa: E402
 
 app.include_router(_r_department.router)
 app.include_router(_r_school.router)
@@ -2854,6 +2887,7 @@ app.include_router(_r_assets.router)
 app.include_router(_r_doc_imports.router)
 app.include_router(_r_sequences.router)
 app.include_router(_r_assistant.router)
+app.include_router(_r_auth_session.router)
 
 
 _static = Path(__file__).resolve().parent / "static"

@@ -30,6 +30,8 @@ from src.models.measurement import School, Student
 from src.models.org import AppUser, Classroom, Membership, Organization, TeacherClassroom
 from src.models.subject import DEFAULT_SUBJECT, all_subjects, subject_names
 from src.rbac import grants
+from src.rbac import identity as identity_mod
+from src.rbac import sessions as auth_sessions
 from src.rbac.oidc import enabled_providers
 
 ORG_TYPES = ("school_group", "single_school", "district")
@@ -211,6 +213,9 @@ def person_payload(s: Session, u: AppUser) -> dict:
         "classes": classes,
         "student": {"id": str(st.id), "school": (s.get(School, st.school_id).name if st.school_id else None)} if st else None,
         "history": _history(s, user_id=u.id),
+        # K1 : identités de connexion rattachées (fournisseur, date) et sessions ouvertes.
+        "identities": identity_mod.identities(s, u.id),
+        "active_sessions": auth_sessions.active_count(s, u.id),
     }
 
 
@@ -385,5 +390,15 @@ def set_locked(s: Session, u: AppUser, locked: bool, *, actor: uuid.UUID) -> Non
     if any(m.role == Role.SUPER_ADMIN for m in _memberships(s, u.id)):
         raise ConsoleError("un compte super admin ne se verrouille pas depuis la console")
     u.is_active = not locked
+    if locked:
+        auth_sessions.revoke_all(s, u.id, reason="locked")      # K1 : plus aucun renouvellement possible
     log_action(s, action="console.user_lock" if locked else "console.user_unlock", user_id=actor,
                resource_type="user", resource_id=u.id, details={"email": u.email})
+
+
+def reset_sign_in(s: Session, u: AppUser, *, actor: uuid.UUID) -> None:
+    """K1 : détache les identités de connexion du compte et ferme ses sessions."""
+    n = identity_mod.unlink_all(s, u.id)
+    closed = auth_sessions.revoke_all(s, u.id, reason="reset")
+    log_action(s, action="console.user_reset_sign_in", user_id=actor, resource_type="user", resource_id=u.id,
+               details={"email": u.email, "identities": n, "sessions": closed})

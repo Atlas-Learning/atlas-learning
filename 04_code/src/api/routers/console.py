@@ -205,6 +205,19 @@ def console_person_lock_ep(user_id: uuid.UUID, body: LockIn, ctx: UserContext = 
     return svc.person_payload(s, u)
 
 
+@router.post("/console/people/{user_id}/reset-sign-in")
+def console_person_reset_sign_in_ep(user_id: uuid.UUID, ctx: UserContext = Depends(get_context),
+                                    s: Session = Depends(get_db)):
+    """K1 : détache les identités de connexion d'un compte et ferme ses sessions. Sert quand le
+    compte a été recréé chez le fournisseur (la connexion répond alors « conflict ») : la prochaine
+    connexion rattache la nouvelle identité, si le fournisseur garantit l'e-mail."""
+    _super(ctx)
+    u = _user(s, user_id)
+    svc.reset_sign_in(s, u, actor=ctx.user_id)
+    s.commit()
+    return svc.person_payload(s, u)
+
+
 class GrantIn(BaseModel):
     email: str
     role: str

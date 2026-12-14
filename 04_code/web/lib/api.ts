@@ -76,14 +76,103 @@ export function getToken(): string | null {
   return last;
 }
 
-export function setToken(token: string) {
+// K1 : identifiant de la session (pas un secret). Le jeton de renouvellement, lui, vit dans un
+// cookie HttpOnly que ce code ne peut pas lire. Rangé comme le jeton : par onglet, puis dernier connu.
+const SID_KEY = "atlas.sid";
+
+export function getSid(): string | null {
+  if (typeof window === "undefined") return null;
+  const own = window.sessionStorage.getItem(SID_KEY);
+  if (own) return own;
+  // Un onglet neuf reprend le dernier compte : son jeton ET sa session, jamais l'un sans l'autre.
+  if (window.sessionStorage.getItem(TOKEN_KEY)) return null;
+  return window.localStorage.getItem(SID_KEY);
+}
+
+export function setToken(token: string, sid?: string | null) {
   window.sessionStorage.setItem(TOKEN_KEY, token);
   window.localStorage.setItem(TOKEN_KEY, token);
+  if (sid) {
+    window.sessionStorage.setItem(SID_KEY, sid);
+    window.localStorage.setItem(SID_KEY, sid);
+  } else {
+    window.sessionStorage.removeItem(SID_KEY);
+    window.localStorage.removeItem(SID_KEY);
+  }
 }
 
 export function clearToken() {
+  const sid = window.sessionStorage.getItem(SID_KEY);
   window.sessionStorage.removeItem(TOKEN_KEY);
-  window.localStorage.removeItem(TOKEN_KEY);
+  window.sessionStorage.removeItem(SID_KEY);
+  // Ne retire le « dernier compte » que si c'est bien celui de cet onglet (un autre onglet a pu
+  // se connecter avec un autre compte entre-temps).
+  if (!sid || window.localStorage.getItem(SID_KEY) === sid) {
+    window.localStorage.removeItem(TOKEN_KEY);
+    window.localStorage.removeItem(SID_KEY);
+  }
+}
+
+/** K1 : ferme la session côté serveur (le renouvellement devient impossible), puis oublie le jeton. */
+export function endSession(): void {
+  const sid = getSid();
+  clearToken();                                     // tout de suite : l'écran suivant est déjà déconnecté
+  if (!sid) return;
+  // Le cookie de la session suffit à la fermer ; `keepalive` laisse partir l'appel même si la page change.
+  fetch("/api/auth/logout", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ sid }), keepalive: true }).catch(() => undefined);
+}
+
+// Un seul renouvellement à la fois dans l'onglet ; entre onglets, un verrou du navigateur quand il existe.
+let refreshing: Promise<boolean> | null = null;
+
+async function doRefresh(sid: string, stale: string | null): Promise<boolean> {
+  // Un autre onglet de la même session a déjà renouvelé : on reprend son jeton, sans appel.
+  const shared = window.localStorage.getItem(TOKEN_KEY);
+  if (shared && shared !== stale && window.localStorage.getItem(SID_KEY) === sid) {
+    window.sessionStorage.setItem(TOKEN_KEY, shared);
+    return true;
+  }
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const res = await fetch("/api/auth/refresh", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sid }) });
+    if (res.ok) {
+      const body = await res.json();
+      setToken(body.token, body.sid);
+      return true;
+    }
+    if (res.status !== 409) return false;            // 409 : un autre onglet renouvelle au même instant
+    await new Promise((r) => setTimeout(r, 300));
+  }
+  return false;
+}
+
+/** Renouvelle le jeton d'accès de cet onglet. Faux si la session est finie : il faut se reconnecter. */
+export function refreshSession(): Promise<boolean> {
+  const sid = getSid();
+  if (!sid) return Promise.resolve(false);
+  if (!refreshing) {
+    const stale = window.sessionStorage.getItem(TOKEN_KEY);
+    const run = () => doRefresh(sid, stale).catch(() => false);
+    const locks = typeof navigator !== "undefined" ? navigator.locks : undefined;
+    refreshing = (locks ? locks.request(`atlas-refresh-${sid}`, run) : run()).finally(() => { refreshing = null; });
+  }
+  return refreshing;
+}
+
+/** Appel authentifié. Sur un 401 avec le jeton de session, tente UN renouvellement puis rejoue. */
+async function authFetch(path: string, init: RequestInit | undefined, headers: Record<string, string>): Promise<Response> {
+  const explicit = !!headers["Authorization"];
+  const send = () => {
+    const token = getToken();
+    const h = { ...headers };
+    // Un Authorization explicite (ex. jeton d'enrôlement MFA) prime sur le token de session.
+    if (token && !explicit) h["Authorization"] = `Bearer ${token}`;
+    return fetch(`/api${path}`, { ...init, headers: h });
+  };
+  const res = await send();
+  if (res.status !== 401 || explicit || path.startsWith("/auth/") || !getToken()) return res;
+  return (await refreshSession()) ? send() : res;
 }
 
 /** Retours test 2 : les refus et erreurs serveur (messages techniques en français) deviennent une
@@ -105,15 +194,11 @@ export class ApiError extends Error {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const token = getToken();
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
     ...(init?.headers as Record<string, string>),
   };
-  // Un Authorization explicite (ex. jeton d'enrôlement MFA) prime sur le token de session.
-  if (token && !headers["Authorization"]) headers["Authorization"] = `Bearer ${token}`;
-
-  const res = await fetch(`/api${path}`, { ...init, headers });
+  const res = await authFetch(path, init, headers);
   if (!res.ok) {
     let detail = res.statusText;
     try {
@@ -133,8 +218,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 /** Phase I : image d'une question (route authentifiée → URL locale du navigateur). */
 export async function fetchAssetUrlPath(path: string): Promise<string> {
-  const token = getToken();
-  const res = await fetch(`/api${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  const res = await authFetch(path, undefined, {});
   if (!res.ok) throw new ApiError(res.status, res.statusText);
   return URL.createObjectURL(await res.blob());
 }
@@ -185,7 +269,7 @@ export const api = {
   devPersonas: () =>
     request<{ personas: { role: string; accounts: { email: string; school: string | null }[] }[] }>("/dev/personas"),
   devLogin: (email: string) =>
-    request<{ token: string; user_id: string }>("/dev/login", { method: "POST", body: JSON.stringify({ email }) }),
+    request<{ token: string; sid?: string; user_id: string }>("/dev/login", { method: "POST", body: JSON.stringify({ email }) }),
 
   // — Console IT admin : rostering —
   adminIntegration: () => request<Integration>("/admin/integration"),
@@ -223,12 +307,12 @@ export const api = {
   // Consommation du lien magique (single-use) : POST déclenché par un clic HUMAIN —
   // le GET du lien email ne consomme rien (anti-préchargement des scanners d'emails).
   parentLoginConfirm: (token: string) =>
-    request<{ token: string }>("/parent/login/confirm", {
+    request<{ token: string; sid?: string }>("/parent/login/confirm", {
       method: "POST",
       body: JSON.stringify({ token }),
     }),
   adminLoginConfirm: (token: string) =>
-    request<{ token: string }>("/admin/login/confirm", {
+    request<{ token: string; sid?: string }>("/admin/login/confirm", {
       method: "POST",
       body: JSON.stringify({ token }),
     }),
@@ -239,7 +323,7 @@ export const api = {
       body: JSON.stringify({ email }),
     }),
   linguistLoginConfirm: (token: string) =>
-    request<{ token: string }>("/linguist/login/confirm", {
+    request<{ token: string; sid?: string }>("/linguist/login/confirm", {
       method: "POST",
       body: JSON.stringify({ token }),
     }),
@@ -625,6 +709,8 @@ export const api = {
   consoleSchoolPatch: (id: string, body: { name?: string; country?: string | null }) =>
     request<ConsoleSchool>(`/console/schools/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
   consolePerson: (id: string) => request<ConsolePerson>(`/console/people/${id}`),
+  consoleResetSignIn: (id: string) =>
+    request<ConsolePerson>(`/console/people/${id}/reset-sign-in`, { method: "POST" }),
   consoleLock: (id: string, locked: boolean) =>
     request<ConsolePerson>(`/console/people/${id}/lock`, { method: "POST", body: JSON.stringify({ locked }) }),
   consoleGrant: (body: { email: string; role: string; organization_id?: string; school_id?: string; grades?: number[] }) =>
@@ -732,9 +818,11 @@ export interface ConsolePerson extends ConsolePersonRef {
   deleted: boolean; created_at: string | null; memberships: ConsoleMembership[];
   classes: { id: string; name: string; grade: number | null; school: string | null }[];
   student: { id: string; school: string | null } | null; history: ConsoleHistory[];
+  // K1 : identités de connexion rattachées et sessions ouvertes.
+  identities: { id: string; provider: string; email: string | null; created_at: string | null; last_login_at: string | null }[];
+  active_sessions: number;
 }
 
-// Clé d'IA saisie par le super admin
 // K0 : mesure des appels à l'IA (super admin). Coûts estimés en dollars, jamais de contenu.
 export type AIUsageBucket = {
   calls: number; ok: number; failed: number; input_tokens: number; output_tokens: number;
@@ -751,6 +839,7 @@ export type AIUsage = {
   by_user: (AIUsageBucket & { id: string | null; label: string | null })[];
 };
 
+// Clé d'IA saisie par le super admin
 export interface AIState {
   providers: string[]; default_model: string; env_key_present: boolean; active_source: "ui" | "env" | null;
   key: null | {

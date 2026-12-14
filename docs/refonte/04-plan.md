@@ -258,11 +258,17 @@ Cadre complet : `19-enseignant-individuel-ai-pass.md`. Maquettes : `maquettes/b2
 - Tests : `tests/test_ai_usage.py` (ligne par appel, aucun contenu, échecs par motif, survie à l'annulation de la requête, accès réservé, coût), `test_0053_ai_call_reversible`, étape « K0 » du parcours navigateur.
 - `[À CLARIFIER]` les chiffres réels n'existent qu'avec une vraie clé : la démo utilise l'IA simulée, sans tokens. Le sous-titre de `/super/ai` (« Used only by the Atlas team ») date d'avant la phase I : à réécrire avec K2.
 
-**K1 · Identités et sessions**
-- Objectif : ancrer un compte sur l'identifiant du fournisseur ; Microsoft multi-tenant ; renouvellement de session ; limitation de débit.
-- Fichiers : `src/rbac/oidc.py`, `src/rbac/auth.py`, `src/api/app.py` (`oauth_callback`), `src/models/` (identités, jetons de rafraîchissement), migration.
-- Fait quand : un e-mail non vérifié par le fournisseur n'ouvre jamais un compte existant ; les comptes d'école actuels se connectent comme avant ; une session se renouvelle et se révoque.
-- Tests : usurpation par e-mail refusée (test explicite), reprise des comptes existants, révocation, limites de débit. Revue sécurité obligatoire.
+**K1 · Identités et sessions** — **Livré** (2026-12-14).
+- **Identités** (`user_identity`, migration `0054_identity_session`) : un compte se retrouve par l'identifiant que le fournisseur donne à la personne (émetteur + sujet ; pour Microsoft, locataire + identifiant d'objet), plus par son e-mail. Une première connexion ne rattache l'identité à un compte existant que si le fournisseur **garantit** l'e-mail (`oidc.trusted_email`) : Google avec `email_verified`, Microsoft avec le claim facultatif `xms_edov`, jamais `preferred_username`. Un compte déjà lié à une personne d'un émetteur ne s'ouvre pas à une autre (adresse réattribuée). Motifs de refus : `unverified`, `conflict`, `unknown`, `identity` ; chaque refus est journalisé (`auth.sso_refused`), sans dire si un compte existe. `src/rbac/identity.py`.
+- **Microsoft tous locataires** : l'émetteur d'un jeton doit être exactement celui du locataire (`tid`) du même jeton signé (`oidc.validate_id_token`).
+- **Sessions** (`auth_session`) : jeton d'accès inchangé (une heure) ; jeton de renouvellement aléatoire dans un cookie `HttpOnly` par session (`atlas_rt_<sid>`, chemin `/api/auth`), dont la base ne garde que l'empreinte. Il tourne à chaque renouvellement ; un ancien jeton rejoué révoque la session, sauf dans les dix secondes qui suivent la rotation (deux onglets), où l'on répond « réessayez ». Durée 30 jours, inactivité 14 jours (`AUTH_SESSION_DAYS`, `AUTH_SESSION_IDLE_DAYS`). `POST /auth/refresh`, `/auth/logout`, `/auth/logout-all` (`src/rbac/sessions.py`, `src/api/routers/auth_session.py`). Toutes les connexions ouvrent une session : SSO, liens magiques, onboarding, simulateur de démo.
+- **Front** : le client renouvelle seul sur un 401 et rejoue l'appel ; la déconnexion ferme la session côté serveur ; deux comptes côte à côte dans deux onglets restent possibles.
+- **Limites de débit** (`rate_bucket`, `src/rbac/ratelimit.py`) : demandes de lien magique, 5 par heure et par adresse e-mail, 60 par heure et par adresse IP ; renouvellement, 30 par minute et par session. Réponse 429 avec `Retry-After`. Jamais d'e-mail en clair dans une clé.
+- **Console** : la fiche personne montre les identités liées et les sessions ouvertes ; « Reset sign-in » détache les identités et ferme les sessions (compte recréé chez le fournisseur) ; verrouiller un compte ferme ses sessions.
+- Tests : `tests/test_identity_sessions.py` (usurpation par e-mail refusée depuis un locataire Microsoft quelconque, émetteur multi-locataires, liaison, conflit, rotation, rejeu, expiration, déconnexion, limites), `test_0054_identity_session_reversible`, étape « K1 » du parcours navigateur.
+- Limite connue : un jeton d'accès déjà émis reste valable jusqu'à une heure après la révocation de sa session (un compte désactivé, lui, est refusé à chaque requête).
+- `[À CLARIFIER]` Microsoft sans `xms_edov` : la connexion est refusée tant que K3 n'apporte pas la preuve par e-mail (lien magique). Le claim est à demander dans l'inscription de l'application Entra ; Microsoft le documente mais son statut est incertain.
+- `[À CLARIFIER]` Revue sécurité humaine à faire avant d'ouvrir l'inscription (K2).
 
 **K2 · Inscription et espace personnel** (écrans A1, A4, B1)
 - Objectif : créer le compte, l'organisation individuelle, l'école ; droits de l'offre ; acceptation des conditions tracée.

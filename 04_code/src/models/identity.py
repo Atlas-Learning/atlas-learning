@@ -1,0 +1,56 @@
+"""Identités de connexion, sessions et limites de débit (phase K, K1, décisions du 2026-12-14).
+
+- `user_identity` : un compte est ancré sur l'identifiant que le fournisseur donne à la personne
+  (émetteur + sujet), plus jamais sur son e-mail seul. Un e-mail se change, se réattribue et, chez
+  certains fournisseurs, se déclare sans preuve.
+- `auth_session` : une session renouvelable et révocable. Le jeton de renouvellement n'est jamais
+  stocké : seule son empreinte l'est.
+- `rate_bucket` : compteurs de limitation de débit (liens envoyés, renouvellements, essais).
+"""
+from __future__ import annotations
+
+import uuid
+from datetime import datetime
+from typing import Optional
+
+from sqlalchemy import DateTime, ForeignKey, Integer, String, UniqueConstraint
+from sqlalchemy.orm import Mapped, mapped_column
+
+from .base import Base, utcnow, uuid_pk
+
+
+class UserIdentity(Base):
+    __tablename__ = "user_identity"
+    __table_args__ = (UniqueConstraint("issuer", "subject", name="uq_user_identity_issuer_subject"),)
+    id: Mapped[uuid.UUID] = uuid_pk()
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("app_user.id", ondelete="CASCADE"), index=True)
+    provider: Mapped[str] = mapped_column(String(16))            # google | microsoft | uaepass | generic
+    issuer: Mapped[str] = mapped_column(String(255))             # pour Microsoft, il porte le locataire
+    subject: Mapped[str] = mapped_column(String(255))            # identifiant stable de la personne chez l'émetteur
+    email: Mapped[Optional[str]] = mapped_column(String(320), default=None)   # tel que vu à la liaison (information)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    last_login_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), default=None)
+
+
+class AuthSession(Base):
+    __tablename__ = "auth_session"
+    id: Mapped[uuid.UUID] = uuid_pk()
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("app_user.id", ondelete="CASCADE"), index=True)
+    # Empreinte (SHA-256) du jeton de renouvellement en cours, et de celui qu'il a remplacé : un
+    # ancien jeton présenté à nouveau signale un vol, la session est alors révoquée.
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    prev_hash: Mapped[Optional[str]] = mapped_column(String(64), index=True, default=None)
+    method: Mapped[str] = mapped_column(String(24))              # oidc:google | magic_link | dev …
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    last_used_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    idle_seconds: Mapped[int] = mapped_column(Integer)           # inactivité tolérée avant la fin de la session
+    revoked_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), default=None)
+    revoked_reason: Mapped[Optional[str]] = mapped_column(String(24), default=None)
+
+
+class RateBucket(Base):
+    __tablename__ = "rate_bucket"
+    key: Mapped[str] = mapped_column(String(160), primary_key=True)    # jamais un e-mail en clair : une empreinte
+    count: Mapped[int] = mapped_column(Integer, default=0)
+    reset_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)

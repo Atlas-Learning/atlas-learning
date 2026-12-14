@@ -14,6 +14,7 @@ Un provider sans client_id/secret est simplement « non configuré » → 404 c�
 from __future__ import annotations
 
 import os
+import re
 from dataclasses import dataclass
 from typing import Optional
 from urllib.parse import urlencode
@@ -213,6 +214,14 @@ class IdTokenError(ValueError):
     """ID token invalide : signature, émetteur, audience, expiration ou nonce."""
 
 
+# Fournisseur à locataires multiples (Microsoft « common », « organizations », « consumers ») : la
+# découverte annonce un émetteur à trou, `https://login.microsoftonline.com/{tenantid}/v2.0`, et
+# chaque jeton porte l'émetteur de SON locataire. On vérifie alors que l'émetteur du jeton est
+# exactement ce gabarit rempli par le locataire (`tid`) du même jeton signé.
+_TENANT_SLOT = "{tenantid}"
+_TENANT_ID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+
+
 def validate_id_token(provider: Provider, id_token: str, *,
                       nonce: Optional[str] = None) -> dict:
     """Valide le ID token et renvoie ses claims. Lève `IdTokenError` sinon.
@@ -223,18 +232,23 @@ def validate_id_token(provider: Provider, id_token: str, *,
     import jwt
 
     issuer = discovery(provider).get("issuer") or provider.issuer
+    multi_tenant = _TENANT_SLOT in issuer
     try:
         key = _signing_key(provider, id_token)
         claims = jwt.decode(
             id_token, key,
             algorithms=_ID_TOKEN_ALGS,
             audience=provider.client_id,
-            issuer=issuer,
+            issuer=None if multi_tenant else issuer,
             leeway=_CLOCK_LEEWAY_S,
-            options={"require": ["exp", "iat", "aud", "iss"]},
+            options={"require": ["exp", "iat", "aud", "iss"], "verify_iss": not multi_tenant},
         )
     except Exception as exc:  # PyJWTError, clé introuvable, etc. → message neutre
         raise IdTokenError(f"ID token rejeté : {type(exc).__name__}")
+    if multi_tenant:
+        tid = str(claims.get("tid") or "").lower()
+        if not _TENANT_ID.match(tid) or claims.get("iss") != issuer.replace(_TENANT_SLOT, tid):
+            raise IdTokenError("émetteur incohérent avec le locataire du jeton")
     # nonce : PyJWT ne le valide pas → on le fait explicitement (anti-rejeu).
     if nonce is not None:
         import hmac
@@ -264,11 +278,62 @@ def resolve_identity(provider: Provider, tokens: dict, *,
 
 
 def extract_email(userinfo: dict) -> Optional[str]:
-    """Email vérifié de l'utilisateur, ou None si absent / explicitement non vérifié."""
+    """Email annoncé par l'IdP, ou None si absent / explicitement non vérifié.
+
+    Sert à l'affichage et au fournisseur « generic » (un IdP choisi par le déploiement). Pour
+    ouvrir un compte existant, c'est `trusted_email` qui décide (K1)."""
     if userinfo.get("email_verified") is False:
         return None
     email = userinfo.get("email") or userinfo.get("preferred_username")
     return email.lower() if email else None
+
+
+def _true(v) -> bool:
+    return v is True or (isinstance(v, str) and v.strip().lower() == "true")
+
+
+def trusted_email(provider: Provider, claims: dict) -> Optional[str]:
+    """E-mail dont le fournisseur garantit que la personne le possède, ou None (phase K, K1).
+
+    Un e-mail ne sert qu'UNE fois : à rattacher une identité (émetteur + sujet) à un compte
+    existant. Il doit donc être prouvé, pas seulement déclaré :
+
+    - Google : `email_verified` vrai. Un domaine Workspace ne peut porter que des adresses de
+      domaines qu'il a prouvés.
+    - Microsoft : l'attribut e-mail est libre (un administrateur de locataire y met ce qu'il
+      veut). Seul le claim facultatif `xms_edov` (domaine de l'e-mail vérifié par son
+      propriétaire) le rend digne de foi. Sans lui : refus. Jamais `preferred_username`.
+    - UAE PASS : identité nationale, e-mail vérifié à l'inscription [À CLARIFIER].
+    - generic : l'IdP est choisi par le déploiement ; refus seulement si `email_verified` est faux.
+    """
+    email = claims.get("email")
+    if provider.key == "generic":
+        return extract_email(claims)
+    if not isinstance(email, str) or "@" not in email:
+        return None
+    email = email.strip().lower()
+    if provider.key == "google":
+        return email if claims.get("email_verified") is True else None
+    if provider.key == "microsoft":
+        return email if _true(claims.get("xms_edov")) else None
+    if provider.key == "uaepass":
+        return email
+    return None
+
+
+def identity_of(provider: Provider, claims: dict) -> tuple:
+    """(émetteur, sujet) : l'identifiant stable de la personne chez ce fournisseur, ou (…, None).
+
+    Microsoft recommande le couple locataire + identifiant d'objet (`tid` + `oid`) : l'émetteur
+    porte le locataire, `oid` est stable dans tout le locataire (`sub` l'est par application)."""
+    issuer = str(claims.get("iss") or provider.issuer).rstrip("/")
+    if provider.key == "microsoft":
+        subject = claims.get("oid") or claims.get("sub")
+    elif provider.key == "uaepass":
+        subject = claims.get("sub") or claims.get("uuid")
+    else:
+        subject = claims.get("sub")
+    return issuer, (str(subject) if subject else None)
 
 
 def extract_first_name(userinfo: dict) -> Optional[str]:

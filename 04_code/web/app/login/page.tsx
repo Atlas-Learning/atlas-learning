@@ -28,6 +28,8 @@ export default function LoginPage() {
   const [providers, setProviders] = useState<string[] | null>(null);
   const [devLogin, setDevLogin] = useState(false);
   const [error, setError] = useState<"sso" | "link" | null>(null);
+  // K1 : trois refus ont leur phrase (e-mail non garanti, compte déjà lié, compte inconnu).
+  const [ssoReason, setSsoReason] = useState<string | null>(null);
 
   useEffect(() => {
     api
@@ -38,7 +40,7 @@ export default function LoginPage() {
       })
       .catch(() => setProviders([]));
     const qs = new URLSearchParams(window.location.search);
-    if (qs.get("sso_error")) setError("sso");
+    if (qs.get("sso_error")) { setError("sso"); setSsoReason(qs.get("sso_error")); }
     if (qs.get("admin_error")) setError("link");
   }, []);
 
@@ -73,7 +75,9 @@ export default function LoginPage() {
             <AuthNotice
               action={error === "link" ? <a href="/staff/login" className={QUIET_LINK}>{t("acc.login.newlink")}</a> : undefined}
             >
-              {t(error === "link" ? "login.link.error" : "login.sso.error")}
+              {t(error === "link" ? "login.link.error"
+                : ssoReason === "unverified" || ssoReason === "conflict" || ssoReason === "unknown" ? (`login.sso.${ssoReason}` as DictKey)
+                : "login.sso.error")}
             </AuthNotice>
           )}
 
@@ -139,8 +143,8 @@ function DemoPersonas() {
   async function signIn(email: string) {
     setBusy(email);
     try {
-      const { token } = await api.devLogin(email);
-      setToken(token);
+      const { token, sid } = await api.devLogin(email);
+      setToken(token, sid);
       window.location.href = "/";       // la racine route chaque rôle vers son écran principal
     } catch {
       setBusy(null);

@@ -28,8 +28,8 @@ export default function AdminConfirmPage() {
     if (!linkToken || busy) return;
     setBusy(true);
     try {
-      const { token } = await api.adminLoginConfirm(linkToken);
-      setToken(token);
+      const { token, sid } = await api.adminLoginConfirm(linkToken);
+      setToken(token, sid);
       router.replace("/"); // la racine route selon le rôle (SUPER_ADMIN → console)
     } catch (e) {
       // `detail` = code machine (used | invalid | forbidden) → mêmes codes que le GET.

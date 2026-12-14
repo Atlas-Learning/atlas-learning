@@ -12,7 +12,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useLang } from "@/components/LanguageProvider";
 import { useConfirm } from "@/components/ConfirmDialog";
 import { ErrorPanel, Loading, cx, useDismiss } from "@/components/ui";
-import { api, ApiError, clearToken, getToken, type SuperContext } from "@/lib/api";
+import { api, ApiError, clearToken, endSession, getToken, type SuperContext } from "@/lib/api";
 import type { Me } from "@/lib/types";
 import { DictKey, fill, translate } from "@/lib/i18n";
 
@@ -278,7 +278,7 @@ function useDemo() {
 export function useSignOut() {
   const router = useRouter();
   return () => {
-    clearToken();
+    endSession();          // K1 : la session est fermée côté serveur, le jeton oublié aussitôt
     // retours test 4 : la pause est rangée par élève (rien ne passe au suivant sur une tablette
     // partagée) ; on retire seulement l'ancienne clé commune et le bandeau en attente
     try {

@@ -126,7 +126,8 @@ def _run_buyer_path(engine):
     cb = client.get(f"/onboarding/google/callback?code=x&state={q['state'][0]}",
                     follow_redirects=False)
     assert cb.status_code == 302
-    admin_token = cb.headers["location"].split("#token=")[1]
+    # K1 : le fragment porte le jeton d'accès et l'identifiant de session (#token=…&sid=…)
+    admin_token = parse_qs(cb.headers["location"].split("#", 1)[1])["token"][0]
     parse_token(admin_token, purpose="session")
     H = {"Authorization": f"Bearer {admin_token}"}
 

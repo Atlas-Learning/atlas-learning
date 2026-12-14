@@ -12,9 +12,10 @@ export default function OAuthCallback() {
 
   useEffect(() => {
     const hash = typeof window !== "undefined" ? window.location.hash : "";
-    const token = new URLSearchParams(hash.replace(/^#/, "")).get("token");
+    const frag = new URLSearchParams(hash.replace(/^#/, ""));
+    const token = frag.get("token");
     if (token) {
-      setToken(token);
+      setToken(token, frag.get("sid"));     // K1 : la session se renouvelle par son cookie HttpOnly
       router.replace("/");
     } else {
       router.replace("/login?sso_error=callback");

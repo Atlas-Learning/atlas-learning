@@ -1316,6 +1316,55 @@ print(json.dumps({"id": r[0], "en": json.loads(r[1]), "ar": json.loads(r[2]) if 
     await api(T.it, `/schools/${school}/settings`, { method: "PATCH", body: JSON.stringify({ ai_import_enabled: false }) });
   });
 
+  // ---------- Phase K, K1 : session renouvelable (cookie HttpOnly), déconnexion, refus de connexion ----------
+  await step("K1", async () => {
+    const row = "K1";
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const page = await ctx.newPage();
+    await page.goto(`${BASE}/login`, { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: /ops@atlas\.io/ }).click();
+    await page.waitForURL(/\/super/, { timeout: 15000 });
+    const sid = await page.evaluate(() => localStorage.getItem("atlas.sid"));
+    const rt = (await ctx.cookies(`${BASE}/api/auth/refresh`)).find((c) => c.name.startsWith("atlas_rt_"));
+    record(row, "connexion : identifiant de session rangé, jeton de renouvellement en cookie HttpOnly",
+      !!sid && !!rt && rt.httpOnly && rt.name === `atlas_rt_${sid.replace(/-/g, "")}` && rt.path === "/api/auth");
+    record(row, "le jeton de renouvellement est illisible par la page", await page.evaluate(() => !document.cookie.includes("atlas_rt_")));
+    // jeton d'accès expiré : la page se renouvelle seule, sans repasser par la connexion
+    await page.evaluate(() => { sessionStorage.setItem("atlas.token", "expired.0"); localStorage.setItem("atlas.token", "expired.0"); });
+    await page.goto(`${BASE}/super/ai`, { waitUntil: "networkidle" });
+    await page.getByRole("heading", { name: "AI calls" }).waitFor({ timeout: 8000 }).catch(() => undefined);
+    const after = await page.evaluate(() => sessionStorage.getItem("atlas.token"));
+    record(row, "jeton expiré : renouvelé sans repasser par la connexion", !page.url().includes("/login") && !!after && after !== "expired.0"
+      && (await page.getByRole("heading", { name: "AI calls" }).count()) === 1, page.url());
+    await page.getByRole("button", { name: "Sign out" }).click();
+    await page.waitForURL(/\/login/, { timeout: 8000 }).catch(() => undefined);
+    await page.waitForTimeout(700);
+    const left = (await ctx.cookies(`${BASE}/api/auth/refresh`)).filter((c) => c.name.startsWith("atlas_rt_"));
+    record(row, "déconnexion : cookie effacé, jeton oublié", left.length === 0
+      && await page.evaluate(() => !localStorage.getItem("atlas.token") && !localStorage.getItem("atlas.sid")));
+    const again = await page.evaluate(async (s) => (await fetch("/api/auth/refresh", { method: "POST",
+      headers: { "content-type": "application/json" }, body: JSON.stringify({ sid: s }) })).status, sid);
+    record(row, "après déconnexion, le renouvellement est refusé", again === 401, String(again));
+    await ctx.close();
+    for (const [lang, text] of [["en", "did not confirm that this e-mail address is yours"], ["ar", "لم يؤكّد مزوّد تسجيل الدخول"]]) {
+      const o = await open(browser, null, lang, "/login?sso_error=unverified");
+      record(row, `refus « e-mail non garanti » expliqué (${lang})`, (await o.page.getByText(text).count()) === 1);
+      await inspect(o.page, row, `K1 refus ${lang}`, o.errors);
+      await shot(o.page, `K1-refus-${lang}`);
+      await o.ctx.close();
+    }
+    const found = await api(T.ops, "/console/search?q=prof@demo.atlas");
+    const prof = ((found.body && found.body.people) || [])[0];
+    for (const [lang, linked, sessions] of [["en", "Linked sign-in", "Open sessions"], ["ar", "الدخول المرتبط", "الجلسات المفتوحة"]]) {
+      const o = await open(browser, T.ops, lang, `/console/u/${prof && prof.id}`);
+      record(row, `fiche personne : identités et sessions (${lang})`, (await o.page.getByText(linked, { exact: true }).count()) === 1
+        && (await o.page.getByText(sessions, { exact: true }).count()) === 1);
+      await inspect(o.page, row, `K1 console ${lang}`, o.errors);
+      await shot(o.page, `K1-console-${lang}`);
+      await o.ctx.close();
+    }
+  });
+
   // ---------- Phase K, K0 : mesure des appels à l'IA (les demandes de l'étape I6 sont comptées) ----------
   await step("K0", async () => {
     const row = "K0";

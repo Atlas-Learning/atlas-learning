@@ -1024,3 +1024,31 @@ def test_0053_ai_call_reversible():
         else:
             os.environ["DATABASE_URL"] = old_env
         os.unlink(tmp.name)
+
+
+def test_0054_identity_session_reversible():
+    """K1 : identités de connexion, sessions et limites de débit se créent, se retirent, se recréent."""
+    tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False); tmp.close()
+    url = f"sqlite:///{tmp.name}"
+    old_env = os.environ.get("DATABASE_URL")
+    os.environ["DATABASE_URL"] = url
+    tables = {"user_identity", "auth_session", "rate_bucket"}
+    try:
+        cfg = _alembic_cfg()
+        command.upgrade(cfg, "0053_ai_call")
+        engine = sa.create_engine(url)
+        command.upgrade(cfg, "0054_identity_session")
+        insp = sa.inspect(engine)
+        assert tables <= set(insp.get_table_names())
+        assert any(u["column_names"] == ["issuer", "subject"] for u in insp.get_unique_constraints("user_identity"))
+        command.downgrade(cfg, "0053_ai_call")
+        assert not tables & set(sa.inspect(engine).get_table_names())
+        command.upgrade(cfg, "head")
+        assert tables <= set(sa.inspect(engine).get_table_names())
+        engine.dispose()
+    finally:
+        if old_env is None:
+            os.environ.pop("DATABASE_URL", None)
+        else:
+            os.environ["DATABASE_URL"] = old_env
+        os.unlink(tmp.name)

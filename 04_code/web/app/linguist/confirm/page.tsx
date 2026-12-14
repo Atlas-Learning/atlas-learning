@@ -28,8 +28,8 @@ export default function LinguistConfirmPage() {
     if (!linkToken || busy) return;
     setBusy(true);
     try {
-      const { token } = await api.linguistLoginConfirm(linkToken);
-      setToken(token);
+      const { token, sid } = await api.linguistLoginConfirm(linkToken);
+      setToken(token, sid);
       router.replace("/linguist"); // file de validation AR
     } catch (e) {
       // `detail` = code machine (used | invalid | forbidden).

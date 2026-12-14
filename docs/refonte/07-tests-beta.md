@@ -334,3 +334,12 @@ Détail et suites : `19-retours-test-5.md`. Reste à faire par une personne :
 - **Avec une vraie clé** (la démo n'a que l'IA simulée, sans tokens) : faire quelques demandes à l'assistant, avec et sans page jointe, et lire deux ou trois documents de longueurs différentes ; vérifier sur `/super/ai` que les tokens et le coût par appel apparaissent, et les comparer à la console du fournisseur.
 - Comparer le coût par appel réussi aux estimations du brief (environ 0,09 $ par demande, 0,25 $ par document) : c'est ce qui fixe les prix des crédits (Q46).
 - Relecture de l'arabe du tableau « AI calls » (clés `ai.usage.*`).
+
+## Identités et sessions (phase K, K1, 2026-12-14)
+
+- **Revue sécurité** de `src/rbac/identity.py`, `src/rbac/sessions.py`, `src/rbac/ratelimit.py` et du retour SSO (`oauth_callback`) par une personne, avant d'ouvrir l'inscription.
+- **Avec de vrais fournisseurs** : Google (compte Workspace et compte personnel), Microsoft (compte d'école, compte personnel, locataire tiers). Vérifier la première liaison, la reconnexion, et le refus d'un locataire tiers qui porte l'adresse d'un compte existant.
+- **Entra** : ajouter le claim facultatif `xms_edov` à l'inscription de l'application ; vérifier qu'il arrive dans le jeton. Sans lui, la connexion Microsoft est refusée (`unverified`).
+- **En production (HTTPS)** : le cookie de session porte bien `Secure` ; le renouvellement passe derrière Caddy.
+- **Deux onglets** du même compte laissés ouverts plus d'une heure : aucun n'est déconnecté au réveil.
+- Relecture de l'arabe : `login.sso.*`, `console.linked*`, `console.reset*`, `console.sessions`.

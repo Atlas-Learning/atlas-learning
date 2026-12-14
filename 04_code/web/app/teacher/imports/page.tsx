@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AppShell, useMe } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
 import { BackLink } from "@/components/BackLink";
-import { Button, ErrorPanel, PageHeader, StatusPill, type StatusTone } from "@/components/ui";
+import { Button, KitArtImage, PageHeader, StatusPill, buttonClass, cx, type StatusTone } from "@/components/ui";
+import { Banner, Field, FormError, ListRow, Panel, PanelTitle, Select, dropZoneClass } from "@/components/teacher-tools/kit";
+import { Icon } from "@/components/ds/Icon";
 import { api } from "@/lib/api";
 import { fill, type DictKey } from "@/lib/i18n";
 import type { DocImport, DocImportCaps } from "@/lib/types";
@@ -21,8 +22,7 @@ export default function ImportsPage() {
   );
 }
 
-const INPUT = "min-h-[44px] w-full rounded-xl bg-white px-4 py-2.5 text-[15px] text-sand-800 ring-1 ring-sand-300 outline-none focus:ring-2 focus:ring-brand-600";
-const TONE: Record<DocImport["status"], StatusTone> = { ready: "amber", published: "teal", discarded: "neutral", failed: "neutral" };
+const TONE: Record<DocImport["status"], StatusTone> = { ready: "navy", published: "teal", discarded: "neutral", failed: "neutral" };
 
 function Imports() {
   const { t, lang } = useLang();
@@ -47,6 +47,7 @@ function Imports() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [history, setHistory] = useState<DocImport[] | null>(null);
+  const [over, setOver] = useState(false);   // habillage : un fichier survole la zone de dépôt
 
   useEffect(() => { if (!schoolId && schools[0]) setSchoolId(schools[0].id); }, [schools, schoolId]);
   useEffect(() => { if (!subjects.includes(subject)) setSubject(subjects[0]); }, [subjects, subject]);
@@ -76,65 +77,65 @@ function Imports() {
 
   const subjectName = (c: string) => (lang === "ar" ? names[c]?.ar : names[c]?.en) ?? c;
   return (
-    <div className="max-w-3xl">
+    <div>
       <BackLink href="/teacher/lessons">{t("nav.exercises")}</BackLink>
       <PageHeader title={t("import.title")} subtitle={t("import.subtitle")} />
-      <section className="rounded-2xl bg-white p-6 ring-1 ring-sand-200">
-        <div className="grid gap-4 sm:grid-cols-2">
-          {schools.length > 1 && (
-            <label className="block">
-              <span className="mb-1.5 block text-sm font-semibold text-sand-700">{t("import.school")}</span>
-              <select id="imp-school" value={schoolId} onChange={(e) => setSchoolId(e.target.value)} className={INPUT}>
-                {schools.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-              </select>
-            </label>
-          )}
-          <label className="block">
-            <span className="mb-1.5 block text-sm font-semibold text-sand-700">{t("import.subject")}</span>
-            <select id="imp-subject" value={subject} onChange={(e) => setSubject(e.target.value)} className={INPUT}>
-              {subjects.map((c) => <option key={c} value={c}>{subjectName(c)}</option>)}
-            </select>
-          </label>
-        </div>
-        <label className="mt-5 block">
-          <span className="mb-1.5 block text-sm font-semibold text-sand-700">{t("import.file")}</span>
-          <input id="imp-file" type="file" accept={accept} onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-            className="block w-full text-sm text-sand-700 file:me-4 file:rounded-xl file:border-0 file:bg-brand-50 file:px-4 file:py-2.5 file:font-semibold file:text-brand-700" />
-          <span className="mt-2 block text-sm text-sand-500">{fill(t("import.file.help"), { mb: String(caps?.max_mb ?? 20) })}</span>
-        </label>
-        {caps && (
-          <p className="mt-4 rounded-xl bg-sand-50 px-4 py-3 text-sm text-sand-600">
-            {caps.ai ? t("import.ai.on") : t(`import.ai.off.${caps.ai_reason ?? "no_key"}` as DictKey)}
-          </p>
-        )}
-        {error && <div className="mt-4"><ErrorPanel detail={error} /></div>}
-        <div className="mt-5 flex items-center gap-4">
-          <Button onClick={submit} disabled={!file || !schoolId || busy}>{t("import.submit")}</Button>
-          {busy && <span className="text-sm text-sand-500" role="status">{t("import.reading")}</span>}
-        </div>
-      </section>
 
-      <h2 className="mt-10 text-lg font-semibold text-sand-800">{t("import.history")}</h2>
-      {history && history.length === 0 && <p className="mt-2 text-sm text-sand-500">{t("import.history.empty")}</p>}
-      {history && history.length > 0 && (
-        <ul className="mt-3 rounded-2xl bg-white px-6 ring-1 ring-sand-200">
-          {history.map((h) => (
-            <li key={h.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-sand-100 py-4 last:border-0">
-              <div className="min-w-0">
-                <Link href={`/teacher/imports/${h.id}`} className="font-semibold text-brand-700 hover:underline">
-                  <bdi>{h.filename}</bdi>
-                </Link>
-                <p className="mt-0.5 text-sm text-sand-500">
-                  {subjectName(h.subject)} · {fill(t("import.summary"), {
-                    total: String(h.summary.total), ready: String(h.summary.ready),
-                    duplicates: String(h.summary.duplicates), unmapped: String(h.summary.unmapped) })}
-                </p>
-              </div>
-              <StatusPill tone={TONE[h.status]}>{t(`import.status.${h.status}` as DictKey)}</StatusPill>
-            </li>
-          ))}
-        </ul>
+      <section aria-label={t("import.file")}
+        onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
+        onDrop={(e) => { e.preventDefault(); setOver(false); const f = e.dataTransfer.files?.[0]; if (f) setFile(f); }}
+        className={cx(dropZoneClass, "flex flex-col items-center gap-3 px-5 py-7 text-center", over ? "!bg-action-tint" : "!bg-surface")}>
+        <Icon name="download" size={36} className="text-action" />
+        <h2 className="font-display text-xl font-bold text-ink">{file ? <bdi>{file.name}</bdi> : t("tt.import.drop")}</h2>
+        <p className="max-w-xl text-sm text-ink-muted">{fill(t("import.file.help"), { mb: String(caps?.max_mb ?? 20) })}</p>
+        <label className={cx(buttonClass("secondary"), "cursor-pointer")}>
+          {file ? t("tt.import.change") : t("tt.import.choose")}
+          <input id="imp-file" type="file" accept={accept} className="sr-only" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+        </label>
+        <div className="mt-1 flex w-full max-w-xl flex-wrap items-end justify-center gap-4 text-start">
+          {schools.length > 1 && (
+            <Field label={t("import.school")} className="flex-[1_1_200px]">
+              <Select id="imp-school" value={schoolId} onChange={(e) => setSchoolId(e.target.value)}>
+                {schools.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+              </Select>
+            </Field>
+          )}
+          <Field label={t("import.subject")} className="flex-[1_1_200px]">
+            <Select id="imp-subject" value={subject} onChange={(e) => setSubject(e.target.value)}>
+              {subjects.map((c) => <option key={c} value={c}>{subjectName(c)}</option>)}
+            </Select>
+          </Field>
+          <Button onClick={submit} disabled={!file || !schoolId || busy}>{t("import.submit")}</Button>
+        </div>
+        {busy && <StatusPill tone="amber"><span role="status">{t("import.reading")}</span></StatusPill>}
+        {error && <FormError className="text-start">{error}</FormError>}
+      </section>
+      {caps && (
+        caps.ai
+          ? <p className="mt-3 text-sm text-ink-muted">{t("import.ai.on")}</p>
+          : <Banner tone="neutral" className="mt-3">{t(`import.ai.off.${caps.ai_reason ?? "no_key"}` as DictKey)}</Banner>
       )}
+
+      <Panel className={cx("mt-5", history && history.length > 0 && "!pb-1.5")}>
+        <PanelTitle>{t("import.history")}</PanelTitle>
+        {history && history.length === 0 && (
+          <div className="flex flex-col items-center gap-1 pt-1 text-center">
+            <KitArtImage art="noResults" className="!h-[120px] !w-[120px]" />
+            <p className="text-ink-muted">{t("import.history.empty")}</p>
+          </div>
+        )}
+        {history && history.length > 0 && (
+          <ul className="mt-2">
+            {history.map((h) => (
+              <ListRow key={h.id} href={`/teacher/imports/${h.id}`} title={<bdi>{h.filename}</bdi>}
+                detail={<>{subjectName(h.subject)} · {fill(t("import.summary"), {
+                  total: String(h.summary.total), ready: String(h.summary.ready),
+                  duplicates: String(h.summary.duplicates), unmapped: String(h.summary.unmapped) })}</>}
+                end={<StatusPill tone={TONE[h.status]}>{t(`import.status.${h.status}` as DictKey)}</StatusPill>} />
+            ))}
+          </ul>
+        )}
+      </Panel>
     </div>
   );
 }

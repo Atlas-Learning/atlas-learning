@@ -7,6 +7,7 @@ import { AppShell } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
 import { useConfirm } from "@/components/ConfirmDialog";
 import { Button, ErrorPanel, Loading, PageHeader, StatRow, StatusPill, type StatusTone } from "@/components/ui";
+import { Banner, Field, HeaderActions, FootNote, Panel, inputClass, linkClass } from "@/components/teacher-tools/kit";
 import { BackLink } from "@/components/BackLink";
 import { api, ApiError, type HomeworkDetail, type HomeworkStatus } from "@/lib/api";
 import { formatDate } from "@/lib/format";
@@ -21,7 +22,7 @@ export default function HomeworkDetailPage({ params }: { params: { classroomId: 
   );
 }
 
-const TONE: Record<HomeworkStatus, StatusTone> = { done: "teal", in_progress: "navy", not_started: "neutral" };
+const TONE: Record<HomeworkStatus, StatusTone> = { done: "teal", in_progress: "amber", not_started: "neutral" };
 const KEY: Record<HomeworkStatus, DictKey> = { done: "hw.status.done", in_progress: "hw.status.in_progress", not_started: "hw.status.not_started" };
 
 function Detail({ classroomId, homeworkId }: { classroomId: string; homeworkId: string }) {
@@ -44,7 +45,7 @@ function Detail({ classroomId, homeworkId }: { classroomId: string; homeworkId: 
   if (!hw) return <Loading label={t("common.loading")} />;
   const skills = hw.competencies.map((c) => (lang === "ar" ? c.label_ar : c.label_en)).join(" · ");
   async function cancel() {
-    if (!(await confirm({ body: t("hw.cancel.confirm"), danger: true }))) return;
+    if (!(await confirm({ body: t("hw.cancel.confirm"), confirmLabel: t("hw.cancel"), cancelLabel: t("tt.keep"), danger: true }))) return;
     try {
       await api.homeworkCancel(homeworkId);
       router.push(`/teacher/${classroomId}/homework`);
@@ -65,84 +66,84 @@ function Detail({ classroomId, homeworkId }: { classroomId: string; homeworkId: 
     <div>
       <BackLink href={`/teacher/${classroomId}/homework`}>{t("hw.title")}</BackLink>
       <PageHeader
-        eyebrow={[fill(t("hw.due"), { d: formatDate(hw.due_on, lang) }), fill(t("hw.questions"), { n: hw.n_questions })].join(" · ")}
-        title={skills}
+        eyebrow={[skills, fill(t("hw.due"), { d: formatDate(hw.due_on, lang) }), fill(t("hw.questions"), { n: hw.n_questions })].join(" · ")}
+        title={fill(t("tt.hw.finished"), { a: hw.n_done, n: hw.n_assigned })}
         subtitle={hw.note ? <span dir="auto">{hw.note}</span> : undefined}
         actions={canCancel ? (
-          <div className="flex flex-wrap items-center gap-3">
-            <Button variant="secondary" disabled={busy || pending === 0} onClick={() => run(async () => {
-              const r = await api.homeworkRemind(homeworkId);
-              setNotice(fill(t("hw.remind.done"), { n: r.reminded }));
-              setHw(await api.homeworkDetail(homeworkId));
-            })}>{t("hw.remind")}</Button>
+          <HeaderActions>
             <Button variant="secondary" disabled={busy} onClick={() => { setDue(hw.due_on); setNote(hw.note ?? ""); setEditing((e) => !e); }}>
               {t("hw.edit")}
             </Button>
-          </div>
+            <Button variant="text" className="text-danger" onClick={cancel}>{t("hw.cancel")}</Button>
+          </HeaderActions>
         ) : undefined}
       />
-      {notice && <p className="-mt-4 mb-6 text-[15px] text-teal-700" role="status">{notice}</p>}
-      {hw.reminded_at && !notice && (
-        <p className="-mt-4 mb-6 text-[15px] text-sand-500">{fill(t("hw.reminded.on"), { d: formatDate(hw.reminded_at, lang) })}</p>
-      )}
+      {notice && <Banner tone="teal" className="mb-5">{notice}</Banner>}
       {editing && (
-        <form className="mb-8 grid gap-4 rounded-2xl bg-white p-6 ring-1 ring-sand-200 sm:grid-cols-[14rem_1fr]"
-          onSubmit={(e) => { e.preventDefault(); run(async () => {
+        <Panel as="form" className="mb-5 flex flex-col gap-[18px]"
+          onSubmit={(e: React.FormEvent) => { e.preventDefault(); run(async () => {
             setHw(await api.homeworkUpdate(homeworkId, { due_on: due, note }));
             setEditing(false); setNotice(t("hw.edit.saved"));
           }); }}>
-          <label className="text-[15px] font-semibold text-sand-800">
-            {t("hw.due.label")}
-            <input type="date" value={due} min={new Date().toISOString().slice(0, 10)} onChange={(e) => setDue(e.target.value)}
-              className="mt-2 block min-h-[44px] w-full rounded-xl bg-white px-3 ring-1 ring-sand-300" />
-            <button type="button" onClick={() => setDue(plusWeek())} className="mt-2 text-sm font-semibold text-brand-600 hover:underline">
-              {t("hw.extend.week")}
-            </button>
-          </label>
-          <label className="text-[15px] font-semibold text-sand-800">
-            {t("hw.note")}
-            <input value={note} maxLength={280} onChange={(e) => setNote(e.target.value)}
-              className="mt-2 block min-h-[44px] w-full rounded-xl bg-white px-3 ring-1 ring-sand-300" />
-          </label>
-          <div className="flex justify-end gap-3 sm:col-span-2">
-            <Button type="button" variant="text" onClick={() => setEditing(false)}>{t("common.cancel")}</Button>
+          <div className="flex flex-wrap gap-4">
+            <div className="flex flex-[0_1_240px] flex-col">
+              <Field label={t("hw.due.label")}>
+                <input type="date" value={due} min={new Date().toISOString().slice(0, 10)} onChange={(e) => setDue(e.target.value)} className={inputClass} />
+              </Field>
+              <button type="button" onClick={() => setDue(plusWeek())} className={linkClass + " self-start"}>
+                {t("hw.extend.week")}
+              </button>
+            </div>
+            <Field label={t("hw.note")} className="flex-[1_1_280px]">
+              <input value={note} maxLength={280} dir="auto" onChange={(e) => setNote(e.target.value)} className={inputClass} />
+            </Field>
+          </div>
+          <div className="flex flex-wrap justify-end gap-3">
+            <Button type="button" variant="secondary" onClick={() => setEditing(false)}>{t("common.cancel")}</Button>
             <Button type="submit" disabled={busy || !due}>{t("hw.edit.save")}</Button>
           </div>
-        </form>
+        </Panel>
       )}
       <StatRow items={[
         { value: fill(t("evidence.of"), { a: hw.n_done, n: hw.n_assigned }), label: t("hw.stat.done") },
         { value: hw.n_started, label: t("hw.stat.started") },
         { value: hw.answered ? `${Math.round((hw.correct / hw.answered) * 100)}%` : "—", label: t("hw.stat.correct") },
       ]} />
-      <section className="rounded-2xl bg-white p-6 ring-1 ring-sand-200">
+      <Panel className="!pb-3 !pt-2">
         <table className="w-full text-[15px]">
           <thead>
-            <tr className="text-sm text-sand-500">
-              <th className="py-2 pe-4 text-start font-semibold">{t("proof.col.student")}</th>
-              <th className="py-2 pe-4 text-start font-semibold">{t("usage.col.status")}</th>
-              <th className="py-2 text-end font-semibold">{t("hw.col.correct")}</th>
+            <tr className="text-sm text-ink-muted">
+              <th className="py-3 pe-4 text-start font-normal">{t("proof.col.student")}</th>
+              <th className="py-3 pe-4 text-start font-normal">{t("usage.col.status")}</th>
+              <th className="py-3 text-end font-normal">{t("hw.col.correct")}</th>
             </tr>
           </thead>
           <tbody>
             {hw.students.map((s) => (
-              <tr key={s.student_id} className="border-t border-sand-200">
-                <td className="py-3 pe-4 font-semibold">
-                  <Link href={`/teacher/${classroomId}/s/${s.student_id}`} className="text-brand-600 hover:underline">{s.display_name}</Link>
+              <tr key={s.student_id} className="border-t border-line">
+                <td className="py-3 pe-4">
+                  <Link href={`/teacher/${classroomId}/s/${s.student_id}`} className="inline-flex min-h-[32px] items-center font-semibold text-ink hover:text-action hover:underline">{s.display_name}</Link>
                 </td>
                 <td className="py-3 pe-4"><StatusPill tone={TONE[s.status]}>{t(KEY[s.status])}</StatusPill></td>
-                <td className="py-3 text-end tabular-nums text-sand-800">{s.answered ? fill(t("hw.cell.correct"), { a: s.correct, n: s.answered }) : "—"}</td>
+                <td className="py-3 text-end tabular-nums text-ink">{s.answered ? fill(t("hw.cell.correct"), { a: s.correct, n: s.answered }) : "—"}</td>
               </tr>
             ))}
           </tbody>
         </table>
-        <p className="mt-4 text-sm text-sand-500">{t("hw.counts.note")}</p>
-      </section>
-      {canCancel && (
-        <div className="mt-8 border-t border-sand-200 pt-6">
-          <Button variant="secondary" onClick={cancel}>{t("hw.cancel")}</Button>
-        </div>
-      )}
+        {canCancel && (
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line pt-3">
+            <p className="text-sm text-ink-muted">
+              {hw.reminded_at ? fill(t("hw.reminded.on"), { d: formatDate(hw.reminded_at, lang) }) : ""}
+            </p>
+            <Button variant="secondary" size="sm" disabled={busy || pending === 0} onClick={() => run(async () => {
+              const r = await api.homeworkRemind(homeworkId);
+              setNotice(fill(t("hw.remind.done"), { n: r.reminded }));
+              setHw(await api.homeworkDetail(homeworkId));
+            })}>{t("hw.remind")}</Button>
+          </div>
+        )}
+      </Panel>
+      <FootNote>{t("hw.counts.note")}</FootNote>
     </div>
   );
 }

@@ -9,7 +9,8 @@ import { useConfirm } from "@/components/ConfirmDialog";
 import { BackLink } from "@/components/BackLink";
 import { Figure } from "@/components/Figure";
 import { MathText } from "@/components/MathText";
-import { Button, ErrorPanel, Loading, PageHeader, StatusPill, buttonClass, cx } from "@/components/ui";
+import { Button, ErrorPanel, Loading, PageHeader, StatusPill, buttonClass, cx, type StatusTone } from "@/components/ui";
+import { Banner, CheckLine, Dialog, Field, FormError, Panel, Select, StickyBar, dropZoneClass, inputClass, linkClass, textareaClass } from "@/components/teacher-tools/kit";
 import { api } from "@/lib/api";
 import { checkText } from "@/lib/checks";
 import { fill, type DictKey } from "@/lib/i18n";
@@ -25,7 +26,8 @@ export default function ImportReviewPage() {
   );
 }
 
-const INPUT = "min-h-[40px] w-full rounded-xl bg-white px-3 py-2 text-[15px] text-sand-800 ring-1 ring-sand-300 outline-none focus:ring-2 focus:ring-brand-600";
+const INPUT = inputClass;
+const STATUS_TONE: Record<DocImport["status"], StatusTone> = { ready: "navy", published: "teal", discarded: "neutral", failed: "neutral" };
 const FORMATS: SchoolItemFormat[] = ["MCQ", "NUMERIC", "SHORT"];
 type Change = Partial<DocImportExercise> & { key: number; remove_figure?: boolean };
 
@@ -43,6 +45,9 @@ function Review() {
   const [error, setError] = useState<string | null>(null);
   const [published, setPublished] = useState<number | null>(null);
   const [cropKey, setCropKey] = useState<number | null>(null);
+  // Habillage : une ligne par exercice ; « Edit » déplie ses champs.
+  const [openKeys, setOpenKeys] = useState<Set<number>>(new Set());
+  const toggleOpen = (k: number) => setOpenKeys((o) => { const n = new Set(o); if (n.has(k)) n.delete(k); else n.add(k); return n; });
 
   useEffect(() => {
     api.docImport(importId).then((r) => {
@@ -100,130 +105,144 @@ function Review() {
   const ready = exercises.filter((e) => e.include && !reason(e)).length;
   const s = imp.summary;
 
+  const skillLabel = (code: string) => { const n = nodes.find((x) => x.code === code); return n ? label(n) : ""; };
   return (
-    <div className="max-w-4xl">
+    <div>
       <BackLink href="/teacher/imports">{t("import.history")}</BackLink>
       {/* le nom du fichier (souvent latin) est isolé : pas de ponctuation déplacée en arabe */}
-      <PageHeader title={<>{t("import.review.title").split("{f}")[0]}<bdi dir="auto">{imp.filename}</bdi>{t("import.review.title").split("{f}")[1] ?? ""}</>}
+      <PageHeader
+        eyebrow={<span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          {fill(t("import.summary"), { total: String(s.total), ready: String(s.ready), duplicates: String(s.duplicates), unmapped: String(s.unmapped) })}
+          <StatusPill tone={STATUS_TONE[imp.status]}>{t(`import.status.${imp.status}` as DictKey)}</StatusPill>
+        </span>}
+        title={<>{t("import.review.title").split("{f}")[0]}<bdi dir="auto">{imp.filename}</bdi>{t("import.review.title").split("{f}")[1] ?? ""}</>}
         subtitle={open ? t("import.review.subtitle") : t("import.closed")} />
-      <p className="-mt-2 mb-6 text-sm text-sand-600">
-        {fill(t("import.summary"), { total: String(s.total), ready: String(s.ready), duplicates: String(s.duplicates), unmapped: String(s.unmapped) })}
-      </p>
       {published !== null && (
-        <div className="mb-6 rounded-2xl bg-teal-50 px-5 py-4 text-sand-800 ring-1 ring-teal-200" role="status">
-          <p className="font-semibold">{published === 1 ? t("import.published.one") : fill(t("import.published"), { n: String(published) })}</p>
-          <div className="mt-3 flex flex-wrap gap-3">
-            <Link href="/teacher/lessons" className={buttonClass("primary")}>{t("import.goto.library")}</Link>
-            <Link href="/teacher/imports" className={buttonClass("secondary")}>{t("import.new")}</Link>
-          </div>
-        </div>
+        <Banner tone="teal" className="mb-5" title={published === 1 ? t("import.published.one") : fill(t("import.published"), { n: String(published) })}
+          action={<span className="flex flex-wrap gap-3">
+            <Link href="/teacher/imports" className={buttonClass("text")}>{t("import.new")}</Link>
+            <Link href="/teacher/lessons" className={buttonClass("secondary", undefined, "sm")}>{t("import.goto.library")}</Link>
+          </span>} />
       )}
-      {error && <div className="mb-4"><ErrorPanel detail={error} /></div>}
-      {notice && <p className="mb-4 text-sm font-semibold text-teal-700" role="status">{notice}</p>}
+      {error && <FormError className="mb-4">{error}</FormError>}
+      {notice && <Banner tone="teal" className="mb-4">{notice}</Banner>}
 
-      <ol className="space-y-4">
-        {exercises.map((e) => (
-          <li key={e.key} className={cx("rounded-2xl bg-white p-5 ring-1", e.include ? "ring-sand-300" : "ring-sand-200 opacity-80")}>
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <label className="flex items-center gap-2 text-sm font-semibold text-sand-800">
+      <ol className="flex flex-col gap-3.5">
+        {exercises.map((e) => {
+          const why = open && e.include ? reason(e) : null;
+          const expanded = openKeys.has(e.key);
+          const hasFigure = !!e.figure && !dirty[e.key]?.remove_figure;
+          const shownChecks = (e.checks ?? []).filter((c) => c.key !== "arabic");
+          return (
+          <Panel as="li" key={e.key} className={cx("!py-[18px]", !e.include && "bg-ground")}>
+            <div className="flex flex-wrap items-start gap-x-4 gap-y-2">
+              <label className={cx("flex min-h-[44px] shrink-0 items-center gap-2.5 font-semibold text-ink", open && "cursor-pointer")}>
                 <input type="checkbox" checked={e.include} disabled={!open} onChange={(ev) => edit(e.key, { include: ev.target.checked })}
-                  className="h-5 w-5 accent-brand-700" />
-                {t("import.include")}
-                {e.page ? <span className="font-normal text-sand-500">· {fill(t("import.page"), { n: String(e.page) })}</span> : null}
+                  aria-label={t("import.include")} className="h-5 w-5 accent-action" />
+                <span>{t("tt.import.keep")}</span>
               </label>
-              <div className="flex flex-wrap gap-2">
-                {e.duplicate_of && <StatusPill tone="neutral">{t(`import.duplicate.${e.duplicate_of.kind}` as DictKey)}</StatusPill>}
-                <StatusPill tone={e.competency_code ? "navy" : "amber"}>{t(`import.mapping.${e.competency_code ? (dirty[e.key]?.competency_code !== undefined ? "teacher" : e.mapping) : "unmapped"}` as DictKey)}</StatusPill>
+              <div className="min-w-0 flex-[1_1_300px] py-1">
+                <p className="font-display text-[17px] font-semibold leading-6 text-ink" dir="ltr">{e.stem_en.trim() ? <MathText text={e.stem_en} /> : "…"}</p>
+                <p className="mt-0.5 text-sm text-ink-muted">
+                  {[skillLabel(e.competency_code), t(`builder.format.${e.answer_format}` as DictKey), e.page ? fill(t("import.page"), { n: String(e.page) }) : null].filter(Boolean).join(" · ")}
+                </p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {e.duplicate_of && <StatusPill tone="neutral">{t(`import.duplicate.${e.duplicate_of.kind}` as DictKey)}</StatusPill>}
+                  <StatusPill tone={e.competency_code ? "navy" : "amber"} className="!whitespace-normal py-1">{t(`import.mapping.${e.competency_code ? (dirty[e.key]?.competency_code !== undefined ? "teacher" : e.mapping) : "unmapped"}` as DictKey)}</StatusPill>
+                </div>
+                {why && <Banner tone="amber" role="note" className="mt-2.5 !rounded-[12px] !py-2">{t(`import.reason.${why}` as DictKey)}</Banner>}
+              </div>
+              {hasFigure && !expanded && <div className="w-[88px] shrink-0 overflow-hidden rounded-[12px] border border-line"><Figure figure={e.figure} /></div>}
+              <div className="flex flex-wrap items-center gap-x-5">
+                <button type="button" aria-expanded={expanded} onClick={() => toggleOpen(e.key)} className={linkClass}>
+                  {expanded ? t("tt.import.edit.done") : open ? t("tt.import.edit") : t("tt.import.details")}
+                </button>
+                {open && imp.can_recrop && (
+                  <button type="button" className={linkClass} onClick={() => setCropKey(e.key)}>
+                    {t(e.figure ? "import.figure.adjust" : "import.figure.add")}
+                  </button>
+                )}
               </div>
             </div>
 
-            <div className="mt-4 grid gap-4 md:grid-cols-[1fr_220px]">
-              <div className="space-y-3">
-                <label className="block">
-                  <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-sand-500">{t("import.question_en")}</span>
-                  <textarea dir="ltr" rows={2} value={e.stem_en} disabled={!open} onChange={(ev) => edit(e.key, { stem_en: ev.target.value })} className={INPUT} />
-                </label>
-                <label className="block">
-                  <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-sand-500">{t("import.question_ar")}</span>
-                  <textarea dir="rtl" rows={2} value={e.stem_ar} disabled={!open} onChange={(ev) => edit(e.key, { stem_ar: ev.target.value })} className={cx(INPUT, "font-ar")} />
-                </label>
-                <div className="grid gap-3 sm:grid-cols-3">
-                  <label className="block">
-                    <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-sand-500">{t("import.format")}</span>
-                    <select value={e.answer_format} disabled={!open} onChange={(ev) => edit(e.key, { answer_format: ev.target.value as SchoolItemFormat })} className={INPUT}>
+            {expanded && (
+            <div className="mt-4 flex flex-wrap items-start gap-5 border-t border-line pt-4">
+              <div className="flex min-w-0 flex-[1_1_360px] flex-col gap-3.5">
+                <Field label={t("import.question_en")}>
+                  <textarea dir="ltr" rows={2} value={e.stem_en} disabled={!open} onChange={(ev) => edit(e.key, { stem_en: ev.target.value })} className={textareaClass} />
+                </Field>
+                <Field label={t("import.question_ar")}>
+                  <textarea dir="rtl" rows={2} value={e.stem_ar} disabled={!open} onChange={(ev) => edit(e.key, { stem_ar: ev.target.value })} className={cx(textareaClass, "font-ar")} />
+                </Field>
+                <div className="flex flex-wrap gap-3.5">
+                  <Field label={t("import.format")} className="flex-[1_1_160px]">
+                    <Select value={e.answer_format} disabled={!open} onChange={(ev) => edit(e.key, { answer_format: ev.target.value as SchoolItemFormat })}>
                       {FORMATS.map((f) => <option key={f} value={f}>{t(`builder.format.${f}` as DictKey)}</option>)}
-                    </select>
-                  </label>
-                  <label className="block sm:col-span-2">
-                    <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-sand-500">{t("import.answer")}</span>
+                    </Select>
+                  </Field>
+                  <Field label={t("import.answer")} className="flex-[2_1_220px]">
                     <input dir="ltr" value={e.answer} disabled={!open} onChange={(ev) => edit(e.key, { answer: ev.target.value })} className={INPUT} />
-                  </label>
+                  </Field>
                 </div>
                 {e.answer_format === "MCQ" && (
-                  <label className="block">
-                    <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-sand-500">{t("import.options")}</span>
+                  <Field label={t("import.options")}>
                     <textarea dir="ltr" rows={Math.max(3, e.options.length)} value={e.options.join("\n")} disabled={!open}
-                      onChange={(ev) => edit(e.key, { options: ev.target.value.split("\n") })} className={INPUT} />
-                  </label>
+                      onChange={(ev) => edit(e.key, { options: ev.target.value.split("\n") })} className={textareaClass} />
+                  </Field>
                 )}
-                <label className="block">
-                  <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-sand-500">{t("import.skill")}</span>
-                  <select value={e.competency_code} disabled={!open} onChange={(ev) => edit(e.key, { competency_code: ev.target.value })}
-                    className={cx(INPUT, !e.competency_code && "ring-gold-400")}>
+                <Field label={t("import.skill")}>
+                  <Select value={e.competency_code} disabled={!open} onChange={(ev) => edit(e.key, { competency_code: ev.target.value })}
+                    className={cx(!e.competency_code && "!border-progress")}>
                     <option value="">{t("import.skill.none")}</option>
                     {nodes.map((n) => <option key={n.code} value={n.code}>{label(n)}</option>)}
-                  </select>
-                </label>
+                  </Select>
+                </Field>
               </div>
 
-              <div>
-                <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-sand-500">{t("import.figure")}</span>
-                {e.figure && !dirty[e.key]?.remove_figure ? <Figure figure={e.figure} /> : <div className="rounded-xl border border-dashed border-sand-300 px-3 py-6 text-center text-xs text-sand-400">—</div>}
-                {open && imp.can_recrop && (
-                  <div className="mt-2 flex flex-col items-start gap-1">
-                    <button type="button" className="text-sm font-semibold text-brand-700 hover:underline" onClick={() => setCropKey(e.key)}>
-                      {t(e.figure ? "import.figure.adjust" : "import.figure.add")}
-                    </button>
-                    {e.figure && (
-                      <button type="button" className="text-sm font-semibold text-brand-700 hover:underline"
-                        onClick={() => save([{ key: e.key, remove_figure: true }])}>{t("import.figure.remove")}</button>
-                    )}
-                  </div>
+              <div className="flex w-full flex-col gap-1.5 sm:w-[220px]">
+                <span className="font-semibold text-ink">{t("import.figure")}</span>
+                {hasFigure ? <div className="overflow-hidden rounded-[12px] border border-line"><Figure figure={e.figure} /></div>
+                  : <div className={cx(dropZoneClass, "px-3 py-6 text-center text-sm text-ink-muted")}>—</div>}
+                {open && imp.can_recrop && e.figure && (
+                  <button type="button" className={cx(linkClass, "self-start")}
+                    onClick={() => save([{ key: e.key, remove_figure: true }])}>{t("import.figure.remove")}</button>
                 )}
               </div>
             </div>
+            )}
 
-            {(e.checks ?? []).filter((c) => c.key !== "arabic").length > 0 && (
-              <ul className="mt-3 space-y-1">
-                {e.checks.filter((c) => c.key !== "arabic").map((c, i) => (
-                  <li key={`${c.key}-${i}`} className={cx("text-sm", c.status === "fail" ? "font-semibold text-gold-700" : c.status === "ok" ? "text-teal-700" : "text-sand-500")}>
+            {(expanded || shownChecks.some((c) => c.status === "fail")) && shownChecks.length > 0 && (
+              <ul className="mt-3 flex flex-col gap-2 border-t border-line pt-3">
+                {shownChecks.filter((c) => expanded || c.status === "fail").map((c, i) => (
+                  <CheckLine key={`${c.key}-${i}`} status={c.status}>
                     {/* pas de relecteur pour les exercices de l'école (décision du 2026-12-13) */}
                     {(c.key === "answer_computed" && c.status === "info") || (c.key as string) === "answer_reviewer"
                       ? t("import.check.unverified") : checkText(c, t)}
-                  </li>
+                  </CheckLine>
                 ))}
               </ul>
             )}
-            {open && e.include && reason(e) && <p className="mt-2 text-sm font-semibold text-gold-700">{t(`import.reason.${reason(e)}` as DictKey)}</p>}
-            {e.stem_en.includes("$") && <p className="mt-2 text-sm text-sand-600" dir="ltr"><MathText text={e.stem_en} /></p>}
-          </li>
-        ))}
+          </Panel>
+          );
+        })}
       </ol>
 
       {open && (
-        <div className="sticky bottom-0 mt-6 flex flex-wrap items-end gap-4 border-t border-sand-200 bg-sand-50/95 py-4 backdrop-blur">
-          <label className="block">
-            <span className="mb-1 block text-sm font-semibold text-sand-700">{t("import.scope")}</span>
-            <select id="imp-scope" value={scope} onChange={(ev) => setScope(ev.target.value as typeof scope)} className={INPUT}>
-              {(["organization", "department", "private"] as const).map((v) => <option key={v} value={v}>{t(`builder.share.${v}` as DictKey)}</option>)}
-            </select>
-          </label>
-          <Button variant="secondary" disabled={busy || Object.keys(dirty).length === 0}
-            onClick={async () => { if (await save()) setNotice(t("import.saved")); }}>{t("import.save")}</Button>
-          <Button disabled={busy || ready === 0} onClick={publish}>{ready === 1 ? t("import.publish.one") : fill(t("import.publish"), { n: String(ready) })}</Button>
-          {ready === 0 && <span className="text-sm text-sand-500">{t("import.publish.none")}</span>}
-          <button type="button" onClick={discard} className="ms-auto text-sm font-semibold text-sand-600 hover:underline">{t("import.discard")}</button>
-        </div>
+        <>
+          <div className="mt-5 flex flex-wrap items-end gap-x-4 gap-y-3">
+            <Field label={t("import.scope")} className="flex-[0_1_260px]">
+              <Select id="imp-scope" value={scope} onChange={(ev) => setScope(ev.target.value as typeof scope)}>
+                {(["organization", "department", "private"] as const).map((v) => <option key={v} value={v}>{t(`builder.share.${v}` as DictKey)}</option>)}
+              </Select>
+            </Field>
+            <Button variant="text" className="text-danger" onClick={discard}>{t("import.discard")}</Button>
+          </div>
+          <StickyBar note={ready === 0 ? t("import.publish.none") : fill(t("tt.import.kept"), { a: ready, n: exercises.length })}>
+            <Button variant="secondary" className="max-sm:!min-h-[44px] max-sm:!px-3.5 max-sm:!text-[15px]" disabled={busy || Object.keys(dirty).length === 0}
+              onClick={async () => { if (await save()) setNotice(t("import.saved")); }}>{t("import.save")}</Button>
+            <Button className="max-sm:!px-4 max-sm:!text-[15px]" disabled={busy || ready === 0} onClick={publish}>{ready === 1 ? t("import.publish.one") : fill(t("import.publish"), { n: String(ready) })}</Button>
+          </StickyBar>
+        </>
       )}
 
       {cropKey !== null && (
@@ -261,26 +280,25 @@ function CropDialog({ importId, initial, page: initialPage, pages, onCancel, onA
     api.docImportSourceUrl(importId, page).then((x) => { u = x; setUrl(x); }).catch(() => undefined);
     return () => { if (u) URL.revokeObjectURL(u); };
   }, [importId, page]);
-  useEffect(() => {
-    const onKey = (ev: KeyboardEvent) => { if (ev.key === "Escape") onCancel(); };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onCancel]);
   const at = (ev: React.PointerEvent): [number, number] => {
     const r = area.current!.getBoundingClientRect();
     return [Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (ev.clientY - r.top) / r.height))];
   };
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-sand-900/40 p-4" role="dialog" aria-modal="true" aria-label={t("import.figure.adjust")}>
-      <div className="max-h-full w-full max-w-3xl overflow-auto rounded-2xl bg-white p-5">
-        <p className="mb-3 text-sm text-sand-600">{t("import.figure.help")}</p>
-        {pages > 1 && (
-          <div className="mb-3 flex items-center gap-3 text-sm">
-            <Button variant="secondary" disabled={page <= 1} onClick={() => { setPage(page - 1); setBox(null); }}>{t("import.page.prev")}</Button>
-            <span className="font-semibold text-sand-700">{fill(t("import.page.of"), { n: String(page), m: String(pages) })}</span>
-            <Button variant="secondary" disabled={page >= pages} onClick={() => { setPage(page + 1); setBox(null); }}>{t("import.page.next")}</Button>
-          </div>
-        )}
+    <Dialog wide title={t("import.figure.adjust")} sub={t("import.figure.help")} labelledBy="crop-title" onClose={onCancel}
+      footer={<>
+        <Button variant="text" disabled={!box} onClick={() => setBox(null)}>{t("asst.handwrite.clear")}</Button>
+        <Button variant="secondary" onClick={onCancel}>{t("import.figure.cancel")}</Button>
+        <Button disabled={!box || box[2] < 0.02 || box[3] < 0.02} onClick={() => box && onApply(box, page)}>{t("import.figure.apply")}</Button>
+      </>}>
+      {pages > 1 && (
+        <div className="flex flex-wrap items-center gap-3">
+          <Button variant="secondary" size="sm" disabled={page <= 1} onClick={() => { setPage(page - 1); setBox(null); }}>{t("import.page.prev")}</Button>
+          <span className="font-semibold text-ink">{fill(t("import.page.of"), { n: String(page), m: String(pages) })}</span>
+          <Button variant="secondary" size="sm" disabled={page >= pages} onClick={() => { setPage(page + 1); setBox(null); }}>{t("import.page.next")}</Button>
+        </div>
+      )}
+      <div className={cx(dropZoneClass, "p-2")}>
         {/* la page reste dans son sens d'origine : le cadre se dessine sur l'image, pas sur le texte */}
         <div ref={area} dir="ltr" className="relative mx-auto w-fit cursor-crosshair touch-none select-none"
           onPointerDown={(ev) => { const p = at(ev); start.current = p; setBox([p[0], p[1], 0, 0]); (ev.target as Element).setPointerCapture?.(ev.pointerId); }}
@@ -288,17 +306,14 @@ function CropDialog({ importId, initial, page: initialPage, pages, onCancel, onA
             setBox([Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0), Math.abs(y1 - y0)]); }}
           onPointerUp={() => { start.current = null; }}>
           {/* page entière visible avec les boutons : hauteur limitée, le cadre suit la taille affichée */}
-          {url ? <img src={url} alt="" className="block max-h-[60vh] w-auto max-w-full" draggable={false} /> : <div className="h-64 w-96 animate-pulse bg-sand-100" />}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {url ? <img src={url} alt="" className="block max-h-[52vh] w-auto max-w-full rounded-[10px]" draggable={false} /> : <div className="h-64 w-80 max-w-full animate-pulse rounded-[10px] bg-unmeasured" />}
           {box && box[2] > 0 && box[3] > 0 && (
-            <div className="pointer-events-none absolute border-2 border-brand-600 bg-brand-600/10"
+            <div className="pointer-events-none absolute border-2 border-action bg-action/10"
               style={{ left: `${box[0] * 100}%`, top: `${box[1] * 100}%`, width: `${box[2] * 100}%`, height: `${box[3] * 100}%` }} />
           )}
         </div>
-        <div className="mt-4 flex gap-3">
-          <Button disabled={!box || box[2] < 0.02 || box[3] < 0.02} onClick={() => box && onApply(box, page)}>{t("import.figure.apply")}</Button>
-          <Button variant="secondary" onClick={onCancel}>{t("import.figure.cancel")}</Button>
-        </div>
       </div>
-    </div>
+    </Dialog>
   );
 }

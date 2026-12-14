@@ -1,9 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { AppShell, useMe, useSuperContext } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
-import { Button, ErrorPanel, Legend, Loading, MasteryPill, PageHeader, SHOW_FIRST, ShowAll, Swatch, Tabs, cx, useDismiss, type SwatchKind } from "@/components/ui";
+import { Button, ErrorPanel, Legend, Loading, PageHeader, SHOW_FIRST, ShowAll, StatusPill, Tabs, TileMark, cx, type SwatchKind } from "@/components/ui";
+import { Field, FootNote, MoreMenu, Panel, PanelTitle, inputClass, linkClass } from "@/components/teacher-tools/kit";
+import { Icon } from "@/components/ds/Icon";
+import Link from "next/link";
 import { BackLink } from "@/components/BackLink";
 import { TutorExplain } from "@/components/TutorExplain";
 import { RemediationModal } from "@/components/RemediationModal";
@@ -31,9 +34,6 @@ export default function StudentProfilePage({
 type Tab = "diagnosis" | "skills" | "family" | "assessments";
 type Group = "next_measured" | "next_estimated" | "mastered_measured" | "mastered_estimated";
 const GROUP_ORDER: Group[] = ["next_measured", "next_estimated", "mastered_measured", "mastered_estimated"];
-const GROUP_SWATCH: Record<Group, SwatchKind> = {
-  next_measured: "next", next_estimated: "hatch-amber", mastered_measured: "mastered", mastered_estimated: "hatch-teal",
-};
 const groupOf = (c: CompetencyMastery): Group =>
   c.measured
     ? (c.mastered ? "mastered_measured" : "next_measured")
@@ -44,6 +44,7 @@ const groupOf = (c: CompetencyMastery): Group =>
 function ProfileView({ classroomId, studentId }: { classroomId: string; studentId: string }) {
   const { t, lang, dir } = useLang();
   const me = useMe();
+  const superCtx = useSuperContext();
   const [profile, setProfile] = useState<StudentProfile | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [remediate, setRemediate] = useState<string | null>(null);
@@ -63,21 +64,38 @@ function ProfileView({ classroomId, studentId }: { classroomId: string; studentI
   if (error) return <ErrorPanel detail={error} />;
   if (!profile) return <Loading label={t("common.loading")} />;
 
-  const superCtx = useSuperContext();
   const className = me?.classrooms.find((c) => c.id === classroomId)?.name ?? superCtx?.classroom.name ?? "";
   const grade = profile.restitution.level?.match(/\d+/)?.[0];
-  const subtitle = [
+  const eyebrow = [
+    profile.display_name,
+    className ? fill(t("shell.class"), { name: className }) : null,
     grade ? fill(t("profile.level"), { g: grade }) : null,
     fill(t("profile.pathway"), { n: profile.competencies.length }),
   ].filter(Boolean).join(" · ");
+  // Le titre dit la conclusion de l'onglet (maquettes v3) ; le nom reste dans le sur-titre.
+  const primary = primaryDiagnosis(profile);
+  const nMeasuredMastered = profile.competencies.filter((c) => c.measured && c.mastered).length;
+  const title = tab === "diagnosis"
+    ? (primary ? diagnosisSentence(t, lang, primary) : t("profile.nogaps.title2"))
+    : tab === "skills"
+      ? fill(t("tt.profile.skills.title"), { name: profile.display_name, m: nMeasuredMastered, n: profile.competencies.length })
+      : profile.display_name;
 
   return (
     <div>
-      <div className="mb-6"><BackLink href={`/teacher/${classroomId}`}>{fill(t("shell.class"), { name: className })}</BackLink></div>
-      <PageHeader title={profile.display_name} subtitle={subtitle} />
+      <BackLink href={`/teacher/${classroomId}`}>{fill(t("shell.class"), { name: className })}</BackLink>
+      <PageHeader
+        guide={tab === "diagnosis" ? "hello" : undefined}
+        eyebrow={eyebrow}
+        title={title}
+        actions={tab === "diagnosis" && primary
+          ? <Button variant="secondary" onClick={() => setRemediate(primary.root_cause)}>{t("profile.practise")}</Button>
+          : undefined}
+      />
       <Tabs<Tab>
         active={tab}
         onChange={setTab}
+        className="!mb-4"
         tabs={[
           { key: "diagnosis", label: t("profile.tab.diagnosis") },
           { key: "skills", label: t("profile.tab.skills"), count: profile.competencies.length },
@@ -87,39 +105,39 @@ function ProfileView({ classroomId, studentId }: { classroomId: string; studentI
       />
       {tab === "assessments" && <TeacherAssessments studentId={studentId} classroomId={classroomId} />}
       {tab === "diagnosis" && (
-        <div className="space-y-6">
-          <Diagnosis profile={profile} studentId={studentId} onRemediate={setRemediate} />
-          <SkillsSummary profile={profile} onSeeAll={() => setTab("skills")} />
+        <div className="flex flex-wrap items-start gap-5">
+          <div className="min-w-0 flex-[1.5_1_420px]"><Diagnosis profile={profile} studentId={studentId} /></div>
+          <div className="min-w-0 flex-[1_1_300px]"><SkillsSummary profile={profile} onSeeAll={() => setTab("skills")} /></div>
         </div>
       )}
       {tab === "skills" && (
-        <div className="space-y-6">
+        <div className="flex flex-col gap-5">
           <SkillsAll profile={profile} />
           {unlocks && unlocks.unlocks.length > 0 && (
-            <section className="rounded-2xl bg-white p-6 ring-1 ring-sand-200">
-              <h2 className="mb-2 text-lg font-semibold text-sand-800">{t("unlocks.title")}</h2>
-              <ul>
+            <Panel className="!pb-2">
+              <PanelTitle>{t("unlocks.title")}</PanelTitle>
+              <ul className="mt-2">
                 {unlocks.unlocks.map((u, i) => (
-                  <li key={i} className="flex items-center justify-between gap-3 border-t border-sand-200 py-3 text-[15px]">
-                    <span className="text-sand-800">{lang === "ar" ? u.label_ar : u.label_en}</span>
-                    <span className="text-sand-500">{formatDate(u.unlocked_at, lang)}</span>
+                  <li key={i} className="flex items-center gap-3 border-t border-line py-3 first:border-t-0">
+                    <TileMark kind="mastered" />
+                    <span className="min-w-0 flex-1 font-semibold text-ink">{lang === "ar" ? u.label_ar : u.label_en}</span>
+                    <span className="shrink-0 text-sm text-ink-muted">{formatDate(u.unlocked_at, lang)}</span>
                   </li>
                 ))}
               </ul>
-            </section>
+            </Panel>
           )}
         </div>
       )}
       {tab === "family" && (
-        <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-          <section className="rounded-2xl bg-white p-6 ring-1 ring-sand-200">
-            <h2 className="text-lg font-semibold text-sand-800">{t("family.preview2")}</h2>
-            <p className="mb-4 mt-1 text-[15px] text-sand-500">{t("family.preview2.body")}</p>
-            <div className="rounded-2xl bg-sand-50 p-5">
-              {family ? <FamilyNextStep data={family} /> : <p className="text-sm text-sand-500">{t("common.loading")}</p>}
+        <div className="flex flex-wrap items-start gap-5">
+          <Panel className="min-w-0 flex-[1.4_1_380px]">
+            <PanelTitle sub={t("family.preview2.body")}>{t("family.preview2")}</PanelTitle>
+            <div className="mt-4 rounded-2xl bg-ground p-3 sm:p-4">
+              {family ? <FamilyNextStep data={family} /> : <p className="text-sm text-ink-muted">{t("common.loading")}</p>}
             </div>
-          </section>
-          <GuardiansSection studentId={studentId} />
+          </Panel>
+          <div className="min-w-0 flex-[1_1_300px]"><GuardiansSection studentId={studentId} /></div>
         </div>
       )}
 
@@ -133,66 +151,72 @@ function ProfileView({ classroomId, studentId }: { classroomId: string; studentI
   );
 }
 
-function Diagnosis({ profile, studentId, onRemediate }: { profile: StudentProfile; studentId: string; onRemediate: (code: string) => void }) {
+type Diag = StudentProfile["diagnoses"][number];
+const primaryDiagnosis = (profile: StudentProfile): Diag | undefined => profile.diagnoses.find((d) => !d.is_self) ?? profile.diagnoses[0];
+function diagnosisSentence(t: (k: DictKey) => string, lang: string, primary: Diag) {
+  const root = lang === "ar" ? primary.root_cause_label_ar : primary.root_cause_label;
+  const gap = lang === "ar" ? primary.gap_label_ar : primary.gap_label;
+  return primary.is_self ? fill(t("profile.why.self"), { skill: root }) : fill(t("profile.why.chain"), { gap, root });
+}
+
+function Diagnosis({ profile, studentId }: { profile: StudentProfile; studentId: string }) {
   const { t, lang } = useLang();
-  const primary = profile.diagnoses.find((d) => !d.is_self) ?? profile.diagnoses[0];
-  const others = profile.diagnoses.filter((d) => d !== primary && d.gap !== primary.root_cause && d.gap !== primary.gap).slice(0, 3);
+  const primary = primaryDiagnosis(profile);
   if (!primary) {
     return (
-      <section className="rounded-2xl bg-white p-6 ring-1 ring-sand-200">
-        <h2 className="text-xl font-semibold text-sand-800">{t("profile.nogaps.title2")}</h2>
-        <p className="mt-1 text-[15px] text-sand-500">{t("profile.nogaps.body")}</p>
-      </section>
+      <Panel>
+        <PanelTitle sub={t("profile.nogaps.body")}>{t("profile.nogaps.title2")}</PanelTitle>
+      </Panel>
     );
   }
+  const others = profile.diagnoses.filter((d) => d !== primary && d.gap !== primary.root_cause && d.gap !== primary.gap).slice(0, 3);
   const root = lang === "ar" ? primary.root_cause_label_ar : primary.root_cause_label;
   const gap = lang === "ar" ? primary.gap_label_ar : primary.gap_label;
   const best = profile.competencies.filter((c) => c.mastered).sort((a, b) => b.ability_elo - a.ability_elo)[0];
-  const sentence = primary.is_self
-    ? fill(t("profile.why.self"), { skill: root })
-    : fill(t("profile.why.chain"), { gap, root });
+  // Mesuré ou estimé : la tuile et la ligne de détail le disent pour chaque étape (invariant 3).
+  const stateOf = (code: string): { tile: SwatchKind; detail?: string } => {
+    const c = profile.competencies.find((x) => x.code === code);
+    if (!c) return { tile: "unmeasured" };
+    const g = groupOf(c);
+    return { tile: !c.measured ? "hatch" : c.mastered ? "mastered" : "next", detail: t(`profile.group.${g}` as DictKey) };
+  };
+  const steps: { kicker: string; label: string; code?: string }[] = primary.is_self
+    ? [...(best ? [{ kicker: t("profile.box.mastered"), label: lang === "ar" ? best.label_ar : best.label_en, code: best.code }] : []),
+      { kicker: t("profile.box.next"), label: root, code: primary.root_cause }]
+    : [{ kicker: t("profile.box.missing"), label: root, code: primary.root_cause },
+      { kicker: t("profile.box.blocks"), label: gap, code: primary.gap }];
   return (
-    <section className="rounded-2xl bg-white p-6 ring-1 ring-sand-200">
-      <p className="text-[15px] text-sand-500">{fill(t("profile.why.eyebrow"), { name: profile.display_name })}</p>
-      <h2 className="mt-2 text-xl font-semibold leading-snug text-sand-800 sm:text-2xl">{sentence}</h2>
-      <div className="mt-5 flex flex-wrap items-center gap-3">
-        {primary.is_self ? (
-          best && <StepBox tone="mastered" kicker={t("profile.box.mastered")} label={lang === "ar" ? best.label_ar : best.label_en} />
-        ) : (
-          <StepBox tone="next" kicker={t("profile.box.missing")} label={root} />
-        )}
-        <svg className="rtl-flip shrink-0 text-sand-500" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 12h14M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" /></svg>
-        {primary.is_self
-          ? <StepBox tone="next" kicker={t("profile.box.next")} label={root} />
-          : <StepBox tone="neutral" kicker={t("profile.box.blocks")} label={gap} />}
-      </div>
-      <div className="mt-5 flex flex-wrap items-center gap-4">
-        <Button variant="secondary" onClick={() => onRemediate(primary.root_cause)}>{t("profile.practise")}</Button>
-        <TutorExplain studentId={studentId} gapCode={primary.gap} />
-      </div>
+    <Panel className="!pb-3">
+      <PanelTitle>{fill(t("profile.why.eyebrow"), { name: profile.display_name })}</PanelTitle>
+      <ol className="mt-1.5">
+        {steps.map((st, i) => {
+          const state = st.code ? stateOf(st.code) : { tile: "unmeasured" as SwatchKind };
+          return (
+            <li key={i} className="flex items-center gap-3.5 py-3">
+              <TileMark kind={state.tile} size={52} />
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-ink-muted">{st.kicker}</p>
+                <p className="font-display text-lg font-semibold leading-6 text-ink">{st.label}</p>
+                {state.detail && <p className="text-sm text-ink-muted">{state.detail}</p>}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+      <TutorExplain studentId={studentId} gapCode={primary.gap} studentName={profile.display_name} />
       {others.length > 0 && (
-        <ul className="mt-5 border-t border-sand-200">
+        <ul className="mt-2 border-t border-line">
           {others.map((d) => (
-            <li key={d.gap} className="flex flex-wrap items-center justify-between gap-3 border-b border-sand-200 py-3 last:border-0">
-              <p className="text-[15px] text-sand-500">
-                {t("profile.also")} <span className="text-sand-800">{lang === "ar" ? d.gap_label_ar : d.gap_label}</span>
+            <li key={d.gap} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-b border-line py-3 last:border-0">
+              <p className="min-w-0 flex-[1_1_220px] text-ink-muted">
+                {t("profile.also")} <span className="font-semibold text-ink">{lang === "ar" ? d.gap_label_ar : d.gap_label}</span>
               </p>
-              <MasteryPill state="next">{t("profile.box.next")}</MasteryPill>
+              <StatusPill tone="amber">{t("profile.box.next")}</StatusPill>
             </li>
           ))}
         </ul>
       )}
-    </section>
-  );
-}
-
-function StepBox({ tone, kicker, label }: { tone: "mastered" | "next" | "neutral"; kicker: string; label: string }) {
-  const style = tone === "mastered" ? "bg-teal-50 text-teal-700" : tone === "next" ? "bg-gold-50 text-gold-700" : "bg-sand-50 text-sand-500";
-  return (
-    <div className={cx("rounded-xl px-5 py-3", style)}>
-      <p className="text-sm font-semibold">{kicker}</p>
-      <p className="mt-0.5 text-[15px] font-semibold text-sand-800">{label}</p>
-    </div>
+    </Panel>
   );
 }
 
@@ -210,69 +234,80 @@ function SkillsSummary({ profile, onSeeAll }: { profile: StudentProfile; onSeeAl
   const nextEstimated = next.length > 0 && next.every((c) => !c.measured);
   const [openMastered, setOpenMastered] = useState(false);
   const [openNext, setOpenNext] = useState(false);
+  const row = "border-t border-line py-2.5 text-ink first:border-t-0";
   return (
-    <section className="rounded-2xl bg-white p-6 ring-1 ring-sand-200">
-      <div className="mb-2 flex items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold text-sand-800">{t("profile.tab.skills")}</h2>
-        <Button variant="text" onClick={onSeeAll}>{fill(t("profile.seeall"), { n: profile.competencies.length })}</Button>
-      </div>
+    <Panel className="!pb-3">
+      <PanelTitle>{t("profile.tab.skills")}</PanelTitle>
       {next.length > 0 && (
-        <div className="border-t border-sand-200 py-3">
-          <p className="flex items-center gap-3 text-[15px] font-semibold text-sand-800">
-            <Swatch kind={nextEstimated ? "hatch-amber" : "next"} />
+        <div className="mt-3 border-t border-line pt-3">
+          <p className="flex items-center gap-2.5 font-semibold text-ink">
+            <TileMark kind={nextEstimated ? "hatch" : "next"} />
             {nextEstimated ? t("profile.group.next_estimated") : t("profile.group.next_any")} · {next.length}
           </p>
-          <ul className="mt-1 ps-7">
-            {(openNext ? next : next.slice(0, SHOW_FIRST)).map((c) => <li key={c.code} className="border-t border-sand-200 py-2.5 text-[15px] text-sand-800 first:border-0">{lang === "ar" ? c.label_ar : c.label_en}</li>)}
+          <ul className="mt-1 ps-[38px]">
+            {(openNext ? next : next.slice(0, SHOW_FIRST)).map((c) => <li key={c.code} className={row}>{lang === "ar" ? c.label_ar : c.label_en}</li>)}
           </ul>
           {next.length > SHOW_FIRST && (
-            <div className="ps-7"><ShowAll expanded={openNext} total={next.length} onToggle={() => setOpenNext((o) => !o)} /></div>
+            <div className="ps-[30px]"><ShowAll expanded={openNext} total={next.length} onToggle={() => setOpenNext((o) => !o)} /></div>
           )}
         </div>
       )}
       {mastered.length > 0 && (
-        <div className="border-t border-sand-200 py-3">
-          <button onClick={() => setOpenMastered((o) => !o)} aria-expanded={openMastered} className="flex min-h-[44px] items-center gap-3 text-[15px] font-semibold text-sand-800">
-            <svg className={cx("rtl-flip transition-transform", openMastered && "rotate-90")} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" /></svg>
-            <Swatch kind={nMeasuredMastered === mastered.length ? "mastered" : "hatch-teal"} />
-            {fill(t("profile.group.mastered_all"), { n: mastered.length, m: nMeasuredMastered })}
+        <div className="mt-3 border-t border-line pt-1.5">
+          <button type="button" onClick={() => setOpenMastered((o) => !o)} aria-expanded={openMastered} className="flex min-h-[44px] w-full items-center gap-2.5 text-start font-semibold text-ink">
+            <TileMark kind={nMeasuredMastered === mastered.length ? "mastered" : "hatch"} />
+            <span className="min-w-0 flex-1">{fill(t("profile.group.mastered_all"), { n: mastered.length, m: nMeasuredMastered })}</span>
+            <Icon name="chevron-down" size={16} className={cx("text-ink-muted transition-transform", openMastered && "rotate-180")} />
           </button>
           {openMastered && (
-            <ul className="mt-1 ps-7">
-              {mastered.map((c) => <li key={c.code} className="border-t border-sand-200 py-2.5 text-[15px] text-sand-800 first:border-0">{lang === "ar" ? c.label_ar : c.label_en}</li>)}
+            <ul className="mt-1 ps-[38px]">
+              {mastered.map((c) => <li key={c.code} className={row}>{lang === "ar" ? c.label_ar : c.label_en}</li>)}
             </ul>
           )}
         </div>
       )}
+      <div className="mt-2 border-t border-line">
+        <button type="button" onClick={onSeeAll} className={linkClass}>{fill(t("profile.seeall"), { n: profile.competencies.length })}</button>
+      </div>
       {nEstimated > 0 && (
-        <Legend className="border-t border-sand-200 pt-4" items={[{ kind: "hatch", label: fill(t("profile.legend.estimated"), { k: nEstimated, n: profile.competencies.length }) }]} />
+        <Legend className="border-t border-line pt-3 !text-sm !text-ink-muted [&_li]:items-start" items={[{ kind: "hatch", label: fill(t("profile.legend.estimated"), { k: nEstimated, n: profile.competencies.length }) }]} />
       )}
-    </section>
+    </Panel>
   );
 }
+
+const GROUP_TILE: Record<Group, SwatchKind> = {
+  next_measured: "next", next_estimated: "hatch", mastered_measured: "mastered", mastered_estimated: "hatch",
+};
 
 function SkillsAll({ profile }: { profile: StudentProfile }) {
   const { t, lang } = useLang();
   const groups = GROUP_ORDER.map((g) => ({ g, items: profile.competencies.filter((c) => groupOf(c) === g) })).filter((x) => x.items.length > 0);
   return (
-    <section className="rounded-2xl bg-white px-6 py-2 ring-1 ring-sand-200">
-      {groups.map(({ g, items }, i) => (
-        <div key={g} className={cx("py-4", i > 0 && "border-t border-sand-200")}>
-          <p className="mb-2 flex items-center gap-3 text-[15px] font-semibold text-sand-800">
-            <Swatch kind={GROUP_SWATCH[g]} /> {groupLabel(t, g, items.length)}
-          </p>
-          <ul className={cx("grid gap-x-10", items.length > 6 && "sm:grid-cols-2")}>
-            {items.map((c) => (
-              <li key={c.code} className="flex items-baseline justify-between gap-4 border-t border-sand-200 py-2.5 text-[15px]">
-                <span className="text-sand-800">{lang === "ar" ? c.label_ar : c.label_en}</span>
-                {c.grade != null && <span className="shrink-0 text-sm text-sand-500">{gradeLabel(t, c.grade)}</span>}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-      <Legend className="border-t border-sand-200 py-4" items={[{ kind: "hatch", label: t("profile.legend.hatch") }]} />
-    </section>
+    <>
+      <Panel className="!py-2">
+        {groups.map(({ g, items }, i) => (
+          <div key={g} className={cx("py-3.5", i > 0 && "border-t border-line")}>
+            <h2 className="mb-1.5 flex items-center gap-2.5 font-display text-[17px] font-semibold text-ink">
+              <TileMark kind={GROUP_TILE[g]} /> {groupLabel(t, g, items.length)}
+            </h2>
+            <ul className={cx("grid gap-x-10", items.length > 6 && "sm:grid-cols-2")}>
+              {items.map((c) => (
+                <li key={c.code} className="flex items-baseline justify-between gap-4 border-t border-line py-2.5">
+                  <span className="font-semibold text-ink">{lang === "ar" ? c.label_ar : c.label_en}</span>
+                  {c.grade != null && <span className="shrink-0 text-sm text-ink-muted">{gradeLabel(t, c.grade)}</span>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </Panel>
+      <Legend className="px-1" items={[
+        { kind: "mastered", label: t("profile.box.mastered") },
+        { kind: "next", label: t("profile.group.next_any") },
+        { kind: "hatch", label: t("profile.legend.hatch") },
+      ]} />
+    </>
   );
 }
 
@@ -281,9 +316,6 @@ function GuardiansSection({ studentId }: { studentId: string }) {
   const [guardians, setGuardians] = useState<Guardian[]>([]);
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
-  const [menu, setMenu] = useState<string | null>(null);
-  const menuRef = useRef<HTMLUListElement>(null);
-  useDismiss(menuRef, menu !== null, useCallback(() => setMenu(null), []));
 
   async function load() {
     try {
@@ -311,45 +343,35 @@ function GuardiansSection({ studentId }: { studentId: string }) {
   }
 
   async function remove(userId: string) {
-    setMenu(null);
     await api.removeGuardian(studentId, userId);
     await load();
   }
 
   return (
-    <section className="self-start rounded-2xl bg-white p-6 ring-1 ring-sand-200">
-      <h2 className="text-lg font-semibold text-sand-800">{t("guardians.title2")}</h2>
-      <p className="mb-4 mt-1 text-[15px] text-sand-500">{t("guardians.hint")}</p>
-      {guardians.length > 0 && (
-        <ul className="mb-5" ref={menuRef}>
-          {guardians.map((g) => (
-            <li key={g.user_id} className="relative flex min-h-[52px] items-center justify-between gap-3 border-t border-sand-200 py-2">
-              <span className="text-[15px] font-semibold text-sand-800" data-ltr>{g.email}</span>
-              <button aria-label={t("guardians.more")} aria-haspopup="menu" aria-expanded={menu === g.user_id}
-                onClick={() => setMenu((m) => (m === g.user_id ? null : g.user_id))}
-                className="grid h-11 w-11 place-items-center rounded-full text-sand-800 hover:bg-sand-50">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg>
-              </button>
-              {menu === g.user_id && (
-                <div role="menu" className="absolute end-0 top-12 z-10 w-48 rounded-xl bg-white p-1.5 shadow-lift ring-1 ring-sand-200">
-                  <button role="menuitem" onClick={() => remove(g.user_id)} className="block w-full rounded-lg px-3 py-2.5 text-start text-[15px] text-sand-800 hover:bg-sand-50">
-                    {t("guardians.remove")}
-                  </button>
-                </div>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-      <form onSubmit={add}>
-        <label htmlFor="guardian-email" className="mb-2 block text-[15px] font-semibold text-sand-800">{t("guardians.link")}</label>
-        <div className="flex gap-3">
-          <input id="guardian-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="off" data-ltr
-            className="min-h-[44px] min-w-0 flex-1 rounded-xl bg-white px-4 text-[15px] ring-1 ring-sand-300 focus:ring-brand-600" />
-          <Button type="submit" variant="secondary" disabled={busy || !email}>{t("guardians.add")}</Button>
-        </div>
-      </form>
-    </section>
+    <div className="flex flex-col gap-5">
+      <Panel className={cx(guardians.length > 0 && "!pb-2")}>
+        <PanelTitle sub={t("guardians.hint")}>{t("guardians.title2")}</PanelTitle>
+        {guardians.length > 0 && (
+          <ul className="mt-3">
+            {guardians.map((g) => (
+              <li key={g.user_id} className="flex min-h-[56px] items-center gap-3 border-t border-line py-2">
+                <span className="min-w-0 flex-1 break-all font-semibold text-ink" data-ltr>{g.email}</span>
+                <MoreMenu label={t("guardians.more")} items={[{ label: t("guardians.remove"), icon: "trash", danger: true, onSelect: () => remove(g.user_id) }]} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </Panel>
+      <Panel as="form" onSubmit={add}>
+        <Field label={t("guardians.link")} htmlFor="guardian-email">
+          <div className="flex flex-wrap gap-3">
+            <input id="guardian-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="off" data-ltr
+              placeholder={t("guardians.placeholder")} className={cx(inputClass, "!w-auto min-w-0 flex-[1_1_180px]")} />
+            <Button type="submit" variant="secondary" disabled={busy || !email}>{t("guardians.add")}</Button>
+          </div>
+        </Field>
+      </Panel>
+    </div>
   );
 }
 
@@ -363,22 +385,30 @@ function TeacherAssessments({ studentId, classroomId }: { studentId: string; cla
   }, [studentId]);
   if (!rows) return <Loading label={t("common.loading")} />;
   return (
-    <section className="rounded-2xl bg-white p-6 ring-1 ring-sand-200">
-      <h2 className="text-lg font-semibold text-sand-800">{t("seq.record.title")}</h2>
-      <p className="mb-4 mt-1 text-[15px] text-sand-500">{t("seq.not_mastery")}</p>
-      {rows.length === 0 ? <p className="text-sm text-sand-500">{t("seq.record.empty")}</p> : (
-        <ul>
-          {rows.map((r) => (
-            <li key={r.sequence_id} className="flex flex-wrap items-center justify-between gap-3 border-t border-sand-200 py-3 text-[15px]">
-              <a href={`/teacher/${r.classroom_id || classroomId}/assessments/${r.sequence_id}`} className="font-semibold text-brand-700 hover:underline" dir="auto">{r.title}</a>
-              <span className="text-sand-600">
-                {fill(t("seq.detail.answers"), { c: r.n_correct, n: r.n_items })}
-                {r.last_answer_at ? ` · ${formatDate(r.last_answer_at, lang)}` : ""}
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
+    <>
+      <Panel className={cx(rows.length > 0 && "!pb-2")}>
+        <PanelTitle sub={rows.length === 0 ? t("seq.record.empty") : undefined}>{t("seq.record.title")}</PanelTitle>
+        {rows.length > 0 && (
+          <ul className="mt-2">
+            {rows.map((r) => {
+              const href = `/teacher/${r.classroom_id || classroomId}/assessments/${r.sequence_id}`;
+              return (
+                <li key={r.sequence_id} className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line py-3 first:border-t-0">
+                  <div className="min-w-0 flex-[1_1_240px]">
+                    <p className="font-semibold text-ink" dir="auto">{r.title}</p>
+                    <p className="text-sm text-ink-muted">
+                      {fill(t("seq.detail.answers"), { c: r.n_correct, n: r.n_items })}
+                      {r.last_answer_at ? ` · ${formatDate(r.last_answer_at, lang)}` : ""}
+                    </p>
+                  </div>
+                  <Link href={href} className={linkClass}>{t("tt.open.results")}</Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </Panel>
+      <FootNote>{t("seq.not_mastery")}</FootNote>
+    </>
   );
 }

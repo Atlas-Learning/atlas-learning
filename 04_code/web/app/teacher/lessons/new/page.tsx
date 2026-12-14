@@ -5,9 +5,10 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { AppShell, useMe } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
 import { useConfirm } from "@/components/ConfirmDialog";
-import { MathText } from "@/components/MathText";
 import { Figure } from "@/components/Figure";
-import { Button, ErrorPanel, PageHeader, buttonClass, cx } from "@/components/ui";
+import { Button, PageHeader, cx } from "@/components/ui";
+import { CheckLine, Field, FormError, Panel, Segmented, Select, StickyBar, dropZoneClass, inputClass, labelClass, linkClass, textareaClass } from "@/components/teacher-tools/kit";
+import { StudentPreview } from "@/components/teacher-tools/StudentPreview";
 import { BackLink } from "@/components/BackLink";
 import { api } from "@/lib/api";
 import { fill, type DictKey } from "@/lib/i18n";
@@ -171,116 +172,89 @@ function Builder() {
   }
 
   const label = (n: GraphNode) => `${gradeLabel(t, n.grade)} · ${lang === "ar" ? n.label_ar : n.label_en}`;
-  const INPUT = "min-h-[44px] w-full rounded-xl bg-white px-4 py-2.5 text-[15px] text-sand-800 ring-1 ring-sand-300 outline-none focus:ring-2 focus:ring-brand-600";
-  const LABEL = "mb-2 block text-[15px] font-semibold text-sand-800";
+  const INPUT = inputClass;
+  const LABEL = labelClass;
   const canSave = !!schoolId && !!competencyId && !blocking && !busy && editLoaded;
+  // retours test 2 : quitter prévient avant d'abandonner un brouillon (dialogue danger, etats.md)
+  const leave = async () => {
+    const dirty = !!(stemEn.trim() || answer.trim() || optionsText.trim() || stemAr.trim());
+    if (dirty && !(await confirm({ body: t("builder.cancel.confirm"), danger: true }))) return;
+    router.push("/teacher/lessons");
+  };
+  // H18 : dire ce qui manque quand « Save » est grisé
+  const missing = !canSave && !busy
+    ? (!competencyId ? t("builder.missing.skill") : !stemEn.trim() ? t("builder.missing.stem")
+      : !answer.trim() ? t("builder.missing.answer") : blocking ? t("builder.missing.checks") : !schoolId ? t("builder.missing.school") : null)
+    : null;
+  const shownChecks = checks.filter((c) => c.key !== "arabic");
 
   return (
     <div>
-      {/* retours test 2 : le lien retour prévient aussi avant d'abandonner un brouillon */}
-      <div className="mb-6"><BackLink onClick={async () => {
-        const dirty = !!(stemEn.trim() || answer.trim() || optionsText.trim() || stemAr.trim());
-        if (dirty && !(await confirm({ body: t("builder.cancel.confirm") }))) return;
-        router.push("/teacher/lessons");
-      }}>{t("library.title")}</BackLink></div>
+      <BackLink onClick={leave}>{t("library.title")}</BackLink>
       <PageHeader title={t(editId ? "builder.title.edit" : "builder.title")} />
-      {error && <div className="mb-6"><ErrorPanel detail={error} /></div>}
+      {error && <FormError className="mb-5">{error}</FormError>}
 
-      <div className="grid gap-8 lg:grid-cols-[1fr_24rem]">
-        <section className="space-y-6 rounded-2xl bg-white p-6 ring-1 ring-sand-200">
-          <div className="grid gap-6 sm:grid-cols-2">
-            <div>
-              {subjects.length > 1 && (
-                <div className="mb-4">
-                  <label htmlFor="b-subject" className={LABEL}>{t("builder.subject")}</label>
-                  <select id="b-subject" value={subject} onChange={(e) => setSubject(e.target.value)} className={INPUT}>
-                    {subjects.map((c) => (
-                      <option key={c} value={c}>{subjectNames[c] ? (lang === "ar" ? subjectNames[c].ar : subjectNames[c].en) : c}</option>
-                    ))}
-                  </select>
-                </div>
-              )}
-              <label htmlFor="b-skill" className={LABEL}>{t("builder.skill")}</label>
-              <select id="b-skill" value={competencyId} onChange={(e) => setCompetencyId(e.target.value)} className={INPUT} disabled={!!editId}>
-                <option value="">{t("builder.skill.pick")}</option>
-                {nodes.map((n) => <option key={n.id} value={n.id}>{label(n)}</option>)}
-              </select>
-              {schools.length > 1 && (
-                <div className="mt-4">
-                  <label htmlFor="b-school" className={LABEL}>{t("builder.school")}</label>
-                  <select id="b-school" value={schoolId} onChange={(e) => setSchoolId(e.target.value)} className={INPUT}>
-                    {schools.map((sc) => <option key={sc.id} value={sc.id}>{sc.name}</option>)}
-                  </select>
-                </div>
-              )}
-            </div>
-            <div>
-              <label htmlFor="b-share" className={LABEL}>{t("builder.share")}</label>
-              <select id="b-share" value={share} onChange={(e) => setShare(e.target.value as "private" | "department" | "organization")} className={INPUT}>
-                {(["private", "department", "organization"] as const).map((v) => <option key={v} value={v}>{t(`builder.share.${v}` as DictKey)}</option>)}
-              </select>
-              <p className="mt-2 text-sm text-sand-500">{t("builder.share.note")}</p>
-            </div>
-          </div>
-
-          <div>
-            <label htmlFor="b-stem" className={LABEL}>{t("builder.stem.en2")}</label>
-            <textarea id="b-stem" value={stemEn} onChange={(e) => setStemEn(e.target.value)} rows={3} dir="ltr" className={INPUT} />
-          </div>
-
-          <div className="grid gap-6 sm:grid-cols-2">
-            <div>
-              <p className={LABEL}>{t("builder.format")}</p>
-              <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("builder.format")}>
-                {FORMATS.map((f) => (
-                  <button key={f} role="radio" aria-checked={format === f} onClick={() => setFormat(f)} disabled={!!editId && format !== f}
-                    className={cx("min-h-[44px] whitespace-nowrap rounded-xl px-4 text-[15px] font-semibold ring-1",
-                      format === f ? "bg-brand-50 text-brand-600 ring-2 ring-brand-600" : "bg-white text-sand-800 ring-sand-300 hover:bg-sand-50")}>
-                    {t(`builder.format.${f}` as DictKey)}
-                  </button>
+      <div className="flex flex-wrap items-start gap-5">
+        <Panel className="flex min-w-0 flex-[1.4_1_420px] flex-col gap-[18px]">
+          {subjects.length > 1 && (
+            <Field label={t("builder.subject")} htmlFor="b-subject">
+              <Select id="b-subject" value={subject} onChange={(e) => setSubject(e.target.value)}>
+                {subjects.map((c) => (
+                  <option key={c} value={c}>{subjectNames[c] ? (lang === "ar" ? subjectNames[c].ar : subjectNames[c].en) : c}</option>
                 ))}
-              </div>
-            </div>
-            <div>
-              <label htmlFor="b-answer" className={LABEL}>{t(format === "NUMERIC" ? "builder.answer.number" : "builder.answer")}</label>
-              <input id="b-answer" value={answer} onChange={(e) => setAnswer(e.target.value)} dir="ltr" className={cx(INPUT, "tabular-nums")} />
-              <ul className="mt-2 space-y-1.5">
-                {checks.filter((c) => c.key !== "arabic").map((c, i) => (
-                  <li key={`${c.key}-${i}`} className={cx("flex items-start gap-2 text-sm font-semibold",
-                    c.status === "ok" ? "text-teal-700" : c.status === "fail" ? "text-gold-700" : "text-sand-500")}>
-                    <span aria-hidden className="mt-0.5">{c.status === "ok" ? "✓" : c.status === "fail" ? "!" : "i"}</span>
-                    {checkText(c, t)}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
-          {format === "MCQ" && (
-            <div>
-              <label htmlFor="b-options" className={LABEL}>{t("builder.options")}</label>
-              <textarea id="b-options" value={optionsText} onChange={(e) => setOptionsText(e.target.value)} rows={4} dir="ltr" className={cx(INPUT, "tabular-nums")} />
-            </div>
+              </Select>
+            </Field>
+          )}
+          <Field label={t("builder.skill")} htmlFor="b-skill">
+            <Select id="b-skill" value={competencyId} onChange={(e) => setCompetencyId(e.target.value)} disabled={!!editId}>
+              <option value="">{t("builder.skill.pick")}</option>
+              {nodes.map((n) => <option key={n.id} value={n.id}>{label(n)}</option>)}
+            </Select>
+          </Field>
+          {schools.length > 1 && (
+            <Field label={t("builder.school")} htmlFor="b-school">
+              <Select id="b-school" value={schoolId} onChange={(e) => setSchoolId(e.target.value)}>
+                {schools.map((sc) => <option key={sc.id} value={sc.id}>{sc.name}</option>)}
+              </Select>
+            </Field>
           )}
 
+          <div className="flex flex-col gap-1.5">
+            <p className={LABEL}>{t("builder.format")}</p>
+            <Segmented label={t("builder.format")} value={format} onChange={setFormat} disabled={(f) => !!editId && format !== f}
+              options={FORMATS.map((f) => ({ key: f, label: t(`builder.format.${f}` as DictKey) }))} />
+          </div>
+
+          <Field label={t("builder.stem.en2")} htmlFor="b-stem">
+            <textarea id="b-stem" value={stemEn} onChange={(e) => setStemEn(e.target.value)} rows={3} dir="ltr" className={textareaClass} />
+          </Field>
+
+          {format === "MCQ" && (
+            <Field label={t("builder.options")} htmlFor="b-options">
+              <textarea id="b-options" value={optionsText} onChange={(e) => setOptionsText(e.target.value)} rows={4} dir="ltr" className={cx(textareaClass, "tabular-nums")} />
+            </Field>
+          )}
+
+          <Field label={t(format === "NUMERIC" ? "builder.answer.number" : "builder.answer")} htmlFor="b-answer">
+            <input id="b-answer" value={answer} onChange={(e) => setAnswer(e.target.value)} dir="ltr" className={cx(INPUT, "tabular-nums")} />
+          </Field>
+
           {/* Phase I : figure de l'énoncé */}
-          <div>
+          <div className="flex flex-col gap-1.5">
             <p className={LABEL}>{t("builder.figure")}</p>
             {figure ? (
-              <div className="space-y-3">
+              <div className="flex flex-col gap-3 rounded-2xl border border-line p-3.5">
                 <Figure figure={figure} className="justify-start" />
-                <label className="block text-sm font-semibold text-sand-800">
-                  {t("builder.figure.alt")}
-                  <input value={figure.alt ?? ""} onChange={(e) => setFigure({ ...figure, alt: e.target.value })} dir="ltr" className={cx(INPUT, "mt-1")} />
-                </label>
-                <label className="block text-sm font-semibold text-sand-800">
-                  {t("builder.figure.alt.ar")}
-                  <input value={figAltAr} onChange={(e) => setFigAltAr(e.target.value)} dir="rtl" className={cx(INPUT, "mt-1")} />
-                </label>
-                <Button variant="text" onClick={() => { setFigure(null); setFigRemoved(true); }}>{t("builder.figure.remove")}</Button>
+                <Field label={t("builder.figure.alt")}>
+                  <input value={figure.alt ?? ""} onChange={(e) => setFigure({ ...figure, alt: e.target.value })} dir="ltr" className={INPUT} />
+                </Field>
+                <Field label={t("builder.figure.alt.ar")}>
+                  <input value={figAltAr} onChange={(e) => setFigAltAr(e.target.value)} dir="rtl" className={INPUT} />
+                </Field>
+                <Button variant="text" className="self-start" onClick={() => { setFigure(null); setFigRemoved(true); }}>{t("builder.figure.remove")}</Button>
               </div>
             ) : (
-              <label className={cx(buttonClass("secondary"), "cursor-pointer", figBusy && "opacity-60")}>
+              <label className={cx(dropZoneClass, "flex min-h-[84px] cursor-pointer items-center justify-center px-4 py-3 text-center font-semibold text-action hover:bg-action-tint", figBusy && "opacity-60")}>
                 {figBusy ? t("common.loading") : t("builder.figure.add")}
                 <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" className="sr-only" disabled={figBusy}
                   onChange={async (e) => {
@@ -300,59 +274,51 @@ function Builder() {
                   }} />
               </label>
             )}
-            {figError && <p className="mt-2 text-sm text-sand-800">{figError}</p>}
-            <p className="mt-2 text-sm text-sand-500">{t("builder.figure.help")}</p>
+            {figError && <FormError>{figError}</FormError>}
+            <p className="text-sm text-ink-muted">{t("builder.figure.help")}</p>
           </div>
 
-          <div>
-            <label htmlFor="b-ar" className={LABEL}>{t("builder.stem.ar2")}</label>
-            <textarea id="b-ar" value={stemAr} onChange={(e) => setStemAr(e.target.value)} rows={3} dir="rtl" className={INPUT} />
-            <p className="mt-2 text-sm text-sand-500">{t(stemAr.trim() ? "builder.check.arabic.provided" : "builder.ar.help")}</p>
-          </div>
+          <Field label={t("builder.stem.ar2")} htmlFor="b-ar" hint={t(stemAr.trim() ? "builder.check.arabic.provided" : "builder.ar.help")}>
+            <textarea id="b-ar" value={stemAr} onChange={(e) => setStemAr(e.target.value)} rows={3} dir="rtl" className={textareaClass} />
+          </Field>
 
-          <div className="border-t border-sand-200 pt-6">
-            <div className="flex flex-wrap items-center gap-4">
-              <Button onClick={save} disabled={!canSave}>{t("builder.save")}</Button>
-              <Button variant="text" onClick={async () => {
-                const dirty = !!(stemEn.trim() || answer.trim() || optionsText.trim() || stemAr.trim());
-                if (dirty && !(await confirm({ body: t("builder.cancel.confirm") }))) return;
-                router.push("/teacher/lessons");
-              }}>{t("builder.cancel")}</Button>
-            </div>
-            {/* H18 : dire ce qui manque quand « Save » est grisé */}
-            {!canSave && !busy && (
-              <p className="mt-3 text-sm text-sand-500">
-                {!competencyId ? t("builder.missing.skill") : !stemEn.trim() ? t("builder.missing.stem")
-                  : !answer.trim() ? t("builder.missing.answer") : blocking ? t("builder.missing.checks") : !schoolId ? t("builder.missing.school") : null}
-              </p>
+          <Field label={t("builder.share")} htmlFor="b-share" hint={t("builder.share.note")}>
+            <Select id="b-share" value={share} onChange={(e) => setShare(e.target.value as "private" | "department" | "organization")}>
+              {(["private", "department", "organization"] as const).map((v) => <option key={v} value={v}>{t(`builder.share.${v}` as DictKey)}</option>)}
+            </Select>
+          </Field>
+        </Panel>
+
+        <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-4 lg:sticky lg:top-[84px]">
+          <p className={LABEL}>{t("builder.preview")}</p>
+          <div dir="ltr">
+            <StudentPreview stem={stemEn || "…"} options={format === "MCQ" ? options : undefined}
+              figure={figure ? <Figure figure={figure} /> : undefined}>
+              {format !== "MCQ" && (
+                <div className="mt-3 flex min-h-[52px] items-center rounded-[14px] border-2 border-hatch bg-surface px-4 text-ink-muted">
+                  {t(format === "NUMERIC" ? "builder.preview.number" : "builder.preview.text")}
+                </div>
+              )}
+            </StudentPreview>
+          </div>
+          <Panel className="!px-5 !py-4">
+            <h2 className="font-semibold text-ink">{t("tt.builder.before")}</h2>
+            {shownChecks.length > 0 && (
+              <ul className="mt-2 flex flex-col gap-2">
+                {shownChecks.map((c, i) => <CheckLine key={`${c.key}-${i}`} status={c.status}>{checkText(c, t)}</CheckLine>)}
+              </ul>
             )}
-            {blocking && checks.length > 0 && <p className="mt-3 text-sm text-gold-700">{t("builder.error.blocking")}</p>}
-            <p className="mt-4 text-[15px] text-sand-500">{t("builder.use.now")} {fill(t("builder.use.later"), { n: minResponses })}</p>
-          </div>
-        </section>
-
-        <aside>
-          <p className="mb-3 text-[15px] font-semibold text-sand-800">{t("builder.preview")}</p>
-          <div className="rounded-2xl bg-white p-6 ring-1 ring-sand-200">
-            <p className="text-lg font-semibold leading-relaxed text-sand-800" dir="ltr">{stemEn ? <MathText text={stemEn} /> : "…"}</p>
-            <Figure figure={figure} className="mt-4" />
-            {format === "MCQ" ? (
-              <div className="mt-4 grid gap-2 sm:grid-cols-2">
-                {options.map((o) => (
-                  <span key={o} className="tabular-nums rounded-xl px-3 py-3 text-center text-[15px] font-semibold text-sand-800 ring-1 ring-sand-300"><MathText text={o} /></span>
-                ))}
-              </div>
-            ) : (
-              <div className="mt-4 min-h-[44px] rounded-xl px-4 py-2.5 text-[15px] text-sand-500 ring-1 ring-sand-300">
-                {t(format === "NUMERIC" ? "builder.preview.number" : "builder.preview.text")}
-              </div>
-            )}
-            <div className="mt-4 flex justify-end">
-              <span className="inline-flex min-h-[44px] items-center rounded-xl bg-sand-100 px-5 text-sm font-semibold text-sand-500">{t("builder.preview.submit")}</span>
-            </div>
-          </div>
+            {missing && <p className="mt-2 text-[15px] text-ink">{missing}</p>}
+            {blocking && checks.length > 0 && <p className="mt-2 text-sm text-ink-muted">{t("builder.error.blocking")}</p>}
+            <p className="mt-2 text-sm text-ink-muted">{t("builder.use.now")} {fill(t("builder.use.later"), { n: minResponses })}</p>
+          </Panel>
         </aside>
       </div>
+
+      <StickyBar>
+        <Button variant="secondary" onClick={leave}>{t("builder.cancel")}</Button>
+        <Button onClick={save} disabled={!canSave}>{t("builder.save")}</Button>
+      </StickyBar>
     </div>
   );
 }

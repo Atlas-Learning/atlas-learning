@@ -2,9 +2,11 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { AppShell } from "@/components/AppShell";
+import { AppShell, useMe, useSuperContext } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
-import { ErrorPanel, Loading, PageHeader, buttonClass } from "@/components/ui";
+import { EmptyState, ErrorPanel, Loading, PageHeader, buttonClass } from "@/components/ui";
+import { FootNote, Panel } from "@/components/teacher-tools/kit";
+import { fill } from "@/lib/i18n";
 import { BackLink } from "@/components/BackLink";
 import { HomeworkRow } from "@/components/HomeworkRow";
 import { api, type HomeworkSummary } from "@/lib/api";
@@ -20,6 +22,9 @@ export default function HomeworkListPage({ params }: { params: { classroomId: st
 
 function HomeworkList({ classroomId }: { classroomId: string }) {
   const { t } = useLang();
+  const me = useMe();
+  const superCtx = useSuperContext();
+  const className = me?.classrooms.find((c) => c.id === classroomId)?.name ?? superCtx?.classroom.name ?? "";
   const [rows, setRows] = useState<HomeworkSummary[] | null>(null);
   const [canAssign, setCanAssign] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -28,19 +33,25 @@ function HomeworkList({ classroomId }: { classroomId: string }) {
   }, [classroomId]);
   if (error) return <ErrorPanel detail={error} />;
   if (!rows) return <Loading label={t("common.loading")} />;
+  const setLink = canAssign ? <Link href={`/teacher/${classroomId}/homework/new`} className={buttonClass("primary")}>{t("hw.set")}</Link> : undefined;
   return (
     <div>
       <BackLink href={`/teacher/${classroomId}/week`}>{t("nav.week")}</BackLink>
       <PageHeader
+        eyebrow={className ? fill(t("shell.class"), { name: className }) : undefined}
         title={t("hw.title")}
-        subtitle={t("hw.subtitle")}
-        actions={canAssign ? <Link href={`/teacher/${classroomId}/homework/new`} className={buttonClass("primary")}>{t("hw.set")}</Link> : undefined}
+        actions={rows.length > 0 ? setLink : undefined}
       />
-      <section className="rounded-2xl bg-white px-6 py-2 ring-1 ring-sand-200">
-        {rows.length === 0 ? <p className="py-6 text-[15px] text-sand-500">{t("hw.none")}</p> : (
-          <ul>{rows.map((hw) => <HomeworkRow key={hw.id} hw={hw} classroomId={classroomId} />)}</ul>
-        )}
-      </section>
+      {rows.length === 0 ? (
+        <EmptyState art="noExercise" title={t("hw.none")} body={t("hw.subtitle")} action={setLink} />
+      ) : (
+        <>
+          <Panel className="!py-1.5">
+            <ul>{rows.map((hw) => <HomeworkRow key={hw.id} hw={hw} classroomId={classroomId} />)}</ul>
+          </Panel>
+          <FootNote>{t("hw.subtitle")}</FootNote>
+        </>
+      )}
     </div>
   );
 }

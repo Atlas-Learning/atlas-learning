@@ -15,10 +15,11 @@ export function suspectText(sig: ItemSuspect, t: (k: "suspect.almost_nobody" | "
 
 export function SuspectNote({ sig, children }: { sig: ItemSuspect; children?: React.ReactNode }) {
   const { t } = useLang();
+  // Bandeau du design system : pastel ambre, texte en encre (jamais de texte coloré sur sa teinte).
   return (
-    <div className="mt-3 rounded-xl bg-gold-50 px-4 py-3 ring-1 ring-gold-200" role="note">
-      <p className="text-sm font-semibold text-gold-700">{t("suspect.title")}</p>
-      <p className="mt-0.5 text-sm text-sand-800">{suspectText(sig, t)}</p>
+    <div className="rounded-2xl bg-progress-tint px-4 py-3 text-ink" role="note">
+      <p className="font-semibold">{t("suspect.title")}</p>
+      <p className="mt-0.5 text-[15px]">{suspectText(sig, t)}</p>
       {children}
     </div>
   );

@@ -6,7 +6,10 @@ import { AppShell } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
 import { BackLink } from "@/components/BackLink";
 import { MathText } from "@/components/MathText";
-import { Button, ErrorPanel, Loading, PageHeader, cx } from "@/components/ui";
+import Link from "next/link";
+import { Button, ErrorPanel, KitArtImage, Loading, PageHeader, buttonClass, cx } from "@/components/ui";
+import { ChoiceCard, Field, FormError, Panel, PanelTitle, StickyBar, inputClass, labelClass, linkClass } from "@/components/teacher-tools/kit";
+import { Icon } from "@/components/ds/Icon";
 import { api } from "@/lib/api";
 import { fill } from "@/lib/i18n";
 import type { GraphNode, SchoolItem, StudentRow } from "@/lib/types";
@@ -21,7 +24,7 @@ export default function NewSequencePage() {
   );
 }
 
-const INPUT = "min-h-[44px] w-full rounded-xl bg-white px-4 py-2.5 text-[15px] text-sand-800 ring-1 ring-sand-300 outline-none focus:ring-2 focus:ring-brand-600";
+const INPUT = inputClass;
 
 function NewSequence() {
   const { t, lang } = useLang();
@@ -88,114 +91,125 @@ function NewSequence() {
   if (!items) return <Loading label={t("common.loading")} />;
   const skill = (x: SchoolItem) => x.competency ? (lang === "ar" ? x.competency.label_ar || x.competency.label_en : x.competency.label_en) : "";
 
+  const pickRow = (id: string, stem: string, detail?: string) => (
+    <li key={id} className="border-t border-line first:border-t-0">
+      <label className={cx("flex min-h-[56px] cursor-pointer items-center gap-3 py-2.5", order.includes(id) && "font-semibold")}>
+        <input type="checkbox" checked={order.includes(id)} onChange={() => toggle(id)} className="h-5 w-5 shrink-0 accent-action" />
+        <span className="min-w-0">
+          <span className="block font-semibold text-ink" dir="ltr"><MathText text={stem} /></span>
+          {detail && <span className="block text-sm font-normal text-ink-muted">{detail}</span>}
+        </span>
+      </label>
+    </li>
+  );
+  const arrow = "grid h-11 w-11 shrink-0 place-items-center rounded-full text-action hover:bg-action-tint disabled:text-hatch disabled:hover:bg-transparent";
+
   return (
-    <div className="max-w-4xl">
+    <div>
       <BackLink href={`/teacher/${classroomId}?tab=assessments`}>{t("seq.title")}</BackLink>
       <PageHeader title={fill(t("seq.new.title"), { c: className })} subtitle={t("seq.not_mastery")} />
 
-      <section className="rounded-2xl bg-white p-6 ring-1 ring-sand-200">
-        <div className="grid gap-4 sm:grid-cols-[1fr_220px]">
-          <label className="block">
-            <span className="mb-1.5 block text-sm font-semibold text-sand-700">{t("seq.field.title")}</span>
-            <input id="seq-title" value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} className={INPUT} />
-          </label>
-          <label className="block">
-            <span className="mb-1.5 block text-sm font-semibold text-sand-700">{t("seq.field.due")}</span>
-            <input type="date" value={due} onChange={(e) => setDue(e.target.value)} className={INPUT} />
-          </label>
-        </div>
-        <label className="mt-4 block">
-          <span className="mb-1.5 block text-sm font-semibold text-sand-700">{t("seq.field.note")}</span>
-          <input value={note} maxLength={280} onChange={(e) => setNote(e.target.value)} className={INPUT} />
-        </label>
-        <fieldset className="mt-5">
-          <legend className="mb-2 text-sm font-semibold text-sand-700">{t("seq.field.who")}</legend>
-          <div className="flex flex-wrap gap-5">
-            {(["all", "some"] as const).map((w) => (
-              <label key={w} className="flex items-center gap-2 text-[15px] text-sand-800">
-                <input type="radio" name="who" checked={who === w} onChange={() => setWho(w)} className="accent-brand-700" />
-                {t(w === "all" ? "seq.who.all" : "seq.who.some")}
-              </label>
-            ))}
-          </div>
-          {who === "some" && (
-            <div className="mt-3 grid gap-2 sm:grid-cols-3">
-              {students.map((st) => (
-                <label key={st.student_id} className="flex items-center gap-2 text-sm text-sand-800">
-                  <input type="checkbox" checked={picked.has(st.student_id)} className="accent-brand-700"
-                    onChange={() => setPicked((p) => { const n = new Set(p); if (n.has(st.student_id)) n.delete(st.student_id); else n.add(st.student_id); return n; })} />
-                  <bdi>{st.display_name}</bdi>
-                </label>
-              ))}
+      <div className="flex flex-wrap items-start gap-5">
+        <div className="flex min-w-0 flex-[1_1_360px] flex-col gap-5">
+          <Panel className={cx(items.length > 0 && "!pb-2")}>
+            <PanelTitle sub={items.length > 0 ? t("seq.pick.help") : undefined}>{t("seq.mine")}</PanelTitle>
+            {items.length === 0 ? (
+              <div className="flex flex-col items-center gap-2 pt-2 text-center">
+                <KitArtImage art="noExercise" className="!h-[120px] !w-[120px]" />
+                <p className="text-ink-muted">{t("seq.pick.empty")}</p>
+                <Link href="/teacher/lessons/new" className={linkClass}>{t("library.new")}</Link>
+              </div>
+            ) : (
+              <ul className="mt-3 max-h-[26rem] overflow-auto border-t border-line pe-1">
+                {items.map((x) => pickRow(x.id, x.content_en.stem, skill(x)))}
+              </ul>
+            )}
+          </Panel>
+          <Panel className={cx(bank && bank.length > 0 && "!pb-2")}>
+            <PanelTitle sub={t("seq.bank.help")}>{t("seq.bank")}</PanelTitle>
+            <div className="relative mt-3">
+              <select id="seq-bank-skill" aria-label={t("seq.bank.skill")} value={bankSkill} onChange={(e) => setBankSkill(e.target.value)} className={cx(INPUT, "appearance-none pe-10")}>
+                <option value="">{t("seq.bank.skill")}</option>
+                {nodes.map((n) => <option key={n.id} value={n.id}>{`G${n.grade} · ${lang === "ar" ? n.label_ar || n.label_en : n.label_en}`}</option>)}
+              </select>
+              <Icon name="chevron-down" size={16} className="pointer-events-none absolute end-3.5 top-4 text-ink-muted" />
             </div>
-          )}
-        </fieldset>
-      </section>
+            {bank && bank.length === 0 && (
+              <div className="flex flex-col items-center gap-1 pt-3 text-center">
+                <KitArtImage art="noResults" className="!h-[120px] !w-[120px]" />
+                <p className="text-ink-muted">{t("seq.bank.empty")}</p>
+              </div>
+            )}
+            {bank && bank.length > 0 && (
+              <ul id="seq-bank" className="mt-3 max-h-[20rem] overflow-auto border-t border-line pe-1">
+                {bank.map((x) => pickRow(x.id, x.stem))}
+              </ul>
+            )}
+          </Panel>
+        </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <section>
-          <h2 className="text-lg font-semibold text-sand-800">{t("seq.pick")}</h2>
-          <p className="mt-1 text-sm text-sand-500">{t("seq.pick.help")}</p>
-          <h3 className="mt-4 text-[15px] font-semibold text-sand-700">{t("seq.mine")}</h3>
-          {items.length === 0 ? <p className="mt-4 text-sm text-sand-600">{t("seq.pick.empty")}</p> : (
-            <ul className="mt-3 max-h-[28rem] overflow-auto rounded-2xl bg-white px-4 ring-1 ring-sand-200">
-              {items.map((x) => (
-                <li key={x.id} className="border-b border-sand-100 py-3 last:border-0">
-                  <label className="flex items-start gap-3">
-                    <input type="checkbox" checked={order.includes(x.id)} onChange={() => toggle(x.id)} className="mt-1 h-5 w-5 accent-brand-700" />
-                    <span className="min-w-0">
-                      <span className="block font-medium text-sand-800" dir="ltr"><MathText text={x.content_en.stem} /></span>
-                      <span className="block text-xs text-sand-500">{skill(x)}</span>
-                    </span>
-                  </label>
+        <Panel className="flex min-w-0 flex-[1.15_1_380px] flex-col gap-[18px]">
+          <PanelTitle>{t("seq.pick")} · {order.length}</PanelTitle>
+          <Field label={t("seq.field.title")}>
+            <input id="seq-title" value={title} maxLength={120} dir="auto" onChange={(e) => setTitle(e.target.value)} className={INPUT} />
+          </Field>
+          {order.length > 0 && (
+            <ol className="border-y border-line">
+              {order.map((id, i) => (
+                <li key={id} className="flex items-center gap-2 border-t border-line py-2 first:border-t-0">
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[10px] bg-action-tint font-display text-[15px] font-semibold tabular-nums text-ink">{i + 1}</span>
+                  <span className="min-w-0 flex-1 ps-1">
+                    <span className="block truncate font-semibold text-ink" dir="ltr"><MathText text={byId.get(id)?.content_en.stem ?? bankStems[id] ?? ""} /></span>
+                    <span className="block truncate text-sm text-ink-muted">{byId.has(id) ? skill(byId.get(id) as SchoolItem) : t("seq.atlas")}</span>
+                  </span>
+                  <button type="button" aria-label={t("seq.up")} disabled={i === 0} onClick={() => move(i, -1)} className={arrow}>
+                    <Icon name="chevron-down" size={18} className="rotate-180" />
+                  </button>
+                  <button type="button" aria-label={t("seq.down")} disabled={i === order.length - 1} onClick={() => move(i, 1)} className={arrow}>
+                    <Icon name="chevron-down" size={18} />
+                  </button>
+                  <button type="button" aria-label={t("seq.remove")} onClick={() => toggle(id)} className={arrow}>
+                    <Icon name="close" size={18} />
+                  </button>
                 </li>
               ))}
-            </ul>
+            </ol>
           )}
-          <h3 className="mt-6 text-[15px] font-semibold text-sand-700">{t("seq.bank")}</h3>
-          <p className="mt-1 text-sm text-sand-500">{t("seq.bank.help")}</p>
-          <select id="seq-bank-skill" value={bankSkill} onChange={(e) => setBankSkill(e.target.value)} className={cx(INPUT, "mt-2")}>
-            <option value="">{t("seq.bank.skill")}</option>
-            {nodes.map((n) => <option key={n.id} value={n.id}>{`G${n.grade} · ${lang === "ar" ? n.label_ar || n.label_en : n.label_en}`}</option>)}
-          </select>
-          {bank && bank.length === 0 && <p className="mt-2 text-sm text-sand-500">{t("seq.bank.empty")}</p>}
-          {bank && bank.length > 0 && (
-            <ul id="seq-bank" className="mt-3 max-h-[20rem] overflow-auto rounded-2xl bg-white px-4 ring-1 ring-sand-200">
-              {bank.map((x) => (
-                <li key={x.id} className="border-b border-sand-100 py-3 last:border-0">
-                  <label className="flex items-start gap-3">
-                    <input type="checkbox" checked={order.includes(x.id)} onChange={() => toggle(x.id)} className="mt-1 h-5 w-5 accent-brand-700" />
-                    <span className="font-medium text-sand-800" dir="ltr"><MathText text={x.stem} /></span>
-                  </label>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-        <section>
-          <h2 className="text-lg font-semibold text-sand-800">{t("seq.order")} · {order.length}</h2>
-          <ol className="mt-3 space-y-2">
-            {order.map((id, i) => (
-              <li key={id} className="flex items-center gap-3 rounded-xl bg-white px-4 py-3 ring-1 ring-sand-200">
-                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand-50 text-sm font-semibold text-brand-700">{i + 1}</span>
-                <span className="min-w-0 flex-1 truncate text-sm text-sand-800" dir="ltr"><MathText text={byId.get(id)?.content_en.stem ?? bankStems[id] ?? ""} /></span>
-                {!byId.has(id) && <span className="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-semibold text-brand-700">{t("seq.atlas")}</span>}
-                <button type="button" aria-label={t("seq.up")} disabled={i === 0} onClick={() => move(i, -1)}
-                  className={cx("rounded-lg px-2 py-1 text-sand-600 hover:bg-sand-100", i === 0 && "opacity-30")}>↑</button>
-                <button type="button" aria-label={t("seq.down")} disabled={i === order.length - 1} onClick={() => move(i, 1)}
-                  className={cx("rounded-lg px-2 py-1 text-sand-600 hover:bg-sand-100", i === order.length - 1 && "opacity-30")}>↓</button>
-                <button type="button" onClick={() => toggle(id)} className="text-sm font-semibold text-sand-600 hover:underline">{t("seq.remove")}</button>
-              </li>
+          <div className="flex flex-wrap gap-4">
+            <Field label={t("seq.field.due")} className="flex-[1_1_180px]">
+              <input type="date" value={due} onChange={(e) => setDue(e.target.value)} className={INPUT} />
+            </Field>
+          </div>
+          <Field label={t("seq.field.note")}>
+            <input value={note} maxLength={280} dir="auto" onChange={(e) => setNote(e.target.value)} className={INPUT} />
+          </Field>
+          <fieldset className="flex flex-col gap-2">
+            <legend className={cx(labelClass, "pb-2")}>{t("seq.field.who")}</legend>
+            {(["all", "some"] as const).map((w) => (
+              <ChoiceCard key={w} name="who" checked={who === w} onChange={() => setWho(w)} title={t(w === "all" ? "seq.who.all" : "seq.who.some")}
+                sub={w === "some" && who === "some" ? fill(t("tt.picked"), { n: picked.size }) : undefined} />
             ))}
-          </ol>
-        </section>
+            {who === "some" && (
+              <div className="mt-1 grid gap-2 sm:grid-cols-2">
+                {students.map((st) => (
+                  <label key={st.student_id} className={cx("flex min-h-[44px] cursor-pointer items-center gap-3 rounded-[12px] border px-3 text-[15px] text-ink",
+                    picked.has(st.student_id) ? "border-action bg-action-tint font-semibold" : "border-line bg-surface hover:border-brand-200")}>
+                    <input type="checkbox" checked={picked.has(st.student_id)} className="h-[18px] w-[18px] accent-action"
+                      onChange={() => setPicked((p) => { const n = new Set(p); if (n.has(st.student_id)) n.delete(st.student_id); else n.add(st.student_id); return n; })} />
+                    <bdi>{st.display_name}</bdi>
+                  </label>
+                ))}
+              </div>
+            )}
+          </fieldset>
+          {error && <FormError>{error}</FormError>}
+        </Panel>
       </div>
 
-      {error && <div className="mt-4"><ErrorPanel detail={error} /></div>}
-      <div className="mt-6 flex flex-wrap items-center gap-4">
+      <StickyBar note={missing ?? undefined}>
+        <Link href={`/teacher/${classroomId}?tab=assessments`} className={buttonClass("secondary")}>{t("common.cancel")}</Link>
         <Button onClick={submit} disabled={busy || !!missing}>{t("seq.create")}</Button>
-        {missing && <span className="text-sm text-sand-500">{missing}</span>}
-      </div>
+      </StickyBar>
     </div>
   );
 }

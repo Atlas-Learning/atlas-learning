@@ -7,6 +7,7 @@ import { useLang } from "@/components/LanguageProvider";
 
 import { EmptyState, ErrorPanel, Loading, PageHeader, buttonClass } from "@/components/ui";
 import { SchoolItemRow } from "@/components/SchoolItemRow";
+import { Banner, HeaderActions } from "@/components/teacher-tools/kit";
 import { api } from "@/lib/api";
 import { fill } from "@/lib/i18n";
 import type { SchoolItem } from "@/lib/types";
@@ -41,28 +42,30 @@ function Library() {
 
   if (error) return <ErrorPanel detail={error} />;
   if (!items) return <Loading label={t("common.loading")} />;
+  const nSuspect = items.filter((x) => x.mine && x.suspect).length;
+  const schoolName = me?.schools?.[0]?.name;
   return (
     <div>
       <PageHeader
+        guide="tools"
+        eyebrow={schoolName}
         title={t("library.title")}
         subtitle={t("library.subtitle2")}
         actions={
-          <div className="flex flex-wrap gap-3">
+          <HeaderActions>
             {aiOn && <Link href="/teacher/assistant" className={buttonClass("secondary")}>{t("library.assistant")}</Link>}
             <Link href="/teacher/imports" className={buttonClass("secondary")}>{aiOn ? t("library.import") : t("library.import.file")}</Link>
             <Link href="/teacher/lessons/new" className={buttonClass("primary")}>{t("library.new")}</Link>
-          </div>
+          </HeaderActions>
         }
       />
-      {items.some((x) => x.mine && x.suspect) && (
-        <div className="mb-4 rounded-2xl bg-gold-50 px-5 py-4 text-[15px] font-semibold text-sand-800 ring-1 ring-gold-200" role="status">
-          {fill(t("suspect.banner"), { n: items.filter((x) => x.mine && x.suspect).length })}
-        </div>
+      {nSuspect > 0 && (
+        <Banner tone="amber" className="mb-5">{fill(t("suspect.banner"), { n: nSuspect })}</Banner>
       )}
       {items.length === 0 ? (
         <EmptyState art="noExercise" title={t("library.title")} body={t("library.empty")} />
       ) : (
-        <ul className="rounded-2xl bg-white px-6 ring-1 ring-sand-200">
+        <ul className="grid items-stretch gap-4 md:grid-cols-2">
           {items.map((it) => <SchoolItemRow key={it.id} it={it} onRemoved={load} onChanged={load} />)}
         </ul>
       )}

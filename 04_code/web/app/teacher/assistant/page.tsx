@@ -5,7 +5,9 @@ import Link from "next/link";
 import { AppShell, useMe } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
 import { BackLink } from "@/components/BackLink";
-import { Button, ErrorPanel, PageHeader, buttonClass, cx } from "@/components/ui";
+import { Button, EmptyState, PageHeader, buttonClass, cx } from "@/components/ui";
+import { Banner, Dialog, Field, FormColumn, FormError, Panel, Select, dropZoneClass, textareaClass } from "@/components/teacher-tools/kit";
+import { Icon } from "@/components/ds/Icon";
 import { api } from "@/lib/api";
 import { fill, type DictKey } from "@/lib/i18n";
 import type { AssistantThread, DocImportCaps } from "@/lib/types";
@@ -21,7 +23,6 @@ export default function AssistantPage() {
   );
 }
 
-const INPUT = "min-h-[44px] w-full rounded-xl bg-white px-4 py-2.5 text-[15px] text-sand-800 ring-1 ring-sand-300 outline-none focus:ring-2 focus:ring-brand-600";
 
 type SpeechRec = { lang: string; continuous: boolean; interimResults: boolean; start: () => void; stop: () => void;
   onresult: ((e: { resultIndex: number; results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }> }) => void) | null;
@@ -109,90 +110,121 @@ function Assistant() {
 
   const aiOff = caps && !caps.ai;
   const atLimit = !!thread && thread.n_turns >= thread.max_turns;
+  const messages = thread?.messages ?? [];
+  const tool = (extra?: string | false) => cx(buttonClass("secondary", undefined, "sm"), extra);
   return (
-    <div className="max-w-3xl">
+    <FormColumn className="!max-w-[760px]">
       <BackLink href="/teacher/lessons">{t("nav.exercises")}</BackLink>
-      <PageHeader title={t("asst.title")} subtitle={t("asst.subtitle")}
+      <PageHeader guide="hello" title={t("asst.title")} subtitle={t("asst.subtitle")}
         actions={thread ? <Button variant="secondary" onClick={() => { setThread(null); window.history.replaceState(null, "", "/teacher/assistant"); }}>{t("asst.new")}</Button> : undefined} />
 
       {!thread && classes.length > 1 && (
-        <label className="mb-4 block max-w-xs">
-          <span className="mb-1.5 block text-sm font-semibold text-sand-700">{t("asst.class")}</span>
-          <select id="asst-class" value={classId} onChange={(e) => setClassId(e.target.value)} className={INPUT}>
+        <Field label={t("asst.class")} className="mb-5 max-w-xs">
+          <Select id="asst-class" value={classId} onChange={(e) => setClassId(e.target.value)}>
             {classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
-        </label>
+          </Select>
+        </Field>
       )}
       {aiOff && (
-        <p className="mb-4 rounded-xl bg-sand-100 px-4 py-3 text-sm text-sand-700">{t(`import.ai.off.${caps!.ai_reason ?? "no_key"}` as DictKey)}</p>
+        <EmptyState art="denied" className="mb-5" title={t("tt.asst.off.title")} body={t(`import.ai.off.${caps!.ai_reason ?? "no_key"}` as DictKey)} />
       )}
 
-      <section aria-live="polite" className="space-y-3">
-        {(thread?.messages ?? []).length === 0 && <p className="text-sm text-sand-500">{t("asst.empty")}</p>}
-        {(thread?.messages ?? []).map((m, i) => (
-          <div key={i} className={cx("max-w-[85%] rounded-2xl px-4 py-3 text-[15px]",
-            m.role === "teacher" ? "ms-auto bg-brand-50 text-sand-800" : "bg-white text-sand-800 ring-1 ring-sand-200")}>
-            <p className="mb-1 text-xs font-semibold text-sand-500">
+      <section aria-live="polite" className="flex flex-col gap-3.5">
+        {messages.length === 0 && !aiOff && (
+          <Panel>
+            <p className="text-ink-muted">{t("asst.empty")}</p>
+            <p className="mt-3 font-semibold text-ink">{t("tt.asst.examples")}</p>
+            <ul className="mt-2 flex flex-col gap-2">
+              {(["tt.asst.example.1", "tt.asst.example.2", "tt.asst.example.3"] as const).map((k) => (
+                <li key={k}>
+                  <button type="button" onClick={() => setText(t(k))}
+                    className="flex min-h-[48px] w-full items-center gap-3 rounded-[14px] border-2 border-line bg-surface px-3.5 py-2 text-start text-ink hover:border-brand-200">
+                    <Icon name="message" size={18} className="text-action" />
+                    <span className="min-w-0">{t(k)}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </Panel>
+        )}
+        {messages.map((m, i) => (
+          <div key={i} className={cx("max-w-[85%] rounded-[20px] border px-[18px] py-3.5 text-ink",
+            m.role === "teacher" ? "ms-auto border-brand-200 bg-action-tint" : "border-line bg-surface")}>
+            <p className="mb-1 text-sm font-semibold text-ink-muted">
               {m.role === "teacher" ? t("asst.you") : t("asst.bot")}
               {m.via && m.via !== "typed" ? ` · ${t(`asst.via.${m.via}` as DictKey)}` : ""}
-              {m.attachment ? ` · ${m.attachment}` : ""}
+              {m.attachment ? <> · <bdi>{m.attachment}</bdi></> : ""}
               {m.handwriting && m.text ? ` · ${t("asst.handwrite.attached")}` : ""}
             </p>
             <p className="whitespace-pre-wrap" dir="auto">{m.text || (m.handwriting ? t("asst.handwrite.attached") : "")}</p>
           </div>
         ))}
-        {busy && <p className="text-sm text-sand-500" role="status">{t("asst.thinking")}</p>}
+        {busy && (
+          <div role="status" className="max-w-[85%] self-start rounded-[20px] border border-line bg-surface px-[18px] py-3.5">
+            <p className="mb-1 text-sm font-semibold text-ink-muted">{t("asst.bot")}</p>
+            <p className="text-ink-muted">{t("asst.thinking")}</p>
+          </div>
+        )}
       </section>
 
       {thread?.draft && thread.draft.status === "ready" && (
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white px-5 py-4 ring-1 ring-sand-200">
-          <div>
-            <p className="font-semibold text-sand-800">{fill(t("asst.draft"), { n: thread.draft.summary.total })}</p>
-            <p className="text-sm text-sand-500">{t("asst.draft.note")}</p>
+        <Panel className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3">
+          <div className="min-w-0 flex-[1_1_260px]">
+            <p className="font-display text-[17px] font-semibold text-ink">{fill(t("asst.draft"), { n: thread.draft.summary.total })}</p>
+            <p className="text-sm text-ink-muted">{t("asst.draft.note")}</p>
           </div>
-          <Link href={`/teacher/imports/${thread.draft.id}`} className={buttonClass("primary")}>{t("asst.draft.review")}</Link>
-        </div>
+          <Link href={`/teacher/imports/${thread.draft.id}`} className={buttonClass("secondary")}>{t("asst.draft.review")}</Link>
+        </Panel>
       )}
 
-      {error && <div className="mt-4"><ErrorPanel detail={error} /></div>}
-      {atLimit ? <p className="mt-5 text-sm text-sand-600">{t("asst.limit")}</p> : (
-        <div className="mt-5 rounded-2xl bg-white p-4 ring-1 ring-sand-200">
-          <textarea id="asst-input" rows={3} value={text} dir="auto" placeholder={t("asst.placeholder")}
+      {error && <FormError className="mt-4">{error}</FormError>}
+      {atLimit ? <Banner tone="amber" className="mt-5">{t("asst.limit")}</Banner> : (
+        <>
+        {canDictate && !aiOff && <p className="mt-5 text-sm text-ink-muted">{t("asst.dictate.note")}</p>}
+        <div className={cx("z-10 mt-3 pb-4 pt-3 [border-image:linear-gradient(var(--line)_1px,var(--surface)_1px)_fill_0/0/0_100vmax]", !aiOff && "sticky bottom-0")}>
+          <textarea id="asst-input" rows={2} value={text} dir="auto" placeholder={t("asst.placeholder")} aria-label={t("asst.title")}
             onChange={(e) => { setText(e.target.value); if (via === "dictated" && !listening) setVia("dictated"); }}
-            className={cx(INPUT, "resize-y")} disabled={!!aiOff} />
-          <div className="mt-3 flex flex-wrap items-center gap-2">
+            className={cx(textareaClass, "resize-y !rounded-[20px]")} disabled={!!aiOff} />
+          {(file || hand) && (
+            <div className="mt-2 flex flex-wrap gap-2">
+              {file && <Chip onRemove={() => setFile(null)} label={file.name} remove={t("asst.remove")} />}
+              {hand && <Chip onRemove={() => setHand(null)} label={t("asst.handwrite.attached")} remove={t("asst.remove")} />}
+            </div>
+          )}
+          <div className="mt-2.5 flex flex-wrap items-center gap-2.5">
             {canDictate && (
               <button type="button" onClick={toggleDictation} disabled={!!aiOff} aria-pressed={listening}
-                className={cx(buttonClass("secondary"), listening && "ring-2 ring-brand-600")}>
+                className={tool(listening && "!bg-action-tint")}>
+                {listening && <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-progress at-blink" />}
                 {listening ? t("asst.dictate.stop") : t("asst.dictate")}
               </button>
             )}
-            <button type="button" onClick={() => setHandOpen(true)} disabled={!!aiOff} className={buttonClass("secondary")}>{t("asst.handwrite")}</button>
-            <label className={cx(buttonClass("secondary"), "cursor-pointer", aiOff && "pointer-events-none opacity-50")}>
-              {t("asst.attach")}
-              <input type="file" className="sr-only" accept=".png,.jpg,.jpeg,.webp,.pdf,.docx,.txt,.md"
+            <button type="button" onClick={() => setHandOpen(true)} disabled={!!aiOff} className={tool()}>
+              <Icon name="pencil" size={16} />{t("asst.handwrite")}
+            </button>
+            <label className={tool(aiOff ? "pointer-events-none" : "cursor-pointer")} aria-disabled={aiOff ? true : undefined}>
+              <Icon name="link" size={16} />{t("asst.attach")}
+              <input type="file" className="sr-only" accept=".png,.jpg,.jpeg,.webp,.pdf,.docx,.txt,.md" disabled={!!aiOff}
                 onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
             </label>
             <span className="ms-auto" />
             <Button onClick={send} disabled={busy || !!aiOff || (!text.trim() && !hand && !file)}>{t("asst.send")}</Button>
           </div>
-          <div className="mt-2 flex flex-wrap gap-2 text-sm">
-            {file && <Chip onRemove={() => setFile(null)} label={file.name} remove={t("asst.remove")} />}
-            {hand && <Chip onRemove={() => setHand(null)} label={t("asst.handwrite.attached")} remove={t("asst.remove")} />}
-          </div>
-          {canDictate && <p className="mt-2 text-xs text-sand-500">{t("asst.dictate.note")}</p>}
         </div>
+        </>
       )}
       {handOpen && <HandPad onCancel={() => setHandOpen(false)} onUse={(png) => { setHand(png); setHandOpen(false); }} />}
-    </div>
+    </FormColumn>
   );
 }
 
 function Chip({ label, onRemove, remove }: { label: string; onRemove: () => void; remove: string }) {
   return (
-    <span className="inline-flex items-center gap-2 rounded-full bg-sand-100 px-3 py-1 text-sand-700">
-      <bdi>{label}</bdi>
-      <button type="button" onClick={onRemove} className="font-semibold text-brand-700 hover:underline">{remove}</button>
+    <span className="inline-flex min-h-[40px] items-center gap-1 rounded-full bg-action-tint py-1 pe-1.5 ps-3.5 font-medium text-ink">
+      <bdi className="max-w-[220px] truncate">{label}</bdi>
+      <button type="button" onClick={onRemove} aria-label={`${remove} ${label}`} className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-action hover:bg-surface">
+        <Icon name="close" size={14} />
+      </button>
     </span>
   );
 }
@@ -209,28 +241,23 @@ function HandPad({ onCancel, onUse }: { onCancel: () => void; onUse: (pngBase64:
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, c.width, c.height);
     ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.strokeStyle = "#1b1a17";
-    const onKey = (ev: KeyboardEvent) => { if (ev.key === "Escape") onCancel(); };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onCancel]);
+  }, []);
   const pos = (e: React.PointerEvent) => {
     const r = ref.current!.getBoundingClientRect();
     return [(e.clientX - r.left) * (ref.current!.width / r.width), (e.clientY - r.top) * (ref.current!.height / r.height)];
   };
+  const clear = () => { const c = ref.current!; const x = c.getContext("2d")!; x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); setDirty(false); };
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-sand-900/40 p-4" role="dialog" aria-modal="true" aria-label={t("asst.handwrite")}>
-      <div className="w-full max-w-2xl rounded-2xl bg-white p-5">
-        <p className="mb-3 text-sm text-sand-600">{t("asst.handwrite.help")}</p>
-        <canvas ref={ref} width={900} height={420} dir="ltr" className="w-full touch-none rounded-xl ring-1 ring-sand-300"
-          onPointerDown={(e) => { drawing.current = true; const [x, y] = pos(e); const c = ref.current!.getContext("2d")!; c.beginPath(); c.moveTo(x, y); (e.target as Element).setPointerCapture?.(e.pointerId); }}
-          onPointerMove={(e) => { if (!drawing.current) return; const [x, y] = pos(e); const c = ref.current!.getContext("2d")!; c.lineTo(x, y); c.stroke(); setDirty(true); }}
-          onPointerUp={() => { drawing.current = false; }} />
-        <div className="mt-4 flex flex-wrap gap-3">
-          <Button disabled={!dirty} onClick={() => onUse(ref.current!.toDataURL("image/png").split(",")[1])}>{t("asst.handwrite.use")}</Button>
-          <Button variant="secondary" onClick={() => { const c = ref.current!; const x = c.getContext("2d")!; x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); setDirty(false); }}>{t("asst.handwrite.clear")}</Button>
-          <Button variant="secondary" onClick={onCancel}>{t("import.figure.cancel")}</Button>
-        </div>
-      </div>
-    </div>
+    <Dialog wide title={t("asst.handwrite")} sub={t("asst.handwrite.help")} labelledBy="hand-title" onClose={onCancel}
+      footer={<>
+        <Button variant="text" disabled={!dirty} onClick={clear}>{t("asst.handwrite.clear")}</Button>
+        <Button variant="secondary" onClick={onCancel}>{t("import.figure.cancel")}</Button>
+        <Button disabled={!dirty} onClick={() => onUse(ref.current!.toDataURL("image/png").split(",")[1])}>{t("asst.handwrite.use")}</Button>
+      </>}>
+      <canvas ref={ref} width={900} height={420} dir="ltr" className={cx(dropZoneClass, "w-full touch-none")}
+        onPointerDown={(e) => { drawing.current = true; const [x, y] = pos(e); const c = ref.current!.getContext("2d")!; c.beginPath(); c.moveTo(x, y); (e.target as Element).setPointerCapture?.(e.pointerId); }}
+        onPointerMove={(e) => { if (!drawing.current) return; const [x, y] = pos(e); const c = ref.current!.getContext("2d")!; c.lineTo(x, y); c.stroke(); setDirty(true); }}
+        onPointerUp={() => { drawing.current = false; }} />
+    </Dialog>
   );
 }

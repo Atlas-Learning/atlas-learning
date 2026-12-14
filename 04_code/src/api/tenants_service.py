@@ -19,10 +19,11 @@ from src.api import activity
 from src.api import it_service
 from src.api import leadership_service as lead
 from src.api.views_service import school_framework
-from src.models.base import CheckInStatus, ensure_utc, utcnow
+from src.licensing.plans import INDIVIDUAL, is_individual
+from src.models.base import CheckInStatus, Role, ensure_utc, utcnow
 from src.models.checkin import CheckIn
 from src.models.measurement import School, Student
-from src.models.org import Classroom, Organization
+from src.models.org import AppUser, Classroom, Membership, Organization
 
 STAGES = ("demo", "onboarding", "pilot", "licensed")
 CRITERION_STATUSES = ("not_started", "on_track", "at_risk", "met")
@@ -51,11 +52,36 @@ def _usage(s: Session, school_ids: List[uuid.UUID], now: datetime) -> dict:
             "teachers": users["teachers"], "students": users["students"]}
 
 
+PUBLIC_MAIL = frozenset({"gmail.com", "googlemail.com", "outlook.com", "hotmail.com", "live.com", "yahoo.com",
+                         "icloud.com", "me.com", "proton.me", "protonmail.com", "aol.com", "msn.com"})
+
+
+def individuals_summary(s: Session, *, top: int = 20) -> dict:
+    """K2 : enseignants individuels (offre Atlas One). Plusieurs inscrits d'un même domaine d'école
+    sont un signal commercial : on les compte par domaine, hors messageries publiques. Aucun
+    résultat d'élève, aucun détail par personne."""
+    emails = [e for (e,) in s.execute(
+        select(AppUser.email).join(Membership, Membership.user_id == AppUser.id)
+        .join(School, School.id == Membership.school_id)
+        .join(Organization, Organization.id == School.organization_id)
+        .where(Membership.role == Role.TEACHER, Organization.org_type == INDIVIDUAL,
+               Organization.deleted_at.is_(None), AppUser.deleted_at.is_(None))).all()]
+    by_domain: dict = {}
+    for e in emails:
+        d = e.rsplit("@", 1)[-1].lower()
+        if d not in PUBLIC_MAIL:
+            by_domain[d] = by_domain.get(d, 0) + 1
+    ranked = sorted(((d, n) for d, n in by_domain.items() if n >= 2), key=lambda x: (-x[1], x[0]))[:top]
+    return {"teachers": len(emails), "by_domain": [{"domain": d, "teachers": n} for d, n in ranked]}
+
+
 def tenant_rows(s: Session, *, now: Optional[datetime] = None) -> List[dict]:
     now = ensure_utc(now) or utcnow()
     rows = []
     for org in s.execute(select(Organization).where(Organization.deleted_at.is_(None))
                          .order_by(Organization.name)).scalars():
+        if is_individual(org):          # K2 : les espaces personnels ne sont pas des écoles en pilote
+            continue
         schools = list(s.execute(select(School).where(School.organization_id == org.id, School.deleted_at.is_(None))
                                  .order_by(School.name)).scalars())
         sids = [sc.id for sc in schools]

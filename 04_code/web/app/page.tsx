@@ -10,6 +10,7 @@ import type { Me } from "@/lib/types";
 function landingFor(me: Me): string {
   const r = new Set(me.roles);
   if (r.has("super_admin")) return "/super"; // F2 : le super admin choisit matière → école → classe
+  if (me.individual && me.needs_setup) return "/welcome";   // K2 : l'enseignant individuel installe sa classe
   if (r.has("teacher") && me.classrooms[0]) return `/teacher/${me.classrooms[0].id}/week`;
   if ((r.has("ped_admin") || r.has("super_admin")) && me.schools[0]) return `/admin/${me.schools[0].id}`;
   if (r.has("dept_lead") && me.department_scopes[0]) return `/department/${me.department_scopes[0].school_id}`;

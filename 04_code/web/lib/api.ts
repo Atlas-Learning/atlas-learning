@@ -2,6 +2,7 @@ import { translate, type DictKey } from "@/lib/i18n";
 // Client API minimal. Le token Bearer est stocké en localStorage (démo MVP).
 // Toutes les requêtes passent par /api/* (proxy Next → FastAPI), donc same-origin.
 
+import type { Plan } from "@/lib/types";
 import type { AssistantThread, DocImport, DocImportCaps, DocImportExercise, MySequence, SequenceDetail, SequenceQuestion, SequenceSummary, StudentSequenceRecord } from "@/lib/types";
 import type {
   ArCoverage,
@@ -265,6 +266,14 @@ export interface Guardian {
 export const api = {
   // Providers SSO activés côté serveur (pour afficher les bons boutons).
   authProviders: () => request<{ providers: string[]; dev_login?: boolean }>("/auth/providers"),
+  // K2 : inscription libre d'un enseignant individuel.
+  signupConfig: () => request<SignupConfig>("/signup/config"),
+  devSignup: (body: { email: string; first_name?: string; lang?: string; accepted_version: string }) =>
+    request<{ token: string; sid?: string; user_id: string }>("/dev/signup", { method: "POST", body: JSON.stringify(body) }),
+  signupOptions: (grade: number) =>
+    request<{ grade: number; subjects: { code: string; name_en: string; name_ar: string; measurable: boolean }[] }>(`/signup/options?grade=${grade}`),
+  meSetup: (body: { country: string | null; grade: number; subjects: string[]; name: string; lang: string }) =>
+    request<{ classrooms: { id: string; name: string; grade: number; subject: string }[] }>("/me/setup", { method: "POST", body: JSON.stringify(body) }),
   // Démo uniquement (simulateur SSO ouvert) : comptes groupés par persona, connexion en un clic.
   devPersonas: () =>
     request<{ personas: { role: string; accounts: { email: string; school: string | null }[] }[] }>("/dev/personas"),
@@ -425,7 +434,7 @@ export const api = {
   adminStudentErase: (studentId: string) =>
     request<{ erased_student: string }>(`/admin/students/${studentId}/erase`, { method: "POST" }),
   // Refonte D6 — écoles et pilotes (super admin).
-  opsTenants: () => request<{ tenants: TenantRow[]; stages: string[]; criterion_statuses: string[] }>("/ops/tenants"),
+  opsTenants: () => request<{ tenants: TenantRow[]; individuals?: { teachers: number; by_domain: { domain: string; teachers: number }[] }; stages: string[]; criterion_statuses: string[] }>("/ops/tenants"),
   opsTenantPilot: (organizationId: string) => request<TenantPilot>(`/ops/tenants/${organizationId}/pilot`),
   opsTenantPilotPatch: (
     organizationId: string,
@@ -821,6 +830,10 @@ export interface ConsolePerson extends ConsolePersonRef {
   // K1 : identités de connexion rattachées et sessions ouvertes.
   identities: { id: string; provider: string; email: string | null; created_at: string | null; last_login_at: string | null }[];
   active_sessions: number;
+}
+
+export interface SignupConfig {
+  open: boolean; terms_version: string; providers: string[]; email_link: boolean; dev: boolean; plan: Plan;
 }
 
 // K0 : mesure des appels à l'IA (super admin). Coûts estimés en dollars, jamais de contenu.

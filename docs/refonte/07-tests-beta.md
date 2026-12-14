@@ -343,3 +343,12 @@ Détail et suites : `19-retours-test-5.md`. Reste à faire par une personne :
 - **En production (HTTPS)** : le cookie de session porte bien `Secure` ; le renouvellement passe derrière Caddy.
 - **Deux onglets** du même compte laissés ouverts plus d'une heure : aucun n'est déconnecté au réveil.
 - Relecture de l'arabe : `login.sso.*`, `console.linked*`, `console.reset*`, `console.sessions`.
+
+## Inscription d'un enseignant individuel (phase K, K2, 2026-12-14)
+
+- **Avec de vrais fournisseurs** : créer un compte avec Google puis avec Microsoft depuis `/signup` ; vérifier le refus d'un e-mail d'une école cliente et le renvoi vers sa connexion.
+- **Textes juridiques** : relecture par un avocat de l'original français, puis des traductions anglaise et arabe (`/legal/terms`, `/legal/sales`, `/legal/privacy`, `/legal/notice`). Écarts avec l'application : Q56 à Q62 de `05-questions-ouvertes.md`.
+- **Attestation de l'enseignant** : valider la phrase de la seconde case de `/signup`.
+- **Bienvenue** : parcourir les niveaux de la maternelle à la 12e et vérifier les matières proposées pour chacun.
+- **Ouverture** : `ATLAS_SIGNUP_OPEN=1` seulement quand les crédits (K6) sont en place, l'assistant étant activé d'office pour un enseignant individuel.
+- Relecture de l'arabe : clés `ind.*`.

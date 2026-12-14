@@ -1365,6 +1365,73 @@ print(json.dumps({"id": r[0], "en": json.loads(r[1]), "ar": json.loads(r[2]) if 
     }
   });
 
+  // ---------- Phase K, K2 : inscription libre d'un enseignant individuel (A1), bienvenue (B1) ----------
+  await step("K2", async () => {
+    const row = "K2";
+    for (const lang of ["en", "ar"]) {
+      const o = await open(browser, null, lang, "/signup");
+      await inspect(o.page, row, `K2 inscription ${lang}`, o.errors);
+      await shot(o.page, `K2-signup-${lang}`);
+      await o.ctx.close();
+    }
+    const l = await open(browser, null, "en", "/login");
+    record(row, "connexion : « Create a free teacher account » proposé", (await l.page.getByRole("link", { name: "Create a free teacher account" }).count()) === 1);
+    await l.ctx.close();
+    const s1 = await open(browser, null, "en", "/signup?error=school&name=Al%20Noor%20Academy");
+    record(row, "e-mail d'une école cliente : renvoi vers la connexion de l'école", (await s1.page.getByText("Al Noor Academy already uses Atlas").count()) === 1
+      && (await s1.page.getByRole("link", { name: "Go to my school's sign-in" }).count()) === 1);
+    await s1.ctx.close();
+
+    // Inscription (simulateur de démo, à la place de Google ou Microsoft), puis installation de la classe.
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 960 } });
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on("pageerror", (e) => errors.push("pageerror: " + e.message.slice(0, 200)));
+    // Une classe neuve n'a pas encore de plan : ce 404-là est attendu, l'écran affiche son état vide.
+    page.on("response", (r) => { if (r.url().includes("/api/") && r.status() >= 400 && !/\/plan$/.test(r.url())) errors.push(`HTTP ${r.status()} ${r.url().replace(BASE, "")}`); });
+    await page.goto(`${BASE}/signup`, { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: /create a test teacher/ }).click();
+    record(row, "sans les deux cases cochées, rien ne part", (await page.getByText("Tick both boxes to continue.").count()) === 1 && page.url().endsWith("/signup"));
+    for (const box of await page.getByRole("checkbox").all()) await box.check();
+    await page.getByRole("button", { name: /create a test teacher/ }).click();
+    await page.waitForURL(/\/welcome/, { timeout: 15000 });
+    await page.getByRole("heading", { name: /Welcome, Rana/ }).waitFor({ timeout: 8000 }).catch(() => undefined);
+    record(row, "compte créé : arrivée sur « Welcome, Rana »", (await page.getByRole("heading", { name: /Welcome, Rana/ }).count()) === 1);
+    await page.getByRole("checkbox", { name: /Mathematics|Maths/ }).first().waitFor({ timeout: 8000 }).catch(() => undefined);
+    const next = page.getByRole("button", { name: "Next: my students" });
+    record(row, "aucune matière cochée : le bouton attend", await next.isDisabled());
+    const subjects = await page.getByRole("checkbox").count();
+    record(row, "matières proposées pour le niveau", subjects >= 2, String(subjects));
+    await page.getByRole("checkbox", { name: /Mathematics|Maths/ }).first().click();
+    await page.getByRole("checkbox", { name: /Science/ }).first().click();
+    await shot(page, "K2-welcome-en");
+    await page.getByRole("radio", { name: "العربية" }).check();
+    await page.waitForTimeout(400);
+    record(row, "bienvenue en arabe, de droite à gauche", (await page.evaluate(() => document.documentElement.dir)) === "rtl"
+      && (await page.getByRole("button", { name: "التالي: طلابي" }).count()) === 1);
+    await shot(page, "K2-welcome-ar");
+    await page.getByRole("radio", { name: "English" }).check();
+    await next.click();
+    await page.waitForURL(/\/teacher\/[0-9a-f-]{36}/, { timeout: 15000 });
+    await page.waitForTimeout(900);
+    const tok = await page.evaluate(() => sessionStorage.getItem("atlas.token"));
+    const me = (await api(tok, "/me")).body;
+    record(row, "classe installée : une classe par matière, offre Atlas One", me.individual === true && me.needs_setup === false
+      && me.classrooms.length === 2 && me.plan && me.plan.code === "atlas_one" && me.plan.max_students === 100, JSON.stringify(me.plan));
+    record(row, "aucune erreur pendant l'inscription", errors.length === 0, errors.join(" | "));
+    await shot(page, "K2-class-en");
+    await ctx.close();
+    for (const [lang, title] of [["en", "Privacy notice"], ["ar", "إشعار الخصوصية"]]) {
+      const o = await open(browser, null, lang, "/legal/privacy");
+      record(row, `textes juridiques lisibles sans connexion (${lang})`, (await o.page.getByRole("heading", { name: title, level: 1 }).count()) === 1);
+      await inspect(o.page, row, `K2 confidentialité ${lang}`, o.errors);
+      await o.ctx.close();
+    }
+    const t2 = await api(T.ops, "/ops/tenants");
+    record(row, "équipe Atlas : l'enseignant individuel n'est pas dans les écoles en pilote",
+      t2.body.individuals.teachers >= 1 && !t2.body.tenants.some((x) => /demo-individual/.test(x.name)), JSON.stringify(t2.body.individuals));
+  });
+
   // ---------- Phase K, K0 : mesure des appels à l'IA (les demandes de l'étape I6 sont comptées) ----------
   await step("K0", async () => {
     const row = "K0";

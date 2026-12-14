@@ -91,6 +91,7 @@ from src.notify.templates import (
 )
 from src.onboarding.service import onboard_tenant
 from src.restitution.proof import proof_surfaces
+from src.onboarding import individual
 from src.rbac import oidc
 from src.rbac import identity as identity_mod, ratelimit, sessions as auth_sessions
 from src.rostering import google as gdir
@@ -263,16 +264,27 @@ def dev_personas(s: Session = Depends(get_db)):
 
 
 @app.get("/oauth/{provider_key}/start")
-def oauth_start(provider_key: str):
-    """Démarre le flux OIDC : redirige vers l'IdP avec un `state` signé (anti-CSRF)."""
+def oauth_start(provider_key: str, intent: str = "login", accept: Optional[str] = None, lang: Optional[str] = None):
+    """Démarre le flux OIDC : redirige vers l'IdP avec un `state` signé (anti-CSRF).
+
+    K2 : `intent=signup` (écran « Créer mon compte ») porte la version des conditions acceptées
+    et la langue choisie ; elles voyagent dans le `state` signé, donc non modifiables en route."""
     p = oidc.get_provider(provider_key)
     if p is None:
         raise HTTPException(status_code=404, detail="fournisseur SSO non configuré")
+    signup = intent == "signup"
+    if signup and (not individual.signup_open() or provider_key not in ("google", "microsoft")):
+        raise HTTPException(status_code=404, detail="inscription indisponible")
+    if signup and accept != individual.TERMS_VERSION:
+        return RedirectResponse(f"{_web_base()}/signup?error=terms", status_code=302)
     # state = jeton signé HMAC (purpose cloisonné) ; pas de stockage serveur nécessaire.
     # Il PORTE le nonce (anti-rejeu du ID token) : signé par nous, donc non forgeable et
     # revérifiable au callback sans état serveur.
     nonce = secrets.token_urlsafe(16)
-    state = make_token(f"{provider_key}|{nonce}", purpose="oidc_state", ttl_s=600)
+    marker = f"{provider_key}|{nonce}"
+    if signup:
+        marker += f"|signup|{accept}|{lang if lang in individual.LANGS else ''}"
+    state = make_token(marker, purpose="oidc_state", ttl_s=600)
     url = oidc.authorize_url(p, _oidc_redirect_uri(provider_key), state, nonce=nonce)
     return RedirectResponse(url, status_code=302)
 
@@ -297,7 +309,9 @@ def oauth_callback(provider_key: str, code: Optional[str] = None, state: Optiona
         raise HTTPException(status_code=400, detail="state invalide")
     if not marker.startswith(f"{provider_key}|"):
         raise HTTPException(status_code=400, detail="state/provider incohérent")
-    nonce = marker.split("|", 1)[1]
+    parts = marker.split("|")
+    nonce = parts[1]
+    signup = len(parts) == 5 and parts[2] == "signup"       # K2 : intention d'inscription, signée dans le state
     if not code:
         raise HTTPException(status_code=400, detail="code manquant")
 
@@ -315,6 +329,29 @@ def oauth_callback(provider_key: str, code: Optional[str] = None, state: Optiona
     #    première connexion ne rattache l'identité à un compte existant que si le fournisseur
     #    GARANTIT l'e-mail (src/rbac/identity.py). Aucun compte n'est créé ici.
     res = identity_mod.resolve(s, p, claims)
+    created = False
+    if res.user is None and res.reason == "unknown":
+        # K2 : e-mail garanti par le fournisseur, aucun compte. Inscription demandée → on crée
+        # l'espace personnel. Simple connexion → on propose l'inscription, sauf si le domaine est
+        # celui d'une école cliente (l'enseignant doit être ajouté par son école).
+        email = oidc.trusted_email(p, claims)
+        school_org = individual.client_org_for(s, email) if email else None
+        if signup and email:
+            try:
+                with s.begin_nested():
+                    user = individual.create_teacher(s, email=email, accepted_version=parts[3],
+                                                     first_name=oidc.extract_first_name(claims),
+                                                     lang=parts[4] or None, via=f"oidc:{provider_key}")
+                res = identity_mod.resolve(s, p, claims)        # rattache l'identité au compte neuf
+                created = res.user is not None
+            except individual.SignupError as e:
+                s.rollback()
+                from urllib.parse import quote
+                extra = f"&name={quote(str(e))}" if e.reason == "school" else ""
+                return RedirectResponse(f"{web}/signup?error={e.reason}{extra}", status_code=302)
+        elif individual.signup_open() and school_org is None and provider_key in ("google", "microsoft"):
+            s.rollback()
+            return RedirectResponse(f"{web}/signup?notice=no_account", status_code=302)
     if res.user is None:
         s.rollback()
         issuer, _subject = oidc.identity_of(p, claims)
@@ -335,7 +372,7 @@ def oauth_callback(provider_key: str, code: Optional[str] = None, state: Optiona
 
     # MFA porté par l'IdP côté SSO : on ouvre directement la session applicative.
     log_action(s, action="auth.sso_login", user_id=user.id,
-               details={"provider": provider_key, "identity_bound": res.bound})
+               details={"provider": provider_key, "identity_bound": res.bound, "signup": created})
     opened = auth_sessions.open_session(s, user.id, f"oidc:{provider_key}")
     s.commit()
     return _session_redirect(opened)
@@ -1158,6 +1195,10 @@ def me(ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
     # group_admin : toutes les écoles de son organisation ; enseignant/dept_lead : écoles de
     # ses classes
     seen = list(ctx.school_ids) + [x for x in ctx.group_school_ids if x not in ctx.school_ids]
+    # K2 : l'école de l'espace personnel d'un enseignant individuel, même avant sa première classe.
+    own_school = individual.individual_school(s, ctx.user_id)
+    if own_school is not None and own_school.id not in seen:
+        seen.append(own_school.id)
     for cid in own_class_ids:
         cls = s.get(Classroom, cid)
         if cls is not None and cls.deleted_at is None and cls.school_id not in seen:
@@ -1217,7 +1258,24 @@ def me(ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
         "own_measurable": own_measurable,
         # H33 (retours test 2026-12) : l'élève voit son prénom dans le menu compte (école seulement)
         "display_name": (student_display_name(s.get(Student, ctx.own_student_id)) if ctx.own_student_id else None),
+        # K2 : offre et ses limites (enseignants et personnels ; rien pour un élève ou un parent),
+        # espace personnel ou non, installation de la classe à faire, prénom et langue du compte.
+        "plan": _plan_payload(s, ctx, own_school, schools),
+        "individual": own_school is not None,
+        "needs_setup": own_school is not None and not individual.classrooms_of(s, own_school),
+        "first_name": me_user.first_name if me_user is not None else None,
+        "lang": me_user.lang if me_user is not None else None,
     }
+
+
+def _plan_payload(s: Session, ctx: UserContext, own_school, schools: list) -> Optional[dict]:
+    from src.licensing import plans
+    if own_school is not None:
+        return plans.payload(s.get(Organization, own_school.organization_id))
+    staff = {Role.TEACHER, Role.PED_ADMIN, Role.IT_ADMIN, Role.DEPT_LEAD, Role.GROUP_ADMIN}
+    if not (ctx.roles & staff) or not schools:
+        return None
+    return plans.payload(None)
 
 
 from src.api.deps import authorize_student as _authorize_student  # noqa: E402
@@ -2867,6 +2925,7 @@ from src.api.routers import doc_imports as _r_doc_imports  # noqa: E402
 from src.api.routers import sequences as _r_sequences  # noqa: E402
 from src.api.routers import assistant as _r_assistant  # noqa: E402
 from src.api.routers import auth_session as _r_auth_session  # noqa: E402
+from src.api.routers import signup as _r_signup  # noqa: E402
 
 app.include_router(_r_department.router)
 app.include_router(_r_school.router)
@@ -2888,6 +2947,7 @@ app.include_router(_r_doc_imports.router)
 app.include_router(_r_sequences.router)
 app.include_router(_r_assistant.router)
 app.include_router(_r_auth_session.router)
+app.include_router(_r_signup.router)
 
 
 _static = Path(__file__).resolve().parent / "static"

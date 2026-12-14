@@ -80,7 +80,10 @@ def search(s: Session, q: str, limit: int = 10) -> dict:
         people = s.execute(people_q.where(func.lower(AppUser.email).like(like))
                            .order_by(AppUser.email).limit(limit)).scalars().all()
     else:  # sans requête : toutes les organisations, pour démarrer
-        orgs = s.execute(orgs_q.order_by(Organization.name).limit(50)).scalars().all()
+        # K2 : sans requête, les espaces personnels (un par enseignant individuel) ne noient pas la
+        # liste ; ils se retrouvent par l'e-mail de l'enseignant.
+        orgs = s.execute(orgs_q.where(or_(Organization.org_type.is_(None), Organization.org_type != "individual"))
+                         .order_by(Organization.name).limit(50)).scalars().all()
         schools, people = [], []
     org_names = {o.id: o.name for o in s.execute(select(Organization)).scalars()}
     return {

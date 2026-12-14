@@ -1052,3 +1052,36 @@ def test_0054_identity_session_reversible():
         else:
             os.environ["DATABASE_URL"] = old_env
         os.unlink(tmp.name)
+
+
+def test_0055_individual_signup_reversible():
+    """K2 : trace d'acceptation des conditions, prénom et langue du compte."""
+    tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False); tmp.close()
+    url = f"sqlite:///{tmp.name}"
+    old_env = os.environ.get("DATABASE_URL")
+    os.environ["DATABASE_URL"] = url
+    try:
+        cfg = _alembic_cfg()
+        command.upgrade(cfg, "0054_identity_session")
+        engine = sa.create_engine(url)
+        with engine.begin() as c:
+            c.execute(sa.text("INSERT INTO app_user (id, email, is_active, created_at, updated_at) "
+                              "VALUES ('u1', 'a@b.io', 1, '2026-01-01', '2026-01-01')"))
+        command.upgrade(cfg, "0055_individual_signup")
+        insp = sa.inspect(engine)
+        assert "terms_acceptance" in insp.get_table_names()
+        assert {"first_name", "lang"} <= {c["name"] for c in insp.get_columns("app_user")}
+        command.downgrade(cfg, "0054_identity_session")
+        insp = sa.inspect(engine)
+        assert "terms_acceptance" not in insp.get_table_names()
+        assert not {"first_name", "lang"} & {c["name"] for c in insp.get_columns("app_user")}
+        with engine.connect() as c:                         # le compte existant a traversé l'aller-retour
+            assert c.execute(sa.text("SELECT email FROM app_user")).scalar() == "a@b.io"
+        command.upgrade(cfg, "head")
+        engine.dispose()
+    finally:
+        if old_env is None:
+            os.environ.pop("DATABASE_URL", None)
+        else:
+            os.environ["DATABASE_URL"] = old_env
+        os.unlink(tmp.name)

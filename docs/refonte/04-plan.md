@@ -270,11 +270,19 @@ Cadre complet : `19-enseignant-individuel-ai-pass.md`. Maquettes : `maquettes/b2
 - `[À CLARIFIER]` Microsoft sans `xms_edov` : la connexion est refusée tant que K3 n'apporte pas la preuve par e-mail (lien magique). Le claim est à demander dans l'inscription de l'application Entra ; Microsoft le documente mais son statut est incertain.
 - `[À CLARIFIER]` Revue sécurité humaine à faire avant d'ouvrir l'inscription (K2).
 
-**K2 · Inscription et espace personnel** (écrans A1, A4, B1)
-- Objectif : créer le compte, l'organisation individuelle, l'école ; droits de l'offre ; acceptation des conditions tracée.
-- Fichiers : `src/onboarding/`, `src/licensing/` (droits de l'offre), `src/api/routers/` (nouveau `signup.py`), `web/app/signup/**`, `web/app/login/**`, `web/lib/i18n-screens/`.
-- Fait quand : un e-mail d'une école cliente est renvoyé vers la connexion de son école ; `GET /me` expose l'offre et ses limites ; la console sépare les espaces individuels.
-- Tests : accès croisé entre deux espaces individuels, e-mail d'école cliente, compte déjà existant. Reformuler l'invariant 2 de `CLAUDE.md`.
+**K2 · Inscription et espace personnel** (écrans A1, A4, B1) — **Livré** (2026-12-14).
+- **Espace personnel** : à l'inscription, une organisation `org_type = "individual"` (offre Atlas One), une école et le rôle d'enseignant (`src/onboarding/individual.py`). L'assistant y est activé d'office (pas d'admin IT), borné par les crédits de K6. Invariant 2 de `CLAUDE.md` reformulé.
+- **Inscription** : `/oauth/{google|microsoft}/start?intent=signup&accept=<version>&lang=` ; l'intention, la version des conditions et la langue voyagent dans le `state` signé. Au retour, si le fournisseur garantit l'e-mail (règles de K1) et qu'aucun compte n'existe, l'espace est créé et l'identité rattachée. Un compte existant est simplement connecté. Une simple connexion sans compte renvoie vers « Créer mon compte ». **Fermée par défaut** : `ATLAS_SIGNUP_OPEN=1` (ouverte en démo).
+- **École cliente** : un e-mail dont le domaine est celui d'une organisation cliente ne crée pas de compte individuel ; l'écran renvoie vers la connexion de l'école. Une adresse personnelle crée un compte.
+- **Conditions tracées** : table `terms_acceptance` (migration `0055_individual_signup`), une ligne par document (conditions, confidentialité, attestation de l'enseignant) avec sa version (`TERMS_VERSION = "2026-12-14"`).
+- **Textes juridiques** : original français reçu le 2026-12-14 (`docs/juridique/`, `web/content/legal/fr.ts`), traductions anglaise et arabe de courtoisie, pages publiques `/legal/terms`, `/legal/sales`, `/legal/privacy`, `/legal/notice` (`?lang=fr` pour l'original).
+- **Bienvenue (B1)** : pays, niveau, matières, langue. Seules les matières qui ont des compétences au niveau choisi sont proposées (`GET /signup/options`) ; une matière sans question en mesure le dit. `POST /me/setup` crée une classe par matière au-dessus du même groupe.
+- **Offre** : `src/licensing/plans.py` (Atlas One : un groupe, 100 élèves, 15 crédits par mois, AI Pass acheté par l'enseignant ; École : 100 crédits par enseignant, AI Pass acheté par l'admin). `GET /me` expose `plan`, `individual`, `needs_setup`, `first_name`, `lang`.
+- **Équipe Atlas** : les espaces individuels ne sont plus dans « Écoles et pilotes » ni dans la liste par défaut de la console ; un panneau compte les enseignants individuels et les domaines d'école qui en ont plusieurs (signal commercial, hors messageries publiques).
+- **Écrans** : `/signup` (A1), `/login` (A4 : sous-titre, « Create a free teacher account », note), `/welcome` (B1). Textes dans `web/lib/i18n-screens/individual.ts`.
+- Tests : `tests/test_individual_signup.py` (création, conditions, école cliente, compte existant, e-mail non garanti, inscription fermée, installation, accès croisé entre deux espaces individuels et avec une école, vue de l'équipe Atlas), `test_0055_individual_signup_reversible`, étape « K2 » du parcours navigateur.
+- Reste pour K3 : le lien par e-mail de A1 et de A4 (« Send me a link », « Get a link by e-mail »). Pour K4 : « I am a student: scan my card », et l'étape 2 (« Next: my students » mène pour l'instant à l'onglet des élèves de la classe). Les logos de Google et de Microsoft de la maquette ne sont pas dans le kit : boutons en texte, comme l'écran de connexion actuel `[À CLARIFIER]`.
+- `[À CLARIFIER]` écarts entre les textes juridiques et l'application : Q56 à Q62.
 
 **K3 · Lien magique et code** (écrans A2, A3, e-mail)
 - Objectif : lien à usage unique et code à 6 chiffres dans le même e-mail, page de confirmation à un clic.

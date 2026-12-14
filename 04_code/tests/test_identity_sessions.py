@@ -237,6 +237,8 @@ def test_an_account_bound_to_one_person_does_not_open_to_another_with_the_same_e
 
 def test_unknown_email_and_deactivated_account_are_refused(world, monkeypatch):
     client, engine, ids = world
+    # Inscription fermée : un inconnu est refusé (ouverte, il est invité à s'inscrire : voir K2).
+    monkeypatch.setenv("ATLAS_SIGNUP_OPEN", "0")
     refused(sign_in(client, monkeypatch, "google", google("g-x", "nobody@nowhere.example")), "unknown")
     opened(sign_in(client, monkeypatch, "google", google("g-rana", TEACHER)))
     with Session(bind=engine) as s:

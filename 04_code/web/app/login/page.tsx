@@ -27,6 +27,7 @@ export default function LoginPage() {
   const { t, lang, setLang } = useLang();
   const [providers, setProviders] = useState<string[] | null>(null);
   const [devLogin, setDevLogin] = useState(false);
+  const [signupOpen, setSignupOpen] = useState(false);      // K2 : inscription libre ouverte ou non
   const [error, setError] = useState<"sso" | "link" | null>(null);
   // K1 : trois refus ont leur phrase (e-mail non garanti, compte déjà lié, compte inconnu).
   const [ssoReason, setSsoReason] = useState<string | null>(null);
@@ -39,6 +40,7 @@ export default function LoginPage() {
         setDevLogin(!!r.dev_login);
       })
       .catch(() => setProviders([]));
+    api.signupConfig().then((c) => setSignupOpen(c.open)).catch(() => setSignupOpen(false));
     const qs = new URLSearchParams(window.location.search);
     if (qs.get("sso_error")) { setError("sso"); setSsoReason(qs.get("sso_error")); }
     if (qs.get("admin_error")) setError("link");
@@ -69,7 +71,7 @@ export default function LoginPage() {
           </div>
 
           <h1 className="font-display text-[32px] font-bold leading-[38px]">{t("login.title")}</h1>
-          {providers !== null && providers.length > 0 && <p className="text-ink-muted">{t("acc.login.sub")}</p>}
+          {providers !== null && providers.length > 0 && <p className="text-ink-muted">{t(signupOpen ? "ind.login.sub" : "acc.login.sub")}</p>}
 
           {error && (
             <AuthNotice
@@ -103,9 +105,11 @@ export default function LoginPage() {
           {devLogin && <DemoPersonas />}
 
           <div className="flex flex-col border-t border-line pt-3">
+            {signupOpen && <a href="/signup" className={QUIET_LINK}>{t("ind.login.create")}</a>}
             <a href="/parent" className={QUIET_LINK}>{t("login.parent")}</a>
             <a href="/staff/login" className={QUIET_LINK}>{t("login.staff")}</a>
           </div>
+          {signupOpen && <p className="text-sm text-ink-muted">{t("ind.login.note")}</p>}
         </div>
       </main>
     </div>

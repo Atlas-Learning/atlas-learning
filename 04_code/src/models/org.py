@@ -74,6 +74,10 @@ class AppUser(Base, TimestampMixin):
     external_ref: Mapped[Optional[str]] = mapped_column(String, index=True, default=None)  # id IdP/annuaire
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     deleted_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), default=None)
+    # K2 : prénom donné par le fournisseur d'identité à l'inscription d'un enseignant individuel
+    # (« Welcome, Rana »), et langue choisie (accueil, e-mails). Jamais envoyés à une IA.
+    first_name: Mapped[Optional[str]] = mapped_column(String(80), default=None)
+    lang: Mapped[Optional[str]] = mapped_column(String(2), default=None)
 
 
 class Membership(Base):

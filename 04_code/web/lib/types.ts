@@ -16,6 +16,17 @@ export interface Me {
   // Niveau de la classe principale de l'élève (variante d'écran par âge) ; null sinon.
   own_grade?: number | null;
   own_measurable?: boolean;
+  // K2 : offre et ses limites, espace personnel d'un enseignant individuel, installation à faire.
+  plan?: Plan | null;
+  individual?: boolean;
+  needs_setup?: boolean;
+  first_name?: string | null;
+  lang?: "en" | "ar" | null;
+}
+
+export interface Plan {
+  code: "atlas_one" | "school"; name: string; max_groups: number | null; max_students: number | null;
+  ai_credits_month: number; ai_pass_buyer: "teacher" | "school_admin";
 }
 
 // Refonte phase B — plan de la semaine, check-ins, preuves, leçons (écrans E1–E6, S1–S3).

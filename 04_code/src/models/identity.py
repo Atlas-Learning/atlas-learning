@@ -49,6 +49,17 @@ class AuthSession(Base):
     revoked_reason: Mapped[Optional[str]] = mapped_column(String(24), default=None)
 
 
+class TermsAcceptance(Base):
+    """K2 : acceptation tracée d'un document (conditions, confidentialité, attestation de
+    l'enseignant) dans une version donnée. Une ligne par document accepté."""
+    __tablename__ = "terms_acceptance"
+    id: Mapped[uuid.UUID] = uuid_pk()
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("app_user.id", ondelete="CASCADE"), index=True)
+    document: Mapped[str] = mapped_column(String(24))            # terms | privacy | teacher_attestation
+    version: Mapped[str] = mapped_column(String(32))
+    accepted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
 class RateBucket(Base):
     __tablename__ = "rate_bucket"
     key: Mapped[str] = mapped_column(String(160), primary_key=True)    # jamais un e-mail en clair : une empreinte

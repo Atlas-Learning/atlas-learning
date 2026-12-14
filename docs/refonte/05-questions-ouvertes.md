@@ -74,7 +74,7 @@ vraies réponses.
 
 | # | Question | Bloque | Proposition par défaut |
 | --- | --- | --- | --- |
-| Q38 | Texte de l'attestation de l'enseignant (il est autorisé à inscrire ses élèves) et conditions d'utilisation ; responsabilité des données de mineurs sans contrat d'école | K2 | Hors code ; l'écran garde l'emplacement, l'acceptation est tracée (version, date) |
+| Q38 | Textes juridiques reçus le 2026-12-14 (`docs/juridique/`), projet à faire relire par un avocat. Le texte de la case d'attestation de l'enseignant n'y figure pas : proposition tirée de l'article 2 des CGU (« majeur », « dans le cadre de son activité d'enseignement », autorisé à inscrire ses élèves) | K2 | Faire valider la phrase `ind.signup.attest` et les traductions anglaise et arabe |
 | Q39 | Forme du compte d'un élève à carte | K4 | Un `app_user` technique sans e-mail réel, rôle `student`, pour ne pas retoucher le cœur des droits |
 | Q40 | ~~Durées~~ **Tranché le 2026-12-14** : comptes d'élèves jusqu'au 15 août de chaque année (valeur réglable) ; l'enseignant vide ses élèves et garde ses exercices ; déconnexion après 1 h d'inactivité ; lien et code 15 minutes | — | — |
 | Q41 | ~~Seuil et fuseau~~ **Tranché le 2026-12-14** : solde total ≤ 20 % du forfait mensuel ; recharge à l'heure des Émirats | — | — |
@@ -97,3 +97,17 @@ vraies réponses.
 | Q53 | ~~Réservation de démo~~ **Tranché le 2026-12-14** : formulaire qui arrive dans les demandes de l'équipe Atlas ; outil de rendez-vous plus tard | — | — |
 | Q54 | ~~Essai sans compte~~ **Tranché le 2026-12-14** : visite en images au lancement ; séance de démonstration publique ensuite | — | — |
 | Q55 | ~~Pilote offert à trois enseignants~~ **Tranché le 2026-12-14** : phrase retirée tant que ce n'est pas décidé | — | — |
+
+### Écarts entre les textes juridiques du 2026-12-14 et l'application (K2)
+
+Le texte est repris tel quel. Ces points sont à trancher avec l'avocat : corriger le texte, ou faire évoluer l'application.
+
+| # | Question | Bloque | Proposition par défaut |
+| --- | --- | --- | --- |
+| Q56 | Élèves d'un enseignant individuel : la confidentialité (§1) ne dit pas qui est responsable de leurs données (elle couvre les élèves d'un Établissement, et les comptes des enseignants individuels). Leurs comptes à carte durent jusqu'au 15 août, durée absente du tableau | K4 | Compléter le texte avant d'ouvrir les comptes d'élèves à carte |
+| Q57 | « Double authentification pour les personnels » (§8) : l'application la délègue au fournisseur d'identité et ne la garantit pas (lien magique, comptes individuels) | Lancement | Reformuler le texte |
+| Q58 | Sous-traitants (§5) : Microsoft n'y figure pas alors que « Continuer avec Microsoft » est proposé ; Calendly y figure alors que la réservation de démo a été décidée par formulaire (Q53) | Lancement, L3 | Ajouter Microsoft ; trancher Calendly ou formulaire |
+| Q59 | Durées (§7) non appliquées par le code : suppression d'un compte individuel après 24 mois d'inactivité avec e-mail d'avertissement ; journal d'audit à 12 mois ; élève qui quitte l'établissement, fin de l'année suivante | K8, exploitation | Tâches planifiées à écrire |
+| Q60 | AI Pass réservé aux acheteurs résidant hors de l'Union européenne (CGV §2) : le pays choisi à l'installation de la classe sert-il de preuve de résidence ? « Autre pays » ne dit rien | K7 | Demander le pays de résidence à l'achat |
+| Q61 | « Atlas est immatriculé auprès de la FTA et facture la TVA de 5 % » (CGV §4) : à n'afficher qu'une fois l'immatriculation faite | K7 | Vérifier avec l'expert-comptable |
+| Q62 | Traductions anglaise et arabe des textes : traductions de courtoisie écrites sans juriste ; la page dit qu'il s'agit d'une traduction de l'original français | Lancement | Relecture par l'avocat et la linguiste ; décider quelle version fait foi |

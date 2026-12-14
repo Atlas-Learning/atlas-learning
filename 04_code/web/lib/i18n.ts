@@ -408,6 +408,8 @@ const BASE = {
   "audit.super.open_classroom": { en: "The Atlas super admin opened a class", ar: "فتح المسؤول العام في أطلس صفًّا" },
   "audit.super.open_student": { en: "The Atlas super admin opened a student profile", ar: "فتح المسؤول العام في أطلس ملف طالب" },
   "audit.response.submit": { en: "A student answered a question", ar: "أجاب طالب عن سؤال" },
+  "audit.signup.teacher_created": { en: "A teacher created a free account", ar: "أنشأ معلّم حسابًا مجانيًا" },
+  "audit.signup.class_setup": { en: "A teacher set up their class", ar: "أعدّ معلّم صفه" },
   "audit.auth.sso_refused": { en: "A sign-in was refused", ar: "رُفض تسجيل دخول" },
   "audit.auth.logout": { en: "Someone signed out", ar: "سجّل شخص الخروج" },
   "audit.auth.logout_all": { en: "Someone signed out of every device", ar: "سجّل شخص الخروج من كل الأجهزة" },

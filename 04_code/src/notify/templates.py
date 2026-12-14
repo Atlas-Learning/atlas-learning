@@ -358,3 +358,26 @@ def credits_moved_email(delta: int, left: int, school_name: str) -> Tuple[str, s
                "فريق تقنية المعلومات أو إدارة مدرستك يقرّر توزيع الأرصدة. سجلّك في أطلس، ضمن أرصدة الذكاء الاصطناعي.", rtl=True),
     )
     return subject, html, f"{en}. {school_name} changed your AI credits. You now have {left}."
+
+
+def school_joined_email(school_name: str, group: str, link: str) -> Tuple[str, str, str]:
+    """(subject, html, text) — K11 : l'école de l'enseignant individuel a rejoint Atlas. Il peut
+    rattacher sa classe ; rien ne change tant qu'il n'a pas choisi."""
+    from html import escape
+    school_name, group = escape(school_name or ""), escape(group or "")
+    subject = f"{school_name} has joined Atlas / انضمّت {school_name} إلى أطلس"
+    html = _layout(
+        _block("Link your class to your school",
+               f'<p style="margin:0">{school_name} now uses Atlas. You can link {group} to it: your history and '
+               'exercises come with you.</p><p style="margin:10px 0 0">Nothing changes until you choose.</p>',
+               ("See what changes", link),
+               f"You receive this because your account uses an e-mail of {school_name}."),
+        _block("اربط صفّك بمدرستك",
+               f'<p style="margin:0">{school_name} تستخدم أطلس الآن. يمكنك ربط {group} بها: سجلّك وتمارينك ينتقلان معك.</p>'
+               '<p style="margin:10px 0 0">لا شيء يتغيّر حتى تختار.</p>',
+               ("اطّلع على ما يتغيّر", link),
+               f"تصلك هذه الرسالة لأن حسابك يستخدم بريدًا إلكترونيًا لـ {school_name}.", rtl=True),
+    )
+    text = (f"{school_name} now uses Atlas. You can link {group} to it: your history and exercises come with you. "
+            f"Nothing changes until you choose. See what changes: {link}")
+    return subject, html, text

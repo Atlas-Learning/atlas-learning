@@ -1239,3 +1239,29 @@ def test_0061_school_credits_reversible():
         else:
             os.environ["DATABASE_URL"] = old_env
         os.unlink(tmp.name)
+
+
+def test_0062_school_offer_seen_reversible():
+    """K11 : la colonne « proposition vue » s'ajoute, se retire et se rajoute."""
+    tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False); tmp.close()
+    url = f"sqlite:///{tmp.name}"
+    old_env = os.environ.get("DATABASE_URL")
+    os.environ["DATABASE_URL"] = url
+    try:
+        cfg = _alembic_cfg()
+        command.upgrade(cfg, "0061_school_credits")
+        engine = sa.create_engine(url)
+        cols = lambda: {c["name"] for c in sa.inspect(engine).get_columns("app_user")}  # noqa: E731
+        command.upgrade(cfg, "0062_school_offer_seen")
+        assert "school_offer_seen_at" in cols()
+        command.downgrade(cfg, "0061_school_credits")
+        assert "school_offer_seen_at" not in cols()
+        command.upgrade(cfg, "head")
+        assert "school_offer_seen_at" in cols()
+        engine.dispose()
+    finally:
+        if old_env is None:
+            os.environ.pop("DATABASE_URL", None)
+        else:
+            os.environ["DATABASE_URL"] = old_env
+        os.unlink(tmp.name)

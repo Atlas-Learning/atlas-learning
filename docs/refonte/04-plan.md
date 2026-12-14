@@ -364,11 +364,21 @@ Cadre complet : `19-enseignant-individuel-ai-pass.md`. Maquettes : `maquettes/b2
 **K10 · Clé d'IA par école** (Q31) — **Mis de côté** par le fondateur le 2026-12-14 : non codé, à ressortir quand il demandera ce qui reste dans la feuille de route.
 - Objectif : clé chiffrée, testée avant enregistrement, bascule hors crédits. Claude et ChatGPT au minimum (un client par fournisseur, mêmes tests de lecture de documents et de sortie structurée) ; Gemini et Copilot ensuite.
 
-**K11 · Rattachement à l'école** (écran E4, e-mail)
-- Objectif : proposer, jamais imposer ; l'école personnelle change d'organisation ; les crédits achetés restent à l'enseignant. `[À CLARIFIER]` Q44.
+**K11 · Rattachement à l'école** (écran E4, e-mail) — **Livré** (2026-12-14).
+- Objectif : proposer, jamais imposer ; l'école personnelle change d'organisation ; les crédits achetés restent à l'enseignant.
+- Livré, serveur : `src/onboarding/school_link.py` (`offer`, `later`, `link`, `notify`), routes `GET /me/school-offer`, `POST /me/school-offer/later`, `POST /me/school-link` (`src/api/routers/account.py`), champ `school_offer` de `GET /me`, colonne `app_user.school_offer_seen_at` (migration `0062_school_offer_seen`), e-mail `school_joined_email`, script `scripts/notify_school_joined.py --domain …`.
+- Qui se voit proposer : un enseignant individuel dont l'adresse a le domaine d'une organisation cliente (Q44). S'il y a plusieurs écoles dans l'organisation, il choisit la sienne.
+- « Later » : rien ne change, sans date limite ; la proposition ne s'affiche plus à l'arrivée et reste dans « My account ».
+- « Link my class » (confirmation exigée, ne se défait pas) : les classes et tout leur historique (check-ins, plans, preuves, réponses, mesures), les exercices, les documents et les conversations passent à l'école choisie ; l'enseignant devient un enseignant de l'école (forfait de 100) ; ses crédits achetés restent les siens ; les cartes cessent de marcher et les comptes sans e-mail des élèves sont fermés ; les élèves restent dans la classe sous leur prénom ; l'espace personnel, vide, est supprimé.
+- Écart avec le cadrage : plutôt que de faire changer d'organisation l'école personnelle (ce qui ajouterait une « école » au nom de l'enseignant dans les vues de la direction), son contenu est déplacé dans la vraie école.
+- `[À CLARIFIER]` Reste : rapprocher les élèves venus des cartes de ceux de l'annuaire de l'école (décision : à la main, par l'enseignant). Cela demande de fusionner deux dossiers de mesure ; non codé. Les sièges de la licence de l'école ne sont pas vérifiés au rattachement.
+- Tests : `tests/test_school_link.py` (proposition, « Later », historique entier déplacé, cartes fermées, crédits gardés, refus hors de son organisation, annonce une seule fois), `tests/test_migrations.py::test_0062_school_offer_seen_reversible`, étape `K11` de `e2e/beta_pass.js`.
 
-**K12 · Arabe**
+**K12 · Arabe** — **Livré** (2026-12-14), relecture de la linguiste à faire.
 - Objectif : tous les écrans de la phase K en arabe, relecture du linguiste (`relecture-arabe.csv`).
+- Livré : chaque écran et chaque e-mail de la phase K existe en arabe et a été regardé de droite à gauche (étapes `K2` à `K11` de `e2e/beta_pass.js`). Accord des nombres pour « crédit » et « carte » (`AR_NOUNS` de `web/lib/i18n.ts` : « 3 أرصدة », « 15 رصيدًا », « 100 رصيد »). Textes de la carte de connexion et de la feuille imprimée sortis du code (`card.*`).
+- Feuille de relecture régénérée : `docs/refonte/relecture-arabe.csv`, 2 877 lignes, dont les e-mails de la phase K et la traduction arabe des textes juridiques, section par section. `scripts/export_arabic_review.py` reprend désormais de la feuille en place la priorité et le travail du relecteur tant que le texte arabe n'a pas changé.
+- Reste : la relecture elle-même (linguiste), et celle des textes juridiques par un avocat (Q62).
 
 ## Phase L — Refonte de la page d'accueil du site (2026-12-14)
 

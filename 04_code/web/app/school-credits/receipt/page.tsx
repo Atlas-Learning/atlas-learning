@@ -49,7 +49,7 @@ function Receipt() {
         <Button variant="secondary" onClick={() => window.print()}>{t("rcpt.print")}</Button>
       </div>
       <article className="mx-auto w-full max-w-[640px] rounded-3xl border border-line bg-surface p-7 print:border-0 print:p-0">
-        <p className="font-display text-lg font-bold text-ink">Atlas Learning</p>
+        <p className="font-display text-lg font-bold text-ink">{t("app.name")}</p>
         <h1 className="mt-4 font-display text-[26px] font-bold leading-8 text-ink">{fill(t("rcpt.title"), { no: `⁨${o.receipt_no ?? ""}⁩` })}</h1>
         <dl className="mt-4">
           <Line k={t("rcpt.date")} v={o.paid_at ? day(o.paid_at) : ""} />

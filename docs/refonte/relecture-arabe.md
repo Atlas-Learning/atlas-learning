@@ -40,3 +40,14 @@ de comparaison entre élèves.
   directe d'une question en base, invariant 2).
 - Libellés d'alignement : table fermée de `src/api/views_service.py` et son test.
 - Régénérer la feuille après corrections : `cd 04_code && .venv/bin/python scripts/export_arabic_review.py`.
+
+## Phase K (ajout du 2026-12-14)
+
+La feuille compte maintenant 2 877 lignes. Ce qui est nouveau, à relire en priorité 1 :
+
+- **Textes juridiques** (37 lignes, catégorie « Texte juridique ») : conditions d'utilisation, conditions de vente, notice de confidentialité, mentions légales. Ce sont des traductions de l'original français ; elles sont aussi à relire par un avocat.
+- **E-mails** de la phase K : lien de connexion, reçu d'AI Pass, facture d'école, crédits ajoutés ou déplacés, invitation d'un collègue, « votre école a rejoint Atlas ».
+- **Interface** : inscription et connexion de l'enseignant individuel, cartes des élèves, entrée de l'élève, crédits, AI Pass, compte, crédits d'école, rattachement à l'école.
+
+Régénérer la feuille ne perd rien : la priorité et les colonnes du relecteur sont reprises tant que le texte arabe d'une ligne n'a pas changé.
+

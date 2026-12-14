@@ -49,6 +49,7 @@ make demo-up       # démo neuve + API + front, sélecteur de persona sur /login
 .venv/bin/python scripts/grant_role.py --help   # attribuer dept_lead / group_admin (docs/refonte/06)
 .venv/bin/python scripts/onboard_staff.py --role content_reviewer --email …   # staff Atlas global
 # Inscription libre des enseignants individuels (phase K) : fermée par défaut, ATLAS_SIGNUP_OPEN=1 pour l'ouvrir (ouverte en démo)
+.venv/bin/python scripts/notify_school_joined.py --domain <domaine> [--dry-run]   # K11 : prévient les enseignants individuels d'une école devenue cliente
 .venv/bin/python scripts/refill_credits.py [--dry-run]   # K6 : cron du 1er, forfait mensuel de crédits IA (ATLAS_CREDITS=0 pour couper les crédits)
 .venv/bin/python scripts/backfill_template_keys.py --dry-run   # Q15 : clés de gabarit sans perte
 .venv/bin/python scripts/regenerate_template.py --key <code|code#rang> [--dry-run]   # A3

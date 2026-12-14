@@ -418,3 +418,12 @@ Détail et suites : `19-retours-test-5.md`. Reste à faire par une personne :
 - **Fiscal** : mentions de la facture et du reçu d'école, numéro fiscal de l'acheteur, autoliquidation (expert-comptable).
 - Relecture de l'arabe : clés `sc.*`, `nav.credits`, `cr.school*`, `cr.out.school*`, et les deux e-mails.
 
+## Rattachement à l'école et arabe (phase K, K11 et K12, 2026-12-14)
+
+- **Rattachement sur Postgres** : rattacher un espace qui a servi (élèves, check-ins, plans, exercices, achat) sur une copie de la base ; vérifier que tout est arrivé dans l'école et que rien ne reste derrière.
+- **Connexion par l'école après le rattachement** : l'enseignant se reconnecte avec le fournisseur d'identité de l'école et retrouve sa classe.
+- **Vues de la direction** : la classe rattachée apparaît-elle correctement dans les vues de l'école (effectifs, niveaux) ?
+- **Élèves** : décider comment rapprocher les élèves venus des cartes de ceux de l'annuaire (non codé).
+- **Annonce** : lancer `scripts/notify_school_joined.py --domain …` à l'arrivée d'une école ; arrivée de l'e-mail en boîte réelle.
+- **Relecture de l'arabe** : `relecture-arabe.csv`, lignes de priorité 1 ; en premier les textes juridiques, les e-mails et les clés `ind.*`, `cards.*`, `enter.*`, `cr.*`, `pass.*`, `acct.*`, `sch.*`, `sc.*`, `lnk.*`, `card.*`.
+

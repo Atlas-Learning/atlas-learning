@@ -1269,9 +1269,17 @@ def me(ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
         "plan": _plan_payload(s, ctx, own_school, schools),
         "individual": own_school is not None,
         "needs_setup": own_school is not None and not individual.classrooms_of(s, own_school),
+        # K11 : l'école de cet enseignant individuel a rejoint Atlas (proposé une fois, puis dans « Mon compte »)
+        "school_offer": _school_offer(s, me_user) if own_school is not None else None,
         "first_name": me_user.first_name if me_user is not None else None,
         "lang": me_user.lang if me_user is not None else None,
     }
+
+
+def _school_offer(s: Session, user) -> Optional[dict]:
+    from src.onboarding import school_link
+    o = school_link.offer(s, user)
+    return {"organization": o["organization"], "seen": o["seen"]} if o.get("available") else None
 
 
 def _plan_payload(s: Session, ctx: UserContext, own_school, schools: list) -> Optional[dict]:

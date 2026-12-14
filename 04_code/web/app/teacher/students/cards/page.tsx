@@ -8,7 +8,7 @@ import { Button, Loading, cx } from "@/components/ui";
 import { ParentFrame, QUIET_LINK } from "@/components/access/AuthFrame";
 import { LoginCard, type CardLang } from "@/components/cards/LoginCard";
 import { api, getToken } from "@/lib/api";
-import { fill } from "@/lib/i18n";
+import { fill, translate } from "@/lib/i18n";
 import type { CardSheet } from "@/lib/types";
 
 const PER_SHEET = 10;
@@ -99,17 +99,13 @@ export default function CardsPage() {
         {sheets.map((group, i) => (
           <section key={i} className={cx("flex flex-col gap-3", i < sheets.length - 1 && "break-after-page")}>
             <header className="flex items-baseline justify-between gap-4 border-b-2 border-ink pb-2 text-sm">
-              <p className="font-display font-bold"><bdi>{sheet.group.name}</bdi> · {cardLang === "ar" ? "بطاقات الدخول" : "sign-in cards"}</p>
-              <p>{cardLang === "ar" ? `الورقة ${i + 1} من ${sheets.length} · قصّ على الخطوط المنقّطة` : `Sheet ${i + 1} of ${sheets.length} · cut along the dotted lines`}</p>
+              <p className="font-display font-bold"><bdi>{sheet.group.name}</bdi> · {translate("card.sheet.title", cardLang)}</p>
+              <p>{fill(translate("card.sheet.n", cardLang), { i: i + 1, n: sheets.length })}</p>
             </header>
             <div className="grid grid-cols-2 gap-3">
               {group.map((c) => <LoginCard key={c.id} card={c} group={sheet.group.name} lang={cardLang} />)}
             </div>
-            <p className="text-xs">
-              {cardLang === "ar"
-                ? "احتفظ بالبطاقات في الصف. كل بطاقة تفتح أطلس لطالب واحد فقط. بطاقة مفقودة: طلابي ‹ بطاقة جديدة."
-                : "Keep the cards in class. A card opens Atlas for one student only. Lost card: Students › New card."}
-            </p>
+            <p className="text-xs">{translate("card.sheet.note", cardLang)}</p>
           </section>
         ))}
       </div>

@@ -66,6 +66,11 @@ Pour le pass d'école payé par virement (K9) :
 - [ ] Liste des sous-traitants : ajouter Microsoft et Stripe tels qu'utilisés, trancher Calendly (Q58).
 - [ ] Mettre les durées de conservation annoncées en accord avec ce que fait le code (Q59, Q63).
 
-## 6. Vérifications humaines
+## 6. À l'arrivée d'une école cliente (K11)
+
+- [ ] Renseigner le domaine de l'organisation dans la console : c'est lui qui fait apparaître la proposition de rattachement chez les enseignants individuels de cette école.
+- [ ] Lancer `scripts/notify_school_joined.py --domain <domaine>` pour les prévenir par e-mail (une seule fois chacun).
+
+## 7. Vérifications humaines
 
 Regroupées par ticket dans `07-tests-beta.md` : revue sécurité de la connexion et des cartes, essais sur de vraies tablettes et une vraie imprimante, relecture de l'arabe par la linguiste.

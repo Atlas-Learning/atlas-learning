@@ -2,7 +2,7 @@ import { translate, type DictKey } from "@/lib/i18n";
 // Client API minimal. Le token Bearer est stocké en localStorage (démo MVP).
 // Toutes les requêtes passent par /api/* (proxy Next → FastAPI), donc same-origin.
 
-import type { AIPassCatalog, AIPassOrder, Account, SchoolCreditsOverview, SchoolPassCatalog, TeacherCredits, CardRoster, CardSheet, CardStudent, CreditHistory, Credits, Plan, StudentCardData } from "@/lib/types";
+import type { AIPassCatalog, AIPassOrder, Account, SchoolOffer, SchoolCreditsOverview, SchoolPassCatalog, TeacherCredits, CardRoster, CardSheet, CardStudent, CreditHistory, Credits, Plan, StudentCardData } from "@/lib/types";
 import type { AssistantThread, DocImport, DocImportCaps, DocImportExercise, MySequence, SequenceDetail, SequenceQuestion, SequenceSummary, StudentSequenceRecord } from "@/lib/types";
 import type {
   ArCoverage,
@@ -301,6 +301,11 @@ export const api = {
   openCheckins: () => request<{ checkins: { id: string; subject: string; kind: string }[] }>("/me/checkins/open"),
   enterCheckin: (id: string, locale: string) =>
     request<{ session_id: string; checkin_id: string }>(`/checkins/${id}/enter`, { method: "POST", body: JSON.stringify({ locale }) }),
+  // K11 : rattachement de la classe à l'école devenue cliente.
+  schoolOffer: () => request<SchoolOffer>("/me/school-offer"),
+  schoolOfferLater: () => request<{ seen: boolean }>("/me/school-offer/later", { method: "POST" }),
+  schoolLink: (school_id: string) =>
+    request<{ linked: boolean; school: string; classes: number; students: number }>("/me/school-link", { method: "POST", body: JSON.stringify({ school_id, confirm: true }) }),
   // K9 : crédits IA d'une école (admin IT et direction).
   schoolCredits: (schoolId: string) => request<SchoolCreditsOverview>(`/schools/${schoolId}/ai-credits`),
   schoolCreditsTeachers: (schoolId: string) => request<{ teachers: TeacherCredits[]; per_teacher: number }>(`/schools/${schoolId}/ai-credits/teachers`),

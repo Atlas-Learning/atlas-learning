@@ -78,6 +78,8 @@ class AppUser(Base, TimestampMixin):
     # (« Welcome, Rana »), et langue choisie (accueil, e-mails). Jamais envoyés à une IA.
     first_name: Mapped[Optional[str]] = mapped_column(String(80), default=None)
     lang: Mapped[Optional[str]] = mapped_column(String(2), default=None)
+    # K11 : l'enseignant individuel a vu la proposition « votre école a rejoint Atlas » (« Later »).
+    school_offer_seen_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), default=None)
 
 
 class Membership(Base):

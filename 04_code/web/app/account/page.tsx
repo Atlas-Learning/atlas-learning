@@ -4,13 +4,13 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
-import { Button, EmptyState, Loading, PageHeader, StatusPill, cx } from "@/components/ui";
+import { Button, EmptyState, Loading, PageHeader, StatusPill, buttonClass, cx } from "@/components/ui";
 import { INPUT, Inline, LINK } from "@/components/atlas/kit";
 import { ConfirmDelete } from "@/components/individual/ConfirmDelete";
 import { api, clearToken } from "@/lib/api";
 import { rememberPassBack, renewLabel, resetCredits, useCredits } from "@/lib/credits";
 import { fill, type DictKey } from "@/lib/i18n";
-import type { Account } from "@/lib/types";
+import type { Account, SchoolOffer } from "@/lib/types";
 
 /**
  * E1 · Mon compte (maquette `b2c/E1MonCompte`, états `EEtats`) : moyens de connexion, offre et
@@ -46,7 +46,11 @@ function AccountView() {
   const [deleting, setDeleting] = useState(false);
   const [busy, setBusy] = useState(false);
   const [delError, setDelError] = useState<string | null>(null);
-  useEffect(() => { api.account().then(setA).catch(() => setDenied(true)); }, []);
+  const [offer, setOffer] = useState<SchoolOffer | null>(null);
+  useEffect(() => {
+    api.account().then(setA).catch(() => setDenied(true));
+    api.schoolOffer().then(setOffer).catch(() => setOffer(null));
+  }, []);
   if (denied) return <EmptyState title={t("acct.na.title")} body={t("acct.na.body")} />;
   if (!a) return <Loading label={t("common.loading")} />;
 
@@ -103,6 +107,15 @@ function AccountView() {
         </Row>
       </Card>
 
+      {offer?.available && (
+        <section className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-3xl border-2 border-action bg-surface p-5">
+          <div className="min-w-[240px] flex-1">
+            <h2 className="font-display text-lg font-bold text-ink">{fill(t("lnk.title"), { school: `\u2068${offer.organization ?? ""}\u2069` })}</h2>
+            <p className="text-ink-muted">{t("lnk.account")}</p>
+          </div>
+          <Link href="/account/link" className={buttonClass("secondary")}>{t("lnk.see")}</Link>
+        </section>
+      )}
       <Card title={t("acct.plan")}>
         <Row label={t("acct.plan.name")} action={<Link href="/account/school" className={LINK}>{t("acct.plan.school")}</Link>}>
           {fill(t("acct.plan.body"), { name: a.plan.name, n: a.plan.max_students ?? 0 })}

@@ -25,6 +25,8 @@ export interface Me {
   needs_setup?: boolean;
   first_name?: string | null;
   lang?: "en" | "ar" | null;
+  /** K11 : l'école de cet enseignant individuel a rejoint Atlas ; `seen` après « Later ». */
+  school_offer?: { organization: string; seen: boolean } | null;
 }
 
 export interface Plan {
@@ -1197,4 +1199,10 @@ export interface TeacherCredits { user_id: string; email: string; given: number;
 export interface SchoolPassCatalog {
   open: boolean; card: boolean; provider: string | null; vat_included: boolean; max_quantity: number; invoice_to: string;
   product: { code: string; credits: number; amount_minor: number; currency: string; months: number };
+}
+
+/** K11 · « Votre école a rejoint Atlas ». */
+export interface SchoolOffer {
+  available: boolean; organization?: string; schools?: { id: string; name: string }[]; group?: string | null;
+  students?: number; seen?: boolean;
 }

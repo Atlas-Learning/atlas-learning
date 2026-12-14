@@ -2240,6 +2240,76 @@ print(json.dumps({"id": r[0], "en": json.loads(r[1]), "ar": json.loads(r[2]) if 
     await d.ctx.close();
   });
 
+  // ---------- Phase K, K11 : l'école de l'enseignant rejoint Atlas (E4) : proposer, jamais imposer ----------
+  await step("K11", async () => {
+    const row = "K11";
+    const stamp = Date.now().toString(36);
+    const domain = `k11-${stamp}.example`, mail = `rana@${domain}`;
+    const cfg = await (await fetch(`${BASE}/api/signup/config`)).json();
+    const su = await (await fetch(`${BASE}/api/dev/signup`, { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email: mail, first_name: "Rana", accepted_version: cfg.terms_version }) })).json();
+    const tok = su.token;
+    await api(tok, "/me/setup", { method: "POST", body: JSON.stringify({ grade: 4, subjects: ["MATH"], name: "Grade 4 · 4B", lang: "en" }) });
+    await api(tok, "/me/students", { method: "POST", body: JSON.stringify({ names: ["Amira", "Omar"] }) });
+    const card = (await api(tok, "/me/students/cards")).body.cards[0];
+    const cls = (await api(tok, "/me")).body.classrooms[0].id;
+    record(row, "avant : pas de proposition", (await api(tok, "/me")).body.school_offer === null);
+    // L'école devient cliente : l'équipe Atlas crée l'organisation avec son domaine.
+    const org = await api(T.ops, "/console/organizations", { method: "POST", body: JSON.stringify({ name: `K11 Academy ${stamp}`, domain, schools: ["K11 Primary"] }) });
+    const offer = (await api(tok, "/me/school-offer")).body;
+    record(row, "l'école devient cliente : la proposition apparaît", org.status < 300 && offer.available === true && offer.schools.length === 1, JSON.stringify(offer).slice(0, 160));
+
+    const o = await open(browser, tok, "en", "/", { keepConfirm: true });
+    const page = o.page;
+    await page.waitForURL(/\/account\/link/, { timeout: 15000 }).catch(() => undefined);
+    await page.getByRole("heading", { name: /has joined Atlas/ }).waitFor({ timeout: 10000 }).catch(() => undefined);
+    record(row, "E4 : proposé à l'arrivée, ce qui change et ce qui reste", /\/account\/link/.test(page.url())
+      && (await page.getByRole("heading", { name: "What changes" }).count()) === 1 && (await page.getByRole("heading", { name: "What stays" }).count()) === 1
+      && (await page.getByText("AI credits you bought: they stay yours.").count()) === 1);
+    await shot(page, "K11-offer-en");
+    await page.evaluate(() => { localStorage.setItem("atlas.lang", "ar"); sessionStorage.setItem("atlas.lang", "ar"); });
+    await page.reload({ waitUntil: "networkidle" });
+    await page.getByRole("heading", { name: "ما الذي يتغيّر" }).waitFor({ timeout: 8000 }).catch(() => undefined);
+    record(row, "E4 en arabe", (await page.evaluate(() => document.documentElement.dir)) === "rtl" && (await page.getByRole("heading", { name: "ما الذي يبقى" }).count()) === 1);
+    await shot(page, "K11-offer-ar");
+    await page.evaluate(() => { localStorage.setItem("atlas.lang", "en"); sessionStorage.setItem("atlas.lang", "en"); });
+    await page.reload({ waitUntil: "networkidle" });
+
+    // « Later » : rien ne change, l'offre reste dans « My account »
+    await page.getByRole("button", { name: "Later" }).click();
+    await page.waitForURL(/\/teacher\/[0-9a-f-]{36}\/week/, { timeout: 15000 }).catch(() => undefined);
+    const meLater = (await api(tok, "/me")).body;
+    record(row, "« Later » : retour à la semaine, compte et élèves inchangés", /\/week/.test(page.url()) && meLater.individual === true
+      && meLater.school_offer.seen === true && (await api(tok, "/me/students")).body.count === 2);
+    await page.goto(`${BASE}/account`, { waitUntil: "networkidle" });
+    await page.getByRole("link", { name: "See what changes" }).waitFor({ timeout: 8000 }).catch(() => undefined);
+    record(row, "l'offre reste dans « My account », sans s'imposer", (await page.getByRole("link", { name: "See what changes" }).count()) === 1);
+    await shot(page, "K11-account-en");
+
+    // « Link my class » : confirmation, puis la classe est dans l'école
+    await page.getByRole("link", { name: "See what changes" }).click();
+    await page.getByRole("button", { name: /Link my class to/ }).waitFor({ timeout: 8000 }).catch(() => undefined);
+    await page.getByRole("button", { name: /Link my class to/ }).click();
+    const dlg = page.getByRole("alertdialog");
+    await dlg.waitFor({ timeout: 8000 }).catch(() => undefined);
+    record(row, "le rattachement demande une confirmation : il ne se défait pas", (await dlg.getByText(/cannot be undone/).count()) === 1
+      && (await api(tok, "/me")).body.individual === true);
+    await dlg.locator('[data-confirm="ok"]').click();
+    await page.getByRole("heading", { name: /is now part of/ }).waitFor({ timeout: 15000 }).catch(() => undefined);
+    await shot(page, "K11-done-en");
+    const me2 = (await api(tok, "/me")).body;
+    record(row, "classe rattachée : même classe, dans l'école, offre de l'école", (await page.getByRole("heading", { name: /is now part of/ }).count()) === 1
+      && me2.individual === false && me2.classrooms.length === 1 && me2.classrooms[0].id === cls && me2.plan.code === "school");
+    const roster = await api(tok, `/classrooms/${cls}/students`);
+    const cardTry = await fetch(`${BASE}/api/auth/card`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ login_id: card.login_id, code: card.code }) });
+    record(row, "les élèves restent dans la classe ; leurs cartes ne marchent plus", roster.status === 200 && roster.body.students.length === 2 && cardTry.status === 401);
+    await page.getByRole("link", { name: "Go to This week" }).click();
+    await page.waitForURL(/\/teacher\/[0-9a-f-]{36}\/week/, { timeout: 15000 }).catch(() => undefined);
+    record(row, "retour à « This week », compteur à 100 crédits par mois", /\/week/.test(page.url()) && (await api(tok, "/me/credits")).body.monthly.of === 100);
+    record(row, "aucune erreur inattendue", o.errors.filter((e) => !/\/plan$|Failed to load resource|HTTP 403 \/api\/me\/(start|students)/.test(e)).length === 0, o.errors.join(" | "));
+    await o.ctx.close();
+  });
+
   // ---------- Phase K, K0 : mesure des appels à l'IA (les demandes de l'étape I6 sont comptées) ----------
   await step("K0", async () => {
     const row = "K0";

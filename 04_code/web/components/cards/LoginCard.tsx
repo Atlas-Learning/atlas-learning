@@ -2,15 +2,17 @@
 
 import { QRCodeSVG } from "qrcode.react";
 import { cx } from "@/components/ui";
+import { translate } from "@/lib/i18n";
 import type { StudentCardData } from "@/lib/types";
 
 /** Langue de la carte, choisie par l'enseignant : indépendante de la langue de son écran. */
 export type CardLang = "en" | "ar";
 
-const LABEL: Record<CardLang, { brand: string; id: string; code: string; redo: string }> = {
-  en: { brand: "Atlas Learning", id: "ID", code: "CODE", redo: "Make a new card" },
-  ar: { brand: "أطلس للتعلّم", id: "المعرّف", code: "الرمز", redo: "أنشئ بطاقة جديدة" },
-};
+/** Textes de la carte, dans SA langue (pas celle de l'écran). */
+const label = (lang: CardLang) => ({
+  brand: translate("card.brand", lang), id: translate("card.id", lang), code: translate("card.code", lang),
+  redo: translate("card.redo", lang),
+});
 
 /**
  * Carte de connexion d'un élève (maquettes `b2c/B3CartesDeConnexion`, `B3FeuilleA4DesCartes`) :
@@ -18,7 +20,7 @@ const LABEL: Record<CardLang, { brand: string; id: string; code: string; redo: s
  * gauche à droite, en chiffres occidentaux, même sur une carte en arabe.
  */
 export function LoginCard({ card, group, lang, small }: { card: StudentCardData; group: string; lang: CardLang; small?: boolean }) {
-  const l = LABEL[lang];
+  const l = label(lang);
   const code = card.code ? `${card.code.slice(0, 3)} ${card.code.slice(3)}` : "— — —";
   return (
     <div dir={lang === "ar" ? "rtl" : "ltr"} lang={lang}

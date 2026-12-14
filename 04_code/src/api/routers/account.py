@@ -139,3 +139,45 @@ def invite_colleague(body: InviteIn, ctx: UserContext = Depends(get_context), s:
     subject, body_html, text = colleague_invite_email(f"{base}/signup", html.escape(user.first_name or ""))
     sender.send(to=to, subject=subject, html=body_html, text=text)
     return {"sent": True}
+
+
+# --- K11 : « votre école a rejoint Atlas » ---
+
+@router.get("/me/school-offer")
+def school_offer(ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+    from src.onboarding import school_link
+    return school_link.offer(s, _user(ctx, s))
+
+
+@router.post("/me/school-offer/later")
+def school_offer_later(ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+    from src.onboarding import school_link
+    try:
+        school_link.later(s, _user(ctx, s))
+    except school_link.LinkError as e:
+        _fail(e)
+    s.commit()
+    return {"seen": True}
+
+
+class LinkIn(BaseModel):
+    school_id: str
+    confirm: bool = False
+
+
+@router.post("/me/school-link")
+def school_link_ep(body: LinkIn, ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+    """Rattache la classe à l'école. `confirm` doit être vrai : le geste ne se défait pas."""
+    import uuid as _uuid
+    from src.onboarding import school_link
+    if body.confirm is not True:
+        raise HTTPException(status_code=400, detail={"reason": "confirm"})
+    try:
+        out = school_link.link(s, _user(ctx, s), _uuid.UUID(body.school_id))
+    except ValueError:
+        raise HTTPException(status_code=404, detail={"reason": "school"})
+    except school_link.LinkError as e:
+        s.rollback()
+        _fail(e)
+    s.commit()
+    return out

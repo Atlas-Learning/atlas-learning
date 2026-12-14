@@ -347,7 +347,7 @@ function latestEmailTo(addr) {
       if (lang !== "en") return;
       const t = await page.evaluate(() => document.body.innerText);
       record(row, "D2 · sièges, offre, fin de pilote, statuts", /Student seats|Seats used across/.test(t) && /Pilot ends/.test(t) && /Active this month|Active this quarter|Inactive/.test(t));
-      record(row, "D2 · places : contrat du groupe et élèves de l'école (H4)", /Seats used across .+ \(2 schools\)\. This school: \d+[\s\u00A0]students/.test(t), t.match(/Seats used[^\n]*/)?.[0]);
+      record(row, "D2 · places : contrat du groupe et élèves de l'école (H4)", /Seats used across .+ \(2\sschools\)\. This school: \d+[\s\u00A0]students/.test(t), t.match(/Seats used[^\n]*/)?.[0]);
       record(row, "D2 · aucun résultat par classe", !/mastery|Avg\. level|unlock/i.test(t.split("Classes and licences")[1] || t));
     });
   });
@@ -429,7 +429,7 @@ function latestEmailTo(addr) {
     // G5 : la console IT est en cinq pages
     await bothLangs(browser, T.it, "/it", row, "I1-setup", async (page, lang) => {
       if (lang !== "en") return;
-      record(row, "I1 · mise en place : « N of 4 set-up steps done »", await page.evaluate(() => /of 4 set-up steps done/.test(document.body.innerText)));
+      record(row, "I1 · mise en place : « N of 4 set-up steps done »", await page.evaluate(() => /of 4\sset-up steps done/.test(document.body.innerText)));
     });
     await bothLangs(browser, T.it, "/it/sign-in", row, "I1-signin");
     await bothLangs(browser, T.it, "/it/rosters", row, "I1-rosters");
@@ -456,7 +456,7 @@ function latestEmailTo(addr) {
       record(row, "I2 · export d'un élève", exp.student && Array.isArray(exp.exit_answers));
       await page.getByRole("button", { name: "Delete", exact: true }).first().click(); await page.waitForTimeout(800);
       record(row, "I2 · effacement confirmé", await page.evaluate(() => document.body.innerText.includes("Deleted.")));
-      record(row, "I2 · rétention 30 jours et hébergement UAE (Oracle)", await page.evaluate(() => /30 days/.test(document.body.innerText) && /Oracle Cloud/.test(document.body.innerText)));
+      record(row, "I2 · rétention 30 jours et hébergement UAE (Oracle)", await page.evaluate(() => /30\sdays/.test(document.body.innerText) && /Oracle Cloud/.test(document.body.innerText)));
     });
   });
 
@@ -607,7 +607,7 @@ function latestEmailTo(addr) {
     await up.page.waitForURL(/\/super\/imports\/[0-9a-f-]{36}$/, { timeout: 15000 });
     const id = up.page.url().split("/").pop();
     await up.page.waitForTimeout(900);
-    record(row, "F5 · le fichier devient un brouillon", await up.page.evaluate(() => /6 skills · 5 prerequisites · 8 questions/.test(document.body.innerText)));
+    record(row, "F5 · le fichier devient un brouillon", await up.page.evaluate(() => /6\sskills · 5\sprerequisites · 8\squestions/.test(document.body.innerText)));
     await inspect(up.page, row, "F5 draft en", up.errors);
     await shot(up.page, "F5-draft-en");
     await up.ctx.close();
@@ -868,7 +868,7 @@ function latestEmailTo(addr) {
       await shot(o.page, "H-E-lessonreq-en");
       await o.ctx.close();
       const ops = await go(T.rev, "/ops/lessons");
-      record(row, "H38 · visible côté Atlas", /Requested by 1 class\b/.test(await body(ops)));
+      record(row, "H38 · visible côté Atlas", /Requested by 1\sclass\b/.test(await body(ops)));
       await ops.ctx.close();
     } else record(row, "H38 · groupe sans leçon dans la démo", false, "aucun");
     // H45 : statut du message aux familles
@@ -1148,7 +1148,7 @@ print(json.dumps({"id": r[0], "en": json.loads(r[1]), "ar": json.loads(r[2]) if 
     // l'exercice hors sujet reste décoché ; on publie les autres dans l'organisation
     await o.page.locator("ol > li").nth(3).getByRole("checkbox").uncheck();
     const pub = o.page.getByRole("button", { name: /Publish \d+ exercises/ });
-    record(row, "2 exercices prêts à publier", /Publish 2 exercises/.test((await pub.textContent()) || ""));
+    record(row, "2 exercices prêts à publier", /Publish 2\sexercises/.test((await pub.textContent()) || ""));
     await pub.click();
     await o.page.waitForTimeout(1500);
     record(row, "publication confirmée", (await o.page.getByText("2 exercises published").count()) === 1);
@@ -1387,14 +1387,14 @@ p1.save(${JSON.stringify(pdfPath)}, format="PDF", save_all=True, append_images=[
     const row = "MARK";
     const o = await open(browser, T.prof, "en", `/teacher/${cls}`);
     await o.page.getByText("UAE curriculum").first().waitFor({ timeout: 8000 }).catch(() => undefined);
-    record(row, "priorités : repère « UAE curriculum · Grade » affiché", (await o.page.getByText(/UAE curriculum · Grade \d/).count()) >= 1);
+    record(row, "priorités : repère « UAE curriculum · Grade » affiché", (await o.page.getByText(/UAE curriculum: taught in Grade\s\d/).count()) >= 1);
     await o.page.getByRole("tab", { name: "Skills map" }).click();
     await o.page.waitForTimeout(500);
-    record(row, "carte des compétences : repères", (await o.page.getByText(/UAE curriculum · Grade \d/).count()) >= 3);
+    record(row, "carte des compétences : repères", (await o.page.getByText(/UAE curriculum: taught in Grade\s\d/).count()) >= 3);
     await shot(o.page, "MARK-map-en");
     await o.page.goto(`${BASE}/teacher/${cls}/week`, { waitUntil: "networkidle" });
     await o.page.waitForTimeout(500);
-    record(row, "plan de la semaine : repère sur les actions", (await o.page.getByText(/UAE curriculum · Grade \d/).count()) >= 1);
+    record(row, "plan de la semaine : repère sur les actions", (await o.page.getByText(/UAE curriculum: taught in Grade\s\d/).count()) >= 1);
     await inspect(o.page, row, "MARK week en", o.errors);
     await o.ctx.close();
     const ar = await open(browser, T.prof, "ar", `/teacher/${cls}`);

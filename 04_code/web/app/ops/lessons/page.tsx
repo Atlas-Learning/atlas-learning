@@ -156,7 +156,9 @@ function LessonTable({ coverage, onEdit, onNew, onChanged }: {
   useEffect(() => { api.opsLessonRequests().then((r) => setRequests(r.requests)).catch(() => setRequests({})); }, []);
   const label = (c: { label_en: string; label_ar: string }) => (lang === "ar" ? c.label_ar : c.label_en);
   const best = (c: LessonCoverage) => c.lessons.find((l) => l.status === c.best_status) ?? c.lessons[0] ?? null;
-  const rows = [...coverage].sort((a, b) => b.unlocks - a.unlocks).filter((c) => filter === "all" || best(c)?.status === filter);
+  // retours test 4 : une étape demandée par des enseignants passe en tête (sinon cachée sous « Show all »)
+  const rows = [...coverage].sort((a, b) => (requests[b.competency_id]?.n_classes ?? 0) - (requests[a.competency_id]?.n_classes ?? 0)
+    || b.unlocks - a.unlocks).filter((c) => filter === "all" || best(c)?.status === filter);
   const shown = all ? rows : rows.slice(0, SHOW_FIRST + 1);
   // Étapes demandées qui n'ont encore aucune leçon : elles ne figurent pas dans la couverture.
   const covered = new Set(coverage.map((c) => c.competency_id));

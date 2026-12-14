@@ -19,8 +19,10 @@ Ce dossier contient tout ce qu'il faut pour implémenter la refonte avec Claude 
 | `16-ecrans.md` | La liste des 56 écrans et des éléments transverses à redessiner, avec leurs états |
 | `17-maquettes-v3-ecarts.md` | Les maquettes v3 appliquées : ce qui est fait, ce que les maquettes montrent et que l'app n'alimente pas encore |
 | `18-connecteur-assistants.md` | Phase J : créer des exercices depuis son propre assistant (MCP), décisions du 2026-12-14, fournisseurs, critères de lancement |
+| `19-enseignant-individuel-ai-pass.md` | Phase K : enseignant individuel (inscription libre, élèves à carte), crédits IA et AI Pass, décisions du 2026-12-14 |
+| `briefs/` | Briefs envoyés à l'équipe design (source HTML et PDF) |
 | `relecture-arabe.csv` / `.md` | Feuille de relecture de tout le texte arabe visible, pour un locuteur natif |
-| `maquettes/` | Les écrans de référence. En vigueur : `maquettes/v3/` (121 écrans en HTML et en image, charte, table des états, 2026-12-14). `v2/` et les `.dc.html` sont l'historique |
+| `maquettes/` | Les écrans de référence. En vigueur : `maquettes/v3/` (121 écrans en HTML et en image, charte, table des états, 2026-12-14). `b2c/` : les 44 écrans de l'enseignant individuel (2026-12-14). `v2/` et les `.dc.html` sont l'historique |
 
 Documents de pilotage côté produit (non nécessaires pour coder) :
 - Doc stratégique : https://claude.ai/artifact/9cStChrGPBsnst52ZWVsaq

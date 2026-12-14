@@ -66,6 +66,20 @@ vraies réponses.
 | --- | --- | --- | --- |
 | Q33 | Serveur d'autorisation OAuth : dans l'API, ou Keycloak (déjà dans `deploy/prod`) ? | J1 | À instruire en début de J1 ; revue sécurité obligatoire |
 | Q34 | SDK MCP officiel (Python ≥ 3.10, CI en 3.9) ou point d'entrée écrit à la main dans FastAPI ? | J2 | Écrit à la main : outils seuls, sans état, testable en 3.9 |
-| Q35 | Enseignant en offre gratuite : l'app n'a aujourd'hui aucun compte hors école (connexion par le SSO d'une école seulement, pas d'inscription libre). Comment s'inscrit-il, à quelle organisation appartient-il, que peut-il faire sans classe synchronisée ? | J1 | Sans admin IT, l'enseignant active seul le connecteur. L'inscription libre est un chantier à part `[À CLARIFIER]` |
+| Q35 | ~~Enseignant en offre gratuite~~ **Tranché le 2026-12-14** : inscription libre d'un enseignant individuel, espace personnel, élèves à carte (phase K, `19-enseignant-individuel-ai-pass.md`). Sans admin IT, l'enseignant active seul le connecteur | — | — |
 | Q36 | Des agrégats tirés de réponses d'élèves partent vers l'assistant de l'enseignant, hébergé hors des Émirats : formulation de l'invariant 2, mention sur la page conformité, PDPL | J4 | Relecture juridique avant J4 ; l'admin IT voit la mention en activant le connecteur |
 | Q37 | Offres gratuites de ChatGPT et comptes scolaires de Gemini : connecteur personnalisé autorisé ? Licence exacte pour Copilot ? | J6 | Vérifier sur de vrais comptes ; le mode sans connecteur (J5) couvre le reste |
+
+### Phase K — enseignant individuel et crédits IA (2026-12-14)
+
+| # | Question | Bloque | Proposition par défaut |
+| --- | --- | --- | --- |
+| Q38 | Texte de l'attestation de l'enseignant (il est autorisé à inscrire ses élèves) et conditions d'utilisation ; responsabilité des données de mineurs sans contrat d'école | K2 | Hors code ; l'écran garde l'emplacement, l'acceptation est tracée (version, date) |
+| Q39 | Forme du compte d'un élève à carte | K4 | Un `app_user` technique sans e-mail réel, rôle `student`, pour ne pas retoucher le cœur des droits |
+| Q40 | Durée de vie d'un compte d'élève à carte, délai de déconnexion sur appareil partagé, durée de vie du lien et du code | K3, K4 | Fin d'année scolaire ou archivage de la classe ; 10 minutes d'inactivité ; lien et code 15 minutes |
+| Q41 | Seuil « bientôt à sec » : 20 % de quoi ? Fuseau de la recharge du 1er | K6 | Solde total ≤ 20 % du forfait mensuel (3 sur 15, 20 sur 100) ; heure des Émirats |
+| Q42 | Un document coûte 3 crédits quelle que soit sa longueur, mais le dépôt accepte 20 Mo ; une page jointe à une demande à l'assistant coûte-t-elle 1 ou 3 crédits ? | K6 | Plafonner le nombre de pages lues par document après la mesure K0 ; une demande avec pièce jointe = 3 crédits |
+| Q43 | Prestataire de paiement (Stripe en direct ou revendeur qui porte la TVA), TVA aux Émirats et en Arabie saoudite pour une société française, devise AED | K7 | Revendeur pour démarrer ; à confirmer avec un expert-comptable |
+| Q44 | Rattachement à l'école : rapprocher les élèves à carte de ceux de l'annuaire ; reconnaître un enseignant inscrit avec une adresse personnelle | K11 | Rapprochement manuel proposé à l'enseignant ; invitation par l'IT pour une adresse personnelle |
+| Q45 | Crédits restants à la suppression du compte : perdus sans remboursement ? | K8 | Oui, sous réserve du juridique ; les reçus sont gardés |
+| Q46 | Prix définitifs des AI Pass (AED 55 et AED 550 sont des prix de départ) | K7 | À fixer après la mesure K0 |

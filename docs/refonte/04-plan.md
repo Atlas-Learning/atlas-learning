@@ -241,3 +241,68 @@ Cadre complet : `18-connecteur-assistants.md`. L'enseignant crée ses exercices 
 **J6 · Fournisseurs**
 - Objectif : parcours complet joué sur Claude, ChatGPT, Gemini et Copilot, sur données fictives ; agent empaqueté pour Microsoft 365 Copilot ; page d'aide par fournisseur, EN et AR.
 - Fait quand : les quatre critères de la note passent pour chaque fournisseur annoncé ; ce qu'un fournisseur ne permet pas est écrit sur la page d'aide. Résultats dans `07-tests-beta.md`.
+
+## Phase K — Enseignant individuel et crédits IA (décisions du 2026-12-14)
+
+Cadre complet : `19-enseignant-individuel-ai-pass.md`. Maquettes : `maquettes/b2c/`. La phase K passe avant la phase J : le « mode sans connecteur » (J5) sert de sortie gratuite quand les crédits sont épuisés, le connecteur MCP vient ensuite. À faire, dans l'ordre.
+
+**K0 · Mesurer les appels à l'IA**
+- Objectif : enregistrer chaque appel (qui, quelle école, quelle action, modèle, tokens en entrée et en sortie, durée, réussi ou non), sans rien débiter. Sans cette mesure, on ne peut pas fixer les prix.
+- Fichiers : `src/imports/ai.py` (point unique), `src/models/` (table d'usage), migration, `src/api/assistant_service.py`, `src/api/doc_import_service.py`, lecture pour le super admin (`/super/ai`).
+- Fait quand : chaque appel de l'assistant, d'un dépôt et du staff laisse une ligne ; un échec en laisse une aussi ; aucun contenu de demande ni de document n'y est stocké.
+- Tests : appel réussi, appel en échec, IA simulée, migration aller-retour, accès réservé au super admin.
+
+**K1 · Identités et sessions**
+- Objectif : ancrer un compte sur l'identifiant du fournisseur ; Microsoft multi-tenant ; renouvellement de session ; limitation de débit.
+- Fichiers : `src/rbac/oidc.py`, `src/rbac/auth.py`, `src/api/app.py` (`oauth_callback`), `src/models/` (identités, jetons de rafraîchissement), migration.
+- Fait quand : un e-mail non vérifié par le fournisseur n'ouvre jamais un compte existant ; les comptes d'école actuels se connectent comme avant ; une session se renouvelle et se révoque.
+- Tests : usurpation par e-mail refusée (test explicite), reprise des comptes existants, révocation, limites de débit. Revue sécurité obligatoire.
+
+**K2 · Inscription et espace personnel** (écrans A1, A4, B1)
+- Objectif : créer le compte, l'organisation individuelle, l'école ; droits de l'offre ; acceptation des conditions tracée.
+- Fichiers : `src/onboarding/`, `src/licensing/` (droits de l'offre), `src/api/routers/` (nouveau `signup.py`), `web/app/signup/**`, `web/app/login/**`, `web/lib/i18n-screens/`.
+- Fait quand : un e-mail d'une école cliente est renvoyé vers la connexion de son école ; `GET /me` expose l'offre et ses limites ; la console sépare les espaces individuels.
+- Tests : accès croisé entre deux espaces individuels, e-mail d'école cliente, compte déjà existant. Reformuler l'invariant 2 de `CLAUDE.md`.
+
+**K3 · Lien magique et code** (écrans A2, A3, e-mail)
+- Objectif : lien à usage unique et code à 6 chiffres dans le même e-mail, page de confirmation à un clic.
+- Fichiers : `src/rbac/single_use.py`, `src/notify/templates.py`, `web/app/signup/**`.
+- Fait quand : lien et code ne servent qu'une fois ; réponse constante ; refusé pour un domaine d'école cliente.
+- Tests : rejeu, expiration, trop d'essais, préchargement par un filtre de messagerie.
+
+**K4 · Élèves à carte** (écrans B2, B3, B4, C1 à C4)
+- Objectif : liste collée ou CSV, comptes d'élèves, cartes et feuille A4, connexion par QR ou par identifiant et code, check-in affiché sans code de séance.
+- Fichiers : `src/models/` (identifiants de carte), migration, `src/api/routers/` (nouveau `student_cards.py`), `web/app/teacher/**`, `web/app/student/**`, impression.
+- Fait quand : aucun nom de famille n'atteint le serveur ; « Nouvelle carte » invalide l'ancienne aussitôt ; plafond de 100 ; les trois âges ; refusé dans une école cliente.
+- Tests : essais en série bloqués, carte remplacée, accès croisé, export et effacement d'un élève, EN et AR.
+
+**K5 · Première semaine et matières** (écrans B5, B6)
+- Objectif : trois étapes de démarrage ; sélecteur de matière et « Ajouter une matière » sur le même groupe.
+- Fait quand : seules les matières ayant des compétences pour le niveau sont proposées ; une matière sans question en mesure le dit.
+
+**K6 · Registre de crédits** (écrans D1, D2, D3, D6)
+- Objectif : registre en ajout seul, recharge du 1er, débit idempotent au résultat, contrôle avant l'action, seuil de 20 %, historique.
+- Fichiers : `src/models/` (registre), migration, nouveau `src/api/credits_service.py`, `src/imports/ai.py`, script de recharge (cron), compteur dans `AppShell`.
+- Fait quand : un appel en échec ne débite rien et apparaît à 0 ; le forfait est consommé avant le pass, le lot le plus proche de sa fin d'abord ; à zéro, le brouillon est gardé.
+- Tests : double débit impossible, recharge sans report, expiration à 12 mois, concurrence de deux appels, accès croisé.
+
+**K7 · AI Pass et paiement** (écrans D4, D5, e-mail de reçu)
+- Objectif : paiement hébergé, confirmation vérifiée et idempotente, quatre retours, reçus numérotés.
+- Fait quand : une confirmation rejouée n'ajoute qu'un lot ; aucune donnée de carte chez Atlas. `[À CLARIFIER]` Q43.
+
+**K8 · Compte et limites** (écrans E1, E2, E3)
+- Objectif : moyens de connexion reliés, export, suppression du compte, limites de l'offre, demande « Atlas pour mon école », invitation d'un collègue.
+- Fait quand : la suppression efface le compte, la classe, les élèves et leurs cartes ; les reçus sont gardés.
+
+**K9 · Crédits dans une école cliente** (écrans 64 à 72, à récupérer)
+- Objectif : cagnotte, part de 100 par enseignant, transferts, suivi par enseignant, AI Pass école par quantité, facture, journal d'audit.
+- Tests : invariant 4 (usage seulement), réservé à l'IT et à l'administration, accès croisé.
+
+**K10 · Clé d'IA par école** (Q31)
+- Objectif : clé chiffrée, testée avant enregistrement, bascule hors crédits.
+
+**K11 · Rattachement à l'école** (écran E4, e-mail)
+- Objectif : proposer, jamais imposer ; l'école personnelle change d'organisation ; les crédits achetés restent à l'enseignant. `[À CLARIFIER]` Q44.
+
+**K12 · Arabe et site**
+- Objectif : tous les écrans en arabe, relecture du linguiste ; appel à l'inscription sur `site/` (invariant 10, `make site-check`).

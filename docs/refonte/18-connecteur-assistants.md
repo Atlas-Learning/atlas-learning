@@ -14,7 +14,7 @@ L'assistant externe n'accède jamais à la base : il ne voit que ce que les outi
 2. **Bilan : aucun groupe de moins de 5 élèves.** En dessous, le chiffre n'est pas renvoyé. Aucun nom, aucune copie, aucun identifiant d'élève.
 3. **Deux interrupteurs** : l'admin IT de l'école autorise le connecteur (désactivé par défaut), puis chaque enseignant l'active pour lui-même s'il le veut. L'un sans l'autre ne suffit pas.
 4. **Tous les fournisseurs dès le départ** : un seul serveur MCP, sans code propre à un fournisseur. Voir « Fournisseurs » pour ce que cela couvre vraiment.
-5. **Les enseignants en offre gratuite y ont droit** : c'est le parcours qui coûte le moins à Atlas. Sans admin IT, l'enseignant active seul. Voir Q35.
+5. **Les enseignants individuels y ont droit** (phase K, `19-enseignant-individuel-ai-pass.md`) : c'est le parcours qui ne consomme aucun crédit IA. Sans admin IT, l'enseignant active seul. La phase K passe avant la phase J ; le mode sans connecteur (J5) est livré avec K6 comme sortie « utiliser son propre assistant ».
 6. **Les résultats restent hors mesure** : les exercices passent par les exercices d'école et les séquences (I3, I4), donc par `sequence_answer`, jamais par la maîtrise.
 
 ## Ce que l'on réutilise

@@ -2,6 +2,8 @@
 
 Le design system Atlas (kit V02, livré le 2026-12-14) est branché dans `04_code/web/`. Ce document dit où il vit, comment s'en servir, et ce qui reste à faire. La liste des écrans à redessiner est dans `16-ecrans.md`.
 
+**Maquettes v3 (2026-12-14)** : les 121 écrans de `maquettes/v3/` sont appliqués. Une seule marque pour trois publics : titres en Rubik 700 et boutons à tranche pour tous, cartes blanches à coins de 24 px, Dalil une fois par écran adulte. Ce qui est fait et ce qui reste à trancher : `17-maquettes-v3-ecarts.md`. Les sections ci-dessous décrivent le socle ; là où elles disent « Rubik réservé à l'élève » ou « aucun écran ne montre le guide », la charte v3 (`maquettes/v3/CHARTE.md`) fait foi.
+
 Les jetons du kit ont les mêmes valeurs que ceux de l'app : `tokens.json` devient la source unique, et le kit apporte ce qui manquait (univers élève, icônes, tuiles, illustrations, son, mouvement). Les écrans gardent leur mise en page ; les nouvelles maquettes viendront les redessiner un par un.
 
 ## Où il vit

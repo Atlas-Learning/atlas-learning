@@ -283,3 +283,17 @@ Détail : `15-design-system.md`. Vérifié en navigateur sans tête ; reste à f
 - [ ] Favicon et icône sur l'écran d'accueil (iOS, Android).
 - [ ] Linguiste : libellés arabes `ds.*` et `sound.*`.
 - [ ] Captures du site vitrine refaites (bouton muet côté élève, pictogrammes de matière côté parent) : relire les huit images en EN et en AR.
+
+## Maquettes v3 appliquées (2026-12-14)
+
+Détail et écarts : `17-maquettes-v3-ecarts.md`. Chaque espace a été capturé en anglais, en arabe et sur téléphone ; une partie des captures seulement a été relue à l'œil. Reste à faire par un humain :
+
+- [ ] Parcourir chaque rôle en arabe, écran par écran (les captures arabes des outils enseignant, de l'IT et de la console n'ont pas toutes été regardées).
+- [ ] États que la démo ne produit pas : connexion sans mode démo (boutons SSO, aucun fournisseur), « lien envoyé » (staff, parent, linguiste), parent sans rien encore et avec une fratrie, tous les états vides, synchronisation d'annuaire bloquée, dépassement de places, mois passé en lecture seule, élève sous conservation légale.
+- [ ] Avec l'IA activée pour une école : fil de l'assistant d'exercices, écriture à la main, recadrage de figure, dépôt lu par l'IA.
+- [ ] Élève : une séance qui débloque une tuile (animation, son), la question de sortie, une séance de devoir, une évaluation fermée ; les variantes d'âge avec de vrais comptes de maternelle et de lycée, sur tablette et sur téléphone.
+- [ ] Console : dialogue de clôture d'une demande de support, changement de domaine, clé d'IA refusée (pastille danger), relecture d'un import de programme (aucun import dans la démo).
+- [ ] Imprimer sur papier le rapport de preuves et une mini-leçon : marges, saut de page.
+- [ ] Fiche organisation de la console sur téléphone en arabe : la page dépasse un peu la largeur de l'écran.
+- [ ] Sept e-mails : les ouvrir dans de vraies messageries (Gmail, Outlook, téléphone).
+- [ ] Linguiste : toutes les clés de `web/lib/i18n-screens/` et l'arabe des e-mails.

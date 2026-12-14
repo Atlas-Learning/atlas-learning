@@ -51,15 +51,28 @@ async function open(browser, email, lang, viewport) {
   }, [tok, lang]);
   const page = await ctx.newPage();
   await page.goto(`${BASE}/`, { waitUntil: "networkidle", timeout: 120000 });
-  await page.waitForTimeout(1500);
+  await settled(page);
   return { ctx, page };
+}
+
+// Attend la fin du chargement : la page montre d'abord sa forme en gris (composant Loading).
+async function settled(page) {
+  // stable = même adresse et aucun gris de chargement pendant trois contrôles de suite : en `next
+  // dev`, une route compilée à la demande garde l'ancienne page à l'écran quelques secondes
+  let calm = 0, last = "";
+  for (let i = 0; i < 160 && calm < 4; i++) {
+    await page.waitForTimeout(500);
+    const busy = await page.evaluate(() => !!document.querySelector('[role="status"] .animate-pulse'));
+    calm = !busy && page.url() === last ? calm + 1 : 0;
+    last = page.url();
+  }
 }
 
 async function clickLabel(page, key, lang) {
   const name = label(key, lang);
   await page.getByRole("button", { name, exact: true }).or(page.getByRole("link", { name, exact: true })).first().click();
   await page.waitForLoadState("networkidle");
-  await page.waitForTimeout(1500);
+  await settled(page);
 }
 
 // Élève dont la première question a quatre réponses (une grille 2 × 2 sans trou).
@@ -71,7 +84,7 @@ async function pickStudent(browser) {
       await page.goto(`${BASE}/student`, { waitUntil: "networkidle" });
       await clickLabel(page, "stu.practice", "en");
       // boutons de réponse seulement (ni « Pause » ni « Submit »)
-      const choices = await page.locator("main button.rounded-2xl.border-2").count();
+      const choices = await page.locator('[role="radiogroup"] [role="radio"]').count();
       if (choices === 4) return email;
     } finally {
       await ctx.close();

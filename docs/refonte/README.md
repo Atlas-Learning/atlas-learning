@@ -16,6 +16,7 @@ Ce dossier contient tout ce qu'il faut pour implémenter la refonte avec Claude 
 | `09-tester-les-personas.md` | Lancer la démo en une commande (`make demo-up`) et tester soi-même chaque persona |
 | `15-design-system.md` | Le design system branché dans `web/` : jetons, composants, images du kit, ce qui reste à brancher |
 | `16-ecrans.md` | La liste des 56 écrans et des éléments transverses à redessiner, avec leurs états |
+| `17-maquettes-v3-ecarts.md` | Les maquettes v3 appliquées : ce qui est fait, ce que les maquettes montrent et que l'app n'alimente pas encore |
 | `relecture-arabe.csv` / `.md` | Feuille de relecture de tout le texte arabe visible, pour un locuteur natif |
 | `maquettes/` | Les écrans de référence. En vigueur : `maquettes/v3/` (121 écrans en HTML et en image, charte, table des états, 2026-12-14). `v2/` et les `.dc.html` sont l'historique |
 

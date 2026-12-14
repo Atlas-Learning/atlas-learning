@@ -94,7 +94,7 @@ Règles du brief :
 - **Transferts** par l'IT ou l'administration, entre enseignants ou depuis le pass de l'école ; les deux enseignants sont prévenus ; journal d'audit.
 - **Suivi par enseignant** : attribué, consommé, restant, dernière utilisation, signal sous 20 %. C'est de l'usage, pas un résultat : compatible avec l'invariant 4, à condition de ne jamais le croiser avec des résultats d'élèves.
 - **Clé de l'école** (Q31) : l'école branche sa propre clé ; les crédits ne s'appliquent plus, les compteurs disparaissent. La table `ai_credential` a déjà la portée `school`, sans écran.
-- Les écrans 64 à 72 (page 13 du canevas) ne sont pas dans le dépôt : à récupérer avant K9.
+- Écrans 64 à 72 (page 13 du canevas) : `maquettes/b2c/credits-ecole/*.dc.html`, source du canevas (format décrit dans `maquettes/README.md`). L'enseignant d'école a sa page « My AI use » (solde, historique, crédits reçus de l'école).
 
 ### Passage à l'école
 
@@ -115,7 +115,7 @@ Les écrans sont en anglais ; trois seulement existent en arabe (A1, C1, D4) et 
 
 ## Écarts relevés entre les maquettes et l'app
 
-La note des suppositions du designer n'était pas dans le fichier reçu. Ce que la lecture des écrans fait ressortir :
+Ce que la lecture des écrans fait ressortir, en plus des 15 suppositions du designer (toutes reprises dans « Décisions complémentaires ») :
 
 - **B1** propose toutes les matières à un Grade 4 ; plusieurs banques ne couvrent pas ce niveau (physique 9–12, études commerciales 9–10…). L'app ne proposera que les matières qui ont des compétences pour le niveau choisi.
 - **B1** : l'éducation islamique s'ajoute « sans questions » ; conforme à l'app (banque hors mesure, relecture qualifiée).
@@ -145,3 +145,43 @@ La note des suppositions du designer n'était pas dans le fichier reçu. Ce que 
 - Conditions d'utilisation et attestation de l'enseignant (il est autorisé à inscrire ses élèves) : sans contrat d'école, c'est le premier risque juridique.
 - TVA et entité qui encaisse : avec un expert-comptable.
 - Remboursement des crédits à la suppression du compte.
+
+## Décisions complémentaires (2026-12-14, réponses du fondateur)
+
+**Connexion**
+- Lien magique et code : 15 minutes, usage unique.
+- Un enseignant d'une école cliente peut créer un compte individuel avec une adresse personnelle. L'école cliente n'est reconnue que par le domaine de l'e-mail.
+- Un enseignant peut avoir plusieurs comptes individuels (plusieurs adresses), donc plusieurs forfaits gratuits : accepté.
+- Adresse de contact : `contact@atlaslearning.ae`.
+
+**Élèves**
+- Les comptes d'élèves durent jusqu'à la fin de l'année scolaire. Au changement d'année, l'enseignant vide ses élèves et garde ses exercices.
+- Déconnexion automatique après 1 heure d'inactivité.
+- Identifiant de 4 lettres et 2 chiffres, code à 6 chiffres, sans 0, O, 1, I, l : validé. Carte de 90 × 48 mm, 10 par feuille A4.
+- Pas d'accès parent pour un enseignant individuel.
+
+**Crédits**
+- « Bientôt à sec » : solde total ≤ 20 % du forfait mensuel (3 sur 15, 20 sur 100).
+- Une demande à l'assistant avec une pièce jointe coûte 3 crédits.
+- Pas de plafond de pages par document : 3 crédits quelle que soit la longueur. K0 mesurera ce que cela coûte.
+- Recharge du 1er à l'heure des Émirats, pour tous.
+- Une réponse inutilisable n'est pas débitée. Lecture retenue : aucun exercice exploitable n'en sort (réponse vide, illisible, refus du modèle). Pas de bouton de remboursement manuel `[À CLARIFIER]` Q47.
+
+**AI Pass et paiement**
+- Prestataire : Stripe, compte de la société française. Atlas porte donc la TVA du pays de l'acheteur (Q43, expert-comptable).
+- Devise : AED seulement.
+- Aucun remboursement. Crédits restants perdus à la suppression du compte ; les reçus sont gardés.
+- AI Pass école : carte (crédits ajoutés aussitôt) ou facture et virement (crédits ajoutés à la réception, saisie par l'équipe Atlas dans la console). Achat par l'admin IT ou la direction.
+
+**Passage à l'école**
+- Rapprochement des élèves à la main, par l'enseignant.
+- « Later » sans limite : l'enseignant garde son compte individuel et ses 15 crédits.
+
+**Clé de l'école**
+- Fournisseurs acceptés : Claude, ChatGPT, Gemini, Copilot. Aujourd'hui le client d'IA ne parle qu'à Anthropic (`AnthropicImportClient` : sortie imposée par schéma, PDF et images en entrée). Chaque fournisseur de plus demande son client, ses tests de lecture de documents et de sortie structurée ; « Copilot » passe par Azure OpenAI (adresse, déploiement, clé), pas par une clé simple. `[À CLARIFIER]` Q48 : ordre d'ouverture.
+
+**Arabe**
+- La tech propose l'arabe de tous les écrans ; la linguiste relit.
+
+**Calendrier**
+- Lancement de la nouvelle page d'accueil au plus tôt. Périmètre minimal proposé : K0 à K6 et, dans K8, l'export et la suppression du compte. K7 (paiement) suit ; K9 à K11 (école) après.

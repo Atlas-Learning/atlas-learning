@@ -76,10 +76,15 @@ vraies réponses.
 | --- | --- | --- | --- |
 | Q38 | Texte de l'attestation de l'enseignant (il est autorisé à inscrire ses élèves) et conditions d'utilisation ; responsabilité des données de mineurs sans contrat d'école | K2 | Hors code ; l'écran garde l'emplacement, l'acceptation est tracée (version, date) |
 | Q39 | Forme du compte d'un élève à carte | K4 | Un `app_user` technique sans e-mail réel, rôle `student`, pour ne pas retoucher le cœur des droits |
-| Q40 | Durée de vie d'un compte d'élève à carte, délai de déconnexion sur appareil partagé, durée de vie du lien et du code | K3, K4 | Fin d'année scolaire ou archivage de la classe ; 10 minutes d'inactivité ; lien et code 15 minutes |
-| Q41 | Seuil « bientôt à sec » : 20 % de quoi ? Fuseau de la recharge du 1er | K6 | Solde total ≤ 20 % du forfait mensuel (3 sur 15, 20 sur 100) ; heure des Émirats |
-| Q42 | Un document coûte 3 crédits quelle que soit sa longueur, mais le dépôt accepte 20 Mo ; une page jointe à une demande à l'assistant coûte-t-elle 1 ou 3 crédits ? | K6 | Plafonner le nombre de pages lues par document après la mesure K0 ; une demande avec pièce jointe = 3 crédits |
-| Q43 | Prestataire de paiement (Stripe en direct ou revendeur qui porte la TVA), TVA aux Émirats et en Arabie saoudite pour une société française, devise AED | K7 | Revendeur pour démarrer ; à confirmer avec un expert-comptable |
-| Q44 | Rattachement à l'école : rapprocher les élèves à carte de ceux de l'annuaire ; reconnaître un enseignant inscrit avec une adresse personnelle | K11 | Rapprochement manuel proposé à l'enseignant ; invitation par l'IT pour une adresse personnelle |
-| Q45 | Crédits restants à la suppression du compte : perdus sans remboursement ? | K8 | Oui, sous réserve du juridique ; les reçus sont gardés |
+| Q40 | ~~Durées~~ **Tranché le 2026-12-14** : comptes d'élèves jusqu'à la fin de l'année scolaire (l'enseignant vide ses élèves, garde ses exercices) ; déconnexion après 1 h d'inactivité ; lien et code 15 minutes | — | Reste : date de fin d'année scolaire par pays `[À CLARIFIER]` |
+| Q41 | ~~Seuil et fuseau~~ **Tranché le 2026-12-14** : solde total ≤ 20 % du forfait mensuel ; recharge à l'heure des Émirats | — | — |
+| Q42 | ~~Longueur d'un document, pièce jointe~~ **Tranché le 2026-12-14** : pas de plafond de pages, 3 crédits quelle que soit la longueur ; une demande avec pièce jointe = 3 crédits | — | K0 mesure le coût réel |
+| Q43 | Stripe retenu le 2026-12-14 (société française, AED seulement). Reste : TVA aux Émirats pour un vendeur étranger, mentions des reçus et factures, virements en AED | K7 | Avec un expert-comptable, avant K7 |
+| Q44 | ~~Rattachement à l'école~~ **Tranché le 2026-12-14** : rapprochement des élèves à la main par l'enseignant ; « Later » sans limite ; école reconnue par le domaine de l'e-mail, une adresse personnelle crée un compte individuel | — | — |
+| Q45 | ~~Crédits à la suppression du compte~~ **Tranché le 2026-12-14** : perdus, aucun remboursement ; reçus gardés | — | — |
 | Q46 | Prix définitifs des AI Pass (AED 55 et AED 550 sont des prix de départ) | K7 | À fixer après la mesure K0 |
+| Q47 | « Réponse inutilisable non débitée » : comment la reconnaître ? | K6 | Automatique seulement : aucun exercice exploitable (vide, illisible, refus). Pas de remboursement à la demande |
+| Q48 | Clé de l'école : Claude, ChatGPT, Gemini, Copilot. Ordre d'ouverture, et forme de « Copilot » (Azure OpenAI) | K10 | Claude d'abord, les autres un par un, chacun avec ses tests |
+| Q49 | Apple et UAE PASS : au lancement ou plus tard ? | K1 | Plus tard |
+| Q50 | Nom de l'offre gratuite (les écrans affichent « [Free plan name] ») | K2 | — |
+| Q51 | Les écoles déjà clientes ont aujourd'hui l'IA sans limite : les crédits (100 par enseignant) s'appliquent-ils dès le lancement ? | K6, K9 | Oui, avec K9, annoncé à l'avance |

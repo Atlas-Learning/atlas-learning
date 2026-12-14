@@ -99,3 +99,49 @@ def me_setup_ep(body: SetupIn, ctx: UserContext = Depends(get_context), s: Sessi
         _fail(e)
     s.commit()
     return {"classrooms": [{"id": str(c.id), "name": c.name, "grade": c.grade, "subject": c.subject} for c in classes]}
+
+
+# --- K5 : première semaine (B5) et matières du groupe (B6) ---
+
+def _cls(c) -> dict:
+    return {"id": str(c.id), "name": c.name, "grade": c.grade, "subject": c.subject}
+
+
+@router.get("/me/start")
+def me_start_ep(ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+    try:
+        return ind.start_state(s, ctx.user_id)
+    except ind.SignupError as e:
+        _fail(e)
+
+
+@router.post("/me/start/cards-handed")
+def me_cards_handed_ep(ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+    try:
+        ind.mark_cards_handed(s, ctx.user_id)
+        s.commit()
+        return ind.start_state(s, ctx.user_id)
+    except ind.SignupError as e:
+        _fail(e)
+
+
+@router.get("/me/subjects/options")
+def me_subject_options_ep(ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+    try:
+        return {"subjects": ind.more_subjects(s, ctx.user_id)}
+    except ind.SignupError as e:
+        _fail(e)
+
+
+class SubjectsIn(BaseModel):
+    subjects: List[str]
+
+
+@router.post("/me/subjects", status_code=201)
+def me_add_subjects_ep(body: SubjectsIn, ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+    try:
+        classes = ind.add_subjects(s, s.get(AppUser, ctx.user_id), body.subjects)
+    except ind.SignupError as e:
+        _fail(e)
+    s.commit()
+    return {"classrooms": [_cls(c) for c in classes]}

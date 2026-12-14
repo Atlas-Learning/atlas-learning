@@ -1,5 +1,6 @@
 "use client";
 
+import { GroupSubjects } from "@/components/individual/GroupSubjects";
 import { Flash } from "@/components/Flash";
 import { gradeLabel } from "@/lib/grade";
 
@@ -265,7 +266,7 @@ export function AppShell({ children, narrow, chrome }: { children: React.ReactNo
       ) : (
         <div className="min-h-screen bg-ground">
           <TopBar me={me} />
-          <main className={cx("mx-auto px-4 pb-12 pt-4 sm:px-8", width)}><Flash />{children}</main>
+          <main className={cx("mx-auto px-4 pb-12 pt-4 sm:px-8", width)}><Flash /><GroupSubjects me={me} />{children}</main>
         </div>
       )}
     </MeCtx.Provider>

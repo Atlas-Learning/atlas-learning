@@ -372,3 +372,10 @@ Détail et suites : `19-retours-test-5.md`. Reste à faire par une personne :
 - **Juridique** : ajouts à la notice (§1, §2, §7, §9), aux CGU (§2) et à l'attestation, écrits sans juriste ; accord de traitement des données à faire écrire (Q63).
 - Relecture de l'arabe : clés `cards.*` et `enter.*`, textes de la carte et de la feuille imprimée (`web/components/cards/LoginCard.tsx`, `web/app/teacher/students/cards/page.tsx`).
 
+## Première semaine et matières (phase K, K5, 2026-12-14)
+
+- **Parcours complet d'un vrai enseignant** : de l'inscription au premier check-in en classe, sans aide ; noter où il s'arrête entre les trois étapes.
+- **Matières** : ajouter une matière à chaque niveau de la maternelle à la 12e ; vérifier celles qui s'affichent « No questions yet ».
+- **Téléphone** : la liste « Add a subject » sur un petit écran, en anglais et en arabe.
+- Relecture de l'arabe : clés `start.*` et `grp.*`.
+

@@ -301,6 +301,12 @@ export const api = {
   openCheckins: () => request<{ checkins: { id: string; subject: string; kind: string }[] }>("/me/checkins/open"),
   enterCheckin: (id: string, locale: string) =>
     request<{ session_id: string; checkin_id: string }>(`/checkins/${id}/enter`, { method: "POST", body: JSON.stringify({ locale }) }),
+  // K5 : première semaine (B5) et matières du groupe (B6).
+  meStart: () => request<{ group: string; students: number; cards_handed: boolean; first_checkin: boolean }>("/me/start"),
+  cardsHanded: () => request<{ group: string; students: number; cards_handed: boolean; first_checkin: boolean }>("/me/start/cards-handed", { method: "POST" }),
+  moreSubjects: () => request<{ subjects: { code: string; name_en: string; name_ar: string; measurable: boolean }[] }>("/me/subjects/options"),
+  addSubjects: (subjects: string[]) =>
+    request<{ classrooms: { id: string; name: string; grade: number; subject: string }[] }>("/me/subjects", { method: "POST", body: JSON.stringify({ subjects }) }),
   signupOptions: (grade: number) =>
     request<{ grade: number; subjects: { code: string; name_en: string; name_ar: string; measurable: boolean }[] }>(`/signup/options?grade=${grade}`),
   meSetup: (body: { country: string | null; grade: number; subjects: string[]; name: string; lang: string }) =>

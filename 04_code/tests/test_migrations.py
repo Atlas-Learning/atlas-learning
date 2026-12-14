@@ -1135,3 +1135,29 @@ def test_0057_student_card_reversible():
         else:
             os.environ["DATABASE_URL"] = old_env
         os.unlink(tmp.name)
+
+
+def test_0058_cards_handed_reversible():
+    """K5 : la colonne « cartes distribuées » s'ajoute, se retire et se rajoute."""
+    tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False); tmp.close()
+    url = f"sqlite:///{tmp.name}"
+    old_env = os.environ.get("DATABASE_URL")
+    os.environ["DATABASE_URL"] = url
+    try:
+        cfg = _alembic_cfg()
+        command.upgrade(cfg, "0057_student_card")
+        engine = sa.create_engine(url)
+        cols = lambda: {c["name"] for c in sa.inspect(engine).get_columns("school")}  # noqa: E731
+        command.upgrade(cfg, "0058_cards_handed")
+        assert "cards_handed_at" in cols()
+        command.downgrade(cfg, "0057_student_card")
+        assert "cards_handed_at" not in cols()
+        command.upgrade(cfg, "head")
+        assert "cards_handed_at" in cols()
+        engine.dispose()
+    finally:
+        if old_env is None:
+            os.environ.pop("DATABASE_URL", None)
+        else:
+            os.environ["DATABASE_URL"] = old_env
+        os.unlink(tmp.name)

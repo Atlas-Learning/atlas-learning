@@ -162,3 +162,67 @@ def setup(s: Session, user: AppUser, *, country: Optional[str], grade: int, subj
     log_action(s, action="signup.class_setup", school_id=school.id, user_id=user.id,
                details={"grade": grade, "subjects": chosen, "country": country})
     return out
+
+
+# --- K5 : première semaine (B5) et matières du groupe (B6) --------------------------------
+
+def group_of(s: Session, user_id: uuid.UUID):
+    """(école, classes du groupe) de l'enseignant individuel, classe installée."""
+    school = individual_school(s, user_id)
+    if school is None:
+        raise SignupError("not_individual", "réservé aux enseignants individuels", 403)
+    classes = classrooms_of(s, school)
+    if not classes:
+        raise SignupError("no_class", "installez d'abord votre classe", 409)
+    return school, classes
+
+
+def more_subjects(s: Session, user_id: uuid.UUID) -> List[dict]:
+    """Matières que le groupe peut encore ajouter : celles du niveau, moins celles qu'il suit déjà."""
+    _school, classes = group_of(s, user_id)
+    have = {c.subject for c in classes}
+    return [o for o in subject_options(s, classes[0].grade) if o["code"] not in have]
+
+
+def add_subjects(s: Session, user: AppUser, subjects: List[str]) -> List[Classroom]:
+    """B6 : une classe de plus par matière, au-dessus des mêmes élèves. Ne commit pas."""
+    from src.onboarding import student_cards
+    school, classes = group_of(s, user.id)
+    offered = {o["code"] for o in more_subjects(s, user.id)}
+    chosen = [c for c in dict.fromkeys((x or "").strip().upper() for x in subjects or []) if c]
+    if not chosen:
+        raise SignupError("invalid", "choisissez au moins une matière")
+    if not set(chosen) <= offered:
+        raise SignupError("invalid", "matière indisponible à ce niveau, ou déjà suivie")
+    out = []
+    for code in chosen:
+        cls = Classroom(school_id=school.id, name=classes[0].name, grade=classes[0].grade, subject=code)
+        s.add(cls)
+        s.flush()
+        s.add(TeacherClassroom(user_id=user.id, classroom_id=cls.id))
+        student_cards.enroll_everywhere(s, school, cls)
+        out.append(cls)
+    log_action(s, action="signup.subjects_added", school_id=school.id, user_id=user.id, details={"subjects": chosen})
+    return out
+
+
+def start_state(s: Session, user_id: uuid.UUID) -> dict:
+    """B5 : où en est l'enseignant avant son premier check-in."""
+    from sqlalchemy import func
+    from src.models.checkin import CheckIn
+    from src.models.identity import StudentCard
+    school, classes = group_of(s, user_id)
+    n = s.execute(select(func.count()).select_from(StudentCard).where(StudentCard.school_id == school.id)).scalar_one()
+    used = s.execute(select(func.count()).select_from(StudentCard).where(
+        StudentCard.school_id == school.id, StudentCard.first_used_at.is_not(None))).scalar_one()
+    first = s.execute(select(CheckIn.id).where(CheckIn.school_id == school.id).limit(1)).first() is not None
+    return {"group": classes[0].name, "students": n,
+            # un élève déjà entré par sa carte vaut distribution
+            "cards_handed": school.cards_handed_at is not None or used > 0, "first_checkin": first}
+
+
+def mark_cards_handed(s: Session, user_id: uuid.UUID) -> None:
+    school, _ = group_of(s, user_id)
+    if school.cards_handed_at is None:
+        school.cards_handed_at = utcnow()
+        log_action(s, action="signup.cards_handed", school_id=school.id, user_id=user_id)

@@ -305,9 +305,13 @@ Cadre complet : `19-enseignant-individuel-ai-pass.md`. Maquettes : `maquettes/b2
 - Reste : vider le groupe en fin d'année et effacement automatique après le 15 août (K8, Q63) ; un prénom composé avec une espace (« Abdul Rahman ») doit s'écrire d'un seul mot ou avec un trait d'union ; la matière ajoutée plus tard inscrit les élèves par `enroll_everywhere` (à appeler en K5).
 - Tests : `tests/test_student_cards.py` (création, nom de famille refusé, doublons et plafond, QR et code, essais en série, carte bloquée, nouvelle carte, fin d'année, prénom corrigé, export, effacement, check-in sans code, accès croisé entre deux espaces et avec une école cliente), `tests/test_migrations.py::test_0057_student_card_reversible`, étape `K4` de `e2e/beta_pass.js`.
 
-**K5 · Première semaine et matières** (écrans B5, B6)
+**K5 · Première semaine et matières** (écrans B5, B6) — **Livré** (2026-12-14).
 - Objectif : trois étapes de démarrage ; sélecteur de matière et « Ajouter une matière » sur le même groupe.
-- Fait quand : seules les matières ayant des compétences pour le niveau sont proposées ; une matière sans question en mesure le dit.
+- Livré, serveur : `src/onboarding/individual.py` (`start_state`, `mark_cards_handed`, `more_subjects`, `add_subjects`), routes `GET /me/start`, `POST /me/start/cards-handed`, `GET /me/subjects/options`, `POST /me/subjects` (`src/api/routers/signup.py`), colonne `school.cards_handed_at` (migration `0058_cards_handed`).
+- Livré, écrans : `web/components/individual/FirstSteps.tsx` (B5, sur « This week » tant qu'aucun check-in n'a été lancé dans le groupe) et `web/components/individual/GroupSubjects.tsx` (B6 : une pastille par matière du groupe, « Add a subject », sur la semaine et sur la classe).
+- Règles : « cartes distribuées » est déclaratif, et vaut aussi dès qu'un élève est entré par sa carte ; une matière ajoutée crée une classe de plus au-dessus des mêmes élèves, inscrits aussitôt ; le plafond compte les élèves, pas les classes ; seules les matières du niveau non encore suivies sont proposées ; une matière sans question en mesure le dit.
+- Écarts avec les maquettes : « Done » en bleu marine, pas en teal (invariant 9) ; le compteur de crédits de la barre arrive en K6 ; retirer une matière du groupe n'est pas dessiné ni codé `[À CLARIFIER]`.
+- Tests : `tests/test_student_cards.py` (étapes, entrée d'un élève, ajout d'une matière, accès croisé), `tests/test_migrations.py::test_0058_cards_handed_reversible`, étape `K5` de `e2e/beta_pass.js`.
 
 **K6 · Registre de crédits** (écrans D1, D2, D3, D6)
 - Objectif : registre en ajout seul, recharge du 1er, débit idempotent au résultat, contrôle avant l'action, seuil de 20 %, historique.

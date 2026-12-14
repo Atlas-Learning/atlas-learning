@@ -1,5 +1,6 @@
 "use client";
 
+import { FirstSteps, type StartState } from "@/components/individual/FirstSteps";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -40,6 +41,12 @@ function WeekView({ classroomId }: { classroomId: string }) {
   // retours test 3 : message après la fermeture d'un check-in (?closed=kept|new)
   const [closed, setClosed] = useState<string | null>(null);
   useEffect(() => { setClosed(new URLSearchParams(window.location.search).get("closed")); }, []);
+
+  // K5 : avant son premier check-in, l'enseignant individuel voit trois étapes de démarrage (B5).
+  const [start, setStart] = useState<StartState | null>(null);
+  useEffect(() => {
+    if (me?.individual) api.meStart().then(setStart).catch(() => setStart(null));
+  }, [me?.individual, classroomId]);
 
   const load = useCallback(() => {
     api.classroomPlan(classroomId).then(setPlan).catch((e) => {
@@ -111,6 +118,13 @@ function WeekView({ classroomId }: { classroomId: string }) {
       ) : null}
     </div>
   ) : <StatusPill>{t("tl.readonly")}</StatusPill>;
+
+  if (isTeacher && start && !start.first_checkin && !plan && !open) {
+    return (
+      <FirstSteps start={start} eyebrow={eyebrow} busy={busy} noMeasure={noMeasure} onLaunch={launch}
+        onHanded={() => api.cardsHanded().then(setStart).catch(() => undefined)} />
+    );
+  }
 
   return (
     <div className="flex flex-col gap-5">

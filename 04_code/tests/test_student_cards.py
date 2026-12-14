@@ -282,3 +282,71 @@ def test_two_spaces_and_a_client_school_are_isolated(space):
     r = client.post("/dev/signup", json={"email": "new@gmail.com", "accepted_version": V})
     fresh = {"authorization": f"Bearer {r.json()['token']}"}
     assert client.post("/me/students", json={"names": ["Amira"]}, headers=fresh).json()["detail"]["reason"] == "no_class"
+
+
+# --- K5 : première semaine (B5) et matières du groupe (B6) ---
+
+def test_first_week_steps_follow_what_the_teacher_did(space):
+    client, engine, h, classes = space
+    assert client.get("/me/start", headers=h).json() == {"group": "4B", "students": 0, "cards_handed": False, "first_checkin": False}
+    client.post("/me/students", json={"names": ["Amira", "Omar"]}, headers=h)
+    assert client.get("/me/start", headers=h).json()["students"] == 2
+    assert client.post("/me/start/cards-handed", headers=h).json()["cards_handed"] is True
+    assert client.post("/me/start/cards-handed", headers=h).status_code == 200                # sans effet la seconde fois
+    client.post(f"/classrooms/{classes[0]}/checkins", json={}, headers=h)
+    assert client.get("/me/start", headers=h).json() == {"group": "4B", "students": 2, "cards_handed": True, "first_checkin": True}
+
+
+def test_a_student_signing_in_counts_as_cards_handed_out(space):
+    client, _engine, h, _ = space
+    client.post("/me/students", json={"names": ["Amira"]}, headers=h)
+    assert client.get("/me/start", headers=h).json()["cards_handed"] is False
+    enter(client, token=card_of(client, h, "Amira")["qr_url"].split("#k=")[1])
+    assert client.get("/me/start", headers=h).json()["cards_handed"] is True
+
+
+def test_adding_a_subject_puts_the_same_students_in_a_new_class(world, monkeypatch):
+    client, engine, _ids = world
+    monkeypatch.setenv("ATLAS_SIGNUP_OPEN", "1")
+    seed_subjects(engine)
+    h, (math,) = teacher(client, "maya@gmail.com", subjects=("MATH",))
+    client.post("/me/students", json={"names": ["Amira", "Omar"]}, headers=h)
+    # au Grade 4 : maths (déjà suivie) et éducation islamique (sans question en mesure) ; la physique est au Grade 10
+    assert client.get("/me/subjects/options", headers=h).json()["subjects"] == [
+        {"code": "ISL", "name_en": "Islamic education", "name_ar": "التربية الإسلامية", "measurable": False}]
+    for bad in (["PHY"], ["MATH"], [], ["NOPE"]):
+        assert client.post("/me/subjects", json={"subjects": bad}, headers=h).status_code == 400, bad
+    r = client.post("/me/subjects", json={"subjects": ["isl", "ISL"]}, headers=h)
+    assert r.status_code == 201, r.text
+    (new,) = r.json()["classrooms"]
+    assert (new["subject"], new["name"], new["grade"]) == ("ISL", "4B", 4)
+    assert client.get("/me/subjects/options", headers=h).json()["subjects"] == []
+    me = client.get("/me", headers=h).json()
+    assert {c["subject"] for c in me["classrooms"]} == {"MATH", "ISL"}
+    with Session(bind=engine) as s:                           # les deux élèves sont dans la nouvelle classe
+        enrolled = s.execute(select(StudentClassroom).where(StudentClassroom.classroom_id == uuid.UUID(new["id"]))).all()
+        assert len(enrolled) == 2
+    hs = as_student(enter(client, token=card_of(client, h, "Amira")["qr_url"].split("#k=")[1]))
+    ci = client.post(f"/classrooms/{new['id']}/checkins", json={}, headers=h)
+    if ci.status_code < 300:                                  # matière sans question : l'ouverture peut être refusée
+        assert [c["subject"] for c in client.get("/me/checkins/open", headers=hs).json()["checkins"]] == ["ISL"]
+    assert client.get("/me/students", headers=h).json()["count"] == 2                         # le plafond compte les élèves, pas les classes
+
+
+def test_first_week_and_subjects_are_closed_to_other_accounts(space):
+    """Invariant 7 : un autre espace, une école cliente, un élève, un visiteur."""
+    client, _engine, a, classes_a = space
+    b, _ = teacher(client, "noor@gmail.com", name="5C")
+    client.post("/me/subjects", json={"subjects": ["ISL"]}, headers=b)
+    assert {c["id"] for c in client.get("/me", headers=a).json()["classrooms"]} == set(classes_a)     # rien n'a bougé chez A
+    assert client.get("/me/start", headers=b).json()["group"] == "5C"
+    client.post("/me/students", json={"names": ["Amira"]}, headers=a)
+    hs = as_student(enter(client, token=card_of(client, a, "Amira")["qr_url"].split("#k=")[1]))
+    client.cookies.clear()
+    school_teacher = {"authorization": f"Bearer {client.post('/dev/login', json={'email': TEACHER}).json()['token']}"}
+    for who in (hs, school_teacher):
+        assert client.get("/me/start", headers=who).status_code == 403
+        assert client.post("/me/start/cards-handed", headers=who).status_code == 403
+        assert client.get("/me/subjects/options", headers=who).status_code == 403
+        assert client.post("/me/subjects", json={"subjects": ["ISL"]}, headers=who).status_code == 403
+    assert client.get("/me/start").status_code == 401

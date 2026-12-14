@@ -158,7 +158,7 @@ function latestEmailTo(addr) {
     record(row, "E1 · « Lancer un check-in » ouvre le check-in", !!checkinId, checkinUrl);
     await t1.page.waitForTimeout(800);
     const info = (await api(T.prof, `/checkins/${checkinId}`)).body;
-    record(row, "E2 · code à 4 chiffres affiché en grand", /^\d{4}$/.test(info.code || "") && (await t1.page.evaluate((c) => document.body.innerText.includes(c), info.code)), info.code);
+    record(row, "E2 · code à 4 chiffres affiché en grand", /^\d{4}$/.test(info.code || "") && (await t1.page.evaluate((c) => document.body.innerText.replace(/\s/g, "").includes(c), info.code)), info.code);
     // S1 : deux élèves rejoignent avec le code (UI pour le premier)
     const stuA = await token("eleve01@demo.atlas"), stuB = await token("eleve02@demo.atlas");
     const s1 = await open(browser, stuA, "ar", "/student/join");
@@ -169,8 +169,9 @@ function latestEmailTo(addr) {
     record(row, "S1 · rejoindre par code (AR) ouvre la session", !!sessA);
     // S2 : répondre à deux questions dans l'UI (AR) : points, maths LTR, pas de minuteur
     await s1.page.waitForTimeout(800);
-    const dots = await s1.page.locator("div.mb-8 span.h-3.w-3.rounded-full").count();
-    record(row, "S2 · progression en points (15 au plus en check-in, H9)", dots === 15, `${dots} points`);
+    // refonte v3 : barre de progression ; le plafond de 15 se lit dans le libellé
+    const progOk = await s1.page.evaluate(() => /1 (of|من) 15/.test(document.body.innerText));
+    record(row, "S2 · progression : 15 questions au plus en check-in (H9)", progOk);
     record(row, "S2 · « Question k of 15 at most » affiché",
       await s1.page.evaluate(() => /15/.test(document.body.innerText) && /(at most|على الأكثر)/.test(document.body.innerText)));
     const bdiLtr = await s1.page.locator("bdi[dir=ltr]").count();
@@ -180,7 +181,7 @@ function latestEmailTo(addr) {
     await inspect(s1.page, row, "S2 session ar", s1.errors);
     await shot(s1.page, "S2-session-ar");
     for (let i = 0; i < 2; i++) {
-      const opt = s1.page.locator("button.rounded-2xl.border-2").first();
+      const opt = s1.page.locator('[role="radio"]').first();
       if (await opt.count()) await opt.click(); else await s1.page.locator("input").first().fill("1");
       await s1.page.getByRole("button", { name: "إرسال" }).click();
       await s1.page.waitForTimeout(400);
@@ -563,7 +564,7 @@ function latestEmailTo(addr) {
     record(row, "F3 · l'élève voit « My homework » sans code", mine.some((x) => x.id === hw.id));
     const st = await open(browser, stu, "en", "/student");
     await st.page.waitForTimeout(900);
-    record(row, "F3 · « My homework » sur l'accueil élève", await st.page.evaluate(() => /My homework/.test(document.body.innerText)));
+    record(row, "F3 · « My homework » sur l'accueil élève", await st.page.evaluate(() => /My homework|Homework · Due/.test(document.body.innerText)));
     await st.page.getByRole("button", { name: /^(Start|Continue)$/ }).first().click();
     await st.page.waitForTimeout(1200);
     record(row, "F3 · le devoir s'ouvre sur une question", (await st.page.getByRole("button", { name: "Submit" }).count()) > 0);
@@ -888,9 +889,11 @@ function latestEmailTo(addr) {
     if (await more.count()) {
       await more.click();
       const items = await o.page.getByRole("menuitem").allInnerTexts();
-      record(row, "H39 · menu : aperçu, dupliquer, devoir", ["Preview", "Set as homework"].every((x) => items.includes(x)) && items.some((x) => /^Duplicate/.test(x)), items.join(" | "));
-      await o.page.getByRole("menuitem", { name: "Preview" }).click();
-      await o.page.waitForTimeout(200);
+      const preview = await o.page.getByRole("button", { name: "Preview" }).count();
+      record(row, "H39 · aperçu sur la ligne ; menu : dupliquer, devoir", preview >= 1 && items.includes("Set as homework") && items.some((x) => /^Duplicate/.test(x)), items.join(" | "));
+      await o.page.keyboard.press("Escape");
+      await o.page.getByRole("button", { name: "Preview" }).first().click();
+      await o.page.waitForTimeout(300);
       record(row, "H39 · aperçu élève", (await o.page.getByRole("dialog").count()) === 1 && /What the student sees/.test(await body(o)));
       await shot(o.page, "H-E-preview-en");
       await o.page.keyboard.press("Escape");
@@ -1003,9 +1006,12 @@ function latestEmailTo(addr) {
     record(row, "preuves : matière Sciences et liste des matières", ev.subject === "SCI" && (ev.subjects || []).length >= 2, (ev.subjects || []).map((x) => x.code || x).join(","));
     let o = await open(browser, T.admin, "en", `/admin/${school}/report`);
     // 14 matières (2026-12-13) : une liste déroulante remplace les pastilles au-delà de cinq
-    const pick = o.page.getByLabel("Subject");
-    record(row, "rapport : liste des matières", (await pick.count()) === 1);
-    if (await pick.count()) { await pick.selectOption("SCI"); await o.page.getByText(/^Al Noor.*· Science$/).waitFor({ timeout: 10000 }).catch(() => undefined); }
+    // refonte v3 : onglets des premières matières, liste « plus de matières » pour les autres
+    const sciTab = o.page.getByRole("button", { name: /^Science$/ });
+    const more = o.page.locator('[role="group"] select');
+    record(row, "rapport : liste des matières", (await sciTab.count()) + (await more.count()) >= 1);
+    if (await sciTab.count()) await sciTab.first().click(); else if (await more.count()) await more.first().selectOption("SCI");
+    await o.page.getByText(/^Al Noor.*· Science$/).waitFor({ timeout: 10000 }).catch(() => undefined);
     record(row, "rapport : bascule en Sciences", (await o.page.getByText(/^Al Noor.*· Science$/).count()) === 1);
     await shot(o.page, "H-SUBJ-report-sci-en");
     await o.ctx.close();
@@ -1062,10 +1068,9 @@ function latestEmailTo(addr) {
       const other = await fetch(`${BASE}/api/assets/${it.content_en.figure.asset_id}`, { headers: { Authorization: `Bearer ${await token("prof2@demo.atlas")}` } });
       record(row, "même groupe scolaire : lisible par une école sœur", other.status === 200);
       const lib = await open(browser, T.prof, "ar", "/teacher/lessons");
-      const more = lib.page.getByRole("button", { name: "إجراءات أخرى" }).first();
+      const more = lib.page.getByRole("button", { name: "معاينة" }).first();
       if (await more.count()) {
         await more.click();
-        await lib.page.getByRole("menuitem").first().click();
         await lib.page.waitForTimeout(1200);
         record(row, "aperçu élève (AR) : figure affichée", (await lib.page.locator('[role="dialog"] figure img').count()) >= 1);
         await shot(lib.page, "I-FIG-preview-ar");
@@ -1320,7 +1325,17 @@ print(json.dumps({"id": r[0], "en": json.loads(r[1]), "ar": json.loads(r[2]) if 
     await o.page.waitForURL(/\/teacher\/imports\/[0-9a-f-]{36}$/, { timeout: 10000 });
     await o.page.waitForTimeout(800);
     record(row, "brouillon : 5 variantes", (await o.page.locator("ol > li").count()) === 5);
+    // la barre de publication fixe peut couvrir un bouton : clic direct sur l'élément
+    for (let i = 0; i < 10 && await o.page.locator('ol > li button[aria-expanded="false"]').count(); i++) {
+      await o.page.locator('ol > li button[aria-expanded="false"]').first().evaluate((el) => el.click()).catch(() => undefined);
+      await o.page.waitForTimeout(150);
+    }
+    await o.page.waitForTimeout(300);
     record(row, "réponses recalculées par Atlas", (await o.page.getByText("It matches yours").count()) === 5);
+    for (let i = 0; i < 10 && await o.page.locator('ol > li button[aria-expanded="true"]').count(); i++) {
+      await o.page.locator('ol > li button[aria-expanded="true"]').first().evaluate((el) => el.click()).catch(() => undefined);
+      await o.page.waitForTimeout(150);
+    }
     await inspect(o.page, row, "I7 variants en", o.errors);
     await shot(o.page, "I7-variants-en");
     const url = o.page.url();

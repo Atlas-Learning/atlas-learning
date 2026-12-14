@@ -81,7 +81,9 @@ export const sound = {
     previous = name;
     const pattern = HAPTIC[name];
     if (pattern && !reducedMotion()) {
-      try { navigator.vibrate?.(pattern); } catch { /* appareil sans vibreur */ }
+      // le navigateur refuse (et le signale en console) une vibration sans geste préalable de l'élève
+      const activated = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive ?? true;
+      if (activated) { try { navigator.vibrate?.(pattern); } catch { /* appareil sans vibreur */ } }
     }
     return true;
   },

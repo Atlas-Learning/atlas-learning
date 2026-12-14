@@ -250,7 +250,8 @@ const STATUS_DOT: Record<StatusTone, string> = {
  * texte en encre. Jamais pour une note. `danger` : état du système seulement (clé invalide). */
 export function StatusPill({ tone = "neutral", children, className }: { tone?: StatusTone; children: ReactNode; className?: string }) {
   return (
-    <span className={cx("inline-flex min-h-[32px] items-center gap-2 whitespace-nowrap rounded-full border border-line bg-surface px-3 text-sm font-medium text-ink", className)}>
+    <span data-system-error={tone === "danger" ? "" : undefined}
+      className={cx("inline-flex min-h-[32px] items-center gap-2 whitespace-nowrap rounded-full border border-line bg-surface px-3 text-sm font-medium text-ink", className)}>
       <span aria-hidden className={cx("h-2.5 w-2.5 shrink-0 rounded-full", STATUS_DOT[tone])} />
       {children}
     </span>

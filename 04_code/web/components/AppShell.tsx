@@ -297,7 +297,7 @@ function TopBar({ me }: { me: Me }) {
   const active = activeHref(items, pathname);
   const isStudent = me.roles.includes("student") && !me.roles.includes("teacher") && !me.roles.includes("parent");
   return (
-    <header className="sticky top-0 z-20 border-b border-line bg-surface">
+    <header className="sticky top-0 z-20 border-b border-line bg-surface print:hidden">
       <div className="mx-auto flex min-h-[56px] max-w-[1120px] items-center gap-x-3 px-4 sm:min-h-[64px] sm:gap-x-5 sm:px-8">
         <Brand compact />
         {me.roles.includes("teacher") && me.classrooms.length > 0 && <ClassSwitcher me={me} />}
@@ -497,7 +497,7 @@ function Sidebar({ me }: { me: Me }) {
   return (
     <>
       {/* Téléphone : barre avec le titre de la page courante, le menu s'ouvre en tiroir. */}
-      <header className="sticky top-0 z-20 flex min-h-[56px] items-center justify-between gap-2 border-b border-line bg-surface px-4 md:hidden">
+      <header className="sticky top-0 z-20 flex min-h-[56px] items-center justify-between gap-2 border-b border-line bg-surface px-4 md:hidden print:hidden">
         <span className="flex min-w-0 items-center gap-2.5 font-display font-semibold text-ink">
           <Logo /><span className="truncate">{current ? t(current.key) : t("app.name")}</span>
         </span>
@@ -513,7 +513,7 @@ function Sidebar({ me }: { me: Me }) {
         </div>
       )}
       {/* Bureau : barre latérale fixe. */}
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-e border-line bg-surface px-3 py-4 md:flex">{panel}</aside>
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-e border-line bg-surface px-3 py-4 md:flex print:!hidden">{panel}</aside>
     </>
   );
 }

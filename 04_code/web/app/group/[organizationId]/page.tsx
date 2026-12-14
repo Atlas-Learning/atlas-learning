@@ -5,12 +5,13 @@ import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
 import { SubjectTabs, subjectName } from "@/components/SubjectTabs";
-import { Button, EmptyState, ErrorPanel, Loading, PageHeader, StatRow } from "@/components/ui";
+import { Button, EmptyState, ErrorPanel, Loading, PageHeader, StatRow, buttonClass } from "@/components/ui";
+import { DataTable, Note, RowTh, Section, Td, Th } from "@/components/school/kit";
 import { api } from "@/lib/api";
 import { fill } from "@/lib/i18n";
 import type { OrganizationOverview } from "@/lib/types";
 
-// G1 · Vue multi-écoles — refonte G4 (maquette v2 « groupe-scolaire-vue-groupe »). Par école : curriculum, niveaux, classes actives,
+// G1 · Vue multi-écoles — maquette v3 « GroupeVue » (écran 36). Par école : curriculum, niveaux, classes actives,
 // déblocages par élève ; colonne de la cause commune principale. Comparaison sur le graphe
 // commun, jamais sur des scores bruts de curriculum ; aucun résultat par enseignant ni par classe.
 const WINDOW_DAYS = 90;
@@ -66,30 +67,12 @@ function GroupView({ organizationId }: { organizationId: string }) {
   return (
     <div>
       <PageHeader
+        guide="hello"
         eyebrow={`${data.name ? `${data.name} · ` : ""}${fill(t("group.eyebrow2"), { d: WINDOW_DAYS, subject: subjectName(data.subjects, subject, lang) })}`}
         title={headline}
         actions={<Button onClick={download}>{t("group.download")}</Button>}
       />
       <SubjectTabs subjects={data.subjects} value={subject} onChange={(c) => { setData(null); setSubject(c); }} />
-
-      <section className="mb-6 rounded-2xl bg-white p-6 ring-1 ring-sand-200">
-        <p className="text-sm text-sand-500">{t("group.common.title")}</p>
-        {top ? (
-          <>
-            <p className="mt-2 text-lg font-semibold leading-snug text-sand-800">
-              {fill(t("group.common.body2"), { root: label(top.root_cause), n: top.n_schools })}
-            </p>
-            {others.length > 0 && (
-              <p className="mt-3 text-[15px] text-sand-800">
-                <span className="text-sand-500">{t("group.common.others2")} </span>
-                {others.map((c) => label(c.root_cause)).join(" · ")}
-              </p>
-            )}
-          </>
-        ) : (
-          <p className="mt-2 text-[15px] text-sand-800">{t("group.common.empty")}</p>
-        )}
-      </section>
 
       <StatRow
         items={[
@@ -103,49 +86,59 @@ function GroupView({ organizationId }: { organizationId: string }) {
         ]}
       />
 
+      <Section className="mb-5" title={t("group.common.title")}>
+        {top ? (
+          <>
+            <p className="text-ink">{fill(t("group.common.body2"), { root: label(top.root_cause), n: top.n_schools })}</p>
+            {others.length > 0 && (
+              <p className="mt-2 text-sm text-ink-muted">
+                {t("group.common.others2")} <span className="text-ink">{others.map((c) => label(c.root_cause)).join(" · ")}</span>
+              </p>
+            )}
+          </>
+        ) : (
+          <p className="text-ink">{t("group.common.empty")}</p>
+        )}
+      </Section>
+
       {data.schools.length === 0 ? (
-        <EmptyState art="noResults" title={t("group.title")} body={t("group.noschool")} />
+        <EmptyState art="noStudents" title={t("sch.group.empty")} body={t("group.noschool")} />
       ) : (
-        <section className="rounded-2xl bg-white p-6 ring-1 ring-sand-200">
-          <h2 className="text-lg font-semibold text-sand-800">{t("group.kpi.schools")}</h2>
-          <div className="mt-3 overflow-x-auto">
-            <table className="w-full text-[15px]">
+        <>
+          <Section label={t("group.kpi.schools")}>
+            <DataTable min={860}>
               <thead>
-                <tr className="text-sm text-sand-500">
-                  <th className="py-2 pe-4 text-start font-semibold">{t("group.col.school")}</th>
-                  <th className="py-2 pe-4 text-start font-semibold">{t("group.col.curriculum")}</th>
-                  <th className="py-2 pe-4 text-start font-semibold">{t("group.col.grades")}</th>
-                  <th className="py-2 pe-4 text-start font-semibold">{t("group.col.classes")}</th>
-                  <th className="py-2 pe-4 text-start font-semibold">{t("group.col.teachers")}</th>
-                  <th className="py-2 pe-4 text-end font-semibold">{t("group.col.unlocks")}</th>
-                  <th className="py-2" />
+                <tr>
+                  <Th>{t("group.col.school")}</Th>
+                  <Th>{t("group.col.curriculum")}</Th>
+                  <Th>{t("group.col.grades")}</Th>
+                  <Th>{t("group.col.classes")}</Th>
+                  <Th>{t("group.col.teachers")}</Th>
+                  <Th align="end">{t("group.col.unlocks")}</Th>
+                  <Th />
                 </tr>
               </thead>
               <tbody>
                 {data.schools.map((sc) => (
-                  <tr key={sc.school_id} className="border-t border-sand-200 align-top">
-                    <td className="py-3 pe-4 font-semibold text-sand-800">{sc.name}</td>
-                    <td className="py-3 pe-4 text-sand-800">
-                      {sc.curriculum ? (lang === "ar" ? sc.curriculum.name_ar : sc.curriculum.name_en) : t("group.curriculum.atlas")}
-                    </td>
-                    <td className="py-3 pe-4 tabular-nums text-sand-800">{grades(sc.grades)}</td>
-                    <td className="py-3 pe-4 tabular-nums text-sand-800">{fill(t("group.classes.month"), { a: sc.classes_active, n: sc.classes_total })}</td>
-                    <td className="py-3 pe-4 tabular-nums text-sand-800">{fill(t("group.teachers.mq"), { m: sc.teachers.mau, q: sc.teachers.qau, n: sc.teachers.total })}</td>
-                    <td className="py-3 pe-4 text-end tabular-nums text-sand-800">
-                      {sc.unlocks_per_student != null ? sc.unlocks_per_student.toFixed(2) : <span className="text-sand-500">{t("group.cell.nodata")}</span>}
-                    </td>
-                    <td className="py-3 text-end">
-                      <Link href={`/admin/${sc.school_id}/report`} className="whitespace-nowrap font-semibold text-brand-600 hover:underline">
-                        {t("group.school.open")}
-                      </Link>
-                    </td>
+                  <tr key={sc.school_id}>
+                    <RowTh>{sc.name}</RowTh>
+                    <Td>{sc.curriculum ? (lang === "ar" ? sc.curriculum.name_ar : sc.curriculum.name_en) : t("group.curriculum.atlas")}</Td>
+                    <Td className="tabular-nums">{grades(sc.grades)}</Td>
+                    <Td className="tabular-nums">{fill(t("group.classes.month"), { a: sc.classes_active, n: sc.classes_total })}</Td>
+                    <Td className="tabular-nums">{fill(t("group.teachers.mq"), { m: sc.teachers.mau, q: sc.teachers.qau, n: sc.teachers.total })}</Td>
+                    <Td align="end" className="tabular-nums">
+                      {sc.unlocks_per_student != null ? sc.unlocks_per_student.toFixed(2) : <span className="text-ink-muted">{t("group.cell.nodata")}</span>}
+                    </Td>
+                    <Td align="end">
+                      <Link href={`/admin/${sc.school_id}/report`} className={buttonClass("text", "whitespace-nowrap")}>{t("group.school.open")}</Link>
+                    </Td>
                   </tr>
                 ))}
               </tbody>
-            </table>
-          </div>
-          <p className="mt-4 text-sm text-sand-500">{t("group.common.note2")}</p>
-        </section>
+            </DataTable>
+          </Section>
+          <Note className="mt-4">{t("group.common.note2")}</Note>
+        </>
       )}
     </div>
   );

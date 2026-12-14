@@ -4,14 +4,16 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AppShell, useMe } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
-import { Button, ErrorPanel, Loading, PageHeader, StatRow, StatusPill, buttonClass, type StatusTone } from "@/components/ui";
+import { Button, EmptyState, ErrorPanel, Loading, PageHeader, StatRow, StatusPill, buttonClass, type StatusTone } from "@/components/ui";
+import { Banner, DataTable, Note, RowTh, Section, Td, Th } from "@/components/school/kit";
 import { SupportRequests } from "@/components/SupportRequests";
 import { formatDate } from "@/lib/format";
 import { api, type SupportKind } from "@/lib/api";
 import { fill } from "@/lib/i18n";
+import { gradeLabel } from "@/lib/grade";
 import type { ClassUsageStatus, ClassesUsage } from "@/lib/types";
 
-// D2 · Classes et licences — refonte G4 (maquette v2 « direction-classes-et-licences »). Usage seulement : sièges, statut d'installation par
+// D2 · Classes et licences — maquette v3 « DirClasses » (écran 32). Usage seulement : sièges, statut d'installation par
 // classe, dernier check-in. Aucun résultat par classe (invariant 4) : les résultats sont dans
 // « Preuves par niveau ». Les classes arrivent par le roster (IT) ; pas de création ici.
 export default function ClassesPage({ params }: { params: { schoolId: string } }) {
@@ -57,16 +59,25 @@ function Classes({ schoolId }: { schoolId: string }) {
     requestAnimationFrame(() => document.getElementById("ask-atlas")?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
 
+  const school = me?.schools.find((x) => x.id === schoolId)?.name;
+  const plan = (() => {
+    // H29 : pas de « Pilot · Pilot » quand l'offre porte le même nom que l'étape
+    const stage = stageKey ? t(stageKey) : null;
+    const label = lic.plan_label ?? null;
+    if (stage && label && label.toLowerCase().startsWith(stage.toLowerCase())) return label;
+    return [stage, label].filter(Boolean).join(" · ") || "—";
+  })();
+
   return (
     <div>
       <PageHeader
-        eyebrow={t("usage.eyebrow")}
+        eyebrow={[school, t("usage.eyebrow")].filter(Boolean).join(" · ")}
         title={t("usage.title")}
         actions={(
-          <div className="flex flex-wrap items-center gap-3">
+          <>
             {canAsk && <Button variant="secondary" onClick={() => ask("add_class")}>{t("support.addclass")}</Button>}
             {me?.roles.includes("it_admin") && <Link href="/it/rosters" className={buttonClass("secondary")}>{t("usage.invite")}</Link>}
-          </div>
+          </>
         )}
       />
       <StatRow
@@ -81,85 +92,75 @@ function Classes({ schoolId }: { schoolId: string }) {
           { value: fill(t("evidence.of"), { a: data.activity.students.mau, n: data.activity.students.total }), label: fill(t("usage.kpi.students"), { q: data.activity.students.qau }) },
         ]}
       />
-      {lic.over && <p className="-mt-4 mb-6 text-[15px] font-semibold text-gold-700">{fill(t("usage.seats.over"), { n: lic.over_by })}</p>}
+      {/* Dépassement de places (etats.md, 32) : bandeau ambre, rien n'est bloqué. */}
+      {lic.over && (
+        <Banner
+          className="mb-5"
+          action={canAsk ? <Button variant="text" onClick={() => ask("seats")}>{t("support.licence")}</Button> : undefined}
+        >
+          {fill(t("usage.seats.over"), { n: lic.over_by })}
+        </Banner>
+      )}
 
-      <section className="mb-6 rounded-2xl bg-white p-6 ring-1 ring-sand-200">
-        <h2 className="text-lg font-semibold text-sand-800">{t("usage.classes")}</h2>
-        {data.classes.length === 0 ? (
-          <p className="py-8 text-[15px] text-sand-500">{t("usage.empty")}</p>
-        ) : (
-          <div className="mt-3 overflow-x-auto">
-            <table className="w-full text-[15px]">
-              <thead>
-                <tr className="text-sm text-sand-500">
-                  <th className="py-2 pe-4 text-start font-semibold">{t("usage.col.class")}</th>
-                  <th className="py-2 pe-4 text-end font-semibold">{t("usage.col.students")}</th>
-                  <th className="py-2 pe-4 text-start font-semibold">{t("usage.col.roster")}</th>
-                  <th className="py-2 pe-4 text-start font-semibold">{t("usage.col.status")}</th>
-                  <th className="py-2 text-start font-semibold">{t("usage.col.last")}</th>
+      {data.classes.length === 0 ? (
+        <EmptyState className="mb-5" art="noStudents" title={t("sch.classes.empty.title")} body={t("sch.classes.empty.body")} />
+      ) : (
+        <Section className="mb-5" label={t("usage.classes")}>
+          <DataTable min={620}>
+            <thead>
+              <tr>
+                <Th>{t("usage.col.class")}</Th>
+                <Th>{t("evidence.col.grade")}</Th>
+                <Th align="end">{t("usage.col.students")}</Th>
+                <Th>{t("usage.col.last")}</Th>
+                <Th>{t("usage.col.roster")}</Th>
+                <Th>{t("usage.col.status")}</Th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.classes.map((c) => (
+                <tr key={c.classroom_id}>
+                  <RowTh>
+                    {canOpenClass ? <Link href={`/teacher/${c.classroom_id}/week`} className="text-action hover:underline">{c.name}</Link> : c.name}
+                  </RowTh>
+                  <Td>{c.grade != null ? gradeLabel(t, c.grade) : "—"}</Td>
+                  <Td align="end" className="tabular-nums">{c.n_students}</Td>
+                  <Td className="tabular-nums">{c.last_checkin_at ? formatDate(c.last_checkin_at, lang) : <span className="text-ink-muted">{t("usage.none")}</span>}</Td>
+                  <Td>{t(`usage.roster.${c.roster}` as const)}</Td>
+                  <Td><StatusPill tone={STATUS_TONE[c.status]}>{t(`usage.status.${c.status}` as const)}</StatusPill></Td>
                 </tr>
-              </thead>
-              <tbody>
-                {data.classes.map((c) => {
-                  const name = `${c.grade != null ? `${t("usage.grade")} ${c.grade} · ` : ""}${c.name}`;
-                  return (
-                    <tr key={c.classroom_id} className="border-t border-sand-200">
-                      <td className="py-3 pe-4 text-sand-800">
-                        {canOpenClass ? <Link href={`/teacher/${c.classroom_id}/week`} className="text-brand-600 hover:underline">{name}</Link> : name}
-                      </td>
-                      <td className="py-3 pe-4 text-end tabular-nums text-sand-800">{c.n_students}</td>
-                      <td className="py-3 pe-4 text-sand-800">{t(`usage.roster.${c.roster}` as const)}</td>
-                      <td className="py-3 pe-4"><StatusPill tone={STATUS_TONE[c.status]}>{t(`usage.status.${c.status}` as const)}</StatusPill></td>
-                      <td className="py-3 tabular-nums text-sand-800">{c.last_checkin_at ? formatDate(c.last_checkin_at, lang) : <span className="text-sand-500">{t("usage.none")}</span>}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-        <p className="mt-4 text-sm text-sand-500">{t("usage.note")}</p>
-      </section>
+              ))}
+            </tbody>
+          </DataTable>
+        </Section>
+      )}
+      <Note className="mb-5">{t("usage.note")}</Note>
 
-      <section className="rounded-2xl bg-white p-6 ring-1 ring-sand-200">
-        <h2 className="text-lg font-semibold text-sand-800">{t("usage.licence")}</h2>
-        <dl className="mt-4 grid gap-5 sm:grid-cols-3">
+      <Section title={t("usage.licence")}>
+        <dl className="mt-1 grid gap-x-6 gap-y-4 sm:grid-cols-3">
           <div>
-            <dt className="text-sm text-sand-500">{t("usage.plan")}</dt>
-            <dd className="mt-1 text-[17px] font-semibold text-sand-800">
-              {/* H29 : pas de « Pilot · Pilot » quand l'offre porte le même nom que l'étape */}
-              {(() => {
-                const stage = stageKey ? t(stageKey) : null;
-                const plan = lic.plan_label ?? null;
-                // « Pilot · Pilot · … » : l'offre commence souvent par le nom de l'étape
-                if (stage && plan && plan.toLowerCase().startsWith(stage.toLowerCase())) return plan;
-                return [stage, plan].filter(Boolean).join(" · ") || "—";
-              })()}
-            </dd>
+            <dt className="text-sm text-ink-muted">{t("usage.plan")}</dt>
+            <dd className="font-semibold text-ink">{plan}</dd>
           </div>
           {lic.pilot_end && (
             <div>
-              <dt className="text-sm text-sand-500">{t("usage.pilot_end")}</dt>
-              <dd className="mt-1 text-[17px] font-semibold tabular-nums text-sand-800">{formatDate(lic.pilot_end, lang)}</dd>
+              <dt className="text-sm text-ink-muted">{t("usage.pilot_end")}</dt>
+              <dd className="font-semibold tabular-nums text-ink">{formatDate(lic.pilot_end, lang)}</dd>
             </div>
           )}
           <div>
-            <dt className="text-sm text-sand-500">{t("usage.curriculum")}</dt>
-            <dd className="mt-1 text-[17px] font-semibold text-sand-800">
+            <dt className="text-sm text-ink-muted">{t("usage.curriculum")}</dt>
+            <dd className="font-semibold text-ink">
               {lic.curriculum ? (lang === "ar" ? lic.curriculum.name_ar : lic.curriculum.name_en) : t("usage.curriculum.atlas")}
             </dd>
           </div>
         </dl>
-        <div className="mt-6 flex flex-wrap items-center gap-6">
-          {canAsk && <Button variant="secondary" onClick={() => ask("seats")}>{t("support.licence")}</Button>}
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-line pt-3">
+          {canAsk && <Button variant="secondary" size="sm" onClick={() => ask("seats")}>{t("support.licence")}</Button>}
           {canAsk && <Button variant="text" onClick={() => ask("contact")}>{t("support.contact")}</Button>}
-          {canSeeEvidence && (
-            <Link href={`/admin/${schoolId}/report`} className="text-[15px] font-semibold text-brand-600 hover:underline">
-              {t("usage.evidence2")}
-            </Link>
-          )}
+          {canSeeEvidence && <Link href={`/admin/${schoolId}/report`} className={buttonClass("text")}>{t("usage.evidence2")}</Link>}
         </div>
-      </section>
+      </Section>
       {canAsk && <SupportRequests schoolId={schoolId} kinds={["add_class", "seats", "contact"]} initialKind={askKind} />}
     </div>
   );

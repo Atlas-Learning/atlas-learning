@@ -5,10 +5,10 @@ import { useLang } from "@/components/LanguageProvider";
 import { ErrorPanel, Loading, PageHeader } from "@/components/ui";
 import { DomainsBody, ItCard, ParentsBody, SsoBody, stepStates, useItData } from "@/components/ItConsole";
 
-// I1 · Connexion — refonte G5 (maquette v2 « it-connexion ») : SSO, domaines autorisés, accès parents.
+// I1 · Connexion — maquette v3 « ITConnexion » (écran 38) : SSO, domaines autorisés, accès parents.
 export default function ITSignInPage() {
   return (
-    <AppShell narrow>
+    <AppShell>
       <SignInView />
     </AppShell>
   );
@@ -23,8 +23,8 @@ function SignInView() {
   const st = stepStates(d);
   return (
     <div>
-      <PageHeader eyebrow={d.integration?.organization.name} title={t("it5.signin")} />
-      <div className="space-y-6">
+      <PageHeader eyebrow={[d.integration?.organization.name, t("it5.setup")].filter(Boolean).join(" · ")} title={t("it5.signin")} />
+      <div className="flex flex-col gap-5">
         <ItCard title={t("it5.sso.title")} state={st.sso}><SsoBody sso={d.sso} /></ItCard>
         <ItCard title={t("it1.domains.title")} state={st.domains}><DomainsBody warnings={d.warnings} /></ItCard>
         <ItCard title={t("it1.parents.title")} state={st.parents}>

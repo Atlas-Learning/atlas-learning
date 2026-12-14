@@ -2,16 +2,19 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { AppShell, useMe } from "@/components/AppShell";
+import { AppShell, Logo, useMe } from "@/components/AppShell";
 import { BackLink } from "@/components/BackLink";
 import { useLang } from "@/components/LanguageProvider";
 import { SubjectTabs, subjectName } from "@/components/SubjectTabs";
-import { Button, ErrorPanel, Loading, PageHeader, SHOW_FIRST, StatRow } from "@/components/ui";
+import { Button, EmptyState, ErrorPanel, Loading, PageHeader, SHOW_FIRST, StatRow, StatusPill, TileMark, buttonClass } from "@/components/ui";
+import { DataTable, Note, RowTh, Section, Td, Th } from "@/components/school/kit";
+import { formatDate } from "@/lib/format";
+import { gradeLabel } from "@/lib/grade";
 import { api } from "@/lib/api";
 import { fill } from "@/lib/i18n";
-import type { CurriculumCoverage, EvidencePack, ProofSurfaces, SchoolEvidence } from "@/lib/types";
+import type { CurriculumCoverage, EvidencePack, ProofSurfaces, SchoolEvidence, SchoolEvidenceGrade } from "@/lib/types";
 
-// D1 · Preuves par niveau — refonte G4 (maquette v2 « direction-preuves-par-niveau »). Adoption =
+// D1 · Preuves par niveau — maquettes v3 « DirPreuves » et « ImpressionRapport » (écran 33). Adoption =
 // total d'école (MAU / QAU) ; résultats = par niveau ; plus gros gains en part d'élèves MESURÉS ;
 // jamais de résultat par enseignant ni par classe (invariant 4). Le pack de preuves s'exporte
 // (JSON) et la page s'imprime. La couverture du programme reste affichée pour un curriculum
@@ -60,132 +63,237 @@ function Report({ schoolId }: { schoolId: string }) {
     }
   }
 
+  // Impression : le pack (leçons et effet mesuré par niveau) se charge avant d'imprimer, pour que
+  // la page A4 dise ce qui a été travaillé. Sans pack (Ctrl+P), la page imprime les chiffres par niveau.
+  async function print() {
+    try {
+      if (!pack || pack.subject !== subject) setPack(await api.schoolEvidencePack(schoolId, WINDOW_DAYS, subject));
+    } catch {
+      /* l'impression reste possible sans le détail des leçons */
+    }
+    requestAnimationFrame(() => window.print());
+  }
+
   if (error) return <ErrorPanel detail={error} />;
   if (!ev) return <Loading label={t("common.loading")} />;
   const gains = (proof?.gains ?? []).slice(0, SHOW_FIRST);
   const pct = (v: number) => `${Math.round(v * 100)}%`;
+  const subjectLabel = subjectName(ev.subjects, subject, lang);
+  const cause = (g: SchoolEvidenceGrade) => (g.common_cause ? (lang === "ar" ? g.common_cause.label_ar : g.common_cause.label_en) : null);
 
   // H34 : vu depuis la vue groupe, le rapport dit de quelle école il s'agit et ramène au groupe
   const fromGroup = !!me?.roles.includes("group_admin") && !me?.roles.includes("ped_admin");
   return (
     <div>
-      {fromGroup && ev.organization_id && (
-        <div className="mb-4 print:hidden"><BackLink href={`/group/${ev.organization_id}`}>{t("group.back")}</BackLink></div>
-      )}
-      <PageHeader
-        eyebrow={[ev.school_name, fill(t("evidence.eyebrow2"), { n: WINDOW_DAYS, subject: subjectName(ev.subjects, subject, lang) })].filter(Boolean).join(" · ")}
-        title={t("evidence.title")}
-        actions={
-          <div className="flex items-center gap-3 print:hidden">
-            <Button variant="text" onClick={() => window.print()}>{t("evidence.print")}</Button>
-            <Button onClick={download}>{t("evidence.download")}</Button>
-          </div>
-        }
-      />
-      <SubjectTabs subjects={ev.subjects} value={subject} onChange={(c) => { setEv(null); setSubject(c); }} />
-      {/* Q18 : adoption en MAU / QAU, total d'école seulement (invariant 4). */}
-      <StatRow
-        items={[
-          { value: fill(t("evidence.of"), { a: ev.teachers.mau, n: ev.teachers.total }), label: fill(t("evidence.kpi.teachers2"), { q: ev.teachers.qau }) },
-          { value: ev.loops_closed, label: fill(t("evidence.kpi.loops"), { n: WINDOW_DAYS }) },
-          { value: ev.unlocks, label: fill(t("evidence.kpi.unlocks"), { n: WINDOW_DAYS }) },
-        ]}
-      />
+      {/* La coque (barre latérale) ne s'imprime pas : seul le rapport A4 sort. */}
+      <style>{"@media print { aside { display: none !important; } @page { size: A4; margin: 16mm 14mm; } }"}</style>
+      <div className="print:hidden">
+        {fromGroup && ev.organization_id && (
+          <div className="mb-4"><BackLink href={`/group/${ev.organization_id}`}>{t("group.back")}</BackLink></div>
+        )}
+        <PageHeader
+          guide="report"
+          eyebrow={[ev.school_name, fill(t("evidence.eyebrow2"), { n: WINDOW_DAYS, subject: subjectLabel })].filter(Boolean).join(" · ")}
+          title={t("evidence.title")}
+          actions={
+            <>
+              <Button variant="secondary" onClick={print}>{t("evidence.print")}</Button>
+              <Button onClick={download}>{t("evidence.download")}</Button>
+            </>
+          }
+        />
+        <SubjectTabs subjects={ev.subjects} value={subject} onChange={(c) => { setEv(null); setSubject(c); }} />
+        {/* Q18 : adoption en MAU / QAU, total d'école seulement (invariant 4). */}
+        <StatRow
+          items={[
+            { value: fill(t("evidence.of"), { a: ev.teachers.mau, n: ev.teachers.total }), label: fill(t("evidence.kpi.teachers2"), { q: ev.teachers.qau }) },
+            { value: ev.loops_closed, label: fill(t("evidence.kpi.loops"), { n: WINDOW_DAYS }) },
+            { value: ev.unlocks, label: fill(t("evidence.kpi.unlocks"), { n: WINDOW_DAYS }) },
+          ]}
+        />
 
-      <section className="mb-6 rounded-2xl bg-white p-6 ring-1 ring-sand-200">
-        <h2 className="text-lg font-semibold text-sand-800">{t("evidence.bygrade")}</h2>
+        <h2 className="mb-3 font-display text-xl font-bold text-ink">{t("evidence.bygrade")}</h2>
         {ev.grades.length === 0 ? (
-          <p className="py-6 text-[15px] text-sand-500">{t("evidence.nogrades")}</p>
+          <EmptyState className="mb-5" art="noResults" title={t("sch.report.empty")} body={t("evidence.nogrades")} />
         ) : (
-          <div className="mt-3 overflow-x-auto">
-            <table className="w-full text-[15px]">
+          <div className="mb-5 flex flex-col gap-4">
+            {ev.grades.map((g) => (
+              <section key={g.grade} className="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-3xl border border-line bg-surface px-5 py-[18px] sm:px-6">
+                {/* teal = des déblocages mesurés ; sable = rien de mesuré encore (jamais de rouge) */}
+                <TileMark kind={g.unlocks > 0 ? "mastered" : "unmeasured"} size={48} />
+                <div className="min-w-0 flex-[1_1_180px]">
+                  <h3 className="font-display text-xl font-bold text-ink">{gradeLabel(t, g.grade)}</h3>
+                  <p className="text-ink">
+                    {cause(g) ?? <span className="text-ink-muted">{t("evidence.nocause")}</span>}
+                  </p>
+                  <p className="text-sm text-ink-muted">
+                    {t("evidence.col.cause")}{g.common_cause ? ` · ${t(g.common_cause_recent ? "evidence.cause.recent" : "evidence.cause.older")}` : ""}
+                  </p>
+                </div>
+                <dl className="grid flex-[2_1_360px] grid-cols-1 gap-x-5 gap-y-2 sm:grid-cols-3">
+                  <Fact label={t("evidence.col.unlocks")} value={g.unlocks} sub={fill(t("sch.report.of.rechecked"), { n: g.rechecked })} />
+                  <Fact label={t("evidence.col.skills")} value={fill(t("evidence.of"), { a: g.skills_measured, n: g.skills_total })} />
+                  <Fact label={t("evidence.col.classes")} value={fill(t("evidence.classes.mq"), { a: g.classes_active, n: g.classes_total, q: g.classes_active_quarter })} small />
+                </dl>
+              </section>
+            ))}
+          </div>
+        )}
+
+        {gains.length > 0 && (
+          <Section className="mb-5" title={fill(t("evidence.gains.title"), { n: proof!.cohort.window_days })}>
+            <DataTable min={420}>
               <thead>
-                <tr className="text-sm text-sand-500">
-                  <th className="py-2 pe-4 text-start font-semibold">{t("evidence.col.grade")}</th>
-                  <th className="py-2 pe-4 text-start font-semibold">{t("evidence.col.classes")}</th>
-                  <th className="py-2 pe-4 text-start font-semibold">{t("evidence.col.skills")}</th>
-                  <th className="py-2 pe-4 text-start font-semibold">{t("evidence.col.unlocks")}</th>
-                  <th className="py-2 text-start font-semibold">{t("evidence.col.cause")}</th>
+                <tr>
+                  <Th>{t("map.col.skill")}</Th>
+                  <Th align="end" className="w-28">{t("proof.before")}</Th>
+                  <Th align="end" className="w-28">{t("proof.after")}</Th>
                 </tr>
               </thead>
               <tbody>
-                {ev.grades.map((g) => (
-                  <tr key={g.grade} className="border-t border-sand-200 align-top">
-                    <td className="py-3 pe-4 font-semibold text-sand-800">{t("evidence.col.grade")} {g.grade}</td>
-                    <td className="py-3 pe-4 tabular-nums text-sand-800">
-                      {fill(t("evidence.classes.mq"), { a: g.classes_active, n: g.classes_total, q: g.classes_active_quarter })}
-                    </td>
-                    <td className="py-3 pe-4 tabular-nums text-sand-800">{fill(t("evidence.of"), { a: g.skills_measured, n: g.skills_total })}</td>
-                    <td className="py-3 pe-4 tabular-nums text-sand-800">{g.unlocks}</td>
-                    <td className="py-3 text-sand-800">
-                      {g.common_cause ? (
-                        <>
-                          {lang === "ar" ? g.common_cause.label_ar : g.common_cause.label_en}
-                          <span className="block text-sm text-sand-500">{t(g.common_cause_recent ? "evidence.cause.recent" : "evidence.cause.older")}</span>
-                        </>
-                      ) : <span className="text-sand-500">{t("evidence.nocause")}</span>}
-                    </td>
+                {gains.map((g) => (
+                  <tr key={g.competency_code}>
+                    <RowTh>{lang === "ar" ? g.label_ar : g.label_en}</RowTh>
+                    <Td align="end" className="tabular-nums">{pct(g.before)}</Td>
+                    <Td align="end" className="font-semibold tabular-nums">{pct(g.after)}</Td>
                   </tr>
                 ))}
               </tbody>
-            </table>
-          </div>
+            </DataTable>
+            <Note className="mt-2">{t("evidence.gains.note")}</Note>
+          </Section>
         )}
-      </section>
+
+        <div className="grid items-start gap-5 lg:grid-cols-2">
+          <Section title={t("evidence.pack.title")}>
+            <ul className="list-disc space-y-1.5 ps-5 text-ink">
+              <li>{t("evidence.pack.growth")}</li>
+              <li>{t("evidence.pack.lessons")}</li>
+              <li>{t("evidence.pack.decisions")}</li>
+              <li>{t("evidence.pack.coverage")}</li>
+            </ul>
+          </Section>
+          <Section title={t("evidence.unseen.title")}>
+            <p className="text-ink">{t("evidence.unseen.body")}</p>
+            {me?.roles.includes("it_admin") && (
+              <Link href="/it/data" className={buttonClass("text", "-ms-2 mt-1")}>{t("evidence.unseen.link")}</Link>
+            )}
+          </Section>
+        </div>
+
+        {proof?.curriculum_coverage && (
+          <Section className="mt-5">
+            <CoverageBlock coverage={proof.curriculum_coverage} />
+          </Section>
+        )}
+
+        <Note className="mt-5">{t("evidence.selfeval")}</Note>
+      </div>
+
+      <PrintReport ev={ev} gains={gains} windowDays={proof?.cohort.window_days} pack={pack && pack.subject === subject ? pack : null} subjectLabel={subjectLabel} />
+    </div>
+  );
+}
+
+function Fact({ label, value, sub, small }: { label: string; value: React.ReactNode; sub?: string; small?: boolean }) {
+  return (
+    <div>
+      <dd className={small ? "font-semibold tabular-nums text-ink" : "font-display text-[22px] font-bold leading-7 tabular-nums text-ink"}>{value}</dd>
+      <dt className="text-sm text-ink-muted">{label}{sub ? ` · ${sub}` : ""}</dt>
+    </div>
+  );
+}
+
+/**
+ * Rapport imprimable A4 (maquette v3 « ImpressionRapport ») : en-tête de marque, un bloc par
+ * niveau, tableaux à traits fins. Aucun nom d'élève, aucun résultat par enseignant ni par classe
+ * (invariants 4 et 5) : des effectifs agrégés par niveau seulement.
+ */
+function PrintReport({ ev, gains, windowDays, pack, subjectLabel }: {
+  ev: SchoolEvidence; gains: ProofSurfaces["gains"]; windowDays?: number; pack: EvidencePack | null; subjectLabel: string;
+}) {
+  const { t, lang } = useLang();
+  const pct = (v: number) => `${Math.round(v * 100)}%`;
+  const PTH = "border-b border-hatch py-1.5 text-[11px] font-semibold";
+  const PTD = "border-b border-line py-2";
+  return (
+    <div className="hidden text-[13px] leading-snug text-ink print:block">
+      <div className="flex items-center justify-between gap-4 border-b-2 border-ink pb-3">
+        <span className="flex items-center gap-2.5 font-display text-base font-semibold"><Logo size={28} />{t("app.name")}</span>
+        <span className="text-xs">
+          {[ev.school_name, subjectLabel, `${formatDate(ev.window.since, lang)} – ${formatDate(ev.window.until, lang)}`].filter(Boolean).join(" · ")}
+        </span>
+      </div>
+      <h1 className="mt-5 font-display text-[28px] font-bold leading-9">{t("evidence.title")}</h1>
+      <p className="mt-1">
+        {fill(t("evidence.of"), { a: ev.teachers.mau, n: ev.teachers.total })} {fill(t("evidence.kpi.teachers2"), { q: ev.teachers.qau })}
+        {" · "}{ev.loops_closed} {fill(t("evidence.kpi.loops"), { n: WINDOW_DAYS })}
+        {" · "}{ev.unlocks} {fill(t("evidence.kpi.unlocks"), { n: WINDOW_DAYS })}
+      </p>
+
+      {ev.grades.length === 0 && <p className="mt-5">{t("evidence.nogrades")}</p>}
+      {ev.grades.map((g) => {
+        const lessons = (pack?.lessons ?? []).filter((l) => l.grade === g.grade);
+        return (
+          <section key={g.grade} className="mt-6 break-inside-avoid">
+            <div className="flex items-baseline justify-between gap-4">
+              <h2 className="font-display text-lg font-bold">{gradeLabel(t, g.grade)}</h2>
+              <span className="text-xs tabular-nums">{t("evidence.col.unlocks")} · {g.unlocks} · {fill(t("sch.report.of.rechecked"), { n: g.rechecked })}</span>
+            </div>
+            <p className="mt-1 text-xs">
+              {t("evidence.col.classes")} · {fill(t("evidence.classes.mq"), { a: g.classes_active, n: g.classes_total, q: g.classes_active_quarter })}
+              {" — "}{t("evidence.col.skills")} · {fill(t("evidence.of"), { a: g.skills_measured, n: g.skills_total })}
+              {" — "}{t("evidence.col.cause")} · {g.common_cause ? (lang === "ar" ? g.common_cause.label_ar : g.common_cause.label_en) : t("evidence.nocause")}
+            </p>
+            {lessons.length > 0 && (
+              <table className="mt-2 w-full border-collapse">
+                <thead>
+                  <tr>
+                    <th className={`${PTH} text-start`}>{t("sch.print.col.skill")}</th>
+                    <th className={`${PTH} w-28 text-end`}>{t("sch.print.col.rechecked")}</th>
+                    <th className={`${PTH} w-28 text-end`}>{t("sch.print.col.unlocked")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {lessons.map((l) => (
+                    <tr key={l.root_cause.competency_id}>
+                      <td className={PTD}>{lang === "ar" ? l.root_cause.label_ar : l.root_cause.label_en}</td>
+                      <td className={`${PTD} text-end tabular-nums`}>{l.rechecked}</td>
+                      <td className={`${PTD} text-end tabular-nums`}>{l.unlocked}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </section>
+        );
+      })}
 
       {gains.length > 0 && (
-        <section className="mb-8 rounded-2xl bg-white p-6 ring-1 ring-sand-200">
-          <h2 className="text-lg font-semibold text-sand-800">{fill(t("evidence.gains.title"), { n: proof!.cohort.window_days })}</h2>
-          <table className="mt-3 w-full text-[15px]">
+        <section className="mt-6 break-inside-avoid">
+          <h2 className="font-display text-lg font-bold">{fill(t("evidence.gains.title"), { n: windowDays ?? WINDOW_DAYS })}</h2>
+          <table className="mt-2 w-full border-collapse">
             <thead>
-              <tr className="text-sm text-sand-500">
-                <th className="py-2 text-start font-semibold">{t("map.col.skill")}</th>
-                <th className="w-28 py-2 text-end font-semibold">{t("proof.before")}</th>
-                <th className="w-28 py-2 text-end font-semibold">{t("proof.after")}</th>
+              <tr>
+                <th className={`${PTH} text-start`}>{t("map.col.skill")}</th>
+                <th className={`${PTH} w-28 text-end`}>{t("proof.before")}</th>
+                <th className={`${PTH} w-28 text-end`}>{t("proof.after")}</th>
               </tr>
             </thead>
             <tbody>
               {gains.map((g) => (
-                <tr key={g.competency_code} className="border-t border-sand-200">
-                  <td className="py-3 font-semibold text-sand-800">{lang === "ar" ? g.label_ar : g.label_en}</td>
-                  <td className="py-3 text-end tabular-nums text-sand-800">{pct(g.before)}</td>
-                  <td className="py-3 text-end tabular-nums text-sand-800">{pct(g.after)}</td>
+                <tr key={g.competency_code}>
+                  <td className={PTD}>{lang === "ar" ? g.label_ar : g.label_en}</td>
+                  <td className={`${PTD} text-end tabular-nums`}>{pct(g.before)}</td>
+                  <td className={`${PTD} text-end tabular-nums`}>{pct(g.after)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <p className="mt-4 text-sm text-sand-500">{t("evidence.gains.note")}</p>
         </section>
       )}
 
-      <div className="grid gap-8 lg:grid-cols-2">
-        <div>
-          <h2 className="text-lg font-semibold text-sand-800">{t("evidence.pack.title")}</h2>
-          <ul className="mt-3 list-disc space-y-2 ps-5 text-[15px] text-sand-800">
-            <li>{t("evidence.pack.growth")}</li>
-            <li>{t("evidence.pack.lessons")}</li>
-            <li>{t("evidence.pack.decisions")}</li>
-            <li>{t("evidence.pack.coverage")}</li>
-          </ul>
-        </div>
-        <div>
-          <h2 className="text-lg font-semibold text-sand-800">{t("evidence.unseen.title")}</h2>
-          <p className="mt-3 text-[15px] text-sand-800">{t("evidence.unseen.body")}</p>
-          {me?.roles.includes("it_admin") && (
-            <Link href="/it/data" className="mt-3 inline-block text-[15px] font-semibold text-brand-600 hover:underline">
-              {t("evidence.unseen.link")}
-            </Link>
-          )}
-        </div>
-      </div>
-
-      {proof?.curriculum_coverage && (
-        <div className="mt-8 rounded-2xl bg-white p-6 ring-1 ring-sand-200">
-          <CoverageBlock coverage={proof.curriculum_coverage} />
-        </div>
-      )}
-
-      <p className="mt-10 border-t border-sand-200 pt-5 text-sm text-sand-500">{t("evidence.selfeval")}</p>
+      <p className="mt-8 border-t border-hatch pt-2 text-[11px]">{t("evidence.gains.note")} {t("evidence.selfeval")}</p>
     </div>
   );
 }
@@ -193,61 +301,41 @@ function Report({ schoolId }: { schoolId: string }) {
 function CoverageBlock({ coverage }: { coverage: CurriculumCoverage }) {
   const { t, lang } = useLang();
   return (
-    <section>
-      <div className="flex items-baseline justify-between gap-3">
-        <h3 className="mb-2 text-lg font-semibold text-sand-800">{t("coverage.title")}</h3>
-        <span className="font-mono text-[11px] text-sand-400" data-ltr>
-          {coverage.framework.replace("_", " ")}
-        </span>
+    <div>
+      <div className="flex flex-wrap items-baseline justify-between gap-3 pb-2">
+        <h2 className="font-display text-xl font-bold text-ink">{t("coverage.title")}</h2>
+        <span className="text-[13px] text-ink-muted" data-ltr>{coverage.framework.replace("_", " ")}</span>
       </div>
-      <table className="w-full text-sm">
-        <tbody className="divide-y divide-sand-100">
+      <DataTable min={460}>
+        <tbody>
           {coverage.standards.map((s) => (
             <tr key={s.code}>
               {/* CRIT-3 : MoE n'a pas de code officiel → on affiche le label, pas la
-                  clé technique en font-mono (afficher NUM_OPS.G4-G5 comme un code
-                  du ministère serait faux). */}
-              {s.display_code ? (
-                <td className="py-2 pe-3 font-mono text-xs text-sand-500" data-ltr>
-                  {s.display_code}
-                </td>
-              ) : (
-                <td className="py-2 pe-3 text-xs text-sand-400">—</td>
-              )}
-              <td className="py-2 text-sand-700">{lang === "ar" ? s.label_ar : s.label}</td>
+                  clé technique (afficher NUM_OPS.G4-G5 comme un code du ministère serait faux). */}
+              <Td className="w-28 text-[13px] text-ink-muted">{s.display_code ? <span data-ltr>{s.display_code}</span> : "—"}</Td>
+              <Td>{lang === "ar" ? s.label_ar : s.label}</Td>
               {/* Règle B5 : « k/n compétences alignées sur S maîtrisées ». */}
-              <td className="whitespace-nowrap py-2 text-end text-xs text-sand-500">
-                <span className="num">
-                  {s.mastered_count}/{s.total}
-                </span>{" "}
-                {t("coverage.mastered")}
-              </td>
+              <Td align="end" className="whitespace-nowrap text-sm text-ink-muted">
+                <span className="tabular-nums" dir="ltr">{s.mastered_count}/{s.total}</span> {t("coverage.mastered")}
+              </Td>
               {/* Colonne verdict UNIQUEMENT si le framework a une notion de « couvert »
                   (CCSS/UK). MoE : shows_covered=false → colonne absente (une croix
                   toujours fausse serait un bug déguisé en verdict). */}
               {coverage.shows_covered && (
-                <td className="whitespace-nowrap py-2 ps-3 text-end">
-                  {s.covered ? (
-                    <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">
-                      ✓ {t("coverage.covered")}
-                    </span>
-                  ) : (
-                    <span className="text-xs text-sand-400">{t("common.inprogress")}</span>
-                  )}
-                </td>
+                <Td align="end" className="whitespace-nowrap">
+                  {s.covered ? <StatusPill tone="teal">{t("coverage.covered")}</StatusPill> : <span className="text-sm text-ink-muted">{t("common.inprogress")}</span>}
+                </Td>
               )}
             </tr>
           ))}
         </tbody>
-      </table>
+      </DataTable>
       {/* Garde-fou anti-sur-claim (B5) : jamais « meets {code} » au niveau élève.
           Le seuil de maîtrise cohorte est explicite (MAJ-1). */}
-      <p className="mt-2 text-[11px] text-sand-400">
+      <Note className="mt-2">
         {t("coverage.note")}
-        {coverage.shows_covered
-          ? ` (${t("coverage.threshold")} ${Math.round(coverage.coverage_threshold * 100)}%)`
-          : ""}
-      </p>
-    </section>
+        {coverage.shows_covered ? ` (${t("coverage.threshold")} ${Math.round(coverage.coverage_threshold * 100)}%)` : ""}
+      </Note>
+    </div>
   );
 }

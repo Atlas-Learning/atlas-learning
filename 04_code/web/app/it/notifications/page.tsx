@@ -3,18 +3,19 @@
 import { useState } from "react";
 import { AppShell, useMe } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
-import { PageHeader } from "@/components/ui";
+import { PageHeader, StatusPill } from "@/components/ui";
+import { ActionError, FIELD, Note } from "@/components/school/kit";
 import { ItCard, SchoolToggles, useAdminSchools } from "@/components/ItConsole";
 import { api } from "@/lib/api";
 import { fill, type DictKey } from "@/lib/i18n";
 import type { SchoolMailSettings } from "@/lib/types";
 
-// I1 · Notifications — refonte G5 (maquette v2 « it-notifications ») : message famille mensuel
+// I1 · Notifications — maquette v3 « ITNotifications » (écran 41) : message famille mensuel
 // (opt-in par école, interrupteur), message « votre plan est prêt » (jour et heure par école,
 // un seul bouton d'enregistrement).
 export default function ITNotificationsPage() {
   return (
-    <AppShell narrow>
+    <AppShell>
       <NotificationsView />
     </AppShell>
   );
@@ -35,10 +36,9 @@ function NotificationsView() {
   return (
     <div>
       {/* H34 : même en-tête que les autres pages IT (nom de l'organisation) */}
-      <PageHeader eyebrow={me?.organizations[0]?.name} title={t("it5.notifications")} />
-      <div className="space-y-6">
-        <ItCard title={t("it1.parents.monthly")}>
-          <p className="mb-4 text-[15px] text-sand-500">{t("it5.monthly.sub")}</p>
+      <PageHeader eyebrow={[me?.organizations[0]?.name, t("it5.setup")].filter(Boolean).join(" · ")} title={t("it5.notifications")} />
+      <div className="flex flex-col gap-5">
+        <ItCard title={t("it1.parents.monthly")} sub={t("it5.monthly.sub")}>
           <SchoolToggles field="family_mail_enabled" label={t("it5.monthly.col")} />
         </ItCard>
         <WeeklyPlan />
@@ -73,58 +73,46 @@ function WeeklyPlan() {
 
   const effective = schools.map((s) => `${day(s.effective.weekday)} ${hour(s.effective.hour)}`);
   const same = effective.every((e) => e === effective[0]);
-  const SELECT = "min-h-[44px] w-full rounded-xl border border-sand-300 bg-white px-3 text-[15px] text-sand-800";
-
   return (
-    <ItCard title={t("mail.title")}>
-      <p className="mb-4 text-[15px] text-sand-500">{t("it5.weekly.sub")}</p>
-      <div className="overflow-x-auto">
-        <table className="w-full text-[15px]">
-          <thead>
-            <tr className="text-sm text-sand-500">
-              <th className="py-2 pe-4 text-start font-semibold">{t("group.col.school")}</th>
-              <th className="py-2 pe-4 text-start font-semibold">{t("mail.weekday")}</th>
-              <th className="py-2 text-start font-semibold">{t("it5.weekly.time")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {schools.map((s) => {
-              const country = s.country ? COUNTRY[s.country]?.[lang] ?? s.country : null;
-              return (
-                <tr key={s.id} className="border-t border-sand-200 align-top">
-                  <td className="py-3 pe-4">
-                    <p className="font-semibold text-sand-800">{s.name}</p>
-                    <p className="text-sm text-sand-500">{[country, s.effective.timezone].filter(Boolean).join(" · ")}</p>
-                  </td>
-                  <td className="py-3 pe-4">
-                    <select aria-label={`${t("mail.weekday")} · ${s.name}`} className={SELECT}
-                      value={(val(s, "plan_mail_weekday") as number | null) ?? ""}
-                      onChange={(e) => set(s.id, "plan_mail_weekday", e.target.value === "" ? null : Number(e.target.value))}>
-                      <option value="">{fill(t("it5.default"), { v: day(s.effective.weekday) })}</option>
-                      {[6, 0, 1, 2, 3, 4, 5].map((d) => <option key={d} value={d}>{day(d)}</option>)}
-                    </select>
-                  </td>
-                  <td className="py-3">
-                    <select aria-label={`${t("it5.weekly.time")} · ${s.name}`} className={SELECT}
-                      value={(val(s, "plan_mail_hour") as number | null) ?? ""}
-                      onChange={(e) => set(s.id, "plan_mail_hour", e.target.value === "" ? null : Number(e.target.value))}>
-                      <option value="">{fill(t("it5.default"), { v: hour(s.effective.hour) })}</option>
-                      {Array.from({ length: 24 }, (_, h) => <option key={h} value={h}>{hour(h)}</option>)}
-                    </select>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-      <div className="mt-5 flex flex-wrap items-center gap-4">
-        <p className="text-[15px] text-sand-500" role="status">
-          {state === "saved" ? t("mail.saved") : state === "error" ? t("mail.error")
-            : same ? fill(t("it5.weekly.now"), { when: effective[0], tz: schools[0].effective.timezone }) : null}
-        </p>
+    <ItCard title={t("mail.title")} sub={t("it5.weekly.sub")}>
+      {/* Erreur d'enregistrement (etats.md, 41) : bandeau, le choix affiché reste celui du brouillon. */}
+      {state === "error" && <ActionError className="mb-1">{t("mail.error")}</ActionError>}
+      {schools.map((s, i) => {
+        const country = s.country ? COUNTRY[s.country]?.[lang] ?? s.country : null;
+        return (
+          <div key={s.id} className={`flex flex-wrap items-end gap-x-4 gap-y-3 py-3 ${i > 0 ? "border-t border-line" : ""}`}>
+            <div className="min-w-0 flex-[1_1_200px] self-center">
+              <p className="font-semibold text-ink">{s.name}</p>
+              <p className="text-sm text-ink-muted">{[country, s.effective.timezone].filter(Boolean).join(" · ")}</p>
+            </div>
+            <label className="flex min-w-0 flex-[1_1_180px] flex-col gap-1.5 font-semibold text-ink">
+              {t("mail.weekday")}
+              <select aria-label={`${t("mail.weekday")} · ${s.name}`} className={`${FIELD} font-normal`}
+                value={(val(s, "plan_mail_weekday") as number | null) ?? ""}
+                onChange={(e) => set(s.id, "plan_mail_weekday", e.target.value === "" ? null : Number(e.target.value))}>
+                <option value="">{fill(t("it5.default"), { v: day(s.effective.weekday) })}</option>
+                {[6, 0, 1, 2, 3, 4, 5].map((d) => <option key={d} value={d}>{day(d)}</option>)}
+              </select>
+            </label>
+            <label className="flex min-w-0 flex-[1_1_180px] flex-col gap-1.5 font-semibold text-ink">
+              {t("it5.weekly.time")}
+              <select aria-label={`${t("it5.weekly.time")} · ${s.name}`} className={`${FIELD} font-normal`}
+                value={(val(s, "plan_mail_hour") as number | null) ?? ""}
+                onChange={(e) => set(s.id, "plan_mail_hour", e.target.value === "" ? null : Number(e.target.value))}>
+                <option value="">{fill(t("it5.default"), { v: hour(s.effective.hour) })}</option>
+                {Array.from({ length: 24 }, (_, h) => <option key={h} value={h}>{hour(h)}</option>)}
+              </select>
+            </label>
+          </div>
+        );
+      })}
+      <div className="flex min-h-[44px] flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-2" role="status">
+        {state === "saved" && <StatusPill tone="teal">{t("mail.saved")}</StatusPill>}
+        {state !== "saved" && state !== "error" && same && (
+          <span className="text-ink">{fill(t("it5.weekly.now"), { when: effective[0], tz: schools[0].effective.timezone })}</span>
+        )}
         {/* retours test 2 : pas de bouton « Save » attendu — on dit que tout s'enregistre tout de suite */}
-        <p className="text-sm text-sand-500">{t("it5.autosave")}</p>
+        <Note>{t("it5.autosave")}</Note>
       </div>
     </ItCard>
   );

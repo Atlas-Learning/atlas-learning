@@ -6,13 +6,14 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { AppShell, useMe } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
 import { SubjectTabs } from "@/components/SubjectTabs";
-import { Button, EmptyState, ErrorPanel, Legend, Loading, PageHeader, SHOW_FIRST, ShowAll, StatusPill, Tabs, cx } from "@/components/ui";
+import { Button, EmptyState, ErrorPanel, Loading, PageHeader, SHOW_FIRST, ShowAll, StatusPill, Tabs, cx } from "@/components/ui";
+import { ActionError, DataTable, EstimatedNote, FIELD, Note, RowTh, Section, Td, Th } from "@/components/school/kit";
 import { api } from "@/lib/api";
 import { fill } from "@/lib/i18n";
 import { gradeLabel } from "@/lib/grade";
 import type { DepartmentReview, DeptAction, DeptRootCause } from "@/lib/types";
 
-// C1 · Revue de département — refonte G4 (maquette v2 « coordinateur-revue-de-departement »). Un niveau, un mois : causes racines communes × classes
+// C1 · Revue de département — maquette v3 « DepRevue » (écran 35). Un niveau, un mois : causes racines communes × classes
 // (effectifs, jamais de nom), actions menées et effet mesuré par leçon et classe (jamais
 // d'enseignant, invariant 4), décision du mois ; la revue s'ouvre sur l'effet de la décision
 // précédente. Action principale : consigner la décision.
@@ -70,7 +71,7 @@ function DepartmentView({ schoolId }: { schoolId: string }) {
       {grades.length === 0 || grade == null ? (
         <>
           <Header title={t("department.title")} school={school?.name} subtitle={t("department.subtitle")} />
-          <EmptyState art="denied" title={t("department.title")} body={t("department.noscope")} />
+          <EmptyState art="denied" title={t("sch.dept.noscope")} body={t("department.noscope")} />
         </>
       ) : (
         <Review schoolId={schoolId} schoolName={school?.name} grade={grade} month={month} grades={grades} onGo={go} />
@@ -131,7 +132,8 @@ function Review({
   return (
     <>
       <PageHeader
-        eyebrow={`${gradeLabel(t, grade)} · ${t("department.title")}`}
+        guide="plan"
+        eyebrow={[schoolName, t("department.title"), gradeLabel(t, grade)].filter(Boolean).join(" · ")}
         title={headline}
         subtitle={fill(t("department.summary"), {
           classes: data.classes.length,
@@ -145,7 +147,7 @@ function Review({
             aria-label={t("department.month")}
             value={data.month}
             onChange={(e) => onGo(grade, e.target.value)}
-            className="min-h-[44px] rounded-xl border border-sand-200 bg-white px-3 text-[15px] font-semibold text-sand-800"
+            className={cx(FIELD, "!w-auto font-semibold")}
           >
             {data.months.map((m) => (
               <option key={m} value={m}>{monthLabel(m, lang)}</option>
@@ -164,34 +166,28 @@ function Review({
 
       {data.previous_decision && <PreviousDecision data={data} />}
 
-      <section className="mb-6 rounded-2xl bg-white p-6 ring-1 ring-sand-200">
-        <h2 className="text-lg font-semibold text-sand-800">{t("department.review.title")}</h2>
+      <Section className="mb-5" title={t("department.review.title")}>
         {data.classes.length === 0 ? (
-          <p className="py-6 text-[15px] text-sand-500">{t("department.noclass")}</p>
+          <Note className="py-3">{t("department.noclass")}</Note>
         ) : data.root_causes.length === 0 ? (
-          <p className="py-6 text-[15px] text-sand-500">{t("department.review.empty")}</p>
+          <Note className="py-3">{t("department.review.empty")}</Note>
         ) : (
           <RootCauseTable data={data} rows={shown} />
         )}
-        {(anyEstimated || data.root_causes.length > SHOW_FIRST) && (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-            {anyEstimated ? <Legend items={[{ kind: "hatch-amber", label: t("department.estimated.legend") }]} /> : <span />}
-            {data.root_causes.length > SHOW_FIRST && (
-              <ShowAll total={data.root_causes.length} expanded={showAll} onToggle={() => setShowAll((v) => !v)} />
-            )}
-          </div>
+        {data.root_causes.length > SHOW_FIRST && (
+          <ShowAll className="mt-1" total={data.root_causes.length} expanded={showAll} onToggle={() => setShowAll((v) => !v)} />
         )}
-      </section>
+      </Section>
+      {anyEstimated && <EstimatedNote className="-mt-2 mb-5">{t("department.estimated.legend")}</EstimatedNote>}
 
-      <section className="mb-6 rounded-2xl bg-white p-6 ring-1 ring-sand-200">
-        <h2 className="text-lg font-semibold text-sand-800">{t("department.actions.title")}</h2>
+      <Section className="mb-5" title={t("department.actions.title")}>
         {data.actions.length === 0 ? (
-          <p className="py-6 text-[15px] text-sand-500">{t("department.actions.empty")}</p>
+          <Note className="py-3">{t("department.actions.empty")}</Note>
         ) : (
           <ActionsTable actions={data.actions} />
         )}
-        <p className="mt-4 text-sm text-sand-500">{t("department.actions.note")}</p>
-      </section>
+        <Note className="mt-2">{t("department.actions.note")}</Note>
+      </Section>
 
       <DecisionCard data={data} schoolId={schoolId} onSaved={load} />
     </>
@@ -211,52 +207,51 @@ function reading(r: DeptRootCause, t: (k: Parameters<ReturnType<typeof useLang>[
 function RootCauseTable({ data, rows }: { data: DepartmentReview; rows: DeptRootCause[] }) {
   const { t, lang } = useLang();
   return (
-    <div className="mt-3 overflow-x-auto">
-      <table className="w-full text-[15px]">
-        <thead>
-          <tr className="text-sm text-sand-500">
-            <th className="py-2 pe-4 text-start font-semibold">{t("department.review.col.step")}</th>
-            <th className="py-2 pe-4 text-start font-semibold">{t("department.review.col.blocks")}</th>
-            {data.classes.map((c) => (
-              <th key={c.classroom_id} className="px-2 py-2 text-center font-semibold">
-                {/* le coordinateur peut ouvrir la classe (nom de classe, jamais d'enseignant) */}
-                <Link href={`/teacher/${c.classroom_id}`} className="hover:text-brand-600 hover:underline">{c.name}</Link>
-              </th>
-            ))}
-            <th className="py-2 ps-2 text-start font-semibold">{t("department.review.col.reading")}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r) => {
-            const self = r.blocked.competency_id === r.root_cause.competency_id;
-            return (
-              <tr key={r.root_cause.competency_id} className="border-t border-sand-200 align-top">
-                {/* H37 : des colonnes assez larges pour que les noms de compétences ne tiennent pas sur 4 lignes */}
-                <td className="min-w-[14rem] py-3 pe-4 font-semibold text-sand-800">{label(r.root_cause, lang)}</td>
-                <td className="min-w-[12rem] py-3 pe-4 text-sand-500">{self ? t("department.review.self") : label(r.blocked, lang)}</td>
-                {data.classes.map((c) => {
-                  const n = r.counts[c.classroom_id] ?? 0;
-                  return (
-                    <td key={c.classroom_id} className="px-2 py-2.5 text-center">
-                      {/* ambre = prochaine étape, hachuré si estimé ; jamais de rouge (invariants 3 et 9) */}
-                      <span
-                        className={cx(
-                          "inline-block min-w-[2.25rem] rounded-lg px-2 py-1 font-semibold tabular-nums",
-                          n === 0 ? "text-sand-500" : r.measured ? "bg-gold-50 text-gold-700" : "hatch-amber text-sand-800 ring-1 ring-inset ring-gold-400",
-                        )}
-                      >
-                        {n}
-                      </span>
-                    </td>
-                  );
-                })}
-                <td className="py-3 ps-2 text-sand-800">{reading(r, t)}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
+    <DataTable min={640 + data.classes.length * 72}>
+      <thead>
+        <tr>
+          <Th>{t("department.review.col.step")}</Th>
+          <Th>{t("department.review.col.blocks")}</Th>
+          {data.classes.map((c) => (
+            <Th key={c.classroom_id} align="center">
+              {/* le coordinateur peut ouvrir la classe (nom de classe, jamais d'enseignant) */}
+              <Link href={`/teacher/${c.classroom_id}`} className="font-semibold text-action hover:underline">{c.name}</Link>
+            </Th>
+          ))}
+          <Th>{t("department.review.col.reading")}</Th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r) => {
+          const self = r.blocked.competency_id === r.root_cause.competency_id;
+          return (
+            <tr key={r.root_cause.competency_id}>
+              {/* H37 : des colonnes assez larges pour que les noms de compétences ne tiennent pas sur 4 lignes */}
+              <RowTh className="min-w-[14rem]">{label(r.root_cause, lang)}</RowTh>
+              <Td className="min-w-[12rem] text-ink-muted">{self ? t("department.review.self") : label(r.blocked, lang)}</Td>
+              {data.classes.map((c) => {
+                const n = r.counts[c.classroom_id] ?? 0;
+                return (
+                  <Td key={c.classroom_id} align="center">
+                    {/* ambre = prochaine étape, hachuré si estimé ; jamais de rouge (invariants 3 et 9) */}
+                    <span
+                      className={cx(
+                        "inline-block min-w-[2.5rem] rounded-lg p-1 font-semibold tabular-nums",
+                        n === 0 ? "font-normal text-ink-muted" : r.measured ? "bg-progress-tint text-ink" : "hatch-amber text-ink",
+                      )}
+                    >
+                      {/* le chiffre reste lisible sur la hachure : un fond clair sous le nombre */}
+                      <span className={cx("block rounded-md px-1", n > 0 && !r.measured && "bg-surface/85")}>{n}</span>
+                    </span>
+                  </Td>
+                );
+              })}
+              <Td className="min-w-[12rem]">{reading(r, t)}</Td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </DataTable>
   );
 }
 
@@ -268,32 +263,34 @@ function effectText(a: DeptAction, t: ReturnType<typeof useLang>["t"]) {
 function ActionsTable({ actions }: { actions: DeptAction[] }) {
   const { t, lang } = useLang();
   return (
-    <div className="mt-3 overflow-x-auto">
-      <table className="w-full text-[15px]">
-        <thead>
-          <tr className="text-sm text-sand-500">
-            <th className="py-2 pe-4 text-start font-semibold">{t("department.actions.col.lesson")}</th>
-            <th className="py-2 pe-4 text-start font-semibold">{t("department.actions.col.class")}</th>
-            <th className="py-2 pe-4 text-start font-semibold">{t("department.actions.col.taught")}</th>
-            <th className="py-2 text-start font-semibold">{t("department.actions.col.effect")}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {actions.map((a) => {
-            const title = a.lesson ? (lang === "ar" && a.lesson.title_ar ? a.lesson.title_ar : a.lesson.title_en) : label(a.root_cause, lang);
-            const good = a.effect.state === "measured" && a.effect.unlocked > 0;
-            return (
-              <tr key={a.action_id} className="border-t border-sand-200">
-                <td className="py-3 pe-4 font-semibold text-sand-800" dir="auto">{title}</td>
-                <td className="py-3 pe-4 text-sand-800">{a.classroom_name}</td>
-                <td className="py-3 pe-4 tabular-nums text-sand-800">{dayLabel(a.done_at, lang)}</td>
-                <td className={cx("py-3 tabular-nums", good ? "font-semibold text-teal-700" : "text-sand-500")}>{effectText(a, t)}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
+    <DataTable min={600}>
+      <thead>
+        <tr>
+          <Th>{t("department.actions.col.lesson")}</Th>
+          <Th>{t("department.actions.col.class")}</Th>
+          <Th>{t("department.actions.col.taught")}</Th>
+          <Th>{t("department.actions.col.effect")}</Th>
+        </tr>
+      </thead>
+      <tbody>
+        {actions.map((a) => {
+          const title = a.lesson ? (lang === "ar" && a.lesson.title_ar ? a.lesson.title_ar : a.lesson.title_en) : label(a.root_cause, lang);
+          const good = a.effect.state === "measured" && a.effect.unlocked > 0;
+          return (
+            <tr key={a.action_id}>
+              <RowTh><span dir="auto">{title}</span></RowTh>
+              <Td>{a.classroom_name}</Td>
+              <Td className="whitespace-nowrap tabular-nums">{dayLabel(a.done_at, lang)}</Td>
+              <Td>
+                <StatusPill tone={good ? "teal" : a.effect.state === "recheck_scheduled" ? "amber" : "neutral"}>
+                  <span className="tabular-nums">{effectText(a, t)}</span>
+                </StatusPill>
+              </Td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </DataTable>
   );
 }
 
@@ -301,23 +298,22 @@ function PreviousDecision({ data }: { data: DepartmentReview }) {
   const { t, lang } = useLang();
   const prev = data.previous_decision!;
   return (
-    <section className="mb-6 rounded-2xl bg-white p-6 ring-1 ring-sand-200">
-      <p className="text-sm text-sand-500">{t("department.previous.title")} · {monthLabel(prev.month, lang)}</p>
-      <p className="mt-2 text-lg font-semibold text-sand-800" dir="auto">{prev.text}</p>
+    <Section className="mb-5" title={t("department.previous.title")} sub={monthLabel(prev.month, lang)}>
+      <p className="text-ink" dir="auto">{prev.text}</p>
       {prev.effect && prev.root_cause ? (
-        <div className="mt-3 flex flex-wrap items-center gap-3 text-[15px] text-sand-800">
-          <StatusPill tone={prev.effect.blocked_now < prev.effect.blocked_then ? "teal" : "neutral"} className="text-sm">
+        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-ink-muted">
+          <StatusPill tone={prev.effect.blocked_now < prev.effect.blocked_then ? "teal" : "neutral"}>
             <span className="tabular-nums" dir="ltr">{prev.effect.blocked_then} → {prev.effect.blocked_now}</span>
           </StatusPill>
           <span>{fill(t("department.previous.blocked2"), { month: monthLabel(prev.month, lang) })}</span>
           {prev.effect.rechecked > 0 && (
-            <span className="font-semibold text-teal-700">· {fill(t("department.previous.unlocked"), { u: prev.effect.unlocked, n: prev.effect.rechecked })}</span>
+            <span className="font-semibold text-ink">{fill(t("department.previous.unlocked"), { u: prev.effect.unlocked, n: prev.effect.rechecked })}</span>
           )}
         </div>
       ) : (
-        <p className="mt-3 text-[15px] text-sand-500">{t("department.previous.noroot")}</p>
+        <Note className="mt-1">{t("department.previous.noroot")}</Note>
       )}
-    </section>
+    </Section>
   );
 }
 
@@ -353,52 +349,53 @@ function DecisionCard({ data, schoolId, onSaved }: { data: DepartmentReview; sch
   }
 
   return (
-    <section className="rounded-2xl bg-white p-6 ring-1 ring-sand-200">
-      <h2 className="text-lg font-semibold text-sand-800">{t("department.decision.title")}</h2>
+    <Section title={t("department.decision.title")}>
       {data.decisions.length > 0 && (
-        <ul className="mt-4 space-y-2">
-          {data.decisions.map((d) => (
-            <li key={d.id} className="rounded-xl bg-teal-50 px-4 py-3 text-[15px] text-sand-800">
-              <StatusPill tone="teal" className="me-2">{t("department.decision.recorded")}</StatusPill>
-              <span dir="auto">{d.text}</span>
-              {d.root_cause && <span className="ms-2 text-sm text-sand-500">· {label(d.root_cause, lang)}</span>}
+        <ul className="mb-2">
+          {data.decisions.map((d, i) => (
+            <li key={d.id} className={cx("flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5 text-ink", i > 0 && "border-t border-line")}>
+              <StatusPill tone="teal">{t("department.decision.recorded")}{d.created_at ? ` · ${dayLabel(d.created_at, lang)}` : ""}</StatusPill>
+              <span className="min-w-0 flex-[1_1_240px]">
+                <span dir="auto">{d.text}</span>
+                {d.root_cause && <span className="block text-sm text-ink-muted">{label(d.root_cause, lang)}</span>}
+              </span>
             </li>
           ))}
         </ul>
       )}
       {readOnly ? (
-        <p className="mt-4 text-sm text-sand-500">{t("department.decision.past")}</p>
-      ) : (<>
-      <label htmlFor="dept-decision" className="mt-5 block text-[15px] font-semibold text-sand-800">
-        {fill(t("department.decision.prompt"), { grade: data.grade })}
-      </label>
-      <textarea
-        id="dept-decision"
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        rows={3}
-        dir="auto"
-        placeholder={t("department.decision.placeholder")}
-        className="mt-2 w-full rounded-xl border border-sand-300 bg-white px-4 py-3 text-[15px] text-sand-800 focus:border-brand-600 focus:outline-none"
-      />
-      <label htmlFor="dept-root" className="mt-5 block text-[15px] font-semibold text-sand-800">{t("department.decision.root2")}</label>
-      <select
-        id="dept-root"
-        value={root}
-        onChange={(e) => setRoot(e.target.value)}
-        className="mt-2 min-h-[44px] w-full max-w-md rounded-xl border border-sand-300 bg-white px-3 text-[15px] text-sand-800"
-      >
-        <option value="">{t("department.decision.root.none")}</option>
-        {data.root_causes.map((r) => (
-          <option key={r.root_cause.competency_id} value={r.root_cause.competency_id}>{label(r.root_cause, lang)}</option>
-        ))}
-      </select>
-      <div className="mt-5 flex flex-wrap items-center gap-4">
-        <Button onClick={save} disabled={busy || !text.trim()}>{t("department.decision.record")}</Button>
-        <p className="text-sm text-sand-500">{t("department.decision.next")}</p>
-      </div>
-      </>)}
-      {error && <p className="mt-3 text-[15px] text-gold-700" role="alert">{error}</p>}
-    </section>
+        <Note className="pb-1">{t("department.decision.past")}</Note>
+      ) : (
+        <div className="flex flex-col gap-4 pb-1.5">
+          <label htmlFor="dept-decision" className="flex flex-col gap-1.5 font-semibold text-ink">
+            {fill(t("department.decision.prompt"), { grade: data.grade })}
+            <textarea
+              id="dept-decision"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              rows={3}
+              dir="auto"
+              placeholder={t("department.decision.placeholder")}
+              className={cx(FIELD, "py-3 font-normal")}
+            />
+          </label>
+          <label htmlFor="dept-root" className="flex flex-col gap-1.5 font-semibold text-ink">
+            {t("department.decision.root2")}
+            <select id="dept-root" value={root} onChange={(e) => setRoot(e.target.value)} className={cx(FIELD, "max-w-md font-normal")}>
+              <option value="">{t("department.decision.root.none")}</option>
+              {data.root_causes.map((r) => (
+                <option key={r.root_cause.competency_id} value={r.root_cause.competency_id}>{label(r.root_cause, lang)}</option>
+              ))}
+            </select>
+          </label>
+          {error && <ActionError>{error}</ActionError>}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+            <Button onClick={save} disabled={busy || !text.trim()}>{t("department.decision.record")}</Button>
+            <Note>{t("department.decision.next")}</Note>
+          </div>
+        </div>
+      )}
+      {readOnly && error && <ActionError>{error}</ActionError>}
+    </Section>
   );
 }

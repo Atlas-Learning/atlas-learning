@@ -30,7 +30,7 @@ export function SectionTitle({ title, subtitle }: { title: string; subtitle?: st
   return (
     <div className="mb-4">
       <h2 className="font-display text-xl font-bold text-ink">{title}</h2>
-      {subtitle && <p className="mt-0.5 text-sm text-sand-500">{subtitle}</p>}
+      {subtitle && <p className="mt-0.5 text-sm text-ink-muted">{subtitle}</p>}
     </div>
   );
 }
@@ -42,17 +42,19 @@ export function SectionTitle({ title, subtitle }: { title: string; subtitle?: st
  * - secondary : blanc, contour et tranche navy clair, pour l'action d'à côté ;
  * - text : lien navy, pour les actions rares (dans un menu si possible) ;
  * - danger : réservé aux actions irréversibles (effacer, supprimer), jamais pour une lacune ;
+ *   danger-text : la même action dans une ligne, en lien, avant son dialogue de confirmation ;
  * - désactivé : gris, jamais bleu pâle.
  * `size="sm"` : 44 px, pour une action dans une ligne de tableau ou de liste.
  * `accent`, `outline` et `ghost` restent des alias (l'or ne sert pas aux boutons).
  */
-export type Variant = "primary" | "secondary" | "text" | "danger" | "accent" | "ghost" | "outline";
+export type Variant = "primary" | "secondary" | "text" | "danger" | "danger-text" | "accent" | "ghost" | "outline";
 
 const BUTTON_STYLES: Record<Variant, string> = {
   primary: "btn-primary",
   secondary: "btn-secondary",
   text: "btn-text",
   danger: "btn-danger",
+  "danger-text": "btn-text btn-text-danger",
   accent: "btn-primary",
   outline: "btn-secondary",
   ghost: "btn-text",
@@ -92,7 +94,7 @@ export function Chip({
 
 export function Spinner({ className }: { className?: string }) {
   return (
-    <svg className={cx("h-5 w-5 animate-spin text-brand-500", className)} viewBox="0 0 24 24" fill="none">
+    <svg className={cx("h-5 w-5 animate-spin text-action", className)} viewBox="0 0 24 24" fill="none">
       <circle className="opacity-20" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
       <path className="opacity-90" d="M22 12a10 10 0 0 1-10 10" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
     </svg>
@@ -196,9 +198,9 @@ export function PageHeader({
 export type MasteryState = "mastered" | "next" | "unmeasured";
 
 const PILL_STATE: Record<MasteryState, string> = {
-  mastered: "bg-teal-50 text-teal-700",
-  next: "bg-gold-50 text-gold-700",
-  unmeasured: "bg-sand-100 text-sand-800",
+  mastered: "bg-mastered-tint text-mastered-text",
+  next: "bg-progress-tint text-progress-text",
+  unmeasured: "bg-unmeasured text-ink",
 };
 
 /** Pastille d'état de maîtrise. `estimated` : même teinte, avec la hachure dans la couleur de l'état. */
@@ -258,9 +260,9 @@ export function StatusPill({ tone = "neutral", children, className }: { tone?: S
 export type SwatchKind = "mastered" | "next" | "unmeasured" | "hatch" | "hatch-teal" | "hatch-amber";
 
 const SWATCH: Record<SwatchKind, string> = {
-  mastered: "bg-teal-500",
-  next: "bg-gold-400",
-  unmeasured: "bg-sand-100 ring-1 ring-inset ring-sand-200",
+  mastered: "bg-mastered",
+  next: "bg-progress",
+  unmeasured: "bg-unmeasured ring-1 ring-inset ring-line",
   hatch: "hatch-sand",
   "hatch-teal": "hatch-teal",
   "hatch-amber": "hatch-amber",
@@ -386,18 +388,18 @@ export function Toggle({
         disabled={disabled}
         onClick={() => onChange(!checked)}
         className={cx(
-          "relative h-6 w-11 shrink-0 rounded-full transition-colors",
-          checked ? "bg-brand-600" : "bg-sand-400",
+          "relative h-8 w-[52px] shrink-0 rounded-full transition-colors",
+          checked ? "bg-action" : "bg-sand-400",
         )}
       >
         <span
           className={cx(
-            "absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all",
-            checked ? "start-[22px]" : "start-0.5",
+            "absolute top-1 h-6 w-6 rounded-full bg-white transition-all",
+            checked ? "start-6" : "start-1",
           )}
         />
       </button>
-      <span className="text-sm text-sand-800">{checked ? t("common.on") : t("common.off")}</span>
+      <span className="text-sm text-ink">{checked ? t("common.on") : t("common.off")}</span>
     </label>
   );
 }

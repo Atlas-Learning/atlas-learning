@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useLang } from "@/components/LanguageProvider";
 import { Button, StatusPill } from "@/components/ui";
+import { ActionError, FIELD, Section } from "@/components/school/kit";
 import { api, type SupportKind, type SupportRequest } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 import { fill, type DictKey } from "@/lib/i18n";
@@ -25,10 +26,8 @@ export function SupportRequests({ schoolId, kinds, initialKind, title }: {
   useEffect(() => { if (initialKind) setKind(initialKind); }, [initialKind]);
   const mine = (rows ?? []).filter((r) => kinds.includes(r.kind));
   return (
-    <section id="ask-atlas" className="mt-10 rounded-2xl bg-white p-6 ring-1 ring-sand-200">
-      <h2 className="text-lg font-semibold text-sand-800">{title ?? t("support.title")}</h2>
-      <p className="mt-1 text-[15px] text-sand-500">{t("support.sub")}</p>
-      <form className="mt-4 grid gap-4 sm:grid-cols-[16rem_1fr]" onSubmit={async (e) => {
+    <Section id="ask-atlas" className="mt-5 scroll-mt-20" title={title ?? t("support.title")} sub={t("support.sub")}>
+      <form className="mt-2 grid gap-4 sm:grid-cols-[16rem_1fr]" onSubmit={async (e) => {
         e.preventDefault();
         setBusy(true); setErr(null); setSent(false);
         try {
@@ -36,43 +35,46 @@ export function SupportRequests({ schoolId, kinds, initialKind, title }: {
           setRows((x) => [r, ...(x ?? [])]); setMessage(""); setSent(true);
         } catch (e2) { setErr((e2 as Error).message); } finally { setBusy(false); }
       }}>
-        <label className="text-[15px] font-semibold text-sand-800">
+        <label className="flex flex-col gap-1.5 font-semibold text-ink">
           {t("support.kind")}
-          <select value={kind} onChange={(e) => setKind(e.target.value as SupportKind)}
-            className="mt-2 block min-h-[44px] w-full rounded-xl bg-white px-3 text-[15px] ring-1 ring-sand-300">
+          <select value={kind} onChange={(e) => setKind(e.target.value as SupportKind)} className={`${FIELD} font-normal`}>
             {kinds.map((k) => <option key={k} value={k}>{t(`support.kind.${k}` as DictKey)}</option>)}
           </select>
         </label>
-        <label className="text-[15px] font-semibold text-sand-800">
+        <label className="flex flex-col gap-1.5 font-semibold text-ink">
           {t("support.message")}
-          <textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={3} maxLength={1000}
+          <textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={3} maxLength={1000} dir="auto"
             placeholder={t(`support.ph.${kind}` as DictKey)}
-            className="mt-2 block w-full rounded-xl bg-white px-3 py-2 text-[15px] ring-1 ring-sand-300" />
-          <span className="mt-1 block text-sm font-normal text-sand-500">{t("support.nostudent")}</span>
+            className={`${FIELD} py-3 font-normal`} />
+          <span className="text-sm font-normal text-ink-muted">{t("support.nostudent")}</span>
         </label>
-        <div className="flex items-center justify-end gap-4 sm:col-span-2">
-          {sent && <span className="text-[15px] text-teal-700" role="status">{t("support.sent")}</span>}
-          {err && <span className="text-[15px] text-sand-800">{err}</span>}
+        {err && <ActionError className="sm:col-span-2">{err}</ActionError>}
+        <div className="flex flex-wrap items-center justify-end gap-4 sm:col-span-2">
+          {sent && <StatusPill tone="navy"><span role="status">{t("support.sent")}</span></StatusPill>}
           <Button type="submit" variant="secondary" disabled={busy || !message.trim()}>{t("support.send")}</Button>
         </div>
       </form>
       {mine.length > 0 && (
-        <ul className="mt-6 border-t border-sand-200">
+        <ul className="mt-4">
           {mine.map((r) => (
-            <li key={r.id} className="flex flex-wrap items-start gap-4 border-b border-sand-200 py-3 last:border-0">
-              <div className="min-w-0 flex-1">
-                <p className="text-[15px] font-semibold text-sand-800">{t(`support.kind.${r.kind}` as DictKey)}</p>
-                <p className="mt-0.5 text-[15px] text-sand-800" dir="auto">{r.message}</p>
-                <p className="mt-0.5 text-sm text-sand-500">
+            <li key={r.id} className="flex flex-wrap items-start gap-x-4 gap-y-2 border-t border-line py-3">
+              <div className="min-w-0 flex-[1_1_240px]">
+                <p className="font-semibold text-ink">{t(`support.kind.${r.kind}` as DictKey)}</p>
+                <p className="text-ink" dir="auto">{r.message}</p>
+                <p className="text-sm text-ink-muted">
                   {fill(t("support.on"), { d: formatDate(r.created_at, lang), who: r.created_by ?? "" })}
                   {r.resolution_note && ` · ${r.resolution_note}`}
                 </p>
               </div>
-              <StatusPill tone={r.status === "done" ? "teal" : "neutral"}>{t(r.status === "done" ? "support.status.done" : "support.status.open")}</StatusPill>
+              {/* Demande traitée (etats.md, 32) : la pastille porte la date de la réponse. */}
+              <StatusPill tone={r.status === "done" ? "teal" : "navy"} className="!whitespace-normal py-1">
+                {t(r.status === "done" ? "support.status.done" : "support.status.open")}
+                {r.status === "done" && r.resolved_at ? ` · ${formatDate(r.resolved_at, lang)}` : ""}
+              </StatusPill>
             </li>
           ))}
         </ul>
       )}
-    </section>
+    </Section>
   );
 }

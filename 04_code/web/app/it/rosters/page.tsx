@@ -3,17 +3,18 @@
 import { useState } from "react";
 import { AppShell, useMe } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
-import { ErrorPanel, Loading, PageHeader, StatusPill } from "@/components/ui";
-import { ItCard, RosterBody, stepStates, useItData } from "@/components/ItConsole";
+import { ErrorPanel, Loading, PageHeader, StatusPill, type StatusTone } from "@/components/ui";
+import { ItCard, RosterBody, SyncButton, stepStates, useItData, type StepDisplay } from "@/components/ItConsole";
+import { ActionError, DataTable, FIELD, Note, RowTh, Section, Td, Th } from "@/components/school/kit";
 import { api } from "@/lib/api";
 import type { DictKey } from "@/lib/i18n";
 import type { CurriculumSettings } from "@/lib/types";
 
-// I1 · Rosters — refonte G5 (maquette v2 « it-rosters ») : source et synchronisation, historique,
+// I1 · Rosters — maquettes v3 « ITAnnuaire » et « ITAnnuaireEnCours » (écran 39) : source et synchronisation, historique,
 // vue curriculaire. Q14 : le framework affiché se règle côté Atlas (super admin) ; l'école le lit.
 export default function ITRostersPage() {
   return (
-    <AppShell narrow>
+    <AppShell>
       <RostersView />
     </AppShell>
   );
@@ -55,70 +56,81 @@ function RostersView() {
     }
   }
 
+  const roster: StepDisplay = d.warnings?.blocking ? "blocked" : st.roster;
+  // Résultat d'une synchronisation : fait, retenue pour relecture, ou erreurs (état du système).
+  const RESULT: Record<string, { tone: StatusTone; key: DictKey }> = {
+    ok: { tone: "teal", key: "it5.state.done" },
+    blocked: { tone: "amber", key: "sch.it.state.blocked" },
+    error: { tone: "danger", key: "it.col.errors" },
+  };
+
   return (
     <div>
-      <PageHeader eyebrow={d.integration?.organization.name} title={t("it5.rosters")} />
-      <div className="space-y-6">
-        <ItCard title={t("it1.roster.title")} state={st.roster}>
-          <RosterBody d={d} busy={it.busy} onSync={it.sync} failed={it.error === "action"} />
+      <PageHeader
+        eyebrow={[d.integration?.organization.name, t("it5.setup")].filter(Boolean).join(" · ")}
+        title={t("it5.rosters")}
+        actions={<SyncButton d={d} busy={it.busy} onSync={it.sync} />}
+      />
+      <div className="flex flex-col gap-5">
+        <ItCard title={t("it1.roster.title")} state={roster}>
+          <RosterBody d={d} busy={it.busy} onSync={it.sync} failed={it.error === "action"} syncInHeader />
         </ItCard>
 
-        <ItCard title={t("it.runs")}>
+        <Section title={t("it.runs")}>
           {d.runs.length === 0 ? (
-            <p className="text-[15px] text-sand-500">{t("it.noruns")}</p>
+            <Note className="py-2">{t("it.noruns")}</Note>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-[15px]">
-                <thead>
-                  <tr className="text-sm text-sand-500">
-                    <th className="py-2 pe-4 text-start font-semibold">{t("it.col.date")}</th>
-                    <th className="py-2 pe-4 text-end font-semibold">{t("it.col.created")}</th>
-                    <th className="py-2 pe-4 text-end font-semibold">{t("it.col.updated")}</th>
-                    <th className="py-2 pe-4 text-end font-semibold">{t("it.col.deactivated")}</th>
-                    <th className="py-2 text-end font-semibold">{t("it.col.errors")}</th>
+            <DataTable min={640}>
+              <thead>
+                <tr>
+                  <Th>{t("it.col.date")}</Th>
+                  <Th>{t("sch.it.col.result")}</Th>
+                  <Th align="end">{t("it.col.created")}</Th>
+                  <Th align="end">{t("it.col.updated")}</Th>
+                  <Th align="end">{t("it.col.deactivated")}</Th>
+                  <Th align="end">{t("it.col.errors")}</Th>
+                </tr>
+              </thead>
+              <tbody>
+                {d.runs.map((r) => (
+                  <tr key={r.id} className="tabular-nums">
+                    <RowTh className="whitespace-nowrap">{fmt(r.started_at)}</RowTh>
+                    <Td>{RESULT[r.status] ? <StatusPill tone={RESULT[r.status].tone}>{t(RESULT[r.status].key)}</StatusPill> : <span data-ltr>{r.status}</span>}</Td>
+                    <Td align="end">{r.created}</Td>
+                    <Td align="end">{r.updated}</Td>
+                    <Td align="end">{r.deactivated}</Td>
+                    <Td align="end" className={r.errors ? "font-semibold" : "text-ink-muted"}>{r.errors}</Td>
                   </tr>
-                </thead>
-                <tbody>
-                  {d.runs.map((r) => (
-                    <tr key={r.id} className="border-t border-sand-200 tabular-nums">
-                      <td className="py-3 pe-4 text-sand-800">{fmt(r.started_at)}</td>
-                      <td className="py-3 pe-4 text-end text-sand-800">{r.created}</td>
-                      <td className="py-3 pe-4 text-end text-sand-800">{r.updated}</td>
-                      <td className="py-3 pe-4 text-end text-sand-800">{r.deactivated}</td>
-                      <td className={r.errors ? "py-3 text-end font-semibold text-gold-700" : "py-3 text-end text-sand-500"}>{r.errors}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                ))}
+              </tbody>
+            </DataTable>
           )}
-        </ItCard>
+        </Section>
 
         {cur && (
-          <ItCard title={t("curriculum.title")} pill={<StatusPill tone="teal" className="text-sm">{t("it5.active")}</StatusPill>}>
-            <p className="text-[15px] text-sand-500">
-              {t("it5.curriculum.shown")} <span className="font-semibold text-sand-800">{frameworkName(cur, cur.curriculum_view, lang, t)}</span>
+          <ItCard title={t("curriculum.title")} pill={<StatusPill tone="teal">{t("it5.active")}</StatusPill>}>
+            <p className="text-ink">
+              <span className="text-ink-muted">{t("it5.curriculum.shown")}</span> <span className="font-semibold">{frameworkName(cur, cur.curriculum_view, lang, t)}</span>
             </p>
             {/* retours test 2 : « neutre » ici, « UAE curriculum » chez l'enseignant — on dit pourquoi */}
-            {cur.curriculum_view === "ATLAS" && <p className="mt-2 text-[15px] text-sand-500">{t("curriculum.fw.atlas.note")}</p>}
+            {cur.curriculum_view === "ATLAS" && <Note className="mt-1">{t("curriculum.fw.atlas.note")}</Note>}
             {cur.configured_view && cur.configured_view !== cur.curriculum_view && (
-              <p className="mt-2 text-[15px] text-gold-700">{t("curriculum.configured.draft")} <span data-ltr>({cur.configured_view})</span></p>
+              <p className="mt-2 flex flex-wrap items-center gap-2 text-ink">
+                <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-progress" aria-hidden />
+                {t("curriculum.configured.draft")} <span data-ltr>({cur.configured_view})</span>
+              </p>
             )}
             {canSet ? (
-              <label className="mt-4 block text-[15px] font-semibold text-sand-800">
+              <label className="mt-3 flex max-w-sm flex-col gap-1.5 pb-1.5 font-semibold text-ink">
                 {t("curriculum.select")}
-                <select
-                  value={cur.curriculum_view}
-                  onChange={(e) => setView(e.target.value)}
-                  className="mt-2 block min-h-[44px] w-full max-w-sm rounded-xl border border-sand-300 bg-white px-3 text-[15px] font-normal text-sand-800"
-                >
+                <select value={cur.curriculum_view} onChange={(e) => setView(e.target.value)} className={`${FIELD} font-normal`}>
                   {cur.available_frameworks.map((fw) => <option key={fw} value={fw}>{frameworkName(cur, fw, lang, t)}</option>)}
                 </select>
               </label>
             ) : (
-              <p className="mt-3 text-[15px] text-sand-500">{t("it5.curriculum.readonly")}</p>
+              <Note className="mt-2 pb-1">{t("it5.curriculum.readonly")}</Note>
             )}
-            {curError && <p className="mt-3 text-[15px] text-gold-700" role="alert">{t("curriculum.error")}</p>}
+            {curError && <ActionError className="mt-2">{t("curriculum.error")}</ActionError>}
           </ItCard>
         )}
       </div>

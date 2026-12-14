@@ -14,6 +14,8 @@ Ce dossier contient tout ce qu'il faut pour implémenter la refonte avec Claude 
 | `07-tests-beta.md` | Ce qui attend la première passe bêta : relecture arabe, vérification des écrans en navigateur |
 | `08-redaction-lecons.md` | Mode d'emploi pour écrire les mini-leçons : quelles compétences, quel format, comment vérifier |
 | `09-tester-les-personas.md` | Lancer la démo en une commande (`make demo-up`) et tester soi-même chaque persona |
+| `15-design-system.md` | Le design system branché dans `web/` : jetons, composants, images du kit, ce qui reste à brancher |
+| `16-ecrans.md` | La liste des 56 écrans et des éléments transverses à redessiner, avec leurs états |
 | `relecture-arabe.csv` / `.md` | Feuille de relecture de tout le texte arabe visible, pour un locuteur natif |
 | `maquettes/` | Les 22 écrans de référence (`.dc.html`) |
 

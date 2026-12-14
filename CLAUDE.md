@@ -82,6 +82,16 @@ Règles du site, en plus des invariants ci-dessus qui s'y appliquent (10 surtout
 - CI : `.github/workflows/site.yml` ne tourne que si `site/` change (contrôles en PR, contrôles + publication sur `main`) ; la suite Python ignore les changements limités au site.
 - Publication : `.github/workflows/site.yml`, à chaque fusion dans `main` qui touche `site/` (ou « Run workflow »), refait check + build puis envoie `site/out/` à Netlify par son API (secrets `NETLIFY_AUTH_TOKEN` et `NETLIFY_SITE_ID`) ; en ligne une à deux minutes après la fusion. Les sites Netlify sont des sites « Drop », non reliés à GitHub : ne pas chercher de build côté Netlify. Détails : `site/README.md`, « Publication ». Fini = `make site-check` vert et page vérifiée en EN et en AR, sur ordinateur et sur mobile.
 
+## Design system (`web/design-system/`)
+
+Le design system Atlas (kit V02) est la référence visuelle de `web/`. Mode d'emploi : `docs/refonte/15-design-system.md` ; liste des écrans : `docs/refonte/16-ecrans.md` ; page de référence : `/design-system`.
+
+- Source unique des jetons : `web/design-system/tokens.json` (et `tokens.css`, généré). `tailwind.config.ts` les lit : ne jamais écrire un hex dans la config ni dans un composant.
+- Dans un nouvel écran, classes sémantiques (`bg-action`, `text-ink`, `bg-mastered-tint`, `border-line`…) et styles de texte nommés (`text-title`, `text-body`…) plutôt que les échelles brutes.
+- Icônes : `Icon` de `components/ds/Icon.tsx`, jamais un SVG recopié. Tuiles : `HexTile`. Couleur d'une matière : `subjectStyle()` de `components/ds/subjects.ts` ; elle dit la matière, jamais un état (invariant 9).
+- Images du kit dans `public/kit/` : choisir `light`/`night` et `ltr`/`rtl` avec `kitAsset()`, ne pas retourner une image `rtl` une seconde fois.
+- Rubik (`font-display`) est réservé à l'univers élève.
+
 ## Façon de travailler
 
 - Un ticket de `docs/refonte/04-plan.md` à la fois. Lis sa section, les fichiers cités, puis propose un plan court avant de coder.

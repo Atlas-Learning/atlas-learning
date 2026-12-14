@@ -3,6 +3,19 @@
 @tailwind utilities;
 
 :root {
+  /* Design system : les familles de tokens.css pointent sur les polices chargées par next/font. */
+  --font-sans: var(--font-plex-sans), system-ui, sans-serif;
+  --font-arabic: var(--font-plex-ar), var(--font-plex-sans), sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  --font-display: var(--font-rubik), var(--font-plex-sans), system-ui, sans-serif;
+  /* Mouvement (design system, « Mouvement et son »). */
+  --motion-fast: 120ms;
+  --motion-base: 200ms;
+  --motion-slow: 320ms;
+  --motion-celebrate: 900ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
   --line-latin: 1.5;
   --line-arabic: 1.85; /* l'arabe a besoin de plus de hauteur de ligne (Brief §6) */
 }
@@ -71,14 +84,48 @@ html[lang="ar"] {
    Refonte G1 : la hachure se pose sur la couleur de l'état (teal, ambre) ou sur le sable. */
 .hatch-estimated,
 .hatch-sand {
-  background-color: #f5f3ee;
-  background-image: repeating-linear-gradient(135deg, #bdb5a6 0 2px, transparent 2px 6px);
+  background-color: var(--ground);
+  background-image: repeating-linear-gradient(135deg, var(--hatch) 0 2px, transparent 2px 6px);
 }
 .hatch-teal {
-  background-color: #e9f6f4;
-  background-image: repeating-linear-gradient(135deg, #2a9d8f 0 2px, transparent 2px 6px);
+  background-color: var(--mastered-tint);
+  background-image: repeating-linear-gradient(135deg, var(--mastered) 0 2px, transparent 2px 6px);
 }
 .hatch-amber {
-  background-color: #fcf3e3;
-  background-image: repeating-linear-gradient(135deg, #e09a2b 0 2px, transparent 2px 6px);
+  background-color: var(--progress-tint);
+  background-image: repeating-linear-gradient(135deg, var(--progress) 0 2px, transparent 2px 6px);
+}
+
+/* ---------- Design system : mouvement de l'univers élève ----------
+   Tout se coupe avec « mouvement réduit » : l'état final s'affiche, le message reste. */
+/* Bouton à tranche pleine : à combiner avec shadow-depth-action / -mastered / -progress. */
+.at-press {
+  transition: transform 80ms var(--ease-standard), box-shadow 80ms var(--ease-standard);
+}
+.at-press:active {
+  transform: translateY(4px);
+  box-shadow: none !important;
+}
+@keyframes at-pop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.at-pop { animation: at-pop var(--motion-slow) var(--ease-bounce) both; }
+@keyframes at-rise { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+.at-rise { animation: at-rise 240ms var(--ease-standard) both; }
+@keyframes at-cheer {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  30% { transform: translateY(-14px) rotate(-6deg); }
+  60% { transform: translateY(0) rotate(4deg); }
+}
+.at-cheer { animation: at-cheer 700ms var(--ease-standard); }
+@keyframes at-fill { from { width: 0; } }
+.at-fill { animation: at-fill 500ms var(--ease-standard) both; }
+@keyframes at-confetti {
+  from { transform: translate(0, 0) scale(0.4); opacity: 1; }
+  to { transform: translate(var(--dx), var(--dy)) scale(1); opacity: 0; }
+}
+.at-confetti { animation: at-confetti var(--motion-celebrate) var(--ease-standard) both; }
+@keyframes at-blink { 0%, 92%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
+.at-blink { animation: at-blink 5s infinite; transform-origin: center; transform-box: fill-box; }
+@media (prefers-reduced-motion: reduce) {
+  .at-pop, .at-rise, .at-cheer, .at-fill, .at-confetti, .at-blink { animation: none; }
+  .at-press:active { transform: none; }
 }

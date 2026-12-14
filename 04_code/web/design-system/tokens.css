@@ -1,0 +1,211 @@
+/* Atlas Learning — generated from tokens.json */
+:root, [data-theme="light"] {
+  --action: var(--brand-600); /* L'action : le seul bouton plein d'un écran, les liens, l'élément actif. Texte blanc dessus. */
+  --action-hover: var(--brand-700); /* Survol et appui du bouton plein. */
+  --action-tint: var(--brand-50); /* Fond de l'élément actif ou sélectionné. Texte action dessus. */
+  --ground: var(--sand-50); /* Fond de page. Texte ink ou ink-muted dessus. */
+  --surface: #ffffff; /* Surfaces posées sur ground : cartes, tableaux, barres. Texte ink dessus. */
+  --ink: var(--sand-800); /* Texte courant sur ground et surface. */
+  --ink-muted: var(--sand-500); /* Détail, légendes, bouton désactivé, sur ground et surface. */
+  --line: var(--sand-200); /* Séparateurs et contours, 1 px. */
+  --mastered: #2a9d8f; /* Maîtrisé, débloqué : barres, points, pastilles. Jamais pour du texte courant. */
+  --mastered-text: var(--teal-700); /* Texte « maîtrisé » sur mastered-tint ou surface. */
+  --mastered-tint: var(--teal-50); /* Fond de pastille « maîtrisé ». */
+  --progress: #e09a2b; /* Prochaine étape, en cours : barres, points. Jamais pour un bouton. */
+  --progress-text: var(--gold-700); /* Texte « prochaine étape » sur progress-tint ou surface. */
+  --progress-tint: var(--gold-50); /* Fond de pastille « prochaine étape ». */
+  --unmeasured: #e6e1d7; /* Non mesuré, piste des barres. */
+  --hatch: #bdb5a6; /* Trait de la hachure : estimé, pas encore mesuré. Se pose sur la couleur de l'état. */
+  --danger: #b4452f; /* Erreurs du système uniquement. Jamais pour une lacune d'élève. */
+  --brand-50: #eef2f9; /* Échelle navy, la couleur de l'institution et de l'action. */
+  --brand-100: #d9e1f0; /* Échelle navy, la couleur de l'institution et de l'action. */
+  --brand-200: #b3c3e0; /* Échelle navy, la couleur de l'institution et de l'action. */
+  --brand-300: #8aa2cc; /* Échelle navy, la couleur de l'institution et de l'action. */
+  --brand-400: #4f6fa6; /* Échelle navy, la couleur de l'institution et de l'action. */
+  --brand-500: #2f528f; /* Échelle navy, la couleur de l'institution et de l'action. */
+  --brand-600: #1f3f77; /* Valeur de action et du symbole. */
+  --brand-700: #1a3566; /* Échelle navy, la couleur de l'institution et de l'action. */
+  --brand-800: #152b53; /* Échelle navy, la couleur de l'institution et de l'action. */
+  --brand-900: #0e1d38; /* Fond sombre des écrans projetés et des couvertures. */
+  --teal-50: #e9f6f4; /* Échelle teal, réservée à la maîtrise. */
+  --teal-100: #cfece7; /* Échelle teal, réservée à la maîtrise. */
+  --teal-300: #86cbc1; /* Échelle teal, réservée à la maîtrise. */
+  --teal-500: #2a9d8f; /* Échelle teal, réservée à la maîtrise. */
+  --teal-600: #22857a; /* Échelle teal, réservée à la maîtrise. */
+  --teal-700: #17665d; /* Texte teal lisible sur fond clair. */
+  --gold-50: #fcf3e3; /* Échelle ambre, réservée à la prochaine étape. L'or ne sert pas aux boutons. */
+  --gold-100: #f8e3bf; /* Échelle ambre, réservée à la prochaine étape. L'or ne sert pas aux boutons. */
+  --gold-200: #f1cb85; /* Échelle ambre, réservée à la prochaine étape. L'or ne sert pas aux boutons. */
+  --gold-300: #e8b35a; /* Échelle ambre, réservée à la prochaine étape. L'or ne sert pas aux boutons. */
+  --gold-400: #e09a2b; /* Échelle ambre, réservée à la prochaine étape. L'or ne sert pas aux boutons. */
+  --gold-500: #c4821c; /* Échelle ambre, réservée à la prochaine étape. L'or ne sert pas aux boutons. */
+  --gold-600: #9c6410; /* Échelle ambre, réservée à la prochaine étape. L'or ne sert pas aux boutons. */
+  --gold-700: #7a4b00; /* Texte ambre lisible sur fond clair. */
+  --sand-25: #faf9f6; /* Neutres chauds : fonds, traits, textes. */
+  --sand-50: #f5f3ee; /* Fond de page. */
+  --sand-100: #e6e1d7; /* Neutres chauds : fonds, traits, textes. */
+  --sand-200: #e0dcd3; /* Trait. */
+  --sand-300: #bdb5a6; /* Hachure. */
+  --sand-400: #8f887c; /* Neutres chauds : fonds, traits, textes. */
+  --sand-500: #5c5852; /* Gris de détail. */
+  --sand-600: #4a4742; /* Neutres chauds : fonds, traits, textes. */
+  --sand-700: #34322e; /* Neutres chauds : fonds, traits, textes. */
+  --sand-800: #1b1a17; /* Encre. */
+  --sand-900: #12110f; /* Neutres chauds : fonds, traits, textes. */
+  --sky-tint: #d6ecfa; /* Univers élève, famille « Maths et technologie » : fond de tuile et d'insigne de matière. Texte sky-deep dessus. Jamais un état de maîtrise. */
+  --sky-deep: #1f5f8f; /* Univers élève, famille « Maths et technologie » : texte et pictogramme sur sky-tint ou surface. */
+  --lilac-tint: #e7dbf7; /* Univers élève, famille « Sciences » : fond de tuile et d'insigne de matière. Texte lilac-deep dessus. Jamais un état de maîtrise. */
+  --lilac-deep: #5d3f9c; /* Univers élève, famille « Sciences » : texte et pictogramme sur lilac-tint ou surface. */
+  --rose-tint: #f9dce6; /* Univers élève, famille « Langues » : fond de tuile et d'insigne de matière. Texte rose-deep dessus. Jamais un état de maîtrise. */
+  --rose-deep: #9b3560; /* Univers élève, famille « Langues » : texte et pictogramme sur rose-tint ou surface. */
+  --lime-tint: #e6f0c9; /* Univers élève, famille « Sociétés et valeurs » : fond de tuile et d'insigne de matière. Texte lime-deep dessus. Jamais un état de maîtrise. */
+  --lime-deep: #4f6418; /* Univers élève, famille « Sociétés et valeurs » : texte et pictogramme sur lime-tint ou surface. */
+  --coral-tint: #fbdcd3; /* Univers élève, famille « Arts et corps » : fond de tuile et d'insigne de matière. Texte coral-deep dessus. Jamais un état de maîtrise. */
+  --coral-deep: #983c25; /* Univers élève, famille « Arts et corps » : texte et pictogramme sur coral-tint ou surface. */
+  --night: var(--brand-900); /* Univers élève, lycée : fond sombre optionnel. Texte sand-50 dessus. */
+  --action-depth: var(--brand-800); /* Univers élève : tranche pleine sous un bouton action, 4 px, sans flou. Le bouton s'enfonce à l'appui. */
+  --mastered-depth: var(--teal-700); /* Univers élève : tranche sous un bouton ou une tuile teal. */
+  --progress-depth: var(--gold-600); /* Univers élève : tranche sous un bouton ou une tuile ambre. */
+  --shadow-card: 0 1px 2px rgba(27,26,23,0.03); /* Surface plate : le trait porte la hiérarchie, pas l'ombre. */
+  --shadow-lift: 0 8px 30px rgba(15,34,56,0.12); /* Menus et fenêtres au-dessus de la page. */
+}
+:root {
+  --space-1: 4px; /* Écart entre une icône et son texte. */
+  --space-2: 8px; /* Écart entre deux éléments d'un même groupe. */
+  --space-3: 12px; /* Marge interne des pastilles et des lignes de tableau. */
+  --space-4: 16px; /* Écart entre deux blocs d'une carte. */
+  --space-5: 20px; /* Marge interne verticale d'une carte. */
+  --space-6: 24px; /* Marge interne horizontale d'une carte, écart entre sections. */
+  --space-8: 32px; /* Marge latérale de la page. */
+  --space-10: 40px; /* Marge haute du contenu d'une page. */
+  --space-12: 48px; /* Marge basse d'une page, respiration entre grandes parties. */
+  --radius-sm: 8px; /* Boutons, champs, symbole. */
+  --radius-md: 10px; /* Blocs imbriqués dans une carte. */
+  --radius-lg: 16px; /* Cartes et surfaces. */
+  --radius-xl: 24px; /* Univers élève : cartes et grandes réponses. */
+  --radius-pill: 999px; /* Pastilles d'état, filtres, pistes de barres. */
+  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
+  --font-arabic: "IBM Plex Sans Arabic", "IBM Plex Sans", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-display: "Rubik", "IBM Plex Sans", system-ui, sans-serif;
+  --text-display: 600 48px/52px var(--font-sans);
+  --text-title: 600 32px/38px var(--font-sans);
+  --text-heading: 600 22px/29px var(--font-sans);
+  --text-subheading: 600 17px/24px var(--font-sans);
+  --text-action-line: 500 16px/24px var(--font-sans);
+  --text-body-large: 400 18px/28px var(--font-sans);
+  --text-body: 400 15px/22px var(--font-sans);
+  --text-small: 400 14px/20px var(--font-sans);
+  --text-caption: 400 13px/18px var(--font-sans);
+  --text-title-ar: 600 32px/44px var(--font-arabic);
+  --text-body-ar: 400 15px/28px var(--font-arabic);
+  --text-code: 400 13px/20px var(--font-mono);
+  --text-play-display: 700 40px/46px var(--font-display);
+  --text-play-title: 600 28px/34px var(--font-display);
+  --text-play-label: 600 18px/24px var(--font-display);
+}
+.display {
+  font-family: var(--font-sans);
+  font-size: 48px;
+  line-height: 52px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.title {
+  font-family: var(--font-sans);
+  font-size: 32px;
+  line-height: 38px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.heading {
+  font-family: var(--font-sans);
+  font-size: 22px;
+  line-height: 29px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.subheading {
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.action-line {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.body-large {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.body {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.small {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.caption {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.title-ar {
+  font-family: var(--font-arabic);
+  font-size: 32px;
+  line-height: 44px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.body-ar {
+  font-family: var(--font-arabic);
+  font-size: 15px;
+  line-height: 28px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.code {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.play-display {
+  font-family: var(--font-display);
+  font-size: 40px;
+  line-height: 46px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.play-title {
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.play-label {
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: 0;
+}

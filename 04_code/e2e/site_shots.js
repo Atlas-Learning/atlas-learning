@@ -1,5 +1,5 @@
 // Captures produit du site vitrine (04_code/site/public/product/), prises sur la démo de l'app.
-// Quatre écrans × EN/AR, mêmes données pour les huit images. Mode d'emploi : `make site-shots`
+// Six écrans × EN/AR, mêmes données pour les douze images. Mode d'emploi : `make site-shots`
 // (04_code/site/README.md). Usage direct : node e2e/site_shots.js [dossier_png_intermédiaires]
 // Prérequis : démo en cours (API + front sur 127.0.0.1:3000, OIDC_DEV_LOGIN=1), Playwright installé
 // sur le poste (comme e2e/beta_pass.js), dépendances du site installées (sharp vient avec Next).
@@ -25,11 +25,13 @@ function label(key, lang) {
   return lang === "en" ? m[1] : m[2];
 }
 
-// Les quatre écrans. `width` : largeur de l'image publiée (px) ; `crop` : recadrer sous le contenu.
+// Les six écrans. `goto` : adresse calculée après connexion (la preuve d'une boucle fermée). `width` : largeur de l'image publiée (px) ; `crop` : recadrer sous le contenu.
 const SHOTS = [
   { name: "teacher-week", who: "prof@demo.atlas", viewport: [1440, 900], width: 2000, crop: true, expect: /\/teacher\/[^/]+\/week$/ },
   { name: "teacher-class", who: "prof@demo.atlas", viewport: [1100, 825], width: 1200, click: "nav.class", expect: /\/teacher\/[^/]+$/ },
   { name: "student-question", who: null, viewport: [880, 660], width: 1200, click: "stu.practice", expect: /\/student$/ },
+  { name: "proof", who: "prof@demo.atlas", viewport: [1100, 825], width: 1200, crop: true, goto: proofPath, expect: /\/teacher\/[^/]+\/actions\/[^/]+\/proof$/ },
+  { name: "school-overview", who: "admin@demo.atlas", viewport: [1440, 900], width: 2000, crop: true, expect: /\/admin\/[^/]+$/ },
   { name: "parent", who: "parent1@demo.atlas", viewport: [390, 844], width: 780, expect: /\/parent\/[^/]+$/ },
 ];
 
@@ -42,6 +44,16 @@ async function token(email) {
   return j.token;
 }
 
+// Preuve la plus récente de la classe de l'enseignant : sa page « avant / après ».
+async function proofPath(page, tok) {
+  const cls = new URL(page.url()).pathname.split("/")[2];
+  const r = await fetch(`${BASE}/api/classrooms/${cls}/proofs`, { headers: { authorization: `Bearer ${tok}` } });
+  const first = ((await r.json()).proofs || [])[0];
+  const id = first && (first.action_id || (first.action && first.action.id) || first.id);
+  if (!id) throw new Error("aucune preuve calculée dans la classe de démo");
+  return `/teacher/${cls}/actions/${id}/proof`;
+}
+
 async function open(browser, email, lang, viewport) {
   const tok = await token(email);
   const ctx = await browser.newContext({ viewport: { width: viewport[0], height: viewport[1] }, deviceScaleFactor: 2 });
@@ -52,7 +64,7 @@ async function open(browser, email, lang, viewport) {
   const page = await ctx.newPage();
   await page.goto(`${BASE}/`, { waitUntil: "networkidle", timeout: 120000 });
   await settled(page);
-  return { ctx, page };
+  return { ctx, page, tok };
 }
 
 // Attend la fin du chargement : la page montre d'abord sa forme en gris (composant Loading).
@@ -94,8 +106,12 @@ async function pickStudent(browser) {
 }
 
 async function shoot(browser, shot, email, lang) {
-  const { ctx, page } = await open(browser, email, lang, shot.viewport);
+  const { ctx, page, tok } = await open(browser, email, lang, shot.viewport);
   try {
+    if (shot.goto) {
+      await page.goto(BASE + (await shot.goto(page, tok)), { waitUntil: "networkidle" });
+      await settled(page);
+    }
     if (shot.name === "student-question") await page.goto(`${BASE}/student`, { waitUntil: "networkidle" });
     if (shot.click) await clickLabel(page, shot.click, lang);
     const url = new URL(page.url()).pathname;

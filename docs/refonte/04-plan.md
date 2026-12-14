@@ -386,11 +386,12 @@ Maquettes : `maquettes/site/` (page 12 du canevas, « Site public » : `Landing`
 
 Les maquettes datent d'avant les décisions du 14 décembre : elles annoncent « Teacher accounts open soon » et une liste d'attente. Décision : à la sortie, l'inscription est ouverte et l'offre s'appelle Atlas One.
 
-**L1 · Nouvelle page d'accueil**
+**L1 · Nouvelle page d'accueil** — **Livré** (2026-12-14)
 - Objectif : deux publics dès le haut de page (« I lead a school » : démo ; « I am a teacher » : classe gratuite), puis la boucle en trois temps, la direction, le pilote, l'essai, les enseignants, la confidentialité, l'équipe, les questions.
 - Fichiers : `site/src/app/page.tsx`, `site/src/components/**` (sections à réécrire), `site/src/lib/config.ts`, `site/src/app/layout.tsx` (SEO, JSON-LD).
 - Fait quand : chaque texte en anglais et en arabe ; barre « For schools · How it works · For teachers · Privacy » ; aucun chiffre d'efficacité (`npm run check`).
 - `[À CLARIFIER]` Q52 : prix du pilote (« AED [PILOT PRICE] » dans les questions).
+- Livré : page réécrite sur la charte v3 (Rubik, palette de l'app, boutons à tranche, Dalil), 12 captures refaites depuis l'app (deux nouvelles : preuve, vue de la direction). Écarts voulus avec la maquette : inscription ouverte sous le nom Atlas One (pas de liste d'attente) ; pas de « Join a check-in » dans la barre ; bloc « Take a check-in » reporté à L4 ; « Book a school demo » ouvre un e-mail jusqu'à L3 ; aucun prix de pilote ; « We answer within two working days » retiré (délai non décidé) ; l'image d'accroche est une capture de l'app, pas l'illustration composée (ses chiffres n'existent pas) ; « la liste des données est publique » remplacé par ce que la notice dit, la page publique venant avec L5 ; ajout de « aucune donnée d'élève n'est envoyée à l'IA ».
 
 **L2 · Parcours enseignant**
 - Objectif : « Get a free class » mène à l'inscription de l'app (`/signup?lang=`), avec le nom Atlas One, 15 crédits par mois et l'AI Pass. La liste d'attente (`LandingListe`) n'est construite que si le site doit sortir avant l'app.

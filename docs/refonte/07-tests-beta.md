@@ -427,3 +427,12 @@ Détail et suites : `19-retours-test-5.md`. Reste à faire par une personne :
 - **Annonce** : lancer `scripts/notify_school_joined.py --domain …` à l'arrivée d'une école ; arrivée de l'e-mail en boîte réelle.
 - **Relecture de l'arabe** : `relecture-arabe.csv`, lignes de priorité 1 ; en premier les textes juridiques, les e-mails et les clés `ind.*`, `cards.*`, `enter.*`, `cr.*`, `pass.*`, `acct.*`, `sch.*`, `sc.*`, `lnk.*`, `card.*`.
 
+
+## Page d'accueil du site (phase L, L1, 2026-12-14)
+
+- [ ] Relire la page en anglais et en arabe sur un vrai téléphone et un vrai ordinateur (vérifiée ici en 1280 px et 390 px, Chromium seulement).
+- [ ] Faire relire l'arabe de la page par la linguiste : les textes hors maquette sont une proposition (offre Atlas One, confidentialité, réponses aux cinq questions).
+- [ ] Vérifier que « Get a free class » arrive bien sur l'inscription de l'app en production (`/signup?lang=`), inscription ouverte (`ATLAS_SIGNUP_OPEN=1`), et les liens « Terms » et « Privacy notice » du pied de page (`/legal/terms`, `/legal/privacy`).
+- [ ] Relire les réponses aux questions avec l'équipe : couverture des matières et des niveaux, déroulé de la mise en place, « 12-minute lesson », « Sign-in and class lists from Google Workspace ».
+- [ ] Décider du délai de réponse annoncé aux écoles et du prix du pilote (Q52) : aucun des deux n'est affiché.
+- [ ] Après publication : vérifier l'aperçu de partage (Open Graph) et les données structurées des questions.

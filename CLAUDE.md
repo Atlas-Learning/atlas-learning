@@ -74,7 +74,7 @@ Le site public `atlaslearning.ae` (importé de l'ancien dépôt `ATLAS-Landing-P
 ```bash
 cd site && npm ci && npm run dev    # http://localhost:3001 (3000 reste au front de l'app)
 make site-check                     # contrôles de contenu + build statique (ce que fait la CI)
-make site-shots                     # régénère les 8 captures produit depuis une démo neuve
+make site-shots                     # régénère les 12 captures produit depuis une démo neuve
 ```
 
 Règles du site, en plus des invariants ci-dessus qui s'y appliquent (10 surtout) :

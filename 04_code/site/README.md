@@ -26,11 +26,14 @@ Depuis `04_code/` : `make site-check` (check + build, ce que fait la CI) et `mak
 
 - `src/app/layout.tsx` : métadonnées SEO, Open Graph, JSON-LD (Organization, WebSite, FAQPage).
 - `src/app/page.tsx` : l'ordre des sections.
-- `src/components/` : une section par fichier (Hero, ProblemSolution, HowItWorks, Why, Trust,
-  About, Faq, Contact) et la navigation, la barre de progression, l'apparition au scroll.
+- `src/components/` : `Nav.tsx` (barre), `Sections.tsx` (accroche, deux publics, boucle en trois
+  temps, direction, pilote, enseignants, confidentialité, équipe, appel final, pied de page),
+  `Faq.tsx`, et `ui.tsx` (titre, étape, liste à coches, capture avec sa mention, Dalil).
+- `src/lib/faq.ts` : les questions, source unique de la section et du JSON-LD.
 - `src/lib/i18n.tsx` : langue courante et `t("anglais", "arabe")`. En arabe, `<html>` passe en
   `lang="ar" dir="rtl"` : toute la mise en page est en miroir.
-- `src/lib/config.ts` : couleur d'accent, langue par défaut, liens de contact, adresse de l'app.
+- `src/lib/config.ts` : palette et polices (celles de la charte v3 de l'app, recopiées : aucun
+  import de `web/`), langue par défaut, liens de contact, adresse de l'app (connexion, inscription).
 
 ## Lien vers l'app (« Sign in »)
 
@@ -41,19 +44,17 @@ variable `NEXT_PUBLIC_APP_URL` dans Netlify, lue au build.
 
 ## Barre de navigation
 
-Une seule ligne de 64 px à toutes les largeurs (`src/components/Nav.tsx`, règles dans
-`globals.css`, bloc « nav ») :
+Une seule ligne (`src/components/Nav.tsx`, règles dans `globals.css`, bloc « en-tête ») :
 
-- ordinateur (900 px et plus) : sections, langue, « Sign in », « Book a demo » ;
-- téléphone (moins de 900 px) : logo, « Book a demo » et un bouton menu ; le panneau qu'il ouvre
-  contient les sections, la langue et « Sign in ». Il se ferme au choix d'une section, avec Échap
-  (le focus revient au bouton), en touchant ailleurs, ou en repassant en largeur ordinateur ;
-- arabe de 900 à 1149 px : les libellés arabes ne tiennent pas sur la ligne, les sections passent
-  dans le panneau (langue et « Sign in » restent dans la barre).
+- ordinateur (980 px et plus) : « For schools · How it works · For teachers · Privacy », langue,
+  « Sign in », « Book a school demo » ;
+- en dessous : logo, « Book a school demo » et un bouton menu ; le panneau qu'il ouvre contient les
+  sections, « Sign in » et la langue. Il se ferme au choix d'une section, avec Échap ou par le bouton.
 
-Le nom « Atlas. » est forcé en `dir="ltr"` : en arabe, le point passerait sinon devant.
 - `public/founders/` : photos des fondateurs (carré, 400×400, JPEG).
 - `public/product/` : captures de l'app, `<écran>-en.webp` et `<écran>-ar.webp`.
+- `public/kit/` : illustrations du guide Dalil (kit V02 de l'app), `-en` (sens gauche-droite) et
+  `-ar` (sens droite-gauche) : ne jamais retourner une image par CSS.
 
 ## Écrire du contenu
 
@@ -85,7 +86,7 @@ persona, prend les captures, les convertit en WebP et arrête tout. Prérequis :
 (`npm i -g playwright && npx playwright install chromium`).
 
 Les données de la démo sont tirées au hasard : chaque passage donne d'autres chiffres, mais les
-huit images d'un même passage montrent la même classe. Les relire à l'œil avant de committer.
+douze images d'un même passage montrent la même classe. Les relire à l'œil avant de committer.
 Quand un écran montré change dans `web/`, refaire les captures dans la même PR.
 
 Écrans pris et réglages : `04_code/e2e/site_shots.js` (liste `SHOTS`). Pour en ajouter un, l'y

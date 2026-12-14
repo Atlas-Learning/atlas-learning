@@ -1,42 +1,34 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import { ACCENT, SANS } from "@/lib/config";
+import { C, SANS } from "@/lib/config";
 import { LangProvider } from "@/lib/i18n";
-import Progress from "@/components/Progress";
 import Nav from "@/components/Nav";
-import Hero from "@/components/Hero";
-import ProblemSolution from "@/components/ProblemSolution";
-import HowItWorks from "@/components/HowItWorks";
-import Why from "@/components/Why";
-import Trust from "@/components/Trust";
-import About from "@/components/About";
 import Faq from "@/components/Faq";
-import Contact from "@/components/Contact";
-import Footer from "@/components/Footer";
+import { About, Audiences, FinalCta, Footer, Hero, Leadership, Loop, Pilot, Privacy, Teachers } from "@/components/Sections";
 
-const wrapperStyle = {
-  fontFamily: SANS,
-  background: "#FBFAF6",
-  color: "#2B2B24",
-  WebkitFontSmoothing: "antialiased",
-  "--accent": ACCENT,
-} as CSSProperties;
+const wrapperStyle: CSSProperties = {
+  fontFamily: SANS, fontSize: 17, lineHeight: 1.55, background: C.ground, color: C.ink, WebkitFontSmoothing: "antialiased",
+};
 
+// Page d'accueil (L1, maquette docs/refonte/maquettes/site/Landing.dc.html) : deux publics dès le haut.
 export default function Page() {
   return (
     <LangProvider>
       <div style={wrapperStyle}>
-        <Progress />
         <Nav />
-        <Hero />
-        <ProblemSolution />
-        <HowItWorks />
-        <Why />
-        <Trust />
-        <About />
-        <Faq />
-        <Contact />
+        <main>
+          <Hero />
+          <Audiences />
+          <Loop />
+          <Leadership />
+          <Pilot />
+          <Teachers />
+          <Privacy />
+          <About />
+          <Faq />
+          <FinalCta />
+        </main>
         <Footer />
       </div>
     </LangProvider>

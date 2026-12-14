@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { AppShell } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
 import { Button, ErrorPanel, Loading, PageHeader, StatusPill, type StatusTone } from "@/components/ui";
-import { Field, INPUT, Inline, Panel } from "@/components/atlas/kit";
-import { api, ApiError, type AIState } from "@/lib/api";
+import { Fact, Field, INPUT, Inline, Panel, Pills, TD, TH } from "@/components/atlas/kit";
+import { api, ApiError, type AIState, type AIUsage, type AIUsageBucket } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 import { fill, type DictKey } from "@/lib/i18n";
 
@@ -104,6 +104,116 @@ function AISettings() {
         </Panel>
       )}
       <p className="text-sm text-ink-muted">{t("ai.schools")}</p>
+      <AIUsagePanel />
+    </div>
+  );
+}
+
+// K0 : mesure des appels à l'IA. Chiffres toujours en chiffres occidentaux, de gauche à droite.
+const num = (n: number) => Math.round(n).toLocaleString("en-US");
+const usd = (n: number | null) => (n == null ? "—" : `$${n < 1 ? n.toFixed(3) : n.toFixed(2)}`);
+const opt = (n: number | null) => (n == null ? "—" : num(n));
+const PERIODS = [7, 30, 90] as const;
+const NUM_CELL = `${TD} text-end tabular-nums`;
+const NUM_HEAD = `${TH} !text-end`;
+
+function AIUsagePanel() {
+  const { t } = useLang();
+  const [days, setDays] = useState<number>(30);
+  const [u, setU] = useState<AIUsage | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    api.aiUsage(days).then((r) => { if (live) { setU(r); setError(null); } })
+      .catch((e) => { if (live) setError(e.message); });
+    return () => { live = false; };
+  }, [days]);
+
+  const periods = PERIODS.map((d) => ({ key: String(d), label: fill(t("ai.usage.days"), { n: d }) }));
+  return (
+    <Panel title={t("ai.usage.title")} sub={t("ai.usage.sub")}>
+      <Pills items={periods} active={String(days)} onChange={(k) => setDays(Number(k))} label={t("ai.usage.period")} className="!mb-3 mt-1" />
+      {error ? <Inline tone="error">{error}</Inline>
+        : !u ? <p className="text-sm text-ink-muted">{t("common.loading")}</p>
+        : u.total.calls === 0 ? <p className="pb-1 text-ink-muted">{t("ai.usage.empty")}</p>
+        : (
+          <div className="flex flex-col gap-5">
+            <dl className="grid gap-x-8 sm:grid-cols-2">
+              <Fact label={t("ai.usage.calls")}><span dir="ltr">{num(u.total.calls)}</span></Fact>
+              <Fact label={t("ai.usage.failed")}><span dir="ltr">{num(u.total.failed)}</span></Fact>
+              <Fact label={t("ai.usage.cost")}><span dir="ltr">{usd(u.total.cost_usd)}</span></Fact>
+              <Fact label={t("ai.usage.teachers")}><span dir="ltr">{num(u.teachers)}</span></Fact>
+            </dl>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[640px]">
+                <thead>
+                  <tr>
+                    <th className={TH}>{t("ai.usage.col.action")}</th>
+                    <th className={NUM_HEAD}>{t("ai.usage.calls")}</th>
+                    <th className={NUM_HEAD}>{t("ai.usage.failed")}</th>
+                    <th className={NUM_HEAD}>{t("ai.usage.col.in")}</th>
+                    <th className={NUM_HEAD}>{t("ai.usage.col.out")}</th>
+                    <th className={NUM_HEAD}>{t("ai.usage.col.avg")}</th>
+                    <th className={NUM_HEAD}>{t("ai.usage.col.total")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {u.by_action.map((a) => (
+                    <tr key={a.action} className="border-t border-line">
+                      <td className={TD}>{t(`ai.usage.action.${a.action}` as DictKey)}</td>
+                      <td className={NUM_CELL} dir="ltr">{num(a.calls)}</td>
+                      <td className={NUM_CELL} dir="ltr">{num(a.failed)}</td>
+                      <td className={NUM_CELL} dir="ltr">{opt(a.avg_input_tokens)}</td>
+                      <td className={NUM_CELL} dir="ltr">{opt(a.avg_output_tokens)}</td>
+                      <td className={NUM_CELL} dir="ltr">{usd(a.avg_cost_usd)}</td>
+                      <td className={NUM_CELL} dir="ltr">{usd(a.cost_usd)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <UsageList title={t("ai.usage.by_model")} head={t("ai.usage.col.model")}
+              rows={u.by_model.map((m) => ({ key: m.model, label: <bdi dir="ltr" className="whitespace-nowrap">{m.model}</bdi>, b: m }))} />
+            {u.by_school.length > 0 && (
+              <UsageList title={t("ai.usage.by_school")} head={t("ai.usage.col.school")}
+                rows={u.by_school.map((x) => ({ key: x.id ?? "none", label: x.label ?? t("ai.usage.no_school"), b: x }))} />
+            )}
+            <p className="text-sm text-ink-muted">
+              {t("ai.usage.note")}
+              {u.total.unpriced_calls > 0 && <> {fill(t("ai.usage.unpriced"), { n: u.total.unpriced_calls })}</>}
+            </p>
+          </div>
+        )}
+    </Panel>
+  );
+}
+
+function UsageList({ title, head, rows }: { title: string; head: string; rows: { key: string; label: ReactNode; b: AIUsageBucket }[] }) {
+  const { t } = useLang();
+  return (
+    <div>
+      <h3 className="mb-1 font-semibold text-ink">{title}</h3>
+      <div className="overflow-x-auto">
+        <table className="w-full">
+          <thead>
+            <tr>
+              <th className={TH}>{head}</th>
+              <th className={`${NUM_HEAD} w-28`}>{t("ai.usage.calls")}</th>
+              <th className={`${NUM_HEAD} w-40`}>{t("ai.usage.cost")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.key} className="border-t border-line">
+                <td className={TD}>{r.label}</td>
+                <td className={NUM_CELL} dir="ltr">{num(r.b.calls)}</td>
+                <td className={NUM_CELL} dir="ltr">{usd(r.b.cost_usd)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

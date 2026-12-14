@@ -136,7 +136,7 @@ def bank_ai_review_ep(code: str, body: BatchIn, ctx: UserContext = Depends(get_c
     todo = [it for it in _items(s, bank, body.competency_codes)
             if it.status == ItemStatus.AI_GENERATED and _verdict(it) is None][: max(1, body.limit)]
     try:
-        counts = ai_review.review_items(s, todo)
+        counts = ai_review.review_items(s, todo, actor=ctx.user_id)
     except ai.ImportAIError as e:
         raise HTTPException(status_code=502, detail=str(e))
     log_action(s, action="bank.ai_review", user_id=ctx.user_id, details={"subject": code, **counts})

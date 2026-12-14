@@ -997,3 +997,30 @@ def test_0045_ai_credential_reversible():
         else:
             os.environ["DATABASE_URL"] = old_env
         os.unlink(tmp.name)
+
+
+def test_0053_ai_call_reversible():
+    """K0 : la table de mesure des appels à l'IA se crée, se retire et se recrée."""
+    tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False); tmp.close()
+    url = f"sqlite:///{tmp.name}"
+    old_env = os.environ.get("DATABASE_URL")
+    os.environ["DATABASE_URL"] = url
+    try:
+        cfg = _alembic_cfg()
+        command.upgrade(cfg, "0052_assistant_thread")
+        engine = sa.create_engine(url)
+        command.upgrade(cfg, "0053_ai_call")
+        insp = sa.inspect(engine)
+        assert "ai_call" in insp.get_table_names()
+        assert {"action", "status", "input_tokens", "output_tokens", "served_model"} <= {c["name"] for c in insp.get_columns("ai_call")}
+        command.downgrade(cfg, "0052_assistant_thread")
+        assert "ai_call" not in sa.inspect(engine).get_table_names()
+        command.upgrade(cfg, "head")
+        assert "ai_call" in sa.inspect(engine).get_table_names()
+        engine.dispose()
+    finally:
+        if old_env is None:
+            os.environ.pop("DATABASE_URL", None)
+        else:
+            os.environ["DATABASE_URL"] = old_env
+        os.unlink(tmp.name)

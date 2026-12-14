@@ -649,6 +649,7 @@ export const api = {
     request<AIState>("/super/ai", { method: "PUT", body: JSON.stringify(body) }),
   aiCheck: () => request<AIState>("/super/ai/check", { method: "POST" }),
   aiDelete: () => request<AIState>("/super/ai", { method: "DELETE" }),
+  aiUsage: (days = 30) => request<AIUsage>(`/super/ai/usage?days=${days}`),
   importCaps: () => request<ImportCaps>("/super/imports/capabilities"),
   imports: () => request<{ imports: CurriculumImportRow[] }>("/super/imports"),
   importFile: (body: { subject: string; filename: string; content_b64: string }) =>
@@ -734,6 +735,22 @@ export interface ConsolePerson extends ConsolePersonRef {
 }
 
 // Clé d'IA saisie par le super admin
+// K0 : mesure des appels à l'IA (super admin). Coûts estimés en dollars, jamais de contenu.
+export type AIUsageBucket = {
+  calls: number; ok: number; failed: number; input_tokens: number; output_tokens: number;
+  cache_read_tokens: number; cache_write_tokens: number; with_attachment: number;
+  cost_usd: number | null; unpriced_calls: number; counted_calls: number; avg_duration_ms: number | null;
+  avg_cost_usd: number | null; avg_input_tokens: number | null; avg_output_tokens: number | null;
+};
+export type AIUsage = {
+  days: number; since: string; first_call_at: string | null; total: AIUsageBucket;
+  by_status: Record<string, number>; teachers: number; priced_models: string[];
+  by_action: (AIUsageBucket & { action: string })[];
+  by_model: (AIUsageBucket & { model: string })[];
+  by_school: (AIUsageBucket & { id: string | null; label: string | null })[];
+  by_user: (AIUsageBucket & { id: string | null; label: string | null })[];
+};
+
 export interface AIState {
   providers: string[]; default_model: string; env_key_present: boolean; active_source: "ui" | "env" | null;
   key: null | {

@@ -26,7 +26,26 @@ DOCUMENT_TYPES = (".pdf", ".docx", ".txt", ".md")
 
 
 class ImportAIError(RuntimeError):
-    """L'IA n'a pas pu produire de brouillon (refus, sortie tronquée, JSON illisible)."""
+    """L'IA n'a pas pu produire de brouillon (refus, sortie tronquée, JSON illisible).
+
+    `kind` dit pourquoi, pour la mesure des appels (K0) : `empty` (réponse vide), `refused`,
+    `truncated`, sinon None."""
+
+    def __init__(self, message: str = "", kind: Optional[str] = None):
+        super().__init__(message)
+        self.kind = kind
+
+
+def usage_of(msg) -> dict:
+    """Tokens et modèle servi d'une réponse d'Anthropic (K0). Aucun contenu."""
+    u = getattr(msg, "usage", None)
+    return {
+        "model": getattr(msg, "model", None),
+        "input_tokens": getattr(u, "input_tokens", None),
+        "output_tokens": getattr(u, "output_tokens", None),
+        "cache_read_tokens": getattr(u, "cache_read_input_tokens", None),
+        "cache_write_tokens": getattr(u, "cache_creation_input_tokens", None),
+    }
 
 
 def model_name(s=None) -> str:
@@ -192,6 +211,7 @@ class AnthropicImportClient:
 
         self.model = model or os.environ.get("ATLAS_IMPORT_MODEL") or DEFAULT_MODEL
         self._client = anthropic.Anthropic(api_key=api_key, timeout=900.0)
+        self.last_usage: Optional[dict] = None     # K0 : tokens du dernier appel, lus par le compteur
 
     def extract(self, *, subject_code: str, subject_name: str, document: dict) -> str:
         with self._client.beta.messages.stream(
@@ -206,8 +226,9 @@ class AnthropicImportClient:
                                                    {"type": "text", "text": user_instruction(subject_code, subject_name)}]}],
         ) as stream:
             msg = stream.get_final_message()
+        self.last_usage = usage_of(msg)
         if msg.stop_reason == "max_tokens":
-            raise ImportAIError("document trop long pour un seul import : découpez-le par niveau")
+            raise ImportAIError("document trop long pour un seul import : découpez-le par niveau", "truncated")
         return _text_of(msg)
 
     def review(self, *, system: str, instruction: str, schema: dict) -> str:
@@ -223,6 +244,7 @@ class AnthropicImportClient:
             messages=[{"role": "user", "content": instruction}],
         ) as stream:
             msg = stream.get_final_message()
+        self.last_usage = usage_of(msg)
         return _text_of(msg)
 
     def structured(self, *, system: str, content: list, schema: dict, max_tokens: int = 32000) -> str:
@@ -238,6 +260,7 @@ class AnthropicImportClient:
             messages=[{"role": "user", "content": content}],
         ) as stream:
             msg = stream.get_final_message()
+        self.last_usage = usage_of(msg)
         return _text_of(msg)
 
     def propose(self, *, instruction: str) -> str:
@@ -252,17 +275,18 @@ class AnthropicImportClient:
             messages=[{"role": "user", "content": instruction}],
         ) as stream:
             msg = stream.get_final_message()
+        self.last_usage = usage_of(msg)
         return _text_of(msg)
 
 
 def _text_of(msg) -> str:
     if msg.stop_reason == "refusal":
-        raise ImportAIError("l'IA a refusé la demande")
+        raise ImportAIError("l'IA a refusé la demande", "refused")
     if msg.stop_reason == "max_tokens":
-        raise ImportAIError("réponse de l'IA tronquée")
+        raise ImportAIError("réponse de l'IA tronquée", "truncated")
     text = "".join(b.text for b in msg.content if getattr(b, "type", None) == "text")
     if not text.strip():
-        raise ImportAIError("réponse vide de l'IA")
+        raise ImportAIError("réponse vide de l'IA", "empty")
     return text
 
 
@@ -270,6 +294,7 @@ class FakeImportClient:
     """Réponse pré-enregistrée ; garde les appels pour que les tests vérifient ce qui part."""
 
     model = "fake-import-model"
+    provider = "fake"                      # K0 : la mesure distingue l'IA simulée de l'IA réelle
 
     def __init__(self, response: str):
         self._response = response
@@ -332,7 +357,14 @@ def set_client(client: Optional[ImportClient]) -> None:
     _override = client
 
 
-def get_client(s=None) -> ImportClient:
+def get_client(s=None, usage=None) -> ImportClient:
+    """Client d'IA, toujours enveloppé par le compteur (K0) : chaque appel laisse une ligne
+    `ai_call`. `usage` (`src.imports.usage.Usage`) dit quelle action, qui et quelle école."""
+    from src.imports.usage import metered
+    return metered(_raw_client(s), s, usage)
+
+
+def _raw_client(s=None) -> ImportClient:
     if _override is not None:
         return _override
     if _dev_fake():

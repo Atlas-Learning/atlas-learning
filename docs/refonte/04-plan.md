@@ -248,11 +248,15 @@ Cadre complet : `18-connecteur-assistants.md`. L'enseignant crée ses exercices 
 
 Cadre complet : `19-enseignant-individuel-ai-pass.md`. Maquettes : `maquettes/b2c/`. La phase K passe avant la phase J : le « mode sans connecteur » (J5) sert de sortie gratuite quand les crédits sont épuisés, le connecteur MCP vient ensuite. À faire, dans l'ordre.
 
-**K0 · Mesurer les appels à l'IA**
-- Objectif : enregistrer chaque appel (qui, quelle école, quelle action, modèle, tokens en entrée et en sortie, durée, réussi ou non), sans rien débiter. Sans cette mesure, on ne peut pas fixer les prix.
-- Fichiers : `src/imports/ai.py` (point unique), `src/models/` (table d'usage), migration, `src/api/assistant_service.py`, `src/api/doc_import_service.py`, lecture pour le super admin (`/super/ai`).
-- Fait quand : chaque appel de l'assistant, d'un dépôt et du staff laisse une ligne ; un échec en laisse une aussi ; aucun contenu de demande ni de document n'y est stocké.
-- Tests : appel réussi, appel en échec, IA simulée, migration aller-retour, accès réservé au super admin.
+**K0 · Mesurer les appels à l'IA** — **Livré** (2026-12-14).
+- Table `ai_call` (migration `0053_ai_call`) : une ligne par appel, avec l'action, la personne, l'école, l'organisation, le modèle demandé et le modèle servi, les tokens (entrée, sortie, cache), la durée, le statut (`ok`, `empty`, `refused`, `truncated`, `error`) et le nombre de pièces jointes. **Aucun contenu** : ni demande, ni document, ni réponse.
+- Compteur au point unique : `ai.get_client(s, Usage(...))` renvoie toujours un client enveloppé (`src/imports/usage.py`, `MeteredClient`). Cinq actions : `assistant_request` et `doc_read` (enseignant), `curriculum_import`, `propose_questions`, `bank_review` (staff Atlas, mesuré, jamais débité). Un dépôt structuré (CSV, JSON) ne laisse aucune ligne : il ne passe par aucune IA.
+- La ligne est écrite dans sa propre transaction : un appel réussi dont la suite échoue, ou un appel en échec, reste compté. La mesure ne fait jamais échouer l'appel.
+- Lecture : `GET /super/ai/usage?days=` (super admin seul) et tableau « AI calls » sur `/super/ai` : appels, échecs, tokens moyens, coût par appel réussi et coût total, par action, par modèle et par école. Usage seulement (invariant 4).
+- Coût **estimé** à la lecture depuis un barème par modèle (`usage.PRICES`, tarifs publics relevés le 2026-11-03, surchargeables par `ATLAS_AI_PRICES`) ; un modèle sans tarif ou un appel sans tokens (IA simulée) affiche un tiret, jamais zéro. La facture du fournisseur fait foi.
+- Rien n'est débité : c'est K6. Le statut `empty` prépare la règle « réponse vide non débitée ».
+- Tests : `tests/test_ai_usage.py` (ligne par appel, aucun contenu, échecs par motif, survie à l'annulation de la requête, accès réservé, coût), `test_0053_ai_call_reversible`, étape « K0 » du parcours navigateur.
+- `[À CLARIFIER]` les chiffres réels n'existent qu'avec une vraie clé : la démo utilise l'IA simulée, sans tokens. Le sous-titre de `/super/ai` (« Used only by the Atlas team ») date d'avant la phase I : à réécrire avec K2.
 
 **K1 · Identités et sessions**
 - Objectif : ancrer un compte sur l'identifiant du fournisseur ; Microsoft multi-tenant ; renouvellement de session ; limitation de débit.

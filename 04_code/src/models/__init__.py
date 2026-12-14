@@ -25,3 +25,4 @@ from . import asset  # noqa: F401
 from . import doc_import  # noqa: F401
 from . import sequence  # noqa: F401
 from . import assistant  # noqa: F401
+from . import ai_usage  # noqa: F401

@@ -1316,6 +1316,24 @@ print(json.dumps({"id": r[0], "en": json.loads(r[1]), "ar": json.loads(r[2]) if 
     await api(T.it, `/schools/${school}/settings`, { method: "PATCH", body: JSON.stringify({ ai_import_enabled: false }) });
   });
 
+  // ---------- Phase K, K0 : mesure des appels à l'IA (les demandes de l'étape I6 sont comptées) ----------
+  await step("K0", async () => {
+    const row = "K0";
+    const u = await api(T.ops, "/super/ai/usage");
+    const asked = ((u.body && u.body.by_action) || []).find((a) => a.action === "assistant_request");
+    record(row, "la demande à l'assistant de I6 est comptée", u.status === 200 && !!asked && asked.calls >= 1, JSON.stringify(u.body && u.body.by_status));
+    record(row, "réservé au super admin", (await api(T.prof, "/super/ai/usage")).status === 403 && (await api(T.it, "/super/ai/usage")).status === 403);
+    for (const [lang, title, action] of [["en", "AI calls", "Assistant request"], ["ar", "طلبات الذكاء الاصطناعي", "طلب إلى المساعد"]]) {
+      const o = await open(browser, T.ops, lang, "/super/ai");
+      await o.page.getByRole("heading", { name: title }).waitFor({ timeout: 8000 }).catch(() => undefined);
+      record(row, `tableau des appels (${lang})`, (await o.page.getByRole("heading", { name: title }).count()) === 1
+        && (await o.page.getByRole("cell", { name: action }).count()) === 1);
+      await inspect(o.page, row, `K0 usage ${lang}`, o.errors);
+      await shot(o.page, `K0-usage-${lang}`);
+      await o.ctx.close();
+    }
+  });
+
   // ---------- Phase I, I7 : variantes d'un exercice de maths ----------
   await step("I7", async () => {
     const row = "I7";

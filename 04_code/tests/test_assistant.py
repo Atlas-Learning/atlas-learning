@@ -116,6 +116,6 @@ def test_dev_fake_ai_needs_both_flags(monkeypatch):
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     assert not ai._dev_fake()
     monkeypatch.setenv("OIDC_DEV_LOGIN", "1")
-    assert ai._dev_fake() and isinstance(ai.get_client(), ai.DevFakeClient)
+    assert ai._dev_fake() and isinstance(ai.get_client().inner, ai.DevFakeClient)   # K0 : enveloppé par le compteur
     reply, ex = asst.parse(ai.DevFakeClient().structured(system="", content=[], schema=asst.schema()))
     assert reply.startswith("(demo)") and ex[0]["generated_figure"]

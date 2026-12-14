@@ -143,11 +143,14 @@ def create(s: Session, ctx: UserContext, school: School, *, subject: str, filena
             drafts = td.read_structured(filename, data)
         else:
             from src.imports import ai
+            from src.imports.usage import Usage
             from src.models.subject import SubjectArea as SubjectRow
             row = s.get(SubjectRow, subject)
             name = row.name_en if row else subject
             try:
-                text = ai.get_client(s).structured(system=td.AI_SYSTEM, content=td.ai_content(filename, data, name, sk),
+                usage = Usage(action="doc_read", user_id=ctx.user_id, school_id=school.id,
+                              organization_id=school.organization_id)
+                text = ai.get_client(s, usage).structured(system=td.AI_SYSTEM, content=td.ai_content(filename, data, name, sk),
                                                    schema=td.ai_schema())
             except ai.ImportAIError as e:
                 raise td.DocImportError(str(e))

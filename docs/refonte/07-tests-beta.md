@@ -328,3 +328,9 @@ Détail et suites : `19-retours-test-5.md`. Reste à faire par une personne :
 - [ ] Exercice « Two school buses » : relecteur (« From schools » → « Bring into measurement »), linguiste (valider l'arabe), relecteur (« Activate »), puis le voir sortir dans un check-in (V5, démo neuve).
 - [ ] Accueil élève : Dalil au pied de la tuile « Next » chez un jeune élève, en anglais et en arabe.
 - [ ] Saisir la vraie clé IA, puis l'assistant d'exercices et l'import d'une photo (V25).
+
+## Mesure des appels à l'IA (phase K, K0, 2026-12-14)
+
+- **Avec une vraie clé** (la démo n'a que l'IA simulée, sans tokens) : faire quelques demandes à l'assistant, avec et sans page jointe, et lire deux ou trois documents de longueurs différentes ; vérifier sur `/super/ai` que les tokens et le coût par appel apparaissent, et les comparer à la console du fournisseur.
+- Comparer le coût par appel réussi aux estimations du brief (environ 0,09 $ par demande, 0,25 $ par document) : c'est ce qui fixe les prix des crédits (Q46).
+- Relecture de l'arabe du tableau « AI calls » (clés `ai.usage.*`).

@@ -1,5 +1,7 @@
 "use client";
 
+import { OutOfCredits } from "@/components/credits/OutOfCredits";
+import { refreshCredits, useCredits, type CreditGap } from "@/lib/credits";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AppShell, lastClassSubject, useMe } from "@/components/AppShell";
@@ -8,7 +10,7 @@ import { BackLink } from "@/components/BackLink";
 import { Button, KitArtImage, PageHeader, StatusPill, buttonClass, cx, type StatusTone } from "@/components/ui";
 import { Banner, Field, FormError, ListRow, Panel, PanelTitle, Select, dropZoneClass } from "@/components/teacher-tools/kit";
 import { Icon } from "@/components/ds/Icon";
-import { api } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
 import { fill, type DictKey } from "@/lib/i18n";
 import type { DocImport, DocImportCaps } from "@/lib/types";
 
@@ -48,6 +50,9 @@ function Imports() {
   const [error, setError] = useState<string | null>(null);
   const [history, setHistory] = useState<DocImport[] | null>(null);
   const [over, setOver] = useState(false);   // habillage : un fichier survole la zone de dépôt
+  // K6 : un document lu par l'IA coûte des crédits ; un fichier structuré (CSV, JSON) est gratuit.
+  const credits = useCredits();
+  const [gap, setGap] = useState<CreditGap | null>(null);
 
   useEffect(() => { if (!schoolId && schools[0]) setSchoolId(schools[0].id); }, [schools, schoolId]);
   // retours test 4 : la matière de la dernière classe ouverte, pas la première par ordre alphabétique
@@ -79,10 +84,17 @@ function Imports() {
       const imp = await api.docImportCreate({ school_id: schoolId, subject, filename: file.name, data_base64: btoa(bin) });
       router.push(`/teacher/imports/${imp.id}`);
     } catch (e) {
-      setError((e as Error).message);
+      if (e instanceof ApiError && e.status === 402 && e.data) setGap(e.data as unknown as CreditGap);
+      else setError((e as Error).message);
       setBusy(false);
+      refreshCredits();
     }
   }
+  const ext = file ? (file.name.split(".").pop() ?? "").toLowerCase() : "";
+  const byAi = !!file && !!caps?.ai && (caps.formats.ai as string[]).some((x) => x.replace(/^\./, "") === ext);
+  const pays = !!credits?.applies && byAi;
+  const cost = pays ? credits!.prices.document : 0;
+  const short = pays && credits!.total < cost;
 
   const subjectName = (c: string) => (lang === "ar" ? names[c]?.ar : names[c]?.en) ?? c;
   return (
@@ -114,11 +126,22 @@ function Imports() {
               {subjects.map((c) => <option key={c} value={c}>{subjectName(c)}</option>)}
             </Select>
           </Field>
-          <Button onClick={submit} disabled={!file || !schoolId || busy}>{t("import.submit")}</Button>
+          <Button onClick={submit} disabled={!file || !schoolId || busy || (short && credits!.total > 0)}>
+            {t("import.submit")}
+            {pays && <span className="num ms-2 rounded-full bg-white/20 px-2 py-0.5 text-[13px] font-semibold">{fill(t("cr.cost.n"), { n: cost })}</span>}
+          </Button>
         </div>
+        {pays && !gap && (
+          <p className="text-sm text-ink" role="status">
+            {short ? fill(t("cr.short"), { need: cost, have: credits!.total })
+              : fill(t("cr.line.doc"), { cost, n: credits!.total, left: credits!.total - cost })}
+          </p>
+        )}
         {busy && <StatusPill tone="amber"><span role="status">{t("import.reading")}</span></StatusPill>}
         {error && <FormError className="text-start">{error}</FormError>}
       </section>
+      {gap && <OutOfCredits gap={gap} kind="document" onKeep={() => setGap(null)} />}
+      {credits?.applies && <p className="mt-3 text-sm text-ink-muted">{fill(t("cr.doc.note"), { n: credits.prices.document })}</p>}
       {caps && (
         caps.ai
           ? <p className="mt-3 text-sm text-ink-muted">{t("import.ai.on")}</p>

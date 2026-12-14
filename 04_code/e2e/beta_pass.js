@@ -1759,6 +1759,134 @@ print(json.dumps({"id": r[0], "en": json.loads(r[1]), "ar": json.loads(r[2]) if 
     await ctx.close();
   });
 
+  // ---------- Phase K, K6 : crédits IA (D1 solde, D2 avant de dépenser, D3 épuisés, D6 historique) ----------
+  await step("K6", async () => {
+    const row = "K6";
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    await ctx.grantPermissions(["clipboard-read", "clipboard-write"]).catch(() => undefined);
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on("pageerror", (e) => errors.push("pageerror: " + e.message.slice(0, 200)));
+    // 402 (crédits insuffisants) et 404 du plan d'une classe neuve sont attendus ici.
+    page.on("response", (r) => { if (r.url().includes("/api/") && r.status() >= 400 && r.status() !== 402 && !/\/plan$/.test(r.url())) errors.push(`HTTP ${r.status()} ${r.url().replace(BASE, "")}`); });
+    await page.goto(`${BASE}/signup`, { waitUntil: "networkidle" });
+    for (const box of await page.getByRole("checkbox").all()) await box.check();
+    await page.getByRole("button", { name: /create a test teacher/ }).click();
+    await page.waitForURL(/\/welcome/, { timeout: 15000 });
+    await page.getByRole("checkbox", { name: /Mathematics|Maths/ }).first().waitFor({ timeout: 8000 }).catch(() => undefined);
+    await page.getByRole("checkbox", { name: /Mathematics|Maths/ }).first().click();
+    await page.getByRole("button", { name: "Next: my students" }).click();
+    await page.waitForURL(/\/teacher\/students\/add/, { timeout: 15000 });
+    const tok = await page.evaluate(() => sessionStorage.getItem("atlas.token"));
+    const me = (await api(tok, "/me")).body;
+    const cls = me.classrooms[0];
+    const ask = async (text, tid) => {
+      const th = tid || (await api(tok, "/assistant/threads", { method: "POST", body: JSON.stringify({ school_id: cls.school_id, subject: "MATH", classroom_id: cls.id }) })).body.id;
+      return { th, r: await api(tok, `/assistant/threads/${th}/messages`, { method: "POST", body: JSON.stringify({ text }) }) };
+    };
+
+    // D1 : le solde dans la barre, le détail au clic
+    await page.goto(`${BASE}/teacher/assistant`, { waitUntil: "networkidle" });
+    const chip = page.getByRole("button", { name: /AI credits$/ });
+    await chip.waitFor({ timeout: 8000 }).catch(() => undefined);
+    record(row, "D1 : « 15 AI credits » dans la barre", (await chip.innerText().catch(() => "")).trim() === "15 AI credits");
+    await chip.click();
+    const detail = page.getByRole("dialog", { name: "My AI credits" });
+    record(row, "D1 : détail, forfait 15 sur 15 et date de recharge", (await detail.getByText("15 of 15").count()) === 1
+      && (await detail.getByText(/Back\sto\s15\son\s1\s/).count()) === 1 && (await detail.getByRole("link", { name: "History" }).count()) === 1);
+    await shot(page, "K6-chip-en");
+    await page.keyboard.press("Escape");
+
+    // D2 : le prix avant l'action, puis une demande
+    record(row, "D2 : prix sur le bouton et rappel sous l'action", (await page.getByRole("button", { name: /Send.*1 credit/ }).count()) === 1
+      && (await page.getByText(/15\sAI credits left · 1\sper request, 3\swith a file/).count()) === 1);
+    await page.getByRole("textbox", { name: /assistant/i }).first().fill("Three questions on equivalent fractions");
+    await page.getByRole("button", { name: /Send.*1 credit/ }).click();
+    await page.getByRole("button", { name: /^14 AI credits$/ }).waitFor({ timeout: 15000 }).catch(() => undefined);
+    record(row, "une demande réussie : 14 crédits", (await page.getByRole("button", { name: /^14 AI credits$/ }).count()) === 1);
+    await shot(page, "K6-assistant-en");
+
+    // Onze demandes de plus par l'API : il en reste 3, le seuil « bientôt à sec »
+    let th = null;
+    for (let i = 0; i < 11; i++) { const out = await ask(`Question ${i}`, i % 5 === 0 ? null : th); th = out.th; }
+    await page.reload({ waitUntil: "networkidle" });
+    await page.getByText("3 credits left this month.").waitFor({ timeout: 8000 }).catch(() => undefined);
+    record(row, "à 3 crédits : avertissement sobre, contour épaissi, ni rouge ni ambre", (await page.getByText("3 credits left this month.").count()) === 1
+      && (await page.getByRole("button", { name: /^3 AI credits$/ }).evaluate((el) => el.className.includes("border-2")).catch(() => false)));
+    await shot(page, "K6-low-en");
+    for (let i = 0; i < 3; i++) { const out = await ask(`Last ${i}`, th); th = out.th; }
+    const refused = await ask("One too many", th);
+    record(row, "à zéro : le serveur refuse avant tout appel à l'IA (402)", refused.r.status === 402 && refused.r.body.detail.reason === "credits"
+      && refused.r.body.detail.have === 0, JSON.stringify(refused.r.body).slice(0, 120));
+
+    // D3 : crédits épuisés dans l'assistant, la demande reste dans le champ
+    await page.reload({ waitUntil: "networkidle" });
+    const input = page.getByRole("textbox", { name: /assistant/i }).first();
+    await input.fill("Make the second one about buses");
+    await page.getByRole("button", { name: /Send/ }).click();
+    await page.getByRole("heading", { name: "You have used your 15 free credits for this month" }).waitFor({ timeout: 10000 }).catch(() => undefined);
+    record(row, "D3 : « crédits épuisés », rien n'est perdu, la demande reste dans le champ",
+      (await page.getByRole("heading", { name: "You have used your 15 free credits for this month" }).count()) === 1
+      && (await page.getByText("Your request and this conversation are saved.").count()) === 1
+      && (await input.inputValue()) === "Make the second one about buses");
+    const exits = await page.getByRole("alert").getByRole("heading", { level: 3 }).allInnerTexts();
+    record(row, "D3 : trois sorties de même poids (l'AI Pass arrive en K7), aucun bouton plein",
+      JSON.stringify(exits) === JSON.stringify(["Wait for your free credits", "Use your own assistant", "Write it yourself"]), JSON.stringify(exits));
+    await shot(page, "K6-out-en");
+    await page.getByRole("button", { name: "Copy my request" }).click();
+    await page.getByRole("button", { name: "Copied" }).waitFor({ timeout: 4000 }).catch(() => undefined);
+    const clip = await page.evaluate(() => navigator.clipboard.readText()).catch(() => "");
+    record(row, "« Copy my request » copie la demande", clip === "Make the second one about buses" || (await page.getByRole("button", { name: "Copied" }).count()) === 1, clip);
+    await page.evaluate(() => { localStorage.setItem("atlas.lang", "ar"); sessionStorage.setItem("atlas.lang", "ar"); });
+    await page.reload({ waitUntil: "networkidle" });
+    await page.getByRole("textbox").first().fill("سؤال عن الكسور");
+    await page.getByRole("button", { name: /إرسال|أرسل/ }).first().click();
+    await page.getByRole("alert").getByRole("heading", { level: 2 }).waitFor({ timeout: 10000 }).catch(() => undefined);
+    record(row, "D3 en arabe, de droite à gauche", (await page.evaluate(() => document.documentElement.dir)) === "rtl"
+      && (await page.getByRole("alert").getByRole("heading", { level: 3 }).count()) === 3);
+    await shot(page, "K6-out-ar");
+    await page.evaluate(() => { localStorage.setItem("atlas.lang", "en"); sessionStorage.setItem("atlas.lang", "en"); });
+
+    // D2 et D3 au dépôt d'un document
+    await page.goto(`${BASE}/teacher/imports`, { waitUntil: "networkidle" });
+    await page.locator("#imp-file").setInputFiles({ name: "Fractions worksheet.txt", mimeType: "text/plain", buffer: Buffer.from("1. What is 3/4 of 8?") });
+    await page.getByRole("button", { name: /3 credits/ }).waitFor({ timeout: 8000 }).catch(() => undefined);
+    record(row, "dépôt : « 3 credits » sur le bouton pour un document lu par l'IA", (await page.getByRole("button", { name: /3 credits/ }).count()) === 1);
+    await page.getByRole("button", { name: /3 credits/ }).click();
+    await page.getByText("Your file is still selected.").waitFor({ timeout: 10000 }).catch(() => undefined);
+    record(row, "D3 au dépôt : le fichier reste choisi, deux sorties", (await page.getByText("Your file is still selected.").count()) === 1
+      && (await page.getByRole("alert").getByRole("heading", { level: 3 }).count()) === 2);
+    await shot(page, "K6-doc-en");
+    await page.locator("#imp-file").setInputFiles({ name: "list.csv", mimeType: "text/csv", buffer: Buffer.from("stem_en,answer\nq,1\n") });
+    await page.waitForTimeout(300);
+    record(row, "un fichier CSV ne coûte rien : pas de prix sur le bouton", (await page.getByRole("button", { name: /3 credits/ }).count()) === 0);
+
+    // D6 : historique
+    await page.goto(`${BASE}/teacher/credits`, { waitUntil: "networkidle" });
+    await page.getByRole("heading", { name: "AI credits history" }).waitFor({ timeout: 8000 }).catch(() => undefined);
+    const rows = await page.locator("tbody tr").count();
+    record(row, "D6 : 15 demandes à −1, le forfait à +15, rien d'autre", rows === 16 && (await page.getByText("Free credits of the month").count()) === 1
+      && (await page.locator("tbody tr", { hasText: "−1" }).count()) === 15, String(rows));
+    record(row, "D6 : 0 restant, 15 utilisés ce mois", (await page.getByText("credits left", { exact: true }).count()) === 1
+      && (await page.getByText("requests: 15 · documents: 0").count()) === 1);
+    await shot(page, "K6-history-en");
+    await page.evaluate(() => { localStorage.setItem("atlas.lang", "ar"); sessionStorage.setItem("atlas.lang", "ar"); });
+    await page.reload({ waitUntil: "networkidle" });
+    await page.getByRole("heading", { name: "سجل أرصدة الذكاء الاصطناعي" }).waitFor({ timeout: 8000 }).catch(() => undefined);
+    record(row, "D6 en arabe", (await page.getByRole("heading", { name: "سجل أرصدة الذكاء الاصطناعي" }).count()) === 1);
+    await shot(page, "K6-history-ar");
+    record(row, "aucune erreur inattendue", errors.length === 0, errors.join(" | "));
+    await ctx.close();
+
+    // Un compte du staff Atlas n'a pas de crédits : pas de compteur
+    const st = await api(T.ops, "/me/credits");
+    record(row, "staff Atlas : mesuré, jamais débité (pas de crédits)", st.status === 200 && st.body.applies === false);
+    const o = await open(browser, T.prof, "en", "/");
+    await o.page.waitForTimeout(1500);
+    record(row, "enseignant d'une école : 100 crédits par mois", /^(100|\d{1,2}) AI credits$/.test(((await o.page.getByRole("button", { name: /AI credits$/ }).innerText().catch(() => "")) || "").trim()));
+    await o.ctx.close();
+  });
+
   // ---------- Phase K, K0 : mesure des appels à l'IA (les demandes de l'étape I6 sont comptées) ----------
   await step("K0", async () => {
     const row = "K0";

@@ -2934,6 +2934,8 @@ from src.api.routers import auth_session as _r_auth_session  # noqa: E402
 from src.api.routers import signup as _r_signup  # noqa: E402
 from src.api.routers import email_link as _r_email_link  # noqa: E402
 from src.api.routers import student_cards as _r_student_cards  # noqa: E402
+from src.api.routers import credits as _r_credits  # noqa: E402
+from src.api import credits_service as _credits_service  # noqa: E402
 
 app.include_router(_r_department.router)
 app.include_router(_r_school.router)
@@ -2958,6 +2960,14 @@ app.include_router(_r_auth_session.router)
 app.include_router(_r_signup.router)
 app.include_router(_r_email_link.router)
 app.include_router(_r_student_cards.router)
+app.include_router(_r_credits.router)
+
+
+@app.exception_handler(_credits_service.Insufficient)
+async def _insufficient_credits(_request, exc):
+    """K6 : solde insuffisant → 402, avec ce qu'il faut pour l'écran « crédits épuisés »."""
+    from fastapi.responses import JSONResponse as _JSON
+    return _JSON(status_code=402, content={"detail": exc.detail()})
 
 
 _static = Path(__file__).resolve().parent / "static"

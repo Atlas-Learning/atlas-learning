@@ -1140,3 +1140,21 @@ export interface CardRoster {
 /** La carte en clair : `code` et `qr_url` sont vides si la carte est à refaire. */
 export interface StudentCardData extends CardStudent { code: string | null; qr_url: string | null }
 export interface CardSheet { group: { name: string; grade: number | null }; expires_on: string; cards: StudentCardData[] }
+
+/** K6 · Crédits IA. `applies: false` : ce compte n'est pas soumis aux crédits (les autres champs manquent). */
+export interface Credits {
+  applies: boolean;
+  total: number;
+  monthly: { left: number; of: number; renews_on: string };
+  pass: { left: number; next_expiry: string | null };
+  low: boolean;
+  prices: { assistant: number; assistant_file: number; document: number };
+  pass_available: boolean;
+}
+export interface CreditLine {
+  at: string; kind: "grant" | "purchase" | "use"; action: "assistant_request" | "doc_read" | null;
+  label: string | null; credits: number; failed?: boolean;
+}
+export interface CreditHistory {
+  applies: boolean; month: string; months: string[]; entries: CreditLine[]; used: number; requests: number; documents: number;
+}

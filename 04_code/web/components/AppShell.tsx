@@ -1,6 +1,8 @@
 "use client";
 
 import { GroupSubjects } from "@/components/individual/GroupSubjects";
+import { CreditsChip } from "@/components/credits/CreditsChip";
+import { resetCredits } from "@/lib/credits";
 import { Flash } from "@/components/Flash";
 import { gradeLabel } from "@/lib/grade";
 
@@ -285,6 +287,7 @@ export function useSignOut() {
   const router = useRouter();
   return () => {
     endSession();          // K1 : la session est fermée côté serveur, le jeton oublié aussitôt
+    resetCredits();
     // retours test 4 : la pause est rangée par élève (rien ne passe au suivant sur une tablette
     // partagée) ; on retire seulement l'ancienne clé commune et le bandeau en attente
     try {
@@ -402,6 +405,8 @@ function TopBar({ me }: { me: Me }) {
         <div className="ms-auto flex items-center gap-2 sm:gap-3">
           {/* Le son n'existe que côté élève, avec sa commande muet toujours visible. */}
           {isStudent && <SoundControl />}
+          {/* K6 : solde de crédits IA (absent pour un compte qui n'en a pas : staff, élève, parent) */}
+          {me.roles.includes("teacher") && <CreditsChip />}
           <LangSwitch className="hidden px-3 sm:block" />
           {/* un seul menu compte pour tout le monde (élève et parent compris) */}
           <AccountMenu me={me} confirmSignOut={isStudent && pathname.startsWith("/student")} />

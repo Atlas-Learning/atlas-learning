@@ -1161,3 +1161,28 @@ def test_0058_cards_handed_reversible():
         else:
             os.environ["DATABASE_URL"] = old_env
         os.unlink(tmp.name)
+
+
+def test_0059_credit_entry_reversible():
+    """K6 : le registre des crédits se crée, se retire et se recrée."""
+    tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False); tmp.close()
+    url = f"sqlite:///{tmp.name}"
+    old_env = os.environ.get("DATABASE_URL")
+    os.environ["DATABASE_URL"] = url
+    try:
+        cfg = _alembic_cfg()
+        command.upgrade(cfg, "0058_cards_handed")
+        engine = sa.create_engine(url)
+        command.upgrade(cfg, "0059_credit_entry")
+        assert "credit_entry" in sa.inspect(engine).get_table_names()
+        command.downgrade(cfg, "0058_cards_handed")
+        assert "credit_entry" not in sa.inspect(engine).get_table_names()
+        command.upgrade(cfg, "head")
+        assert "credit_entry" in sa.inspect(engine).get_table_names()
+        engine.dispose()
+    finally:
+        if old_env is None:
+            os.environ.pop("DATABASE_URL", None)
+        else:
+            os.environ["DATABASE_URL"] = old_env
+        os.unlink(tmp.name)

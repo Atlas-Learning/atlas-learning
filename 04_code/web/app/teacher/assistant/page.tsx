@@ -1,5 +1,7 @@
 "use client";
 
+import { OutOfCredits } from "@/components/credits/OutOfCredits";
+import { refreshCredits, renewLabel, useCredits, type CreditGap } from "@/lib/credits";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { AppShell, useMe } from "@/components/AppShell";
@@ -8,7 +10,7 @@ import { BackLink } from "@/components/BackLink";
 import { Button, EmptyState, PageHeader, buttonClass, cx } from "@/components/ui";
 import { Banner, Dialog, Field, FormColumn, FormError, Panel, Select, dropZoneClass, textareaClass } from "@/components/teacher-tools/kit";
 import { Icon } from "@/components/ds/Icon";
-import { api } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
 import { fill, type DictKey } from "@/lib/i18n";
 import type { AssistantThread, DocImportCaps } from "@/lib/types";
 
@@ -58,6 +60,9 @@ function Assistant() {
   const [listening, setListening] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // K6 : solde de crédits, et ce qui manque quand il ne suffit pas (la demande reste dans le champ).
+  const credits = useCredits();
+  const [gap, setGap] = useState<CreditGap | null>(null);
   const rec = useRef<SpeechRec | null>(null);
   const canDictate = !!speechCtor();
   const cls = classes.find((c) => c.id === classId);
@@ -88,10 +93,16 @@ function Assistant() {
     setListening(true);
   }, [listening, lang]);
 
+  const pays = !!credits?.applies;
+  const cost = pays ? (file ? credits!.prices.assistant_file : credits!.prices.assistant) : 0;
+  // Contrôle avant l'action : solde insuffisant = bouton inactif et manque chiffré, avant tout appel.
+  const short = pays && credits!.total < cost && credits!.total > 0;
+
   async function send() {
     if (!cls || (!text.trim() && !hand && !file)) return;
     setBusy(true);
     setError(null);
+    setGap(null);
     try {
       let th = thread;
       if (!th) th = await api.assistantStart({ school_id: cls.school_id, subject: cls.subject ?? "MATH", classroom_id: cls.id });
@@ -104,9 +115,11 @@ function Assistant() {
       window.history.replaceState(null, "", `/teacher/assistant?thread=${out.id}`);
       setText(""); setVia("typed"); setFile(null); setHand(null);
     } catch (e) {
-      setError((e as Error).message);
+      if (e instanceof ApiError && e.status === 402 && e.data) setGap(e.data as unknown as CreditGap);
+      else setError((e as Error).message);
     } finally {
       setBusy(false);
+      refreshCredits();
     }
   }
 
@@ -182,6 +195,13 @@ function Assistant() {
       )}
 
       {error && <FormError className="mt-4">{error}</FormError>}
+      {gap && <OutOfCredits gap={gap} kind="assistant" copyText={text.trim() || undefined} onKeep={() => setGap(null)} />}
+      {!gap && pays && credits!.low && (
+        <Banner tone="neutral" className="mt-4">
+          <strong className="font-semibold">{fill(t("cr.low.lead"), { n: credits!.total })}</strong>{" "}
+          {fill(t("cr.low.body"), { n: credits!.monthly.of, date: renewLabel(credits!.monthly.renews_on, lang) })}
+        </Banner>
+      )}
       {atLimit ? <Banner tone="amber" className="mt-5">{t("asst.limit")}</Banner> : (
         <>
         {canDictate && !aiOff && <p className="mt-5 text-sm text-ink-muted">{t("asst.dictate.note")}</p>}
@@ -212,8 +232,17 @@ function Assistant() {
                 onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
             </label>
             <span className="ms-auto" />
-            <Button onClick={send} disabled={busy || !!aiOff || (!text.trim() && !hand && !file)}>{t("asst.send")}</Button>
+            <Button onClick={send} disabled={busy || !!aiOff || short || (!text.trim() && !hand && !file)}>
+              {t("asst.send")}
+              {pays && <span className="num ms-2 rounded-full bg-white/20 px-2 py-0.5 text-[13px] font-semibold">{fill(t(cost === 1 ? "cr.cost.one" : "cr.cost.n"), { n: cost })}</span>}
+            </Button>
           </div>
+          {pays && (
+            <p className="mt-2 text-sm text-ink-muted" role={short ? "status" : undefined}>
+              {short ? fill(t("cr.short"), { need: cost, have: credits!.total })
+                : fill(t("cr.line.asst"), { n: credits!.total, one: credits!.prices.assistant, file: credits!.prices.assistant_file })}
+            </p>
+          )}
         </div>
         </>
       )}

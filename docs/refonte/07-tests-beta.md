@@ -379,3 +379,12 @@ Détail et suites : `19-retours-test-5.md`. Reste à faire par une personne :
 - **Téléphone** : la liste « Add a subject » sur un petit écran, en anglais et en arabe.
 - Relecture de l'arabe : clés `start.*` et `grp.*`.
 
+## Crédits IA (phase K, K6, 2026-12-14)
+
+- **Vraie clé d'IA** : passer quelques demandes et un document, vérifier que chaque appel réussi débite le bon nombre de crédits, et qu'une panne du fournisseur (clé retirée, réseau coupé) ne débite rien.
+- **Changement de mois** : vérifier le 1er, heure des Émirats, que le forfait revient à 15 sans report, et que `scripts/refill_credits.py` est bien planifié (cron).
+- **Deux onglets** : envoyer deux demandes en même temps avec un seul crédit restant, sur Postgres ; une seule doit passer.
+- **Arrêt en cours d'appel** : redémarrer le serveur pendant une demande ; le crédit reste débité sans réponse (pas de reprise automatique) : décider d'une reprise.
+- **Lecture par de vrais enseignants** : le compteur, le rappel du prix et l'écran « crédits épuisés » se comprennent-ils sans explication ?
+- Relecture de l'arabe : clés `cr.*`.
+

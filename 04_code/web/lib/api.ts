@@ -2,7 +2,7 @@ import { translate, type DictKey } from "@/lib/i18n";
 // Client API minimal. Le token Bearer est stocké en localStorage (démo MVP).
 // Toutes les requêtes passent par /api/* (proxy Next → FastAPI), donc same-origin.
 
-import type { CardRoster, CardSheet, CardStudent, Plan, StudentCardData } from "@/lib/types";
+import type { CardRoster, CardSheet, CardStudent, CreditHistory, Credits, Plan, StudentCardData } from "@/lib/types";
 import type { AssistantThread, DocImport, DocImportCaps, DocImportExercise, MySequence, SequenceDetail, SequenceQuestion, SequenceSummary, StudentSequenceRecord } from "@/lib/types";
 import type {
   ArCoverage,
@@ -301,6 +301,9 @@ export const api = {
   openCheckins: () => request<{ checkins: { id: string; subject: string; kind: string }[] }>("/me/checkins/open"),
   enterCheckin: (id: string, locale: string) =>
     request<{ session_id: string; checkin_id: string }>(`/checkins/${id}/enter`, { method: "POST", body: JSON.stringify({ locale }) }),
+  // K6 : crédits IA (solde, historique).
+  credits: () => request<Credits>("/me/credits"),
+  creditHistory: (month?: string) => request<CreditHistory>(`/me/credits/history${month ? `?month=${month}` : ""}`),
   // K5 : première semaine (B5) et matières du groupe (B6).
   meStart: () => request<{ group: string; students: number; cards_handed: boolean; first_checkin: boolean }>("/me/start"),
   cardsHanded: () => request<{ group: string; students: number; cards_handed: boolean; first_checkin: boolean }>("/me/start/cards-handed", { method: "POST" }),

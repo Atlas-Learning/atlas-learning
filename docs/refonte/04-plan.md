@@ -313,11 +313,16 @@ Cadre complet : `19-enseignant-individuel-ai-pass.md`. Maquettes : `maquettes/b2
 - Écarts avec les maquettes : « Done » en bleu marine, pas en teal (invariant 9) ; le compteur de crédits de la barre arrive en K6 ; retirer une matière du groupe n'est pas dessiné ni codé `[À CLARIFIER]`.
 - Tests : `tests/test_student_cards.py` (étapes, entrée d'un élève, ajout d'une matière, accès croisé), `tests/test_migrations.py::test_0058_cards_handed_reversible`, étape `K5` de `e2e/beta_pass.js`.
 
-**K6 · Registre de crédits** (écrans D1, D2, D3, D6)
+**K6 · Registre de crédits** (écrans D1, D2, D3, D6) — **Livré** (2026-12-14).
 - Objectif : registre en ajout seul, recharge du 1er, débit idempotent au résultat, contrôle avant l'action, seuil de 20 %, historique.
-- Fichiers : `src/models/` (registre), migration, nouveau `src/api/credits_service.py`, `src/imports/ai.py`, script de recharge (cron), compteur dans `AppShell`.
-- Fait quand : un appel en échec ne débite rien et apparaît à 0 ; le forfait est consommé avant le pass, le lot le plus proche de sa fin d'abord ; à zéro, le brouillon est gardé.
-- Tests : double débit impossible, recharge sans report, expiration à 12 mois, concurrence de deux appels, accès croisé.
+- Livré, serveur : table `credit_entry` (`src/models/credits.py`, migration `0059_credit_entry`), `src/api/credits_service.py`, routes `GET /me/credits` et `GET /me/credits/history` (`src/api/routers/credits.py`), tâche `scripts/refill_credits.py`. Branché sur l'assistant (`assistant_service.post`) et sur le dépôt de documents lus par l'IA (`doc_import_service.create`). Solde insuffisant : réponse 402 avec le manque chiffré, avant tout appel à l'IA.
+- Prix : 1 crédit par demande à l'assistant, 3 avec une pièce jointe, 3 par document lu par l'IA. Un fichier CSV ou JSON, lu sans IA, est gratuit.
+- Forfait : 15 par mois pour un enseignant individuel, 100 pour un enseignant d'école ; écrit à la première lecture du mois (et par la tâche du 1er), valable jusqu'au 1er suivant à minuit, heure des Émirats ; aucun report. Consommé avant les crédits achetés ; parmi ceux-ci, le lot qui expire le plus tôt d'abord ; un lot expiré ne compte plus.
+- Débit : les crédits sont pris au départ de l'appel, sous verrou, dans leur propre transaction ; si l'appel ne donne rien (erreur, refus, réponse vide), ils sont rendus et la demande apparaît à 0 dans l'historique. Écart avec « débit au résultat » : c'est ce qui empêche deux appels simultanés de dépenser le même crédit ; le résultat net est le même. `[À CLARIFIER]` un arrêt du serveur en cours d'appel laisse le crédit débité, sans reprise automatique.
+- Qui est compté : les comptes qui enseignent. Le staff Atlas est mesuré (K0), jamais débité. `ATLAS_CREDITS=0` coupe les crédits (installation sans offre).
+- Livré, écrans : compteur dans la barre et détail au clic (`web/components/credits/CreditsChip.tsx`), prix sur le bouton et rappel sous l'action dans l'assistant et au dépôt, avertissement à 20 % du forfait, écran « crédits épuisés » (`OutOfCredits.tsx` : la demande ou le fichier restent en place), historique `/teacher/credits`.
+- Écarts avec les maquettes : trois sorties au lieu de quatre sur « crédits épuisés », la sortie « Get an AI Pass » et « Get more credits » attendent K7 ; nombres de l'historique en encre, pas en teal (invariant 9) ; libellé de l'offre « Atlas One » sur la ligne du forfait ; l'icône du compteur est celle des compétences, le kit n'ayant pas d'étincelle `[À CLARIFIER]`.
+- Tests : `tests/test_credits.py` (forfait, prix, appel sans résultat à 0, solde à zéro, deux appels sur le même crédit, pas de report, recharge à l'heure des Émirats, ordre des lots, expiration à 12 mois, staff jamais débité, accès croisé, tâche de recharge), `tests/test_migrations.py::test_0059_credit_entry_reversible`, étape `K6` de `e2e/beta_pass.js`.
 
 **K7 · AI Pass et paiement** (écrans D4, D5, e-mail de reçu)
 - Objectif : paiement hébergé, confirmation vérifiée et idempotente, quatre retours, reçus numérotés.

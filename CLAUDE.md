@@ -82,20 +82,24 @@ Règles du site, en plus des invariants ci-dessus qui s'y appliquent (10 surtout
 - CI : `.github/workflows/site.yml` ne tourne que si `site/` change (contrôles en PR, contrôles + publication sur `main`) ; la suite Python ignore les changements limités au site.
 - Publication : `.github/workflows/site.yml`, à chaque fusion dans `main` qui touche `site/` (ou « Run workflow »), refait check + build puis envoie `site/out/` à Netlify par son API (secrets `NETLIFY_AUTH_TOKEN` et `NETLIFY_SITE_ID`) ; en ligne une à deux minutes après la fusion. Les sites Netlify sont des sites « Drop », non reliés à GitHub : ne pas chercher de build côté Netlify. Détails : `site/README.md`, « Publication ». Fini = `make site-check` vert et page vérifiée en EN et en AR, sur ordinateur et sur mobile.
 
-## Design system (`web/design-system/`)
+## Design system (`web/design-system/`) et maquettes v3
 
-Le design system Atlas (kit V02) est la référence visuelle de `web/`. Mode d'emploi : `docs/refonte/15-design-system.md` ; liste des écrans : `docs/refonte/16-ecrans.md` ; page de référence : `/design-system`.
+Le design system Atlas (kit V02) et les maquettes v3 (`docs/refonte/maquettes/v3/` : 121 écrans en HTML et en image, `CHARTE.md`, `etats.md`) sont la référence visuelle de `web/`. Mode d'emploi : `docs/refonte/15-design-system.md` ; liste des écrans : `docs/refonte/16-ecrans.md` ; page de référence : `/design-system`.
 
+- Une seule marque, trois publics (charte) : titres en Rubik 700 (`font-display font-bold`) pour tous, texte en IBM Plex Sans, boutons à tranche pleine pour tous, cartes blanches à coins de 24 px. Ce qui change d'un public à l'autre, c'est la dose.
 - Source unique des jetons : `web/design-system/tokens.json` (et `tokens.css`, généré). `tailwind.config.ts` les lit : ne jamais écrire un hex dans la config ni dans un composant.
-- Dans un nouvel écran, classes sémantiques (`bg-action`, `text-ink`, `bg-mastered-tint`, `border-line`…) et styles de texte nommés (`text-title`, `text-body`…) plutôt que les échelles brutes.
-- Icônes : `Icon` de `components/ds/Icon.tsx`, jamais un SVG recopié. Tuiles : `HexTile`. Couleur d'une matière : `subjectStyle()` de `components/ds/subjects.ts` ; elle dit la matière, jamais un état (invariant 9).
-- Images du kit dans `public/kit/` : choisir `light`/`night` et `ltr`/`rtl` avec `kitAsset()`, ne pas retourner une image `rtl` une seconde fois.
-- Rubik (`font-display`) est réservé à l'univers élève.
+- Classes sémantiques (`bg-action`, `text-ink`, `bg-mastered-tint`, `border-line`…) et styles de texte nommés plutôt que les échelles brutes.
+- Composants du socle : `components/ui.tsx` (`Button` primary / secondary / text / danger, `PageHeader` avec `guide`, `StatRow`, `Tabs`, `StatusPill`, `EmptyState` avec `art`, `ErrorPanel`, `Loading`), `components/ds/` (`Icon`, `HexTile`, `Dalil`, `KitLottie`, `SoundControl`), `SubjectTabs` / `SubjectBadge`. Jamais un SVG recopié, jamais un bouton refait à la main.
+- Le guide s'appelle Dalil : toujours détouré, une fois par écran adulte à côté du titre, aucun personnage au lycée en séance. Images du kit dans `public/kit/` : variante `light`/`night` et `ltr`/`rtl`, ne pas retourner une image `rtl` une seconde fois.
+- La couleur d'une matière dit la matière, jamais un état (invariant 9) ; côté adulte elle vit dans une pastille (`SubjectBadge`). `danger` : action irréversible ou erreur du système, jamais une lacune.
+- Les maquettes sont des références, pas du code : l'app fait foi pour le comportement. Un élément de maquette sans donnée dans l'app ne s'invente pas (`[À CLARIFIER]`). Un état sans maquette suit `etats.md`.
+- Textes des écrans redessinés : `web/lib/i18n-screens/<espace>.ts`, fusionnés dans `DICT`.
+- Capturer un écran pour un persona : `node e2e/shot.js --as prof@demo.atlas --path / --out x.png` (démo lancée).
 
 ## Façon de travailler
 
 - Un ticket de `docs/refonte/04-plan.md` à la fois. Lis sa section, les fichiers cités, puis propose un plan court avant de coder.
-- Les maquettes de `docs/refonte/maquettes/` sont des références visuelles, pas du code à copier : reconstruis-les avec les composants existants de `web/components/`.
+- Les maquettes de `docs/refonte/maquettes/` (v3 en vigueur) sont des références visuelles, pas du code à copier : reconstruis-les avec les composants existants de `web/components/`.
 - Une incertitude se marque `[À CLARIFIER]` dans le code ou la doc et se remonte dans le compte rendu. Ne l'invente pas.
 - Les questions déjà ouvertes sont listées dans `docs/refonte/05-questions-ouvertes.md`.
 - Ce qui attend une vérification humaine ou en navigateur va dans `docs/refonte/07-tests-beta.md`, pas dans le compte rendu : on finit le dev, puis on passe aux interfaces.

@@ -3,19 +3,59 @@ from __future__ import annotations
 
 from typing import Optional, Tuple
 
+# Habillage commun (maquettes v3, « Les sept gabarits d'e-mails ») : une carte blanche sur fond
+# sable, le nom de la marque, un titre, le message, un bouton plein, une note. L'arabe reprend la
+# même mise en page de droite à gauche, sous l'anglais. Styles en ligne et polices de repli : les
+# messageries ne chargent ni feuille de style ni police. Couleurs = jetons du design system
+# (web/design-system/tokens.json : ground, surface, line, ink, ink-muted, action).
+_GROUND, _SURFACE, _LINE, _INK, _MUTED, _ACTION = "#f5f3ee", "#ffffff", "#e0dcd3", "#1b1a17", "#5c5852", "#1f3f77"
+_TITLE_FONT = "Rubik,'IBM Plex Sans',system-ui,sans-serif"
+_TEXT_FONT = "'IBM Plex Sans',system-ui,sans-serif"
+_AR_FONT = "'IBM Plex Sans Arabic','IBM Plex Sans',system-ui,sans-serif"
+
+
+def _button(label: str, link: str) -> str:
+    return (f'<p style="margin:16px 0 0"><a href="{link}" style="display:inline-block;padding:13px 24px;'
+            f'border-radius:14px;background:{_ACTION};color:#ffffff;font-family:{_TITLE_FONT};font-weight:700;'
+            f'text-decoration:none">{label}</a></p>')
+
+
+def _block(title: str, body: str, cta: Optional[Tuple[str, str]], note: str, rtl: bool = False) -> str:
+    """Un bloc de langue : marque, titre, message, bouton, note."""
+    font = _AR_FONT if rtl else _TEXT_FONT
+    brand = "أطلس للتعلّم" if rtl else "Atlas Learning"
+    out = (f'<div dir="{"rtl" if rtl else "ltr"}" style="padding:24px 28px;font-family:{font};color:{_INK};'
+           f'font-size:15px;line-height:{"1.85" if rtl else "1.5"}">'
+           f'<p style="margin:0 0 12px;font-family:{_AR_FONT if rtl else _TITLE_FONT};font-weight:600;color:{_ACTION}">{brand}</p>'
+           f'<h2 style="margin:0 0 12px;font-family:{_AR_FONT if rtl else _TITLE_FONT};font-size:24px;line-height:30px;'
+           f'font-weight:700">{title}</h2>{body}')
+    if cta:
+        out += _button(cta[0], cta[1])
+    if note:
+        out += f'<p style="margin:16px 0 0;font-size:13px;color:{_MUTED}">{note}</p>'
+    return out + "</div>"
+
+
+def _layout(en: str, ar: Optional[str] = None) -> str:
+    """La carte : le bloc anglais, puis le bloc arabe sous un trait."""
+    sep = f'<div style="height:1px;background:{_LINE}"></div>' if ar else ""
+    return (f'<div style="background:{_GROUND};padding:24px 12px">'
+            f'<div style="max-width:560px;margin:0 auto;background:{_SURFACE};border:1px solid {_LINE};'
+            f'border-radius:16px;overflow:hidden">{en}{sep}{ar or ""}</div></div>')
+
 
 def parent_login_email(link: str) -> Tuple[str, str, str]:
     """(subject, html, text) — lien magique d'accès à l'espace de l'enfant."""
     subject = "Atlas Learning — access your child's space / الوصول إلى مساحة طفلك"
-    html = (
-        f'<div style="font-family:system-ui,sans-serif;line-height:1.5">'
-        f"<p>You've been given access to follow your child's learning on Atlas Learning.</p>"
-        f'<p><a href="{link}">Open my child\'s space →</a></p>'
-        f'<p style="color:#888;font-size:13px">This link signs you in directly. '
-        f"If it expires, request a new one from the parent page.</p>"
-        f'<hr><p dir="rtl">تم منحك صلاحية متابعة تعلّم طفلك على Atlas Learning.</p>'
-        f'<p dir="rtl"><a href="{link}">افتح مساحة طفلي ←</a></p>'
-        f"</div>"
+    html = _layout(
+        _block("Open your child's space",
+               "<p style=\"margin:0\">You've been given access to follow your child's learning on Atlas Learning.</p>",
+               ("Open my child's space", link),
+               "This link signs you in directly. If it expires, request a new one from the parent page."),
+        _block("افتح مساحة طفلك",
+               '<p style="margin:0">تم منحك صلاحية متابعة تعلّم طفلك على Atlas Learning.</p>',
+               ("افتح مساحة طفلي", link),
+               "هذا الرابط يسجّل دخولك مباشرة. إذا انتهت صلاحيته، اطلب رابطًا جديدًا من صفحة ولي الأمر.", rtl=True),
     )
     text = f"Access your child's space on Atlas Learning: {link}"
     return subject, html, text
@@ -42,18 +82,19 @@ def teacher_digest_email(class_name: str, digest: dict, link: Optional[str] = No
                           for g in emerging) or "<li>None new this week.</li>"
     emerging_ar = "".join(f"<li>{g['root_cause_label_ar']} — {g['student_count']} طلاب</li>"
                           for g in emerging) or "<li>لا جديد هذا الأسبوع.</li>"
-    cta = f'<p><a href="{link}">Open your class →</a></p>' if link else ""
-
-    html = (
-        f'<div style="font-family:system-ui,sans-serif;line-height:1.5">'
-        f"<p>Your weekly summary for <b>{class_name}</b> "
-        f"— {n_active} active students, {n_resp} answers in the last {days} days.</p>"
-        f"<p>{focus_en}</p>"
-        f"<p><b>Emerging gaps this week:</b></p><ul>{emerging_en}</ul>{cta}"
-        f'<hr><div dir="rtl"><p>ملخّصك الأسبوعي لصفّ <b>{class_name}</b> '
-        f"— {n_active} طالبًا نشطًا، {n_resp} إجابة خلال {days} أيام.</p>"
-        f"<p>{focus_ar}</p><p><b>ثغرات ناشئة هذا الأسبوع:</b></p><ul>{emerging_ar}</ul></div>"
-        f"</div>"
+    html = _layout(
+        _block(f"{class_name}: this week's focus",
+               f'<p style="margin:0 0 10px">Your weekly summary for <b>{class_name}</b> '
+               f"— {n_active} active students, {n_resp} answers in the last {days} days.</p>"
+               f'<p style="margin:0 0 10px">{focus_en}</p>'
+               f'<p style="margin:0"><b>Emerging gaps this week:</b></p><ul style="margin:6px 0 0">{emerging_en}</ul>',
+               ("Open your class", link) if link else None, ""),
+        _block(f"{class_name}: تركيز هذا الأسبوع",
+               f'<p style="margin:0 0 10px">ملخّصك الأسبوعي لصفّ <b>{class_name}</b> '
+               f"— {n_active} طالبًا نشطًا، {n_resp} إجابة خلال {days} أيام.</p>"
+               f'<p style="margin:0 0 10px">{focus_ar}</p>'
+               f'<p style="margin:0"><b>ثغرات ناشئة هذا الأسبوع:</b></p><ul style="margin:6px 0 0">{emerging_ar}</ul>',
+               ("افتح صفّك", link) if link else None, "", rtl=True),
     )
     focus_txt = (f"Priority: {top['root_cause_label_en']} ({top['student_count']} students)"
                  if top else "No priority gap this week.")
@@ -65,12 +106,11 @@ def teacher_digest_email(class_name: str, digest: dict, link: Optional[str] = No
 def admin_login_email(link: str) -> Tuple[str, str, str]:
     """(subject, html, text) — lien magique d'accès admin Atlas (équipe éditeur, sans mot de passe)."""
     subject = "Atlas Learning — secure admin sign-in link"
-    html = (
-        f'<div style="font-family:system-ui,sans-serif;line-height:1.5">'
-        f"<p>Use this single-use link to sign in to the Atlas Learning admin console.</p>"
-        f'<p><a href="{link}">Sign in →</a></p>'
-        f'<p style="color:#888;font-size:13px">This link expires shortly and signs in one '
-        f"account only. If you didn't request it, ignore this email.</p></div>"
+    html = _layout(
+        _block("Sign in to the admin console",
+               '<p style="margin:0">Use this single-use link to sign in to the Atlas Learning admin console.</p>',
+               ("Sign in", link),
+               "This link expires shortly and signs in one account only. If you didn't request it, ignore this email."),
     )
     text = f"Sign in to Atlas Learning admin: {link}"
     return subject, html, text
@@ -80,14 +120,15 @@ def staff_login_email(link: str) -> Tuple[str, str, str]:
     """(subject, html, text) — lien magique d'accès pour un rôle d'école ou de groupe scolaire
     attribué hors roster (dept_lead, group_admin) quand aucun IdP ne le porte."""
     subject = "Atlas Learning — your sign-in link / رابط الدخول إلى أطلس"
-    html = (
-        f'<div style="font-family:system-ui,sans-serif;line-height:1.5">'
-        f"<p>Use this single-use link to sign in to Atlas Learning.</p>"
-        f'<p><a href="{link}">Sign in →</a></p>'
-        f'<p style="color:#888;font-size:13px">This link expires shortly and signs in one '
-        f"account only. If you didn't request it, ignore this email.</p>"
-        f'<hr><p dir="rtl">استخدم هذا الرابط لمرة واحدة لتسجيل الدخول إلى أطلس للتعلّم.</p>'
-        f'<p dir="rtl"><a href="{link}">تسجيل الدخول ←</a></p></div>'
+    html = _layout(
+        _block("Sign in to Atlas",
+               '<p style="margin:0">Use this single-use link to sign in to Atlas Learning.</p>',
+               ("Sign in", link),
+               "This link expires shortly and signs in one account only. If you didn't request it, ignore this email."),
+        _block("تسجيل الدخول إلى أطلس",
+               '<p style="margin:0">استخدم هذا الرابط لمرة واحدة لتسجيل الدخول إلى أطلس للتعلّم.</p>',
+               ("تسجيل الدخول", link),
+               "تنتهي صلاحية هذا الرابط بعد وقت قصير، وهو يسجّل دخول حساب واحد فقط. إذا لم تطلبه، تجاهل هذه الرسالة.", rtl=True),
     )
     text = f"Sign in to Atlas Learning: {link}"
     return subject, html, text
@@ -96,14 +137,15 @@ def staff_login_email(link: str) -> Tuple[str, str, str]:
 def linguist_login_email(link: str) -> Tuple[str, str, str]:
     """(subject, html, text) — lien magique d'accès à la console linguiste (staff Atlas)."""
     subject = "Atlas Learning — linguist review sign-in link / رابط دخول المراجع اللغوي"
-    html = (
-        f'<div style="font-family:system-ui,sans-serif;line-height:1.5">'
-        f"<p>Use this single-use link to open the Atlas Learning Arabic review console.</p>"
-        f'<p><a href="{link}">Open the review queue →</a></p>'
-        f'<p style="color:#888;font-size:13px">This link expires shortly and signs in one '
-        f"account only. If you didn't request it, ignore this email.</p>"
-        f'<hr><p dir="rtl">استخدم هذا الرابط لمرة واحدة لفتح لوحة مراجعة المحتوى العربي.</p>'
-        f'<p dir="rtl"><a href="{link}">افتح قائمة المراجعة ←</a></p></div>'
+    html = _layout(
+        _block("Open the review queue",
+               '<p style="margin:0">Use this single-use link to open the Atlas Learning Arabic review console.</p>',
+               ("Open the review queue", link),
+               "This link expires shortly and signs in one account only. If you didn't request it, ignore this email."),
+        _block("افتح قائمة المراجعة",
+               '<p style="margin:0">استخدم هذا الرابط لمرة واحدة لفتح لوحة مراجعة المحتوى العربي.</p>',
+               ("افتح قائمة المراجعة", link),
+               "تنتهي صلاحية هذا الرابط بعد وقت قصير، وهو يسجّل دخول حساب واحد فقط. إذا لم تطلبه، تجاهل هذه الرسالة.", rtl=True),
     )
     text = f"Sign in to Atlas Learning linguist console: {link}"
     return subject, html, text
@@ -120,19 +162,21 @@ def weekly_plan_email(classes: list, web_base: str) -> Tuple[str, str, str]:
     for c in classes:
         url = f"{web_base}/teacher/{c['classroom_id']}/week"
         n = c.get("n_actions", 0)
-        rows_en.append(f'<li><b>{c["name"]}</b> — {n} action{"s" if n != 1 else ""}. '
-                       f'{c.get("because_en") or ""} <a href="{url}">Open the plan →</a></li>')
-        rows_ar.append(f'<li><b>{c["name"]}</b> — {n} إجراء. {c.get("because_ar") or ""} '
-                       f'<a href="{url}">افتح الخطة ←</a></li>')
+        rows_en.append(f'<li style="margin:0 0 8px"><b>{c["name"]}</b> — {n} action{"s" if n != 1 else ""}. '
+                       f'{c.get("because_en") or ""} <a href="{url}" style="color:{_ACTION};font-weight:600">Open the plan →</a></li>')
+        rows_ar.append(f'<li style="margin:0 0 8px"><b>{c["name"]}</b> — {n} إجراء. {c.get("because_ar") or ""} '
+                       f'<a href="{url}" style="color:{_ACTION};font-weight:600">افتح الخطة ←</a></li>')
         rows_txt.append(f"- {c['name']}: {n} action(s). {url}")
-    html = (
-        '<div style="font-family:system-ui,sans-serif;line-height:1.5">'
-        "<p>Your plan for the week is ready: what to re-teach, to whom, and why — in 10 minutes.</p>"
-        f"<ul>{''.join(rows_en)}</ul>"
-        '<p style="color:#888;font-size:13px">Teach the mini-lesson, mark it as taught, run the '
-        "5-minute re-check: the proof appears on its own.</p>"
-        '<hr><div dir="rtl"><p>خطة أسبوعك جاهزة: ما الذي تعيد تدريسه، ولمن، ولماذا — في 10 دقائق.</p>'
-        f"<ul>{''.join(rows_ar)}</ul></div></div>"
+    html = _layout(
+        _block("Your plan for the week is ready",
+               '<p style="margin:0 0 10px">Your plan for the week is ready: what to re-teach, to whom, and why — in 10 minutes.</p>'
+               f'<ul style="margin:0;padding-inline-start:20px">{"".join(rows_en)}</ul>',
+               None,
+               "Teach the mini-lesson, mark it as taught, run the 5-minute re-check: the proof appears on its own."),
+        _block("خطة أسبوعك جاهزة",
+               '<p style="margin:0 0 10px">خطة أسبوعك جاهزة: ما الذي تعيد تدريسه، ولمن، ولماذا — في 10 دقائق.</p>'
+               f'<ul style="margin:0;padding-inline-start:20px">{"".join(rows_ar)}</ul>',
+               None, "", rtl=True),
     )
     text = "Atlas — your plan for the week is ready.\n" + "\n".join(rows_txt)
     return subject, html, text
@@ -168,18 +212,15 @@ def family_update_email(summary: dict, child_label: str, link: str) -> Tuple[str
     if act.get("example_en") or act.get("example_ar"):
         en_act = f"<p><b>5 minutes at home:</b> try this together, without looking for a mark: {act.get('example_en') or ''}</p>"
         ar_act = f"<p><b>5 دقائق في المنزل:</b> جرّباها معًا، دون البحث عن علامة: {act.get('example_ar') or act.get('example_en') or ''}</p>"
-    html = (
-        '<div style="font-family:system-ui,sans-serif;line-height:1.5">'
-        f"<p>Maths update for <b>{child_label}</b> · {month}</p>"
-        "<p><b>Unlocked this month</b></p>" + _list("en") + en_work + en_act +
-        f'<p><a href="{link}">See the full picture →</a></p>'
-        '<p style="color:#888;font-size:13px">Sent by the school once a month. No grades, no comparisons with other children.</p>'
-        '<hr><div dir="rtl">'
-        f"<p>تحديث الرياضيات لـ <b>{child_label}</b> · {month}</p>"
-        "<p><b>ما انفتح هذا الشهر</b></p>" + _list("ar") + ar_work + ar_act +
-        f'<p><a href="{link}">اطّلع على الصورة كاملة ←</a></p>'
-        '<p style="color:#888;font-size:13px">ترسله المدرسة مرة في الشهر. بلا علامات ولا مقارنة مع أطفال آخرين.</p>'
-        "</div></div>"
+    note_en = "Sent by the school once a month. No grades, no comparisons with other children."
+    note_ar = "ترسله المدرسة مرة في الشهر. بلا علامات ولا مقارنة مع أطفال آخرين."
+    html = _layout(
+        _block(f"Maths update for {child_label} · {month}",
+               "<p style=\"margin:0\"><b>Unlocked this month</b></p>" + _list("en") + en_work + en_act,
+               ("See the full picture", link), note_en),
+        _block(f"تحديث الرياضيات لـ {child_label} · {month}",
+               "<p style=\"margin:0\"><b>ما انفتح هذا الشهر</b></p>" + _list("ar") + ar_work + ar_act,
+               ("اطّلع على الصورة كاملة", link), note_ar, rtl=True),
     )
     lines = [f"Atlas — maths update for {child_label} ({month})"]
     lines += [f"- unlocked: {u['label_en']}" for u in unlocked]

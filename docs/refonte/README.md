@@ -17,7 +17,7 @@ Ce dossier contient tout ce qu'il faut pour implémenter la refonte avec Claude 
 | `15-design-system.md` | Le design system branché dans `web/` : jetons, composants, images du kit, ce qui reste à brancher |
 | `16-ecrans.md` | La liste des 56 écrans et des éléments transverses à redessiner, avec leurs états |
 | `relecture-arabe.csv` / `.md` | Feuille de relecture de tout le texte arabe visible, pour un locuteur natif |
-| `maquettes/` | Les 22 écrans de référence (`.dc.html`) |
+| `maquettes/` | Les écrans de référence. En vigueur : `maquettes/v3/` (121 écrans en HTML et en image, charte, table des états, 2026-12-14). `v2/` et les `.dc.html` sont l'historique |
 
 Documents de pilotage côté produit (non nécessaires pour coder) :
 - Doc stratégique : https://claude.ai/artifact/9cStChrGPBsnst52ZWVsaq

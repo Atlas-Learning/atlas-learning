@@ -29,16 +29,17 @@ Changements de comportement, au-delà de l'habillage :
 
 Les 56 retours du test 3 (`15-retours-test-3.md`) ont été corrigés sur `main` pendant le redesign. Chaque correction a été reportée dans les écrans redessinés. Là où les deux versions se contredisaient, le comportement de `main` a été gardé, dans le nouvel habillage :
 
-- **Demandes de support** : la réponse se saisit dans la page (« Send and mark as done ») et reste affichée sous « Done ». Le dialogue de note de clôture ajouté par le redesign est retiré. Une erreur d'envoi de la réponse n'est pas affichée : à rétablir.
+- **Demandes de support** : la réponse se saisit dans la page (« Send and mark as done ») et reste affichée sous « Done ». Le dialogue de note de clôture ajouté par le redesign est retiré.
 - **Assistant sans IA** : plus de zone de saisie du tout.
 - **Fin de séance élève** : titre « Mastered today ».
 - **Entraînement libre** : l'accueil passe la matière affichée, par défaut celle de la classe principale ; une matière sans question en mesure affiche une explication.
 - **Navigation de l'enseignant** : en ligne à partir de 1024 px, sinon sur une seconde ligne qui défile.
 
-Deux points à trancher :
+Corrigé ensuite (2026-12-14) :
 
-- **Deux mots pour un état** : « To teach » (liste de la semaine) et « Proposed » (page du groupe) désignent la même action ouverte.
-- **Check-in planifié en projection** : il garde la consigne normale ; `main` l'affichait « fermé ».
+- **Un seul mot pour une action ouverte** : « To teach », en ambre, sur la liste de la semaine et sur la page du groupe.
+- **Check-in planifié en projection** : il dit « Scheduled — start it to get a code », ni « entrez ce code » ni « fermé ».
+- **Demandes de support** : une réponse qui ne part pas affiche l'erreur sous le champ, et le texte saisi reste.
 
 ## À trancher : la maquette montre, l'app n'a pas la donnée
 

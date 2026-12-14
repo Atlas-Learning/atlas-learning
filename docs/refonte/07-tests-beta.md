@@ -307,3 +307,4 @@ Détail et suites : `15-retours-test-3.md`. Reste à faire par un humain :
 - [ ] Téléphone, zoom à 200 % et parcours au clavier (Tab), que l'agent n'a pas pu faire.
 - [ ] Boucle complète à 11 élèves avec re-check (la connexion de démo propose maintenant tous les élèves).
 - [ ] Supprimer un élève côté IT après son export, verrouiller un compte, vraie clé sur `/super/ai`, imports de fichiers, `send_family_update.py` et `.demo-outbox`.
+- [ ] Projeter un check-in planifié (pas encore démarré) : la consigne dit « Scheduled — start it to get a code » (corrigé le 2026-12-14, non vu à l'écran).

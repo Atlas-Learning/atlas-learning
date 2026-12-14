@@ -23,6 +23,7 @@ export function SupportInbox({ organizationId, compact }: { organizationId?: str
   // sous « Done » une fois envoyée (plus de dialogue ni de `window.prompt`).
   const [replying, setReplying] = useState<string | null>(null);
   const [note, setNote] = useState("");
+  const [failed, setFailed] = useState<string | null>(null);
   if (!rows) return null;
   if (compact && rows.length === 0 && status === "open") return null;
   return (
@@ -47,7 +48,7 @@ export function SupportInbox({ organizationId, compact }: { organizationId?: str
               </div>
               {r.status === "open" ? (
                 replying === r.id ? null : (
-                  <Button variant="secondary" size="sm" onClick={() => { setReplying(r.id); setNote(""); }}>{t("support.resolve")}</Button>
+                  <Button variant="secondary" size="sm" onClick={() => { setReplying(r.id); setNote(""); setFailed(null); }}>{t("support.resolve")}</Button>
                 )
               ) : (
                 <div className="text-end">
@@ -58,15 +59,19 @@ export function SupportInbox({ organizationId, compact }: { organizationId?: str
               {replying === r.id && (
                 <form className="w-full" onSubmit={async (e) => {
                   e.preventDefault();
-                  setBusy(r.id);
-                  try { await api.consoleSupportResolve(r.id, note.trim() || undefined); setReplying(null); load(); } finally { setBusy(null); }
+                  setBusy(r.id); setFailed(null);
+                  // l'envoi peut échouer : on le dit sous le champ, la réponse saisie reste en place
+                  try { await api.consoleSupportResolve(r.id, note.trim() || undefined); setReplying(null); load(); }
+                  catch (err) { setFailed((err as Error).message || t("error.generic")); }
+                  finally { setBusy(null); }
                 }}>
                   <Field label={t("support.resolve.note")}>
                     <textarea rows={2} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} dir="auto" className={TEXTAREA} />
                   </Field>
+                  {failed && <p role="alert" className="mt-2 text-sm text-danger">{failed}</p>}
                   <div className="mt-3 flex flex-wrap gap-3">
                     <Button type="submit" disabled={busy === r.id}>{t("support.resolve.send")}</Button>
-                    <Button type="button" variant="text" onClick={() => setReplying(null)}>{t("common.cancel")}</Button>
+                    <Button type="button" variant="text" onClick={() => { setReplying(null); setFailed(null); }}>{t("common.cancel")}</Button>
                   </div>
                 </form>
               )}

@@ -104,7 +104,7 @@ function ActionView({ classroomId, actionId }: { classroomId: string; actionId: 
     kind: t(`group.step.${st.kind}` as DictKey), body: useAr && st.body_ar ? st.body_ar : st.body_en,
     rtl: !!(useAr && st.body_ar), minutes: st.minutes, exit: st.kind === "exit",
   }));
-  const statusPill = action.status === "proposed" ? <StatusPill tone="navy">{t("tl.status.proposed")}</StatusPill>
+  const statusPill = action.status === "proposed" ? <StatusPill tone="amber">{t("week.action.todo")}</StatusPill>
     : action.status === "done" ? <StatusPill tone="teal">{t("week.action.done")}</StatusPill>
     : <StatusPill>{t("week.action.dismissed")}</StatusPill>;
 

@@ -3,7 +3,6 @@
 export const TEACHER_LOOP = {
   // Commun
   "tl.readonly": { en: "Read only", ar: "للقراءة فقط" },
-  "tl.status.proposed": { en: "Proposed", ar: "مقترَح" },
   "tl.students.show": { en: "Show students", ar: "عرض الطلاب" },
   "tl.students.hide": { en: "Hide students", ar: "إخفاء الطلاب" },
   "tl.chips.hatched": { en: "Hatched: estimated, not measured yet", ar: "المظلَّل: تقديري، لم يُقَس بعد" },

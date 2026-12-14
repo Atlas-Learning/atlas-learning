@@ -76,7 +76,7 @@ export function ChoiceCard({ checked, onChange, type = "radio", name, title, sub
 
 /** Pastille à cocher ou à choisir (compétence, nombre de questions) : 44 px, pastel quand retenue. */
 export function pillClass(on: boolean) {
-  return cx("inline-flex min-h-[44px] cursor-pointer items-center rounded-full border-2 px-4 text-[15px]",
+  return cx("relative inline-flex min-h-[44px] cursor-pointer items-center rounded-full border-2 px-4 text-[15px]",
     on ? "border-action bg-action-tint font-semibold text-ink" : "border-line bg-surface font-medium text-ink hover:border-brand-200");
 }
 

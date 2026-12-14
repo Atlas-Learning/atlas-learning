@@ -94,7 +94,7 @@ function QuestionsView() {
                           <p className="text-sm text-ink-muted"><span dir="ltr">{sk.code}</span> · {gradeLabel(t, sk.grade)}</p>
                         </div>
                         <span className="flex flex-wrap gap-2">
-                          <StatusPill tone="teal">{t("q.col.active")} <span className="tabular-nums">{sk.active}</span></StatusPill>
+                          <StatusPill tone="navy">{t("q.col.active")} <span className="tabular-nums">{sk.active}</span></StatusPill>
                           <StatusPill tone="navy">{t("q.col.review")} <span className="tabular-nums">{sk.in_review}</span></StatusPill>
                         </span>
                         <span className="flex flex-wrap items-center gap-2">

@@ -25,7 +25,8 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   // vitrine (autre domaine, autre localStorage) transmet la langue choisie au bouton « Sign in ».
   useEffect(() => {
     const fromUrl = new URLSearchParams(window.location.search).get("lang");
-    const saved = window.localStorage.getItem(STORAGE_KEY) as Lang | null;
+    // retours test 4 : la langue suit l'onglet (sessionStorage) ; un onglet neuf reprend la dernière choisie
+    const saved = (window.sessionStorage.getItem(STORAGE_KEY) ?? window.localStorage.getItem(STORAGE_KEY)) as Lang | null;
     const initial = fromUrl === "ar" || fromUrl === "en" ? fromUrl : saved;
     if (initial === "ar" || initial === "en") setLangState(initial);
     setHydrated(true);
@@ -37,6 +38,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     const el = document.documentElement;
     el.lang = lang;
     el.dir = lang === "ar" ? "rtl" : "ltr";
+    window.sessionStorage.setItem(STORAGE_KEY, lang);
     window.localStorage.setItem(STORAGE_KEY, lang);
   }, [lang, hydrated]);
 

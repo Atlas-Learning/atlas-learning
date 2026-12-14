@@ -181,6 +181,10 @@ def _upstream_hint(s: Session, student_id: uuid.UUID, root_id: uuid.UUID) -> Opt
     if d.is_self:
         return None
     c = next(c for c in comps.values() if c.code == d.root_cause)
+    root = comps.get(root_id)
+    # retours test 4 : une « cause plus en amont » n'est jamais d'un niveau supérieur à l'étape enseignée
+    if root is not None and c.grade is not None and root.grade is not None and c.grade > root.grade:
+        return None
     return {"competency_id": str(c.id), "code": c.code, "label_en": c.label_en, "label_ar": c.label_ar}
 
 

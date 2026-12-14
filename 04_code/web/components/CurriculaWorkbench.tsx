@@ -140,7 +140,7 @@ export function CurriculaWorkbench({ frameworkId }: { frameworkId?: string }) {
         eyebrow={detail ? (
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
             {t("curricula.eyebrow2")}
-            <StatusPill tone={detail.status === "published" ? "teal" : "navy"}>
+            <StatusPill tone={detail.status === "published" ? "navy" : "neutral"}>
               {t(detail.status === "published" ? "curricula.short.published" : "curricula.short.draft")}
             </StatusPill>
           </span>
@@ -154,8 +154,10 @@ export function CurriculaWorkbench({ frameworkId }: { frameworkId?: string }) {
             {cov.counts.subjects && cov.counts.subjects.length > 0 && ` (${cov.counts.subjects.map((c) => subjectName(subjectList, c, lang)).join(", ")})`}
             {" · "}
             {t(detail.status === "published" ? "curricula.status.published" : "curricula.status.draft")}
+            {/* retours test 5 (V29) : la note sur les repères des banques reste visible avec un programme ouvert */}
+            <span className="mt-1 block font-normal">{t("curricula.banks.note")}</span>
           </span>
-        ) : t("curricula.subtitle")}
+        ) : `${t("curricula.subtitle")} ${t("curricula.banks.note")}`}
         actions={detail && cov ? (
           <>
             {detail.status === "draft" && detail.n_organizations === 0 && (

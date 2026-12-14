@@ -20,6 +20,7 @@ export const TEACHER_TOOLS = {
   "tt.import.edit": { en: "Edit", ar: "تعديل" },
   "tt.import.edit.done": { en: "Done editing", ar: "إنهاء التعديل" },
   "tt.asst.off.title": { en: "The assistant is turned off for your school", ar: "المساعد متوقف في مدرستك" },
+  "tt.asst.off.title.nokey": { en: "The assistant isn't available yet", ar: "المساعد غير متاح بعد" },
   "tt.asst.examples": { en: "Requests to start from", ar: "طلبات للبدء منها" },
   "tt.asst.example.1": { en: "5 multiple-choice questions on this week's skill, two with a picture", ar: "5 أسئلة اختيار من متعدّد عن مهارة هذا الأسبوع، اثنان منها مع صورة" },
   "tt.asst.example.2": { en: "3 easier questions for students who are still stuck", ar: "3 أسئلة أسهل للطلاب الذين ما زالوا متعثّرين" },

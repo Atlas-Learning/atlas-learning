@@ -218,6 +218,10 @@ def test_full_loop_26_students_join_anonymous_progress_and_close():
         # plus de réponse acceptée, plus de jointure possible, code libéré
         sid0, h0 = session_ids[0], _auth(ids["student_users"][0])
         assert client.get(f"/sessions/{sid0}/next-item", headers=h0).json()["done"] is True
+        # retours test 4 : état léger de la séance (l'élève voit la fermeture tout de suite)
+        st = client.get(f"/sessions/{sid0}/status", headers=h0).json()
+        assert st["completed"] is True and st["stop_reason"] == "checkin_closed"
+        assert client.get(f"/sessions/{sid0}/status", headers=_auth(ids["outsider_u"])).status_code == 403
         assert client.post("/checkins/join", json={"code": ci["code"]}, headers=h0).status_code == 404
         c2 = client.post(f"/checkins/{ci['id']}/close", headers=_auth(ids["teacher"])).json()
         assert c2["already_closed"] is True and c2["closed_sessions"] == 0

@@ -1,5 +1,6 @@
 "use client";
 
+import { flash } from "@/components/Flash";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -88,6 +89,7 @@ function ActionView({ classroomId, actionId }: { classroomId: string; actionId: 
     setBusy("taught");
     try {
       const r = await api.planActionDone(action!.id);
+      flash("taught");
       router.push(`/teacher/${classroomId}/checkin/${r.recheck.id}`);
     } catch (e) {
       setError(e instanceof ApiError ? e.detail : (e as Error).message);
@@ -162,8 +164,9 @@ function ActionView({ classroomId, actionId }: { classroomId: string; actionId: 
                       <NameChip estimated={m.root.state === "estimated"}>{name(m)}</NameChip>
                       {m.source === "teacher_added" && <span className="text-sm text-ink-muted">{t("group.added")}</span>}
                     </span>
+                    {/* retours test 4 : le texte suit la mesure (hachure = niveau encore estimé) */}
                     {!m.observed_error && !editing && (
-                      <p className="text-sm text-ink-muted">{t("group.observed.none")}</p>
+                      <p className="text-sm text-ink-muted">{t(m.root.state === "estimated" ? "group.observed.none" : "group.observed.measured")}</p>
                     )}
                     {m.observed_error && !editing && (
                       <p className="text-sm text-ink-muted">
@@ -208,6 +211,7 @@ function ActionView({ classroomId, actionId }: { classroomId: string; actionId: 
             {!editing && (
               <div className="flex flex-col gap-1 border-t border-line pt-3 text-[13px] text-ink-muted">
                 {active.some((m) => m.observed_error) && <p>{t("group.observed")} {t("group.observed.legend")}</p>}
+                {nEstimated > 0 && <p>{t("group.hatch.note")}</p>}
                 {nEstimated > 0 && (
                   <p>{nEstimated === active.length ? fill(t("group.legend.all"), { n: active.length }) : fill(t("group.legend.some"), { k: nEstimated, n: active.length })}</p>
                 )}
@@ -259,7 +263,7 @@ function ActionView({ classroomId, actionId }: { classroomId: string; actionId: 
 
       {/* Action principale : barre du bas, collante, sur toute la largeur (maquette EnsGroupeLecon). */}
       {isTeacher && (
-        <div className="relative bottom-0 z-10 mt-6 bg-surface sm:sticky py-3.5 shadow-[0_0_0_100vmax_var(--surface)] [clip-path:inset(0_-100vmax)] print:hidden">
+        <div className="relative bottom-0 z-10 mt-6 bg-surface py-3.5 sm:sticky sm:-mb-12 shadow-[0_0_0_100vmax_var(--surface)] [clip-path:inset(0_-100vmax)] print:hidden">
           <span aria-hidden className="absolute inset-x-0 top-0 h-px bg-line shadow-[0_0_0_100vmax_var(--line)] [clip-path:inset(0_-100vmax)]" />
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 pb-[5px]">
             {action.status === "proposed" ? (

@@ -55,8 +55,9 @@ export function QuestionLayout({
   const longest = Math.max(0, ...(options ?? []).map((o) => o.length));
   const optText = longest <= 6 ? (young ? "text-[44px] sm:text-[64px]" : "text-[34px] sm:text-[40px]")
     : longest <= 14 ? (young ? "text-[30px] sm:text-[40px]" : "text-[26px] sm:text-[30px]")
-    : longest <= 32 ? (young ? "text-2xl sm:text-[28px]" : "text-xl sm:text-[22px]")
-    : "text-[17px] leading-6 sm:text-lg";
+    : longest <= 32 ? (young ? "text-[28px] sm:text-[34px]" : "text-xl sm:text-[22px]")
+    // retours test 4 : chez les plus jeunes, même une réponse longue reste en grand
+    : young ? "text-2xl leading-8 sm:text-[28px]" : "text-[17px] leading-6 sm:text-lg";
   const optHeight = young ? "min-h-[120px] sm:min-h-[168px]" : longest <= 14 ? "min-h-[96px] sm:min-h-[124px]" : "min-h-[84px] sm:min-h-[104px]";
   const stemSize = stem.length <= 80 ? (young ? "text-[32px] leading-[40px] sm:text-[48px] sm:leading-[56px]" : "text-[30px] leading-[38px] sm:text-[42px] sm:leading-[50px]")
     : stem.length <= 170 ? "text-[26px] leading-[34px] sm:text-[32px] sm:leading-[40px]"
@@ -64,6 +65,7 @@ export function QuestionLayout({
 
   return (
     <StudentFrame family={family}>
+      <span data-in-session hidden />
       <SessionBar leading={leading} family={family} context={context}
         fraction={progress ? current / total : null} label={label} ariaLabel={aria}
         shortLabel={progress && maxItems ? `${current} / ${maxItems}` : null} />

@@ -85,7 +85,7 @@ export function StudentHome({ paused, busy, age = "middle", notice, onResume, on
             <section className="order-3 flex flex-col gap-1 rounded-3xl border-2 border-progress/50 bg-progress-tint px-5 pb-[22px] pt-[18px]">
               <h2 className="font-display text-sm font-semibold text-progress-text">{t("stu.resume.eyebrow")}</h2>
               <p className="mb-2 font-display text-xl font-semibold leading-[26px]">{t("session.resume.title")}</p>
-              <Button className={BIG} disabled={busy} onClick={onResume}>{busy ? <Spinner className="text-white" /> : t("session.resume")}</Button>
+              <Button className={cx(BIG, "!px-4 whitespace-nowrap")} disabled={busy} onClick={onResume}>{busy ? <Spinner className="text-white" /> : t("session.resume")}</Button>
             </section>
           )}
 
@@ -138,18 +138,19 @@ export function StudentHome({ paused, busy, age = "middle", notice, onResume, on
               <KitArtImage art="upToDate" className="!h-[88px] !w-[88px] flex-none" />
               <div className="min-w-0">
                 <h2 className="font-display text-lg font-semibold">{t("stu.nothing.title")}</h2>
-                <p className="text-sm text-ink-muted">{doneHw.length > 0 ? t("hw.mine.alldone") : t("stu.nothing.body")}</p>
+                <p className="text-sm text-ink-muted">{doneHw.length > 0 ? t("hw.mine.alldone") : me?.own_measurable === false ? t("stu.nothing.body.nomeasure") : t("stu.nothing.body")}</p>
               </div>
             </section>
           )}
 
           {/* U2 : pas une panne, une explication, juste au-dessus des deux entrées */}
           {notice && <p className="order-4 rounded-3xl bg-surface px-5 py-3.5 text-[15px] text-ink" role="status">{notice}</p>}
-          <div className="order-4 flex flex-wrap gap-3 pb-[5px]">
-            <Link href="/student/join" className={cx(buttonClass(paused ? "secondary" : "primary"), "min-h-[52px] flex-1 basis-[150px] whitespace-nowrap px-3 text-[15px] font-bold", young && "min-h-[68px] text-xl")}>
+          {/* retours test 5 : les deux entrées l'une sous l'autre, pour tous les âges et les deux langues */}
+          <div className="order-4 flex flex-col gap-3 pb-[5px]">
+            <Link href="/student/join" className={cx(buttonClass(paused ? "secondary" : "primary"), "min-h-[52px] w-full whitespace-nowrap px-3 text-[15px] font-bold", young && "min-h-[68px] text-xl")}>
               {t("join.cta")}
             </Link>
-            <Button variant="secondary" className={cx("min-h-[52px] flex-1 basis-[130px] whitespace-nowrap px-3 text-[15px] font-bold", young && "min-h-[68px] text-xl")} disabled={busy} onClick={() => onBegin(code)}>
+            <Button variant="secondary" className={cx("min-h-[52px] w-full whitespace-nowrap px-3 text-[15px] font-bold", young && "min-h-[68px] text-xl")} disabled={busy || me?.own_measurable === false} title={me?.own_measurable === false ? t("session.nomeasure") : undefined} onClick={() => onBegin(code)}>
               {busy && !paused ? <Spinner /> : t("stu.practice")}
             </Button>
           </div>
@@ -166,7 +167,7 @@ export function StudentHome({ paused, busy, age = "middle", notice, onResume, on
               <TileLegend className="pt-3" />
             </>
           ) : (
-            <p className="m-auto max-w-xs py-8 text-center text-ink-muted">{t("stu.map.empty")}</p>
+            <p className="m-auto max-w-xs py-8 text-center text-ink-muted">{t(me?.own_measurable === false ? "stu.map.empty.nomeasure" : "stu.map.empty")}</p>
           ))}
         </section>
       </div>

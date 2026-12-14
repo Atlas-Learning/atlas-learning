@@ -110,13 +110,16 @@ def report_draft(org: Organization, schools: List[School], ind: dict, evidence: 
     """Brouillon de rapport de pilote, déterministe, en anglais (langue de travail commerciale).
     Uniquement des comptes mesurés et leur définition ; aucune promesse de gain (invariant 10)."""
     lines = [f"# Pilot report (draft) — {org.name}", ""]
+    # retours test 4 : dates lisibles, sigles expliqués, pluriels justes
+    def day(d) -> str:
+        return f"{d.day} {d.strftime('%B %Y')}"
     if org.pilot_start:
-        lines.append(f"Pilot period: {org.pilot_start.isoformat()} to {org.pilot_end.isoformat() if org.pilot_end else 'ongoing'}.")
+        lines.append(f"Pilot period: {day(org.pilot_start)} to {day(org.pilot_end) if org.pilot_end else 'ongoing'}.")
     lines.append(f"Schools: {', '.join(sc.name for sc in schools) or 'none'}.")
     u = ind["usage"]
-    lines += ["", "## Use (monthly / quarterly active)",
-              f"- Teachers: {u['teachers']['mau']} MAU, {u['teachers']['qau']} QAU, of {u['teachers']['total']}.",
-              f"- Students: {u['students']['mau']} MAU, {u['students']['qau']} QAU, of {u['students']['total']}.",
+    lines += ["", "## Use (active this month / this quarter)",
+              f"- Teachers: {u['teachers']['mau']} this month, {u['teachers']['qau']} this quarter, of {u['teachers']['total']}.",
+              f"- Students: {u['students']['mau']} this month, {u['students']['qau']} this quarter, of {u['students']['total']}.",
               f"- Classes with a check-in: {u['classes']['mau']} this month, {u['classes']['qau']} this quarter, "
               f"of {u['classes']['total']}.",
               "", "## Measured loops",
@@ -131,7 +134,7 @@ def report_draft(org: Organization, schools: List[School], ind: dict, evidence: 
             if g["common_cause"]:
                 agg["causes"].add(g["common_cause"]["label_en"])
     if by_grade:
-        lines += ["", "## By grade"]
+        lines += ["", "## By grade (main subject of each school)"]
         for g in sorted(by_grade):
             causes = ", ".join(sorted(by_grade[g]["causes"])) or "none flagged"
             lines.append(f"- Grade {g}: {by_grade[g]['unlocks']} unlocks measured; common cause: {causes}.")
@@ -142,7 +145,8 @@ def report_draft(org: Organization, schools: List[School], ind: dict, evidence: 
     lines += ["", "## Limits",
               "- Counts are measured on this pilot only; validation is still synthetic. No efficacy gain is claimed.",
               "- No result is reported by teacher.",
-              f"- IT: {ind['it_warnings']} roster warning(s) open" + (" (blocking)." if ind["it_blocking"] else ".")]
+              f"- IT: {ind['it_warnings']} roster {'warning' if ind['it_warnings'] == 1 else 'warnings'} open"
+              + (" (blocking)." if ind["it_blocking"] else ".")]
     return "\n".join(lines)
 
 

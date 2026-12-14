@@ -7,7 +7,6 @@ import { useLang } from "@/components/LanguageProvider";
 import { EmptyState, ErrorPanel, Loading, PageHeader, buttonClass } from "@/components/ui";
 import { FootNote, Panel } from "@/components/teacher-tools/kit";
 import { fill } from "@/lib/i18n";
-import { BackLink } from "@/components/BackLink";
 import { HomeworkRow } from "@/components/HomeworkRow";
 import { api, type HomeworkSummary } from "@/lib/api";
 
@@ -36,8 +35,7 @@ function HomeworkList({ classroomId }: { classroomId: string }) {
   const setLink = canAssign ? <Link href={`/teacher/${classroomId}/homework/new`} className={buttonClass("primary")}>{t("hw.set")}</Link> : undefined;
   return (
     <div>
-      <BackLink href={`/teacher/${classroomId}/week`}>{t("nav.week")}</BackLink>
-      <PageHeader
+      <PageHeader guide="plan"
         eyebrow={className ? fill(t("shell.class"), { name: className }) : undefined}
         title={t("hw.title")}
         actions={rows.length > 0 ? setLink : undefined}

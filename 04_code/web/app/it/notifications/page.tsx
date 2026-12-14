@@ -36,7 +36,7 @@ function NotificationsView() {
   return (
     <div>
       {/* H34 : même en-tête que les autres pages IT (nom de l'organisation) */}
-      <PageHeader eyebrow={[me?.organizations[0]?.name, t("it5.setup")].filter(Boolean).join(" · ")} title={t("it5.notifications")} />
+      <PageHeader eyebrow={[me?.organizations[0]?.name, t("it.area")].filter(Boolean).join(" · ")} title={t("it5.notifications")} />
       <div className="flex flex-col gap-5">
         <ItCard title={t("it1.parents.monthly")} sub={t("it5.monthly.sub")}>
           <SchoolToggles field="family_mail_enabled" label={t("it5.monthly.col")} />

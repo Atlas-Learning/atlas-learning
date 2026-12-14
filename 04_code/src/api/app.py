@@ -1158,11 +1158,14 @@ def me(ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
     # Univers élève : le niveau de la classe principale choisit la variante d'écran (maternelle à
     # G2, G3 à G8, G9 à G12). C'est la seule donnée de classe exposée à l'élève.
     own_grade = None
+    own_measurable = True
     if ctx.own_student_id:
         own_st = s.get(Student, ctx.own_student_id)
         own_cls = s.get(Classroom, own_st.classroom_id) if own_st is not None and own_st.classroom_id else None
         if own_cls is not None and own_cls.deleted_at is None:
             own_grade = own_cls.grade
+            # retours test 4 : sans question en mesure, l'accueil n'offre ni entraînement ni carte
+            own_measurable = subject_is_measurable(s, own_cls.subject or "MATH")
     return {
         "user_id": str(ctx.user_id),
         # Refonte G1 : affiché dans le menu du compte (l'utilisateur voit son propre e-mail).
@@ -1179,6 +1182,7 @@ def me(ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
         "child_student_ids": [str(x) for x in ctx.child_student_ids],
         "own_student_id": str(ctx.own_student_id) if ctx.own_student_id else None,
         "own_grade": own_grade,
+        "own_measurable": own_measurable,
         # H33 (retours test 2026-12) : l'élève voit son prénom dans le menu compte (école seulement)
         "display_name": (student_display_name(s.get(Student, ctx.own_student_id)) if ctx.own_student_id else None),
     }
@@ -1241,6 +1245,16 @@ def get_next_item(session_id: uuid.UUID, ctx: UserContext = Depends(get_context)
     sess = _get_session(s, session_id)
     _authorize_student(ctx, s, sess.student_id)
     return next_item(s, sess)
+
+
+@app.get("/sessions/{session_id}/status")
+def get_session_status(session_id: uuid.UUID, ctx: UserContext = Depends(get_context),
+                       s: Session = Depends(get_db)):
+    """Retours test 4 : l'élève est prévenu tout de suite quand l'enseignant ferme le check-in
+    (la page interroge cet état léger pendant la séance). Rien d'autre que l'état."""
+    sess = _get_session(s, session_id)
+    _authorize_student(ctx, s, sess.student_id)
+    return {"completed": sess.status == "completed", "stop_reason": sess.stop_reason}
 
 
 @app.post("/sessions/{session_id}/responses")
@@ -1508,6 +1522,7 @@ def post_remediation(body: RemediationIn, ctx: UserContext = Depends(get_context
 
 @app.get("/competencies")
 def get_competencies(subject: Optional[str] = None, classroom_id: Optional[uuid.UUID] = None,
+                     all_grades: bool = False,
                      ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
     """Graphe du référentiel (nœuds + arêtes) — support de la viz diagnostic.
     F4 : `?subject=` ou `?classroom_id=` (matière de la classe) restreint le graphe à une matière."""
@@ -1518,7 +1533,7 @@ def get_competencies(subject: Optional[str] = None, classroom_id: Optional[uuid.
             subject = cls.subject or "MATH"
             # retours test 3 : depuis une classe, les compétences de sa bande de niveaux seulement
             # (une 4B ne propose plus de devoir de 12e)
-            if cls.grade is not None:
+            if cls.grade is not None and not all_grades:   # retours test 4 : exercice hors niveau
                 from src.api.session_service import GRADE_BAND_ABOVE, GRADE_BAND_BELOW
                 graph_band = (cls.grade - GRADE_BAND_BELOW, cls.grade + GRADE_BAND_ABOVE)
     g = referentiel_graph(s, subject)
@@ -1638,14 +1653,20 @@ def _linguist_checks(it: Item) -> list:
         return [{"key": k, "ok": None, "blocking": k != "glossary", "detail": None}
                 for k in ("numbers", "stem_numbers", "mcq_structure", "latin_tokens", "glyphs", "glossary")]
     from src.items.arabic import latin_check_applies
-    latin = ar_content_latin_tokens(ar) if latin_check_applies((it.provenance or {}).get("subject")) else []
+    # retours test 5 (V18) : la matière vient de la compétence quand la provenance ne la porte pas
+    # (deux questions de santé n'avaient pas le même verdict)
+    from src.items.review import item_subject
+    latin_applies = latin_check_applies(item_subject(it))
+    latin = ar_content_latin_tokens(ar) if latin_applies else []
     glyphs = ar_content_suspect_glyphs(ar)
     gaps = glossary_gaps(en, ar)
     return [
         {"key": "numbers", "ok": ar_math_preserved(en, ar), "blocking": True, "detail": None},
         {"key": "stem_numbers", "ok": ar_stem_numbers_preserved(en, ar), "blocking": True, "detail": None},
         {"key": "mcq_structure", "ok": ar_mcq_structure_ok(en, ar), "blocking": True, "detail": None},
-        {"key": "latin_tokens", "ok": not latin, "blocking": True, "detail": ", ".join(latin) or None},
+        # retours test 4 : en anglais (et matières à termes latins), le contrôle ne s'applique pas : on le dit
+        {"key": "latin_tokens", "ok": not latin, "blocking": True, "detail": ", ".join(latin) or None,
+         "na": not latin_applies},
         {"key": "glyphs", "ok": not glyphs, "blocking": True, "detail": ", ".join(glyphs) or None},
         {"key": "glossary", "ok": not gaps, "blocking": False,
          "detail": "; ".join(f"{g['en']} → {g['expected_ar']}" for g in gaps) or None},
@@ -1708,12 +1729,13 @@ def linguist_queue(limit: int = 100, q: Optional[str] = None, ctx: UserContext =
     # Flaggés en tête (ar_math_broken via provenance), puis ordre stable par item_id.
     items.sort(key=lambda it: (not bool((it.provenance or {}).get("ar_math_broken")), str(it.id)))
     # retours test 3 : recherche dans l'énoncé (anglais ou arabe) pour retrouver un exercice précis
+    total = len(items)            # retours test 4 : le vrai total reste annoncé pendant une recherche
     if q and q.strip():
         needle = q.strip().lower()
         items = [it for it in items if needle in str((it.content_en or {}).get("stem", "")).lower()
                  or needle in str((it.content_ar or {}).get("stem", "")).lower()]
     payload = [_linguist_queue_payload(it) for it in items[: min(max(limit, 1), 500)]]
-    return {"items": payload, "remaining": len(items), "coverage": ar_coverage(s)}
+    return {"items": payload, "remaining": len(items), "total": total, "coverage": ar_coverage(s)}
 
 
 @app.get("/linguist/items/{item_id}")
@@ -2568,7 +2590,8 @@ def item_transition(item_id: uuid.UUID, body: ItemTransitionIn,
     action = review_queue.action_for_transition(it, target)
     if action is None:
         raise HTTPException(status_code=400, detail=f"{it.status.value} → {target.value} : pas par cette route")
-    if action in review_queue.SUPER_ONLY_ACTIONS and not is_super(ctx):
+    if action in review_queue.SUPER_ONLY_ACTIONS and not is_super(ctx) \
+            and not (action == "activate" and review_queue.reviewer_may_activate(it)):
         raise HTTPException(status_code=403, detail="réservé au super admin Atlas")
     if action == "approve" and review_queue.is_own_question(it, ctx):
         raise HTTPException(status_code=403, detail="quatre yeux : l'auteur ne peut pas approuver sa propre question")

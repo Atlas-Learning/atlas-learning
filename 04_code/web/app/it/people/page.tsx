@@ -52,7 +52,7 @@ function People() {
   const last = (iso: string | null) => (iso ? formatDate(iso, lang) : t("people.never"));
   return (
     <div>
-      <PageHeader eyebrow={[me?.organizations[0]?.name, t("it5.setup")].filter(Boolean).join(" · ")} title={t("people.title")} subtitle={t("people.sub")} />
+      <PageHeader eyebrow={[me?.organizations[0]?.name, t("it.area")].filter(Boolean).join(" · ")} title={t("people.title")} subtitle={t("people.sub")} />
       <Tabs
         className="!mb-4"
         tabs={[

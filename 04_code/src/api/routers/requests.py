@@ -190,6 +190,8 @@ def support_console_resolve_ep(request_id: uuid.UUID, body: ResolveIn, ctx: User
     r = s.get(SupportRequest, request_id)
     if r is None:
         raise HTTPException(status_code=404, detail="demande introuvable")
+    if not (body.note or "").strip():          # retours test 4 : l'école reçoit toujours une réponse
+        raise HTTPException(status_code=422, detail="une réponse à l'école est obligatoire")
     r.status, r.resolved_by, r.resolved_at = "done", ctx.user_id, utcnow()
     r.resolution_note = (body.note or "").strip()[:500] or None
     log_action(s, action="support.resolve", school_id=r.school_id, user_id=ctx.user_id,
@@ -199,6 +201,15 @@ def support_console_resolve_ep(request_id: uuid.UUID, body: ResolveIn, ctx: User
 
 
 # --- H44 · élèves et enseignants (admin IT) ---------------------------------------------
+
+def _class_order(name: str):
+    """Retours test 4 : « KG2 » avant « 2A » avant « 10B » (niveau puis nom), pas l'ordre alphabétique."""
+    import re as _re
+    m = _re.match(r"\s*(KG|K)?\s*(\d+)", name or "", _re.I)
+    if not m:
+        return (99, name or "")
+    return (-1 if m.group(1) else int(m.group(2)), name)
+
 
 @router.get("/it/schools/{school_id}/people")
 def it_people_ep(school_id: uuid.UUID, ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
@@ -217,12 +228,12 @@ def it_people_ep(school_id: uuid.UUID, ctx: UserContext = Depends(get_context), 
     st_rows = []
     for st in students:
         names = sorted(set(enrol.get(st.id, []) + ([classes[st.classroom_id].name]
-                                                   if st.classroom_id in classes else [])))
+                                                   if st.classroom_id in classes else [])), key=_class_order)
         seen = last_seen.get(st.id)
         st_rows.append({"student_id": str(st.id), "display_name": student_display_name(st), "code": st.external_ref,
                         "classes": names, "last_active": seen.isoformat() if seen else None,
                         "has_account": st.user_id is not None})
-    st_rows.sort(key=lambda r: (r["classes"][:1], r["display_name"] or ""))
+    st_rows.sort(key=lambda r: ([_class_order(c) for c in r["classes"][:1]], r["display_name"] or ""))
     t_rows: Dict[uuid.UUID, dict] = {}
     t_ids = set(s.execute(select(TeacherClassroom.user_id).where(
         TeacherClassroom.classroom_id.in_(list(classes)))).scalars()) if classes else set()
@@ -239,7 +250,7 @@ def it_people_ep(school_id: uuid.UUID, ctx: UserContext = Depends(get_context), 
         row["classes"].append(classes[cid].name)
     teachers = sorted(t_rows.values(), key=lambda r: r["email"] or "")
     for r in teachers:
-        r["classes"].sort()
+        r["classes"].sort(key=_class_order)
     return {"school_id": str(sch.id), "school_name": sch.name, "students": st_rows, "teachers": teachers}
 
 

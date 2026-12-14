@@ -38,11 +38,13 @@ function Queue() {
   const [q, setQ] = useState("");
   const [query, setQuery] = useState("");
 
+  const [notice, setNotice] = useState<string | null>(null);
   const load = () =>
     api
       .linguistQueue(shown, query || undefined)
       .then(setData)
       .catch((e) => setError(e.message));
+  const changed = (msg?: string) => { setNotice(msg ?? null); load(); };
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { load(); }, [shown, query]);
@@ -57,9 +59,11 @@ function Queue() {
     <div>
       <PageHeader
         eyebrow={t("ling.eyebrow")}
-        title={data.remaining === 0 ? t("ling.none2") : fill(t("ling.headline"), { n: data.remaining })}
-        subtitle={t("ling.subtitle2")}
+        title={(data.total ?? data.remaining) === 0 && !query ? t("ling.none2") : fill(t("ling.headline"), { n: data.total ?? data.remaining })}
+        subtitle={query ? fill(t("ling.results"), { n: data.remaining, q: query }) : t("ling.subtitle2")}
       />
+      {/* retours test 5 : le retour reste visible quand on valide une question plus bas */}
+      {notice && <p role="status" className="sticky top-[76px] z-20 mb-4 rounded-2xl shadow-sm border border-teal-100 bg-mastered-tint px-4 py-3 text-[15px] text-ink">{notice}</p>}
 
       <form className="mb-5 flex max-w-xl flex-wrap gap-3" onSubmit={(e) => { e.preventDefault(); setShown(PAGE); setQuery(q.trim()); }}>
         <label htmlFor="ling-q" className="sr-only">{t("ling.search")}</label>
@@ -70,12 +74,14 @@ function Queue() {
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_20rem]">
       <div className="min-w-0">
         {data.items.length === 0 ? (
-          <EmptyState art="upToDate" title={t("ling.none2")} body={t("ling.subtitle2")} />
+          // retours test 5 : une recherche sans résultat ne dit pas « plus rien à valider »
+          query ? <EmptyState art="noResults" title={fill(t("ling.noresult"), { q: query })} body={t("ling.noresult.body")} />
+            : <EmptyState art="upToDate" title={t("ling.none2")} body={t("ling.subtitle2")} />
         ) : (
           <>
             <ul className="space-y-5">
               {data.items.map((it, i) => (
-                <ItemCard key={it.item_id} item={it} lead={i === 0} onChanged={load} />
+                <ItemCard key={it.item_id} item={it} lead={i === 0} onChanged={changed} />
               ))}
             </ul>
             {data.remaining > data.items.length && (
@@ -131,7 +137,7 @@ function fromDraft(it: LinguistItem, d: ArDraft): Record<string, unknown> {
 /** Une question de la file : l'anglais (source) et l'arabe côte à côte, les contrôles
  * automatiques, puis valider, corriger ou renvoyer avec une note (dialogue). `lead` : la première
  * de la file porte le bouton plein de l'écran. */
-function ItemCard({ item, lead, onChanged }: { item: LinguistItem; lead: boolean; onChanged: () => void }) {
+function ItemCard({ item, lead, onChanged }: { item: LinguistItem; lead: boolean; onChanged: (msg?: string) => void }) {
   const { t } = useLang();
   const [local, setLocal] = useState<LinguistItem>(item);
   const [editing, setEditing] = useState(false);
@@ -161,7 +167,7 @@ function ItemCard({ item, lead, onChanged }: { item: LinguistItem; lead: boolean
     setErr(null);
     try {
       await api.linguistValidate(local.item_id);
-      onChanged(); // l'item quitte la file (linguist_validated)
+      onChanged(t("ling.validated")); // l'item quitte la file (linguist_validated)
     } catch (e) {
       setErr(e instanceof ApiError ? e.detail : (e as Error).message);
       setBusy(null);
@@ -185,7 +191,8 @@ function ItemCard({ item, lead, onChanged }: { item: LinguistItem; lead: boolean
   };
 
   const checks = local.checks ?? [];
-  const evaluated = checks.filter((c) => c.ok !== null);
+  // retours test 5 (V18) : un contrôle non applicable ne compte ni comme réussi ni dans le total
+  const evaluated = checks.filter((c) => c.ok !== null && !(c as { na?: boolean }).na);
   const passed = evaluated.filter((c) => c.ok).length;
   const mathWarn = local.ar_math_broken || (!!local.content_ar && !local.math_preserved);
 
@@ -277,7 +284,10 @@ function ItemCard({ item, lead, onChanged }: { item: LinguistItem; lead: boolean
                   {t(`ling.check.${c.key}` as DictKey)}
                   {c.detail && <span className="ms-1 text-ink-muted" dir="auto">({c.detail})</span>}
                 </p>
-                <StatusPill tone={c.ok ? "teal" : "amber"}>{t(c.ok ? "atl.check.passed" : "atl.check.tocheck")}</StatusPill>
+                {/* retours test 4 : teal reste à « maîtrisé » ; un contrôle passé est en bleu */}
+                <StatusPill tone={(c as { na?: boolean }).na ? "neutral" : c.ok ? "navy" : "amber"}>
+                  {t((c as { na?: boolean }).na ? "atl.check.na" : c.ok ? "atl.check.passed" : "atl.check.tocheck")}
+                </StatusPill>
               </Row>
             ))}
           </Rows>
@@ -287,7 +297,9 @@ function ItemCard({ item, lead, onChanged }: { item: LinguistItem; lead: boolean
       {err && !flagOpen && <Notice tone="error" className="mt-3">{err}</Notice>}
 
       <div className="mt-4 flex flex-wrap items-center gap-3 pb-1.5">
-        <Button variant={lead && !editing ? "primary" : "secondary"} onClick={validate} disabled={busy !== null || !local.content_ar || editing}>{t("ling.validate")}</Button>
+        <Button variant={lead && !editing ? "primary" : "secondary"} onClick={validate} disabled={busy !== null || !local.content_ar || editing}
+          title={!local.content_ar ? t("ling.validate.noar") : undefined}>{t("ling.validate")}</Button>
+        {!local.content_ar && <span className="text-sm text-ink-muted">{t("ling.validate.noar")}</span>}
         {editing ? (
           <>
             <Button variant={lead ? "primary" : "secondary"} onClick={save} disabled={busy !== null}>{busy === "save" ? t("ling.saving") : t("ling.save")}</Button>

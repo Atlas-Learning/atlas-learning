@@ -51,6 +51,7 @@ def audit_entries(s: Session, org: Organization, *, limit: int = 100,
     if action:
         stmt = stmt.where(AuditLog.action == action)
     rows = s.execute(stmt.order_by(AuditLog.created_at.desc()).limit(limit)).scalars().all()
+    names = {sc.id: sc.name for sc in s.execute(select(School).where(School.organization_id == org.id)).scalars()}
     return [{
         "id": str(r.id), "action": r.action,
         "user_id": str(r.user_id) if r.user_id else None,
@@ -58,6 +59,9 @@ def audit_entries(s: Session, org: Organization, *, limit: int = 100,
         "resource_type": r.resource_type,
         "resource_id": str(r.resource_id) if r.resource_id else None,
         "created_at": r.created_at.isoformat() if r.created_at else None,
+        # retours test 4 : quel réglage, pour quelle école (noms de champs seulement, aucune valeur)
+        "school_name": names.get(r.school_id),
+        "fields": sorted((r.details or {}).keys()) if r.action == "school.settings" and isinstance(r.details, dict) else None,
     } for r in rows]
 
 

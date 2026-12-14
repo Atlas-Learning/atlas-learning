@@ -48,7 +48,19 @@ export function shellKind(me: Me): "top" | "side" {
 function currentClassId(me: Me, pathname: string): string | null {
   const m = pathname.match(/^\/teacher\/([0-9a-f-]{36})/);
   if (m && me.classrooms.some((c) => c.id === m[1])) return m[1];
+  // retours test 4 : hors d'une page de classe, la dernière classe ouverte (pas la première de la liste)
+  if (typeof window !== "undefined") {
+    const last = window.sessionStorage.getItem("atlas.lastClass");
+    if (last && me.classrooms.some((c) => c.id === last)) return last;
+  }
   return me.classrooms[0]?.id ?? null;
+}
+
+/** Matière de la dernière classe ouverte (formulaires sans classe : exercice, import, assistant). */
+export function lastClassSubject(me: Me | null): string | null {
+  if (!me || typeof window === "undefined") return null;
+  const last = window.sessionStorage.getItem("atlas.lastClass");
+  return me.classrooms.find((c) => c.id === last)?.subject ?? null;
 }
 
 function topNav(me: Me, pathname: string): NavItem[] {
@@ -267,6 +279,12 @@ export function useSignOut() {
   const router = useRouter();
   return () => {
     clearToken();
+    // retours test 4 : la pause est rangée par élève (rien ne passe au suivant sur une tablette
+    // partagée) ; on retire seulement l'ancienne clé commune et le bandeau en attente
+    try {
+      window.localStorage.removeItem("atlas.session.paused");
+      window.sessionStorage.removeItem("atlas.flash");
+    } catch { /* stockage indisponible */ }
     router.replace("/login");
   };
 }
@@ -381,7 +399,8 @@ function AccountMenu({ me, confirmSignOut = false }: { me: Me; confirmSignOut?: 
   const [open, setOpen] = useState(false);
   const signOut = async () => {
     setOpen(false); // retours test 3 : le menu ne reste pas ouvert derrière la confirmation
-    if (confirmSignOut && !(await confirm({ body: t("shell.signout.confirm") }))) return;
+    const inSession = typeof document !== "undefined" && !!document.querySelector("[data-in-session]");
+    if (confirmSignOut && !(await confirm({ body: t(inSession ? "shell.signout.confirm" : "shell.signout.plain") }))) return;
     rawSignOut();
   };
   const ref = useRef<HTMLDivElement>(null);
@@ -403,7 +422,7 @@ function AccountMenu({ me, confirmSignOut = false }: { me: Me; confirmSignOut?: 
           {me.display_name && <p className="truncate px-3 pt-2 text-[15px] font-semibold text-ink">{me.display_name}</p>}
           {me.email && <p className="px-3 py-2 text-[13px] text-ink-muted [overflow-wrap:anywhere]">{me.email}</p>}
           <div className="mx-1 my-1.5 h-px bg-line" />
-          <button type="button" role="menuitem" onClick={toggle} className={MENU_ITEM}>
+          <button type="button" role="menuitem" onClick={() => { setOpen(false); toggle(); }} className={MENU_ITEM}>
             <Icon name="language" size={20} />
             <span className="flex-1">
               <span className="font-medium" lang={lang === "en" ? "ar" : "en"}>{lang === "en" ? "العربية" : "English"}</span><br />
@@ -530,7 +549,8 @@ function Sidebar({ me }: { me: Me }) {
   const panel = (
     <>
       <div className="px-3 pb-2 pt-1"><Brand /></div>
-      <nav aria-label={t("shell.nav")} className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto">
+      {/* retours test 4 : la liste défile ; la barre de défilement reste visible pour le signaler */}
+      <nav aria-label={t("shell.nav")} className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto [scrollbar-gutter:stable] [scrollbar-width:thin]">
         {sections.map((sec, i) => (
           <div key={i} className="flex flex-col gap-0.5">
             {label(sec.label) && <p className="mx-3 mb-1 mt-3.5 text-xs font-semibold uppercase tracking-[0.04em] text-ink-muted">{label(sec.label)}</p>}
@@ -538,7 +558,7 @@ function Sidebar({ me }: { me: Me }) {
           </div>
         ))}
       </nav>
-      <div className="mt-4 flex flex-col gap-0.5 border-t border-line pt-4">
+      <div className="mt-2 flex flex-col gap-0.5 border-t border-line pt-2 shadow-[0_-10px_12px_-12px_rgba(27,26,23,0.35)]">
         {me.email && <p className="px-3 py-2 text-[13px] text-ink-muted [overflow-wrap:anywhere]">{me.email}</p>}
         <LangSwitch icon className={cx(FOOT, "font-normal")} />
         {demo && (

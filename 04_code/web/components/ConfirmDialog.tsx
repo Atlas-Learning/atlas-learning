@@ -40,10 +40,10 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
             <h2 id="confirm-title" className="font-display text-[22px] font-bold leading-7 text-ink">{pending.title ?? t("confirm.title")}</h2>
             <p id="confirm-body" className="text-sand-700">{pending.body}</p>
             <div className="flex flex-wrap justify-end gap-3 pt-2.5">
-              {pending.safeDefault ? (
+              {pending.safeDefault || pending.danger ? (
                 <>
-                  <Button variant="secondary" data-confirm="ok" onClick={() => done(true)}>{pending.confirmLabel ?? t("confirm.ok")}</Button>
-                  <Button ref={okRef} onClick={() => done(false)}>{pending.cancelLabel ?? t("common.cancel")}</Button>
+                  <Button variant={pending.danger ? "danger-text" : "secondary"} data-confirm="ok" onClick={() => done(true)}>{pending.confirmLabel ?? t("confirm.ok")}</Button>
+                  <Button ref={okRef} onClick={() => done(false)}>{pending.cancelLabel ?? (pending.danger ? t("dialog.keep") : t("common.cancel"))}</Button>
                 </>
               ) : (
                 <>

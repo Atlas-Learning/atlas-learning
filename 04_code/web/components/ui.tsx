@@ -3,7 +3,7 @@
 import { ButtonHTMLAttributes, ReactNode, RefObject, useEffect, forwardRef } from "react";
 import Link from "next/link";
 import { useLang } from "@/components/LanguageProvider";
-import { fill } from "@/lib/i18n";
+import { fill, translate } from "@/lib/i18n";
 import { Dalil, type DalilPose } from "@/components/ds/Dalil";
 
 export function cx(...parts: (string | false | null | undefined)[]) {
@@ -145,14 +145,27 @@ export function EmptyState({ title, body, icon, art, action, className }: {
  * faire. Une action pleine (réessayer), un retour à l'accueil du compte. */
 export function ErrorPanel({ detail }: { detail: string }) {
   const { t } = useLang();
+  // retours test 4 : un refus ou une page introuvable n'invite pas à « réessayer » ; la phrase suit
+  // la langue choisie même si l'erreur est arrivée dans l'autre langue
+  const key = (["error.forbidden", "error.notfound", "error.signin", "error.conflict", "error.server"] as const)
+    .find((k) => detail === translate(k, "en") || detail === translate(k, "ar"));
+  const noRetry = key === "error.forbidden" || key === "error.notfound" || key === "error.signin";
+  const title = key === "error.notfound" ? t("error.notfound.title") : key === "error.forbidden" ? t("error.forbidden.title") : t("error.title");
   return (
     <div className="mx-auto mt-10 flex max-w-lg flex-col items-center gap-2.5 rounded-3xl border border-line bg-surface px-6 py-7 text-center" role="alert">
-      <KitArtImage art="error" />
-      <h2 className="font-display text-xl font-bold text-ink">{t("error.title")}</h2>
-      <p className="text-ink-muted">{detail}</p>
+      {/* retours test 5 : une page introuvable dans l'app reprend l'image de la page 404 */}
+      <KitArtImage art={key === "error.notfound" ? "notFound" : "error"} />
+      <h2 className="font-display text-xl font-bold text-ink">{title}</h2>
+      <p className="text-ink-muted" dir="auto">{key ? t(key) : detail}</p>
       <div className="mt-1.5 flex flex-wrap items-center justify-center gap-3">
-        <Button onClick={() => window.location.reload()}>{t("error.retry")}</Button>
-        <Link href="/" className={buttonClass("text")}>{t("error.home")}</Link>
+        {noRetry ? (
+          <Link href={key === "error.signin" ? "/login" : "/"} className={buttonClass("primary")}>{t(key === "error.signin" ? "nav.signin" : "error.home")}</Link>
+        ) : (
+          <>
+            <Button onClick={() => window.location.reload()}>{t("error.retry")}</Button>
+            <Link href="/" className={buttonClass("text")}>{t("error.home")}</Link>
+          </>
+        )}
       </div>
     </div>
   );
@@ -347,11 +360,14 @@ export function Tabs<K extends string>({
 /** Cinq éléments, puis « Show all N ». */
 export function ShowAll({
   total,
+  of,
   expanded,
   onToggle,
   className,
 }: {
   total: number;
+  /** retours test 4 : vrai total quand la liste chargée n'en montre qu'une partie */
+  of?: number;
   expanded: boolean;
   onToggle: () => void;
   className?: string;
@@ -359,7 +375,7 @@ export function ShowAll({
   const { t } = useLang();
   return (
     <Button variant="text" onClick={onToggle} className={className}>
-      {expanded ? t("common.showLess") : fill(t("common.showAll"), { n: total })}
+      {expanded ? t("common.showLess") : of && of > total ? fill(t("common.showLatest"), { n: total, m: of }) : fill(t("common.showAll"), { n: total })}
     </Button>
   );
 }
@@ -410,7 +426,7 @@ export function StatRow({ items }: { items: { value: ReactNode; label: ReactNode
   return (
     <div className="mb-5 flex flex-wrap gap-4">
       {items.map((it, i) => (
-        <div key={i} className="flex-[1_1_200px] rounded-3xl border border-line bg-surface px-5 py-[18px]">
+        <div key={i} className="flex-[1_1_150px] min-w-0 rounded-3xl border border-line bg-surface px-5 py-[18px]">
           <p className="font-display text-[34px] font-bold leading-10 text-ink tabular-nums">{it.value}</p>
           <p className="font-semibold text-ink">{it.label}</p>
           {it.sub && <p className="text-sm text-ink-muted">{it.sub}</p>}

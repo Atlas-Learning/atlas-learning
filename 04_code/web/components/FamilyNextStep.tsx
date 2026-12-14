@@ -57,7 +57,7 @@ export function FamilyNextStep({ data }: { data: FamilySummary }) {
   return (
     <div className="flex flex-col gap-3">
       <section className={`${CARD} flex items-center gap-3`}>
-        <TileMark kind={unlocked.length > 0 || data.term_unlocked > 0 ? "mastered" : "unmeasured"} size={56} />
+        <TileMark kind={unlocked.length > 0 ? "mastered" : "unmeasured"} size={56} />
         <div className="min-w-0">
           <p className={EYEBROW}>{t("family.unlocked")}</p>
           {unlocked.length === 0 ? (
@@ -99,7 +99,7 @@ export function FamilyNextStep({ data }: { data: FamilySummary }) {
                 {exampleOptions.length > 0 && (
                   <ul className="mt-2 flex flex-wrap gap-2">
                     {exampleOptions.map((o) => (
-                      <li key={o} className="rounded-xl border border-line bg-surface px-3 py-1.5 text-[15px] text-ink"><MathText text={o} /></li>
+                      <li key={o} className="flex min-h-[44px] items-center rounded-xl border border-line bg-surface px-3.5 text-base text-ink"><MathText text={o} /></li>
                     ))}
                   </ul>
                 )}

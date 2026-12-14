@@ -15,7 +15,8 @@ export function CurriculumMark({ mark, className }: { mark?: Mark | null; classN
   const where = mark.term ? `${gradeLabel(t, mark.grade)} · ${fill(t("mark.term"), { t: mark.term })}` : gradeLabel(t, mark.grade);
   return (
     <span className={cx("flex flex-wrap items-center gap-2 text-[13px] font-normal text-ink-muted", className)} title={t("mark.help")}>
-      <span>{t(`mark.country.${mark.country}` as DictKey)} · {where}</span>
+      {/* retours test 4 : c'est l'année où le programme enseigne la notion, pas le niveau Atlas */}
+      <span>{fill(t("mark.taught"), { c: t(`mark.country.${mark.country}` as DictKey), w: where })}</span>
       {/* texte en encre sur pastel (charte : jamais de texte coloré sur un fond de la même teinte) */}
       {mark.this_term && <span className="rounded-full bg-action-tint px-2 py-0.5 font-medium text-ink">{t("mark.this_term")}</span>}
     </span>

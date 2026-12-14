@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AppShell, useMe } from "@/components/AppShell";
+import { AppShell, lastClassSubject, useMe } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
 import { BackLink } from "@/components/BackLink";
 import { Button, KitArtImage, PageHeader, StatusPill, buttonClass, cx, type StatusTone } from "@/components/ui";
@@ -50,7 +50,16 @@ function Imports() {
   const [over, setOver] = useState(false);   // habillage : un fichier survole la zone de dépôt
 
   useEffect(() => { if (!schoolId && schools[0]) setSchoolId(schools[0].id); }, [schools, schoolId]);
-  useEffect(() => { if (!subjects.includes(subject)) setSubject(subjects[0]); }, [subjects, subject]);
+  // retours test 4 : la matière de la dernière classe ouverte, pas la première par ordre alphabétique
+  const subjectInit = useRef(false);
+  useEffect(() => {
+    if (!me) return;
+    const last = lastClassSubject(me);
+    if (!subjectInit.current && last && subjects.includes(last)) { subjectInit.current = true; setSubject(last); return; }
+    // retours test 5 (V24) : forme fonctionnelle — en développement l'effet tourne deux fois et
+    // la valeur lue ici pouvait être l'ancienne, ce qui remettait la première matière (Arabic)
+    setSubject((cur) => (subjects.includes(cur) ? cur : subjects[0]));
+  }, [subjects, me]);
   useEffect(() => {
     api.subjectNames().then((r) => setNames(Object.fromEntries(r.subjects.map((x) => [x.code, { en: x.name_en, ar: x.name_ar }])))).catch(() => undefined);
     api.docImports().then((r) => setHistory(r.imports)).catch(() => setHistory([]));

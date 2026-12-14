@@ -72,7 +72,9 @@ function SuperView() {
       {/* 1 · Matière */}
       <Step n={1} title={t("super.step.subject")} className="-mt-5">
         <Pills label={t("super.step.subject")} active={subject} className="!mb-0" onChange={(c) => go({ subject: c, school: null })}
-          items={subjects.map((s) => ({
+          // retours test 5 : maths d'abord, puis ordre alphabétique du nom (pas du code)
+          items={[...subjects].sort((a, b) => (a.code === "MATH" ? -1 : b.code === "MATH" ? 1
+            : (lang === "ar" ? a.name_ar : a.name_en).localeCompare(lang === "ar" ? b.name_ar : b.name_en))).map((s) => ({
             key: s.code, lead: <SubjectBadge code={s.code} />,
             label: <>{lang === "ar" ? s.name_ar : s.name_en}<span className="text-sm font-normal tabular-nums text-ink-muted">{fill(t("super.skills"), { n: s.n_skills })}</span></>,
           }))} />

@@ -120,6 +120,9 @@ def ar_mcq_structure_ok(content_en: dict, content_ar: Optional[dict]) -> bool:
 # fraction, opérateurs — convention E7) ne contient AUCUNE lettre : zéro faux
 # positif sur « 1/2 + 3/4 = ؟ ». Une lettre isolée (variable « x ») est tolérée.
 _LATIN_TOKEN = re.compile(r"[A-Za-z]{2,}")
+# Fonctions et unités écrites en latin aussi dans les manuels arabes du Golfe
+MATH_NOTATION = frozenset({"sin", "cos", "tan", "cot", "sec", "csc", "log", "ln", "exp", "lim", "max", "min",
+                           "mod", "gcd", "lcm", "pH", "kg", "km", "cm", "mm", "mL", "Hz", "kJ", "kW", "kPa", "mol"})
 
 
 def ar_latin_tokens(text: Optional[str]) -> List[str]:
@@ -131,6 +134,9 @@ def ar_latin_tokens(text: Optional[str]) -> List[str]:
     """
     seen: List[str] = []
     for tok in _LATIN_TOKEN.findall(text or ""):
+        # retours test 4 : notations mathématiques et scientifiques usuelles, pas des mots oubliés
+        if tok in MATH_NOTATION:
+            continue
         if tok not in seen:
             seen.append(tok)
     return seen

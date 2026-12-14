@@ -102,7 +102,7 @@ Classes de `matieres@` : KG2 Arts · 2A English · 4B Islamic Education (**aucun
 |---|---|---|---|
 | Connexion | `/login` | tous | — |
 | Accueil | `/` | tous (redirige selon le rôle) | — |
-| Cette semaine | `/teacher/<classe>/week` | enseignant de la classe, super admin | autre enseignant, élève, parent, IT |
+| Cette semaine | `/teacher/<classe>/week` | enseignant de la classe, super admin ; coordinateur et direction en lecture seule | autre enseignant, élève, parent, IT |
 | Ma classe | `/teacher/<classe>` | enseignant ; coordinateur et direction en lecture seule ; super admin | autre école, élève, parent |
 | Groupe et leçon | `/teacher/<classe>/actions/<action>` | enseignant, super admin | autres |
 | Carte de preuve | `…/actions/<action>/proof` | enseignant, coordinateur, direction | autre école |

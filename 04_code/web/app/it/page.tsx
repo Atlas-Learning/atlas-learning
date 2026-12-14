@@ -31,7 +31,7 @@ function SetupView() {
     <div>
       <PageHeader
         guide="tools"
-        eyebrow={`${org ? `${org} · ` : ""}${t("it5.setup")}`}
+        eyebrow={`${org ? `${org} · ` : ""}${t("it.area")}`}
         title={blocked ? t("sch.it.setup.blocked") : fill(t("it5.setup.title"), { n: st.nDone })}
         subtitle={t("it5.setup.sub")}
       />

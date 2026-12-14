@@ -25,7 +25,7 @@ export default function ClassesPage({ params }: { params: { schoolId: string } }
 }
 
 const STATUS_TONE: Record<ClassUsageStatus, StatusTone> = {
-  active_month: "teal",
+  active_month: "navy",
   active_quarter: "navy",
   inactive: "neutral",
   teacher_invited: "navy",
@@ -71,7 +71,7 @@ function Classes({ schoolId }: { schoolId: string }) {
 
   return (
     <div>
-      <PageHeader
+      <PageHeader guide="report"
         eyebrow={[school, t("usage.eyebrow")].filter(Boolean).join(" · ")}
         title={t("usage.title")}
         actions={(
@@ -107,7 +107,24 @@ function Classes({ schoolId }: { schoolId: string }) {
         <EmptyState className="mb-5" art="noStudents" title={t("sch.classes.empty.title")} body={t("sch.classes.empty.body")} />
       ) : (
         <Section className="mb-5" label={t("usage.classes")}>
-          <DataTable min={620}>
+          {/* retours test 4 : sur téléphone, une carte par classe (pas de défilement de côté) */}
+          <ul className="sm:hidden">
+            {data.classes.map((c) => (
+              <li key={c.classroom_id} className="flex flex-col gap-1 border-t border-line py-3 first:border-0">
+                <span className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-semibold">
+                    {canOpenClass ? <Link href={`/teacher/${c.classroom_id}/week`} className="text-action hover:underline">{c.name}</Link> : c.name}
+                  </span>
+                  <StatusPill tone={STATUS_TONE[c.status]}>{t(`usage.status.${c.status}` as const)}</StatusPill>
+                </span>
+                <span className="text-sm text-ink-muted">
+                  {[c.grade != null ? gradeLabel(t, c.grade) : null, fill(t("common.n_students"), { n: c.n_students }),
+                    c.last_checkin_at ? formatDate(c.last_checkin_at, lang) : t("usage.none"), t(`usage.roster.${c.roster}` as const)].filter(Boolean).join(" · ")}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <DataTable min={620} className="hidden sm:block">
             <thead>
               <tr>
                 <Th>{t("usage.col.class")}</Th>

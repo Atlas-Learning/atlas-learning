@@ -66,7 +66,9 @@ function Banks() {
       <PageHeader eyebrow={t("banks.eyebrow")} title={t("banks.title")} subtitle={t("banks.sub")} />
       {banks.length > 1 && (
         <Pills label={t("banks.title")} active={code} onChange={setCode}
-          items={banks.map((b) => ({ key: b.code, label: lang === "ar" ? b.name_ar : b.name_en, lead: <SubjectBadge code={b.code} /> }))} />
+          // retours test 5 : maths d'abord, puis l'ordre alphabétique du nom, comme partout ailleurs
+          items={[...banks].sort((a, b) => (a.code === "MATH" ? -1 : b.code === "MATH" ? 1
+            : (lang === "ar" ? a.name_ar : a.name_en).localeCompare(lang === "ar" ? b.name_ar : b.name_en))).map((b) => ({ key: b.code, label: lang === "ar" ? b.name_ar : b.name_en, lead: <SubjectBadge code={b.code} /> }))} />
       )}
       {error && <Notice tone="error" className="mb-5">{error}</Notice>}
       {notice && <Notice tone="ok" className="mb-5">{notice}</Notice>}

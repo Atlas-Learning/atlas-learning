@@ -331,3 +331,22 @@ def test_week_start_is_iso_monday():
     assert plan_service.week_start_of(date(2026, 11, 5)) == date(2026, 11, 2)     # jeudi → lundi
     assert plan_service.week_start_of(date(2026, 11, 2)) == date(2026, 11, 2)
     assert plan_service.week_start_of(date(2026, 11, 8)) == date(2026, 11, 2)     # dimanche → lundi précédent
+
+
+def test_prerequisite_action_comes_first():
+    """Retours test 4 : la marche manquante passe avant l'action qui en dépend."""
+    from src.restitution.plan import _prereqs_first, ActionDraft
+    big = ActionDraft(0, "B", "B", [], "measured", "", "")
+    small = ActionDraft(0, "A", "A", [], "measured", "", "")
+    other = ActionDraft(0, "C", "C", [], "measured", "", "")
+    out = _prereqs_first([big, other, small], {"B": ["A"]})
+    assert [d.root_cause for d in out] == ["A", "B", "C"]
+
+
+def test_tie_keeps_the_most_upstream_root():
+    """Retours test 5 (V27) : à taille égale, la racine la plus en amont du graphe passe d'abord
+    (« Understand a unit fraction » ne sort plus du plan au profit d'un code alphabétiquement premier)."""
+    hard = {f"R{i}": ["M"] for i in range(5)}                       # R0…R4 dépendent de M ; R5 de rien
+    many = {f"s{i}": {"M": ab(1800), f"R{i}": ab(1100)} for i in range(6)}
+    actions = build_plan(many, hard, [f"R{i}" for i in range(6)], {}, {})
+    assert [a.root_cause for a in actions] == ["R5", "R0", "R1", "R2"]

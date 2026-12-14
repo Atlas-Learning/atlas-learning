@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AppShell, useMe } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
-import { SubjectTabs } from "@/components/SubjectTabs";
+import { SubjectTabs, subjectName } from "@/components/SubjectTabs";
 import { EmptyState, ErrorPanel, Legend, Loading, PageHeader, SHOW_FIRST, ShowAll, StatRow } from "@/components/ui";
 import { DataTable, EstimatedNote, RowTh, Section, ShareBar, Td, Th } from "@/components/school/kit";
 import { api } from "@/lib/api";
@@ -68,8 +68,9 @@ function Dashboard({ schoolId }: { schoolId: string }) {
       <SubjectTabs subjects={data.subjects} value={subject} onChange={(c) => { setData(null); setSubject(c); }} />
       <StatRow
         items={[
-          { value: data.n_students, label: t("school.kpi.students") },
-          { value: data.classes.length, label: t("school.kpi.classes") },
+          // retours test 4 : les chiffres sont ceux de la matière choisie (et non de toute l'école)
+          { value: data.n_students, label: fill(t("school.kpi.students.in"), { s: subjectName(data.subjects, subject, lang) }) },
+          { value: data.classes.length, label: fill(t("school.kpi.classes.in"), { s: subjectName(data.subjects, subject, lang) }) },
           { value: comps.length, label: t("school.kpi.skills") },
           { value: avg == null ? "—" : `${Math.round(avg * 100)}%`, label: t("school.kpi.mastery2") },
         ]}

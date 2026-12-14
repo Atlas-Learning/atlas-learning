@@ -63,11 +63,16 @@ export function SupportRequests({ schoolId, kinds, initialKind, title }: {
                 <p className="text-ink" dir="auto">{r.message}</p>
                 <p className="text-sm text-ink-muted">
                   {fill(t("support.on"), { d: formatDate(r.created_at, lang), who: r.created_by ?? "" })}
-                  {r.resolution_note && ` · ${r.resolution_note}`}
                 </p>
+                {/* retours test 4 : la réponse d'Atlas est mise en avant, pas noyée dans la ligne grise */}
+                {r.resolution_note && (
+                  <p className="mt-2 rounded-2xl bg-action-tint px-3.5 py-2.5 text-ink" dir="auto">
+                    <span className="font-semibold">{t("support.reply.from")}</span> {r.resolution_note}
+                  </p>
+                )}
               </div>
               {/* Demande traitée (etats.md, 32) : la pastille porte la date de la réponse. */}
-              <StatusPill tone={r.status === "done" ? "teal" : "navy"} className="!whitespace-normal py-1">
+              <StatusPill tone={r.status === "done" ? "navy" : "neutral"} className="!whitespace-normal py-1">
                 {t(r.status === "done" ? "support.status.done" : "support.status.open")}
                 {r.status === "done" && r.resolved_at ? ` · ${formatDate(r.resolved_at, lang)}` : ""}
               </StatusPill>

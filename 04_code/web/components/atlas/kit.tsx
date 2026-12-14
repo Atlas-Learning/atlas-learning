@@ -187,8 +187,18 @@ export function Dialog({ title, body, children, onClose, confirmLabel, onConfirm
         {children}
         {error && <Inline tone="error">{error}</Inline>}
         <div className="flex flex-wrap justify-end gap-3 pt-2">
-          <Button variant="secondary" onClick={onClose} disabled={busy}>{t("common.cancel")}</Button>
-          <Button type="submit" variant={danger ? "danger" : "primary"} disabled={busy || confirmDisabled}>{confirmLabel}</Button>
+          {/* retours test 4 : pour une action irréversible, l'option sans risque est le bouton principal */}
+          {danger ? (
+            <>
+              <Button type="submit" variant="danger-text" data-confirm="ok" disabled={busy || confirmDisabled}>{confirmLabel}</Button>
+              <Button type="button" onClick={onClose} disabled={busy}>{t("dialog.keep")}</Button>
+            </>
+          ) : (
+            <>
+              <Button variant="secondary" onClick={onClose} disabled={busy}>{t("common.cancel")}</Button>
+              <Button type="submit" variant="primary" data-confirm="ok" disabled={busy || confirmDisabled}>{confirmLabel}</Button>
+            </>
+          )}
         </div>
       </form>
     </div>

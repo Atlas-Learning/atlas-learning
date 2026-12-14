@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { AppShell, useMe } from "@/components/AppShell";
+import { AppShell, lastClassSubject, useMe } from "@/components/AppShell";
+import { SubjectTabs } from "@/components/SubjectTabs";
 import { useLang } from "@/components/LanguageProvider";
 
 import { EmptyState, ErrorPanel, Loading, PageHeader, buttonClass } from "@/components/ui";
@@ -39,6 +40,20 @@ function Library() {
   useEffect(() => {
     load();
   }, []);
+  // retours test 5 (V24) : la bibliothèque couvre toutes les matières de l'école ; un onglet par
+  // matière, celle de la dernière classe ouverte d'abord (un exercice de maths n'apparaît plus en 11A)
+  const [names, setNames] = useState<Record<string, { en: string; ar: string }>>({});
+  useEffect(() => {
+    api.subjectNames().then((r) => setNames(Object.fromEntries(r.subjects.map((x) => [x.code, { en: x.name_en, ar: x.name_ar }])))).catch(() => undefined);
+  }, []);
+  const subjectOf = (it: SchoolItem) => (it.competency as { subject?: string } | null)?.subject ?? "MATH";
+  const subjects = useMemo(() => {
+    const set = new Set<string>((items ?? []).map(subjectOf));
+    return Array.from(set).sort((a, b) => (a === "MATH" ? -1 : b === "MATH" ? 1 : (names[a]?.en ?? a).localeCompare(names[b]?.en ?? b)));
+  }, [items, names]);
+  const [subject, setSubject] = useState<string | null>(null);
+  const current = subject && subjects.includes(subject) ? subject
+    : (() => { const last = lastClassSubject(me); return last && subjects.includes(last) ? last : subjects[0] ?? "MATH"; })();
 
   if (error) return <ErrorPanel detail={error} />;
   if (!items) return <Loading label={t("common.loading")} />;
@@ -62,11 +77,13 @@ function Library() {
       {nSuspect > 0 && (
         <Banner tone="amber" className="mb-5">{fill(t("suspect.banner"), { n: nSuspect })}</Banner>
       )}
+      <SubjectTabs className="mb-5" value={current} onChange={setSubject}
+        subjects={subjects.map((c) => ({ code: c, name_en: names[c]?.en ?? c, name_ar: names[c]?.ar ?? c }))} />
       {items.length === 0 ? (
         <EmptyState art="noExercise" title={t("library.title")} body={t("library.empty")} />
       ) : (
         <ul className="grid items-stretch gap-4 md:grid-cols-2">
-          {items.map((it) => <SchoolItemRow key={it.id} it={it} onRemoved={load} onChanged={load} />)}
+          {items.filter((it) => subjects.length < 2 || subjectOf(it) === current).map((it) => <SchoolItemRow key={it.id} it={it} onRemoved={load} onChanged={load} />)}
         </ul>
       )}
     </div>

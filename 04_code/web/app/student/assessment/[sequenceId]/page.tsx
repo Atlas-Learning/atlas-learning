@@ -92,7 +92,8 @@ function Run() {
       // Chaque réponse est enregistrée à l'envoi : quitter ramène à l'accueil, où l'évaluation se reprend.
       leading={<RoundAction label={t("seq.student.back")} href="/student" />}
       context={q.title}
-      note={t("stu.seq.note")}
+      // retours test 4 : une question sans arabe le dit, au lieu de passer à l'anglais en silence
+      note={lang === "ar" && q.language !== "ar" ? `${t("stu.q.noarabic")} ${t("stu.seq.note")}` : t("stu.seq.note")}
       action={saved ? (
         <Button className={cx(BIG, "sm:min-w-[180px]")} onClick={goNext}>{pending && !pending.done ? t("session.next") : t("seq.student.done.title")}</Button>
       ) : (

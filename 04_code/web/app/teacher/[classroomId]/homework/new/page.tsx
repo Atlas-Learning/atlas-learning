@@ -1,8 +1,9 @@
 "use client";
 
+import { flash } from "@/components/Flash";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { AppShell } from "@/components/AppShell";
+import { AppShell, useMe } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
 import Link from "next/link";
 import { Icon } from "@/components/ds/Icon";
@@ -52,6 +53,10 @@ function NewHomework({ classroomId }: { classroomId: string }) {
   const [error, setError] = useState<string | null>(null);
   // Habillage : la liste complète des compétences se replie quand la compétence vient d'un groupe.
   const [pickerOpen, setPickerOpen] = useState(true);
+  // retours test 4 : le niveau de la classe d'abord ; les niveaux précédents (révision) repliés
+  const me = useMe();
+  const classGrade = me?.classrooms.find((c) => c.id === classroomId)?.grade ?? null;
+  const [earlierOpen, setEarlierOpen] = useState(false);
 
   useEffect(() => {
     api.competencies({ classroomId }).then((r) => setNodes(r.nodes)).catch((e) => setError(e.message));
@@ -64,6 +69,15 @@ function NewHomework({ classroomId }: { classroomId: string }) {
     if (c) {
       const n = nodes.find((x) => x.id === c || x.code === c);
       if (n) { setSkills(new Set([n.id])); setPickerOpen(false); }
+      else {
+        // retours test 4 : la compétence d'un exercice peut être hors du niveau de la classe ;
+        // elle arrive cochée quand même (l'enseignant l'a choisie)
+        api.competencies({ classroomId, all: true }).then((r) => {
+          const m = r.nodes.find((x) => x.id === c || x.code === c);
+          // retours test 5 (V1) : l'effet peut tourner deux fois ; on n'ajoute pas la compétence en double
+          if (m) { setNodes((cur) => (cur ?? []).some((x) => x.id === m.id) ? cur : [...(cur ?? []), m]); setSkills(new Set([m.id])); setPickerOpen(false); }
+        }).catch(() => undefined);
+      }
     }
     const st = search.get("students");
     if (st) { setPicked(new Set(st.split(",").filter(Boolean))); setWho("some"); }
@@ -72,6 +86,7 @@ function NewHomework({ classroomId }: { classroomId: string }) {
   const byDomain = useMemo(() => {
     const groups = new Map<string, GraphNode[]>();
     for (const n of nodes ?? []) {
+      if (classGrade !== null && n.grade !== classGrade && !skills.has(n.id)) continue;
       const d = domainFor(n as GraphNode & { domain?: string | null });
       groups.set(d, [...(groups.get(d) ?? []), n]);
     }
@@ -79,7 +94,10 @@ function NewHomework({ classroomId }: { classroomId: string }) {
     const order = [...(DOMAIN_ORDER as readonly string[]).filter((d) => groups.has(d)),
       ...Array.from(groups.keys()).filter((d) => d.startsWith("bank:"))];
     return order.map((d) => ({ d, items: (groups.get(d) ?? []).sort((a, b) => a.grade - b.grade) }));
-  }, [nodes]);
+  }, [nodes, classGrade, skills]);
+  const earlier = useMemo(() => (classGrade === null ? [] : (nodes ?? [])
+    .filter((n) => n.grade < classGrade && !skills.has(n.id))
+    .sort((a, b) => b.grade - a.grade || a.label_en.localeCompare(b.label_en))), [nodes, classGrade, skills]);
 
   if (error && (!nodes || !students)) return <ErrorPanel detail={error} />;
   if (!nodes || !students) return <Loading label={t("common.loading")} />;
@@ -93,17 +111,22 @@ function NewHomework({ classroomId }: { classroomId: string }) {
         competency_ids: Array.from(skills), n_questions: count, due_on: due,
         student_ids: who === "some" ? Array.from(picked) : null, note: note || null,
       });
-      router.push(`/teacher/${classroomId}/homework/${hw.id}?done=hw_created`);
+      flash("hw_created");
+      router.push(`/teacher/${classroomId}/homework/${hw.id}`);
     } catch (err) {
       setError(err instanceof ApiError ? err.detail : (err as Error).message);
       setBusy(false);
     }
   }
-  const ready = skills.size > 0 && (who === "class" || picked.size > 0) && !!due;
+  // retours test 4 : un bouton grisé dit ce qui manque ; l'échéance passée se signale dans la page
+  const pastDue = !!due && due < inDays(0);
+  const missing = skills.size === 0 ? t("hw.missing.skill") : who === "some" && picked.size === 0 ? t("hw.missing.students")
+    : !due ? t("hw.missing.due") : pastDue ? t("hw.missing.past") : null;
+  const ready = !missing;
   const pill = pillClass;
 
   return (
-    <form onSubmit={submit}>
+    <form onSubmit={submit} noValidate>
       <FormColumn>
         <BackLink href={`/teacher/${classroomId}/homework`}>{t("hw.title")}</BackLink>
         <PageHeader title={t("hw.set")} subtitle={t("hw.set.sub")} />
@@ -132,7 +155,7 @@ function NewHomework({ classroomId }: { classroomId: string }) {
               {pickerOpen ? t("tt.skills.hide") : t("tt.skills.add")}
             </button>
             {pickerOpen && (
-            <div className="flex max-h-[380px] flex-col gap-4 overflow-y-auto rounded-2xl border border-line bg-ground p-3.5">
+            <div className="relative flex max-h-[380px] flex-col gap-4 overflow-y-auto rounded-2xl border border-line bg-ground p-3.5">
               {byDomain.map(({ d, items }) => (
                 <fieldset key={d}>
                   <legend className="mb-2 text-sm text-ink-muted">{domainLabel(t, d, (k) => k in DICT)}</legend>
@@ -147,6 +170,25 @@ function NewHomework({ classroomId }: { classroomId: string }) {
                   </div>
                 </fieldset>
               ))}
+              {earlier.length > 0 && (
+                <div>
+                  <button type="button" aria-expanded={earlierOpen} onClick={() => setEarlierOpen((o) => !o)} className={cx(linkClass, "text-sm")}>
+                    <Icon name={earlierOpen ? "chevron-down" : "plus"} size={14} />
+                    {fill(t("hw.skills.earlier"), { n: earlier.length })}
+                  </button>
+                  {earlierOpen && (
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {earlier.map((n) => (
+                        <label key={n.id} className={cx(pill(false), "py-1.5")}>
+                          <input type="checkbox" className="sr-only" value={n.id} aria-label={lang === "ar" ? n.label_ar : n.label_en} checked={skills.has(n.id)} onChange={() => setSkills((s) => toggle(s, n.id))} />
+                          {lang === "ar" ? n.label_ar : n.label_en}
+                          <span className="ms-2 whitespace-nowrap text-sm font-normal text-ink-muted">{gradeLabel(t, n.grade)}</span>
+                        </label>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
             )}
           </div>
@@ -162,7 +204,7 @@ function NewHomework({ classroomId }: { classroomId: string }) {
               <p className="text-sm text-ink-muted">{fill(t("hw.count.help"), { m: Math.round(count * 1.2) })}</p>
             </div>
             <Field label={t("hw.due.label")} className="flex-[1_1_200px]">
-              <input type="date" required value={due} min={inDays(0)} onChange={(e) => setDue(e.target.value)} className={inputClass} />
+              <input type="date" aria-label={t("hw.due.label")} value={due} min={inDays(0)} onChange={(e) => setDue(e.target.value)} className={inputClass} />
             </Field>
           </div>
 
@@ -187,10 +229,11 @@ function NewHomework({ classroomId }: { classroomId: string }) {
           <Field label={t("hw.note")}>
             <input value={note} maxLength={280} onChange={(e) => setNote(e.target.value)} dir="auto" placeholder={t("hw.note.ph")} className={inputClass} />
           </Field>
+          {pastDue && <FormError>{t("hw.missing.past")}</FormError>}
           {error && <FormError>{error}</FormError>}
         </Panel>
 
-        <StickyBar note={t("hw.counts.note")}>
+        <StickyBar note={missing ?? t("hw.counts.note")}>
           <Link href={`/teacher/${classroomId}/homework`} className={buttonClass("secondary")}>{t("common.cancel")}</Link>
           <Button type="submit" disabled={!ready || busy}>{t("hw.assign")}</Button>
         </StickyBar>

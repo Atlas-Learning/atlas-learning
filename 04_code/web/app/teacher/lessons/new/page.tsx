@@ -63,6 +63,27 @@ function Builder() {
   const [stemAr, setStemAr] = useState("");
   const [answer, setAnswer] = useState("");
   const [optionsText, setOptionsText] = useState("");
+  // retours test 4 : un lien de l'en-tête ne fait pas perdre un brouillon sans prévenir
+  const draftRef = useRef(false);
+  draftRef.current = !!(stemEn.trim() || answer.trim() || optionsText.trim() || stemAr.trim());
+  const confirmLeave = useConfirm();
+  const leaving = useRef(false);
+  useEffect(() => {
+    const onClick = async (e: MouseEvent) => {
+      if (!draftRef.current || leaving.current || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      const a = (e.target as HTMLElement | null)?.closest("a[href]") as HTMLAnchorElement | null;
+      if (!a || a.target === "_blank" || !a.href.startsWith(window.location.origin)) return;
+      const to = a.href.slice(window.location.origin.length);
+      if (to === window.location.pathname + window.location.search) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (await confirmLeave({ body: t("builder.cancel.confirm"), danger: true, confirmLabel: t("confirm.leave"), cancelLabel: t("confirm.stay") })) { leaving.current = true; router.push(to); }
+    };
+    document.addEventListener("click", onClick, true);
+    const onUnload = (e: BeforeUnloadEvent) => { if (draftRef.current && !leaving.current) { e.preventDefault(); e.returnValue = ""; } };
+    window.addEventListener("beforeunload", onUnload);
+    return () => { document.removeEventListener("click", onClick, true); window.removeEventListener("beforeunload", onUnload); };
+  }, [confirmLeave, router, t]);
   const [share, setShare] = useState<"private" | "department" | "organization">("private");
   // Phase I : figure de l'énoncé (image déposée), texte alternatif EN et AR.
   const [figure, setFigure] = useState<ItemFigure | null>(null);
@@ -156,7 +177,7 @@ function Builder() {
           stem_en: stemEn, answer, options: format === "MCQ" ? options : undefined, stem_ar: stemAr, share_scope: share,
           ...(figure ? { figure } : figRemoved ? { clear_figure: true } : {}),
         });
-        router.push("/teacher/lessons");
+        leaving.current = true; router.push("/teacher/lessons");
         return;
       }
       await api.schoolItemCreate({
@@ -171,7 +192,7 @@ function Builder() {
         figure: figure ?? undefined,
         figure_alt_ar: figAltAr.trim() || undefined,
       });
-      router.push("/teacher/lessons");
+      leaving.current = true; router.push("/teacher/lessons");
     } catch (e) {
       setError((e as Error).message);
       setBusy(false);
@@ -185,8 +206,8 @@ function Builder() {
   // retours test 2 : quitter prévient avant d'abandonner un brouillon (dialogue danger, etats.md)
   const leave = async () => {
     const dirty = !!(stemEn.trim() || answer.trim() || optionsText.trim() || stemAr.trim());
-    if (dirty && !(await confirm({ body: t("builder.cancel.confirm"), danger: true }))) return;
-    router.push("/teacher/lessons");
+    if (dirty && !(await confirm({ body: t("builder.cancel.confirm"), danger: true, confirmLabel: t("confirm.leave"), cancelLabel: t("confirm.stay") }))) return;
+    leaving.current = true; router.push("/teacher/lessons");
   };
   // H18 : dire ce qui manque quand « Save » est grisé
   const missing = !canSave && !busy
@@ -206,7 +227,8 @@ function Builder() {
           {subjects.length > 1 && (
             <Field label={t("builder.subject")} htmlFor="b-subject">
               <Select id="b-subject" value={subject} onChange={(e) => setSubject(e.target.value)}>
-                {subjects.map((c) => (
+                {/* retours test 4 : par nom affiché, pas par code */}
+                {[...subjects].sort((a, b) => (subjectNames[a]?.[lang] ?? a).localeCompare(subjectNames[b]?.[lang] ?? b, lang)).map((c) => (
                   <option key={c} value={c}>{subjectNames[c] ? (lang === "ar" ? subjectNames[c].ar : subjectNames[c].en) : c}</option>
                 ))}
               </Select>
@@ -235,7 +257,9 @@ function Builder() {
           </div>
 
           <Field label={t("builder.stem.en2")} htmlFor="b-stem">
-            <textarea id="b-stem" value={stemEn} onChange={(e) => setStemEn(e.target.value)} rows={3} dir="ltr" className={textareaClass} />
+            <textarea id="b-stem" value={stemEn} onChange={(e) => setStemEn(e.target.value)} rows={3} dir="auto" className={textareaClass} />
+            {/* retours test 4 : de l'arabe dans le champ anglais est signalé (il a son propre champ) */}
+            {/[\u0600-\u06FF]/.test(stemEn) && <p className="text-sm text-gold-700" role="status">{t("builder.lang.mismatch")}</p>}
           </Field>
 
           {format === "MCQ" && (

@@ -57,10 +57,20 @@ function JoinView() {
       setFrom(index, e.key);
       return;
     }
-    if (e.key === "Backspace" && !digits[index] && index > 0) {
-      refs.current[index - 1]?.focus();
-      setDigits((d) => d.map((x, i) => (i === index - 1 ? "" : x)));
+    // retours test 4 : retour arrière toujours géré ici (le curseur peut être avant le chiffre) :
+    // il efface la case, ou la précédente si celle-ci est déjà vide
+    if (e.key === "Backspace" || e.key === "Delete") {
       e.preventDefault();
+      if (digits[index]) setDigits((d) => d.map((x, i) => (i === index ? "" : x)));
+      else if (e.key === "Backspace" && index > 0) {
+        refs.current[index - 1]?.focus();
+        setDigits((d) => d.map((x, i) => (i === index - 1 ? "" : x)));
+      }
+      setError(null);
+    } else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+      e.preventDefault();
+      const step = e.key === "ArrowRight" ? 1 : -1;   // les cases restent de gauche à droite
+      refs.current[Math.max(0, Math.min(LEN - 1, index + step))]?.focus();
     } else if (e.key === "Enter" && code.length === LEN) {
       join();
     }
@@ -104,8 +114,14 @@ function JoinView() {
               value={d}
               onChange={(e) => setFrom(i, e.target.value)}
               onKeyDown={(e) => onKeyDown(i, e)}
+              onFocus={(e) => { const el = e.currentTarget; requestAnimationFrame(() => el.setSelectionRange(el.value.length, el.value.length)); }}
+              onClick={(e) => { const el = e.currentTarget; el.setSelectionRange(el.value.length, el.value.length); }}
               inputMode="numeric"
-              autoComplete="off"
+              // retours test 5 : la saisie automatique du navigateur cachait la phrase d'aide
+              autoComplete="one-time-code"
+              name={`atlas-code-${i}`}
+              data-1p-ignore
+              data-lpignore="true"
               maxLength={i === 0 ? LEN : 1}
               autoFocus={i === 0}
               aria-label={`${t("checkin.code")} ${i + 1}`}

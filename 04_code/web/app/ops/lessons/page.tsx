@@ -156,7 +156,9 @@ function LessonTable({ coverage, onEdit, onNew, onChanged }: {
   useEffect(() => { api.opsLessonRequests().then((r) => setRequests(r.requests)).catch(() => setRequests({})); }, []);
   const label = (c: { label_en: string; label_ar: string }) => (lang === "ar" ? c.label_ar : c.label_en);
   const best = (c: LessonCoverage) => c.lessons.find((l) => l.status === c.best_status) ?? c.lessons[0] ?? null;
-  const rows = [...coverage].sort((a, b) => b.unlocks - a.unlocks).filter((c) => filter === "all" || best(c)?.status === filter);
+  // retours test 4 : une étape demandée par des enseignants passe en tête (sinon cachée sous « Show all »)
+  const rows = [...coverage].sort((a, b) => (requests[b.competency_id]?.n_classes ?? 0) - (requests[a.competency_id]?.n_classes ?? 0)
+    || b.unlocks - a.unlocks).filter((c) => filter === "all" || best(c)?.status === filter);
   const shown = all ? rows : rows.slice(0, SHOW_FIRST + 1);
   // Étapes demandées qui n'ont encore aucune leçon : elles ne figurent pas dans la couverture.
   const covered = new Set(coverage.map((c) => c.competency_id));
@@ -187,7 +189,7 @@ function LessonTable({ coverage, onEdit, onNew, onChanged }: {
       ) : (
         <Panel className="!pt-2">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[760px]">
+            <table className="w-full min-w-[620px]">
               <thead>
                 <tr>
                   <th className={TH}>{t("lessons.col.step")}</th>
@@ -206,7 +208,7 @@ function LessonTable({ coverage, onEdit, onNew, onChanged }: {
                       <td className={`${TD} font-semibold`}>
                         {label(c)}
                         {requests[c.competency_id] && (
-                          <StatusPill tone="amber" className="mt-1 !flex w-fit">
+                          <StatusPill tone="navy" className="mt-1 !flex w-fit !whitespace-normal py-1">
                             {fill(t("lessonreq.ops"), { n: requests[c.competency_id].n_classes, k: requests[c.competency_id].n_schools })}
                           </StatusPill>
                         )}
@@ -221,10 +223,11 @@ function LessonTable({ coverage, onEdit, onNew, onChanged }: {
                           </>
                         ) : <span className="text-ink-muted">{t("lessons.coverage.none")}</span>}
                       </td>
-                      <td className={TD}>{l && <StatusPill tone={STATUS_TONE[l.status]}>{t(STATUS_KEY[l.status])}</StatusPill>}</td>
-                      <td className="py-1 text-end whitespace-nowrap">
+                      {/* retours test 5 : la pastille passe à la ligne plutôt que d'être coupée */}
+                      <td className={`${TD} min-w-[150px]`}>{l && <StatusPill tone={STATUS_TONE[l.status]} className="!whitespace-normal py-1 leading-snug">{t(STATUS_KEY[l.status])}</StatusPill>}</td>
+                      <td className="py-1 text-end">
                         {l ? (
-                          <span className="inline-flex gap-1">
+                          <span className="inline-flex flex-col items-end gap-1">
                             {l.status === "linguist_validated" && (
                               <Button variant="text" onClick={async () => { await api.lessonActivate(l.id); onChanged(); }}>{t("lessons.activate")}</Button>
                             )}

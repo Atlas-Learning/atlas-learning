@@ -35,7 +35,8 @@ function ClassView({ classroomId }: { classroomId: string }) {
   const [students, setStudents] = useState<StudentRow[] | null>(null);
   const [matrix, setMatrix] = useState<ClassMatrix | null>(null);
   const [plan, setPlan] = useState<WeeklyPlan | null>(null);
-  const [leadMembers, setLeadMembers] = useState<Set<string>>(new Set());
+  // retours test 4 : tous les groupes du plan de la semaine, avec leur rang (pas seulement le premier)
+  const [leadMembers, setLeadMembers] = useState<Map<string, number[]>>(new Map());
   const [className, setClassName] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [tab, setTabState] = useState<Tab>("priorities");
@@ -59,8 +60,14 @@ function ClassView({ classroomId }: { classroomId: string }) {
     api.classroomMatrix(classroomId).then(setMatrix).catch(() => setMatrix(null));
     api.classroomPlan(classroomId).then((p) => {
       setPlan(p);
-      const lead = p.actions.find((a) => a.status === "proposed");
-      if (lead) api.planAction(lead.id).then((a) => setLeadMembers(new Set((a.members ?? []).filter((m) => !m.removed_by_teacher).map((m) => m.student_id)))).catch(() => undefined);
+      const open = p.actions.filter((a) => a.status === "proposed");
+      Promise.all(open.map((a) => api.planAction(a.id).then((d) => ({ rank: a.rank, d })).catch(() => null))).then((rows) => {
+        // retours test 5 : un élève dans deux groupes les affiche tous les deux
+        const m = new Map<string, number[]>();
+        for (const r of rows) if (r) for (const mem of r.d.members ?? []) if (!mem.removed_by_teacher) m.set(mem.student_id, [...(m.get(mem.student_id) ?? []), r.rank]);
+        m.forEach((v) => v.sort((a, b) => a - b));
+        setLeadMembers(m);
+      });
     }).catch(() => setPlan(null));
   }, [classroomId, reload]);
 
@@ -80,7 +87,7 @@ function ClassView({ classroomId }: { classroomId: string }) {
 
   return (
     <div>
-      <PageHeader
+      <PageHeader guide="plan"
         eyebrow={eyebrow}
         title={top ? fill(t(canAct ? "class.headline" : "class.headline.ro"), { skill: topLabel }) : t("class.title")}
         subtitle={top ? (
@@ -401,7 +408,7 @@ function ClassBar({ n }: { n: Counts }) {
   );
 }
 
-function Students({ students, classroomId, highlight, lead }: { students: StudentRow[]; classroomId: string; highlight: Set<string>; lead?: PlanAction }) {
+function Students({ students, classroomId, highlight, lead }: { students: StudentRow[]; classroomId: string; highlight: Map<string, number[]>; lead?: PlanAction }) {
   const { t, lang } = useLang();
   const [q, setQ] = useState("");
   const sorted = [...students].sort((a, b) => a.display_name.localeCompare(b.display_name, lang));
@@ -422,7 +429,7 @@ function Students({ students, classroomId, highlight, lead }: { students: Studen
             <li key={s.student_id} className="border-b border-line last:border-b-0 sm:[&:nth-last-child(2):nth-child(odd)]:border-b-0">
               <Link href={`/teacher/${classroomId}/s/${s.student_id}`} className="group flex min-h-[56px] items-center gap-3 py-2">
                 <span className="min-w-0 flex-1 truncate font-semibold text-ink group-hover:text-action">{s.display_name}</span>
-                {highlight.has(s.student_id) && <StatusPill tone="navy">{t("tl.students.ingroup")}</StatusPill>}
+                {(highlight.get(s.student_id) ?? []).map((n) => <StatusPill key={n} tone="navy">{fill(t("tl.students.ingroup.n"), { n })}</StatusPill>)}
                 <span className="inline-flex items-center gap-1 font-medium text-action group-hover:underline">
                   {t("tl.students.open")}<Icon name="chevron-right" size={14} />
                 </span>
@@ -435,7 +442,7 @@ function Students({ students, classroomId, highlight, lead }: { students: Studen
         {lead && highlight.size > 0 && (
           <p className="flex items-center gap-2">
             <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full bg-action" />
-            {fill(t("class.legend.group"), { skill: lang === "ar" ? lead.root_cause.label_ar : lead.root_cause.label_en })}
+            {t("class.legend.groups")}
           </p>
         )}
         <p>{t("tl.students.order")}</p>

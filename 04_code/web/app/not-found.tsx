@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import { useLang } from "@/components/LanguageProvider";
 import { KitArtImage, buttonClass } from "@/components/ui";
@@ -8,6 +9,8 @@ import { LangSwitch } from "@/components/AppShell";
 /** Écran 5 · 404 habillée Atlas (maquette v3 `Introuvable`) : l'illustration, le titre, une action. */
 export default function NotFound() {
   const { t } = useLang();
+  // retours test 4 : l'onglet porte un titre, pas l'adresse
+  useEffect(() => { document.title = `${t("error.notfound.title")} · Atlas Learning`; }, [t]);
   return (
     <div className="flex min-h-screen items-center justify-center bg-ground text-ink">
       <main className="flex max-w-[760px] flex-wrap items-center justify-center gap-x-12 gap-y-6 px-6 py-12 sm:px-8">

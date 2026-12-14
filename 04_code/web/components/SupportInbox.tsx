@@ -23,14 +23,17 @@ export function SupportInbox({ organizationId, compact }: { organizationId?: str
   // sous « Done » une fois envoyée (plus de dialogue ni de `window.prompt`).
   const [replying, setReplying] = useState<string | null>(null);
   const [note, setNote] = useState("");
+  // retours test 4 : retour visible après une réponse ; la carte (et « Show handled ») restent
+  const [sent, setSent] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
   if (!rows) return null;
-  if (compact && rows.length === 0 && status === "open") return null;
+  if (compact && rows.length === 0 && status === "open" && !sent) return null;
   return (
     <Panel className="mb-5" title={fill(t("support.inbox"), { n: rows.filter((r) => r.status === "open").length })}
       action={<Button variant="text" onClick={() => setStatus((s) => (s === "open" ? "all" : "open"))}>
         {t(status === "open" ? "support.inbox.all" : "support.inbox.open")}
       </Button>}>
+      {sent && <p role="status" className="mb-2 rounded-2xl border border-teal-100 bg-mastered-tint px-4 py-3 text-[15px] text-ink">{t("flash.support_done")}</p>}
       {rows.length === 0 ? <p className="pb-1.5 text-ink-muted">{t("support.inbox.none")}</p> : (
         <Rows>
           {rows.map((r) => (
@@ -61,7 +64,7 @@ export function SupportInbox({ organizationId, compact }: { organizationId?: str
                   e.preventDefault();
                   setBusy(r.id); setFailed(null);
                   // l'envoi peut échouer : on le dit sous le champ, la réponse saisie reste en place
-                  try { await api.consoleSupportResolve(r.id, note.trim() || undefined); setReplying(null); load(); }
+                  try { await api.consoleSupportResolve(r.id, note.trim()); setReplying(null); setSent(true); load(); }
                   catch (err) { setFailed((err as Error).message || t("error.generic")); }
                   finally { setBusy(null); }
                 }}>
@@ -70,7 +73,7 @@ export function SupportInbox({ organizationId, compact }: { organizationId?: str
                   </Field>
                   {failed && <p role="alert" className="mt-2 text-sm text-danger">{failed}</p>}
                   <div className="mt-3 flex flex-wrap gap-3">
-                    <Button type="submit" disabled={busy === r.id}>{t("support.resolve.send")}</Button>
+                    <Button type="submit" disabled={busy === r.id || !note.trim()}>{t("support.resolve.send")}</Button>
                     <Button type="button" variant="text" onClick={() => { setReplying(null); setFailed(null); }}>{t("common.cancel")}</Button>
                   </div>
                 </form>

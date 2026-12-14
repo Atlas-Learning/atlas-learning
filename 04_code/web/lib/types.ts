@@ -15,6 +15,7 @@ export interface Me {
   own_student_id: string | null;
   // Niveau de la classe principale de l'élève (variante d'écran par âge) ; null sinon.
   own_grade?: number | null;
+  own_measurable?: boolean;
 }
 
 // Refonte phase B — plan de la semaine, check-ins, preuves, leçons (écrans E1–E6, S1–S3).
@@ -203,6 +204,7 @@ export interface ReviewEntry {
   item_id: string;
   competency_id: string;
   competency_code: string | null;
+  options_en?: string[];
   competency_label_en?: string | null;
   competency_label_ar?: string | null;
   status: string;
@@ -510,6 +512,7 @@ export interface GlossaryTerm {
 export interface LinguistQueue {
   items: LinguistItem[];
   remaining: number;
+  total?: number;
   coverage: ArCoverage;
 }
 

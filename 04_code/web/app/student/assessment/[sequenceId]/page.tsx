@@ -5,17 +5,21 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
-import { QuestionLayout, SavedNote } from "@/components/QuestionLayout";
-import { Button, ErrorPanel, Loading, buttonClass } from "@/components/ui";
+import { QuestionLayout } from "@/components/QuestionLayout";
+import { Dalil } from "@/components/ds/Dalil";
+import { BIG, HomeBar, RoundAction, STAGE_BODY, Stage, StudentFrame, bigFor } from "@/components/student/StudentShell";
+import { useStudentAge } from "@/components/student/age";
+import { Button, ErrorPanel, Loading, buttonClass, cx } from "@/components/ui";
 import type { SequenceQuestion } from "@/lib/types";
 import { api } from "@/lib/api";
 
+// Écran 26 (maquettes v3 EleveEvaluation, EleveEvaluationFin, EleveEvaluationFermee).
 // Phase I, I4 · l'élève passe l'évaluation de son enseignant : ses questions, dans son ordre, la
 // même mise en page qu'une session. « Réponse enregistrée », jamais de note : le résultat va dans
 // son dossier, pour l'enseignant, et ne change pas sa maîtrise Atlas.
 export default function StudentSequencePage() {
   return (
-    <AppShell>
+    <AppShell chrome="none">
       <Run />
     </AppShell>
   );
@@ -56,37 +60,43 @@ function Run() {
     setSaved(false);
   }
 
-  if (error) return <div className="mx-auto max-w-2xl py-10"><ErrorPanel detail={error} /></div>;
-  if (!q) return <Loading label={t("common.loading")} />;
+  const age = useStudentAge();
+  // La matière d'une évaluation n'est pas donnée à l'élève : fond sky.
+  if (error) return <StudentFrame><HomeBar /><div className="mx-auto w-full max-w-2xl px-5 py-6"><ErrorPanel detail={error} /></div></StudentFrame>;
+  if (!q) return <StudentFrame><div className="mx-auto w-full max-w-2xl px-5 py-10"><Loading label={t("common.loading")} /></div></StudentFrame>;
   if (q.done) {
     const closed = (q.n_answered ?? 0) < q.total;
     return (
-      <div className="mx-auto flex max-w-2xl flex-col items-center py-16 text-center">
-        <h1 className="text-3xl font-semibold text-sand-800">{closed ? q.title : t("seq.student.done.title")}</h1>
-        <p className="mt-3 text-lg text-sand-600">{closed ? t("seq.student.closed") : t("seq.student.done.body")}</p>
-        <Link href="/student" className={buttonClass("primary", "mt-8")}>{t("seq.student.back")}</Link>
-      </div>
+      <StudentFrame>
+        <HomeBar />
+        <Stage
+          age={age}
+          art={age === "senior" ? undefined : <Dalil pose={closed ? "neutral" : "proud"} age={age === "young" ? "young" : "middle"} size={300} className="max-md:h-[160px] max-md:w-[160px]" />}
+          title={closed ? <span dir="auto">{q.title}</span> : t("seq.student.done.title")}
+          actions={<Link href="/student" className={buttonClass("primary", bigFor(age))}>{t("seq.student.back")}</Link>}
+        >
+          <p className={STAGE_BODY}>{closed ? t("seq.student.closed") : t("seq.student.done.body")}</p>
+        </Stage>
+      </StudentFrame>
     );
   }
   const content = q.content!;
   const answered = (q.position ?? 1) - 1;
   return (
     <QuestionLayout
+      age={age}
       answered={saved ? answered + 1 : answered} saved={saved} stem={content.stem ?? ""} format={q.answer_format}
       options={content.options ?? null} selected={selected} onSelect={setSelected}
       stemDir={q.language === "ar" ? "rtl" : "ltr"} maxItems={q.total} fixedLength
       figure={content.figure ?? null} optionFigures={content.option_figures ?? null}
-      eyebrow={<p className="mb-3 text-sm font-semibold text-brand-700" dir="auto">{q.title}</p>}
-      footer={saved ? (
-        <>
-          <SavedNote />
-          <Button onClick={goNext}>{pending && !pending.done ? t("session.next") : t("seq.student.done.title")}</Button>
-        </>
+      // Chaque réponse est enregistrée à l'envoi : quitter ramène à l'accueil, où l'évaluation se reprend.
+      leading={<RoundAction label={t("seq.student.back")} href="/student" />}
+      context={q.title}
+      note={t("stu.seq.note")}
+      action={saved ? (
+        <Button className={cx(BIG, "sm:min-w-[180px]")} onClick={goNext}>{pending && !pending.done ? t("session.next") : t("seq.student.done.title")}</Button>
       ) : (
-        <>
-          <span />
-          <Button onClick={submit} disabled={busy || !selected.trim()}>{t("session.submit")}</Button>
-        </>
+        <Button className={cx(BIG, "sm:min-w-[180px]")} onClick={submit} disabled={busy || !selected.trim()}>{t("session.submit")}</Button>
       )}
     />
   );

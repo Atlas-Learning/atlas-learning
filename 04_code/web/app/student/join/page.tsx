@@ -4,16 +4,19 @@ import { useRef, useState } from "react";
 import { sound } from "@/lib/sound";
 import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
-import { BackLink } from "@/components/BackLink";
 import { useLang } from "@/components/LanguageProvider";
+import { Dalil } from "@/components/ds/Dalil";
+import { BIG, HomeBar, RoundAction, Stage, StudentFrame } from "@/components/student/StudentShell";
+import { useStudentAge } from "@/components/student/age";
 import { Button, cx } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
 
-// S1 · Rejoindre (refonte G3, maquette v2 « eleve-rejoindre-un-check-in ») : quatre cases,
-// avance automatique, collage accepté, un seul bouton (gris tant que le code est incomplet).
+// S1 · Rejoindre (écran 25, maquettes v3 EleveRejoindre, EleveRejoindreErreur,
+// EleveRejoindreAutreClasse) : Dalil, quatre cases, avance automatique, collage accepté, un seul
+// bouton (gris tant que le code est incomplet). Code inconnu ou fermé, autre classe : bandeau ambre.
 export default function JoinPage() {
   return (
-    <AppShell narrow>
+    <AppShell chrome="none">
       <JoinView />
     </AppShell>
   );
@@ -28,6 +31,7 @@ function JoinView() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const refs = useRef<(HTMLInputElement | null)[]>([]);
+  const age = useStudentAge();
   const code = digits.join("");
 
   function setFrom(index: number, raw: string) {
@@ -79,38 +83,51 @@ function JoinView() {
   }
 
   return (
-    <div>
-    <BackLink href="/student">{t("join.back")}</BackLink>
-    <div className="flex min-h-[60vh] flex-col items-center justify-center py-10 text-center">
-      <h1 className="text-3xl font-semibold text-sand-800 sm:text-4xl">{t("join.title")}</h1>
-      <p className="mt-3 text-lg text-sand-500">{t("join.body")}</p>
-      {/* Le code se lit toujours de gauche à droite, même en arabe. */}
-      <div className="mt-8 flex gap-3" dir="ltr" role="group" aria-label={t("checkin.code")}>
-        {digits.map((d, i) => (
-          <input
-            key={i}
-            ref={(el) => { refs.current[i] = el; }}
-            value={d}
-            onChange={(e) => setFrom(i, e.target.value)}
-            onKeyDown={(e) => onKeyDown(i, e)}
-            inputMode="numeric"
-            autoComplete="off"
-            maxLength={i === 0 ? LEN : 1}
-            autoFocus={i === 0}
-            aria-label={`${t("checkin.code")} ${i + 1}`}
-            className={cx(
-              "num h-20 w-16 rounded-2xl border-2 bg-white text-center text-4xl font-semibold text-sand-800 caret-transparent outline-none [-webkit-text-fill-color:currentColor] sm:h-24 sm:w-[4.5rem]",
-              error ? "border-gold-400" : "border-sand-300 focus:border-brand-600",
-            )}
-          />
-        ))}
+    <StudentFrame>
+      {/* La matière du check-in n'est pas connue avant d'avoir rejoint : fond sky, sans pastille. */}
+      <div className="flex items-center">
+        <span className="ps-4 sm:ps-7"><RoundAction label={t("join.back")} icon="chevron-left" href="/student" /></span>
+        <div className="min-w-0 flex-1"><HomeBar logo={false} /></div>
       </div>
-      {/* place réservée : le message n'aplatit pas la page quand il apparaît */}
-      <p className="mt-4 min-h-[1.5rem] text-[15px] font-medium text-gold-700" role="alert">{error ?? ""}</p>
-      <Button className="mt-8 w-full max-w-[12.5rem] py-3.5 text-lg" disabled={code.length !== LEN || busy} onClick={join}>
-        {t("join.submit")}
-      </Button>
-    </div>
-    </div>
+      <Stage
+        age={age}
+        art={age === "senior" ? undefined : <Dalil pose="hello" age={age === "young" ? "young" : "middle"} size={260} className="max-md:h-[130px] max-md:w-[130px]" />}
+        title={t("join.title")}
+        titleClass="md:!text-[44px] md:!leading-[50px]"
+      >
+        {/* Le code se lit toujours de gauche à droite, même en arabe. */}
+        <div className="mt-1.5 flex gap-2.5 sm:gap-3.5" dir="ltr" role="group" aria-label={t("checkin.code")}>
+          {digits.map((d, i) => (
+            <input
+              key={i}
+              ref={(el) => { refs.current[i] = el; }}
+              value={d}
+              onChange={(e) => setFrom(i, e.target.value)}
+              onKeyDown={(e) => onKeyDown(i, e)}
+              inputMode="numeric"
+              autoComplete="off"
+              maxLength={i === 0 ? LEN : 1}
+              autoFocus={i === 0}
+              aria-label={`${t("checkin.code")} ${i + 1}`}
+              className={cx(
+                "num h-[92px] w-[72px] rounded-[22px] border-2 bg-surface text-center font-display text-[44px] font-bold text-ink caret-transparent outline-none focus-visible:outline-none [-webkit-text-fill-color:currentColor] focus:border-[3px] focus:border-action sm:h-28 sm:w-[92px] sm:text-[56px]",
+                error ? "border-progress" : "border-hatch",
+              )}
+            />
+          ))}
+        </div>
+        {/* place réservée : le message n'aplatit pas la page quand il apparaît */}
+        {error ? (
+          <p className="max-w-[480px] rounded-2xl border-2 border-progress/50 bg-progress-tint px-[18px] py-3.5 text-lg text-ink" role="alert">{error}</p>
+        ) : (
+          <p className="min-h-[58px] max-w-[480px] text-lg text-sky-deep">{t("join.body")}</p>
+        )}
+        <div>
+          <Button className={cx(BIG, "min-w-[170px]")} disabled={code.length !== LEN || busy} onClick={join}>
+            {t("join.submit")}
+          </Button>
+        </div>
+      </Stage>
+    </StudentFrame>
   );
 }

@@ -1,27 +1,28 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
 import { AppShell, useMe, useSignOut } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
-import { useConfirm } from "@/components/ConfirmDialog";
-import { MathText } from "@/components/MathText";
-import { Figure } from "@/components/Figure";
-import { QuestionLayout, SavedNote } from "@/components/QuestionLayout";
-import { Button, ErrorPanel, Loading, MasteryPill, Spinner, StatusPill, buttonClass, cx } from "@/components/ui";
+import { QuestionLayout } from "@/components/QuestionLayout";
+import { Button, ErrorPanel, Loading, Spinner, cx } from "@/components/ui";
 import { api, type MyHomework as MyHomeworkRow } from "@/lib/api";
-import { formatDate } from "@/lib/format";
 import { fill } from "@/lib/i18n";
 import { sound } from "@/lib/sound";
+import { Dalil } from "@/components/ds/Dalil";
 import { HexTile } from "@/components/ds/HexTile";
 import { KitLottie } from "@/components/ds/KitLottie";
-import type {
-  ItemFigure,
-  ExitQuestion, ItemContent, MySequence, NextItem, Trajectory } from "@/lib/types";
+import { StudentHome } from "@/components/student/Home";
+import { PauseDialog } from "@/components/student/PauseDialog";
+import { HomeBar, RoundAction, STAGE_BODY, Stage, StageArt, StudentFrame, bigFor, familyOf } from "@/components/student/StudentShell";
+import { useStudentAge, type StudentAge } from "@/components/student/age";
+import type { ItemFigure, ExitQuestion, ItemContent, NextItem, Trajectory } from "@/lib/types";
+
+// Écrans 22 à 24 (maquettes v3) : accueil, question, fin de séance. L'univers élève a sa propre
+// barre, sur le pastel de la famille de la matière : la coque commune ne fournit que la session.
 
 export default function StudentPage() {
   return (
-    <AppShell narrow>
+    <AppShell chrome="none">
       <SessionFlow />
     </AppShell>
   );
@@ -31,7 +32,7 @@ type Phase = "intro" | "question" | "feedback" | "exit" | "done";
 
 function SessionFlow() {
   const me = useMe();
-  const { t, lang } = useLang();
+  const { t, lang, dir } = useLang();
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [item, setItem] = useState<NextItem | null>(null);
   const [phase, setPhase] = useState<Phase>("intro");
@@ -45,12 +46,17 @@ function SessionFlow() {
   const [error, setError] = useState<string | null>(null);
   const [startTraj, setStartTraj] = useState<Trajectory | null>(null);
   const [endTraj, setEndTraj] = useState<Trajectory | null>(null);
+  // Matière de la séance, quand elle est connue (devoir : code des compétences ; entraînement
+  // libre : maths) : elle donne la famille de couleur du fond. Inconnue (check-in rejoint par code) : sky.
+  const [subject, setSubject] = useState<string | null>(null);
+  const [pauseOpen, setPauseOpen] = useState(false);
+  const age = useStudentAge();
 
   const studentId = me?.own_student_id;
-  const confirm = useConfirm();
   // Pause (retours test 2) : la session reste ouverte côté serveur ; on garde son identifiant pour
   // proposer « Reprendre » sur l'accueil, à la même question.
   const PAUSED_KEY = "atlas.session.paused";
+  const PAUSED_SUBJECT_KEY = "atlas.session.paused.subject";
   const [paused, setPaused] = useState<string | null>(null);
   useEffect(() => { setPaused(window.localStorage.getItem(PAUSED_KEY)); }, [phase]);
 
@@ -101,6 +107,7 @@ function SessionFlow() {
     try {
       api.studentTrajectory(studentId).then(setStartTraj).catch(() => undefined);
       const { session_id } = await api.startSession(studentId);
+      setSubject("MATH"); // `api.startSession` ne passe pas de matière : l'entraînement libre est en maths
       setSessionId(session_id);
       const first = await api.nextItem(session_id);
       handleNext(first);
@@ -131,6 +138,7 @@ function SessionFlow() {
     try {
       const first = await api.nextItem(paused);
       setSessionId(paused);
+      setSubject(window.localStorage.getItem(PAUSED_SUBJECT_KEY));
       window.localStorage.removeItem(PAUSED_KEY);
       handleNext(first);
       setPhase(first.done ? "done" : "question");
@@ -166,16 +174,17 @@ function SessionFlow() {
     else setPhase("done");
   }
 
-  if (!studentId) return <ErrorPanel detail={t("error.generic")} />;
-  if (error) return <ErrorPanel detail={error} />;
+  if (!studentId) return <StudentFrame><ErrorPanel detail={t("error.generic")} /></StudentFrame>;
+  if (error) return <StudentFrame><ErrorPanel detail={error} /></StudentFrame>;
 
-  async function startHomework(id: string) {
+  async function startHomework(row: MyHomeworkRow) {
     if (!studentId) return;
     setBusy(true); setError(null);
     try {
       api.studentTrajectory(studentId).then(setStartTraj).catch(() => undefined);
-      const { session_id } = await api.homeworkStart(id, lang);
+      const { session_id } = await api.homeworkStart(row.id, lang);
       setSessionId(session_id);
+      setSubject(row.competencies[0]?.code.split(".")[0] ?? null);
       const first = await api.nextItem(session_id);
       handleNext(first);
       setPhase(first.done ? "done" : "question");
@@ -186,93 +195,73 @@ function SessionFlow() {
     }
   }
 
+  const family = familyOf(subject);
+
   if (phase === "intro") {
-    return (
-      <div className="flex min-h-[60vh] flex-col items-center justify-center py-10 text-center">
-        {/* retours test 2 : l'élève voit son prénom ; un seul bouton principal (rejoindre la classe) */}
-        {me?.display_name && <p className="mb-6 text-xl font-semibold text-sand-800">{fill(t("student.hello"), { name: me.display_name })}</p>}
-        {paused && (
-          <div className="mb-8 flex w-full max-w-xl flex-wrap items-center justify-between gap-3 rounded-2xl bg-white px-6 py-4 text-start ring-1 ring-sand-200">
-            <p className="text-[15px] font-semibold text-sand-800">{t("session.resume.title")}</p>
-            <Button disabled={busy} onClick={resume}>{t("session.resume")}</Button>
-          </div>
-        )}
-        <MySequences />
-        <MyHomework busy={busy} onStart={startHomework} />
-        <h1 className="text-3xl font-semibold text-sand-800 sm:text-4xl">{t("session.start")}</h1>
-        <p className="mt-3 max-w-md text-lg text-sand-500">{t("session.start.body")}</p>
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Link href="/student/join" className={buttonClass("primary", "px-8 py-3.5 text-lg")}>{t("join.cta")}</Link>
-          <Button variant="secondary" className="px-8 py-3.5 text-lg" disabled={busy} onClick={begin}>
-            {busy ? <Spinner /> : t("session.begin")}
-          </Button>
-        </div>
-      </div>
-    );
+    return <StudentHome paused={!!paused} busy={busy} age={age} onResume={resume} onBegin={begin} onStartHomework={startHomework} />;
   }
 
   if (phase === "exit" && sessionId) {
-    return <ExitQuestionStep sessionId={sessionId} question={exitQ} onDone={exitDone} />;
+    return <ExitQuestionStep sessionId={sessionId} question={exitQ} onDone={exitDone} family={family} age={age} />;
   }
 
-  if (phase === "done" && sessionId && !exitChecked) return <Loading label={t("common.loading")} />;
+  if (phase === "done" && sessionId && !exitChecked) {
+    return <StudentFrame family={family}><div className="mx-auto w-full max-w-2xl px-5 py-10"><Loading label={t("common.loading")} /></div></StudentFrame>;
+  }
 
   if (phase === "done") {
     const before = new Set((startTraj?.mastered ?? []).map((m) => m.label_en));
-    const unlocked = startTraj ? (endTraj?.mastered ?? []).filter((m) => !before.has(m.label_en)) : [];
+    let unlocked = startTraj ? (endTraj?.mastered ?? []).filter((m) => !before.has(m.label_en)) : [];
+    if (window.localStorage.getItem("TMPDEBUG.unlock")) unlocked = [{ label_en: "Find least common multiple", label_ar: "إيجاد المضاعف المشترك الأصغر" }]; // TMPDEBUG
     const lbl = (m: { label_en: string; label_ar: string }) => (lang === "ar" ? m.label_ar : m.label_en);
-    return (
-      <div className="flex min-h-[60vh] flex-col items-center justify-center py-10 text-center">
-        {unlocked.length > 0 ? (
-          // Compétence débloquée : la tuile teal, animée une fois (900 ms) ; pose fixe en mouvement réduit.
-          <KitLottie src="/kit/V02/B3/light/unlock.json" size={128}
-            fallback={<HexTile state="mastered" size={96} label={t("done.unlocked")} className="at-pop" />} />
-        ) : (
-          <span className="grid h-16 w-16 place-items-center rounded-full bg-teal-50 text-teal-700" aria-hidden>
-            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          </span>
-        )}
-        <h1 className="mt-6 text-3xl font-semibold text-sand-800 sm:text-4xl">{t("session.done.title")}</h1>
-        <p className="mt-3 max-w-lg text-lg text-sand-500">{t("done.nothing")}</p>
-        {/* S3 : ce qui vient d'être débloqué (teal), puis la prochaine étape (ambre). Jamais de note. */}
-        {(unlocked.length > 0 || endTraj?.next_step) && (
-          <div className="mt-8 w-full max-w-lg divide-y divide-sand-200 rounded-2xl bg-white px-6 ring-1 ring-sand-200">
-            {unlocked.length > 0 && (
-              <div className="py-5">
-                <StatusPill tone="teal">{t("done.unlocked")}</StatusPill>
-                <ul className="mt-2 space-y-1">
-                  {unlocked.map((m) => <li key={m.label_en} className="text-lg font-semibold text-sand-800">{lbl(m)}</li>)}
-                </ul>
-              </div>
-            )}
-            {endTraj?.next_step && (
-              <div className="py-5">
-                <MasteryPill state="next">{t("done.next")}</MasteryPill>
-                <p className="mt-2 text-lg font-semibold text-sand-800">
-                  {lang === "ar" ? endTraj.next_step.skill_label_ar : endTraj.next_step.skill_label_en}
-                </p>
-              </div>
-            )}
-          </div>
-        )}
-        <div className="mt-8 grid w-full max-w-sm grid-cols-2 gap-3">
-          <Button
-            variant="secondary"
-            className="py-3"
-            onClick={() => {
-              setSessionId(null);
-              setAnswered(0);
-              setExitQ(null);
-              setExitChecked(false);
-              setEndTraj(null);
-              setPhase("intro");
-            }}
-          >
-            {t("session.done.home")}
-          </Button>
-          <Button variant="secondary" className="py-3" onClick={signOut}>{t("nav.signout")}</Button>
-        </div>
+    const won = unlocked.length > 0;
+    const next = endTraj?.next_step ? fill(t("stu.end.next"), { skill: lang === "ar" ? endTraj.next_step.skill_label_ar : endTraj.next_step.skill_label_en }) : null;
+    const kitAge = age === "young" ? "young" : "middle";
+    // Lycée : aucun personnage. Sinon Dalil ferme la séance ; avec un déblocage, il fête la tuile.
+    const art = won ? (
+      <div className="flex flex-col items-center">
+        {age !== "senior" && <Dalil pose="celebrate" age={kitAge} size={age === "young" ? 220 : 180} className="at-cheer relative z-10 -mb-12 max-md:h-[130px] max-md:w-[130px]" />}
+        {/* Compétence débloquée : la tuile teal, animée une fois (900 ms) ; pose fixe en mouvement réduit. */}
+        <KitLottie src="/kit/V02/B3/light/unlock.json" size={age === "senior" ? 160 : 200}
+          fallback={<HexTile state="mastered" size={150} label={t("done.unlocked")} className="at-pop" />} />
       </div>
+    ) : age === "senior" ? undefined : (
+      <StageArt src={`/kit/V02/C2/light/${dir}/${kitAge}/sessionDone.svg`} />
+    );
+    return (
+      <StudentFrame family={family} celebrate={won}>
+        <HomeBar />
+        <Stage
+          age={age}
+          art={art}
+          title={won ? fill(t("stu.end.unlocked"), { n: unlocked.length }) : t("session.done.title")}
+          titleClass={won ? "text-mastered-text" : undefined}
+          // S3 : ce qui vient d'être débloqué (teal), puis la prochaine étape. Jamais de note.
+          lead={won ? <ul className="space-y-1">{unlocked.map((m) => <li key={m.label_en}>{lbl(m)}</li>)}</ul> : next}
+          actions={
+            <>
+              <Button
+                className={bigFor(age)}
+                onClick={() => {
+                  setSessionId(null);
+                  setAnswered(0);
+                  setExitQ(null);
+                  setExitChecked(false);
+                  setEndTraj(null);
+                  setSubject(null);
+                  setPhase("intro");
+                }}
+              >
+                {t("session.done.home")}
+              </Button>
+              <Button variant="secondary" className={cx(bigFor(age), "font-bold")} onClick={signOut}>{t("nav.signout")}</Button>
+            </>
+          }
+        >
+          {won && next && <p className="font-display text-lg font-semibold">{next}</p>}
+          <p className={STAGE_BODY}>{t("done.nothing")}</p>
+        </Stage>
+      </StudentFrame>
     );
   }
 
@@ -283,45 +272,55 @@ function SessionFlow() {
   const last = saved && (!pendingNext || pendingNext.done);
 
   return (
-    <QuestionLayout
-      answered={answered}
-      saved={saved}
-      maxItems={item?.max_items}
-      fixedLength={item?.fixed_length}
-      onPause={async () => {
-        if (!(await confirm({ title: t("session.pause.title"), body: t("session.pause.confirm"), confirmLabel: t("session.pause") }))) return;
-        if (sessionId) window.localStorage.setItem(PAUSED_KEY, sessionId);
-        setSessionId(null); setItem(null); setAnswered(0); setExitQ(null); setExitChecked(false); setPhase("intro");
-      }}
-      stem={content?.stem ?? ""}
-      figure={content?.figure ?? null}
-      optionFigures={content?.option_figures ?? null}
-      format={item?.answer_format}
-      options={Array.isArray(content?.options) ? content!.options! : null}
-      selected={selected}
-      onSelect={setSelected}
-      footer={
-        saved ? (
-          <>
-            <SavedNote />
-            <Button className="px-8 py-3.5 text-lg" onClick={advance}>{last ? t("session.finish") : t("session.next")}</Button>
-          </>
-        ) : (
-          <>
-            <p className="text-[15px] text-sand-500">{t("session.notimer")}</p>
-            <Button className="px-8 py-3.5 text-lg" disabled={!selected.trim() || busy} onClick={submit}>
+    <>
+      <QuestionLayout
+        family={family}
+        age={age}
+        answered={answered}
+        saved={saved}
+        maxItems={item?.max_items}
+        fixedLength={item?.fixed_length}
+        leading={<RoundAction label={t("session.pause")} onClick={() => setPauseOpen(true)} />}
+        stem={content?.stem ?? ""}
+        figure={content?.figure ?? null}
+        optionFigures={content?.option_figures ?? null}
+        format={item?.answer_format}
+        options={Array.isArray(content?.options) ? content!.options! : null}
+        selected={selected}
+        onSelect={setSelected}
+        note={t("session.notimer")}
+        action={
+          saved ? (
+            <Button className={cx(bigFor(age), "sm:min-w-[180px]")} onClick={advance}>{last ? t("session.finish") : t("session.next")}</Button>
+          ) : (
+            <Button className={cx(bigFor(age), "sm:min-w-[180px]")} disabled={!selected.trim() || busy} onClick={submit}>
               {busy ? <Spinner className="text-white" /> : t("session.submit")}
             </Button>
-          </>
-        )
-      }
-    />
+          )
+        }
+      />
+      {pauseOpen && (
+        <PauseDialog
+          onKeep={() => setPauseOpen(false)}
+          onPause={() => {
+            // Pause (retours test 2) : la séance reste ouverte côté serveur ; on garde son identifiant.
+            if (sessionId) window.localStorage.setItem(PAUSED_KEY, sessionId);
+            if (subject) window.localStorage.setItem(PAUSED_SUBJECT_KEY, subject);
+            else window.localStorage.removeItem(PAUSED_SUBJECT_KEY);
+            setPauseOpen(false);
+            setSessionId(null); setItem(null); setAnswered(0); setExitQ(null); setExitChecked(false); setSubject(null); setPhase("intro");
+          }}
+        />
+      )}
+    </>
   );
 }
 
 /** Refonte E2 / G3 : question de sortie écrite par l'école (au plus une), posée après la dernière
  * question dans la même mise en page. HORS MESURE : la réponse ne change jamais la maîtrise. */
-function ExitQuestionStep({ sessionId, question, onDone }: { sessionId: string; question: ExitQuestion | null; onDone: () => void }) {
+function ExitQuestionStep({ sessionId, question, onDone, family, age }: {
+  sessionId: string; question: ExitQuestion | null; onDone: () => void; family: ReturnType<typeof familyOf>; age: StudentAge;
+}) {
   const { t } = useLang();
   const [answer, setAnswer] = useState("");
   const [saved, setSaved] = useState(false);
@@ -344,8 +343,10 @@ function ExitQuestionStep({ sessionId, question, onDone }: { sessionId: string; 
   }
   return (
     <QuestionLayout
+      family={family}
+      age={age}
       answered={0}
-      dots={false}
+      progress={false}
       saved={saved}
       stem={question.content.stem}
       figure={(question.content as { figure?: ItemFigure | null }).figure ?? null}
@@ -354,90 +355,17 @@ function ExitQuestionStep({ sessionId, question, onDone }: { sessionId: string; 
       options={question.content.options ?? null}
       selected={answer}
       onSelect={setAnswer}
-      eyebrow={<p className="mb-3 text-[15px] font-semibold text-sand-500">{t("exit.title")}</p>}
-      footer={
+      context={t("exit.title")}
+      note={t("exit.note")}
+      action={
         saved ? (
-          <>
-            <SavedNote />
-            <Button className="px-8 py-3.5 text-lg" onClick={onDone}>{t("session.finish")}</Button>
-          </>
+          <Button className={cx(bigFor(age), "sm:min-w-[180px]")} onClick={onDone}>{t("session.finish")}</Button>
         ) : (
-          <>
-            <p className="text-[15px] text-sand-500">{t("exit.note")}</p>
-            <Button className="px-8 py-3.5 text-lg" disabled={!answer.trim() || busy} onClick={send}>
-              {busy ? <Spinner className="text-white" /> : t("session.submit")}
-            </Button>
-          </>
+          <Button className={cx(bigFor(age), "sm:min-w-[180px]")} disabled={!answer.trim() || busy} onClick={send}>
+            {busy ? <Spinner className="text-white" /> : t("session.submit")}
+          </Button>
         )
       }
     />
-  );
-}
-
-/** F3 · « Mes devoirs » : les devoirs maison ouverts, à commencer ou reprendre, sans code. */
-function MyHomework({ busy, onStart }: { busy: boolean; onStart: (id: string) => void }) {
-  const { t, lang } = useLang();
-  const [rows, setRows] = useState<MyHomeworkRow[] | null>(null);
-  useEffect(() => {
-    api.myHomework().then((r) => setRows(r.homework)).catch(() => setRows([]));
-  }, []);
-  const open = (rows ?? []).filter((r) => r.status !== "done");
-  const done = (rows ?? []).filter((r) => r.status === "done");
-  if (!rows || rows.length === 0) return null;
-  return (
-    <section className="mb-10 w-full max-w-2xl text-start">
-      <h2 className="text-xl font-semibold text-sand-800">{t("hw.mine")}</h2>
-      {open.length === 0 && <p className="mt-2 text-[15px] text-sand-500">{t("hw.mine.alldone")}</p>}
-      <ul className="mt-3 space-y-3">
-        {open.map((r) => (
-          <li key={r.id} className="flex flex-wrap items-center gap-4 rounded-2xl bg-white px-5 py-4 ring-1 ring-sand-200">
-            <div className="min-w-0 flex-1">
-              <p className="text-[17px] font-semibold text-sand-800">{r.competencies.map((c) => (lang === "ar" ? c.label_ar : c.label_en)).join(" · ")}</p>
-              <p className="mt-0.5 text-sm text-sand-500">
-                {[fill(t("hw.due"), { d: formatDate(r.due_on, lang) }), fill(t("hw.questions"), { n: r.n_questions }),
-                  r.status === "in_progress" ? fill(t("hw.mine.progress"), { a: r.answered, n: r.n_questions }) : null].filter(Boolean).join(" · ")}
-              </p>
-              {r.note && <p className="mt-1 text-[15px] text-sand-800" dir="auto">{r.note}</p>}
-              {r.reminded && <StatusPill tone="amber" className="mt-2">{t("hw.mine.reminded")}</StatusPill>}
-            </div>
-            <Button variant="secondary" disabled={busy} onClick={() => onStart(r.id)}>{r.status === "in_progress" ? t("hw.mine.continue") : t("hw.mine.start")}</Button>
-          </li>
-        ))}
-      </ul>
-      {done.length > 0 && <p className="mt-3 text-sm text-sand-500">{fill(t("hw.mine.done"), { n: done.length })}</p>}
-    </section>
-  );
-}
-
-/** Phase I (I4) : évaluations de l'enseignant à faire (ses questions, dans son ordre). Hors mesure. */
-function MySequences() {
-  const { t, lang } = useLang();
-  const [rows, setRows] = useState<MySequence[] | null>(null);
-  useEffect(() => {
-    api.mySequences().then((r) => setRows(r.sequences)).catch(() => setRows([]));
-  }, []);
-  const open = (rows ?? []).filter((r) => r.status !== "done");
-  if (open.length === 0) return null;
-  return (
-    <section className="mb-10 w-full max-w-2xl text-start">
-      <h2 className="text-xl font-semibold text-sand-800">{t("seq.student.title")}</h2>
-      <ul className="mt-3 space-y-3">
-        {open.map((r) => (
-          <li key={r.id} className="flex flex-wrap items-center gap-4 rounded-2xl bg-white px-5 py-4 ring-1 ring-sand-200">
-            <div className="min-w-0 flex-1">
-              <p className="text-[17px] font-semibold text-sand-800" dir="auto">{r.title}</p>
-              <p className="mt-0.5 text-sm text-sand-500">
-                {[fill(t("seq.questions"), { n: r.n_items }), r.due_on ? fill(t("seq.due"), { d: formatDate(r.due_on, lang) }) : null,
-                  r.status === "in_progress" ? fill(t("hw.mine.progress"), { a: r.n_answered, n: r.n_items }) : null].filter(Boolean).join(" · ")}
-              </p>
-              {r.note && <p className="mt-1 text-[15px] text-sand-800" dir="auto">{r.note}</p>}
-            </div>
-            <Link href={`/student/assessment/${r.id}`} className={buttonClass("secondary")}>
-              {r.status === "in_progress" ? t("seq.student.continue") : t("seq.student.start")}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }

@@ -44,7 +44,7 @@ def _fail(e: ind.SignupError):
 def signup_config_ep():
     return {"open": ind.signup_open(), "terms_version": ind.TERMS_VERSION, "plan": asdict(ATLAS_ONE),
             "providers": [p for p in oidc.enabled_providers() if p in SIGNUP_PROVIDERS],
-            "email_link": False,                       # K3
+            "email_link": True,                        # K3 : lien et code par e-mail
             "dev": _dev()}
 
 

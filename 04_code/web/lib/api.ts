@@ -189,7 +189,9 @@ function friendlyDetail(status: number, raw: string): string {
 }
 
 export class ApiError extends Error {
-  constructor(public status: number, public detail: string) {
+  /** `reason` : motif machine d'un refus (`detail.reason`), `data` : le détail structuré entier (K3). */
+  constructor(public status: number, public detail: string, public reason: string | null = null,
+    public data: Record<string, unknown> | null = null) {
     super(detail);
   }
 }
@@ -210,8 +212,12 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     }
     // retours test 3 : un détail non textuel (erreur de validation 422 : identifiant mal formé)
     // affichait « [object Object] »
-    if (typeof detail !== "string") detail = friendlyDetail(404, JSON.stringify(detail));
-    throw new ApiError(res.status, friendlyDetail(res.status, detail));
+    let data: Record<string, unknown> | null = null;
+    if (typeof detail !== "string") {
+      if (detail && typeof detail === "object" && !Array.isArray(detail)) data = detail as Record<string, unknown>;
+      detail = friendlyDetail(404, JSON.stringify(detail));
+    }
+    throw new ApiError(res.status, friendlyDetail(res.status, detail), data && typeof data.reason === "string" ? data.reason : null, data);
   }
   if (res.status === 204) return undefined as T;
   return res.json() as Promise<T>;
@@ -270,6 +276,14 @@ export const api = {
   signupConfig: () => request<SignupConfig>("/signup/config"),
   devSignup: (body: { email: string; first_name?: string; lang?: string; accepted_version: string }) =>
     request<{ token: string; sid?: string; user_id: string }>("/dev/signup", { method: "POST", body: JSON.stringify(body) }),
+  // K3 : lien et code par e-mail (enseignant individuel).
+  emailStart: (body: { email: string; intent: "signup" | "login"; accepted_version?: string; lang?: string }) =>
+    request<{ challenge_id: string; ttl_s: number }>("/auth/email/start", { method: "POST", body: JSON.stringify(body) }),
+  emailPeek: (c: string, t: string) => request<{ email: string }>(`/auth/email/peek?c=${encodeURIComponent(c)}&t=${encodeURIComponent(t)}`),
+  emailConfirm: (body: { challenge_id: string; token?: string; code?: string }) =>
+    request<EmailProof>("/auth/email/confirm", { method: "POST", body: JSON.stringify(body) }),
+  emailFinish: (body: { ticket: string; accepted_version: string; lang?: string }) =>
+    request<{ token: string; sid?: string; created: boolean }>("/auth/email/finish", { method: "POST", body: JSON.stringify(body) }),
   signupOptions: (grade: number) =>
     request<{ grade: number; subjects: { code: string; name_en: string; name_ar: string; measurable: boolean }[] }>(`/signup/options?grade=${grade}`),
   meSetup: (body: { country: string | null; grade: number; subjects: string[]; name: string; lang: string }) =>
@@ -830,6 +844,15 @@ export interface ConsolePerson extends ConsolePersonRef {
   // K1 : identités de connexion rattachées et sessions ouvertes.
   identities: { id: string; provider: string; email: string | null; created_at: string | null; last_login_at: string | null }[];
   active_sessions: number;
+}
+
+export type EmailProof =
+  | { token: string; sid?: string; created: boolean; needs_signup?: undefined }
+  | { needs_signup: true; ticket: string; email: string };
+
+/** Motif machine d'un refus (`detail.reason`) : lu par les écrans du lien par e-mail. */
+export function reasonOf(e: unknown): string | null {
+  return e instanceof ApiError ? e.reason : null;
 }
 
 export interface SignupConfig {

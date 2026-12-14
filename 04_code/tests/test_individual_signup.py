@@ -150,7 +150,7 @@ def test_sign_up_is_closed_unless_opened(world, monkeypatch):
     monkeypatch.setenv("ATLAS_ENV", "production")                                         # ouvert, mais pas de simulateur
     assert client.post("/dev/signup", json={"email": NEW, "accepted_version": V}).status_code == 404
     assert client.get("/signup/config").json() | {"providers": []} == {
-        "open": True, "terms_version": V, "providers": [], "email_link": False, "dev": False,
+        "open": True, "terms_version": V, "providers": [], "email_link": True, "dev": False,
         "plan": {"code": "atlas_one", "name": "Atlas One", "max_groups": 1, "max_students": 100,
                  "ai_credits_month": 15, "ai_pass_buyer": "teacher"}}
 

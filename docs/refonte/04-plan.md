@@ -284,11 +284,14 @@ Cadre complet : `19-enseignant-individuel-ai-pass.md`. Maquettes : `maquettes/b2
 - Reste pour K3 : le lien par e-mail de A1 et de A4 (« Send me a link », « Get a link by e-mail »). Pour K4 : « I am a student: scan my card », et l'étape 2 (« Next: my students » mène pour l'instant à l'onglet des élèves de la classe). Les logos de Google et de Microsoft de la maquette ne sont pas dans le kit : boutons en texte, comme l'écran de connexion actuel `[À CLARIFIER]`.
 - `[À CLARIFIER]` écarts entre les textes juridiques et l'application : Q56 à Q62.
 
-**K3 · Lien magique et code** (écrans A2, A3, e-mail)
+**K3 · Lien magique et code** (écrans A2, A3, e-mail) — **Livré** (2026-12-14).
 - Objectif : lien à usage unique et code à 6 chiffres dans le même e-mail, page de confirmation à un clic.
-- Fichiers : `src/rbac/single_use.py`, `src/notify/templates.py`, `web/app/signup/**`.
-- Fait quand : lien et code ne servent qu'une fois ; réponse constante ; refusé pour un domaine d'école cliente.
-- Tests : rejeu, expiration, trop d'essais, préchargement par un filtre de messagerie.
+- Livré : `src/rbac/email_link.py` (preuve valable 15 minutes, une seule fois, 5 essais de code au plus, consommation atomique), `src/api/routers/email_link.py` (`POST /auth/email/start`, `GET /auth/email/peek`, `POST /auth/email/confirm`, `POST /auth/email/finish`), table `email_challenge` (migration `0056_email_challenge`, seuls les condensés du lien et du code sont gardés), e-mail `teacher_link_email` (EN et AR). Écrans : `/link` (A4, demander un lien), `/link/check` (A2, code, renvoi après 45 s), `/link/open` (A3, un bouton : rien n'est consommé à l'ouverture, donc un filtre de messagerie ne brûle pas le lien), `/signup` (envoi d'un lien, et retour « adresse confirmée » quand l'adresse prouvée n'a pas encore de compte).
+- Limites de débit : 5 demandes par heure et par adresse, 60 par heure et par IP.
+- Une adresse prouvée par e-mail ouvre un compte individuel ; un compte d'école ne s'ouvre jamais par ce lien (refus `other_account`, renvoi vers la connexion de l'école).
+- Écart avec « réponse constante » : une adresse d'un domaine d'école cliente est refusée dès la demande, avec renvoi vers la connexion de l'école (comme K2). La demande révèle donc qu'un domaine est client d'Atlas, pas qu'une personne a un compte. `[À CLARIFIER]` à accepter ou non à la revue sécurité.
+- Reste : l'e-mail de bienvenue des maquettes (non envoyé) ; le claim Microsoft `xms_edov` n'est plus bloquant, le lien sert de preuve de rechange.
+- Tests : `tests/test_email_link.py` (rejeu du lien et du code, expiration, trop d'essais, ouverture sans consommation, école cliente, inscription fermée, compte d'école, limite de débit), `tests/test_migrations.py::test_0056_email_challenge_reversible`, étape `K3` de `e2e/beta_pass.js`.
 
 **K4 · Élèves à carte** (écrans B2, B3, B4, C1 à C4)
 - Objectif : liste collée ou CSV, comptes d'élèves, cartes et feuille A4, connexion par QR ou par identifiant et code, check-in affiché sans code de séance.

@@ -352,3 +352,11 @@ Détail et suites : `19-retours-test-5.md`. Reste à faire par une personne :
 - **Bienvenue** : parcourir les niveaux de la maternelle à la 12e et vérifier les matières proposées pour chacun.
 - **Ouverture** : `ATLAS_SIGNUP_OPEN=1` seulement quand les crédits (K6) sont en place, l'assistant étant activé d'office pour un enseignant individuel.
 - Relecture de l'arabe : clés `ind.*`.
+
+## Lien magique et code (phase K, K3, 2026-12-14)
+
+- **Vraie boîte mail** : demander un lien depuis `/signup` et `/link`, sur Gmail et Outlook ; vérifier l'arrivée hors courrier indésirable, le rendu de l'e-mail en anglais et en arabe, le lien ouvert sur le même appareil, le code tapé sur un autre.
+- **Filtre de messagerie** : sur une boîte d'école avec analyse des liens (Defender, Proofpoint), vérifier que le lien fonctionne encore après le passage du filtre.
+- **Téléphone** : saisie du code au clavier numérique et collage du code depuis l'e-mail, sur iOS et Android.
+- **Revue sécurité** : durée de 15 minutes, 5 essais, limites de débit, et le refus d'un domaine d'école cliente dès la demande (révèle que l'école est cliente).
+- Relecture de l'arabe : clés `ind.link.*`, `ind.check.*`, `ind.open.*`, et l'e-mail de connexion.

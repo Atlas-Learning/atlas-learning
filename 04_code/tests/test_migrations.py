@@ -1085,3 +1085,28 @@ def test_0055_individual_signup_reversible():
         else:
             os.environ["DATABASE_URL"] = old_env
         os.unlink(tmp.name)
+
+
+def test_0056_email_challenge_reversible():
+    """K3 : la table des liens et codes par e-mail se crée, se retire et se recrée."""
+    tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False); tmp.close()
+    url = f"sqlite:///{tmp.name}"
+    old_env = os.environ.get("DATABASE_URL")
+    os.environ["DATABASE_URL"] = url
+    try:
+        cfg = _alembic_cfg()
+        command.upgrade(cfg, "0055_individual_signup")
+        engine = sa.create_engine(url)
+        command.upgrade(cfg, "0056_email_challenge")
+        assert "email_challenge" in sa.inspect(engine).get_table_names()
+        command.downgrade(cfg, "0055_individual_signup")
+        assert "email_challenge" not in sa.inspect(engine).get_table_names()
+        command.upgrade(cfg, "head")
+        assert "email_challenge" in sa.inspect(engine).get_table_names()
+        engine.dispose()
+    finally:
+        if old_env is None:
+            os.environ.pop("DATABASE_URL", None)
+        else:
+            os.environ["DATABASE_URL"] = old_env
+        os.unlink(tmp.name)

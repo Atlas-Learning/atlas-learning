@@ -60,6 +60,24 @@ class TermsAcceptance(Base):
     accepted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
+class EmailChallenge(Base):
+    """K3 : preuve de possession d'une adresse e-mail (enseignant individuel). Un e-mail porte un
+    lien et un code à 6 chiffres ; l'un OU l'autre, une seule fois, pendant 15 minutes. La base ne
+    garde que les empreintes du lien et du code."""
+    __tablename__ = "email_challenge"
+    id: Mapped[uuid.UUID] = uuid_pk()
+    email: Mapped[str] = mapped_column(String(320), index=True)
+    intent: Mapped[str] = mapped_column(String(8))                       # signup | login
+    accepted_version: Mapped[Optional[str]] = mapped_column(String(32), default=None)
+    lang: Mapped[Optional[str]] = mapped_column(String(2), default=None)
+    token_hash: Mapped[str] = mapped_column(String(64))
+    code_hash: Mapped[str] = mapped_column(String(64))
+    attempts: Mapped[int] = mapped_column(Integer, default=0)            # essais de code ratés
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    consumed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), default=None)
+
+
 class RateBucket(Base):
     __tablename__ = "rate_bucket"
     key: Mapped[str] = mapped_column(String(160), primary_key=True)    # jamais un e-mail en clair : une empreinte

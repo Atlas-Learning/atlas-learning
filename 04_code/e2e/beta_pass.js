@@ -1432,6 +1432,102 @@ print(json.dumps({"id": r[0], "en": json.loads(r[1]), "ar": json.loads(r[2]) if 
       t2.body.individuals.teachers >= 1 && !t2.body.tenants.some((x) => /demo-individual/.test(x.name)), JSON.stringify(t2.body.individuals));
   });
 
+  // ---------- Phase K, K3 : lien magique et code à 6 chiffres (A2, A3), fin d'inscription par billet ----------
+  await step("K3", async () => {
+    const row = "K3";
+    const stamp = Date.now().toString(36);
+    const mailOf = async (addr, not) => {            // l'e-mail le plus récent, différent du précédent
+      for (let i = 0; i < 40; i++) {
+        const m = latestEmailTo(addr);
+        const link = m && (m.match(/\/link\/open#c=[0-9a-f-]{36}&(?:amp;)?t=[\w-]+/) || [])[0];
+        if (link && link !== not) return { link: link.replace("&amp;", "&"), code: (m.match(/type this code: (\d{3}) (\d{3})/) || []).slice(1).join("") };
+        await new Promise((r) => setTimeout(r, 250));
+      }
+      return { link: null, code: "" };
+    };
+    const newCtx = async (lang = "en") => {
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 900 } });
+      await ctx.addInitScript((l) => localStorage.setItem("atlas.lang", l), lang);
+      return { ctx, page: await ctx.newPage() };
+    };
+    const typeCode = async (page, code) => { await page.getByRole("textbox").first().click(); await page.keyboard.type(code); };
+
+    // 1) Inscription par e-mail : l'adresse, les deux cases, puis le code tapé sur le même appareil.
+    const a = `k3-${stamp}@gmail.com`;
+    const s1 = await newCtx();
+    await s1.page.goto(`${BASE}/signup`, { waitUntil: "networkidle" });
+    await s1.page.getByLabel("Your e-mail").fill("not-an-address");
+    for (const box of await s1.page.getByRole("checkbox").all()) await box.check();
+    await s1.page.getByRole("button", { name: "Send me a link" }).click();
+    record(row, "adresse invalide : expliquée sous le champ", await s1.page.getByText("it needs a domain").waitFor({ timeout: 6000 }).then(() => true).catch(() => false));
+    await s1.page.getByLabel("Your e-mail").fill(a);
+    await s1.page.getByRole("button", { name: "Send me a link" }).click();
+    await s1.page.waitForURL(/\/link\/check/, { timeout: 10000 });
+    await s1.page.locator("bdi", { hasText: a }).waitFor({ timeout: 8000 }).catch(() => undefined);
+    record(row, "A2 : « Check your inbox » avec l'adresse", (await s1.page.getByRole("heading", { name: "Check your inbox" }).count()) === 1
+      && (await s1.page.getByText(a).count()) === 1 && (await s1.page.getByText(/Resend the e-mail in/).count()) === 1);
+    await shot(s1.page, "K3-check-en");
+    const m1 = await mailOf(a);
+    record(row, "e-mail reçu : un lien et un code à 6 chiffres", !!m1.link && /^\d{6}$/.test(m1.code));
+    await typeCode(s1.page, m1.code === "000000" ? "111111" : "000000");
+    record(row, "code faux : « This code does not match »", await s1.page.getByText("This code does not match").waitFor({ timeout: 6000 }).then(() => true).catch(() => false));
+    await typeCode(s1.page, m1.code);
+    await s1.page.waitForURL(/\/welcome/, { timeout: 15000 }).catch(() => undefined);
+    record(row, "bon code : compte créé, arrivée sur la bienvenue", /\/welcome/.test(s1.page.url()), s1.page.url());
+    await s1.ctx.close();
+
+    // 2) Connexion par le lien, ouvert sur un autre appareil : page à un clic, puis lien usé.
+    const s2 = await newCtx();
+    await s2.page.goto(`${BASE}/login`, { waitUntil: "networkidle" });
+    await s2.page.getByRole("link", { name: "Get a link by e-mail" }).click();
+    await s2.page.waitForURL(/\/link$/, { timeout: 8000 });
+    await s2.page.getByLabel("Your e-mail").fill(a);
+    await s2.page.getByRole("button", { name: "Send me a link" }).click();
+    await s2.page.waitForURL(/\/link\/check/, { timeout: 10000 });
+    const m2 = await mailOf(a, m1.link);
+    const other = await newCtx();
+    await other.page.goto(`${BASE}${m2.link}`, { waitUntil: "networkidle" });
+    await other.page.getByRole("button", { name: "Open Atlas" }).waitFor({ timeout: 8000 }).catch(() => undefined);
+    record(row, "A3 : « You are signing in as » et un bouton, rien n'est encore connecté", (await other.page.getByText(a).count()) === 1
+      && await other.page.evaluate(() => !sessionStorage.getItem("atlas.token")));
+    await shot(other.page, "K3-open-en");
+    await other.page.getByRole("button", { name: "Open Atlas" }).click();
+    await other.page.waitForURL(/\/welcome/, { timeout: 15000 }).catch(() => undefined);
+    record(row, "clic : connecté sur l'appareil qui a ouvert le lien", /\/welcome/.test(other.page.url()), other.page.url());
+    await other.ctx.close();
+    const again = await newCtx("ar");
+    await again.page.goto(`${BASE}${m2.link}`, { waitUntil: "networkidle" });
+    record(row, "lien rejoué : « déjà utilisé » (ar)", await again.page.getByRole("heading", { name: "استُخدم هذا الرابط من قبل" }).waitFor({ timeout: 8000 }).then(() => true).catch(() => false));
+    await shot(again.page, "K3-used-ar");
+    await again.ctx.close();
+    await typeCode(s2.page, m2.code);
+    record(row, "le code du même e-mail ne sert plus", await s2.page.getByText("This code was already used").waitFor({ timeout: 6000 }).then(() => true).catch(() => false));
+    await s2.ctx.close();
+
+    // 3) Connexion avec une adresse sans compte : la preuve donne un billet, il reste les deux cases.
+    const b = `k3b-${stamp}@gmail.com`;
+    const s3 = await newCtx("ar");
+    await s3.page.goto(`${BASE}/link`, { waitUntil: "networkidle" });
+    await s3.page.getByRole("textbox").fill(b);
+    await s3.page.getByRole("button", { name: "أرسل لي رابطًا" }).click();
+    await s3.page.waitForURL(/\/link\/check/, { timeout: 10000 });
+    record(row, "A2 en arabe, code de gauche à droite", (await s3.page.evaluate(() => document.documentElement.dir)) === "rtl"
+      && (await s3.page.locator('[role="group"][dir="ltr"]').count()) === 1);
+    await shot(s3.page, "K3-check-ar");
+    const m3 = await mailOf(b);
+    await typeCode(s3.page, m3.code);
+    await s3.page.waitForURL(/\/signup\?ticket=1/, { timeout: 15000 }).catch(() => undefined);
+    await s3.page.locator("bdi", { hasText: b }).waitFor({ timeout: 8000 }).catch(() => undefined);
+    record(row, "adresse prouvée sans compte : retour sur « Créer mon compte » avec l'adresse confirmée", /ticket=1/.test(s3.page.url())
+      && (await s3.page.getByText(b).count()) === 1);
+    await shot(s3.page, "K3-ticket-ar");
+    for (const box of await s3.page.getByRole("checkbox").all()) await box.check();
+    await s3.page.getByRole("button", { name: "أنشئ حسابي" }).click();
+    await s3.page.waitForURL(/\/welcome/, { timeout: 15000 }).catch(() => undefined);
+    record(row, "deux cases cochées : compte créé sans second e-mail", /\/welcome/.test(s3.page.url()), s3.page.url());
+    await s3.ctx.close();
+  });
+
   // ---------- Phase K, K0 : mesure des appels à l'IA (les demandes de l'étape I6 sont comptées) ----------
   await step("K0", async () => {
     const row = "K0";

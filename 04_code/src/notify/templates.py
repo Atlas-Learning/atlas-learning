@@ -61,6 +61,31 @@ def parent_login_email(link: str) -> Tuple[str, str, str]:
     return subject, html, text
 
 
+def teacher_link_email(link: str, code: str) -> Tuple[str, str, str]:
+    """(subject, html, text) — K3 : lien de connexion de l'enseignant individuel, avec son code à
+    6 chiffres pour un autre appareil. Le lien mène à une page qui attend un clic."""
+    shown = f"{code[:3]} {code[3:]}"
+    box = (f'<p style="margin:16px 0 0;font-size:13px;color:{_MUTED}">%s</p>'
+           f'<p dir="ltr" style="margin:6px 0 0;font-family:{_TITLE_FONT};font-size:30px;line-height:36px;'
+           f'font-weight:700;letter-spacing:4px;color:{_INK}">{shown}</p>')
+    subject = "Your Atlas sign-in link / رابط دخولك إلى أطلس"
+    html = _layout(
+        _block("Sign in to Atlas",
+               '<p style="margin:0">Here is the link you asked for. No password is needed.</p>'
+               + box % "On another device? Type this code",
+               ("Open Atlas", link),
+               "The link and the code work once, for 15 minutes. If you did not ask for them, ignore this message."),
+        _block("تسجيل الدخول إلى أطلس",
+               '<p style="margin:0">هذا هو الرابط الذي طلبته. لا حاجة إلى كلمة مرور.</p>'
+               + box % "على جهاز آخر؟ اكتب هذا الرمز",
+               ("افتح أطلس", link),
+               "يعمل الرابط والرمز مرة واحدة، لمدة 15 دقيقة. إذا لم تطلبهما، تجاهل هذه الرسالة.", rtl=True),
+    )
+    text = (f"Sign in to Atlas: {link}\nOn another device, type this code: {shown}\n"
+            "The link and the code work once, for 15 minutes. If you did not ask for them, ignore this message.")
+    return subject, html, text
+
+
 def teacher_digest_email(class_name: str, digest: dict, link: Optional[str] = None) -> Tuple[str, str, str]:
     """(subject, html, text) — digest HEBDOMADAIRE enseignant (Mouvement 01).
 

@@ -102,6 +102,11 @@ export default function LoginPage() {
             </div>
           )}
 
+          {/* K3 : l'enseignant individuel se connecte aussi par un lien reçu par e-mail. */}
+          {signupOpen && (
+            <a href="/link" className={buttonClass("secondary", "w-full !min-h-[52px] !text-ink")}>{t("ind.login.link")}</a>
+          )}
+
           {devLogin && <DemoPersonas />}
 
           <div className="flex flex-col border-t border-line pt-3">

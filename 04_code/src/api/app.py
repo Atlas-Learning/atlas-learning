@@ -737,9 +737,7 @@ def admin_erase_tenant(body: TenantEraseIn, ctx: UserContext = Depends(get_conte
 
 # ---------- accès parent : lien magique (sans mot de passe, hors Workspace) ----------
 
-def get_email_sender():
-    """Injectable (tests : FakeEmailSender ; prod : provider via env)."""
-    return build_email_sender()
+from src.api.deps import get_email_sender  # noqa: E402,F401  (K3 : partagé avec les routeurs)
 
 
 def get_llm_client():
@@ -2926,6 +2924,7 @@ from src.api.routers import sequences as _r_sequences  # noqa: E402
 from src.api.routers import assistant as _r_assistant  # noqa: E402
 from src.api.routers import auth_session as _r_auth_session  # noqa: E402
 from src.api.routers import signup as _r_signup  # noqa: E402
+from src.api.routers import email_link as _r_email_link  # noqa: E402
 
 app.include_router(_r_department.router)
 app.include_router(_r_school.router)
@@ -2948,6 +2947,7 @@ app.include_router(_r_sequences.router)
 app.include_router(_r_assistant.router)
 app.include_router(_r_auth_session.router)
 app.include_router(_r_signup.router)
+app.include_router(_r_email_link.router)
 
 
 _static = Path(__file__).resolve().parent / "static"

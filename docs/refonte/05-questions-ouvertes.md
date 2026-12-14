@@ -76,7 +76,7 @@ vraies réponses.
 | --- | --- | --- | --- |
 | Q38 | Texte de l'attestation de l'enseignant (il est autorisé à inscrire ses élèves) et conditions d'utilisation ; responsabilité des données de mineurs sans contrat d'école | K2 | Hors code ; l'écran garde l'emplacement, l'acceptation est tracée (version, date) |
 | Q39 | Forme du compte d'un élève à carte | K4 | Un `app_user` technique sans e-mail réel, rôle `student`, pour ne pas retoucher le cœur des droits |
-| Q40 | ~~Durées~~ **Tranché le 2026-12-14** : comptes d'élèves jusqu'à la fin de l'année scolaire des Émirats (2 juillet 2027 pour 2026-2027, valeur réglable) ; l'enseignant vide ses élèves et garde ses exercices ; déconnexion après 1 h d'inactivité ; lien et code 15 minutes | — | Date à confirmer sur une source officielle, et à revoir chaque année |
+| Q40 | ~~Durées~~ **Tranché le 2026-12-14** : comptes d'élèves jusqu'au 15 août de chaque année (valeur réglable) ; l'enseignant vide ses élèves et garde ses exercices ; déconnexion après 1 h d'inactivité ; lien et code 15 minutes | — | — |
 | Q41 | ~~Seuil et fuseau~~ **Tranché le 2026-12-14** : solde total ≤ 20 % du forfait mensuel ; recharge à l'heure des Émirats | — | — |
 | Q42 | ~~Longueur d'un document, pièce jointe~~ **Tranché le 2026-12-14** : pas de plafond de pages, 3 crédits quelle que soit la longueur ; une demande avec pièce jointe = 3 crédits | — | K0 mesure le coût réel |
 | Q43 | Stripe retenu le 2026-12-14 (société française, AED seulement). Reste : TVA aux Émirats pour un vendeur étranger, mentions des reçus et factures, virements en AED | K7 | Avec un expert-comptable, avant K7 |

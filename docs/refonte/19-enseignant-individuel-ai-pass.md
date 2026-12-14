@@ -189,6 +189,6 @@ Ce que la lecture des écrans fait ressortir, en plus des 15 suppositions du des
 
 **Offre et calendrier scolaire**
 - L'offre gratuite s'appelle **Atlas One**.
-- Fin d'année scolaire : celle des Émirats, pour tous pour l'instant. Année 2026-2027 : dernier jour le vendredi 2 juillet 2027 (sources secondaires concordantes, pas de page officielle trouvée ; Sharjah : 1er juillet). Valeur réglable, à revoir chaque année `[À CLARIFIER]`.
+- Fin des comptes d'élèves : le **15 août** de chaque année, pour tous. La classe aux Émirats finit début juillet (2 juillet 2027 pour 2026-2027) ; la marge laisse l'été. Valeur réglable.
 - Apple et UAE PASS : plus tard dans la feuille de route.
 - TVA : portée par Atlas avec Stripe ; modalités avec l'expert-comptable avant K7.

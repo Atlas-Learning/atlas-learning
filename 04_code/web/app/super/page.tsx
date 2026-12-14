@@ -1,5 +1,7 @@
 "use client";
 
+import { gradeLabel } from "@/lib/grade";
+
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -104,7 +106,7 @@ function SuperView() {
                   <span className="mt-0.5 block text-sm text-sand-500">{[s.organization?.name, s.country].filter(Boolean).join(" · ")}</span>
                   <span className="mt-2 block text-sm tabular-nums text-sand-800">
                     {fill(t(s.n_classes === 1 ? "super.school.counts.one" : "super.school.counts"), { c: s.n_classes, s: s.n_students })}
-                    {s.grades.length > 0 && ` · ${t("usage.grade")} ${grades(t, s.grades)}`}
+                    {s.grades.length > 0 && ` · ${t("usage.grade")} ${grades(t, s.grades)}`.replace(/(^ · )\S+ 0\b/, "$1KG")}
                   </span>
                 </button>
               </li>
@@ -134,7 +136,7 @@ function SuperView() {
                 <tbody>
                   {classes.map((c) => (
                     <tr key={c.id} className="border-t border-sand-200">
-                      <td className="py-3 pe-4 font-semibold text-sand-800">{c.grade != null ? `${t("usage.grade")} ${c.grade} · ` : ""}{c.name}</td>
+                      <td className="py-3 pe-4 font-semibold text-sand-800">{c.grade != null ? `${gradeLabel(t, c.grade)} · ` : ""}{c.name}</td>
                       <td className="py-3 pe-4 text-end tabular-nums text-sand-800">{c.n_students}</td>
                       <td className="py-3 pe-4 tabular-nums text-sand-800">{c.last_checkin_at ? formatDate(c.last_checkin_at, lang) : <span className="text-sand-500">{t("usage.none")}</span>}</td>
                       <td className="py-3 text-end">

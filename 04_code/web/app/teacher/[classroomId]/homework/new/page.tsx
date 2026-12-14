@@ -1,5 +1,7 @@
 "use client";
 
+import { gradeLabel } from "@/lib/grade";
+
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
@@ -7,8 +9,8 @@ import { useLang } from "@/components/LanguageProvider";
 import { Button, ErrorPanel, Loading, PageHeader, cx } from "@/components/ui";
 import { BackLink } from "@/components/BackLink";
 import { api, ApiError } from "@/lib/api";
-import { DOMAIN_ORDER, domainOf } from "@/lib/domains";
-import { fill, type DictKey } from "@/lib/i18n";
+import { DOMAIN_ORDER, domainFor, domainLabel } from "@/lib/domains";
+import { fill, type DictKey, DICT } from "@/lib/i18n";
 import type { GraphNode, StudentRow } from "@/lib/types";
 
 // F3 · Assigner un devoir maison : compétences, nombre de questions, échéance, toute la classe ou
@@ -66,10 +68,12 @@ function NewHomework({ classroomId }: { classroomId: string }) {
   const byDomain = useMemo(() => {
     const groups = new Map<string, GraphNode[]>();
     for (const n of nodes ?? []) {
-      const d = domainOf(n.code);
+      const d = domainFor(n as GraphNode & { domain?: string | null });
       groups.set(d, [...(groups.get(d) ?? []), n]);
     }
-    return DOMAIN_ORDER.filter((d) => groups.has(d)).map((d) => ({ d, items: (groups.get(d) ?? []).sort((a, b) => a.grade - b.grade) }));
+    const order = [...(DOMAIN_ORDER as readonly string[]).filter((d) => groups.has(d)),
+      ...Array.from(groups.keys()).filter((d) => d.startsWith("bank:"))];
+    return order.map((d) => ({ d, items: (groups.get(d) ?? []).sort((a, b) => a.grade - b.grade) }));
   }, [nodes]);
 
   if (error && (!nodes || !students)) return <ErrorPanel detail={error} />;
@@ -104,13 +108,13 @@ function NewHomework({ classroomId }: { classroomId: string }) {
         <div className="mt-3 space-y-5">
           {byDomain.map(({ d, items }) => (
             <fieldset key={d}>
-              <legend className="mb-2 text-[15px] font-semibold text-sand-500">{t(`domain.${d}` as DictKey)}</legend>
+              <legend className="mb-2 text-[15px] font-semibold text-sand-500">{domainLabel(t, d, (k) => k in DICT)}</legend>
               <div className="flex flex-wrap gap-2">
                 {items.map((n) => (
                   <label key={n.id} className={cx(pill(skills.has(n.id)), "inline-flex cursor-pointer items-center")}>
                     <input type="checkbox" className="sr-only" checked={skills.has(n.id)} onChange={() => setSkills((s) => toggle(s, n.id))} />
                     {lang === "ar" ? n.label_ar : n.label_en}
-                    <span className="ms-2 text-sm font-normal text-sand-500">{t("usage.grade")} {n.grade}</span>
+                    <span className="ms-2 text-sm font-normal text-sand-500">{gradeLabel(t, n.grade)}</span>
                   </label>
                 ))}
               </div>

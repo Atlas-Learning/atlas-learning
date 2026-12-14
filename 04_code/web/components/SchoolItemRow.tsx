@@ -73,7 +73,7 @@ export function SchoolItemRow({ it, onRemoved, onChanged }: { it: SchoolItem; on
           )}
           {it.status === "class_use" ? (
             <div className="mt-3 flex flex-wrap items-center gap-4">
-              <span className="h-2 w-40 overflow-hidden rounded-full bg-sand-100" data-ltr aria-hidden>
+              <span className="h-2 w-40 overflow-hidden rounded-full bg-sand-100" aria-hidden>
                 <span className="block h-full rounded-full bg-sand-800" style={{ width: `${pct}%` }} />
               </span>
               <span className="text-[15px] text-sand-500 tabular-nums">

@@ -43,7 +43,10 @@ function ProofView({ classroomId, actionId }: { classroomId: string; actionId: s
   const pendingRecheck = isTeacher && recheck && recheck.status !== "closed";
   return (
     <div>
-      <div className="mb-6"><BackLink href={`/teacher/${classroomId}/week`}>{t("week.title")}</BackLink></div>
+      {/* retours test 3 : le coordinateur revient à la classe (lecture seule), pas à « This week » */}
+      <div className="mb-6">{isTeacher
+        ? <BackLink href={`/teacher/${classroomId}/week`}>{t("week.title")}</BackLink>
+        : <BackLink href={`/teacher/${classroomId}`}>{t("nav.class")}</BackLink>}</div>
       <PageHeader
         eyebrow={`${t("proof.title")} · ${skill}`}
         title={proof.computed ? fill(t("proof.headline"), { x: h.unlocked, y: h.rechecked }) : t("proof.pending.title")}
@@ -63,9 +66,11 @@ function ProofView({ classroomId, actionId }: { classroomId: string; actionId: s
                 {recheck!.status === "scheduled" ? t("week.recheck.start") : t("week.recheck.resume")}
               </Button>
             )}
-            <Button variant="secondary" onClick={() => { navigator.clipboard?.writeText(window.location.href); setCopied(true); }}>
-              {copied ? t("proof.shared") : t("proof.share")}
-            </Button>
+            {isTeacher && (
+              <Button variant="secondary" onClick={() => { navigator.clipboard?.writeText(window.location.href); setCopied(true); }}>
+                {copied ? t("proof.shared") : t("proof.share")}
+              </Button>
+            )}
           </>
         }
       />

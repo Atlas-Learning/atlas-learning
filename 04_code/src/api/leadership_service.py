@@ -337,6 +337,14 @@ def classes_usage(s: Session, school_id: uuid.UUID, *, now: Optional[datetime] =
             teachers_of[cid] += 1
     last = activity.class_last_checkin(s, class_ids)
     rows = []
+    from src.items.quarantine import subject_is_measurable
+    _cache: dict = {}
+
+    def _measurable(subj: str) -> bool:
+        if subj not in _cache:
+            _cache[subj] = subject_is_measurable(s, subj)
+        return _cache[subj]
+
     for c in classes:
         lc = last.get(c.id)
         # statut d'usage (Q18) : actif ce mois (MAU), actif ce trimestre seulement (QAU), inactif
@@ -346,6 +354,8 @@ def classes_usage(s: Session, school_id: uuid.UUID, *, now: Optional[datetime] =
             status = "active_quarter"
         elif lc is not None:
             status = "inactive"
+        elif not _measurable(c.subject or "MATH"):
+            status = "no_measure"          # retours test 3 : matière sans question en mesure (ISL)
         elif teachers_of[c.id]:
             status = "teacher_invited"
         else:

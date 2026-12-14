@@ -1,5 +1,7 @@
 "use client";
 
+import { gradeLabel } from "@/lib/grade";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AppShell, useMe } from "@/components/AppShell";
@@ -118,7 +120,7 @@ function Dashboard({ schoolId }: { schoolId: string }) {
                   <td className="py-3 font-semibold text-sand-800">
                     {canOpen ? <Link href={`/teacher/${c.classroom_id}/week`} className="text-brand-600 hover:underline">{c.name}</Link> : c.name}
                   </td>
-                  <td className="py-3 text-sand-800">{c.grade != null ? `${t("usage.grade")} ${c.grade}` : "—"}</td>
+                  <td className="py-3 text-sand-800">{c.grade != null ? `${gradeLabel(t, c.grade)}` : "—"}</td>
                   <td className="py-3 text-end tabular-nums text-sand-800">{c.n_students}</td>
                 </tr>
               ))}

@@ -2,14 +2,15 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { AppShell } from "@/components/AppShell";
+import { AppShell, useMe } from "@/components/AppShell";
 import { SequenceList } from "@/components/SequenceList";
 import { CurriculumMark } from "@/components/CurriculumMark";
 import { useLang } from "@/components/LanguageProvider";
 import { Button, EmptyState, ErrorPanel, Legend, Loading, PageHeader, SHOW_FIRST, ShowAll, Tabs, cx } from "@/components/ui";
 import { api } from "@/lib/api";
 import { fill, type DictKey } from "@/lib/i18n";
-import { DOMAIN_ORDER, domainKey, domainOf, type Domain } from "@/lib/domains";
+import { DOMAIN_ORDER, domainFor, domainLabel } from "@/lib/domains";
+import { DICT } from "@/lib/i18n";
 import type { ClassGap, ClassMatrix, PlanAction, StudentRow, WeeklyPlan } from "@/lib/types";
 
 // E5 · Ma classe — refonte G2, maquettes v2 « Ma classe », « Carte », « Élèves ».
@@ -24,6 +25,10 @@ export default function TeacherClassPage({ params }: { params: { classroomId: st
 type Tab = "priorities" | "map" | "students" | "assessments";
 
 function ClassView({ classroomId }: { classroomId: string }) {
+  const me = useMe();
+  // Retours test 3 : coordinateur et direction voient la classe EN LECTURE SEULE — ni « Add to this
+  // week », ni titre qui s'adresse à l'enseignant.
+  const canAct = !!me && ((me.roles.includes("teacher") && me.classrooms.some((c) => c.id === classroomId)) || me.roles.includes("super_admin"));
   const { t, lang } = useLang();
   const [gaps, setGaps] = useState<ClassGap[] | null>(null);
   const [students, setStudents] = useState<StudentRow[] | null>(null);
@@ -69,16 +74,33 @@ function ClassView({ classroomId }: { classroomId: string }) {
     <div>
       <PageHeader
         eyebrow={eyebrow}
-        title={top ? fill(t("class.headline"), { skill: topLabel }) : t("class.title")}
+        title={top ? fill(t(canAct ? "class.headline" : "class.headline.ro"), { skill: topLabel }) : t("class.title")}
         subtitle={top ? (
           <>
             {fill(t("class.headline.sub"), { n: top.n })}{" "}
-            <Link href={`/teacher/${classroomId}/week`} className="font-semibold text-brand-600 underline">{t("class.week.link2")}</Link>
+            <Link href={`/teacher/${classroomId}/week`} className="font-semibold text-brand-600 underline">{t(canAct ? "class.week.link2" : "class.week.see")}</Link>
           </>
         ) : undefined}
       />
       {!hasData ? (
-        <EmptyState title={t("empty.class.title")} body={t("empty.class.body")} />
+        <>
+          {/* retours test 3 : pas de données (ou matière sans question en mesure) — on le dit, et
+              les élèves et les évaluations de l'enseignant restent accessibles */}
+          <EmptyState title={t("empty.class.title")}
+            body={me?.classrooms.find((c) => c.id === classroomId)?.measurable === false ? t("week.nomeasure.body") : t("empty.class.body")} />
+          <div className="mt-8">
+            <Tabs<Tab>
+              active={tab === "assessments" ? "assessments" : "students"}
+              onChange={setTab}
+              tabs={[
+                { key: "students", label: t("class.tab.students"), count: students.length },
+                { key: "assessments", label: t("seq.tab") },
+              ]}
+            />
+            {tab === "assessments" ? <SequenceList classroomId={classroomId} />
+              : <Students students={students} classroomId={classroomId} highlight={leadMembers} lead={lead} />}
+          </div>
+        </>
       ) : (
         <>
           <Tabs<Tab>
@@ -92,7 +114,7 @@ function ClassView({ classroomId }: { classroomId: string }) {
             ]}
           />
           {tab === "priorities" && <Priorities gaps={gaps} plan={plan} classSize={students.length} classroomId={classroomId}
-            onAdded={() => setReload((x) => x + 1)} />}
+            canAct={canAct} onAdded={() => setReload((x) => x + 1)} />}
           {tab === "map" && matrix && <SkillsMap matrix={matrix} />}
           {tab === "students" && <Students students={students} classroomId={classroomId} highlight={leadMembers} lead={lead} />}
           {tab === "assessments" && <SequenceList classroomId={classroomId} />}
@@ -102,8 +124,8 @@ function ClassView({ classroomId }: { classroomId: string }) {
   );
 }
 
-function Priorities({ gaps, plan, classSize, classroomId, onAdded }: {
-  gaps: ClassGap[]; plan: WeeklyPlan | null; classSize: number; classroomId: string; onAdded: () => void;
+function Priorities({ gaps, plan, classSize, classroomId, onAdded, canAct }: {
+  gaps: ClassGap[]; plan: WeeklyPlan | null; classSize: number; classroomId: string; onAdded: () => void; canAct: boolean;
 }) {
   const { t, lang } = useLang();
   const [all, setAll] = useState(false);
@@ -142,10 +164,10 @@ function Priorities({ gaps, plan, classSize, classroomId, onAdded }: {
                 g.plan_action_id ? (
                   <Link href={`/teacher/${classroomId}/actions/${g.plan_action_id}`} className="text-[15px] font-semibold text-brand-600 hover:underline">{t("class.inplan")}</Link>
                 ) : <span className="text-[15px] font-semibold text-brand-600">{t("class.inplan")}</span>
-              ) : plan && g.not_in_plan_reason !== "no_plan" ? (
+              ) : canAct && plan && g.not_in_plan_reason !== "no_plan" ? (
                 <Button variant="secondary" disabled={busy === g.root_cause} onClick={() => add(g.root_cause)}>{t("class.addtoplan")}</Button>
               ) : null}
-              <span className="relative h-2 w-40 overflow-hidden rounded-full bg-sand-100" data-ltr aria-hidden>
+              <span className="relative h-2 w-40 overflow-hidden rounded-full bg-sand-100" aria-hidden>
                 <span className="hatch-amber absolute inset-y-0 start-0 rounded-full" style={{ width: `${pct}%` }} />
               </span>
               <span className="w-24 text-end text-[15px] text-sand-800 tabular-nums">{g.student_count} {t("common.students")}</span>
@@ -179,10 +201,12 @@ function countsFor(matrix: ClassMatrix, code: string): Counts {
 function SkillsMap({ matrix }: { matrix: ClassMatrix }) {
   const { t, lang } = useLang();
   const [onlyToWork, setOnlyToWork] = useState(true);
-  const [openDomains, setOpenDomains] = useState<Set<Domain>>(new Set());
+  const [openDomains, setOpenDomains] = useState<Set<string>>(new Set());
   const [openSkill, setOpenSkill] = useState<string | null>(null);
-  const rows = useMemo(() => matrix.competencies.map((c) => ({ c, n: countsFor(matrix, c.code), d: domainOf(c.code) })), [matrix]);
-  const domains = DOMAIN_ORDER.filter((d) => rows.some((r) => r.d === d));
+  const rows = useMemo(() => matrix.competencies.map((c) => ({ c, n: countsFor(matrix, c.code), d: domainFor(c) })), [matrix]);
+  // domaines des fractions dans leur ordre, puis ceux des banques dans l'ordre d'apparition
+  const domains = [...(DOMAIN_ORDER as readonly string[]).filter((d) => rows.some((r) => r.d === d)),
+    ...Array.from(new Set(rows.map((r) => r.d).filter((d) => d.startsWith("bank:"))))];
   return (
     <>
       <p className="mb-4 max-w-3xl text-sm text-sand-500">{t("class.map.note")}</p>
@@ -214,7 +238,7 @@ function SkillsMap({ matrix }: { matrix: ClassMatrix }) {
             <section key={d} className={cx("py-4", di > 0 && "border-t border-sand-200")}>
               <div className="flex items-center justify-between gap-3">
                 <h3 className="text-lg font-semibold text-sand-800">
-                  {t(domainKey(d))} <span className="font-normal text-sand-500">· {inDomain.length} {t("common.skills")}</span>
+                  {domainLabel(t, d, (k) => k in DICT)} <span className="font-normal text-sand-500">· {inDomain.length} {t("common.skills")}</span>
                 </h3>
                 {onlyToWork && hidden > 0 && (
                   <Button variant="text" onClick={() => setOpenDomains((s) => new Set(s).add(d))}>
@@ -289,7 +313,7 @@ function SkillRow({ c, n, matrix, open, onToggle }: {
 function ClassBar({ n }: { n: Counts }) {
   const w = (k: number) => `${(k / Math.max(1, n.total)) * 100}%`;
   return (
-    <div className="flex h-3 w-full overflow-hidden rounded-full bg-sand-100" data-ltr aria-hidden>
+    <div className="flex h-3 w-full overflow-hidden rounded-full bg-sand-100" aria-hidden>
       <span className="bg-teal-500" style={{ width: w(n.mm) }} />
       <span className="bg-gold-400" style={{ width: w(n.nm) }} />
       <span className="hatch-amber" style={{ width: w(n.ne) }} />

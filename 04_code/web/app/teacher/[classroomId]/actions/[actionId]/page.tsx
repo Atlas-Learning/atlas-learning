@@ -33,6 +33,8 @@ function ActionView({ classroomId, actionId }: { classroomId: string; actionId: 
   const isTeacher = (me?.roles.includes("teacher") && me.classrooms.some((c) => c.id === classroomId)) || !!me?.roles.includes("super_admin");
   const [action, setAction] = useState<PlanAction | null>(null);
   const [lesson, setLesson] = useState<Lesson | null>(null);
+  // retours test 3 : tant que la leçon charge, on n'affiche pas « No lesson yet »
+  const [lessonPending, setLessonPending] = useState(false);
   const [students, setStudents] = useState<StudentRow[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -43,7 +45,10 @@ function ActionView({ classroomId, actionId }: { classroomId: string; actionId: 
   const load = useCallback(() => {
     api.planAction(actionId).then((a) => {
       setAction(a);
-      if (a.lesson_id) api.lesson(a.lesson_id).then(setLesson).catch(() => setLesson(null));
+      if (a.lesson_id) {
+        setLessonPending(true);
+        api.lesson(a.lesson_id).then(setLesson).catch(() => setLesson(null)).finally(() => setLessonPending(false));
+      }
     }).catch((e) => setError(e instanceof ApiError ? e.detail : (e as Error).message));
     api.classStudents(classroomId).then((r) => setStudents(r.students)).catch(() => undefined);
   }, [actionId, classroomId]);
@@ -83,7 +88,7 @@ function ActionView({ classroomId, actionId }: { classroomId: string; actionId: 
     }
   }
 
-  const subtitle = lesson
+  const subtitle = lessonPending ? "" : lesson
     ? fill(t(sameSkill ? "group.sub.same" : "group.sub.blocked"), { m: lesson.duration_min, skill: label(action.blocked) })
     : t(isTeacher ? "group.sub.nolesson" : "group.sub.nolesson.ro");   // H37 : pas « mark it as taught » sans le bouton
 
@@ -180,13 +185,13 @@ function ActionView({ classroomId, actionId }: { classroomId: string; actionId: 
           <div className="mb-2 flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 className="text-xl font-semibold text-sand-800">
-                {lesson ? (useAr ? lesson.title_ar ?? lesson.title_en : lesson.title_en) : t("week.action.nolesson")}
+                {lesson ? (useAr ? lesson.title_ar ?? lesson.title_en : lesson.title_en) : lessonPending ? t("common.loading") : t("week.action.nolesson")}
               </h2>
               {lesson && (
                 <p className="mt-1 text-[15px] text-sand-500">
                   {fill(t("week.row.lesson"), { m: lesson.duration_min })} ·{" "}
                   {/* H30 : une leçon de démo générique le dit ; une vraie leçon pas encore relue dit « not reviewed yet » */}
-                  {lesson.key?.endsWith(".demo") ? t("group.lesson.demo") : t(`group.lesson.state.${lesson.status}` as DictKey)}
+                  {lesson.key?.endsWith(".demo") ? `${t("group.lesson.demo")} · ${t(`group.lesson.state.${lesson.status}` as DictKey)}` : t(`group.lesson.state.${lesson.status}` as DictKey)}
                 </p>
               )}
             </div>
@@ -197,7 +202,7 @@ function ActionView({ classroomId, actionId }: { classroomId: string; actionId: 
               </div>
             )}
           </div>
-          {!lesson && (
+          {!lesson && !lessonPending && (
             <NoLesson classroomId={classroomId} competencyId={action.root_cause.competency_id} canRequest={isTeacher} />
           )}
           {lesson && lang === "ar" && !useAr && <p className="mb-2 text-sm text-sand-500">{t("group.lesson.noar")}</p>}

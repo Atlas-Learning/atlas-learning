@@ -38,6 +38,7 @@ function Review() {
   const [nodes, setNodes] = useState<GraphNode[]>([]);
   const [dirty, setDirty] = useState<Record<number, Change>>({});
   const [scope, setScope] = useState<"private" | "department" | "organization">("organization");
+  const [scopeInit, setScopeInit] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -47,6 +48,8 @@ function Review() {
   useEffect(() => {
     api.docImport(importId).then((r) => {
       setImp(r);
+      if (!scopeInit && r.default_share) setScope(r.default_share);
+      setScopeInit(true);
       api.competencies({ subject: r.subject }).then((g) => setNodes(g.nodes)).catch(() => undefined);
     }).catch((e) => setError((e as Error).message));
   }, [importId]);
@@ -109,6 +112,11 @@ function Review() {
       <p className="-mt-2 mb-6 text-sm text-sand-600">
         {fill(t("import.summary"), { total: String(s.total), ready: String(s.ready), duplicates: String(s.duplicates), unmapped: String(s.unmapped) })}
       </p>
+      {imp.method === "variants" && imp.requested && imp.requested > s.total && (
+        <p className="-mt-4 mb-6 text-sm text-sand-600">
+          {fill(t("variants.fewer"), { n: String(s.total), m: String(imp.requested) })}
+        </p>
+      )}
       {published !== null && (
         <div className="mb-6 rounded-2xl bg-teal-50 px-5 py-4 text-sand-800 ring-1 ring-teal-200" role="status">
           <p className="font-semibold">{published === 1 ? t("import.published.one") : fill(t("import.published"), { n: String(published) })}</p>

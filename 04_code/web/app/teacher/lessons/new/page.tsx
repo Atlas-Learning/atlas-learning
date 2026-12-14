@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AppShell, useMe } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
@@ -52,6 +52,7 @@ function Builder() {
     return Array.from(set).sort((a, b) => (a === "MATH" ? -1 : b === "MATH" ? 1 : a.localeCompare(b)));
   }, [me]);
   const [subject, setSubject] = useState<string>("MATH");
+  const subjectInit = useRef(false);
   const [subjectNames, setSubjectNames] = useState<Record<string, { en: string; ar: string }>>({});
   const [nodes, setNodes] = useState<GraphNode[]>([]);
   const [schoolId, setSchoolId] = useState<string>("");
@@ -99,7 +100,11 @@ function Builder() {
       .catch(() => undefined);
   }, []);
   useEffect(() => {
-    if (!subjects.includes(subject)) setSubject(subjects[0]);
+    // retours test 3 : la matière de la dernière classe ouverte (depuis 10B Chemistry : la chimie)
+    const last = window.sessionStorage.getItem("atlas.lastClass");
+    const lastSubject = (me?.classrooms ?? []).find((c) => c.id === last)?.subject;
+    if (!subjectInit.current && lastSubject && subjects.includes(lastSubject)) { subjectInit.current = true; setSubject(lastSubject); }
+    else if (!subjects.includes(subject)) setSubject(subjects[0]);
   }, [subjects, subject]);
   useEffect(() => {
     if (!me) return;                      // attendre les classes (et leur matière) avant de charger

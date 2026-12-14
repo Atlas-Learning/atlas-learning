@@ -180,12 +180,20 @@ function Detail({ itemId, onChanged }: { itemId: string; onChanged: () => void }
   if (err) return <ErrorPanel detail={err} />;
   if (!d) return <Loading label={t("common.loading")} />;
 
+  // retours test 3 : chaque action dit ce qui s'est passé et où va la question ensuite
+  const DONE: Partial<Record<string, DictKey>> = {
+    approve: "review.done.approve", promote_school: "review.done.promote", quarantine: "review.done.quarantine",
+    rehabilitate: "review.done.activate", activate: "review.done.activate", reject: "review.done.reject",
+    flag_accept: "review.done.flag_accept", flag_reject: "review.done.flag_reject",
+  };
   const run = async (fn: () => Promise<void>, label: string) => {
     setBusy(label);
     setErr(null);
     setNotice(null);
     try {
       await fn();
+      const k = DONE[label];
+      if (k) setNotice(t(k));
       setPending(null);
       setReason("");
       reload();
@@ -254,7 +262,9 @@ function Detail({ itemId, onChanged }: { itemId: string; onChanged: () => void }
     <section className="rounded-2xl bg-white p-6 ring-1 ring-sand-200">
       <h2 className="text-xl font-semibold leading-snug text-sand-800" dir="ltr"><MathText text={d.content_en.stem} /></h2>
       <p className="mt-1 text-[15px] text-sand-500">
-        {[d.competency_code, `${t("review.item.version2")} ${d.version}`, statusLabel(t, d.status), fill(t("review.item.responses2"), { n: d.n_responses })].join(" · ")}
+        {[d.competency_code, `${t("review.item.version2")} ${d.version}`, statusLabel(t, d.status), (d.provenance?.school_calibration as { n?: number } | undefined)?.n && d.status !== "class_use"
+          ? fill(t("review.item.calibrated"), { n: (d.provenance.school_calibration as { n: number }).n })
+          : fill(t("review.item.responses2"), { n: d.n_responses })].join(" · ")}
       </p>
 
       {/* EN / AR côte à côte — l'arabe en RTL, les maths restent LTR. */}
@@ -320,8 +330,8 @@ function Detail({ itemId, onChanged }: { itemId: string; onChanged: () => void }
           <div className="mt-5 flex flex-wrap items-center gap-3">
             {flag && d.actions.includes("resolve_flag") && (
               <>
-                <Button disabled={busy !== null} onClick={() => run(async () => void (await api.itemFlagResolve(flag.id, true)), "flag")}>{t("review.flag.accept")}</Button>
-                <Button variant="secondary" disabled={busy !== null} onClick={() => run(async () => void (await api.itemFlagResolve(flag.id, false)), "flag")}>{t("review.flag.reject")}</Button>
+                <Button disabled={busy !== null} onClick={() => run(async () => void (await api.itemFlagResolve(flag.id, true)), "flag_accept")}>{t("review.flag.accept")}</Button>
+                <Button variant="secondary" disabled={busy !== null} onClick={() => run(async () => void (await api.itemFlagResolve(flag.id, false)), "flag_reject")}>{t("review.flag.reject")}</Button>
               </>
             )}
             {primary && (

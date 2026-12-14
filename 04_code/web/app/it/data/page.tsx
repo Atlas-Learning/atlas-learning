@@ -1,5 +1,7 @@
 "use client";
 
+import { instant } from "@/lib/format";
+
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
@@ -37,13 +39,15 @@ function DataView() {
   const [gov, setGov] = useState<DataGovernance | null>(null);
   const [audit, setAudit] = useState<AuditEntry[]>([]);
   const [allAudit, setAllAudit] = useState(false);
+  const [auditTotal, setAuditTotal] = useState(0);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    Promise.all([api.dataGovernance(), api.adminAudit(50)])
+    Promise.all([api.dataGovernance(), api.adminAudit(200)])
       .then(([g, a]) => {
         setGov(g);
         setAudit(a.entries);
+        setAuditTotal(a.total ?? a.entries.length);
       })
       .catch((e) => setError(e.message));
   }, []);
@@ -53,9 +57,10 @@ function DataView() {
 
   const list = (keys: string[]) => keys.map((k) => t(`it2.data.${k}` as DictKey)).join(", ");
   const fmt = (iso: string | null) =>
-    iso ? new Date(iso).toLocaleString(lang === "ar" ? "ar-u-nu-latn" : "en-GB", { dateStyle: "medium", timeStyle: "short" }) : "";
+    iso ? instant(iso).toLocaleString(lang === "ar" ? "ar-u-nu-latn" : "en-GB", { dateStyle: "medium", timeStyle: "short" }) : "";
   const what = (e: AuditEntry) =>
-    AUDIT_TEXT[e.action] ? t(AUDIT_TEXT[e.action]) : <>{t("audit.other")} · <code className="text-sm text-sand-500" data-ltr>{e.action}</code></>;
+    // une action sans phrase : « Other action », le code technique seulement en infobulle
+    AUDIT_TEXT[e.action] ? t(AUDIT_TEXT[e.action]) : <span title={e.action}>{t("audit.other")}</span>;
   const shownAudit = allAudit ? audit : audit.slice(0, SHOW_FIRST);
   const retention = fill(t("it2.retention.rule"), { n: gov.retention.days_after_leaving }) + " " + t("it2.retention.hold");
 
@@ -129,6 +134,7 @@ function DataView() {
             </table>
           )}
           {audit.length > SHOW_FIRST && <ShowAll className="mt-4" total={audit.length} expanded={allAudit} onToggle={() => setAllAudit((v) => !v)} />}
+          {auditTotal > audit.length && <p className="mt-3 text-sm text-sand-500">{fill(t("it2.audit.latest"), { k: audit.length, n: auditTotal })}</p>}
         </section>
 
         <section className="rounded-2xl bg-white p-6 ring-1 ring-sand-200">

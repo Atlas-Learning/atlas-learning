@@ -126,7 +126,8 @@ def test_setup_checklist_reflects_state():
     assert done["connect"] is True            # intégration présente
     assert done["sync"] is False              # pas encore syncé
     assert done["verify"] is True             # 1 élève existe
-    assert done["parents"] is False
+    # retours test 3 : un parent déjà lié (roster) suffit ; sinon l'invitation coche l'étape
+    assert done["parents"] is True            # mom est déjà liée à alice
     client.post("/admin/parents/invite")
     assert client.get("/admin/setup").json()["steps"][3]["done"] is True  # parents invités
     _clear()

@@ -80,7 +80,14 @@ def pilot_payload(s: Session, org: Organization, *, now: Optional[datetime] = No
     schools = list(s.execute(select(School).where(School.organization_id == org.id, School.deleted_at.is_(None))
                              .order_by(School.name)).scalars())
     since = org.pilot_start
-    evidence = [lead.school_evidence(s, sc.id, since=since, until=now.date(), window_days=90) for sc in schools]
+    # toutes les matières de chaque école (retours test 3 : le pilote ne comptait que les maths)
+    from src.models.org import Classroom
+    evidence = []
+    for sc in schools:
+        subjects = sorted({c.subject or "MATH" for c in s.execute(select(Classroom).where(
+            Classroom.school_id == sc.id, Classroom.deleted_at.is_(None))).scalars()}) or ["MATH"]
+        for subj in subjects:
+            evidence.append(lead.school_evidence(s, sc.id, since=since, until=now.date(), window_days=90, subject=subj))
     loops = sum(e["loops_closed"] for e in evidence)
     unlocks = sum(e["unlocks"] for e in evidence)
     rechecked = sum(e["rechecked"] for e in evidence)

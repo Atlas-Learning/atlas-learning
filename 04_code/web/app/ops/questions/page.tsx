@@ -1,5 +1,7 @@
 "use client";
 
+import { gradeLabel } from "@/lib/grade";
+
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { AppShell, useMe } from "@/components/AppShell";
@@ -93,7 +95,7 @@ function QuestionsView() {
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                       <div className="min-w-0 flex-1">
                         <p className="text-[15px] font-semibold text-sand-800">{lang === "ar" ? sk.label_ar : sk.label_en}</p>
-                        <p className="text-sm text-sand-500"><span dir="ltr">{sk.code}</span> · {t("usage.grade")} {sk.grade}</p>
+                        <p className="text-sm text-sand-500"><span dir="ltr">{sk.code}</span> · {gradeLabel(t, sk.grade)}</p>
                       </div>
                       <span className="text-sm tabular-nums text-sand-800">{t("q.col.active")} {sk.active} · {t("q.col.review")} {sk.in_review}</span>
                       <span className="flex gap-2">

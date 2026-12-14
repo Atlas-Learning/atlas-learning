@@ -1,5 +1,7 @@
 "use client";
 
+import { gradeLabel } from "@/lib/grade";
+
 import { useCallback, useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
@@ -167,7 +169,7 @@ function LessonTable({ coverage, onEdit, onNew, onChanged }: {
             {orphans.map(([id, r]) => (
               <li key={id} className="flex flex-wrap items-center gap-3 border-t border-sand-200 py-3 first:border-0">
                 <span className="text-[15px] font-semibold text-sand-800">{lang === "ar" ? r.label_ar : r.label_en}</span>
-                {r.grade != null && <span className="text-sm text-sand-500">{t("usage.grade")} {r.grade}</span>}
+                {r.grade != null && <span className="text-sm text-sand-500">{gradeLabel(t, r.grade)}</span>}
                 <StatusPill tone="amber">{fill(t("lessonreq.ops"), { n: r.n_classes, k: r.n_schools })}</StatusPill>
                 <Button variant="secondary" className="ms-auto" onClick={() => onNew(r.code!)}>{t("lessons.new")}</Button>
               </li>
@@ -213,7 +215,7 @@ function LessonTable({ coverage, onEdit, onNew, onChanged }: {
                           </StatusPill>
                         )}
                       </td>
-                      <td className="py-3 pe-4 whitespace-nowrap text-sand-800">{t("usage.grade")} {c.grade}</td>
+                      <td className="py-3 pe-4 whitespace-nowrap text-sand-800">{gradeLabel(t, c.grade)}</td>
                       <td className="py-3 pe-4 text-end tabular-nums text-sand-800">{c.unlocks}</td>
                       <td className="py-3 pe-4 text-sand-800">
                         {l ? (

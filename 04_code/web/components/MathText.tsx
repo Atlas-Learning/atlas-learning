@@ -7,10 +7,21 @@ import katex from "katex";
  *  - formule TeX entre `$…$` (x², racines, fractions écrites \\frac{a}{b}) → rendue par KaTeX ;
  *  - expressions simples déjà écrites en texte (3/4, 2 1/2 + 1/4…) → isolées de gauche à droite.
  * Le reste suit la direction de la langue. */
-const SIMPLE = /((?:\d+\s+)?[\dx]+\/\d+(?:\s*[+\-−×=]\s*(?:\d+\s+)?[\dx]+(?:\/\d+)?)*)/;
+// Retours test 3 : toute expression (« 598 ÷ 23 », « g = 9.8 », « −8 », « 3 × □ = 12 », « 57° »)
+// est isolée de gauche à droite — sinon l'algorithme bidi l'inversait dans une phrase arabe
+// (« 23 ÷ 598 », « 8- »), ce qui change la question. Un terme : nombre (décimal, fraction,
+// nombre mixte, degré, %) ou symbole d'une lettre (x, g, π, √, □) ; une expression : des termes
+// reliés par des opérateurs, ou un nombre négatif seul, ou une fraction seule.
+const NUM = String.raw`\d+(?:\.\d+)?(?:\s+\d+\/\d+|\/\d+)?[°%]?`;
+// formule chimique (H₂O, 2NaCl, CO₂) : un ou plusieurs éléments, indices compris
+const CHEM = String.raw`\d*(?:[A-Z][a-z]?[₀-₉]*)+(?![a-z])`;
+const SYM = String.raw`(?<![A-Za-z])[a-zπ√□](?![A-Za-z])`;
+const TERM = String.raw`(?:${CHEM}|[-−]?(?:${NUM})|${SYM}(?:\d+)?|√\d+)`;
+const OP = String.raw`[+\-−×÷*/=<>≤≥^≈≠→⇌]`;
+const SIMPLE = new RegExp(String.raw`((?:${TERM})(?:\s*${OP}\s*(?:${TERM}))+|(?<![\w.])[-−]\d+(?:\.\d+)?|\d+\/\d+)`, "u");
 
 function Simple({ text }: { text: string }) {
-  const parts = text.split(SIMPLE);
+  const parts = text.split(new RegExp(SIMPLE.source, "gu"));
   return (
     <>
       {parts.map((p, i) =>

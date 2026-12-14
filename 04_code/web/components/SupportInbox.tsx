@@ -14,6 +14,8 @@ export function SupportInbox({ organizationId, compact }: { organizationId?: str
   const [rows, setRows] = useState<SupportRequest[] | null>(null);
   const [status, setStatus] = useState<"open" | "all">("open");
   const [busy, setBusy] = useState<string | null>(null);
+  const [replying, setReplying] = useState<string | null>(null);
+  const [note, setNote] = useState("");
   const load = useCallback(() => {
     api.consoleSupportRequests(status, organizationId).then((r) => setRows(r.requests)).catch(() => setRows([]));
   }, [status, organizationId]);
@@ -46,12 +48,30 @@ export function SupportInbox({ organizationId, compact }: { organizationId?: str
                 <p className="mt-0.5 text-sm text-sand-500">{fill(t("support.on"), { d: formatDate(r.created_at, lang), who: r.created_by ?? "" })}</p>
               </div>
               {r.status === "open" ? (
-                <Button variant="secondary" disabled={busy === r.id} onClick={async () => {
-                  const note = window.prompt(t("support.resolve.note")) ?? undefined;
+                replying === r.id ? null : (
+                  <Button variant="secondary" onClick={() => { setReplying(r.id); setNote(""); }}>{t("support.resolve")}</Button>
+                )
+              ) : (
+                <div className="text-end">
+                  <StatusPill tone="teal">{t("support.status.done")}</StatusPill>
+                  {r.resolution_note && <p className="mt-1 max-w-xs text-sm text-sand-600" dir="auto">{r.resolution_note}</p>}
+                </div>
+              )}
+              {replying === r.id && (
+                <form className="w-full" onSubmit={async (e) => {
+                  e.preventDefault();
                   setBusy(r.id);
-                  try { await api.consoleSupportResolve(r.id, note); load(); } finally { setBusy(null); }
-                }}>{t("support.resolve")}</Button>
-              ) : <StatusPill tone="teal">{t("support.status.done")}</StatusPill>}
+                  try { await api.consoleSupportResolve(r.id, note.trim() || undefined); setReplying(null); load(); } finally { setBusy(null); }
+                }}>
+                  <label htmlFor={`reply-${r.id}`} className="block text-sm font-medium text-sand-700">{t("support.resolve.note")}</label>
+                  <textarea id={`reply-${r.id}`} rows={2} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} dir="auto"
+                    className="mt-1 w-full rounded-xl border border-sand-300 px-3 py-2 text-[15px]" />
+                  <div className="mt-2 flex flex-wrap gap-3">
+                    <Button type="submit" disabled={busy === r.id}>{t("support.resolve.send")}</Button>
+                    <Button type="button" variant="text" onClick={() => setReplying(null)}>{t("common.cancel")}</Button>
+                  </div>
+                </form>
+              )}
             </li>
           ))}
         </ul>

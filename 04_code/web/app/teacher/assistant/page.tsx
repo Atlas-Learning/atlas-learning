@@ -126,6 +126,8 @@ function Assistant() {
       {aiOff && (
         <p className="mb-4 rounded-xl bg-sand-100 px-4 py-3 text-sm text-sand-700">{t(`import.ai.off.${caps!.ai_reason ?? "no_key"}` as DictKey)}</p>
       )}
+      {/* retours test 3 : sans IA, aucune zone de demande (même grisée) : l'écran s'arrête là */}
+      {aiOff ? null : <>
 
       <section aria-live="polite" className="space-y-3">
         {(thread?.messages ?? []).length === 0 && <p className="text-sm text-sand-500">{t("asst.empty")}</p>}
@@ -184,6 +186,7 @@ function Assistant() {
         </div>
       )}
       {handOpen && <HandPad onCancel={() => setHandOpen(false)} onUse={(png) => { setHand(png); setHandOpen(false); }} />}
+      </>}
     </div>
   );
 }

@@ -77,7 +77,14 @@ function WeekView({ classroomId }: { classroomId: string }) {
     : lead
     ? fill(t("week.headline"), { skill: label(lead.root_cause), n: lead.n_members })
     : plan ? t("week.headline.done") : t("week.title");
-  const eyebrow = plan ? `${t("week.title")} · ${formatDate(plan.week_start, lang)}` : t("week.title");
+  // retours test 3 : un plan d'une semaine passée (pas de check-in cette semaine) le dit
+  const thisMonday = (() => {
+    const d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  })();
+  const eyebrow = plan
+    ? (plan.week_start < thisMonday ? fill(t("week.from"), { d: formatDate(plan.week_start, lang) }) : `${t("week.title")} · ${formatDate(plan.week_start, lang)}`)
+    : t("week.title");
 
   const primary = isTeacher ? (
     <div className="text-end">
@@ -98,7 +105,7 @@ function WeekView({ classroomId }: { classroomId: string }) {
       {noMeasure && <p className="-mt-4 mb-8 max-w-2xl text-[15px] text-sand-500">{t("week.nomeasure.body")}</p>}
 
       {/* Une ligne de détail : boucles bouclées (enseignant seul) et dernière preuve. */}
-      {(isTeacher && proofs) || last ? (
+      {!noMeasure && ((isTeacher && proofs) || last) ? (
         <p className="-mt-4 mb-8 text-[15px] text-sand-500">
           {isTeacher && proofs && <span>{fill(t("week.loops.line"), { n: proofs.loops_closed })}</span>}
           {last && (
@@ -148,12 +155,13 @@ function WeekView({ classroomId }: { classroomId: string }) {
 /** H45 : l'enseignant sait si le message mensuel aux familles part, et quand. */
 function FamilyStatusLine({ classroomId }: { classroomId: string }) {
   const { t, lang } = useLang();
-  const [st, setSt] = useState<{ enabled: boolean; next_send_on: string | null } | null>(null);
+  const [st, setSt] = useState<{ enabled: boolean; next_send_on: string | null; families_linked?: number; students?: number } | null>(null);
   useEffect(() => { api.familyStatus(classroomId).then(setSt).catch(() => setSt(null)); }, [classroomId]);
   if (!st) return null;
   return (
     <p className="mt-8 text-[15px] text-sand-500">
       {st.enabled ? fill(t("familystatus.on"), { d: formatDate(st.next_send_on, lang) }) : t("familystatus.off")}
+      {st.enabled && st.students ? ` ${fill(t("familystatus.linked"), { n: st.families_linked ?? 0, m: st.students })}` : ""}
     </p>
   );
 }

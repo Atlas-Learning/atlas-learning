@@ -1,5 +1,7 @@
 "use client";
 
+import { gradeLabel } from "@/lib/grade";
+
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { AppShell, useMe } from "@/components/AppShell";
@@ -84,7 +86,7 @@ function PersonView({ id }: { id: string }) {
               {p.classes.map((c) => (
                 <li key={c.id} className="flex flex-wrap items-center gap-3 border-t border-sand-200 py-3 first:border-0">
                   <Link href={`/teacher/${c.id}/week`} className="text-[15px] font-semibold text-brand-600 hover:underline">
-                    {c.grade != null ? `${t("usage.grade")} ${c.grade} · ` : ""}{c.name}
+                    {c.grade != null ? `${gradeLabel(t, c.grade)} · ` : ""}{c.name}
                   </Link>
                   <span className="ms-auto text-sm text-sand-500">{c.school}</span>
                 </li>

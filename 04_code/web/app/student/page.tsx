@@ -9,7 +9,7 @@ import { MathText } from "@/components/MathText";
 import { Figure } from "@/components/Figure";
 import { QuestionLayout, SavedNote } from "@/components/QuestionLayout";
 import { Button, ErrorPanel, Loading, MasteryPill, Spinner, StatusPill, buttonClass, cx } from "@/components/ui";
-import { api, type MyHomework as MyHomeworkRow } from "@/lib/api";
+import { api, type MyHomework as MyHomeworkRow, ApiError } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 import { fill } from "@/lib/i18n";
 import type {
@@ -40,6 +40,7 @@ function SessionFlow() {
   const signOut = useSignOut();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [startTraj, setStartTraj] = useState<Trajectory | null>(null);
   const [endTraj, setEndTraj] = useState<Trajectory | null>(null);
 
@@ -93,7 +94,9 @@ function SessionFlow() {
       handleNext(first);
       setPhase(first.done ? "done" : "question");
     } catch (e) {
-      setError((e as Error).message);
+      // matière sans question en mesure (éducation islamique) : on le dit sur l'accueil
+      if (e instanceof ApiError && e.status === 409) setNotice(t("session.nomeasure"));
+      else setError((e as Error).message);
     } finally {
       setBusy(false);
     }
@@ -139,7 +142,12 @@ function SessionFlow() {
       setPendingNext(res);
       setPhase("feedback");
     } catch (e) {
-      setError((e as Error).message);
+      // retours test 3 : l'enseignant a fermé le check-in pendant que l'élève répondait
+      if (e instanceof ApiError && e.status === 409) {
+        setNotice(t("session.closed"));
+        window.localStorage.removeItem(PAUSED_KEY);
+        setItem(null); setPhase("done");
+      } else setError((e as Error).message);
     } finally {
       setBusy(false);
     }
@@ -188,6 +196,7 @@ function SessionFlow() {
         <MyHomework busy={busy} onStart={startHomework} />
         <h1 className="text-3xl font-semibold text-sand-800 sm:text-4xl">{t("session.start")}</h1>
         <p className="mt-3 max-w-md text-lg text-sand-500">{t("session.start.body")}</p>
+        {notice && <p className="mt-4 max-w-md rounded-xl bg-sand-100 px-4 py-3 text-[15px] text-sand-800" role="status">{notice}</p>}
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link href="/student/join" className={buttonClass("primary", "px-8 py-3.5 text-lg")}>{t("join.cta")}</Link>
           <Button variant="secondary" className="px-8 py-3.5 text-lg" disabled={busy} onClick={begin}>
@@ -210,6 +219,7 @@ function SessionFlow() {
     const lbl = (m: { label_en: string; label_ar: string }) => (lang === "ar" ? m.label_ar : m.label_en);
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center py-10 text-center">
+        {notice && <p className="mb-6 max-w-md rounded-xl bg-sand-100 px-4 py-3 text-[15px] text-sand-800" role="status">{notice}</p>}
         <span className="grid h-16 w-16 place-items-center rounded-full bg-teal-50 text-teal-700" aria-hidden>
           <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" /></svg>
         </span>
@@ -246,6 +256,7 @@ function SessionFlow() {
               setExitQ(null);
               setExitChecked(false);
               setEndTraj(null);
+              setNotice(null);
               setPhase("intro");
             }}
           >

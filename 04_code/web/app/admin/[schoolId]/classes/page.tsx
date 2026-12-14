@@ -1,5 +1,7 @@
 "use client";
 
+import { gradeLabel } from "@/lib/grade";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AppShell, useMe } from "@/components/AppShell";
@@ -28,6 +30,7 @@ const STATUS_TONE: Record<ClassUsageStatus, StatusTone> = {
   inactive: "neutral",
   teacher_invited: "navy",
   not_started: "neutral",
+  no_measure: "neutral",
 };
 
 function Classes({ schoolId }: { schoolId: string }) {
@@ -101,7 +104,7 @@ function Classes({ schoolId }: { schoolId: string }) {
               </thead>
               <tbody>
                 {data.classes.map((c) => {
-                  const name = `${c.grade != null ? `${t("usage.grade")} ${c.grade} · ` : ""}${c.name}`;
+                  const name = `${c.grade != null ? `${gradeLabel(t, c.grade)} · ` : ""}${c.name}`;
                   return (
                     <tr key={c.classroom_id} className="border-t border-sand-200">
                       <td className="py-3 pe-4 text-sand-800">

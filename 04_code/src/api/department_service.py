@@ -317,12 +317,29 @@ def _decision_effect(s: Session, d: DepartmentDecision, classes: List[Classroom]
         per_class = blocked_by_root(s, classes, month).get(root, {})
         return len(set().union(*per_class.values())) if per_class else 0
 
+    def n_blocked_live() -> int:
+        """Retours test 3 : « bloqués maintenant » se compte comme les priorités (groupes en direct),
+        pas seulement dans les plans du mois — une étape sortie du plan n'est pas « réglée »."""
+        from src.api import plan_service
+        from src.models.competency import Competency
+        comp = s.get(Competency, root)
+        if comp is None:
+            return 0
+        ids: Set[uuid.UUID] = set()
+        for c in classes:
+            live = plan_service.live_groups(s, c.id, c.subject or "MATH")
+            for dft in live["drafts"]:
+                if dft.root_cause == comp.code:
+                    ids |= {uuid.UUID(m.student_id) for m in dft.members}
+        return len(ids)
+
     unlocked = rechecked = 0
     for row in actions_taken(s, classes, m):
         if row["root_cause"] and row["root_cause"]["competency_id"] == str(root):
             unlocked += row["effect"]["unlocked"]
             rechecked += row["effect"]["rechecked"]
-    return {"blocked_then": n_blocked(d.month), "blocked_now": n_blocked(m),
+    now_month = date.today().replace(day=1)
+    return {"blocked_then": n_blocked(d.month), "blocked_now": n_blocked_live() if m >= now_month else n_blocked(m),
             "unlocked": unlocked, "rechecked": rechecked}
 
 

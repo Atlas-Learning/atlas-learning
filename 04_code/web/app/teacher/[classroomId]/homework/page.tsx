@@ -33,7 +33,7 @@ function HomeworkList({ classroomId }: { classroomId: string }) {
       <BackLink href={`/teacher/${classroomId}/week`}>{t("nav.week")}</BackLink>
       <PageHeader
         title={t("hw.title")}
-        subtitle={t("hw.subtitle")}
+        subtitle={canAssign || rows.length > 0 ? t("hw.subtitle") : t("week.nomeasure.body")}
         actions={canAssign ? <Link href={`/teacher/${classroomId}/homework/new`} className={buttonClass("primary")}>{t("hw.set")}</Link> : undefined}
       />
       <section className="rounded-2xl bg-white px-6 py-2 ring-1 ring-sand-200">

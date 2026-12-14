@@ -63,8 +63,9 @@ export function ProofCard({ proof, showNames = true }: { proof: ProofCardData; s
               )}
             </div>
             <div>
-              <StatusPill tone={OUTCOME_TONE[r.outcome]} className="px-3 py-1 text-sm">{t(`proof.${r.outcome}` as "proof.unlocked")}</StatusPill>
-              {r.suggestion && (
+              {/* retours test 3 : avant le re-check, « pas encore re-mesuré », sans conseil prématuré */}
+              <StatusPill tone={OUTCOME_TONE[r.outcome]} className="px-3 py-1 text-sm">{proof.computed ? t(`proof.${r.outcome}` as "proof.unlocked") : t("proof.waiting")}</StatusPill>
+              {proof.computed && r.suggestion && (
                 <p className="mt-2 text-[15px] text-sand-500" dir="auto">
                   {r.suggestion.kind === "upstream_cause" && r.suggestion.competency && (
                     <>{t("proof.sugg.upstream")} {lang === "ar" ? r.suggestion.competency.label_ar : r.suggestion.competency.label_en}</>

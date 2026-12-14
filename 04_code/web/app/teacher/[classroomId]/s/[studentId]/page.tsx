@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppShell, useMe, useSuperContext } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
@@ -60,10 +61,10 @@ function ProfileView({ classroomId, studentId }: { classroomId: string; studentI
     api.familySummary(studentId, undefined, classSubject).then(setFamily).catch(() => setFamily(null));
   }, [studentId, classSubject, me]);
 
+  const superCtx = useSuperContext();
   if (error) return <ErrorPanel detail={error} />;
   if (!profile) return <Loading label={t("common.loading")} />;
 
-  const superCtx = useSuperContext();
   const className = me?.classrooms.find((c) => c.id === classroomId)?.name ?? superCtx?.classroom.name ?? "";
   const grade = profile.restitution.level?.match(/\d+/)?.[0];
   const subtitle = [
@@ -75,6 +76,18 @@ function ProfileView({ classroomId, studentId }: { classroomId: string; studentI
     <div>
       <div className="mb-6"><BackLink href={`/teacher/${classroomId}`}>{fill(t("shell.class"), { name: className })}</BackLink></div>
       <PageHeader title={profile.display_name} subtitle={subtitle} />
+      {/* retours test 3 : passer d'une matière à l'autre sans quitter la fiche */}
+      {(profile.classrooms?.length ?? 0) > 1 && (
+        <nav aria-label={t("profile.classes")} className="-mt-2 mb-6 flex flex-wrap gap-2">
+          {profile.classrooms!.map((c) => (
+            <Link key={c.id} href={`/teacher/${c.id}/s/${studentId}`} aria-current={c.id === classroomId ? "page" : undefined}
+              className={cx("rounded-full px-3 py-1 text-sm ring-1",
+                c.id === classroomId ? "bg-brand-600 text-white ring-brand-600" : "bg-white text-sand-700 ring-sand-300 hover:bg-sand-100")}>
+              {c.name}
+            </Link>
+          ))}
+        </nav>
+      )}
       <Tabs<Tab>
         active={tab}
         onChange={setTab}

@@ -278,7 +278,13 @@ def coverage(s: Session, fw: CurriculumFrameworkDef) -> dict:
               "unmapped": sum(1 for v in states.values() if v == "unmapped")}
     mapped_comp_ids = {m.competency_id for ms in maps_by_std.values() for m in ms if not m.suggested}
     counts["competencies_mapped"] = len(mapped_comp_ids)
-    counts["competencies_total"] = len(comps)
+    # retours test 3 : le total ne compte que les matières que ce programme couvre
+    # (MoE UAE ne couvre que les maths : « 32 sur 627 » mélangeait les 14 matières).
+    any_ids = {m.competency_id for ms in maps_by_std.values() for m in ms}
+    subjects = sorted({(comps[i].subject or "MATH") for i in any_ids if i in comps})
+    scope = [c for c in comps.values() if not subjects or (c.subject or "MATH") in subjects]
+    counts["competencies_total"] = len(scope)
+    counts["subjects"] = subjects
     return {
         "framework_id": str(fw.id), "key": fw.key, "status": fw.status.value, "counts": counts,
         "publishable": counts["standards"] > 0 and counts["reviewed"] == counts["standards"],

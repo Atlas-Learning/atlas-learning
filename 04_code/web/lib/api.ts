@@ -122,6 +122,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     } catch {
       /* ignore */
     }
+    // retours test 3 : un détail non textuel (erreur de validation 422 : identifiant mal formé)
+    // affichait « [object Object] »
+    if (typeof detail !== "string") detail = friendlyDetail(404, JSON.stringify(detail));
     throw new ApiError(res.status, friendlyDetail(res.status, detail));
   }
   if (res.status === 204) return undefined as T;
@@ -199,7 +202,7 @@ export const api = {
     }),
 
   // — Conformité PDPL —
-  adminAudit: (limit = 8) => request<{ entries: AuditEntry[] }>(`/admin/audit?limit=${limit}`),
+  adminAudit: (limit = 8) => request<{ entries: AuditEntry[]; total?: number }>(`/admin/audit?limit=${limit}`),
   adminExport: () => request<unknown>("/admin/export"),
 
   // — Onboarding guidé + accès parent —
@@ -443,7 +446,7 @@ export const api = {
     request<{ activated: number }>(`/ops/banks/${code}/activate`, { method: "POST", body: JSON.stringify({}) }),
   itPeople: (schoolId: string) => request<ItPeople>(`/it/schools/${schoolId}/people`),
   familyStatus: (classroomId: string) =>
-    request<{ enabled: boolean; next_send_on: string | null }>(`/classrooms/${classroomId}/family-status`),
+    request<{ enabled: boolean; next_send_on: string | null; families_linked?: number; students?: number }>(`/classrooms/${classroomId}/family-status`),
   homeworkUpdate: (id: string, body: { due_on?: string; note?: string }) =>
     request<HomeworkDetail>(`/homework/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
   homeworkRemind: (id: string) =>
@@ -475,7 +478,8 @@ export const api = {
     request<ArItem>(`/admin/arabic/${itemId}/validate`, { method: "POST" }),
 
   // — Back-office linguiste (persona dédié) : file de validation AR —
-  linguistQueue: () => request<LinguistQueue>("/linguist/queue"),
+  linguistQueue: (limit = 30, q?: string) =>
+    request<LinguistQueue>(`/linguist/queue?limit=${limit}${q ? `&q=${encodeURIComponent(q)}` : ""}`),
   linguistGlossary: () => request<{ terms: GlossaryTerm[] }>("/linguist/glossary"),
   linguistItem: (itemId: string) => request<LinguistItem>(`/linguist/items/${itemId}`),
   linguistEditArabic: (itemId: string, content_ar: Record<string, unknown>) =>

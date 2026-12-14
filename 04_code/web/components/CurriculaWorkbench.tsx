@@ -19,6 +19,7 @@ import type {
   StandardState,
 } from "@/lib/types";
 import type { DictKey } from "@/lib/i18n";
+import { subjectName } from "@/components/SubjectTabs";
 
 // O3 · Mapping d'un curriculum (refonte C3) — super admin uniquement (le serveur refuse les autres).
 // Trois zones, comme la maquette Admin-curriculum : liste des référentiels + import ; table
@@ -59,6 +60,8 @@ function errText(e: unknown): string {
 
 export function CurriculaWorkbench({ frameworkId }: { frameworkId?: string }) {
   const { t, lang } = useLang();
+  const [subjectList, setSubjectList] = useState<{ code: string; name_en: string; name_ar: string }[] | null>(null);
+  useEffect(() => { api.subjectNames().then((r) => setSubjectList(r.subjects)).catch(() => undefined); }, []);
   const confirm = useConfirm();
   const router = useRouter();
   const [frameworks, setFrameworks] = useState<CurriculumFrameworkRow[] | null>(null);
@@ -144,6 +147,7 @@ export function CurriculaWorkbench({ frameworkId }: { frameworkId?: string }) {
                 {" · "}
                 <span className="num">
                   {cov.counts.competencies_mapped} {t("curricula.of")} {cov.counts.competencies_total} {t("curricula.skills.label")}
+                  {cov.counts.subjects && cov.counts.subjects.length > 0 && ` (${cov.counts.subjects.map((c) => subjectName(subjectList, c, lang)).join(", ")})`}
                 </span>
                 {" · "}
                 {t(detail.status === "published" ? "curricula.status.published" : "curricula.status.draft")}

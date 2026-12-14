@@ -176,6 +176,9 @@ def create_from_rows(s: Session, ctx: UserContext, school: School, *, subject: s
     for i, r in enumerate(rows):
         d = td.normalize(dict(r, competency_code=competency_code), i)
         d["origin_variant"] = True
+        for k in ("share_hint", "variants_requested"):
+            if r.get(k):
+                d[k] = r[k]
         drafts.append(d)
     td.map_competencies(drafts, skills(s, subject))
     for d in drafts:
@@ -316,6 +319,8 @@ def payload(imp: DocImport, *, full: bool = True) -> dict:
         "published_at": imp.published_at.isoformat() if imp.published_at else None,
         "summary": td.summary(drafts), "can_recrop": imp.source is not None,
         "source_pages": _pages(imp),
+        "default_share": next((d.get("share_hint") for d in drafts if d.get("share_hint")), None),
+        "requested": next((d.get("variants_requested") for d in drafts if d.get("variants_requested")), None),
     }
     if full:
         out["exercises"] = [dict(d, publishable_reason=td.publishable(d)) for d in drafts]

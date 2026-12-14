@@ -1,6 +1,7 @@
 "use client";
 
 import { useLang } from "@/components/LanguageProvider";
+import { MathText } from "@/components/MathText";
 import { fill } from "@/lib/i18n";
 import type { FamilySummary } from "@/lib/types";
 
@@ -30,6 +31,10 @@ export function FamilyNextStep({ data }: { data: FamilySummary }) {
   const { t, lang } = useLang();
   const label = (c: { label_en: string; label_ar: string }) => (lang === "ar" ? c.label_ar : c.label_en);
   const w = data.working_on;
+  const exampleOptions: string[] = (w?.home_activity
+    ? (lang === "ar" && (w.home_activity as { options_ar?: string[] }).options_ar?.length
+      ? (w.home_activity as { options_ar?: string[] }).options_ar : (w.home_activity as { options_en?: string[] }).options_en)
+    : null) ?? [];
   const example = w?.home_activity
     ? (lang === "ar" ? w.home_activity.example_ar : w.home_activity.example_en) ?? w.home_activity.example_en
     : null;
@@ -81,9 +86,14 @@ export function FamilyNextStep({ data }: { data: FamilySummary }) {
             {example ? (
               <>
                 <p className="mt-2 text-[17px] text-sand-800">{t("family.home.intro")}</p>
-                <p className="mt-3 rounded-xl bg-sand-50 px-4 py-3.5 text-[17px] font-semibold text-sand-800" dir="auto">
-                  {example}
-                </p>
+                <div className="mt-3 rounded-xl bg-sand-50 px-4 py-3.5" dir="auto">
+                  <p className="text-[17px] font-semibold text-sand-800"><MathText text={example} /></p>
+                  {exampleOptions.length > 0 && (
+                    <ul className="mt-2 flex flex-wrap gap-2">
+                      {exampleOptions.map((o) => <li key={o} className="rounded-lg bg-white px-3 py-1.5 text-[15px] text-sand-800 ring-1 ring-sand-200"><MathText text={o} /></li>)}
+                    </ul>
+                  )}
+                </div>
                 {/* H32 : pourquoi la réponse n'est pas donnée (la question peut revenir en classe) */}
                 <p className="mt-2 text-sm text-sand-500">{t("family.home.noanswer")}</p>
               </>

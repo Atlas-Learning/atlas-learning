@@ -1,6 +1,6 @@
 // Refonte G2 — regroupement d'AFFICHAGE des compétences de fractions par domaine (carte de la
 // classe). Couche de présentation seulement : le moteur ne connaît que le graphe (invariant 1).
-// [À CLARIFIER] multi-matières (F4) : ces domaines devront venir des données, pas du code.
+// Les banques de matières donnent leur propre domaine (`domainFor`).
 import type { DictKey } from "@/lib/i18n";
 
 const DOMAIN_OF: Record<string, string> = {
@@ -25,3 +25,17 @@ export function domainOf(code: string): Domain {
 }
 
 export const domainKey = (d: Domain) => `domain.${d}` as DictKey;
+
+/** Retours test 3 : domaine d'une compétence pour la carte de la classe — celui de la banque
+ * quand l'API le donne (« algorithms »), sinon le regroupement des fractions ci-dessus. */
+export function domainFor(c: { code: string; domain?: string | null }): string {
+  return c.domain ? `bank:${c.code.split(".")[0]}:${c.domain}` : domainOf(c.code);
+}
+
+/** Libellé d'un domaine (fractions ou banque), jamais une clé brute. */
+export function domainLabel(t: (k: DictKey) => string, d: string, has: (k: string) => boolean): string {
+  if (!d.startsWith("bank:")) return t(domainKey(d as Domain));
+  const [, subject, domain] = d.split(":");
+  for (const k of [`banks.domain.${subject}.${domain}`, `banks.domain.${domain}`]) if (has(k)) return t(k as DictKey);
+  return domain.replace(/_/g, " ").replace(/^./, (m) => m.toUpperCase());
+}

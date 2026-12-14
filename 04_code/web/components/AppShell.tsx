@@ -1,14 +1,16 @@
 "use client";
 
+import { gradeLabel } from "@/lib/grade";
+
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useLang } from "@/components/LanguageProvider";
 import { useConfirm } from "@/components/ConfirmDialog";
-import { Loading, cx, useDismiss } from "@/components/ui";
+import { Loading, cx, useDismiss, ErrorPanel } from "@/components/ui";
 import { api, ApiError, clearToken, getToken, type SuperContext } from "@/lib/api";
 import type { Me } from "@/lib/types";
-import { DictKey, fill } from "@/lib/i18n";
+import { DictKey, fill, translate } from "@/lib/i18n";
 
 const MeCtx = createContext<Me | null>(null);
 const SuperCtx = createContext<SuperContext | null>(null);
@@ -154,11 +156,48 @@ export function activeHref(items: NavItem[], pathname: string): string | null {
       if (!best || it.href.length > best.length) best = it.href;
     }
   }
+  // Retours test 3 : une classe ouverte en lecture seule (coordinateur, direction) garde surlignée
+  // l'entrée d'où l'on vient (revue de département, vue d'école)
+  if (!best && pathname.startsWith("/teacher/")) {
+    best = items.find((it) => it.href.startsWith("/department/"))?.href
+      ?? items.find((it) => /^\/admin\/[0-9a-f-]{36}$/.test(it.href))?.href ?? null;
+  }
   return best;
+}
+
+const SECTION_ROLES: [string, string[]][] = [
+  ["/it", ["it_admin", "super_admin"]],
+  ["/student", ["student"]],
+  ["/parent/", ["parent"]],
+  ["/ops/curricula", ["super_admin"]],
+  ["/ops/tenants", ["super_admin"]],
+  ["/ops", ["content_reviewer", "super_admin"]],
+  ["/linguist", ["linguist", "super_admin"]],
+  ["/super", ["super_admin"]],
+  ["/console", ["super_admin"]],
+  ["/department/", ["dept_lead", "super_admin"]],
+  ["/group/", ["group_admin", "super_admin"]],
+  ["/admin/", ["ped_admin", "group_admin", "super_admin"]],
+  ["/teacher/", ["teacher", "dept_lead", "ped_admin", "super_admin"]],
+];
+
+function sectionAllowed(me: Me, pathname: string): boolean {
+  const hit = SECTION_ROLES.find(([prefix]) => pathname === prefix.replace(/\/$/, "") || pathname.startsWith(prefix.endsWith("/") ? prefix : prefix + "/") || pathname === prefix);
+  if (!hit) return true;
+  if (!hit[1].some((r) => me.roles.includes(r as never))) return false;
+  // un coordinateur n'a de revue de département que dans les écoles où il en a une
+  const dep = pathname.match(/^\/department\/([0-9a-f-]{36})/);
+  if (dep && !me.roles.includes("super_admin")) return (me.department_scopes ?? []).some((d) => d.school_id === dep[1]);
+  return true;
+}
+
+function currentLang(): "en" | "ar" {
+  return typeof window !== "undefined" && window.localStorage.getItem("atlas.lang") === "ar" ? "ar" : "en";
 }
 
 export function AppShell({ children, narrow }: { children: React.ReactNode; narrow?: boolean }) {
   const router = useRouter();
+  const pathname = usePathname();
   const [me, setMe] = useState<Me | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -184,6 +223,10 @@ export function AppShell({ children, narrow }: { children: React.ReactNode; narr
   if (!me) return <FullLoading />;
 
   const width = narrow ? "max-w-2xl" : "max-w-6xl";
+  // Retours test 3 : une section ouverte par un rôle qui n'y a pas droit affiche partout le même
+  // refus clair (au lieu de « Could not load integration » ou « Something went wrong »). Le
+  // serveur refuse de toute façon ; ceci n'est que l'affichage.
+  if (!sectionAllowed(me, pathname)) children = <ErrorPanel detail={translate("error.forbidden", currentLang())} />;
   return (
     <MeCtx.Provider value={me}>
       {shellKind(me) === "side" ? (
@@ -277,11 +320,13 @@ function TopBar({ me }: { me: Me }) {
   const isStudent = me.roles.includes("student") && !me.roles.includes("teacher") && !me.roles.includes("parent");
   return (
     <header className="sticky top-0 z-20 border-b border-sand-200 bg-white">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:gap-6 sm:px-6">
+      <div className="mx-auto flex h-16 min-w-0 max-w-6xl items-center gap-3 px-4 sm:gap-6 sm:px-6">
         <Brand compact />
         {me.roles.includes("teacher") && me.classrooms.length > 0 && <ClassSwitcher me={me} />}
         {me.roles.includes("parent") && me.child_student_ids.length > 0 && <ChildSwitcher me={me} />}
-        <nav className="hidden items-stretch gap-5 sm:flex">
+        {/* retours test 3 : en ligne seulement à partir de 1024 px ; en dessous (tablette), les
+            entrées passent sur une seconde ligne qui défile — plus rien ne sort de l'écran */}
+        <nav className="hidden items-stretch gap-5 lg:flex">
           {items.map((it) => <NavLink key={it.href} item={it} active={it.href === active} />)}
         </nav>
         <div className="ms-auto flex items-center gap-3 sm:gap-4">
@@ -291,7 +336,7 @@ function TopBar({ me }: { me: Me }) {
         </div>
       </div>
       {items.length > 0 && (
-        <nav className="flex gap-5 overflow-x-auto border-t border-sand-200 px-4 sm:hidden">
+        <nav className="flex gap-5 overflow-x-auto border-t border-sand-200 px-4 lg:hidden">
           {items.map((it) => <NavLink key={it.href} item={it} active={it.href === active} />)}
         </nav>
       )}
@@ -343,7 +388,7 @@ function AccountMenu({ me, confirmSignOut = false }: { me: Me; confirmSignOut?: 
 }
 
 const SELECT_CLASS =
-  "min-h-[44px] appearance-none rounded-xl bg-white py-2 pe-10 ps-4 text-[15px] font-semibold text-sand-800 ring-1 ring-sand-200 hover:bg-sand-50";
+  "min-h-[44px] max-w-[11rem] appearance-none truncate rounded-xl bg-white py-2 pe-10 ps-4 text-[15px] font-semibold text-sand-800 ring-1 ring-sand-200 hover:bg-sand-50 sm:max-w-xs";
 
 function Chevron() {
   return (
@@ -358,6 +403,11 @@ function ClassSwitcher({ me }: { me: Me }) {
   const { t } = useLang();
   const router = useRouter();
   const pathname = usePathname();
+  // dernière classe ouverte : le formulaire d'exercice en prend la matière par défaut
+  useEffect(() => {
+    const m = pathname.match(/^\/teacher\/([0-9a-f-]{36})/);
+    if (m && me.classrooms.some((c) => c.id === m[1])) window.sessionStorage.setItem("atlas.lastClass", m[1]);
+  }, [pathname, me]);
   // une URL de classe hors de la liste (autre enseignant) : aucune classe sélectionnée à tort
   const m0 = pathname.match(/^\/teacher\/([0-9a-f-]{36})/);
   const current = m0 && !me.classrooms.some((c) => c.id === m0[1]) ? null : currentClassId(me, pathname);
@@ -369,7 +419,8 @@ function ClassSwitcher({ me }: { me: Me }) {
   }
   return (
     <div className="relative">
-      <select aria-label={t("shell.class.pick")} value={current && me.classrooms.some((c) => c.id === current) ? current : ""}
+      <label htmlFor="class-switcher" className="sr-only">{t("shell.class.pick")}</label>
+      <select id="class-switcher" aria-label={t("shell.class.pick")} value={current && me.classrooms.some((c) => c.id === current) ? current : ""}
         onChange={(e) => go(e.target.value)} className={SELECT_CLASS}>
         {/* classe hors de la liste (URL d'une autre classe) : aucune classe ne paraît choisie à tort */}
         {!(current && me.classrooms.some((c) => c.id === current)) && <option value="" disabled>{t("shell.class.pick")}</option>}
@@ -531,7 +582,7 @@ function SuperScope({ me, children }: { me: Me; children: React.ReactNode }) {
   }, [classroomId, studentId]);
   const where = ctx ? [
     ctx.student?.display_name,
-    `${ctx.classroom.grade != null ? `${t("usage.grade")} ${ctx.classroom.grade} · ` : ""}${ctx.classroom.name}`,
+    `${ctx.classroom.grade != null ? `${gradeLabel(t, ctx.classroom.grade)} · ` : ""}${ctx.classroom.name}`,
     ctx.school.name,
   ].filter(Boolean).join(" · ") : "";
   // Le fournisseur est toujours là (valeur nulle d'abord) : la page ne se remonte pas quand le contexte arrive.

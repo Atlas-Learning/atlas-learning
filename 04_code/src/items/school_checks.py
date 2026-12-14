@@ -110,7 +110,9 @@ def run_checks(*, stem_en: str, answer: str, answer_format: str, options: Option
     answer = (answer or "").strip()
     fmt = (answer_format or "").upper()
     if not (stem_en or "").strip() or not answer:
-        checks.append({"key": "required", "status": "fail", "detail": "question and answer are required"})
+        missing = ("answer is required" if (stem_en or "").strip()
+                   else "question is required" if answer else "question and answer are required")
+        checks.append({"key": "required", "status": "fail", "detail": missing})
         return checks
 
     val = parse_number(answer)

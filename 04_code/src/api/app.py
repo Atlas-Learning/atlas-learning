@@ -219,12 +219,22 @@ def dev_personas(s: Session = Depends(get_db)):
         # pour montrer chaque classe de démo sans noyer la liste
         prefix = user.email.split("@")[0].rstrip("0123456789")
         per_prefix = 3 if prefix in ("eleve", "lycee") else 1
-        if any(p["email"] == user.email for p in bucket) or (
-                role == "student" and sum(1 for p in bucket if p["email"].split("@")[0].rstrip("0123456789") == prefix) >= per_prefix):
+        if any(p["email"] == user.email for p in bucket):
             continue
-        bucket.append({"email": user.email, "school": schools.get(m.school_id) if m.school_id else None})
-    # le compte principal de la démo d'abord (prof@ avant prof2@, eleve01 avant eleve02…)
-    return {"personas": [{"role": r, "accounts": sorted(out[r], key=lambda a: (len(a["email"]), a["email"]))}
+        # retours test 3 : tous les élèves sont proposés (check-in à 11 élèves) ; les autres
+        # comptes d'une série sont repliés derrière « Show all » (featured = False)
+        featured = role != "student" or sum(
+            1 for p in bucket if p["featured"] and p["email"].split("@")[0].rstrip("0123456789") == prefix) < per_prefix
+        bucket.append({"email": user.email, "school": schools.get(m.school_id) if m.school_id else None,
+                       "featured": featured})
+
+    def _key(a: dict):
+        local = a["email"].split("@")[0]
+        pre = local.rstrip("0123456789")
+        num = local[len(pre):]
+        # le compte principal de la démo d'abord (prof@ avant prof2@), puis par série et numéro
+        return (pre != "eleve" and pre != "prof", pre, int(num) if num else 0, a["email"])
+    return {"personas": [{"role": r, "accounts": sorted(out[r], key=_key)}
                          for r in _PERSONA_ORDER if r in out]}
 
 
@@ -620,7 +630,8 @@ def admin_audit(limit: int = 100, action: Optional[str] = None,
     """Vue du journal d'audit du tenant (la DSI veut voir les accès/actions)."""
     org = _require_it_admin_org(ctx, s)
     return {"entries": compliance.audit_entries(s, org, limit=min(max(limit, 1), 500),
-                                                action=action)}
+                                                action=action),
+            "total": compliance.audit_count(s, org)}
 
 
 @app.get("/admin/export")
@@ -1069,6 +1080,13 @@ def admin_setup(ctx: UserContext = Depends(get_context), s: Session = Depends(ge
                 select(Membership.user_id).where(Membership.organization_id == org.id)),
         ).limit(1)
     ).first() is not None
+    # retours test 3 : l'accès parents est fait dès qu'un parent est lié (roster ou invitation)
+    if not invited:
+        from src.models.measurement import School as _School, Student as _Student
+        invited = s.execute(
+            select(ParentStudent.user_id).join(_Student, _Student.id == ParentStudent.student_id)
+            .join(_School, _School.id == _Student.school_id).where(_School.organization_id == org.id).limit(1)
+        ).first() is not None
     steps = [
         {"key": "connect", "done": integ is not None},
         {"key": "sync", "done": synced},
@@ -1178,7 +1196,9 @@ class StartSessionIn(BaseModel):
     student_id: uuid.UUID                # school_id dérivé de l'élève (pas de confiance au client)
     target_competency_ids: Optional[List[uuid.UUID]] = None
     locale: Literal["en", "ar"] = "en"   # langue servie (C-0) — validée ici (422 sinon)
-    subject: str = "MATH"                # F4 : matière de l'entraînement libre
+    # F4 : matière de l'entraînement libre ; absente = celle de la classe principale de l'élève
+    # (retours test 3 : un élève d'éducation islamique recevait des maths)
+    subject: Optional[str] = None
 
 
 class ResponseIn(BaseModel):
@@ -1200,11 +1220,18 @@ def create_session(body: StartSessionIn, ctx: UserContext = Depends(get_context)
                    s: Session = Depends(get_db)):
     st = _authorize_student(ctx, s, body.student_id)
     from src.models.subject import subject_names
-    if subject_names(s, body.subject) is None:
+    from src.items.quarantine import subject_is_measurable
+    subject = body.subject
+    if not subject:
+        cls = s.get(Classroom, st.classroom_id) if st.classroom_id else None
+        subject = (cls.subject if cls is not None and cls.subject else "MATH")
+    if subject_names(s, subject) is None:
         raise HTTPException(status_code=400, detail="matière inconnue")
+    if not subject_is_measurable(s, subject):
+        raise HTTPException(status_code=409, detail="aucune question Atlas en mesure dans cette matière")
     sess = start_session(s, student_id=st.id, school_id=st.school_id,
                          target_competency_ids=body.target_competency_ids,
-                         locale=body.locale, subject=body.subject)
+                         locale=body.locale, subject=subject)
     return {"session_id": str(sess.id), "status": sess.status, "locale": sess.locale.value}
 
 
@@ -1428,7 +1455,18 @@ def get_student_profile(student_id: uuid.UUID, subject: Optional[str] = None, ct
     log_action(s, action="student.view_profile", school_id=st.school_id, user_id=ctx.user_id,
                resource_type="student", resource_id=st.id)
     s.commit()
-    return student_profile(s, student_id, subject)
+    out = student_profile(s, student_id, subject)
+    # retours test 3 : les autres classes de l'élève que l'utilisateur peut ouvrir (une par matière)
+    ids = set(s.execute(select(StudentClassroom.classroom_id)
+                        .where(StudentClassroom.student_id == st.id)).scalars())
+    if st.classroom_id:
+        ids.add(st.classroom_id)
+    classes = []
+    for c in s.execute(select(Classroom).where(Classroom.id.in_(ids), Classroom.deleted_at.is_(None))).scalars():
+        if can_access_classroom(ctx, c.id, c.school_id):
+            classes.append({"id": str(c.id), "name": c.name, "subject": c.subject or "MATH"})
+    out["classrooms"] = sorted(classes, key=lambda c: c["name"])
+    return out
 
 
 @app.get("/students/{student_id}/trajectory")
@@ -1473,11 +1511,26 @@ def get_competencies(subject: Optional[str] = None, classroom_id: Optional[uuid.
                      ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
     """Graphe du référentiel (nœuds + arêtes) — support de la viz diagnostic.
     F4 : `?subject=` ou `?classroom_id=` (matière de la classe) restreint le graphe à une matière."""
+    graph_band = None
     if classroom_id is not None:
         cls = s.get(Classroom, classroom_id)
         if cls is not None:
             subject = cls.subject or "MATH"
-    return referentiel_graph(s, subject)
+            # retours test 3 : depuis une classe, les compétences de sa bande de niveaux seulement
+            # (une 4B ne propose plus de devoir de 12e)
+            if cls.grade is not None:
+                from src.api.session_service import GRADE_BAND_ABOVE, GRADE_BAND_BELOW
+                graph_band = (cls.grade - GRADE_BAND_BELOW, cls.grade + GRADE_BAND_ABOVE)
+    g = referentiel_graph(s, subject)
+    from src.items.subject_bank import domain_of
+    nodes = []
+    for n in g.get("nodes", []):
+        if graph_band and n.get("grade") is not None and not (graph_band[0] <= n["grade"] <= graph_band[1]):
+            continue
+        nodes.append({**n, "domain": domain_of(n.get("code", ""))})
+    keep = {n["code"] for n in nodes}
+    return {**g, "nodes": nodes,
+            "edges": [e for e in g.get("edges", []) if e.get("source") in keep and e.get("target") in keep]}
 
 
 # ---------- console linguiste : descente de l'arabe dans le contenu (Mouvement 02) ----------
@@ -1642,7 +1695,7 @@ def linguist_glossary(ctx: UserContext = Depends(get_context)):
 
 
 @app.get("/linguist/queue")
-def linguist_queue(limit: int = 100, ctx: UserContext = Depends(get_context),
+def linguist_queue(limit: int = 100, q: Optional[str] = None, ctx: UserContext = Depends(get_context),
                    s: Session = Depends(get_db)):
     """File des items à valider (ar_validated=False), flaggés `ar_math_broken` d'abord.
 
@@ -1654,6 +1707,11 @@ def linguist_queue(limit: int = 100, ctx: UserContext = Depends(get_context),
     ).scalars() if review_queue.needs_arabic(it)]   # H23 : même définition que la file de revue
     # Flaggés en tête (ar_math_broken via provenance), puis ordre stable par item_id.
     items.sort(key=lambda it: (not bool((it.provenance or {}).get("ar_math_broken")), str(it.id)))
+    # retours test 3 : recherche dans l'énoncé (anglais ou arabe) pour retrouver un exercice précis
+    if q and q.strip():
+        needle = q.strip().lower()
+        items = [it for it in items if needle in str((it.content_en or {}).get("stem", "")).lower()
+                 or needle in str((it.content_ar or {}).get("stem", "")).lower()]
     payload = [_linguist_queue_payload(it) for it in items[: min(max(limit, 1), 500)]]
     return {"items": payload, "remaining": len(items), "coverage": ar_coverage(s)}
 

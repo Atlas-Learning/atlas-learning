@@ -195,9 +195,8 @@ CHECKIN_STOP = StopConfig(confidence_threshold=StopConfig().confidence_threshold
 def session_config(s: Session, session: AssessmentSession) -> StopConfig:
     if session.homework_id is not None:
         return _homework_config(s, session)
-    if session.checkin_id is not None:
-        return CHECKIN_STOP
-    return StopConfig()
+    # entraînement libre : même durée annoncée qu'un check-in (retours test 3 : « 25 au plus »)
+    return CHECKIN_STOP
 
 
 def next_item(s: Session, session: AssessmentSession, config: StopConfig = StopConfig()) -> dict:

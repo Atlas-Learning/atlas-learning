@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useLang } from "@/components/LanguageProvider";
 import { Button, StatusPill } from "@/components/ui";
-import { Dialog, Field, Panel, Row, Rows, TEXTAREA } from "@/components/atlas/kit";
+import { Field, Panel, Row, Rows, TEXTAREA } from "@/components/atlas/kit";
 import { api, type SupportRequest } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 import { fill, type DictKey } from "@/lib/i18n";
@@ -19,24 +19,10 @@ export function SupportInbox({ organizationId, compact }: { organizationId?: str
     api.consoleSupportRequests(status, organizationId).then((r) => setRows(r.requests)).catch(() => setRows([]));
   }, [status, organizationId]);
   useEffect(() => { load(); }, [load]);
-  // Clôture d'une demande : dialogue dans la page (planche « Dialogues »), à la place de
-  // `window.prompt`. La note est facultative ; même appel d'API.
-  const [closing, setClosing] = useState<SupportRequest | null>(null);
+  // retours test 3 (U29) : la réponse se saisit dans la page, sous la demande, et reste affichée
+  // sous « Done » une fois envoyée (plus de dialogue ni de `window.prompt`).
+  const [replying, setReplying] = useState<string | null>(null);
   const [note, setNote] = useState("");
-  const [closeError, setCloseError] = useState<string | null>(null);
-  const resolve = async () => {
-    if (!closing) return;
-    setBusy(closing.id); setCloseError(null);
-    try {
-      await api.consoleSupportResolve(closing.id, note.trim() || undefined);
-      setClosing(null); setNote("");
-      load();
-    } catch (e) {
-      setCloseError((e as Error).message);
-    } finally {
-      setBusy(null);
-    }
-  };
   if (!rows) return null;
   if (compact && rows.length === 0 && status === "open") return null;
   return (
@@ -60,21 +46,33 @@ export function SupportInbox({ organizationId, compact }: { organizationId?: str
                 <p className="mt-0.5 text-sm text-ink-muted">{fill(t("support.on"), { d: formatDate(r.created_at, lang), who: r.created_by ?? "" })}</p>
               </div>
               {r.status === "open" ? (
-                <Button variant="secondary" size="sm" disabled={busy === r.id} onClick={() => { setNote(""); setCloseError(null); setClosing(r); }}>{t("support.resolve")}</Button>
-              ) : <StatusPill tone="teal">{t("support.status.done")}</StatusPill>}
+                replying === r.id ? null : (
+                  <Button variant="secondary" size="sm" onClick={() => { setReplying(r.id); setNote(""); }}>{t("support.resolve")}</Button>
+                )
+              ) : (
+                <div className="text-end">
+                  <StatusPill tone="teal">{t("support.status.done")}</StatusPill>
+                  {r.resolution_note && <p className="mt-1 max-w-xs text-sm text-ink-muted" dir="auto">{r.resolution_note}</p>}
+                </div>
+              )}
+              {replying === r.id && (
+                <form className="w-full" onSubmit={async (e) => {
+                  e.preventDefault();
+                  setBusy(r.id);
+                  try { await api.consoleSupportResolve(r.id, note.trim() || undefined); setReplying(null); load(); } finally { setBusy(null); }
+                }}>
+                  <Field label={t("support.resolve.note")}>
+                    <textarea rows={2} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} dir="auto" className={TEXTAREA} />
+                  </Field>
+                  <div className="mt-3 flex flex-wrap gap-3">
+                    <Button type="submit" disabled={busy === r.id}>{t("support.resolve.send")}</Button>
+                    <Button type="button" variant="text" onClick={() => setReplying(null)}>{t("common.cancel")}</Button>
+                  </div>
+                </form>
+              )}
             </Row>
           ))}
         </Rows>
-      )}
-      {closing && (
-        <Dialog title={t("atl.support.close.title")}
-          body={[t(`support.kind.${closing.kind}` as DictKey), closing.organization_name, closing.school_name].filter(Boolean).join(" · ")}
-          onClose={() => setClosing(null)} confirmLabel={t("support.resolve")} onConfirm={resolve} busy={busy !== null} error={closeError}>
-          <p className="rounded-2xl bg-ground px-4 py-3 text-ink" dir="auto">{closing.message}</p>
-          <Field label={t("support.resolve.note")}>
-            <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} dir="auto" className={TEXTAREA} />
-          </Field>
-        </Dialog>
       )}
     </Panel>
   );

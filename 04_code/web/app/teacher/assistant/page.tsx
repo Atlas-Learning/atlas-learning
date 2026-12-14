@@ -128,6 +128,8 @@ function Assistant() {
       {aiOff && (
         <EmptyState art="denied" className="mb-5" title={t("tt.asst.off.title")} body={t(`import.ai.off.${caps!.ai_reason ?? "no_key"}` as DictKey)} />
       )}
+      {/* retours test 3 (U5) : sans IA, aucune zone de demande (même grisée) : l'écran s'arrête là */}
+      {aiOff ? null : <>
 
       <section aria-live="polite" className="flex flex-col gap-3.5">
         {messages.length === 0 && !aiOff && (
@@ -214,6 +216,7 @@ function Assistant() {
         </>
       )}
       {handOpen && <HandPad onCancel={() => setHandOpen(false)} onUse={(png) => { setHand(png); setHandOpen(false); }} />}
+      </>}
     </FormColumn>
   );
 }

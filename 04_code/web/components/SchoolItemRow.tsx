@@ -101,11 +101,14 @@ export function SchoolItemRow({ it, onRemoved, onChanged }: { it: SchoolItem; on
       )}
       {it.status === "class_use" && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-          <span className="h-2 w-28 overflow-hidden rounded-full bg-unmeasured" data-ltr aria-hidden>
+          <span className="h-2 w-28 overflow-hidden rounded-full bg-unmeasured" aria-hidden>
             <span className="block h-full rounded-full bg-action" style={{ width: `${pct}%` }} />
           </span>
           <span className="text-sm tabular-nums text-ink-muted">
-            {fill(t("library.responses"), { n: st.n_responses, m: st.min_responses })}
+            {/* retours test 3 : pas de « 31 sur les 30 » une fois le seuil atteint */}
+            {st.n_responses >= st.min_responses
+              ? fill(t("library.responses.enough"), { n: st.n_responses })
+              : fill(t("library.responses"), { n: st.n_responses, m: st.min_responses })}
             {st.success_rate != null && ` · ${fill(t("library.success"), { p: Math.round(st.success_rate * 100) })}`}
           </span>
         </div>

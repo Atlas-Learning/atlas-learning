@@ -1,5 +1,7 @@
 "use client";
 
+import { gradeLabel } from "@/lib/grade";
+
 import { useCallback, useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
@@ -169,7 +171,7 @@ function LessonTable({ coverage, onEdit, onNew, onChanged }: {
               <Row key={id}>
                 <div className="min-w-0 flex-[1_1_240px]">
                   <p className="font-semibold text-ink">{lang === "ar" ? r.label_ar : r.label_en}</p>
-                  {r.grade != null && <p className="text-sm text-ink-muted">{t("usage.grade")} {r.grade}</p>}
+                  {r.grade != null && <p className="text-sm text-ink-muted">{gradeLabel(t, r.grade)}</p>}
                 </div>
                 <StatusPill tone="amber">{fill(t("lessonreq.ops"), { n: r.n_classes, k: r.n_schools })}</StatusPill>
                 <Button variant="secondary" size="sm" onClick={() => onNew(r.code!)}>{t("lessons.new")}</Button>
@@ -209,7 +211,7 @@ function LessonTable({ coverage, onEdit, onNew, onChanged }: {
                           </StatusPill>
                         )}
                       </td>
-                      <td className={`${TD} whitespace-nowrap`}>{t("usage.grade")} {c.grade}</td>
+                      <td className={`${TD} whitespace-nowrap`}>{gradeLabel(t, c.grade)}</td>
                       <td className={`${TD} text-end tabular-nums`}>{c.unlocks}</td>
                       <td className={TD}>
                         {l ? (

@@ -10,8 +10,9 @@ import { Button, ErrorPanel, Loading, PageHeader, buttonClass, cx } from "@/comp
 import { ChoiceCard, Field, FormColumn, FormError, Panel, StickyBar, inputClass, labelClass, linkClass, pillClass } from "@/components/teacher-tools/kit";
 import { BackLink } from "@/components/BackLink";
 import { api, ApiError } from "@/lib/api";
-import { DOMAIN_ORDER, domainOf } from "@/lib/domains";
-import { fill, type DictKey } from "@/lib/i18n";
+import { DOMAIN_ORDER, domainFor, domainLabel } from "@/lib/domains";
+import { gradeLabel } from "@/lib/grade";
+import { fill, DICT } from "@/lib/i18n";
 import type { GraphNode, StudentRow } from "@/lib/types";
 
 // F3 · Assigner un devoir maison : compétences, nombre de questions, échéance, toute la classe ou
@@ -71,10 +72,13 @@ function NewHomework({ classroomId }: { classroomId: string }) {
   const byDomain = useMemo(() => {
     const groups = new Map<string, GraphNode[]>();
     for (const n of nodes ?? []) {
-      const d = domainOf(n.code);
+      const d = domainFor(n as GraphNode & { domain?: string | null });
       groups.set(d, [...(groups.get(d) ?? []), n]);
     }
-    return DOMAIN_ORDER.filter((d) => groups.has(d)).map((d) => ({ d, items: (groups.get(d) ?? []).sort((a, b) => a.grade - b.grade) }));
+    // retours test 3 (U15) : les domaines des banques de matières après ceux des fractions
+    const order = [...(DOMAIN_ORDER as readonly string[]).filter((d) => groups.has(d)),
+      ...Array.from(groups.keys()).filter((d) => d.startsWith("bank:"))];
+    return order.map((d) => ({ d, items: (groups.get(d) ?? []).sort((a, b) => a.grade - b.grade) }));
   }, [nodes]);
 
   if (error && (!nodes || !students)) return <ErrorPanel detail={error} />;
@@ -89,7 +93,7 @@ function NewHomework({ classroomId }: { classroomId: string }) {
         competency_ids: Array.from(skills), n_questions: count, due_on: due,
         student_ids: who === "some" ? Array.from(picked) : null, note: note || null,
       });
-      router.push(`/teacher/${classroomId}/homework/${hw.id}`);
+      router.push(`/teacher/${classroomId}/homework/${hw.id}?done=hw_created`);
     } catch (err) {
       setError(err instanceof ApiError ? err.detail : (err as Error).message);
       setBusy(false);
@@ -131,13 +135,13 @@ function NewHomework({ classroomId }: { classroomId: string }) {
             <div className="flex max-h-[380px] flex-col gap-4 overflow-y-auto rounded-2xl border border-line bg-ground p-3.5">
               {byDomain.map(({ d, items }) => (
                 <fieldset key={d}>
-                  <legend className="mb-2 text-sm text-ink-muted">{t(`domain.${d}` as DictKey)}</legend>
+                  <legend className="mb-2 text-sm text-ink-muted">{domainLabel(t, d, (k) => k in DICT)}</legend>
                   <div className="flex flex-wrap gap-2">
                     {items.map((n) => (
                       <label key={n.id} className={cx(pill(skills.has(n.id)), "py-1.5")}>
-                        <input type="checkbox" className="sr-only" checked={skills.has(n.id)} onChange={() => setSkills((s) => toggle(s, n.id))} />
+                        <input type="checkbox" className="sr-only" value={n.id} aria-label={lang === "ar" ? n.label_ar : n.label_en} checked={skills.has(n.id)} onChange={() => setSkills((s) => toggle(s, n.id))} />
                         {lang === "ar" ? n.label_ar : n.label_en}
-                        <span className="ms-2 whitespace-nowrap text-sm font-normal text-ink-muted">{t("usage.grade")} {n.grade}</span>
+                        <span className="ms-2 whitespace-nowrap text-sm font-normal text-ink-muted">{gradeLabel(t, n.grade)}</span>
                       </label>
                     ))}
                   </div>
@@ -172,7 +176,7 @@ function NewHomework({ classroomId }: { classroomId: string }) {
                 {students.map((st) => (
                   <label key={st.student_id} className={cx("flex min-h-[44px] cursor-pointer items-center gap-3 rounded-[12px] border px-3 text-[15px] text-ink",
                     picked.has(st.student_id) ? "border-action bg-action-tint font-semibold" : "border-line bg-surface hover:border-brand-200")}>
-                    <input type="checkbox" className="h-[18px] w-[18px] accent-action" checked={picked.has(st.student_id)} onChange={() => setPicked((p) => toggle(p, st.student_id))} />
+                    <input type="checkbox" className="h-[18px] w-[18px] accent-action" value={st.student_id} aria-label={st.display_name ?? undefined} checked={picked.has(st.student_id)} onChange={() => setPicked((p) => toggle(p, st.student_id))} />
                     {st.display_name}
                   </label>
                 ))}

@@ -1,5 +1,8 @@
 "use client";
 
+import { Flash } from "@/components/Flash";
+import { gradeLabel } from "@/lib/grade";
+
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { SoundControl } from "@/components/ds/SoundControl";
 import { Icon } from "@/components/ds/Icon";
@@ -8,10 +11,10 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useLang } from "@/components/LanguageProvider";
 import { useConfirm } from "@/components/ConfirmDialog";
-import { Loading, cx, useDismiss } from "@/components/ui";
+import { ErrorPanel, Loading, cx, useDismiss } from "@/components/ui";
 import { api, ApiError, clearToken, getToken, type SuperContext } from "@/lib/api";
 import type { Me } from "@/lib/types";
-import { DictKey, fill } from "@/lib/i18n";
+import { DictKey, fill, translate } from "@/lib/i18n";
 
 const MeCtx = createContext<Me | null>(null);
 const SuperCtx = createContext<SuperContext | null>(null);
@@ -126,7 +129,7 @@ function sideNav(me: Me, schoolName: (id: string) => string | undefined, pathnam
   }
   // Refonte C3 / D6 : curriculums, écoles et pilotes — opérations Atlas, super admin seul.
   if (r.has("super_admin")) atlas.push({ href: "/ops/curricula", key: "nav.curricula" }, { href: "/ops/tenants", key: "nav.tenants" });
-  if (r.has("linguist")) atlas.push({ href: "/linguist", key: "nav.linguist" });
+  if (r.has("linguist") || r.has("super_admin")) atlas.push({ href: "/linguist", key: "nav.linguist" });
   if (atlas.length) sections.push({ label: "__atlas__", items: atlas });
   return sections;
 }
@@ -157,11 +160,48 @@ export function activeHref(items: NavItem[], pathname: string): string | null {
       if (!best || it.href.length > best.length) best = it.href;
     }
   }
+  // Retours test 3 : une classe ouverte en lecture seule (coordinateur, direction) garde surlignée
+  // l'entrée d'où l'on vient (revue de département, vue d'école)
+  if (!best && pathname.startsWith("/teacher/")) {
+    best = items.find((it) => it.href.startsWith("/department/"))?.href
+      ?? items.find((it) => /^\/admin\/[0-9a-f-]{36}$/.test(it.href))?.href ?? null;
+  }
   return best;
+}
+
+const SECTION_ROLES: [string, string[]][] = [
+  ["/it", ["it_admin", "super_admin"]],
+  ["/student", ["student"]],
+  ["/parent/", ["parent"]],
+  ["/ops/curricula", ["super_admin"]],
+  ["/ops/tenants", ["super_admin"]],
+  ["/ops", ["content_reviewer", "super_admin"]],
+  ["/linguist", ["linguist", "super_admin"]],
+  ["/super", ["super_admin"]],
+  ["/console", ["super_admin"]],
+  ["/department/", ["dept_lead", "super_admin"]],
+  ["/group/", ["group_admin", "super_admin"]],
+  ["/admin/", ["ped_admin", "group_admin", "super_admin"]],
+  ["/teacher/", ["teacher", "dept_lead", "ped_admin", "super_admin"]],
+];
+
+function sectionAllowed(me: Me, pathname: string): boolean {
+  const hit = SECTION_ROLES.find(([prefix]) => pathname === prefix.replace(/\/$/, "") || pathname.startsWith(prefix.endsWith("/") ? prefix : prefix + "/") || pathname === prefix);
+  if (!hit) return true;
+  if (!hit[1].some((r) => me.roles.includes(r as never))) return false;
+  // un coordinateur n'a de revue de département que dans les écoles où il en a une
+  const dep = pathname.match(/^\/department\/([0-9a-f-]{36})/);
+  if (dep && !me.roles.includes("super_admin")) return (me.department_scopes ?? []).some((d) => d.school_id === dep[1]);
+  return true;
+}
+
+function currentLang(): "en" | "ar" {
+  return typeof window !== "undefined" && window.localStorage.getItem("atlas.lang") === "ar" ? "ar" : "en";
 }
 
 export function AppShell({ children, narrow, chrome }: { children: React.ReactNode; narrow?: boolean; chrome?: "none" }) {
   const router = useRouter();
+  const pathname = usePathname();
   const [me, setMe] = useState<Me | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -187,6 +227,12 @@ export function AppShell({ children, narrow, chrome }: { children: React.ReactNo
   if (!me) return <FullLoading />;
 
   const width = narrow ? "max-w-2xl" : "max-w-[1000px]";
+  // Retours test 3 : une section ouverte par un rôle qui n'y a pas droit affiche partout le même
+  // refus clair. Le serveur refuse de toute façon ; ceci n'est que l'affichage.
+  if (!sectionAllowed(me, pathname)) {
+    children = <ErrorPanel detail={translate("error.forbidden", currentLang())} />;
+    chrome = undefined;
+  }
   // `chrome="none"` : l'univers élève a sa propre barre (pastel de la matière, carte, son) ;
   // la coque ne fournit alors que la session et le compte.
   if (chrome === "none") return <MeCtx.Provider value={me}>{children}</MeCtx.Provider>;
@@ -196,13 +242,13 @@ export function AppShell({ children, narrow, chrome }: { children: React.ReactNo
         <div className="min-h-screen bg-ground md:flex">
           <Sidebar me={me} />
           <main className={cx("w-full min-w-0 px-4 pb-12 pt-5 sm:px-10 sm:pt-7", narrow ? "mx-auto max-w-2xl" : "max-w-[1160px]")}>
-            <SuperScope me={me}><DeptBack me={me} />{children}</SuperScope>
+            <SuperScope me={me}><DeptBack me={me} /><Flash />{children}</SuperScope>
           </main>
         </div>
       ) : (
         <div className="min-h-screen bg-ground">
           <TopBar me={me} />
-          <main className={cx("mx-auto px-4 pb-12 pt-4 sm:px-8", width)}>{children}</main>
+          <main className={cx("mx-auto px-4 pb-12 pt-4 sm:px-8", width)}><Flash />{children}</main>
         </div>
       )}
     </MeCtx.Provider>
@@ -258,8 +304,8 @@ function NavLink({ item, active, block, onClick }: { item: NavItem; active: bool
       href={item.href}
       aria-current={active ? "page" : undefined}
       className={cx(
-        "flex min-h-[48px] shrink-0 items-center whitespace-nowrap px-3 text-[15px] transition-colors sm:min-h-[64px]",
-        "max-sm:px-3.5 max-sm:font-display",
+        "flex min-h-[48px] shrink-0 items-center whitespace-nowrap px-3 text-[15px] transition-colors lg:min-h-[64px]",
+        "max-lg:px-3.5 max-lg:font-display",
         active ? "font-semibold text-action shadow-[inset_0_-3px_0_var(--action)]" : "font-medium text-ink-muted hover:text-ink",
       )}
     >
@@ -279,7 +325,7 @@ function Brand({ compact }: { compact?: boolean }) {
   );
 }
 
-function LangSwitch({ className, icon }: { className?: string; icon?: boolean }) {
+export function LangSwitch({ className, icon }: { className?: string; icon?: boolean }) {
   const { t, toggle, lang } = useLang();
   return (
     <button type="button" onClick={toggle} lang={lang === "en" ? "ar" : "en"} aria-label={t("shell.lang.switch")}
@@ -298,11 +344,13 @@ function TopBar({ me }: { me: Me }) {
   const isStudent = me.roles.includes("student") && !me.roles.includes("teacher") && !me.roles.includes("parent");
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-surface print:hidden">
-      <div className="mx-auto flex min-h-[56px] max-w-[1120px] items-center gap-x-3 px-4 sm:min-h-[64px] sm:gap-x-5 sm:px-8">
+      <div className="mx-auto flex min-h-[56px] min-w-0 max-w-[1120px] items-center gap-x-3 px-4 lg:min-h-[64px] sm:gap-x-5 sm:px-8">
         <Brand compact />
         {me.roles.includes("teacher") && me.classrooms.length > 0 && <ClassSwitcher me={me} />}
         {me.roles.includes("parent") && me.child_student_ids.length > 0 && <ChildSwitcher me={me} />}
-        <nav aria-label={t("shell.nav")} className="hidden grow gap-1 sm:flex">
+        {/* retours test 3 : en ligne seulement à partir de 1024 px ; en dessous (tablette, téléphone),
+            les entrées passent sur une seconde ligne qui défile : plus rien ne sort de l'écran */}
+        <nav aria-label={t("shell.nav")} className="hidden grow gap-1 lg:flex">
           {items.map((it) => <NavLink key={it.href} item={it} active={it.href === active} />)}
         </nav>
         <div className="ms-auto flex items-center gap-2 sm:gap-3">
@@ -314,7 +362,7 @@ function TopBar({ me }: { me: Me }) {
         </div>
       </div>
       {items.length > 0 && (
-        <nav aria-label={t("shell.nav")} className="flex overflow-x-auto px-1.5 [scrollbar-width:none] sm:hidden">
+        <nav aria-label={t("shell.nav")} className="flex overflow-x-auto px-1.5 [scrollbar-width:none] lg:hidden">
           {items.map((it) => <NavLink key={it.href} item={it} active={it.href === active} />)}
         </nav>
       )}
@@ -330,11 +378,12 @@ function AccountMenu({ me, confirmSignOut = false }: { me: Me; confirmSignOut?: 
   const confirm = useConfirm();
   const demo = useDemo();
   const rawSignOut = useSignOut();
+  const [open, setOpen] = useState(false);
   const signOut = async () => {
+    setOpen(false); // retours test 3 : le menu ne reste pas ouvert derrière la confirmation
     if (confirmSignOut && !(await confirm({ body: t("shell.signout.confirm") }))) return;
     rawSignOut();
   };
-  const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useDismiss(ref, open, useCallback(() => setOpen(false), []));
   return (
@@ -418,6 +467,11 @@ function ClassSwitcher({ me }: { me: Me }) {
   const { t } = useLang();
   const router = useRouter();
   const pathname = usePathname();
+  // dernière classe ouverte : le formulaire d'exercice en prend la matière par défaut
+  useEffect(() => {
+    const m = pathname.match(/^\/teacher\/([0-9a-f-]{36})/);
+    if (m && me.classrooms.some((c) => c.id === m[1])) window.sessionStorage.setItem("atlas.lastClass", m[1]);
+  }, [pathname, me]);
   // une URL de classe hors de la liste (autre enseignant) : aucune classe sélectionnée à tort
   const m0 = pathname.match(/^\/teacher\/([0-9a-f-]{36})/);
   const current = m0 && !me.classrooms.some((c) => c.id === m0[1]) ? null : currentClassId(me, pathname);
@@ -435,7 +489,7 @@ function ClassSwitcher({ me }: { me: Me }) {
       text={cur ? fill(t("shell.class"), { name: cur.name }) : t("shell.class.pick")}
       items={sorted.map((c) => ({
         id: c.id, title: fill(t("shell.class"), { name: c.name }), subject: c.subject,
-        sub: c.grade != null ? `${t("usage.grade")} ${c.grade}` : undefined,
+        sub: c.grade != null ? gradeLabel(t, c.grade) : undefined,
       }))} />
   );
 }
@@ -577,7 +631,7 @@ function SuperScope({ me, children }: { me: Me; children: React.ReactNode }) {
   }, [classroomId, studentId]);
   const where = ctx ? [
     ctx.student?.display_name,
-    `${ctx.classroom.grade != null ? `${t("usage.grade")} ${ctx.classroom.grade} · ` : ""}${ctx.classroom.name}`,
+    `${ctx.classroom.grade != null ? `${gradeLabel(t, ctx.classroom.grade)} · ` : ""}${ctx.classroom.name}`,
     ctx.school.name,
   ].filter(Boolean).join(" · ") : "";
   // Le fournisseur est toujours là (valeur nulle d'abord) : la page ne se remonte pas quand le contexte arrive.

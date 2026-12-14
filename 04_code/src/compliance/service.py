@@ -35,6 +35,13 @@ def _user_ids(org: Organization):
     return select(Membership.user_id).where(Membership.organization_id == org.id)
 
 
+def audit_count(s: Session, org: Organization) -> int:
+    """Nombre total d'entrées du tenant (le journal affiché est limité ; l'écran dit le total)."""
+    from sqlalchemy import func
+    return s.execute(select(func.count(AuditLog.id)).where(
+        or_(AuditLog.school_id.in_(_school_ids(org)), AuditLog.user_id.in_(_user_ids(org))))).scalar() or 0
+
+
 def audit_entries(s: Session, org: Organization, *, limit: int = 100,
                   action: Optional[str] = None) -> List[dict]:
     """Entrées d'audit du tenant (par école OU par utilisateur de l'org), plus récentes d'abord."""

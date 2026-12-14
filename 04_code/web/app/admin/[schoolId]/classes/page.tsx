@@ -30,6 +30,7 @@ const STATUS_TONE: Record<ClassUsageStatus, StatusTone> = {
   inactive: "neutral",
   teacher_invited: "navy",
   not_started: "neutral",
+  no_measure: "neutral",
 };
 
 function Classes({ schoolId }: { schoolId: string }) {

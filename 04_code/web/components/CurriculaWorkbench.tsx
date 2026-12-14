@@ -20,6 +20,7 @@ import type {
   StandardState,
 } from "@/lib/types";
 import type { DictKey } from "@/lib/i18n";
+import { subjectName } from "@/components/SubjectTabs";
 
 // O3 · Mapping d'un curriculum (refonte C3) — super admin uniquement (le serveur refuse les autres).
 // Trois zones, comme la maquette Admin-curriculum : liste des référentiels + import ; table
@@ -60,6 +61,9 @@ function errText(e: unknown): string {
 
 export function CurriculaWorkbench({ frameworkId }: { frameworkId?: string }) {
   const { t, lang } = useLang();
+  // retours test 3 (U32) : le total ne compte que les matières du référentiel ; on les nomme
+  const [subjectList, setSubjectList] = useState<{ code: string; name_en: string; name_ar: string }[] | null>(null);
+  useEffect(() => { api.subjectNames().then((r) => setSubjectList(r.subjects)).catch(() => undefined); }, []);
   const confirm = useConfirm();
   const router = useRouter();
   const [frameworks, setFrameworks] = useState<CurriculumFrameworkRow[] | null>(null);
@@ -147,6 +151,7 @@ export function CurriculaWorkbench({ frameworkId }: { frameworkId?: string }) {
             {cov.counts.reviewed} {t("curricula.of")} {cov.counts.standards} {t("curricula.reviewed.label")}
             {" · "}
             {cov.counts.competencies_mapped} {t("curricula.of")} {cov.counts.competencies_total} {t("curricula.skills.label")}
+            {cov.counts.subjects && cov.counts.subjects.length > 0 && ` (${cov.counts.subjects.map((c) => subjectName(subjectList, c, lang)).join(", ")})`}
             {" · "}
             {t(detail.status === "published" ? "curricula.status.published" : "curricula.status.draft")}
           </span>
@@ -271,7 +276,7 @@ export function CurriculaWorkbench({ frameworkId }: { frameworkId?: string }) {
                 <p className="py-8 text-center text-ink-muted">{t("curricula.empty")}</p>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[460px]">
+                  <table className="w-full min-w-[36rem]">
                     <thead>
                       <tr>
                         <th className={cx(TH, "ps-2")}>{t("curricula.col.standard")}</th>

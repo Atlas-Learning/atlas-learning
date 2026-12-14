@@ -1,11 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AppShell, useMe, useSignOut } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
 import { QuestionLayout } from "@/components/QuestionLayout";
 import { Button, ErrorPanel, Loading, Spinner, cx } from "@/components/ui";
-import { api, type MyHomework as MyHomeworkRow } from "@/lib/api";
+import { ApiError, api, type MyHomework as MyHomeworkRow } from "@/lib/api";
 import { fill } from "@/lib/i18n";
 import { sound } from "@/lib/sound";
 import { Dalil } from "@/components/ds/Dalil";
@@ -38,11 +38,27 @@ function SessionFlow() {
   const [selected, setSelected] = useState<string>("");
   const [pendingNext, setPendingNext] = useState<NextItem | null>(null);
   const [answered, setAnswered] = useState(0);
+  // retours test 3 (U43) : en changeant de langue, la même option reste choisie (même rang)
+  const prevLang = useRef(lang);
+  useEffect(() => {
+    const from = prevLang.current;
+    prevLang.current = lang;
+    if (from === lang || !item || !selected) return;
+    const opts = (l: string) => ((l === "ar" && item.content_ar) ? item.content_ar : item.content_en)?.options;
+    const a = opts(from), b = opts(lang);
+    if (Array.isArray(a) && Array.isArray(b)) {
+      const i = a.indexOf(selected);
+      if (i >= 0 && b[i] !== undefined) setSelected(b[i]);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lang]);
   const [exitQ, setExitQ] = useState<ExitQuestion | null>(null);
   const [exitChecked, setExitChecked] = useState(false);
   const signOut = useSignOut();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Ce que l'élève doit savoir sans que ce soit une panne : matière sans mesure (U2), check-in fermé (U18).
+  const [notice, setNotice] = useState<string | null>(null);
   const [startTraj, setStartTraj] = useState<Trajectory | null>(null);
   const [endTraj, setEndTraj] = useState<Trajectory | null>(null);
   // Matière de la séance, quand elle est connue (devoir : code des compétences ; entraînement
@@ -103,17 +119,22 @@ function SessionFlow() {
     if (!studentId) return;
     setBusy(true);
     setError(null);
+    setNotice(null);
     try {
       api.studentTrajectory(studentId).then(setStartTraj).catch(() => undefined);
-      // l'entraînement libre se fait dans la matière affichée à l'accueil (maths par défaut)
+      // L'entraînement libre se fait dans la matière affichée à l'accueil : celle de la classe
+      // principale, ou celle que l'élève a choisie dans la barre. Sans matière passée (accueil pas
+      // encore chargé), le serveur prend lui aussi celle de la classe principale (U2).
       const { session_id } = await api.startSession(studentId, subjectCode);
-      setSubject(subjectCode ?? "MATH");
+      setSubject(subjectCode ?? null);
       setSessionId(session_id);
       const first = await api.nextItem(session_id);
       handleNext(first);
       setPhase(first.done ? "done" : "question");
     } catch (e) {
-      setError((e as Error).message);
+      // U2 : matière sans question en mesure (éducation islamique) : on le dit sur l'accueil
+      if (e instanceof ApiError && e.status === 409) setNotice(t("session.nomeasure"));
+      else setError((e as Error).message);
     } finally {
       setBusy(false);
     }
@@ -160,7 +181,12 @@ function SessionFlow() {
       setPendingNext(res);
       setPhase("feedback");
     } catch (e) {
-      setError((e as Error).message);
+      // retours test 3 (U18) : l'enseignant a fermé le check-in pendant que l'élève répondait
+      if (e instanceof ApiError && e.status === 409) {
+        setNotice(t("session.closed"));
+        window.localStorage.removeItem(PAUSED_KEY);
+        setItem(null); setPhase("done");
+      } else setError((e as Error).message);
     } finally {
       setBusy(false);
     }
@@ -198,7 +224,7 @@ function SessionFlow() {
   const family = familyOf(subject);
 
   if (phase === "intro") {
-    return <StudentHome paused={!!paused} busy={busy} age={age} onResume={resume} onBegin={begin} onStartHomework={startHomework} />;
+    return <StudentHome paused={!!paused} busy={busy} age={age} notice={notice} onResume={resume} onBegin={begin} onStartHomework={startHomework} />;
   }
 
   if (phase === "exit" && sessionId) {
@@ -234,10 +260,11 @@ function SessionFlow() {
         <Stage
           age={age}
           art={art}
-          title={won ? fill(t("stu.end.unlocked"), { n: unlocked.length }) : t("session.done.title")}
+          // U23 : « Mastered today », pas « unlocked » (la famille ne compte que les déblocages prouvés par un re-check)
+          title={won ? t("done.unlocked") : t("session.done.title")}
           titleClass={won ? "text-mastered-text" : undefined}
           // S3 : ce qui vient d'être débloqué (teal), puis la prochaine étape. Jamais de note.
-          lead={won ? <ul className="space-y-1">{unlocked.map((m) => <li key={m.label_en}>{lbl(m)}</li>)}</ul> : next}
+          lead={won ? <ul className="space-y-1">{unlocked.map((m) => <li key={m.label_en}>{lbl(m)}</li>)}</ul> : notice ? <p role="status">{notice}</p> : next}
           actions={
             <>
               <Button
@@ -249,6 +276,7 @@ function SessionFlow() {
                   setExitChecked(false);
                   setEndTraj(null);
                   setSubject(null);
+                  setNotice(null);
                   setPhase("intro");
                 }}
               >
@@ -258,6 +286,7 @@ function SessionFlow() {
             </>
           }
         >
+          {won && notice && <p className={STAGE_BODY} role="status">{notice}</p>}
           {won && next && <p className="font-display text-lg font-semibold">{next}</p>}
           <p className={STAGE_BODY}>{t("done.nothing")}</p>
         </Stage>

@@ -1,5 +1,6 @@
 "use client";
 
+import { gradeLabel } from "@/lib/grade";
 import { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
@@ -130,7 +131,9 @@ function NewSequence() {
             <div className="relative mt-3">
               <select id="seq-bank-skill" aria-label={t("seq.bank.skill")} value={bankSkill} onChange={(e) => setBankSkill(e.target.value)} className={cx(INPUT, "appearance-none pe-10")}>
                 <option value="">{t("seq.bank.skill")}</option>
-                {nodes.map((n) => <option key={n.id} value={n.id}>{`G${n.grade} · ${lang === "ar" ? n.label_ar || n.label_en : n.label_en}`}</option>)}
+                {[...nodes].map((n) => ({ n, l: `${gradeLabel(t, n.grade)} · ${lang === "ar" ? n.label_ar || n.label_en : n.label_en}` }))
+                  .sort((a, b) => a.n.grade - b.n.grade || a.l.localeCompare(b.l, lang))
+                  .map(({ n, l }) => <option key={n.id} value={n.id}>{l}</option>)}
               </select>
               <Icon name="chevron-down" size={16} className="pointer-events-none absolute end-3.5 top-4 text-ink-muted" />
             </div>

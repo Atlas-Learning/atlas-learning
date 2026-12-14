@@ -37,6 +37,9 @@ function WeekView({ classroomId }: { classroomId: string }) {
   const [checkins, setCheckins] = useState<CheckInInfo[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // retours test 3 : message après la fermeture d'un check-in (?closed=kept|new)
+  const [closed, setClosed] = useState<string | null>(null);
+  useEffect(() => { setClosed(new URLSearchParams(window.location.search).get("closed")); }, []);
 
   const load = useCallback(() => {
     api.classroomPlan(classroomId).then(setPlan).catch((e) => {
@@ -80,7 +83,14 @@ function WeekView({ classroomId }: { classroomId: string }) {
     : lead
     ? fill(t("week.headline"), { skill: label(lead.root_cause), n: lead.n_members })
     : plan ? t("week.headline.done") : t("week.title");
-  const eyebrow = plan ? `${t("week.title")} · ${formatDate(plan.week_start, lang)}` : t("week.title");
+  // retours test 3 : un plan d'une semaine passée (pas de check-in cette semaine) le dit
+  const thisMonday = (() => {
+    const d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  })();
+  const eyebrow = plan
+    ? (plan.week_start < thisMonday ? fill(t("week.from"), { d: formatDate(plan.week_start, lang) }) : `${t("week.title")} · ${formatDate(plan.week_start, lang)}`)
+    : t("week.title");
 
   // Lecture seule (coordinateur, direction) : pas de bouton, une pastille le dit.
   const primary = isTeacher ? (
@@ -110,8 +120,15 @@ function WeekView({ classroomId }: { classroomId: string }) {
           subtitle={noMeasure ? t("week.nomeasure.body") : undefined} actions={primary} />
       </div>
 
+      {/* retours test 3 : ce que la fermeture du check-in a changé (ou non) dans le plan */}
+      {closed && (
+        <p role="status" className="rounded-3xl bg-mastered-tint px-6 py-4 text-ink">
+          {t(closed === "kept" ? "week.closed.kept" : "week.closed.new")}
+        </p>
+      )}
+
       {/* Une ligne de détail : boucles bouclées (enseignant seul) et dernière preuve. */}
-      {(isTeacher && proofs) || last ? (
+      {!noMeasure && ((isTeacher && proofs) || last) ? (
         <TileNote kind="mastered">
           <span>
             {isTeacher && proofs && <span>{fill(t("week.loops.line"), { n: proofs.loops_closed })}</span>}
@@ -163,13 +180,16 @@ function WeekView({ classroomId }: { classroomId: string }) {
 /** H45 : l'enseignant sait si le message mensuel aux familles part, et quand. */
 function FamilyStatusLine({ classroomId }: { classroomId: string }) {
   const { t, lang } = useLang();
-  const [st, setSt] = useState<{ enabled: boolean; next_send_on: string | null } | null>(null);
+  const [st, setSt] = useState<{ enabled: boolean; next_send_on: string | null; families_linked?: number; students?: number } | null>(null);
   useEffect(() => { api.familyStatus(classroomId).then(setSt).catch(() => setSt(null)); }, [classroomId]);
   if (!st) return null;
   return (
     <p className="flex items-center gap-2 text-sm text-ink-muted">
-      <Icon name="message" size={18} />
-      {st.enabled ? fill(t("familystatus.on"), { d: formatDate(st.next_send_on, lang) }) : t("familystatus.off")}
+      <Icon name="message" size={18} className="shrink-0" />
+      <span>
+        {st.enabled ? fill(t("familystatus.on"), { d: formatDate(st.next_send_on, lang) }) : t("familystatus.off")}
+        {st.enabled && st.students ? ` ${fill(t("familystatus.linked"), { n: st.families_linked ?? 0, m: st.students })}` : ""}
+      </span>
     </p>
   );
 }
@@ -228,6 +248,8 @@ function ActionRow({ action, classroomId, lead, first }: { action: PlanAction; c
       <div className="flex flex-wrap items-center gap-x-2 gap-y-2 ps-12 sm:ps-0">
         {done && <StatusPill tone="teal">{t("week.action.done")}</StatusPill>}
         {dismissed && <StatusPill>{t("week.action.dismissed")}</StatusPill>}
+        {/* retours test 3 : chaque ligne dit où elle en est */}
+        {!done && !dismissed && <StatusPill tone="amber">{t("week.action.todo")}</StatusPill>}
         {!dismissed && <RowLink href={href} lead={lead}>{linkLabel}</RowLink>}
       </div>
     </li>

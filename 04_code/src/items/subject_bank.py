@@ -463,3 +463,22 @@ def generate(bank: dict) -> List[BankItem]:
 def stable_competency_id(code: str) -> uuid.UUID:
     """Identifiant stable d'une compétence de banque (même valeur en seed et en tests)."""
     return uuid.uuid5(uuid.NAMESPACE_URL, f"atlas-learning/subject-bank/{code}")
+
+
+@lru_cache(maxsize=1)
+def _domains_by_code() -> Dict[str, str]:
+    out: Dict[str, str] = {}
+    for code in available_banks():
+        try:
+            for c in json.loads(bank_path(code).read_text(encoding="utf-8"))["competencies"]:
+                if c.get("domain"):
+                    out[c["code"]] = c["domain"]
+        except Exception:                                   # noqa: BLE001 — affichage seulement
+            continue
+    return out
+
+
+def domain_of(code: str) -> Optional[str]:
+    """Domaine d'affichage d'une compétence de banque (« algorithms », « genetics »…), ou None
+    (référentiel de fractions : regroupé côté écran). Couche d'affichage (invariant 1)."""
+    return _domains_by_code().get(code)

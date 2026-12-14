@@ -21,8 +21,10 @@ import { TileLegend, TileMap } from "./TileMap";
  * la carte en tuiles de la matière. Un seul bouton plein : « reprendre » s'il y a une pause, sinon
  * « rejoindre le check-in ».
  */
-export function StudentHome({ paused, busy, age = "middle", onResume, onBegin, onStartHomework }: {
+export function StudentHome({ paused, busy, age = "middle", notice, onResume, onBegin, onStartHomework }: {
   paused: boolean; busy: boolean; age?: StudentAge;
+  /** Ce que l'entraînement libre n'a pas pu faire (U2 : aucune question Atlas en mesure dans la matière). */
+  notice?: string | null;
   onResume: () => void; onBegin: (subject?: string) => void; onStartHomework: (row: MyHomeworkRow) => void;
 }) {
   const me = useMe();
@@ -141,6 +143,8 @@ export function StudentHome({ paused, busy, age = "middle", onResume, onBegin, o
             </section>
           )}
 
+          {/* U2 : pas une panne, une explication, juste au-dessus des deux entrées */}
+          {notice && <p className="order-4 rounded-3xl bg-surface px-5 py-3.5 text-[15px] text-ink" role="status">{notice}</p>}
           <div className="order-4 flex flex-wrap gap-3 pb-[5px]">
             <Link href="/student/join" className={cx(buttonClass(paused ? "secondary" : "primary"), "min-h-[52px] flex-1 basis-[150px] whitespace-nowrap px-3 text-[15px] font-bold", young && "min-h-[68px] text-xl")}>
               {t("join.cta")}

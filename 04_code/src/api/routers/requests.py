@@ -28,7 +28,7 @@ from src.models.audit import AuditLog
 from src.models.base import utcnow
 from src.models.competency import Competency
 from src.models.measurement import School, Student
-from src.models.org import AppUser, Classroom, Organization, StudentClassroom, TeacherClassroom
+from src.models.org import AppUser, Classroom, Organization, ParentStudent, StudentClassroom, TeacherClassroom
 from src.models.requests import SUPPORT_KINDS, LessonRequest, SupportRequest
 from src.models.session import AssessmentSession
 from src.notify.weekly_plan import local_now, school_schedule
@@ -271,4 +271,10 @@ def family_status_ep(classroom_id: uuid.UUID, ctx: UserContext = Depends(get_con
         raise HTTPException(status_code=403, detail="accès refusé à cette classe")
     sch = get_live_school(s, cls.school_id)
     enabled = bool(sch.family_mail_enabled)
-    return {"enabled": enabled, "next_send_on": next_family_send(sch, utcnow()).isoformat() if enabled else None}
+    # retours test 3 : combien de familles de la classe ont un compte parent pour le lire
+    ids = set(s.execute(select(StudentClassroom.student_id).where(StudentClassroom.classroom_id == cls.id)).scalars())
+    ids |= set(s.execute(select(Student.id).where(Student.classroom_id == cls.id)).scalars())
+    linked = (s.execute(select(func.count(func.distinct(ParentStudent.student_id)))
+                        .where(ParentStudent.student_id.in_(ids))).scalar() or 0) if ids else 0
+    return {"enabled": enabled, "next_send_on": next_family_send(sch, utcnow()).isoformat() if enabled else None,
+            "families_linked": int(linked), "students": len(ids)}

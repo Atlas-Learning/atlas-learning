@@ -2,6 +2,7 @@
 
 import { useLang } from "@/components/LanguageProvider";
 import { TileMark } from "@/components/ui";
+import { MathText } from "@/components/MathText";
 import { fill } from "@/lib/i18n";
 import type { FamilySummary } from "@/lib/types";
 
@@ -35,6 +36,9 @@ export function FamilyNextStep({ data }: { data: FamilySummary }) {
   const { t, lang } = useLang();
   const label = (c: { label_en: string; label_ar: string }) => (lang === "ar" ? c.label_ar : c.label_en);
   const w = data.working_on;
+  // U8 : les choix d'un QCM s'affichent avec la question (la réponse reste cachée)
+  const activity = w?.home_activity as ({ options_en?: string[]; options_ar?: string[] } | null | undefined);
+  const exampleOptions: string[] = (activity ? (lang === "ar" && activity.options_ar?.length ? activity.options_ar : activity.options_en) : null) ?? [];
   const example = w?.home_activity
     ? (lang === "ar" ? w.home_activity.example_ar : w.home_activity.example_en) ?? w.home_activity.example_en
     : null;
@@ -90,9 +94,16 @@ export function FamilyNextStep({ data }: { data: FamilySummary }) {
           {example ? (
             <>
               <p className="text-ink">{t("family.home.intro")}</p>
-              <p className="mt-1 rounded-[14px] bg-ground px-3.5 py-3 font-display font-medium text-ink" dir="auto">
-                {example}
-              </p>
+              <div className="mt-1 rounded-[14px] bg-ground px-3.5 py-3" dir="auto">
+                <p className="font-display font-medium text-ink"><MathText text={example} /></p>
+                {exampleOptions.length > 0 && (
+                  <ul className="mt-2 flex flex-wrap gap-2">
+                    {exampleOptions.map((o) => (
+                      <li key={o} className="rounded-xl border border-line bg-surface px-3 py-1.5 text-[15px] text-ink"><MathText text={o} /></li>
+                    ))}
+                  </ul>
+                )}
+              </div>
               {/* H32 : pourquoi la réponse n'est pas donnée (la question peut revenir en classe) */}
               <p className="text-sm text-ink-muted">{t("family.home.noanswer")}</p>
             </>

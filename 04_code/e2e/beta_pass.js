@@ -83,9 +83,8 @@ async function open(browser, tok, lang, p, opts = {}) {
   // natives (`page.on("dialog")` ci-dessous), sauf si une étape veut les inspecter.
   if (!opts.keepConfirm) await ctx.addInitScript(() => {
     setInterval(() => {
-      const d = document.querySelector('[role="alertdialog"]');
-      const btns = d ? d.querySelectorAll("button") : [];
-      if (btns.length) btns[btns.length - 1].click();
+      const ok = document.querySelector('[role="alertdialog"] [data-confirm="ok"]');
+      if (ok) ok.click();
     }, 150);
   });
   const page = await ctx.newPage();
@@ -1006,7 +1005,7 @@ function latestEmailTo(addr) {
     // 14 matières (2026-12-13) : une liste déroulante remplace les pastilles au-delà de cinq
     const pick = o.page.getByLabel("Subject");
     record(row, "rapport : liste des matières", (await pick.count()) === 1);
-    if (await pick.count()) { await pick.selectOption("SCI"); await o.page.waitForTimeout(800); }
+    if (await pick.count()) { await pick.selectOption("SCI"); await o.page.getByText(/^Al Noor.*· Science$/).waitFor({ timeout: 10000 }).catch(() => undefined); }
     record(row, "rapport : bascule en Sciences", (await o.page.getByText(/^Al Noor.*· Science$/).count()) === 1);
     await shot(o.page, "H-SUBJ-report-sci-en");
     await o.ctx.close();
@@ -1250,7 +1249,7 @@ print(json.dumps({"id": r[0], "en": json.loads(r[1]), "ar": json.loads(r[2]) if 
     await inspect(ar.page, row, "I5 library ar", ar.errors);
     await shot(ar.page, "I5-library-ar");
     await ar.ctx.close();
-    await o.page.getByRole("button", { name: "It is correct" }).first().click();
+    await o.page.getByRole("button", { name: "The exercise is correct" }).first().click();
     await o.page.waitForTimeout(1000);
     record(row, "« It is correct » : le signal se tait", (await o.page.getByText("may have a wrong answer").count()) === 0);
     await o.ctx.close();
@@ -1265,8 +1264,9 @@ print(json.dumps({"id": r[0], "en": json.loads(r[1]), "ar": json.loads(r[2]) if 
     record(row, "lien « Ask the assistant » caché sans IA", (await o.page.getByRole("link", { name: "Ask the assistant" }).count()) === 0);
     await o.page.goto(`${BASE}/teacher/assistant`, { waitUntil: "networkidle" });
     await o.page.getByText("turned off for this school").waitFor({ timeout: 8000 }).catch(() => undefined);
+    // retours test 3 : sans IA, aucune zone de saisie n'est proposée (même en tapant l'adresse)
     record(row, "désactivé tant que l'admin IT n'a pas activé l'IA", (await o.page.getByText("turned off for this school").count()) === 1
-      && await o.page.locator("#asst-input").isDisabled());
+      && (await o.page.locator("#asst-input").count()) === 0);
     await o.ctx.close();
     const on = await api(T.it, `/schools/${school}/settings`, { method: "PATCH", body: JSON.stringify({ ai_import_enabled: true }) });
     record(row, "admin IT : IA activée pour l'école", on.status === 200);
@@ -1451,11 +1451,52 @@ p1.save(${JSON.stringify(pdfPath)}, format="PDF", save_all=True, append_images=[
     await o.page.getByRole("alertdialog").waitFor({ timeout: 5000 }).catch(() => undefined);
     record(row, "avertissement avant fermeture", (await o.page.getByText("Few students have answered").count()) === 1);
     await shot(o.page, "T2-close-warning-en");
+    // retours test 3 : « Keep it open » est le bouton principal (sans risque)
+    record(row, "« Keep it open » en bouton principal", await o.page.getByRole("button", { name: "Keep it open" }).evaluate((el) => el === document.activeElement || el.className.includes("bg-brand")));
     await o.page.getByRole("button", { name: "Close anyway" }).click();
     await o.page.waitForTimeout(1500);
     await o.ctx.close();
     const after = (await api(t3, `/classrooms/${c4.id}/plan`)).body;
     record(row, "plan gardé après fermeture", after.id === before.id, `${before.id} → ${after.id}`);
+  });
+
+  // ---------- retours test 3 : bloquants rejoués ----------
+  await step("T3", async () => {
+    const row = "T3";
+    // adresse parent inconnue : message traduit, jamais « [object Object] »
+    let o = await open(browser, T.parent, "en", "/parent/00000000-0000-0000-0000-000000000000");
+    await o.page.waitForTimeout(1500);
+    const body = await o.page.locator("body").innerText();
+    record(row, "parent : adresse inconnue sans [object Object]", !body.includes("[object Object]"));
+    await o.ctx.close();
+    // coordinateur sur une classe : lecture seule
+    o = await open(browser, T.coord, "en", `/teacher/${cls}`);
+    await o.page.waitForTimeout(2000);
+    record(row, "coordinateur : pas d'« Add to this week »", (await o.page.getByRole("button", { name: "Add to this week" }).count()) === 0);
+    await shot(o.page, "T3-coord-class-en");
+    await o.ctx.close();
+    // élève d'une matière sans mesure : pas de session de maths
+    const isl = await token("isl01@demo.atlas");
+    const islMe = (await api(isl, "/me")).body;
+    const r = await api(isl, "/sessions", { method: "POST", body: JSON.stringify({ student_id: islMe.own_student_id }) });
+    record(row, "éducation islamique : pas de session libre servie", r.status === 409, `HTTP ${r.status}`);
+    // formule arabe : l'expression reste dans l'ordre (isolée de gauche à droite)
+    o = await open(browser, T.prof, "ar", "/teacher/lessons/new");
+    await o.page.locator("textarea").first().fill("What is 598 ÷ 23?").catch(() => undefined);
+    await o.page.waitForTimeout(800);
+    const ltr = await o.page.locator('bdi[dir="ltr"]', { hasText: "598 ÷ 23" }).count();
+    record(row, "formule isolée de gauche à droite en arabe", ltr >= 1);
+    await o.ctx.close();
+    // en-tête enseignant à 730 px : pas de défilement horizontal
+    o = await open(browser, T.prof, "en", `/teacher/${cls}/week`, { device: { viewport: { width: 730, height: 900 } } });
+    await o.page.waitForTimeout(1500);
+    const over = await o.page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    record(row, "730 px : pas de débordement horizontal", over <= 1, `${over}px`);
+    await shot(o.page, "T3-week-730-en");
+    await o.ctx.close();
+    // journal d'audit : total annoncé, pas de clé brute
+    const audit = (await api(T.it, "/admin/audit?limit=50")).body;
+    record(row, "journal : total renvoyé", typeof audit.total === "number" && audit.total >= (audit.entries || audit.items || []).length);
   });
 
   // ---------- O4 linguiste ----------

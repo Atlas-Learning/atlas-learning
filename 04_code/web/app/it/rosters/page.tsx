@@ -1,5 +1,7 @@
 "use client";
 
+import { instant } from "@/lib/format";
+
 import { useState } from "react";
 import { AppShell, useMe } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
@@ -44,7 +46,7 @@ function RostersView() {
   const st = stepStates(d);
   const cur = d.curriculum;
   const canSet = me?.roles.includes("super_admin") ?? false;
-  const fmt = (iso: string | null) => !iso ? t("it.never") : new Date(iso).toLocaleString(lang === "ar" ? "ar-u-nu-latn" : "en-GB", { dateStyle: "medium", timeStyle: "short" });
+  const fmt = (iso: string | null) => !iso ? t("it.never") : instant(iso).toLocaleString(lang === "ar" ? "ar-u-nu-latn" : "en-GB", { dateStyle: "medium", timeStyle: "short" });
 
   async function setView(v: string) {
     setCurError(false);

@@ -10,6 +10,7 @@ import { SchoolToggles, useAdminSchools } from "@/components/ItConsole";
 import { AUDIT_TEXT } from "@/lib/audit";
 import { api, type AuditEntry } from "@/lib/api";
 import { fill, type DictKey } from "@/lib/i18n";
+import { instant } from "@/lib/format";
 import type { AdminStudentRow, DataGovernance } from "@/lib/types";
 
 // I2 · Données et conformité — maquette v3 « ITDonnees » (écran 42), plus le réglage IA (Q24). Où et quoi, rétention RÉELLE (plafond juridique,
@@ -38,13 +39,15 @@ function DataView() {
   const [gov, setGov] = useState<DataGovernance | null>(null);
   const [audit, setAudit] = useState<AuditEntry[]>([]);
   const [allAudit, setAllAudit] = useState(false);
+  const [auditTotal, setAuditTotal] = useState(0);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    Promise.all([api.dataGovernance(), api.adminAudit(50)])
+    Promise.all([api.dataGovernance(), api.adminAudit(200)])
       .then(([g, a]) => {
         setGov(g);
         setAudit(a.entries);
+        setAuditTotal(a.total ?? a.entries.length);
       })
       .catch((e) => setError(e.message));
   }, []);
@@ -54,9 +57,10 @@ function DataView() {
 
   const list = (keys: string[]) => keys.map((k) => t(`it2.data.${k}` as DictKey)).join(", ");
   const fmt = (iso: string | null) =>
-    iso ? new Date(iso).toLocaleString(lang === "ar" ? "ar-u-nu-latn" : "en-GB", { dateStyle: "medium", timeStyle: "short" }) : "";
+    iso ? instant(iso).toLocaleString(lang === "ar" ? "ar-u-nu-latn" : "en-GB", { dateStyle: "medium", timeStyle: "short" }) : "";
   const what = (e: AuditEntry) =>
-    AUDIT_TEXT[e.action] ? t(AUDIT_TEXT[e.action]) : <>{t("audit.other")} · <code className="text-sm text-ink-muted" data-ltr>{e.action}</code></>;
+    // une action sans phrase : « Other action », le code technique seulement en infobulle
+    AUDIT_TEXT[e.action] ? t(AUDIT_TEXT[e.action]) : <span title={e.action}>{t("audit.other")}</span>;
   const shownAudit = allAudit ? audit : audit.slice(0, SHOW_FIRST);
   const retention = fill(t("it2.retention.rule"), { n: gov.retention.days_after_leaving }) + " " + t("it2.retention.hold");
 
@@ -118,6 +122,8 @@ function DataView() {
             </DataTable>
           )}
           {audit.length > SHOW_FIRST && <ShowAll className="mt-1" total={audit.length} expanded={allAudit} onToggle={() => setAllAudit((v) => !v)} />}
+          {/* U3 : le journal en compte plus que les lignes chargées, on le dit */}
+          {auditTotal > audit.length && <Note className="mt-3">{fill(t("it2.audit.latest"), { k: audit.length, n: auditTotal })}</Note>}
         </Section>
 
         <Section title={t("it2.docs")}>

@@ -31,6 +31,7 @@ from src.models.org import Classroom, Organization, StudentClassroom
 from src.restitution import mastery
 from src.restitution.diagnosis import MASTERY_ELO, diagnose, diagnose_all
 from src.restitution.mastery import rel as _rel
+from src.items.subject_bank import domain_of as _bank_domain
 from src.restitution.scale import DEFAULT_ANCHORS, restitute
 from src.restitution.tutor import explain_diagnosis
 from src.api.display import student_display_name
@@ -781,6 +782,9 @@ def _home_activity(s: Session, competency_code: str) -> Optional[dict]:
         "answer_format": it.answer_format.value,
         "example_en": (it.content_en or {}).get("stem"),
         "example_ar": (it.content_ar or {}).get("stem") if it.content_ar else None,
+        # retours test 3 : un QCM sans ses choix était illisible pour le parent (réponse toujours tue)
+        "options_en": list((it.content_en or {}).get("options") or []),
+        "options_ar": list((it.content_ar or {}).get("options") or []) if it.content_ar else [],
     }
 
 
@@ -888,6 +892,8 @@ def class_matrix(s: Session, classroom_id: uuid.UUID) -> dict:
         "competencies": [{"code": code_of[c], "label_en": label_of.get(code_of[c], code_of[c]),
                           "label_ar": label_ar_of.get(code_of[c], code_of[c]),
                           "grade": meta.get(code_of[c], {}).get("grade"),
+                          # domaine d'affichage des banques (retours test 3 : tout tombait en « Other »)
+                          "domain": _bank_domain(code_of[c]),
                           "curriculum_mark": mark_of(code_of[c])} for c in comp_ids],
         "students": out_students,
     }

@@ -75,7 +75,8 @@ def test_family_status_for_teacher():
     client, ids, s = build()
     try:
         url = f"/classrooms/{ids['c4a']}/family-status"
-        assert client.get(url, headers=auth(ids["t4a"])).json() == {"enabled": False, "next_send_on": None}
+        off = client.get(url, headers=auth(ids["t4a"])).json()
+        assert off["enabled"] is False and off["next_send_on"] is None and off["students"] >= off["families_linked"] >= 0
         s.get(School, ids["a1"]).family_mail_enabled = True; s.commit()
         out = client.get(url, headers=auth(ids["t4a"])).json()
         assert out["enabled"] and date.fromisoformat(out["next_send_on"]).day <= 7

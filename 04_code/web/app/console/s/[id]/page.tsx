@@ -1,5 +1,7 @@
 "use client";
 
+import { gradeLabel } from "@/lib/grade";
+
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
@@ -58,7 +60,7 @@ function SchoolView({ id }: { id: string }) {
             <Rows>
               {sch.classes.map((c) => (
                 <Row key={c.id}>
-                  <span className="min-w-[7rem] flex-1 font-semibold text-ink">{c.grade != null ? `${t("usage.grade")} ${c.grade} · ` : ""}{c.name}</span>
+                  <span className="min-w-[7rem] flex-1 font-semibold text-ink">{c.grade != null ? `${gradeLabel(t, c.grade)} · ` : ""}{c.name}</span>
                   {/* F4 · matière de la classe : l'historique garde sa propre matière */}
                   <select value={c.subject} aria-label={fill(t("console.class.subject"), { name: c.name })}
                     onChange={(e) => api.consoleClassroomSubject(c.id, e.target.value).then(setSch).catch((err) => setError(err.message))}

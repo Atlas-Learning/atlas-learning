@@ -1,5 +1,7 @@
 "use client";
 
+import { instant } from "@/lib/format";
+
 import { useState } from "react";
 import Link from "next/link";
 import { useLang } from "@/components/LanguageProvider";
@@ -62,7 +64,7 @@ export function HistoryList({ rows }: { rows: ConsoleHistory[] }) {
   if (rows.length === 0) return <p className="text-ink-muted">{t("it.noaudit")}</p>;
   const shown = all ? rows : rows.slice(0, SHOW_FIRST);
   const fmt = (iso: string | null) =>
-    iso ? new Date(iso).toLocaleString(lang === "ar" ? "ar-u-nu-latn" : "en-GB", { dateStyle: "medium", timeStyle: "short" }) : "";
+    iso ? instant(iso).toLocaleString(lang === "ar" ? "ar-u-nu-latn" : "en-GB", { dateStyle: "medium", timeStyle: "short" }) : "";
   return (
     <>
       <Rows>

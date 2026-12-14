@@ -34,5 +34,4 @@ export const TEACHER_LOOP = {
   },
   // 9 · Carte de preuve
   "tl.proof.after.none": { en: "Not measured yet", ar: "لم يُقَس بعد" },
-  "tl.proof.waiting": { en: "Waiting for the re-check", ar: "في انتظار إعادة القياس" },
 } as const;

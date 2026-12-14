@@ -165,7 +165,7 @@ export interface ClassroomProofs {
 }
 export interface ClassMatrix {
   classroom_id: string;
-  competencies: { code: string; label_en: string; label_ar: string; grade: number | null; curriculum_mark?: CurriculumMark | null }[];
+  competencies: { code: string; label_en: string; label_ar: string; grade: number | null; domain?: string | null; curriculum_mark?: CurriculumMark | null }[];
   students: {
     student_id: string;
     external_ref: string;
@@ -203,6 +203,8 @@ export interface ReviewEntry {
   item_id: string;
   competency_id: string;
   competency_code: string | null;
+  competency_label_en?: string | null;
+  competency_label_ar?: string | null;
   status: string;
   origin: "atlas_template" | "school";
   version: number;
@@ -357,6 +359,7 @@ export interface Diagnosis {
 }
 
 export interface StudentProfile {
+  classrooms?: { id: string; name: string; subject: string }[];
   subject?: string;
   subjects?: { code: string; name_en: string; name_ar: string }[];
   student_id: string;
@@ -665,6 +668,7 @@ export interface FrameworkCoverageCounts {
   unmapped: number;
   competencies_mapped: number;
   competencies_total: number;
+  subjects?: string[];
 }
 export interface FrameworkCoverage {
   framework_id: string;
@@ -792,7 +796,7 @@ export interface EvidencePack extends SchoolEvidence {
   coverage: { grade: number; measured: number; estimated_only: number; not_measured: number }[];
   notice: string;
 }
-export type ClassUsageStatus = "active_month" | "active_quarter" | "inactive" | "teacher_invited" | "not_started";
+export type ClassUsageStatus = "active_month" | "active_quarter" | "inactive" | "teacher_invited" | "not_started" | "no_measure";
 export interface ClassesUsage {
   school_id: string;
   licence: {
@@ -1038,7 +1042,7 @@ export interface DocImport {
   school_id: string;
   subject: string;
   filename: string;
-  method: "structured" | "ai";
+  method: "structured" | "ai" | "variants";
   status: "ready" | "failed" | "published" | "discarded";
   error: string | null;
   n_published: number;
@@ -1046,6 +1050,8 @@ export interface DocImport {
   published_at: string | null;
   summary: DocImportSummary;
   can_recrop: boolean;
+  default_share?: "private" | "department" | "organization" | null;
+  requested?: number | null;
   source_pages?: number | null;
   exercises?: DocImportExercise[];
 }

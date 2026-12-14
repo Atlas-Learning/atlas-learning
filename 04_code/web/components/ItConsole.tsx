@@ -254,14 +254,17 @@ export function SchoolToggles({ field, label }: { field: "family_mail_enabled" |
   const [schools, setSchools] = useAdminSchools();
   const [saving, setSaving] = useState<string | null>(null);
   const [error, setError] = useState(false);
+  const [saved, setSaved] = useState(false);
   if (!schools) return null;
   if (schools.length === 0) return <Note className="pb-1">{t("it5.noschool")}</Note>;
   async function toggle(s: SchoolMailSettings, next: boolean) {
     setSaving(s.id);
     setError(false);
+    setSaved(false);
     try {
       const r = await api.schoolSettingsPatch(s.id, { [field]: next } as Record<string, never>);
       setSchools((all) => (all ?? []).map((x) => (x.id === s.id ? { ...x, [field]: (r as unknown as Record<string, unknown>)[field] as boolean } : x)));
+      setSaved(true);
     } catch {
       setError(true);
     } finally {
@@ -277,6 +280,8 @@ export function SchoolToggles({ field, label }: { field: "family_mail_enabled" |
           <Toggle checked={!!s[field]} disabled={saving === s.id} label={`${label} · ${s.name}`} onChange={(v) => toggle(s, v)} />
         </SettingRow>
       ))}
+      {/* retours test 3 (U37) : l'interrupteur dit qu'il a bien enregistré ; zone toujours présente pour l'annonce */}
+      <p className="text-sm font-semibold text-mastered-text" role="status">{saved ? t("mail.saved") : ""}</p>
     </div>
   );
 }

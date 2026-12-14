@@ -65,14 +65,15 @@ function CheckinView({ classroomId, checkinId }: { classroomId: string; checkinI
       const ok = await confirm({
         title: t("checkin.close.few.title"),
         body: fill(t("checkin.close.few.body"), { a: progress.counts.took_part ?? 0, n: progress.counts.expected, k: progress.counts.needed_for_plan ?? 0 }),
-        confirmLabel: t("checkin.close.few.ok"), cancelLabel: t("checkin.close.few.wait"),
+        confirmLabel: t("checkin.close.few.ok"), cancelLabel: t("checkin.close.few.wait"), safeDefault: true,
       });
       if (!ok) return;
     }
     setBusy(true);
     try {
       const r = await api.closeCheckin(checkinId);
-      if (r.plan_id || r.plan_kept) router.push(`/teacher/${classroomId}/week`);
+      // retours test 3 : la semaine dit ce que la fermeture a changé
+      if (r.plan_id || r.plan_kept) router.push(`/teacher/${classroomId}/week?closed=${r.plan_kept ? "kept" : "new"}`);
       else if (r.proof) router.push(`/teacher/${classroomId}/actions/${r.proof.action_id}/proof`);
       else refresh();
     } catch (e) {
@@ -87,7 +88,7 @@ function CheckinView({ classroomId, checkinId }: { classroomId: string; checkinI
     setBusy(true);
     try {
       await api.planActionUndoDone(info.plan_action_id);
-      router.push(`/teacher/${classroomId}/actions/${info.plan_action_id}`);
+      router.push(`/teacher/${classroomId}/actions/${info.plan_action_id}?done=undo`);
     } catch (e) {
       setError(e instanceof ApiError ? e.detail : (e as Error).message);
       setBusy(false);

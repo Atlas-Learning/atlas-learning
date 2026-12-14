@@ -77,7 +77,7 @@ def test_checkin_stops_at_15_and_homework_has_no_exit_question():
         cfg = session_service.session_config(s, sess)
         assert cfg.max_items == 15 and cfg.max_time_s == 720.0
         free = AssessmentSession(student_id=ids["child"], school_id=ids["a1"])
-        assert session_service.session_config(s, free).max_items == 25
+        assert session_service.session_config(s, free).max_items == 15   # retours test 3 : session libre = check-in
         from src.api.school_items_service import exit_question
         hw_sess = AssessmentSession(student_id=ids["child"], school_id=ids["a1"], homework_id=uuid.uuid4())
         assert exit_question(s, hw_sess) is None

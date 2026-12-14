@@ -59,7 +59,8 @@ export function ProjectionLayout({
       )}
       <div className={cx("flex min-h-0 flex-1 flex-wrap items-center", big ? "gap-x-16 gap-y-10" : "gap-x-12 gap-y-8")}>
         <div className="flex flex-none flex-col gap-3.5">
-          <p className={cx("text-brand-200", big ? "text-2xl" : "text-lg")}>{closed ? t("checkin.closed") : t("checkin.code.hint")}</p>
+          <p className={cx("text-brand-200", big ? "text-2xl" : "text-lg")}>{/* retours test 3 : un check-in fermé ne demande plus de saisir le code */}
+            {closed ? t("checkin.code.closed") : t("checkin.code.hint")}</p>
           <div role="img" aria-label={`${t("checkin.code2")} ${digits.join(" ")}`} dir="ltr" className={cx("flex", big ? "gap-[18px]" : "gap-2.5 sm:gap-3", closed && "opacity-50")}>
             {digits.map((d, i) => (
               <span key={i} className={cx("grid place-items-center bg-ground font-display font-bold tabular-nums text-night",

@@ -43,7 +43,10 @@ function ProofView({ classroomId, actionId }: { classroomId: string; actionId: s
   const pendingRecheck = isTeacher && recheck && recheck.status !== "closed";
   return (
     <div className="flex flex-col gap-4">
-      <div className="self-start"><BackLink href={`/teacher/${classroomId}/week`}>{t("week.title")}</BackLink></div>
+      {/* retours test 3 : le coordinateur revient à la classe (lecture seule), pas à « This week » */}
+      <div className="self-start">{isTeacher
+        ? <BackLink href={`/teacher/${classroomId}/week`}>{t("week.title")}</BackLink>
+        : <BackLink href={`/teacher/${classroomId}`}>{t("nav.class")}</BackLink>}</div>
       {/* En-tête dans une carte : Dalil fête une preuve qui débloque, salue sinon. */}
       <div className="[&>div]:mb-0">
         <PageHeader
@@ -57,7 +60,7 @@ function ProofView({ classroomId, actionId }: { classroomId: string; actionId: s
               {proof.computed ? t("proof.header.hint") : t("proof.pending")}
             </span>
           }
-          actions={
+          actions={!isTeacher ? <StatusPill>{t("tl.readonly")}</StatusPill> : (
             // l'en-tête du socle ne laisse pas ses actions passer à la ligne : on borne leur largeur ici
             <div className="flex max-w-[calc(100vw-5.5rem)] flex-wrap items-center gap-3">
               {pendingRecheck && (
@@ -72,7 +75,7 @@ function ProofView({ classroomId, actionId }: { classroomId: string; actionId: s
                 {copied ? t("proof.shared") : t("proof.share")}
               </Button>
             </div>
-          }
+          )}
         />
       </div>
       <ProofCard proof={proof} />

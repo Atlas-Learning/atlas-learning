@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AppShell, useMe } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
@@ -53,6 +53,7 @@ function Builder() {
     return Array.from(set).sort((a, b) => (a === "MATH" ? -1 : b === "MATH" ? 1 : a.localeCompare(b)));
   }, [me]);
   const [subject, setSubject] = useState<string>("MATH");
+  const subjectInit = useRef(false);
   const [subjectNames, setSubjectNames] = useState<Record<string, { en: string; ar: string }>>({});
   const [nodes, setNodes] = useState<GraphNode[]>([]);
   const [schoolId, setSchoolId] = useState<string>("");
@@ -100,7 +101,13 @@ function Builder() {
       .catch(() => undefined);
   }, []);
   useEffect(() => {
-    if (!subjects.includes(subject)) setSubject(subjects[0]);
+    // retours test 3 (U31) : la matière de la dernière classe ouverte (depuis 10B Chemistry : la chimie)
+    const last = window.sessionStorage.getItem("atlas.lastClass");
+    const lastSubject = (me?.classrooms ?? []).find((c) => c.id === last)?.subject;
+    const preferred = lastSubject && subjects.includes(lastSubject) ? lastSubject : null;
+    if (!subjectInit.current && preferred) { subjectInit.current = true; setSubject(preferred); }
+    // (un second passage de l'effet, mode strict de React, ne doit pas retomber sur la première matière)
+    else if (!subjects.includes(subject)) setSubject(preferred ?? subjects[0]);
   }, [subjects, subject]);
   useEffect(() => {
     if (!me) return;                      // attendre les classes (et leur matière) avant de charger
@@ -208,7 +215,9 @@ function Builder() {
           <Field label={t("builder.skill")} htmlFor="b-skill">
             <Select id="b-skill" value={competencyId} onChange={(e) => setCompetencyId(e.target.value)} disabled={!!editId}>
               <option value="">{t("builder.skill.pick")}</option>
-              {nodes.map((n) => <option key={n.id} value={n.id}>{label(n)}</option>)}
+              {/* retours test 3 (U51) : par niveau, puis par nom dans la langue affichée */}
+              {[...nodes].sort((a, b) => a.grade - b.grade || label(a).localeCompare(label(b), lang))
+                .map((n) => <option key={n.id} value={n.id}>{label(n)}</option>)}
             </Select>
           </Field>
           {schools.length > 1 && (
@@ -291,7 +300,8 @@ function Builder() {
 
         <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-4 lg:sticky lg:top-[84px]">
           <p className={LABEL}>{t("builder.preview")}</p>
-          <div dir="ltr">
+          {/* retours test 3 : un mot très long passe à la ligne au lieu de chevaucher le formulaire */}
+          <div dir="ltr" className="min-w-0 [overflow-wrap:anywhere]">
             <StudentPreview stem={stemEn || "…"} options={format === "MCQ" ? options : undefined}
               figure={figure ? <Figure figure={figure} /> : undefined}>
               {format !== "MCQ" && (

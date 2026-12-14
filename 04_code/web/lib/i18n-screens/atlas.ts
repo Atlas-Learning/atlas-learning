@@ -8,6 +8,5 @@ export const ATLAS = {
   "atl.check.tocheck": { en: "To check", ar: "يحتاج تحققًا" },
   "atl.review.queue": { en: "Queue", ar: "قائمة الانتظار" },
   "atl.curricula.none": { en: "No curriculum yet", ar: "لا يوجد منهج بعد" },
-  "atl.support.close.title": { en: "Close this request", ar: "إغلاق هذا الطلب" },
   "atl.console.domain.change": { en: "Change the domain", ar: "غيّر النطاق" },
 } as const;

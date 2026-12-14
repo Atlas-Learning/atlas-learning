@@ -37,7 +37,7 @@ export function MasteryBar({
   const pct = abilityToPct(ability);
   const style = STATE_STYLE[state];
   return (
-    <div className="h-2.5 w-full overflow-hidden rounded-full bg-sand-100" data-ltr>
+    <div className="h-2.5 w-full overflow-hidden rounded-full bg-sand-100">
       <div
         className={cx("bar-fill h-full rounded-full", style.bar, estimated && "opacity-45")}
         style={{

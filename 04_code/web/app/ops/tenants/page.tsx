@@ -274,9 +274,10 @@ function PilotPanel({ organizationId, onSaved }: { organizationId: string; onSav
           <p className="mt-3 pb-1.5 text-sm text-ink-muted">{t("tenants.report.note")}</p>
           {showReport && (
             <>
-              <pre className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap rounded-2xl bg-ground p-4 font-sans text-sm text-ink" data-ltr>
-                {p.report_draft}
-              </pre>
+              {/* retours test 3 (U48) : le brouillon est mis en forme, pas affiché en Markdown brut */}
+              <div className="mt-2 max-h-80 overflow-auto rounded-2xl bg-ground p-4 text-sm text-ink" dir="auto">
+                <MarkdownLite text={p.report_draft ?? ""} />
+              </div>
               <div className="mt-1 flex justify-end">
                 <Button variant="text" onClick={() => navigator.clipboard?.writeText(p.report_draft)}>
                   {t("tenants.report.copy")}
@@ -288,4 +289,28 @@ function PilotPanel({ organizationId, onSaved }: { organizationId: string; onSav
       </div>
     </div>
   );
+}
+
+/** Mise en forme minimale d'un brouillon Markdown (titres, puces, gras) sans HTML brut. */
+function MarkdownLite({ text }: { text: string }) {
+  const inline = (line: string) =>
+    line.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
+      part.startsWith("**") && part.endsWith("**") ? <strong key={i}>{part.slice(2, -2)}</strong> : <span key={i}>{part}</span>);
+  const out: JSX.Element[] = [];
+  let bullets: string[] = [];
+  const flush = () => {
+    if (bullets.length) out.push(<ul key={`u${out.length}`} className="my-1 list-disc ps-5">{bullets.map((b, i) => <li key={i}>{inline(b)}</li>)}</ul>);
+    bullets = [];
+  };
+  text.split("\n").forEach((raw) => {
+    const line = raw.trimEnd();
+    if (/^\s*[-*] /.test(line)) { bullets.push(line.replace(/^\s*[-*] /, "")); return; }
+    flush();
+    if (!line.trim()) return;
+    const h = line.match(/^(#{1,3}) (.*)$/);
+    if (h) out.push(<p key={out.length} className={h[1].length === 1 ? "mt-2 font-display text-[17px] font-bold text-ink" : "mt-2 font-semibold text-ink"}>{inline(h[2])}</p>);
+    else out.push(<p key={out.length} className="my-1">{inline(line)}</p>);
+  });
+  flush();
+  return <>{out}</>;
 }

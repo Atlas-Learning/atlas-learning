@@ -37,7 +37,7 @@ export default function ReviewPage() {
 }
 
 function ReviewView() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   // ?source=import : lien « ouvrir la file de revue » après une publication (F5)
   const [source, setSource] = useState<ReviewSource | "all">(() => {
     const q = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("source");
@@ -88,7 +88,11 @@ function ReviewView() {
                 return (
                   <li key={e.item_id}>
                     <button
-                      onClick={() => setSelected(e.item_id)}
+                      onClick={() => {
+                        setSelected(e.item_id);
+                        // retours test 3 : sur tablette, le détail est sous la liste : on y descend
+                        if (window.innerWidth < 1024) window.setTimeout(() => document.getElementById("review-detail")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+                      }}
                       aria-pressed={on}
                       aria-label={`${e.stem_en} · ${statusLabel(t, e.status) ?? ""}`}
                       className={cx("-mx-2 flex min-h-[52px] w-[calc(100%+1rem)] flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-xl px-2 py-2 text-start", on ? "bg-action-tint" : "hover:bg-ground")}
@@ -96,7 +100,8 @@ function ReviewView() {
                       <span className="min-w-0 flex-1">
                         <span className="line-clamp-2 block font-semibold text-ink" dir="ltr">{e.stem_en}</span>
                         <span className="block text-sm text-ink-muted">
-                          {[t(SOURCE_KEY[e.sources[0] ?? "all"]), statusLabel(t, e.status), e.competency_code].filter(Boolean).join(" · ")}
+                          {[t(SOURCE_KEY[e.sources[0] ?? "all"]), statusLabel(t, e.status),
+                            (lang === "ar" ? e.competency_label_ar : e.competency_label_en) || e.competency_code].filter(Boolean).join(" · ")}
                         </span>
                       </span>
                       {on && <StatusPill tone="navy">{t("atl.selected")}</StatusPill>}
@@ -108,7 +113,7 @@ function ReviewView() {
           </Panel>
         )}
 
-        <div className="min-w-0">
+        <div id="review-detail" className="min-w-0 scroll-mt-4">
           {selected ? (
             <Detail itemId={selected} onChanged={load} key={selected} />
           ) : items.length > 0 ? (
@@ -170,12 +175,20 @@ function Detail({ itemId, onChanged }: { itemId: string; onChanged: () => void }
   if (err) return <ErrorPanel detail={err} />;
   if (!d) return <Loading label={t("common.loading")} />;
 
+  // retours test 3 : chaque action dit ce qui s'est passé et où va la question ensuite
+  const DONE: Partial<Record<string, DictKey>> = {
+    approve: "review.done.approve", promote_school: "review.done.promote", quarantine: "review.done.quarantine",
+    rehabilitate: "review.done.activate", activate: "review.done.activate", reject: "review.done.reject",
+    flag_accept: "review.done.flag_accept", flag_reject: "review.done.flag_reject",
+  };
   const run = async (fn: () => Promise<void>, label: string) => {
     setBusy(label);
     setErr(null);
     setNotice(null);
     try {
       await fn();
+      const k = DONE[label];
+      if (k) setNotice(t(k));
       setPending(null);
       setReason("");
       reload();
@@ -244,7 +257,11 @@ function Detail({ itemId, onChanged }: { itemId: string; onChanged: () => void }
 
   return (
     <Panel title={<span dir="ltr"><MathText text={d.content_en.stem} /></span>}
-      sub={[d.competency_code, `${t("review.item.version2")} ${d.version}`, fill(t("review.item.responses2"), { n: d.n_responses })].join(" · ")}
+      sub={[d.competency_code, `${t("review.item.version2")} ${d.version}`,
+        // retours test 3 : une question d'école entrée en revue dit d'où vient sa difficulté de départ
+        (d.provenance?.school_calibration as { n?: number } | undefined)?.n && d.status !== "class_use"
+          ? fill(t("review.item.calibrated"), { n: (d.provenance.school_calibration as { n: number }).n })
+          : fill(t("review.item.responses2"), { n: d.n_responses })].join(" · ")}
       action={<StatusPill tone={d.status === "active" ? "teal" : d.status === "quarantined" ? "amber" : "navy"}>{statusLabel(t, d.status)}</StatusPill>}>
 
       {/* EN / AR côte à côte — l'arabe en RTL, les maths restent LTR. */}
@@ -297,8 +314,8 @@ function Detail({ itemId, onChanged }: { itemId: string; onChanged: () => void }
       <div className="mt-4 flex flex-wrap items-center gap-3">
         {flag && d.actions.includes("resolve_flag") && (
           <>
-            <Button disabled={busy !== null} onClick={() => run(async () => void (await api.itemFlagResolve(flag.id, true)), "flag")}>{t("review.flag.accept")}</Button>
-            <Button variant="secondary" disabled={busy !== null} onClick={() => run(async () => void (await api.itemFlagResolve(flag.id, false)), "flag")}>{t("review.flag.reject")}</Button>
+            <Button disabled={busy !== null} onClick={() => run(async () => void (await api.itemFlagResolve(flag.id, true)), "flag_accept")}>{t("review.flag.accept")}</Button>
+            <Button variant="secondary" disabled={busy !== null} onClick={() => run(async () => void (await api.itemFlagResolve(flag.id, false)), "flag_reject")}>{t("review.flag.reject")}</Button>
           </>
         )}
         {primary && (
@@ -333,7 +350,7 @@ function Detail({ itemId, onChanged }: { itemId: string; onChanged: () => void }
         <summary className="flex min-h-[44px] cursor-pointer items-center font-semibold text-action">{t("review.details")}</summary>
         {d.versions.length > 1 && (
           <p className="mt-1 text-sm tabular-nums text-ink-muted">
-            {t("review.versions")} : {d.versions.map((v) => `v${v.version} · ${statusLabel(t, v.status)}${v.deleted ? " · ✕" : ""}`).join(" — ")}
+            {t("review.versions")}: {d.versions.map((v) => `v${v.version} · ${statusLabel(t, v.status)}${v.deleted ? " · ✕" : ""}`).join(" — ")}
           </p>
         )}
         <p className="mt-2 text-sm text-ink-muted">{t("review.lifecycle.note")}</p>

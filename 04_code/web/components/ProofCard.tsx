@@ -53,7 +53,8 @@ export function ProofCard({ proof, showNames = true }: { proof: ProofCardData; s
       </div>
       <ul>
         {proof.students.map((r, i) => {
-          const waiting = !proof.computed && !r.after;
+          // retours test 3 : avant le re-check, « pas encore re-mesuré », sans conseil prématuré
+          const waiting = !proof.computed;
           return (
             <li key={r.student_id} className={cx("grid gap-x-3 gap-y-1.5 py-3 sm:items-center sm:py-2.5 sm:border-t sm:border-line", COLS, i > 0 && "border-t border-line")}>
               <p className="font-semibold text-ink sm:font-medium">{showNames ? r.display_name ?? r.external_ref ?? "—" : "•"}</p>
@@ -65,7 +66,7 @@ export function ProofCard({ proof, showNames = true }: { proof: ProofCardData; s
                 <p className="text-[13px] text-ink-muted sm:hidden">{t("proof.after")}</p>
                 {r.after ? (
                   <DotTrack elo={r.after.elo} lo={r.after.ci_low} hi={r.after.ci_high} mastered={r.outcome === "unlocked"} estimated={!r.after.measured} />
-                ) : waiting ? (
+                ) : !proof.computed ? (
                   <p className="text-ink-muted">{t("tl.proof.after.none")}</p>
                 ) : (
                   <div className="my-2.5 h-2 w-full rounded-full bg-unmeasured" data-ltr aria-hidden />
@@ -74,7 +75,7 @@ export function ProofCard({ proof, showNames = true }: { proof: ProofCardData; s
               <div className="flex items-start gap-2">
                 <TileMark kind={waiting ? "unmeasured" : OUTCOME_TILE[r.outcome]} size={32} />
                 <div className="min-w-0 pt-1">
-                  <p className="font-semibold text-ink">{waiting ? t("tl.proof.waiting") : t(`proof.${r.outcome}` as "proof.unlocked")}</p>
+                  <p className="font-semibold text-ink">{waiting ? t("proof.waiting") : t(`proof.${r.outcome}` as "proof.unlocked")}</p>
                   {r.suggestion && !waiting && (
                     <p className="text-sm text-ink-muted" dir="auto">
                       {r.suggestion.kind === "upstream_cause" && r.suggestion.competency && (

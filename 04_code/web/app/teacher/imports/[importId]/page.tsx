@@ -1,5 +1,6 @@
 "use client";
 
+import { gradeLabel } from "@/lib/grade";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -40,6 +41,7 @@ function Review() {
   const [nodes, setNodes] = useState<GraphNode[]>([]);
   const [dirty, setDirty] = useState<Record<number, Change>>({});
   const [scope, setScope] = useState<"private" | "department" | "organization">("organization");
+  const [scopeInit, setScopeInit] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -52,12 +54,15 @@ function Review() {
   useEffect(() => {
     api.docImport(importId).then((r) => {
       setImp(r);
+      // retours test 3 (U28) : le partage reprend celui de l'exercice d'origine
+      if (!scopeInit && r.default_share) setScope(r.default_share);
+      setScopeInit(true);
       api.competencies({ subject: r.subject }).then((g) => setNodes(g.nodes)).catch(() => undefined);
     }).catch((e) => setError((e as Error).message));
   }, [importId]);
 
   const exercises = useMemo(() => (imp?.exercises ?? []).map((e) => ({ ...e, ...(dirty[e.key] ?? {}) })), [imp, dirty]);
-  const label = (n: GraphNode) => `G${n.grade} · ${lang === "ar" ? n.label_ar || n.label_en : n.label_en}`;
+  const label = (n: GraphNode) => `${gradeLabel(t, n.grade)} · ${lang === "ar" ? n.label_ar || n.label_en : n.label_en}`;
   const edit = (key: number, patch: Partial<Change>) => setDirty((d) => ({ ...d, [key]: { ...(d[key] ?? { key }), ...patch, key } }));
 
   async function save(extra: Change[] = []): Promise<DocImport | null> {
@@ -117,6 +122,10 @@ function Review() {
         </span>}
         title={<>{t("import.review.title").split("{f}")[0]}<bdi dir="auto">{imp.filename}</bdi>{t("import.review.title").split("{f}")[1] ?? ""}</>}
         subtitle={open ? t("import.review.subtitle") : t("import.closed")} />
+      {/* retours test 3 (U28) : combien de variantes Atlas a pu faire, et pourquoi */}
+      {imp.method === "variants" && !!imp.requested && imp.requested > s.total && (
+        <Banner tone="navy" className="mb-5">{fill(t("variants.fewer"), { n: String(s.total), m: String(imp.requested) })}</Banner>
+      )}
       {published !== null && (
         <Banner tone="teal" className="mb-5" title={published === 1 ? t("import.published.one") : fill(t("import.published"), { n: String(published) })}
           action={<span className="flex flex-wrap gap-3">
@@ -194,7 +203,8 @@ function Review() {
                   <Select value={e.competency_code} disabled={!open} onChange={(ev) => edit(e.key, { competency_code: ev.target.value })}
                     className={cx(!e.competency_code && "!border-progress")}>
                     <option value="">{t("import.skill.none")}</option>
-                    {nodes.map((n) => <option key={n.code} value={n.code}>{label(n)}</option>)}
+                    {[...nodes].sort((a, b) => a.grade - b.grade || label(a).localeCompare(label(b), lang))
+                      .map((n) => <option key={n.code} value={n.code}>{label(n)}</option>)}
                   </Select>
                 </Field>
               </div>

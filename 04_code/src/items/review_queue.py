@@ -81,7 +81,8 @@ def school_item_ready(item: Item) -> bool:
     seuil de réponses (Q7). « Only me » reste chez son auteur, jamais relu par Atlas."""
     from src.api.school_items_service import min_responses
     return (item.origin == ItemOrigin.SCHOOL and item.status == ItemStatus.CLASS_USE
-            and (item.share_scope or "private") == "department" and (item.n_responses or 0) >= min_responses())
+            and (item.share_scope or "private") in ("department", "organization")
+            and (item.n_responses or 0) >= min_responses())
 
 
 def item_sources(item: Item, open_flags: List[ItemFlag]) -> List[str]:
@@ -204,6 +205,16 @@ def build_queue(s: Session, *, source: Optional[str] = None, ctx: Optional[UserC
         if source is None or source in e["sources"]:
             entries.append(e)
     counts["all"] = n_all
+    # retours test 3 : la liste est coupée à `limit` ; on garde d'abord le plus urgent
+    # (signalements, puis erreurs, exercices d'école…, l'arabe en dernier) pour que la coupe
+    # ne fasse pas disparaître des éléments prioritaires après une action.
+    # retours test 3 : libellé de la compétence à côté du code (les codes bruts ne parlent pas)
+    labels = {c: (en, ar) for c, en, ar in s.execute(select(Competency.code, Competency.label_en, Competency.label_ar)).all()}
+    for e in entries:
+        en, ar = labels.get(e["competency_code"], (None, None))
+        e["competency_label_en"], e["competency_label_ar"] = en, ar
+    prio = {k: i for i, k in enumerate(SOURCES)}
+    entries.sort(key=lambda e: min(prio[x] for x in e["sources"]))
     entries = entries[:limit]
 
     groups: Dict[str, dict] = {}
@@ -240,7 +251,7 @@ def item_detail(s: Session, item: Item, ctx: UserContext) -> dict:
     e["provenance"] = {k: v for k, v in (item.provenance or {}).items()
                        if k in ("generator", "reviewer", "reviewed_at", "quarantine_reason", "reject_reason",
                                 "ar_proposed_by", "ar_validated_by", "ar_math_broken", "flag_reason",
-                                "superseded_from", "regenerated_by")}
+                                "superseded_from", "regenerated_by", "school_calibration")}
     e["flags"] = [{
         "id": str(f.id), "reason": f.reason.value, "comment": f.comment, "status": f.status.value,
         "school_id": str(f.school_id) if f.school_id else None,

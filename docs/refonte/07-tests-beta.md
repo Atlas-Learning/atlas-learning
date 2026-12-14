@@ -297,3 +297,13 @@ Détail et écarts : `17-maquettes-v3-ecarts.md`. Chaque espace a été capturé
 - [ ] Fiche organisation de la console sur téléphone en arabe : la page dépasse un peu la largeur de l'écran.
 - [ ] Sept e-mails : les ouvrir dans de vraies messageries (Gmail, Outlook, téléphone).
 - [ ] Linguiste : toutes les clés de `web/lib/i18n-screens/` et l'arabe des e-mails.
+
+## Retours du test 3 (2026-12-14)
+
+Détail et suites : `15-retours-test-3.md`. Reste à faire par un humain :
+
+- [ ] Le linguiste relit l'accord des noms après un nombre (`arabicCount` dans `web/lib/i18n.ts` : طالب واحد، طالبان، 5 طلاب، 16 مهارة…) et les phrases réécrites sans « من الطلاب ».
+- [ ] Formules dans une phrase arabe, sur un vrai écran : division, égalité, nombre négatif, équation chimique (U1).
+- [ ] Téléphone, zoom à 200 % et parcours au clavier (Tab), que l'agent n'a pas pu faire.
+- [ ] Boucle complète à 11 élèves avec re-check (la connexion de démo propose maintenant tous les élèves).
+- [ ] Supprimer un élève côté IT après son export, verrouiller un compte, vraie clé sur `/super/ai`, imports de fichiers, `send_family_update.py` et `.demo-outbox`.

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useLang } from "@/components/LanguageProvider";
 import { KitArtImage, buttonClass } from "@/components/ui";
+import { LangSwitch } from "@/components/AppShell";
 
 /** Écran 5 · 404 habillée Atlas (maquette v3 `Introuvable`) : l'illustration, le titre, une action. */
 export default function NotFound() {
@@ -14,7 +15,11 @@ export default function NotFound() {
         <div className="flex flex-[1_1_300px] flex-col items-start gap-3">
           <h1 className="text-balance font-display text-[32px] font-bold leading-[38px] sm:text-[40px] sm:leading-[46px]">{t("error.notfound")}</h1>
           <p className="text-lg text-ink-muted">{t("acc.notfound.body")}</p>
-          <Link href="/" className={buttonClass("primary", "mt-1")}>{t("error.home")}</Link>
+          {/* U38 : la 404 se lit aussi dans l'autre langue */}
+          <div className="mt-1 flex flex-wrap items-center gap-x-5 gap-y-2">
+            <Link href="/" className={buttonClass("primary")}>{t("error.home")}</Link>
+            <LangSwitch icon className="inline-flex items-center gap-1.5" />
+          </div>
         </div>
       </main>
     </div>

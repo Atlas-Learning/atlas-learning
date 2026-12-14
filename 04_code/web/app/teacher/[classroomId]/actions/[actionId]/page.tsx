@@ -37,10 +37,14 @@ function ActionView({ classroomId, actionId }: { classroomId: string; actionId: 
   const isTeacher = (me?.roles.includes("teacher") && me.classrooms.some((c) => c.id === classroomId)) || !!me?.roles.includes("super_admin");
   const [action, setAction] = useState<PlanAction | null>(null);
   const [lesson, setLesson] = useState<Lesson | null>(null);
+  // retours test 3 : tant que la leçon charge, on n'affiche pas « No lesson yet »
+  const [lessonPending, setLessonPending] = useState(false);
   const [students, setStudents] = useState<StudentRow[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
+  // retours test 3 : « Annuler » rétablit le groupe tel qu'il était à l'ouverture du mode édition
+  const [snapshot, setSnapshot] = useState<string[] | null>(null);
   const [toAdd, setToAdd] = useState("");
   const [projecting, setProjecting] = useState(false);
   const [className, setClassName] = useState("");
@@ -48,7 +52,10 @@ function ActionView({ classroomId, actionId }: { classroomId: string; actionId: 
   const load = useCallback(() => {
     api.planAction(actionId).then((a) => {
       setAction(a);
-      if (a.lesson_id) api.lesson(a.lesson_id).then(setLesson).catch(() => setLesson(null));
+      if (a.lesson_id) {
+        setLessonPending(true);
+        api.lesson(a.lesson_id).then(setLesson).catch(() => setLesson(null)).finally(() => setLessonPending(false));
+      }
     }).catch((e) => setError(e instanceof ApiError ? e.detail : (e as Error).message));
     api.classStudents(classroomId).then((r) => { setStudents(r.students); setClassName(r.name); }).catch(() => undefined);
   }, [actionId, classroomId]);
@@ -88,7 +95,7 @@ function ActionView({ classroomId, actionId }: { classroomId: string; actionId: 
     }
   }
 
-  const subtitle = lesson
+  const subtitle = lessonPending ? "" : lesson
     ? fill(t(sameSkill ? "group.sub.same" : "group.sub.blocked"), { m: lesson.duration_min, skill: label(action.blocked) })
     : t(isTeacher ? "group.sub.nolesson" : "group.sub.nolesson.ro");   // H37 : pas « mark it as taught » sans le bouton
 
@@ -126,8 +133,20 @@ function ActionView({ classroomId, actionId }: { classroomId: string; actionId: 
               <CardTitle>{editing ? t("group.edit.title") : t("group.title2")}</CardTitle>
               {editable && (
                 editing
-                  ? <Button variant="secondary" size="sm" onClick={() => setEditing(false)}>{t("group.edit.done")}</Button>
-                  : <Button variant="text" size="sm" onClick={() => setEditing(true)}>{t("group.edit")}</Button>
+                  ? (
+                    <span className="flex flex-wrap items-center justify-end gap-2">
+                      <Button variant="text" size="sm" disabled={busy !== null} onClick={async () => {
+                        const before = new Set(snapshot ?? []);
+                        const now = new Set(active.map((m) => m.student_id));
+                        const add = Array.from(before).filter((id) => !now.has(id));
+                        const remove = Array.from(now).filter((id) => !before.has(id));
+                        if (add.length || remove.length) await run("m", () => api.planActionMembers(action.id, add, remove));
+                        setEditing(false);
+                      }}>{t("common.cancel")}</Button>
+                      <Button variant="secondary" size="sm" onClick={() => setEditing(false)}>{t("group.edit.done")}</Button>
+                    </span>
+                  )
+                  : <Button variant="text" size="sm" onClick={() => { setSnapshot(active.map((m) => m.student_id)); setEditing(true); }}>{t("group.edit")}</Button>
               )}
             </div>
             <p className="text-ink-muted">
@@ -204,7 +223,7 @@ function ActionView({ classroomId, actionId }: { classroomId: string; actionId: 
                 <p className="text-ink-muted">
                   {fill(t("week.row.lesson"), { m: lesson.duration_min })} ·{" "}
                   {/* H30 : une leçon de démo générique le dit ; une vraie leçon pas encore relue dit « not reviewed yet » */}
-                  {lesson.key?.endsWith(".demo") ? t("group.lesson.demo") : t(`group.lesson.state.${lesson.status}` as DictKey)}
+                  {lesson.key?.endsWith(".demo") ? `${t("group.lesson.demo")} · ${t(`group.lesson.state.${lesson.status}` as DictKey)}` : t(`group.lesson.state.${lesson.status}` as DictKey)}
                 </p>
                 {lang === "ar" && !useAr && <p className="text-sm text-ink-muted">{t("group.lesson.noar")}</p>}
                 <ol className="mt-1">
@@ -226,6 +245,8 @@ function ActionView({ classroomId, actionId }: { classroomId: string; actionId: 
                   <Button variant="secondary" onClick={() => window.print()}>{t("group.lesson.print")}</Button>
                 </div>
               </>
+            ) : lessonPending ? (
+              <CardTitle><span role="status">{t("common.loading")}</span></CardTitle>
             ) : (
               <NoLesson classroomId={classroomId} competencyId={action.root_cause.competency_id} canRequest={isTeacher} />
             )}

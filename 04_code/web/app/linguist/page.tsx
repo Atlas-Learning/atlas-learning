@@ -34,15 +34,19 @@ function Queue() {
   // retours test 2 : 4 700 questions d'un bloc rendaient la page inutilisable — 30 à la fois
   const PAGE = 30;
   const [shown, setShown] = useState(PAGE);
+  // retours test 3 (U17) : le serveur pagine et cherche dans les énoncés ; `remaining` est le vrai total
+  const [q, setQ] = useState("");
+  const [query, setQuery] = useState("");
 
   const load = () =>
     api
-      .linguistQueue()
+      .linguistQueue(shown, query || undefined)
       .then(setData)
       .catch((e) => setError(e.message));
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { load(); }, [shown, query]);
   useEffect(() => {
-    load();
     api.linguistGlossary().then((r) => setGlossary(r.terms)).catch(() => setGlossary([]));
   }, []);
 
@@ -57,6 +61,12 @@ function Queue() {
         subtitle={t("ling.subtitle2")}
       />
 
+      <form className="mb-5 flex max-w-xl flex-wrap gap-3" onSubmit={(e) => { e.preventDefault(); setShown(PAGE); setQuery(q.trim()); }}>
+        <label htmlFor="ling-q" className="sr-only">{t("ling.search")}</label>
+        <input id="ling-q" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("ling.search")} dir="auto"
+          className={`${INPUT} !w-auto min-w-[12rem] flex-1`} />
+        <Button type="submit" variant="secondary">{t("ling.search.go")}</Button>
+      </form>
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_20rem]">
       <div className="min-w-0">
         {data.items.length === 0 ? (
@@ -64,14 +74,14 @@ function Queue() {
         ) : (
           <>
             <ul className="space-y-5">
-              {data.items.slice(0, shown).map((it, i) => (
+              {data.items.map((it, i) => (
                 <ItemCard key={it.item_id} item={it} lead={i === 0} onChanged={load} />
               ))}
             </ul>
-            {data.items.length > shown && (
+            {data.remaining > data.items.length && (
               <div className="mt-6 flex flex-wrap items-center gap-4">
                 <Button variant="secondary" onClick={() => setShown((n) => n + PAGE)}>{t("ling.more")}</Button>
-                <span className="text-sm text-ink-muted">{fill(t("ling.shown"), { k: shown, n: data.items.length })}</span>
+                <span className="text-sm text-ink-muted">{fill(t("ling.shown"), { k: data.items.length, n: data.remaining })}</span>
               </div>
             )}
           </>

@@ -92,6 +92,18 @@ function ProfileView({ classroomId, studentId }: { classroomId: string; studentI
           ? <Button variant="secondary" onClick={() => setRemediate(primary.root_cause)}>{t("profile.practise")}</Button>
           : undefined}
       />
+      {/* retours test 3 (U22) : passer d'une matière à l'autre sans quitter la fiche */}
+      {(profile.classrooms?.length ?? 0) > 1 && (
+        <nav aria-label={t("profile.classes")} className="-mt-1 mb-4 flex flex-wrap gap-2">
+          {profile.classrooms!.map((c) => (
+            <Link key={c.id} href={`/teacher/${c.id}/s/${studentId}`} aria-current={c.id === classroomId ? "page" : undefined}
+              className={cx("inline-flex min-h-[40px] items-center rounded-full border-2 px-4 text-[15px]",
+                c.id === classroomId ? "border-action bg-action-tint font-semibold text-ink" : "border-line bg-surface font-medium text-ink hover:border-brand-200")}>
+              {c.name}
+            </Link>
+          ))}
+        </nav>
+      )}
       <Tabs<Tab>
         active={tab}
         onChange={setTab}

@@ -509,7 +509,7 @@ def add_department_decision(s: Session, school: School, *classes: Classroom, log
     s.add(DepartmentDecision(
         school_id=school.id, grade=4, month=prev, created_by=coord.id,
         root_cause_competency_id=uuid.UUID(root["competency_id"]),
-        text=f"Reteach '{root['label_en']}' in every Grade 4 class before moving on, from next week."))
+        text=f"Reteach “{root['label_en']}” in every Grade 4 class before moving on, from next week."))
     s.commit()
     log(f"Décision de département ({prev:%Y-%m}) : {root['code']}")
 

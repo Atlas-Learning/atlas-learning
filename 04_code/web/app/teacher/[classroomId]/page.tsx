@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { AppShell } from "@/components/AppShell";
+import { AppShell, useMe } from "@/components/AppShell";
 import { SequenceList } from "@/components/SequenceList";
 import { CurriculumMark } from "@/components/CurriculumMark";
 import { useLang } from "@/components/LanguageProvider";
@@ -10,8 +10,8 @@ import { Button, EmptyState, ErrorPanel, Legend, Loading, PageHeader, SHOW_FIRST
 import { Icon } from "@/components/ds/Icon";
 import { Disclosure, ListCard, NameChip, RankBadge } from "@/components/teacher-loop/parts";
 import { api } from "@/lib/api";
-import { fill, type DictKey } from "@/lib/i18n";
-import { DOMAIN_ORDER, domainKey, domainOf, type Domain } from "@/lib/domains";
+import { DICT, fill, type DictKey } from "@/lib/i18n";
+import { DOMAIN_ORDER, domainFor, domainLabel } from "@/lib/domains";
 import type { ClassGap, ClassMatrix, PlanAction, PlanMember, StudentRow, WeeklyPlan } from "@/lib/types";
 
 // E5 · Ma classe — maquettes v3 « EnsMaClasse », « EnsCarteCompetences », « EnsEleves », « EnsEvaluations ».
@@ -26,6 +26,10 @@ export default function TeacherClassPage({ params }: { params: { classroomId: st
 type Tab = "priorities" | "map" | "students" | "assessments";
 
 function ClassView({ classroomId }: { classroomId: string }) {
+  const me = useMe();
+  // Retours test 3 : coordinateur et direction voient la classe EN LECTURE SEULE — ni « Add to this
+  // week », ni titre qui s'adresse à l'enseignant.
+  const canAct = !!me && ((me.roles.includes("teacher") && me.classrooms.some((c) => c.id === classroomId)) || me.roles.includes("super_admin"));
   const { t, lang } = useLang();
   const [gaps, setGaps] = useState<ClassGap[] | null>(null);
   const [students, setStudents] = useState<StudentRow[] | null>(null);
@@ -34,11 +38,18 @@ function ClassView({ classroomId }: { classroomId: string }) {
   const [leadMembers, setLeadMembers] = useState<Set<string>>(new Set());
   const [className, setClassName] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [tab, setTab] = useState<Tab>("priorities");
-  // Phase I (I4) : ?tab=assessments ouvre l'onglet des évaluations (liens retour)
+  const [tab, setTabState] = useState<Tab>("priorities");
+  // ?tab=… ouvre l'onglet voulu ; retours test 3 : l'onglet choisi reste dans l'adresse (F5, partage)
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("tab") === "assessments") setTab("assessments");
+    const q = new URLSearchParams(window.location.search).get("tab");
+    if (q === "assessments" || q === "map" || q === "students" || q === "priorities") setTabState(q);
   }, []);
+  const setTab = (next: Tab) => {
+    setTabState(next);
+    const url = new URL(window.location.href);
+    if (next === "priorities") url.searchParams.delete("tab"); else url.searchParams.set("tab", next);
+    window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+  };
 
   const [reload, setReload] = useState(0);
   useEffect(() => {
@@ -65,22 +76,40 @@ function ClassView({ classroomId }: { classroomId: string }) {
   const top = lead ? { label_en: lead.root_cause.label_en, label_ar: lead.root_cause.label_ar, n: lead.n_members }
     : topGap ? { label_en: topGap.root_cause_label_en, label_ar: topGap.root_cause_label_ar, n: topGap.student_count } : null;
   const topLabel = top ? (lang === "ar" ? top.label_ar : top.label_en) : "";
-  const eyebrow = `${fill(t("shell.class"), { name: className })} · ${students.length} ${t("common.students")}`;
+  const eyebrow = `${fill(t("shell.class"), { name: className })} · ${fill(t("common.n_students"), { n: students.length })}`;
 
   return (
     <div>
       <PageHeader
         eyebrow={eyebrow}
-        title={top ? fill(t("class.headline"), { skill: topLabel }) : t("class.title")}
+        title={top ? fill(t(canAct ? "class.headline" : "class.headline.ro"), { skill: topLabel }) : t("class.title")}
         subtitle={top ? (
           <>
             {fill(t("class.headline.sub"), { n: top.n })}{" "}
-            <Link href={`/teacher/${classroomId}/week`} className="font-semibold text-action underline">{t("class.week.link2")}</Link>
+            <Link href={`/teacher/${classroomId}/week`} className="font-semibold text-action underline">{t(canAct ? "class.week.link2" : "class.week.see")}</Link>
           </>
         ) : undefined}
       />
       {!hasData ? (
-        <EmptyState art="noCheckIn" title={t("empty.class.title")} body={t("empty.class.body")} />
+        <>
+          {/* retours test 3 : pas de données (ou matière sans question en mesure) — on le dit, et
+              les élèves et les évaluations de l'enseignant restent accessibles */}
+          <EmptyState art="noCheckIn" title={t("empty.class.title")}
+            body={me?.classrooms.find((c) => c.id === classroomId)?.measurable === false ? t("week.nomeasure.body") : t("empty.class.body")} />
+          <div className="mt-6">
+            <Tabs<Tab>
+              active={tab === "assessments" ? "assessments" : "students"}
+              onChange={setTab}
+              className="mb-5"
+              tabs={[
+                { key: "students", label: t("class.tab.students"), count: students.length },
+                { key: "assessments", label: t("seq.tab") },
+              ]}
+            />
+            {tab === "assessments" ? <SequenceList classroomId={classroomId} />
+              : <Students students={students} classroomId={classroomId} highlight={leadMembers} lead={lead} />}
+          </div>
+        </>
       ) : (
         <>
           <Tabs<Tab>
@@ -95,7 +124,7 @@ function ClassView({ classroomId }: { classroomId: string }) {
             ]}
           />
           {tab === "priorities" && <Priorities gaps={gaps} plan={plan} classSize={students.length} classroomId={classroomId}
-            onAdded={() => setReload((x) => x + 1)} />}
+            canAct={canAct} onAdded={() => setReload((x) => x + 1)} />}
           {tab === "map" && matrix && <SkillsMap matrix={matrix} />}
           {tab === "students" && <Students students={students} classroomId={classroomId} highlight={leadMembers} lead={lead} />}
           {tab === "assessments" && <SequenceList classroomId={classroomId} />}
@@ -105,8 +134,8 @@ function ClassView({ classroomId }: { classroomId: string }) {
   );
 }
 
-function Priorities({ gaps, plan, classSize, classroomId, onAdded }: {
-  gaps: ClassGap[]; plan: WeeklyPlan | null; classSize: number; classroomId: string; onAdded: () => void;
+function Priorities({ gaps, plan, classSize, classroomId, onAdded, canAct }: {
+  gaps: ClassGap[]; plan: WeeklyPlan | null; classSize: number; classroomId: string; onAdded: () => void; canAct: boolean;
 }) {
   const { t, lang } = useLang();
   const [all, setAll] = useState(false);
@@ -127,7 +156,7 @@ function Priorities({ gaps, plan, classSize, classroomId, onAdded }: {
           const planned = g.in_plan ?? inPlan.has(g.root_cause);
           return (
             <PriorityRow key={g.root_cause} g={g} rank={i + 1} first={i === 0} pct={pct} planned={planned} classroomId={classroomId}
-              canAdd={!planned && !!plan && g.not_in_plan_reason !== "no_plan"} adding={busy === g.root_cause} onAdd={() => add(g.root_cause)} />
+              canAdd={canAct && !planned && !!plan && g.not_in_plan_reason !== "no_plan"} adding={busy === g.root_cause} onAdd={() => add(g.root_cause)} />
           );
         })}
       </ListCard>
@@ -172,8 +201,9 @@ function PriorityRow({ g, rank, first, pct, planned, classroomId, canAdd, adding
           <p className="font-display text-[17px] font-semibold text-ink">{name}</p>
         )}
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-muted">
-          <span className="tabular-nums">{g.student_count} {t("common.students")}</span>
-          <span className="relative h-2 w-28 overflow-hidden rounded-full bg-unmeasured" data-ltr aria-hidden>
+          <span className="tabular-nums">{fill(t("common.n_students"), { n: g.student_count })}</span>
+          {/* retours test 3 : la barre suit le sens de lecture (plus de data-ltr) */}
+          <span className="relative h-2 w-28 overflow-hidden rounded-full bg-unmeasured" aria-hidden>
             <span className="hatch-amber absolute inset-y-0 start-0 rounded-full" style={{ width: `${pct}%` }} />
           </span>
         </p>
@@ -227,10 +257,12 @@ function countsFor(matrix: ClassMatrix, code: string): Counts {
 function SkillsMap({ matrix }: { matrix: ClassMatrix }) {
   const { t } = useLang();
   const [onlyToWork, setOnlyToWork] = useState(true);
-  const [openDomains, setOpenDomains] = useState<Set<Domain>>(new Set());
+  const [openDomains, setOpenDomains] = useState<Set<string>>(new Set());
   const [openSkill, setOpenSkill] = useState<string | null>(null);
-  const rows = useMemo(() => matrix.competencies.map((c) => ({ c, n: countsFor(matrix, c.code), d: domainOf(c.code) })), [matrix]);
-  const domains = DOMAIN_ORDER.filter((d) => rows.some((r) => r.d === d));
+  const rows = useMemo(() => matrix.competencies.map((c) => ({ c, n: countsFor(matrix, c.code), d: domainFor(c) })), [matrix]);
+  // domaines des fractions dans leur ordre, puis ceux des banques dans l'ordre d'apparition
+  const domains = [...(DOMAIN_ORDER as readonly string[]).filter((d) => rows.some((r) => r.d === d)),
+    ...Array.from(new Set(rows.map((r) => r.d).filter((d) => d.startsWith("bank:"))))];
   return (
     <>
       <div className="mb-4 flex gap-2.5" role="group">
@@ -254,7 +286,7 @@ function SkillsMap({ matrix }: { matrix: ClassMatrix }) {
             <section key={d} className={cx("py-4", di > 0 && "border-t border-line")}>
               <div className="flex flex-wrap items-center justify-between gap-x-3">
                 <h3 className="font-display text-[17px] font-semibold text-ink">
-                  {t(domainKey(d))} <span className="font-sans text-sm font-normal text-ink-muted">· {inDomain.length} {t("common.skills")}</span>
+                  {domainLabel(t, d, (k) => k in DICT)} <span className="font-sans text-sm font-normal text-ink-muted">· {fill(t("common.n_skills"), { n: inDomain.length })}</span>
                 </h3>
                 {onlyToWork && hidden > 0 && (
                   <Button variant="text" size="sm" onClick={() => setOpenDomains((s) => new Set(s).add(d))}>
@@ -360,7 +392,7 @@ function SkillRow({ c, n, matrix, open, onToggle }: {
 function ClassBar({ n }: { n: Counts }) {
   const w = (k: number) => `${(k / Math.max(1, n.total)) * 100}%`;
   return (
-    <div className="flex h-3 w-full gap-0.5 overflow-hidden rounded-full bg-unmeasured" data-ltr aria-hidden>
+    <div className="flex h-3 w-full gap-0.5 overflow-hidden rounded-full bg-unmeasured" aria-hidden>
       {n.mm > 0 && <span className="bg-mastered" style={{ width: w(n.mm) }} />}
       {n.nm > 0 && <span className="bg-progress" style={{ width: w(n.nm) }} />}
       {n.ne > 0 && <span className="hatch-amber" style={{ width: w(n.ne) }} />}

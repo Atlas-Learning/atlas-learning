@@ -135,9 +135,13 @@ def test_parent_next_step_has_home_activity_no_pii():
     assert ns["activity"] is not None
     assert ns["activity"]["example_en"] and ns["activity"]["example_ar"]  # bilingue
     # l'exercice ne fuit JAMAIS la réponse, ni aucune PII (id élève brut)
-    blob = json.dumps(ns)
+    # retours test 3 : un QCM montre ses choix ; la bonne réponse y figure sans être désignée
+    act = {k: v for k, v in ns["activity"].items() if k not in ("options_en", "options_ar")}
+    blob = json.dumps({**ns, "activity": act})
     assert "answer" not in ns["activity"]
     assert "3/4" not in blob and "٣/٤" not in blob
+    opts = ns["activity"].get("options_en") or []
+    assert len(opts) != 1                          # jamais la seule bonne réponse
     app.dependency_overrides.clear()
 
 

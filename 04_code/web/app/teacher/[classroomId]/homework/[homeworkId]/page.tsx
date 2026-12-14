@@ -48,7 +48,7 @@ function Detail({ classroomId, homeworkId }: { classroomId: string; homeworkId: 
     if (!(await confirm({ body: t("hw.cancel.confirm"), confirmLabel: t("hw.cancel"), cancelLabel: t("tt.keep"), danger: true }))) return;
     try {
       await api.homeworkCancel(homeworkId);
-      router.push(`/teacher/${classroomId}/homework`);
+      router.push(`/teacher/${classroomId}/homework?done=hw_cancelled`);
     } catch (e) {
       setError(e instanceof ApiError ? e.detail : (e as Error).message);
     }

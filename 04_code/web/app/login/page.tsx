@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useLang } from "@/components/LanguageProvider";
-import { EmptyState, buttonClass, cx } from "@/components/ui";
+import { Button, EmptyState, buttonClass, cx } from "@/components/ui";
 import { Dalil } from "@/components/ds/Dalil";
 import { Icon } from "@/components/ds/Icon";
 import { AuthNotice, LangToggle, QUIET_LINK, Wordmark } from "@/components/access/AuthFrame";
@@ -120,7 +120,8 @@ function LangChoice({ current, value, onPick, children }: {
   );
 }
 
-type Persona = { role: string; accounts: { email: string; school: string | null }[] };
+// `featured: false` (U40) : compte replié derrière « Show all N students »
+type Persona = { role: string; accounts: { email: string; school: string | null; featured?: boolean }[] };
 
 /**
  * Démo : une ligne par persona (simulateur SSO `/dev/login`, fermé par défaut et en production).
@@ -131,6 +132,7 @@ function DemoPersonas() {
   const [personas, setPersonas] = useState<Persona[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(null);
+  const [allStudents, setAllStudents] = useState(false);
   useEffect(() => {
     api.devPersonas().then((r) => setPersonas(r.personas)).catch(() => setPersonas([]));
   }, []);
@@ -174,7 +176,7 @@ function DemoPersonas() {
               </button>
               {!single && expanded && (
                 <ul aria-label={t("acc.login.demo.pick")} className="flex flex-col gap-1 pb-3">
-                  {p.accounts.map((a) => (
+                  {p.accounts.filter((a) => allStudents || a.featured !== false).map((a) => (
                     <li key={a.email}>
                       <button type="button" onClick={() => signIn(a.email)} disabled={busy !== null}
                         className="flex min-h-[44px] w-full items-center rounded-xl bg-ground px-3 text-start text-sm font-medium text-ink hover:bg-action-tint disabled:opacity-60">
@@ -182,6 +184,14 @@ function DemoPersonas() {
                       </button>
                     </li>
                   ))}
+                  {/* U40 : tous les élèves de la démo, repliés derrière « Show all N students » */}
+                  {p.accounts.some((a) => a.featured === false) && (
+                    <li>
+                      <Button variant="text" size="sm" aria-expanded={allStudents} onClick={() => setAllStudents((v) => !v)}>
+                        {allStudents ? t("persona.students.fewer") : fill(t("persona.students.all"), { n: p.accounts.length })}
+                      </Button>
+                    </li>
+                  )}
                 </ul>
               )}
             </li>

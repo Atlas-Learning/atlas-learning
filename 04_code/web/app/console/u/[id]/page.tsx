@@ -1,5 +1,7 @@
 "use client";
 
+import { gradeLabel } from "@/lib/grade";
+
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { AppShell, useMe } from "@/components/AppShell";
@@ -87,7 +89,7 @@ function PersonView({ id }: { id: string }) {
                   <div className="min-w-0 flex-1">
                     <p>
                       <Link href={`/teacher/${c.id}/week`} className={ROW_LINK}>
-                        {c.grade != null ? `${t("usage.grade")} ${c.grade} · ` : ""}{c.name}
+                        {c.grade != null ? `${gradeLabel(t, c.grade)} · ` : ""}{c.name}
                       </Link>
                     </p>
                     <p className="text-sm text-ink-muted">{c.school}</p>

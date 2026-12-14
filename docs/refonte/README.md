@@ -14,6 +14,7 @@ Ce dossier contient tout ce qu'il faut pour implémenter la refonte avec Claude 
 | `07-tests-beta.md` | Ce qui attend la première passe bêta : relecture arabe, vérification des écrans en navigateur |
 | `08-redaction-lecons.md` | Mode d'emploi pour écrire les mini-leçons : quelles compétences, quel format, comment vérifier |
 | `09-tester-les-personas.md` | Lancer la démo en une commande (`make demo-up`) et tester soi-même chaque persona |
+| `15-retours-test-3.md` | Les 56 retours du test 3 (2026-12-14) : corrigé, expliqué ou reporté |
 | `15-design-system.md` | Le design system branché dans `web/` : jetons, composants, images du kit, ce qui reste à brancher |
 | `16-ecrans.md` | La liste des 56 écrans et des éléments transverses à redessiner, avec leurs états |
 | `17-maquettes-v3-ecarts.md` | Les maquettes v3 appliquées : ce qui est fait, ce que les maquettes montrent et que l'app n'alimente pas encore |

@@ -338,7 +338,7 @@ def test_publish_refused_until_every_standard_reviewed_then_unpublish_falls_back
     short = client.get(f"/ops/curricula/{fw_id}/coverage", headers=H).json()
     assert "standards" not in short and short["publishable"] is True
     assert short["counts"] == {"standards": 3, "reviewed": 3, "suggested": 0, "unmapped": 0,
-                               "competencies_mapped": 2, "competencies_total": 3}
+                               "competencies_mapped": 2, "competencies_total": 3, "subjects": ["MATH"]}
 
     r = client.post(f"/ops/curricula/{fw_id}/publish", headers=H)
     assert r.status_code == 200 and r.json()["status"] == "published" and r.json()["published_at"]

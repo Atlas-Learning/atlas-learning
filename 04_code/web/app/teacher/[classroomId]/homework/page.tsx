@@ -43,7 +43,7 @@ function HomeworkList({ classroomId }: { classroomId: string }) {
         actions={rows.length > 0 ? setLink : undefined}
       />
       {rows.length === 0 ? (
-        <EmptyState art="noExercise" title={t("hw.none")} body={t("hw.subtitle")} action={setLink} />
+        <EmptyState art="noExercise" title={t("hw.none")} body={canAssign ? t("hw.subtitle") : t("week.nomeasure.body")} action={setLink} />
       ) : (
         <>
           <Panel className="!py-1.5">

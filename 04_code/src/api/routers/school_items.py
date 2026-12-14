@@ -216,6 +216,9 @@ def school_item_variants_ep(item_id: uuid.UUID, body: VariantsIn, ctx: UserConte
                          stem_ar=(it.content_ar or {}).get("stem"), n=body.n, seed=str(it.id))
     if not rows:
         raise HTTPException(status_code=422, detail="Atlas ne calcule pas la réponse de cet exercice : pas de variante possible")
+    # retours test 3 : les variantes gardent le partage de l'exercice d'origine
+    share = it.share_scope.value if hasattr(it.share_scope, "value") else it.share_scope
+    rows = [{**r, "share_hint": share, "variants_requested": body.n} for r in rows]
     imp = dis.create_from_rows(s, ctx, s.get(School, it.owner_school_id),
                                subject="MATH", filename=f"Variants · {it.content_en.get('stem', '')[:60]}",
                                method="variants", rows=rows, competency_code=comp.code,

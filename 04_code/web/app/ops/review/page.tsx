@@ -93,7 +93,7 @@ function ReviewView() {
         {items.length === 0 ? (
           <EmptyState art="upToDate" title={t("review.title")} body={t("review.empty")} />
         ) : (
-          <Panel title={t("atl.review.queue")} className="lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
+          <Panel title={t("atl.review.queue")} className="lg:relative lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
             <ul className="divide-y divide-line">
               {items.map((e) => {
                 const on = selected === e.item_id;
@@ -109,7 +109,8 @@ function ReviewView() {
                       aria-label={`${e.stem_en} · ${statusLabel(t, e.status) ?? ""}`}
                       className={cx("-mx-2 flex min-h-[52px] w-[calc(100%+1rem)] flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-xl px-2 py-2 text-start", on ? "bg-action-tint" : "hover:bg-ground")}
                     >
-                      <span className="min-w-0 flex-1">
+                      {/* retours test 5 : dans une colonne étroite, la pastille « Selected » passe dessous */}
+                      <span className="min-w-0 flex-[1_1_14rem]">
                         <span className="line-clamp-2 block font-semibold text-ink" dir="ltr">{e.stem_en}</span>
                   {(e.options_en?.length ?? 0) > 0 && <span className="mt-0.5 block truncate text-sm text-ink-muted" dir="ltr">{e.options_en!.join(" · ")}</span>}
                         <span className="block text-sm text-ink-muted">

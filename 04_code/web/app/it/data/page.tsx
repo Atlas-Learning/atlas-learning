@@ -42,6 +42,7 @@ function DataView() {
   const [auditTotal, setAuditTotal] = useState(0);
   const [error, setError] = useState<string | null>(null);
 
+  const reloadAudit = () => api.adminAudit(200).then((a) => { setAudit(a.entries); setAuditTotal(a.total ?? a.entries.length); }).catch(() => undefined);
   useEffect(() => {
     Promise.all([api.dataGovernance(), api.adminAudit(200)])
       .then(([g, a]) => {
@@ -102,7 +103,7 @@ function DataView() {
 
         {/* Q24 : import assisté par IA des documents de l'école, désactivé par défaut. */}
         <Section title={t("it5.ai.title")} sub={t("it5.ai.body")}>
-          <SchoolToggles field="ai_import_enabled" label={t("it5.ai.col")} />
+          <SchoolToggles field="ai_import_enabled" label={t("it5.ai.col")} onSaved={reloadAudit} />
         </Section>
 
         <StudentData />

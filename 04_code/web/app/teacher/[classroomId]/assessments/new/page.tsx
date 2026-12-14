@@ -128,7 +128,7 @@ function NewSequence() {
                 <Link href="/teacher/lessons/new" className={linkClass}>{t("library.new")}</Link>
               </div>
             ) : (
-              <ul className="mt-3 max-h-[26rem] overflow-auto border-t border-line pe-1">
+              <ul className="relative mt-3 max-h-[26rem] overflow-auto border-t border-line pe-1">
                 {items.map((x) => pickRow(x.id, x.content_en.stem, skill(x)))}
               </ul>
             )}
@@ -151,7 +151,7 @@ function NewSequence() {
               </div>
             )}
             {bank && bank.length > 0 && (
-              <ul id="seq-bank" className="mt-3 max-h-[20rem] overflow-auto border-t border-line pe-1">
+              <ul id="seq-bank" className="relative mt-3 max-h-[20rem] overflow-auto border-t border-line pe-1">
                 {bank.map((x) => pickRow(x.id, x.stem))}
               </ul>
             )}

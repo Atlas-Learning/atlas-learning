@@ -56,8 +56,10 @@ function Imports() {
     if (!me) return;
     const last = lastClassSubject(me);
     if (!subjectInit.current && last && subjects.includes(last)) { subjectInit.current = true; setSubject(last); return; }
-    if (!subjects.includes(subject)) setSubject(subjects[0]);
-  }, [subjects, subject, me]);
+    // retours test 5 (V24) : forme fonctionnelle — en développement l'effet tourne deux fois et
+    // la valeur lue ici pouvait être l'ancienne, ce qui remettait la première matière (Arabic)
+    setSubject((cur) => (subjects.includes(cur) ? cur : subjects[0]));
+  }, [subjects, me]);
   useEffect(() => {
     api.subjectNames().then((r) => setNames(Object.fromEntries(r.subjects.map((x) => [x.code, { en: x.name_en, ar: x.name_ar }])))).catch(() => undefined);
     api.docImports().then((r) => setHistory(r.imports)).catch(() => setHistory([]));

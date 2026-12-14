@@ -65,6 +65,7 @@ export function QuestionLayout({
 
   return (
     <StudentFrame family={family}>
+      <span data-in-session hidden />
       <SessionBar leading={leading} family={family} context={context}
         fraction={progress ? current / total : null} label={label} ariaLabel={aria}
         shortLabel={progress && maxItems ? `${current} / ${maxItems}` : null} />

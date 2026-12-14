@@ -249,7 +249,7 @@ export function useAdminSchools() {
 }
 
 /** Réglage booléen par école, en interrupteur (message famille D4, import IA Q24). */
-export function SchoolToggles({ field, label }: { field: "family_mail_enabled" | "ai_import_enabled"; label: string }) {
+export function SchoolToggles({ field, label, onSaved }: { field: "family_mail_enabled" | "ai_import_enabled"; label: string; onSaved?: () => void }) {
   const { t } = useLang();
   const [schools, setSchools] = useAdminSchools();
   const [saving, setSaving] = useState<string | null>(null);
@@ -266,6 +266,7 @@ export function SchoolToggles({ field, label }: { field: "family_mail_enabled" |
       const r = await api.schoolSettingsPatch(s.id, { [field]: next } as Record<string, never>);
       setSchools((all) => (all ?? []).map((x) => (x.id === s.id ? { ...x, [field]: (r as unknown as Record<string, unknown>)[field] as boolean } : x)));
       setSaved(s.id);
+      onSaved?.();   // retours test 5 : le journal se met à jour sans recharger la page
     } catch {
       setError(true);
     } finally {

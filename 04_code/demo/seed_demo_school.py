@@ -416,7 +416,9 @@ def add_school_items(s: Session, teacher: AppUser, school: School, students: Lis
     lcm = si.create_item(s, ctx, school_id=school.id, competency_id=comp.id, answer_format="MCQ",
                          stem_en="What is the least common multiple of 6 and 8?", answer="24",
                          options=["12", "24", "48", "14"], share_scope="private")
-    for st in students[:18]:
+    # retours test 5 (V5) : avec les réponses de l'évaluation, l'exercice dépasse le seuil de 30 réponses
+    # et arrive dans la file « From schools » d'Atlas dès la démo neuve
+    for st in students[:24]:
         s.add(SchoolItemResponse(item_id=bus.id, student_id=st.id, school_id=school.id, is_correct=rng.random() < 0.6))
         bus.n_responses += 1
     s.commit()

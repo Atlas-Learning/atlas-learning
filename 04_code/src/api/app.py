@@ -1653,7 +1653,10 @@ def _linguist_checks(it: Item) -> list:
         return [{"key": k, "ok": None, "blocking": k != "glossary", "detail": None}
                 for k in ("numbers", "stem_numbers", "mcq_structure", "latin_tokens", "glyphs", "glossary")]
     from src.items.arabic import latin_check_applies
-    latin_applies = latin_check_applies((it.provenance or {}).get("subject"))
+    # retours test 5 (V18) : la matière vient de la compétence quand la provenance ne la porte pas
+    # (deux questions de santé n'avaient pas le même verdict)
+    from src.items.review import item_subject
+    latin_applies = latin_check_applies(item_subject(it))
     latin = ar_content_latin_tokens(ar) if latin_applies else []
     glyphs = ar_content_suspect_glyphs(ar)
     gaps = glossary_gaps(en, ar)

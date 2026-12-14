@@ -74,7 +74,8 @@ function NewHomework({ classroomId }: { classroomId: string }) {
         // elle arrive cochée quand même (l'enseignant l'a choisie)
         api.competencies({ classroomId, all: true }).then((r) => {
           const m = r.nodes.find((x) => x.id === c || x.code === c);
-          if (m) { setNodes((cur) => [...(cur ?? []), m]); setSkills(new Set([m.id])); setPickerOpen(false); }
+          // retours test 5 (V1) : l'effet peut tourner deux fois ; on n'ajoute pas la compétence en double
+          if (m) { setNodes((cur) => (cur ?? []).some((x) => x.id === m.id) ? cur : [...(cur ?? []), m]); setSkills(new Set([m.id])); setPickerOpen(false); }
         }).catch(() => undefined);
       }
     }
@@ -154,7 +155,7 @@ function NewHomework({ classroomId }: { classroomId: string }) {
               {pickerOpen ? t("tt.skills.hide") : t("tt.skills.add")}
             </button>
             {pickerOpen && (
-            <div className="flex max-h-[380px] flex-col gap-4 overflow-y-auto rounded-2xl border border-line bg-ground p-3.5">
+            <div className="relative flex max-h-[380px] flex-col gap-4 overflow-y-auto rounded-2xl border border-line bg-ground p-3.5">
               {byDomain.map(({ d, items }) => (
                 <fieldset key={d}>
                   <legend className="mb-2 text-sm text-ink-muted">{domainLabel(t, d, (k) => k in DICT)}</legend>

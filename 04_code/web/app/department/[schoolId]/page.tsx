@@ -107,7 +107,10 @@ function Review({
     const v = tt(k);
     if (!isPast || !month) return v;
     const ml = monthLabel(month, lang);
-    return v.replace(/this month/g, `in ${ml}`).replace(/هذا الشهر/g, `في ${ml}`);
+    // retours test 5 : formes précises d'abord (« in in November 2026's », « Decision for this month »)
+    return v.replace(/in this month's/g, `in the ${ml}`).replace(/this month's/g, `the ${ml}`)
+      .replace(/(for|in) this month/g, `$1 ${ml}`).replace(/this month/g, `in ${ml}`)
+      .replace(/قرار هذا الشهر/g, `قرار ${ml}`).replace(/لهذا الشهر/g, `لـ${ml}`).replace(/(في )?هذا الشهر/g, `في ${ml}`);
   };
   const [data, setData] = useState<DepartmentReview | null>(null);
   const [error, setError] = useState<string | null>(null);

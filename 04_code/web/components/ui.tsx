@@ -153,7 +153,8 @@ export function ErrorPanel({ detail }: { detail: string }) {
   const title = key === "error.notfound" ? t("error.notfound.title") : key === "error.forbidden" ? t("error.forbidden.title") : t("error.title");
   return (
     <div className="mx-auto mt-10 flex max-w-lg flex-col items-center gap-2.5 rounded-3xl border border-line bg-surface px-6 py-7 text-center" role="alert">
-      <KitArtImage art="error" />
+      {/* retours test 5 : une page introuvable dans l'app reprend l'image de la page 404 */}
+      <KitArtImage art={key === "error.notfound" ? "notFound" : "error"} />
       <h2 className="font-display text-xl font-bold text-ink">{title}</h2>
       <p className="text-ink-muted" dir="auto">{key ? t(key) : detail}</p>
       <div className="mt-1.5 flex flex-wrap items-center justify-center gap-3">
@@ -425,7 +426,7 @@ export function StatRow({ items }: { items: { value: ReactNode; label: ReactNode
   return (
     <div className="mb-5 flex flex-wrap gap-4">
       {items.map((it, i) => (
-        <div key={i} className="flex-[1_1_200px] rounded-3xl border border-line bg-surface px-5 py-[18px]">
+        <div key={i} className="flex-[1_1_150px] min-w-0 rounded-3xl border border-line bg-surface px-5 py-[18px]">
           <p className="font-display text-[34px] font-bold leading-10 text-ink tabular-nums">{it.value}</p>
           <p className="font-semibold text-ink">{it.label}</p>
           {it.sub && <p className="text-sm text-ink-muted">{it.sub}</p>}

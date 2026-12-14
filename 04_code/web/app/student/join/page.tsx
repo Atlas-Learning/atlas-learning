@@ -117,7 +117,11 @@ function JoinView() {
               onFocus={(e) => { const el = e.currentTarget; requestAnimationFrame(() => el.setSelectionRange(el.value.length, el.value.length)); }}
               onClick={(e) => { const el = e.currentTarget; el.setSelectionRange(el.value.length, el.value.length); }}
               inputMode="numeric"
-              autoComplete="off"
+              // retours test 5 : la saisie automatique du navigateur cachait la phrase d'aide
+              autoComplete="one-time-code"
+              name={`atlas-code-${i}`}
+              data-1p-ignore
+              data-lpignore="true"
               maxLength={i === 0 ? LEN : 1}
               autoFocus={i === 0}
               aria-label={`${t("checkin.code")} ${i + 1}`}

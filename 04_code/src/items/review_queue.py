@@ -24,6 +24,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from src.items.arabic import ar_fidelity_errors
+from src.items.review import item_subject
 from src.models.base import AnswerFormat, ItemFlagStatus, ItemOrigin, ItemStatus
 from src.models.competency import Competency
 from src.models.item import Item, ItemContent, ItemFlag
@@ -62,7 +63,7 @@ def validation_errors(item: Item) -> List[str]:
     if issue:
         errs.append(issue)
     if item.content_ar:
-        errs.extend(ar_fidelity_errors(item.content_en or {}, item.content_ar, (item.provenance or {}).get("subject")))
+        errs.extend(ar_fidelity_errors(item.content_en or {}, item.content_ar, item_subject(item)))
     if (item.provenance or {}).get("ar_math_broken"):
         errs.append("arabe signalé (ar_math_broken)")
     return errs

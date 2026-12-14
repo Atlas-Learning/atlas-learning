@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useLang } from "@/components/LanguageProvider";
 import { Icon } from "@/components/ds/Icon";
@@ -21,11 +21,15 @@ export function Flash() {
   const { t } = useLang();
   const pathname = usePathname();
   const [key, setKey] = useState<string | null>(null);
+  // Retours test 5 (V40) : en développement, React joue chaque effet deux fois ; le second passage
+  // ne trouvait plus rien et effaçait le bandeau. On ne l'efface qu'en changeant de page.
+  const shownOn = useRef<string | null>(null);
   useEffect(() => {
     let k: string | null = null;
     try { k = window.sessionStorage.getItem(STORE); window.sessionStorage.removeItem(STORE); } catch { /* */ }
     if (!k) k = new URLSearchParams(window.location.search).get("done");
-    setKey(k && (KNOWN as readonly string[]).includes(k) ? k : null);
+    if (k && (KNOWN as readonly string[]).includes(k)) { setKey(k); shownOn.current = pathname; }
+    else if (shownOn.current !== pathname) setKey(null);
   }, [pathname]);
   if (!key) return null;
   return (

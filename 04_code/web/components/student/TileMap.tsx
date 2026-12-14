@@ -70,7 +70,7 @@ export function TileMap({ trajectory, age = "middle", className }: { trajectory:
   const cur = tiles.findIndex((ti) => ti.current);
   const aria = fill(t("stu.map.aria"), { n: tiles.length, a: count("unlocked"), b: count("next"), c: count("mist") });
   return (
-    <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={aria} className={cx("h-full w-full", className)} preserveAspectRatio="xMidYMid meet">
+    <svg viewBox={`0 0 ${width} ${height + (cur >= 0 && age !== "senior" ? 20 : 0)}`} role="img" aria-label={aria} className={cx("h-full w-full", className)} preserveAspectRatio="xMidYMid meet">
       {tiles.map((ti, i) => (
         <image key={i} href={`/kit/V01/svg/tiles/light/${ti.kind}.svg`} x={x(pos[i].x, S)} y={pos[i].y} width={S} height={S}>
           <title>{ti.label}</title>
@@ -79,7 +79,8 @@ export function TileMap({ trajectory, age = "middle", className }: { trajectory:
       {/* Dalil se tient sur la prochaine tuile. Au lycée, aucun personnage : le repère blanc suffit. */}
       {cur >= 0 && age !== "senior" && (
         <image href={dalilSrc("hello", { dir, age: age === "young" ? "young" : "middle" })}
-          x={x(pos[cur].x + 10, 112)} y={pos[cur].y - 30} width={112} height={112} />
+          // retours test 5 : Dalil se tient au pied de la tuile (la dernière de la carte), sous son repère
+          x={x(pos[cur].x + 30, 72)} y={pos[cur].y + 78} width={72} height={72} />
       )}
     </svg>
   );

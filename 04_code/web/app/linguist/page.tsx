@@ -59,10 +59,11 @@ function Queue() {
     <div>
       <PageHeader
         eyebrow={t("ling.eyebrow")}
-        title={(data.total ?? data.remaining) === 0 ? t("ling.none2") : fill(t("ling.headline"), { n: data.total ?? data.remaining })}
+        title={(data.total ?? data.remaining) === 0 && !query ? t("ling.none2") : fill(t("ling.headline"), { n: data.total ?? data.remaining })}
         subtitle={query ? fill(t("ling.results"), { n: data.remaining, q: query }) : t("ling.subtitle2")}
       />
-      {notice && <p role="status" className="mb-4 rounded-2xl border border-teal-100 bg-mastered-tint px-4 py-3 text-[15px] text-ink">{notice}</p>}
+      {/* retours test 5 : le retour reste visible quand on valide une question plus bas */}
+      {notice && <p role="status" className="sticky top-[76px] z-20 mb-4 rounded-2xl shadow-sm border border-teal-100 bg-mastered-tint px-4 py-3 text-[15px] text-ink">{notice}</p>}
 
       <form className="mb-5 flex max-w-xl flex-wrap gap-3" onSubmit={(e) => { e.preventDefault(); setShown(PAGE); setQuery(q.trim()); }}>
         <label htmlFor="ling-q" className="sr-only">{t("ling.search")}</label>
@@ -73,7 +74,9 @@ function Queue() {
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_20rem]">
       <div className="min-w-0">
         {data.items.length === 0 ? (
-          <EmptyState art="upToDate" title={t("ling.none2")} body={t("ling.subtitle2")} />
+          // retours test 5 : une recherche sans résultat ne dit pas « plus rien à valider »
+          query ? <EmptyState art="noResults" title={fill(t("ling.noresult"), { q: query })} body={t("ling.noresult.body")} />
+            : <EmptyState art="upToDate" title={t("ling.none2")} body={t("ling.subtitle2")} />
         ) : (
           <>
             <ul className="space-y-5">
@@ -188,7 +191,8 @@ function ItemCard({ item, lead, onChanged }: { item: LinguistItem; lead: boolean
   };
 
   const checks = local.checks ?? [];
-  const evaluated = checks.filter((c) => c.ok !== null);
+  // retours test 5 (V18) : un contrôle non applicable ne compte ni comme réussi ni dans le total
+  const evaluated = checks.filter((c) => c.ok !== null && !(c as { na?: boolean }).na);
   const passed = evaluated.filter((c) => c.ok).length;
   const mathWarn = local.ar_math_broken || (!!local.content_ar && !local.math_preserved);
 

@@ -176,7 +176,9 @@ def build_plan(
         en, ar = because_sentences(root, blocked, len(members), labels_en, labels_ar)
         drafts.append(ActionDraft(0, root, blocked, members, confidence, en, ar))
 
-    drafts.sort(key=lambda a: (-a.n_unlockable, a.root_cause))
+    # Retours test 5 (V27) : à taille égale, la racine la plus en amont du graphe (le moins de
+    # prérequis) passe d'abord, plutôt que l'ordre alphabétique des codes.
+    drafts.sort(key=lambda a: (-a.n_unlockable, len(_ancestors(a.root_cause, hard_prereqs)), a.root_cause))
     drafts = _prereqs_first(drafts[:max_actions], hard_prereqs)
     for i, a in enumerate(drafts, start=1):
         a.rank = i

@@ -77,7 +77,7 @@ function Builder() {
       if (to === window.location.pathname + window.location.search) return;
       e.preventDefault();
       e.stopPropagation();
-      if (await confirmLeave({ body: t("builder.cancel.confirm"), danger: true })) { leaving.current = true; router.push(to); }
+      if (await confirmLeave({ body: t("builder.cancel.confirm"), danger: true, confirmLabel: t("confirm.leave"), cancelLabel: t("confirm.stay") })) { leaving.current = true; router.push(to); }
     };
     document.addEventListener("click", onClick, true);
     const onUnload = (e: BeforeUnloadEvent) => { if (draftRef.current && !leaving.current) { e.preventDefault(); e.returnValue = ""; } };
@@ -206,7 +206,7 @@ function Builder() {
   // retours test 2 : quitter prévient avant d'abandonner un brouillon (dialogue danger, etats.md)
   const leave = async () => {
     const dirty = !!(stemEn.trim() || answer.trim() || optionsText.trim() || stemAr.trim());
-    if (dirty && !(await confirm({ body: t("builder.cancel.confirm"), danger: true }))) return;
+    if (dirty && !(await confirm({ body: t("builder.cancel.confirm"), danger: true, confirmLabel: t("confirm.leave"), cancelLabel: t("confirm.stay") }))) return;
     leaving.current = true; router.push("/teacher/lessons");
   };
   // H18 : dire ce qui manque quand « Save » est grisé

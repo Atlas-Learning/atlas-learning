@@ -231,7 +231,7 @@ def validate_arabic(session: Session, item: Item, *, linguist: str) -> Item:
     if not item.content_ar:
         raise InvalidTransition("Pas de content_ar à valider.")
     ItemContent.model_validate(item.content_ar)
-    errors = ar_fidelity_errors(item.content_en, item.content_ar, (item.provenance or {}).get("subject"))
+    errors = ar_fidelity_errors(item.content_en, item.content_ar, item_subject(item))
     if errors:
         raise InvalidTransition(
             "Validation AR refusée — défauts de fidélité EN↔AR : " + " ; ".join(errors)
@@ -387,3 +387,16 @@ def reset_calibration(session: Session, item: Item, *, by: str) -> Item:
     _stamp_reviewer(item, by, calibration_reset=True)
     session.commit()
     return item
+
+
+def item_subject(item) -> Optional[str]:
+    """Matière d'un item : celle de sa provenance, sinon celle de sa compétence (retours test 5, V18 :
+    des questions de banque sans matière dans la provenance n'avaient pas le même contrôle arabe)."""
+    subject = (item.provenance or {}).get("subject")
+    if subject:
+        return subject
+    from sqlalchemy.orm import object_session
+    from src.models.competency import Competency
+    sess = object_session(item)
+    comp = sess.get(Competency, item.competency_id) if sess is not None and item.competency_id else None
+    return getattr(comp, "subject", None)

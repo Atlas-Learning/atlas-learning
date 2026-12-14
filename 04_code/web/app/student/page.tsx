@@ -332,7 +332,9 @@ function SessionFlow() {
         options={Array.isArray(content?.options) ? content!.options! : null}
         selected={selected}
         onSelect={setSelected}
-        note={t("session.notimer")}
+        // retours test 5 (V22) : une question de banque sans arabe le dit, comme dans une évaluation
+        note={lang === "ar" && item && !item.content_ar ? `${t("stu.q.noarabic")} ${t("session.notimer")}` : t("session.notimer")}
+        stemDir={lang === "ar" && item && !item.content_ar ? "ltr" : undefined}
         action={
           saved ? (
             <Button className={cx(bigFor(age), "sm:min-w-[180px]")} onClick={advance}>{last ? t("session.finish") : t("session.next")}</Button>

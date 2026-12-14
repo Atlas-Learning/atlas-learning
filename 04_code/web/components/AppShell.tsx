@@ -399,7 +399,8 @@ function AccountMenu({ me, confirmSignOut = false }: { me: Me; confirmSignOut?: 
   const [open, setOpen] = useState(false);
   const signOut = async () => {
     setOpen(false); // retours test 3 : le menu ne reste pas ouvert derrière la confirmation
-    if (confirmSignOut && !(await confirm({ body: t("shell.signout.confirm") }))) return;
+    const inSession = typeof document !== "undefined" && !!document.querySelector("[data-in-session]");
+    if (confirmSignOut && !(await confirm({ body: t(inSession ? "shell.signout.confirm" : "shell.signout.plain") }))) return;
     rawSignOut();
   };
   const ref = useRef<HTMLDivElement>(null);

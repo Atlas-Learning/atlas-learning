@@ -79,7 +79,7 @@ function TenantsView() {
 
       <Panel className="-mt-5 !pt-2">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[820px]">
+          <table className="w-full min-w-[680px]">
             <thead>
               <tr>
                 <th className={cx(TH, "ps-2")}>{t("tenants.col.org")}</th>
@@ -195,7 +195,7 @@ function PilotPanel({ organizationId, onSaved }: { organizationId: string; onSav
               ))}
             </select>
           </Field>
-          <Field label={t("tenants.plan")}>
+          <Field label={t("tenants.plan")} className="sm:col-span-2">
             <input value={form.plan_label} onChange={(e) => setForm({ ...form, plan_label: e.target.value })} className={INPUT} dir="auto" />
           </Field>
           <fieldset className="sm:col-span-2">
@@ -212,12 +212,14 @@ function PilotPanel({ organizationId, onSaved }: { organizationId: string; onSav
         <ul className="flex flex-col gap-2.5">
           {criteria.map((c, i) => (
             <li key={i} className="flex flex-wrap items-center gap-2.5">
-              <input
+              {/* retours test 5 : un critère long se lit en entier (deux lignes) */}
+              <textarea
+                rows={2}
                 value={c.label}
                 placeholder={t("tenants.criteria.label")}
                 aria-label={t("tenants.criteria.label")}
                 onChange={(e) => setCriteria(criteria.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)))}
-                className={cx(INPUT_SM, "!w-auto min-w-[12rem] flex-1")}
+                className={cx(INPUT_SM, "!w-auto min-w-[12rem] flex-[1_1_100%] resize-y py-2 leading-snug")}
                 dir="auto"
               />
               <span className="inline-flex items-center gap-2">

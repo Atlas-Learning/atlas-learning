@@ -67,7 +67,9 @@ export function StudentAccount() {
   useDismiss(ref, open, useCallback(() => setOpen(false), []));
   const signOut = async () => {
     setOpen(false);
-    if (!(await confirm({ body: t("shell.signout.confirm") }))) return;
+    // retours test 5 : « vos réponses sont enregistrées » seulement quand une question est à l'écran
+    const inSession = typeof document !== "undefined" && !!document.querySelector("[data-in-session]");
+    if (!(await confirm({ body: t(inSession ? "shell.signout.confirm" : "shell.signout.plain") }))) return;
     rawSignOut();
   };
   return (

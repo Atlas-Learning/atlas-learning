@@ -2,7 +2,7 @@
 
 Le design system Atlas (kit V02, livré le 2026-12-14) est branché dans `04_code/web/`. Ce document dit où il vit, comment s'en servir, et ce qui reste à faire. La liste des écrans à redessiner est dans `16-ecrans.md`.
 
-Cette première passe ne change l'apparence d'aucun écran existant : les jetons du kit ont les mêmes valeurs que ceux de l'app. Elle ajoute ce qui manquait (univers élève, icônes, tuiles, illustrations) et fait de `tokens.json` la source unique.
+Les jetons du kit ont les mêmes valeurs que ceux de l'app : `tokens.json` devient la source unique, et le kit apporte ce qui manquait (univers élève, icônes, tuiles, illustrations, son, mouvement). Les écrans gardent leur mise en page ; les nouvelles maquettes viendront les redessiner un par un.
 
 ## Où il vit
 
@@ -14,7 +14,9 @@ Cette première passe ne change l'apparence d'aucun écran existant : les jetons
 | Mouvement | `web/app/globals.css` | Durées, courbes, classes `at-press`, `at-pop`, `at-rise`, `at-cheer`, `at-fill`, `at-confetti`, `at-blink`. |
 | Composants de base | `web/components/ui.tsx` | Boutons, pastilles, onglets, interrupteur, légende, en-tête de page. |
 | Composants du kit | `web/components/ds/` | `Icon` (165 icônes), `HexTile`, `subjects.ts` (matière → famille de couleur, chemins d'images). |
-| Images | `web/public/kit/` | 1 468 fichiers : guide, tuiles, territoires, scènes, états vides, logotypes, avatars, vignettes, motifs, animations Lottie. |
+| Images, sons | `web/public/kit/` | Guide, tuiles, territoires, scènes, états vides, logotypes, avatars, vignettes, motifs, animations Lottie, 29 sons (deux niveaux). |
+| Son, vibration | `web/lib/sound.ts`, `components/ds/SoundControl.tsx` | Règles du kit tenues dans le code. |
+| Animations | `web/components/ds/KitLottie.tsx` | Lecteur Lottie, pose finale en mouvement réduit. |
 | Notices du kit | `web/design-system/kit-V01.md`, `kit-V02.md` | Règles d'intégration des images, du mouvement et du son. |
 | Page de référence | `/design-system` | Tout ce qui est branché, en EN et en AR, en clair et en nuit. |
 
@@ -67,13 +69,23 @@ Styles nommés : `text-display` (48), `text-title` (32), `text-heading` (22), `t
 
 Les animations se jouent une fois, sans bloquer la navigation. On ne cumule pas deux fêtes : le seul moment de fête est le déblocage d'une compétence (900 ms). Avec « mouvement réduit », l'état final s'affiche et le message reste.
 
-## Ce qui n'est pas encore branché
+## Son, retour tactile et animations
 
-- **Écarts entre `ui.tsx` et le kit**, laissés tels quels pour ne changer aucun écran avant les nouvelles maquettes : rayon du bouton (10 px dans l'app, 8 px dans le kit), interrupteur (48 × 28 contre 44 × 24), pastille « estimé » (fond blanc et contour dans l'app, fond teinté dans le kit), barre de maîtrise de `Mastery.tsx` (estimé en transparence, pas en hachure de la couleur de l'état). À aligner écran par écran.
-- **Son et retour tactile** : les 29 sons, l'adaptateur `atlas-sound.mjs` et les motifs haptiques restent dans l'archive du kit. À brancher avec les écrans élève, coupé par défaut côté adulte et en projection, avec une commande muet toujours visible.
-- **Animations Lottie** (guide et tuiles) : les fichiers sont dans `public/kit/V02/A6` et `B3`, aucun lecteur n'est installé.
-- **Icônes d'app et favicon** (lot F2), **PDF** (construction du guide, noms, certificat) : restés dans l'archive.
-- **Site vitrine** (`site/`) : projet séparé, non touché.
+- **Son** (`web/lib/sound.ts`, fichiers dans `public/kit/V02/Sound/`) : rien ne joue hors d'un écran élève. La commande muet (`SoundControl`) est dans la barre de l'élève, toujours visible ; la préférence reste sur l'appareil. Sons joués aujourd'hui : `select` (choix d'une réponse), `submit` (réponse enregistrée), `join` (entrée en check-in), puis à la fin `unlock` si une compétence vient d'être débloquée, sinon `done`. Jamais deux sons pour un geste, jamais de « juste / faux » : toutes les séances sont des mesures, `correct` et `notYet` restent bloqués tant qu'aucun mode `practice` n'existe.
+- **Retour tactile** : les six motifs du kit passent par la vibration du navigateur (Android ; sans effet sur iPhone et ordinateur), coupés avec « mouvement réduit ». Les fichiers natifs (AHAP, Kotlin) restent dans l'archive : ils ne servent qu'à une app native.
+- **Animations** (`components/ds/KitLottie.tsx`, lecteur `lottie-web` chargé à la demande) : la tuile qui se débloque à la fin d'une séance. Avec « mouvement réduit », la pose finale s'affiche. Les animations du guide sont disponibles (`public/kit/V02/A6`) et visibles sur `/design-system`, mais aucun écran ne les montre encore.
+- **Illustrations d'états vides** : `EmptyState` prend `art="noStudents"` (quinze images du lot C4) ; la page d'erreur et la 404 ont la leur.
+- **Matières** : le sélecteur de matière montre le pictogramme de chaque matière.
+- **Icônes d'app** : favicon, icône iOS et manifeste (`app/icon.svg`, `app/apple-icon.png`, `app/manifest.ts`).
+- **Composants alignés sur le kit** : rayon du bouton (8 px), interrupteur (44 × 24), pastille « estimé » (teinte de l'état et hachure).
+
+## Ce qui reste
+
+- **Le guide dans les écrans** : le kit le réserve aux Grades 3 à 8 (version ronde jusqu'au Grade 2, aucun personnage en séance au lycée). L'écran élève ne connaît pas le niveau de l'élève : à brancher avec les maquettes par âge.
+- **Sons sans écran** : `tileAppear`, `mistClear`, `goal`, `domainDone`, `territoryDone`, `expedition`, `welcomeBack` attendent la carte en tuiles et l'objectif de la semaine, qui n'existent pas encore.
+- **Barre de maîtrise de `components/Mastery.tsx`** : plus importée par aucune page, laissée telle quelle.
+- **PDF** (construction du guide, noms, certificat), ressources Android natives : restés dans l'archive.
+- **Site vitrine** (`site/`) : projet séparé ; seules ses huit captures produit ont été refaites.
 - `[À CLARIFIER]` **Nom du guide** : le kit hésite entre Nuqta (premier choix créatif), Masar et Dalil. Aucun nom n'est écrit dans l'interface.
 - `[À CLARIFIER]` **Variantes par âge** : le kit prévoit trois univers élève (maternelle à G2, G3 à G8, G9 à G12). L'app n'a aujourd'hui qu'une seule mise en page élève.
 - Les libellés arabes de la page `/design-system` (clés `ds.*`) n'ont pas été relus par le linguiste. Page interne, sans donnée.

@@ -104,7 +104,7 @@ function GroupView({ organizationId }: { organizationId: string }) {
       />
 
       {data.schools.length === 0 ? (
-        <EmptyState title={t("group.title")} body={t("group.noschool")} />
+        <EmptyState art="noResults" title={t("group.title")} body={t("group.noschool")} />
       ) : (
         <section className="rounded-2xl bg-white p-6 ring-1 ring-sand-200">
           <h2 className="text-lg font-semibold text-sand-800">{t("group.kpi.schools")}</h2>

@@ -12,6 +12,9 @@ import { Button, ErrorPanel, Loading, MasteryPill, Spinner, StatusPill, buttonCl
 import { api, type MyHomework as MyHomeworkRow } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 import { fill } from "@/lib/i18n";
+import { sound } from "@/lib/sound";
+import { HexTile } from "@/components/ds/HexTile";
+import { KitLottie } from "@/components/ds/KitLottie";
 import type {
   ItemFigure,
   ExitQuestion, ItemContent, MySequence, NextItem, Trajectory } from "@/lib/types";
@@ -80,6 +83,16 @@ function SessionFlow() {
       .catch(() => setExitChecked(true));
   }, [phase, exitChecked, sessionId, lang]);
   const exitDone = useCallback(() => setPhase("done"), []);
+
+  // Design system : un seul son à la fin, jamais deux fêtes. « unlock » si une compétence vient
+  // d'être débloquée (le seul moment de fête du produit), sinon « done ».
+  useEffect(() => {
+    if (phase !== "done" || !endTraj || (sessionId && !exitChecked)) return;
+    const before = new Set((startTraj?.mastered ?? []).map((m) => m.label_en));
+    const gained = !!startTraj && endTraj.mastered.some((m) => !before.has(m.label_en));
+    sound.play(gained ? "unlock" : "done");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, endTraj, exitChecked]);
 
   async function begin() {
     if (!studentId) return;
@@ -210,9 +223,15 @@ function SessionFlow() {
     const lbl = (m: { label_en: string; label_ar: string }) => (lang === "ar" ? m.label_ar : m.label_en);
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center py-10 text-center">
-        <span className="grid h-16 w-16 place-items-center rounded-full bg-teal-50 text-teal-700" aria-hidden>
-          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" /></svg>
-        </span>
+        {unlocked.length > 0 ? (
+          // Compétence débloquée : la tuile teal, animée une fois (900 ms) ; pose fixe en mouvement réduit.
+          <KitLottie src="/kit/V02/B3/light/unlock.json" size={128}
+            fallback={<HexTile state="mastered" size={96} label={t("done.unlocked")} className="at-pop" />} />
+        ) : (
+          <span className="grid h-16 w-16 place-items-center rounded-full bg-teal-50 text-teal-700" aria-hidden>
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </span>
+        )}
         <h1 className="mt-6 text-3xl font-semibold text-sand-800 sm:text-4xl">{t("session.done.title")}</h1>
         <p className="mt-3 max-w-lg text-lg text-sand-500">{t("done.nothing")}</p>
         {/* S3 : ce qui vient d'être débloqué (teal), puis la prochaine étape (ambre). Jamais de note. */}

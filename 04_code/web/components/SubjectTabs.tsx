@@ -2,6 +2,8 @@
 
 import { useLang } from "@/components/LanguageProvider";
 import { cx } from "@/components/ui";
+import { Icon } from "@/components/ds/Icon";
+import { SUBJECT_STYLE } from "@/components/ds/subjects";
 
 export type SubjectOption = { code: string; name_en: string; name_ar: string };
 
@@ -29,8 +31,10 @@ export function SubjectTabs({ subjects, value, onChange, className }: {
     <div className={cx("mb-6 flex flex-wrap gap-2", className)} role="tablist" aria-label={t("subject.pick")}>
       {subjects.map((x) => (
         <button key={x.code} role="tab" aria-selected={x.code === value} onClick={() => onChange(x.code)}
-          className={cx("min-h-[44px] rounded-full px-4 text-[15px] font-semibold ring-1",
+          className={cx("inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 text-[15px] font-semibold ring-1",
             x.code === value ? "bg-brand-50 text-brand-600 ring-brand-600" : "bg-white text-sand-800 ring-sand-200 hover:bg-sand-50")}>
+          {/* Une matière se reconnaît à son pictogramme d'abord (design system). */}
+          {SUBJECT_STYLE[x.code] && <Icon name={SUBJECT_STYLE[x.code].icon} size={18} />}
           {name(x)}
         </button>
       ))}

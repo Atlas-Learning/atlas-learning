@@ -28,7 +28,7 @@ export function SequenceList({ classroomId }: { classroomId: string }) {
         {canAssign && <Link href={`/teacher/${classroomId}/assessments/new`} className={buttonClass("primary")}>{t("seq.new")}</Link>}
       </div>
       {rows.length === 0 ? (
-        <EmptyState title={t("seq.title")} body={t("seq.empty")} />
+        <EmptyState art="noExercise" title={t("seq.title")} body={t("seq.empty")} />
       ) : (
         <ul className="rounded-2xl bg-white px-6 ring-1 ring-sand-200">
           {rows.map((r) => (

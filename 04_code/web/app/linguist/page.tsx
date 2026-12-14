@@ -59,7 +59,7 @@ function Queue() {
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_20rem]">
       <div>
         {data.items.length === 0 ? (
-          <EmptyState title={t("ling.none2")} body={t("ling.subtitle2")} />
+          <EmptyState art="upToDate" title={t("ling.none2")} body={t("ling.subtitle2")} />
         ) : (
           <>
             <ul className="space-y-4">

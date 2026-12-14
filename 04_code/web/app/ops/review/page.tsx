@@ -95,7 +95,7 @@ function ReviewView() {
       <div className="grid gap-6 lg:grid-cols-5">
         <ul className="space-y-3 lg:col-span-2">
           {items.length === 0 ? (
-            <li><EmptyState title={t("review.title")} body={t("review.empty")} /></li>
+            <li><EmptyState art="upToDate" title={t("review.title")} body={t("review.empty")} /></li>
           ) : (
             items.map((e) => (
               <li key={e.item_id}>

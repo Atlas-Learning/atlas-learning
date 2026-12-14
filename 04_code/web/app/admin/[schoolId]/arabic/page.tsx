@@ -71,7 +71,7 @@ function ArabicConsole() {
       <Card className="p-5">
         <SectionTitle title={`${t("ar.pending.title")} · ${items.length}`} />
         {items.length === 0 ? (
-          <EmptyState title={t("ar.none")} body={t("ar.subtitle")} />
+          <EmptyState art="upToDate" title={t("ar.none")} body={t("ar.subtitle")} />
         ) : (
           <ul className="space-y-3">
             {items.map((it) => (

@@ -1,0 +1,489 @@
+{
+  "sampleRate": 48000,
+  "channels": 1,
+  "formats": [
+    "wav",
+    "mp3",
+    "m4a"
+  ],
+  "gainDB": {
+    "standard": 0,
+    "quiet": -12
+  },
+  "files": {
+    "tap": {
+      "event": "tap",
+      "label_fr": "Appui",
+      "timbre": "bois",
+      "notes": [
+        "G4"
+      ],
+      "onsetsMs": [
+        0
+      ],
+      "durationMs": 60,
+      "peakDBFS": -20,
+      "priority": "V01"
+    },
+    "select": {
+      "event": "select",
+      "label_fr": "Choix",
+      "timbre": "bois",
+      "notes": [
+        "E5"
+      ],
+      "onsetsMs": [
+        0
+      ],
+      "durationMs": 120,
+      "peakDBFS": -18,
+      "priority": "V01"
+    },
+    "submit": {
+      "event": "submit",
+      "label_fr": "Envoi",
+      "timbre": "bois",
+      "notes": [
+        "G5"
+      ],
+      "onsetsMs": [
+        0
+      ],
+      "durationMs": 140,
+      "peakDBFS": -17,
+      "priority": "V01"
+    },
+    "correct": {
+      "event": "correct",
+      "label_fr": "Bonne réponse",
+      "timbre": "bois",
+      "notes": [
+        "E5",
+        "A5"
+      ],
+      "onsetsMs": [
+        0,
+        90
+      ],
+      "durationMs": 330,
+      "peakDBFS": -16,
+      "priority": "V01"
+    },
+    "notYet": {
+      "event": "notYet",
+      "label_fr": "Pas encore",
+      "timbre": "bois",
+      "notes": [
+        "D5",
+        "A4"
+      ],
+      "onsetsMs": [
+        0,
+        100
+      ],
+      "durationMs": 380,
+      "peakDBFS": -21,
+      "priority": "V01"
+    },
+    "sheet": {
+      "event": "sheet",
+      "label_fr": "Retour",
+      "timbre": "bois",
+      "notes": [
+        "A4",
+        "E5"
+      ],
+      "onsetsMs": [
+        0,
+        40
+      ],
+      "durationMs": 160,
+      "peakDBFS": -22,
+      "priority": "V01"
+    },
+    "unlock": {
+      "event": "unlock",
+      "label_fr": "Tuile débloquée",
+      "timbre": "verre",
+      "notes": [
+        "C5",
+        "E5",
+        "G5",
+        "C6"
+      ],
+      "onsetsMs": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "durationMs": 770,
+      "peakDBFS": -14,
+      "priority": "V01"
+    },
+    "goal": {
+      "event": "goal",
+      "label_fr": "Objectif atteint",
+      "timbre": "verre",
+      "notes": [
+        "G5",
+        "C6",
+        "E6"
+      ],
+      "onsetsMs": [
+        0,
+        100,
+        200
+      ],
+      "durationMs": 650,
+      "peakDBFS": -15,
+      "priority": "V01"
+    },
+    "hello": {
+      "event": "hello",
+      "label_fr": "Bonjour",
+      "timbre": "bois",
+      "notes": [
+        "E5",
+        "G5"
+      ],
+      "onsetsMs": [
+        0,
+        100
+      ],
+      "durationMs": 300,
+      "peakDBFS": -16,
+      "priority": "V01"
+    },
+    "done": {
+      "event": "done",
+      "label_fr": "Fin de séance",
+      "timbre": "verre",
+      "notes": [
+        "C5",
+        "G5",
+        "E5",
+        "C6"
+      ],
+      "onsetsMs": [
+        0,
+        140,
+        280,
+        420
+      ],
+      "durationMs": 960,
+      "peakDBFS": -15,
+      "priority": "V01"
+    },
+    "back": {
+      "event": "back",
+      "label_fr": "Fermer",
+      "timbre": "bois",
+      "notes": [
+        "C4"
+      ],
+      "onsetsMs": [
+        0
+      ],
+      "durationMs": 56,
+      "peakDBFS": -20,
+      "priority": "P0"
+    },
+    "toggleOn": {
+      "event": "toggle",
+      "label_fr": "Activer",
+      "timbre": "bois",
+      "notes": [
+        "G5"
+      ],
+      "onsetsMs": [
+        0
+      ],
+      "durationMs": 96,
+      "peakDBFS": -20,
+      "priority": "P0"
+    },
+    "toggleOff": {
+      "event": "toggle",
+      "label_fr": "Désactiver",
+      "timbre": "bois",
+      "notes": [
+        "D5"
+      ],
+      "onsetsMs": [
+        0
+      ],
+      "durationMs": 90,
+      "peakDBFS": -20,
+      "priority": "P0"
+    },
+    "join": {
+      "event": "join",
+      "label_fr": "Entrer en séance",
+      "timbre": "bois",
+      "notes": [
+        "C5",
+        "G5"
+      ],
+      "onsetsMs": [
+        0,
+        112
+      ],
+      "durationMs": 395,
+      "peakDBFS": -16,
+      "priority": "P0"
+    },
+    "listen": {
+      "event": "listen",
+      "label_fr": "Avant la consigne",
+      "timbre": "bois",
+      "notes": [
+        "E5",
+        "A5"
+      ],
+      "onsetsMs": [
+        0,
+        123
+      ],
+      "durationMs": 410,
+      "peakDBFS": -20,
+      "priority": "P0"
+    },
+    "tileAppear1": {
+      "event": "tileAppear",
+      "label_fr": "Tuile 1",
+      "timbre": "bois",
+      "notes": [
+        "C5"
+      ],
+      "onsetsMs": [
+        0
+      ],
+      "durationMs": 79,
+      "peakDBFS": -22,
+      "priority": "P0"
+    },
+    "tileAppear2": {
+      "event": "tileAppear",
+      "label_fr": "Tuile 2",
+      "timbre": "bois",
+      "notes": [
+        "D5"
+      ],
+      "onsetsMs": [
+        0
+      ],
+      "durationMs": 79,
+      "peakDBFS": -22,
+      "priority": "P0"
+    },
+    "tileAppear3": {
+      "event": "tileAppear",
+      "label_fr": "Tuile 3",
+      "timbre": "bois",
+      "notes": [
+        "E5"
+      ],
+      "onsetsMs": [
+        0
+      ],
+      "durationMs": 79,
+      "peakDBFS": -22,
+      "priority": "P0"
+    },
+    "tileAppear4": {
+      "event": "tileAppear",
+      "label_fr": "Tuile 4",
+      "timbre": "bois",
+      "notes": [
+        "G5"
+      ],
+      "onsetsMs": [
+        0
+      ],
+      "durationMs": 79,
+      "peakDBFS": -22,
+      "priority": "P0"
+    },
+    "mistClear": {
+      "event": "mistClear",
+      "label_fr": "Brume levée",
+      "timbre": "souffle",
+      "notes": [],
+      "onsetsMs": [],
+      "durationMs": 485,
+      "peakDBFS": -24,
+      "priority": "P0"
+    },
+    "domainDone": {
+      "event": "domainDone",
+      "label_fr": "Domaine terminé",
+      "timbre": "verre",
+      "notes": [
+        "C5",
+        "E5",
+        "G5",
+        "A5",
+        "C6"
+      ],
+      "onsetsMs": [
+        0,
+        90,
+        182,
+        285,
+        416
+      ],
+      "durationMs": 890,
+      "peakDBFS": -15,
+      "priority": "P1"
+    },
+    "territoryDone": {
+      "event": "territoryDone",
+      "label_fr": "Territoire terminé",
+      "timbre": "verre",
+      "notes": [
+        "C5",
+        "G5",
+        "A5",
+        "C6",
+        "E6",
+        "D6",
+        "C6"
+      ],
+      "onsetsMs": [
+        0,
+        103,
+        210,
+        315,
+        470,
+        621,
+        782
+      ],
+      "durationMs": 1450,
+      "peakDBFS": -14,
+      "priority": "P1"
+    },
+    "expedition": {
+      "event": "expedition",
+      "label_fr": "Étape collective",
+      "timbre": "verre",
+      "notes": [
+        "G4",
+        "C5",
+        "E5",
+        "G5",
+        "C6"
+      ],
+      "onsetsMs": [
+        0,
+        100,
+        226,
+        344,
+        490
+      ],
+      "durationMs": 930,
+      "peakDBFS": -15,
+      "priority": "P1"
+    },
+    "welcomeBack": {
+      "event": "welcomeBack",
+      "label_fr": "Retour",
+      "timbre": "bois",
+      "notes": [
+        "E5",
+        "G5",
+        "D5",
+        "E5"
+      ],
+      "onsetsMs": [
+        0,
+        138,
+        284,
+        416
+      ],
+      "durationMs": 798,
+      "peakDBFS": -18,
+      "priority": "P1"
+    },
+    "offline": {
+      "event": "offline",
+      "label_fr": "Hors ligne",
+      "timbre": "bois",
+      "notes": [
+        "G4",
+        "E4"
+      ],
+      "onsetsMs": [
+        0,
+        125
+      ],
+      "durationMs": 395,
+      "peakDBFS": -23,
+      "priority": "P1"
+    },
+    "notify": {
+      "event": "notify",
+      "label_fr": "Notification",
+      "timbre": "bois",
+      "notes": [
+        "A4"
+      ],
+      "onsetsMs": [
+        0
+      ],
+      "durationMs": 306,
+      "peakDBFS": -23,
+      "priority": "P1"
+    },
+    "copied": {
+      "event": "copied",
+      "label_fr": "Lien copié",
+      "timbre": "bois",
+      "notes": [
+        "C5"
+      ],
+      "onsetsMs": [
+        0
+      ],
+      "durationMs": 79,
+      "peakDBFS": -20,
+      "priority": "P2"
+    },
+    "sent": {
+      "event": "sent",
+      "label_fr": "Message envoyé",
+      "timbre": "bois",
+      "notes": [
+        "D5",
+        "G5"
+      ],
+      "onsetsMs": [
+        0,
+        82
+      ],
+      "durationMs": 288,
+      "peakDBFS": -19,
+      "priority": "P2"
+    },
+    "logo": {
+      "event": "logo",
+      "label_fr": "Signature Atlas",
+      "timbre": "verre",
+      "notes": [
+        "C5",
+        "E5",
+        "G5",
+        "C6"
+      ],
+      "onsetsMs": [
+        0,
+        151,
+        304,
+        583
+      ],
+      "durationMs": 1500,
+      "peakDBFS": -15,
+      "priority": "P2"
+    }
+  }
+}

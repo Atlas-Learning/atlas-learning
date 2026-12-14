@@ -2131,6 +2131,9 @@ export const DICT = {
   "curricula.alignment.BROADER": { en: "Broader — one skill within it", ar: "أوسع — مهارة ضمنه" },
   "curricula.alignment.PREREQ": { en: "Prerequisite — needed before it", ar: "متطلَّب سابق — لازم قبله" },
   "curricula.alignment.ENRICH": { en: "Enrichment — beyond it", ar: "إغناء — يتجاوزه" },
+  // Design system : son de l'univers élève (commande muet toujours visible)
+  "sound.mute": { en: "Turn sound off", ar: "أوقف الصوت" },
+  "sound.unmute": { en: "Turn sound on", ar: "شغّل الصوت" },
   // Design system : page de référence interne /design-system (docs/refonte/15-design-system.md)
   "ds.title": { en: "Atlas design system", ar: "نظام تصميم أطلس" },
   "ds.subtitle": {
@@ -2177,6 +2180,12 @@ export const DICT = {
     en: "Images come from the kit, in light and night, already mirrored for Arabic.",
     ar: "الصور من الحقيبة، بنسختين فاتحة وليلية، ومعكوسة مسبقًا للعربية.",
   },
+  "ds.motion": { en: "Motion and sound", ar: "الحركة والصوت" },
+  "ds.motion.note": {
+    en: "Sound plays on student screens only, with a mute button always visible. Animations play once and stop with reduced motion.",
+    ar: "يعمل الصوت في شاشات الطالب فقط، مع زر كتم ظاهر دائمًا. تُعرض الحركات مرة واحدة وتتوقف عند تقليل الحركة.",
+  },
+  "ds.motion.replay": { en: "Replay", ar: "أعد العرض" },
   "ds.theme.night": { en: "Night", ar: "ليلي" },
   "ds.theme.light": { en: "Light", ar: "فاتح" },
   // Page IT : framework choisi mais non publié

@@ -61,7 +61,7 @@ BUTTON_STYLES.ghost = BUTTON_STYLES.text;
 
 export function buttonClass(variant: Variant = "primary", className?: string) {
   return cx(
-    "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm",
+    "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm",
     "transition-colors disabled:cursor-not-allowed",
     BUTTON_STYLES[variant],
     className,
@@ -114,10 +114,22 @@ export function Loading({ label }: { label: string }) {
   );
 }
 
-export function EmptyState({ title, body, icon }: { title: string; body: string; icon?: ReactNode }) {
+/** Illustrations d'états vides et d'incidents du kit (lot C4), claires, retournées pour l'arabe. */
+export type KitArt =
+  | "denied" | "error" | "expired" | "maintenance" | "noCheckIn" | "noExercise" | "noLesson" | "noMessage"
+  | "noResults" | "noStudents" | "notFound" | "offline" | "planPending" | "syncing" | "upToDate";
+
+/** Image décorative : le titre et le texte portent le message (`alt` vide). */
+export function KitArtImage({ art, className }: { art: KitArt; className?: string }) {
+  const { dir } = useLang();
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={`/kit/V02/C4/light/${dir}/${art}.svg`} alt="" className={cx("h-32 w-auto", className)} />;
+}
+
+export function EmptyState({ title, body, icon, art }: { title: string; body: string; icon?: ReactNode; art?: KitArt }) {
   return (
     <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-sand-300 bg-sand-25 px-6 py-14 text-center">
-      <div className="text-brand-300">{icon ?? <DotsIcon />}</div>
+      {art ? <KitArtImage art={art} /> : <div className="text-brand-300">{icon ?? <DotsIcon />}</div>}
       <h3 className="text-base font-semibold text-sand-700">{title}</h3>
       <p className="max-w-sm text-sm text-sand-500">{body}</p>
     </div>
@@ -138,6 +150,7 @@ function ErrorPanelBody({ detail }: { detail: string }) {
   const { t } = useLang();
   return (
     <>
+      <KitArtImage art="error" className="mx-auto mb-4" />
       <h2 className="text-lg font-semibold text-sand-800">{t("error.title")}</h2>
       <p className="mt-2 text-[15px] text-sand-600">{detail}</p>
       <Link href="/" className={cx(buttonClass("secondary"), "mt-5")}>{t("error.home")}</Link>
@@ -188,7 +201,7 @@ const PILL_STATE: Record<MasteryState, string> = {
   unmeasured: "bg-sand-100 text-sand-800",
 };
 
-/** Pastille d'état de maîtrise. `estimated` : contour + hachure dans la couleur de l'état. */
+/** Pastille d'état de maîtrise. `estimated` : même teinte, avec la hachure dans la couleur de l'état. */
 export function MasteryPill({
   state,
   estimated,
@@ -204,7 +217,8 @@ export function MasteryPill({
     return (
       <span
         className={cx(
-          "inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-sm font-semibold text-sand-800 ring-1 ring-sand-200",
+          "inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-semibold",
+          PILL_STATE[state],
           className,
         )}
       >
@@ -348,14 +362,14 @@ export function Toggle({
         disabled={disabled}
         onClick={() => onChange(!checked)}
         className={cx(
-          "relative h-7 w-12 shrink-0 rounded-full transition-colors",
+          "relative h-6 w-11 shrink-0 rounded-full transition-colors",
           checked ? "bg-brand-600" : "bg-sand-400",
         )}
       >
         <span
           className={cx(
-            "absolute top-1 h-5 w-5 rounded-full bg-white transition-all",
-            checked ? "start-6" : "start-1",
+            "absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all",
+            checked ? "start-[22px]" : "start-0.5",
           )}
         />
       </button>

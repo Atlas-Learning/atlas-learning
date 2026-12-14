@@ -78,7 +78,7 @@ function ClassView({ classroomId }: { classroomId: string }) {
         ) : undefined}
       />
       {!hasData ? (
-        <EmptyState title={t("empty.class.title")} body={t("empty.class.body")} />
+        <EmptyState art="noCheckIn" title={t("empty.class.title")} body={t("empty.class.body")} />
       ) : (
         <>
           <Tabs<Tab>

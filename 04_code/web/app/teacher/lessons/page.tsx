@@ -60,7 +60,7 @@ function Library() {
         </div>
       )}
       {items.length === 0 ? (
-        <EmptyState title={t("library.title")} body={t("library.empty")} />
+        <EmptyState art="noExercise" title={t("library.title")} body={t("library.empty")} />
       ) : (
         <ul className="rounded-2xl bg-white px-6 ring-1 ring-sand-200">
           {items.map((it) => <SchoolItemRow key={it.id} it={it} onRemoved={load} onChanged={load} />)}

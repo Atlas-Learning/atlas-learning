@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { SoundControl } from "@/components/ds/SoundControl";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useLang } from "@/components/LanguageProvider";
@@ -285,6 +286,8 @@ function TopBar({ me }: { me: Me }) {
           {items.map((it) => <NavLink key={it.href} item={it} active={it.href === active} />)}
         </nav>
         <div className="ms-auto flex items-center gap-3 sm:gap-4">
+          {/* Design system : le son n'existe que côté élève, avec sa commande muet toujours visible. */}
+          {isStudent && <SoundControl />}
           <LangSwitch />
           {/* H33 (retours test 2026-12) : un seul menu compte pour tout le monde (élève et parent compris) */}
           <AccountMenu me={me} confirmSignOut={isStudent && pathname.startsWith("/student")} />

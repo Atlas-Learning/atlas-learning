@@ -70,7 +70,7 @@ function DepartmentView({ schoolId }: { schoolId: string }) {
       {grades.length === 0 || grade == null ? (
         <>
           <Header title={t("department.title")} school={school?.name} subtitle={t("department.subtitle")} />
-          <EmptyState title={t("department.title")} body={t("department.noscope")} />
+          <EmptyState art="denied" title={t("department.title")} body={t("department.noscope")} />
         </>
       ) : (
         <Review schoolId={schoolId} schoolName={school?.name} grade={grade} month={month} grades={grades} onGo={go} />

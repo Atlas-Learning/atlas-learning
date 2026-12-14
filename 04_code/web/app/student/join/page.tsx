@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { sound } from "@/lib/sound";
 import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { BackLink } from "@/components/BackLink";
@@ -67,6 +68,7 @@ function JoinView() {
     setError(null);
     try {
       const r = await api.joinCheckin(code, lang);
+      sound.play("join");
       router.push(`/student?session=${r.session_id}`);
     } catch (e) {
       if (e instanceof ApiError && e.status === 404) setError(t("join.error.code"));

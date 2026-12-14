@@ -1,10 +1,12 @@
 "use client";
 
+import { useEffect } from "react";
 import { useLang } from "@/components/LanguageProvider";
 import { MathText } from "@/components/MathText";
 import { Figure } from "@/components/Figure";
 import { cx } from "@/components/ui";
 import { fill } from "@/lib/i18n";
+import { sound } from "@/lib/sound";
 import type { ItemFigure } from "@/lib/types";
 
 /** Mise en page commune d'une question (session et question de sortie) : points de progression,
@@ -69,7 +71,7 @@ export function QuestionLayout({
                 role="radio"
                 aria-checked={active}
                 disabled={saved}
-                onClick={() => onSelect(opt)}
+                onClick={() => { sound.play("select"); onSelect(opt); }}
                 className={cx(
                   "num flex min-h-[5.5rem] items-center justify-center gap-3 rounded-2xl border-2 px-5 py-5 text-2xl font-semibold transition-colors",
                   active ? "border-brand-600 bg-brand-50 text-sand-800" : "border-sand-300 bg-white",
@@ -117,6 +119,8 @@ function CheckDot() {
 
 export function SavedNote() {
   const { t } = useLang();
+  // En mesure, seul ce son confirme l'envoi : jamais de « juste / faux » (kit V02). Muet hors écran élève.
+  useEffect(() => { sound.play("submit"); }, []);
   return (
     <p className="flex items-center gap-3 text-lg font-semibold text-sand-800" role="status">
       <span className="grid h-8 w-8 place-items-center rounded-full bg-teal-50 text-teal-700" aria-hidden>

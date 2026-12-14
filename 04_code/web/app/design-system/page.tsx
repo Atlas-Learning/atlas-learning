@@ -6,6 +6,9 @@ import { Button, Card, Legend, MasteryPill, PageHeader, StatusPill, Tabs, Toggle
 import { HexTile } from "@/components/ds/HexTile";
 import { ICON_NAMES, Icon } from "@/components/ds/Icon";
 import { FAMILY_CLASS, SUBJECT_STYLE, kitAsset, type SubjectFamily } from "@/components/ds/subjects";
+import { KitLottie } from "@/components/ds/KitLottie";
+import { SoundControl } from "@/components/ds/SoundControl";
+import { sound, type Cue } from "@/lib/sound";
 import type { DictKey } from "@/lib/i18n";
 
 // Page de référence interne du design system (aucune donnée, aucun appel d'API) :
@@ -39,6 +42,7 @@ const TYPE: { cls: string; name: string }[] = [
 ];
 
 const GUIDE = ["hello", "listen", "think", "encourage", "celebrate"];
+const CUES: Cue[] = ["select", "submit", "join", "unlock", "done", "goal", "hello", "welcomeBack", "tileAppear", "mistClear", "back", "copied"];
 const EMPTY = ["noStudents", "noResults", "upToDate", "offline"];
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -55,6 +59,7 @@ export default function DesignSystemPage() {
   const [tab, setTab] = useState<"one" | "two" | "three">("one");
   const [on, setOn] = useState(true);
   const [theme, setTheme] = useState<"light" | "night">("light");
+  const [run, setRun] = useState(0);
   const img = (path: string) => kitAsset(path, { theme, dir });
 
   return (
@@ -193,6 +198,34 @@ export default function DesignSystemPage() {
             ))}
           </div>
         </div>
+      </Section>
+
+      <Section title={t("ds.motion")}>
+        <Card className="space-y-6 px-6 py-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="max-w-2xl text-small text-ink-muted">{t("ds.motion.note")}</p>
+            <SoundControl />
+          </div>
+          <div className="flex flex-wrap items-center gap-6">
+            <KitLottie key={`u${run}`} src="/kit/V02/B3/light/unlock.json" size={128}
+              fallback={<HexTile state="mastered" size={96} label={t("ds.tile.unlocked")} />} />
+            <KitLottie key={`g${run}`} src="/kit/V02/A6/light/middle/celebrate.json" size={128} mirror={dir === "rtl"}
+              fallback={<img src={kitAsset("V01/svg/guide/light/{dir}/middle/celebrate.svg", { dir })} alt="" width={120} height={120} />} />
+            <KitLottie src="/kit/V02/A6/light/middle/idle.json" size={128} loop mirror={dir === "rtl"}
+              fallback={<img src={kitAsset("V01/svg/guide/light/{dir}/middle/neutral.svg", { dir })} alt="" width={120} height={120} />} />
+            <Button variant="secondary" onClick={() => { setRun(run + 1); sound.play("unlock"); }}>
+              <Icon name="replay" size={18} />{t("ds.motion.replay")}
+            </Button>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {CUES.map((c) => (
+              <button key={c} type="button" onClick={() => sound.play(c)}
+                className="min-h-[44px] rounded-lg bg-surface px-3 font-mono text-small text-action ring-1 ring-inset ring-line hover:bg-action-tint" data-ltr>
+                {c}
+              </button>
+            ))}
+          </div>
+        </Card>
       </Section>
 
       <Section title={`${t("ds.icons")} · ${ICON_NAMES.length}`}>

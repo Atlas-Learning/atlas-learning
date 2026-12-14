@@ -269,3 +269,17 @@ Détail et suites : `14-retours-test-2.md`. Reste à faire par un humain :
 - [ ] Télécharger le « evidence pack » et vérifier son contenu.
 - [ ] Rapprocher l'ajout / le retrait d'un rôle sur la fiche personne de la console `[À CLARIFIER]` (T44).
 - [ ] Glossaire du linguiste pour les autres matières (T49).
+
+## Design system : son, mouvement, images (2026-12-14)
+
+Détail : `15-design-system.md`. Vérifié en navigateur sans tête ; reste à faire par un humain :
+
+- [ ] Écouter les sons sur les tablettes du pilote, en classe et au casque : `select`, `submit`, `join`, `unlock`, `done`. Juger s'ils doivent passer au niveau atténué (`quiet`) en classe entière.
+- [ ] Finir une séance élève qui débloque une compétence : la tuile s'anime une fois, un seul son (`unlock`). Finir une séance sans déblocage : coche, son `done`.
+- [ ] Bouton muet de la barre élève : coupe tout, reste coupé après rechargement. Aucun son côté enseignant ni sur le check-in projeté.
+- [ ] Vibration sur une tablette Android ; rien sur iPhone (attendu).
+- [ ] « Mouvement réduit » activé dans le système : pas d'animation, la tuile fixe s'affiche.
+- [ ] Illustrations des états vides, de la page d'erreur et de la 404 : relire en arabe (images retournées) et sur fond réel. Associations à juger : semaine sans plan (`planPending`), classe sans donnée (`noCheckIn`), département sans niveau attribué (`denied`), groupe sans école (`noResults`).
+- [ ] Favicon et icône sur l'écran d'accueil (iOS, Android).
+- [ ] Linguiste : libellés arabes `ds.*` et `sound.*`.
+- [ ] Captures du site vitrine refaites (bouton muet côté élève, pictogrammes de matière côté parent) : relire les huit images en EN et en AR.

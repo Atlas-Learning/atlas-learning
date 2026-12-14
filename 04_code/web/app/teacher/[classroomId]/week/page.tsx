@@ -128,7 +128,7 @@ function WeekView({ classroomId }: { classroomId: string }) {
       )}
 
       {noMeasure ? null : !plan ? (
-        <EmptyState title={t("week.empty.title")} body={t("week.empty.body")} />
+        <EmptyState art="planPending" title={t("week.empty.title")} body={t("week.empty.body")} />
       ) : (
         <>
           <ol className="overflow-hidden rounded-2xl bg-white ring-1 ring-sand-200">

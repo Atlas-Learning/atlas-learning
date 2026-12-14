@@ -64,6 +64,8 @@ async function inspect(page, row, label, errors, { allowHttp = [] } = {}) {
     for (const el of document.querySelectorAll("body *")) {
       const st = getComputedStyle(el);
       if (st.display === "none" || st.visibility === "hidden" || !el.getClientRects().length) continue;
+      // le rouge reste permis pour une erreur du système (message role="alert"), décision du 2026-12-14
+      if (el.closest('[role="alert"]')) continue;
       for (const prop of ["color", "backgroundColor", "borderTopColor"]) {
         if (prop === "borderTopColor" && parseFloat(st.borderTopWidth) === 0) continue;
         if (prop === "color" && !(el.textContent || "").trim()) continue;

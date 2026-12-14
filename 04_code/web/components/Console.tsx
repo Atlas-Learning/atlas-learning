@@ -125,7 +125,7 @@ export function MembershipList({ rows, show, onChanged }: { rows: ConsoleMembers
               <StatusPill tone="navy">{roleLabel(t, m.role)}{m.grades.length > 0 ? ` · ${t("usage.grade")} ${m.grades.join(", ")}` : ""}</StatusPill>
               {m.revocable && (
                 <button type="button" disabled={busy !== null} onClick={() => revoke(m)}
-                  className="inline-flex min-h-[44px] items-center px-2 text-[15px] font-semibold text-danger hover:underline disabled:text-ink-muted">
+                  className="inline-flex min-h-[44px] items-center px-2 text-[15px] font-semibold text-ink hover:underline disabled:text-ink-muted">
                   {t("console.revoke")}
                 </button>
               )}

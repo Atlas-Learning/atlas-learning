@@ -109,7 +109,9 @@ html[lang="ar"] {
   }
   .btn-primary { background: var(--action); box-shadow: 0 5px 0 var(--action-depth); }
   .btn-primary:hover { background: var(--action-hover); }
-  .btn-danger { background: var(--danger); box-shadow: 0 5px 0 var(--danger-depth); }
+  /* Décision du 2026-12-14 : une suppression est en gris foncé ; le rouge (danger) reste aux erreurs du système. */
+  .btn-danger { background: var(--sand-700); box-shadow: 0 5px 0 var(--sand-900); }
+  .btn-danger:hover { background: var(--sand-800); }
   .btn-secondary {
     min-height: 48px;
     padding: 0 20px;
@@ -131,7 +133,7 @@ html[lang="ar"] {
     color: var(--action);
   }
   .btn-text:hover { text-decoration: underline; }
-  .btn-text-danger { color: var(--danger); }
+  .btn-text-danger { color: var(--ink); }
   .btn-sm { min-height: 44px; padding: 0 16px; font-size: 15px; }
   .btn:disabled, .btn[aria-disabled="true"] {
     background: var(--unmeasured);

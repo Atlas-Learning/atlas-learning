@@ -590,7 +590,7 @@ function FullLoading() {
 function CenterMessage({ children }: { children: React.ReactNode }) {
   return (
     <div className="grid min-h-screen place-items-center bg-sand-50 px-4">
-      <div className="rounded-2xl bg-white px-6 py-5 text-sm text-danger shadow-card">{children}</div>
+      <div role="alert" className="rounded-2xl bg-white px-6 py-5 text-sm text-danger shadow-card">{children}</div>
     </div>
   );
 }

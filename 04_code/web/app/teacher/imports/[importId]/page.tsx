@@ -245,7 +245,7 @@ function Review() {
                 {(["organization", "department", "private"] as const).map((v) => <option key={v} value={v}>{t(`builder.share.${v}` as DictKey)}</option>)}
               </Select>
             </Field>
-            <Button variant="text" className="text-danger" onClick={discard}>{t("import.discard")}</Button>
+            <Button variant="danger-text" onClick={discard}>{t("import.discard")}</Button>
           </div>
           <StickyBar note={ready === 0 ? t("import.publish.none") : fill(t("tt.import.kept"), { a: ready, n: exercises.length })}>
             <Button variant="secondary" className="max-sm:!min-h-[44px] max-sm:!px-3.5 max-sm:!text-[15px]" disabled={busy || Object.keys(dirty).length === 0}

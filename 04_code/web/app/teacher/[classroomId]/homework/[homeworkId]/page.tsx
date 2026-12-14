@@ -74,7 +74,7 @@ function Detail({ classroomId, homeworkId }: { classroomId: string; homeworkId: 
             <Button variant="secondary" disabled={busy} onClick={() => { setDue(hw.due_on); setNote(hw.note ?? ""); setEditing((e) => !e); }}>
               {t("hw.edit")}
             </Button>
-            <Button variant="text" className="text-danger" onClick={cancel}>{t("hw.cancel")}</Button>
+            <Button variant="danger-text" onClick={cancel}>{t("hw.cancel")}</Button>
           </HeaderActions>
         ) : undefined}
       />

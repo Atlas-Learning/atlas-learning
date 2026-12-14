@@ -41,7 +41,7 @@ export function SectionTitle({ title, subtitle }: { title: string; subtitle?: st
  * - primary : navy plein, UN seul par écran ;
  * - secondary : blanc, contour et tranche navy clair, pour l'action d'à côté ;
  * - text : lien navy, pour les actions rares (dans un menu si possible) ;
- * - danger : réservé aux actions irréversibles (effacer, supprimer), jamais pour une lacune ;
+ * - danger : action irréversible (effacer, supprimer), en gris foncé (décision du 2026-12-14) ;
  *   danger-text : la même action dans une ligne, en lien, avant son dialogue de confirmation ;
  * - désactivé : gris, jamais bleu pâle.
  * `size="sm"` : 44 px, pour une action dans une ligne de tableau ou de liste.

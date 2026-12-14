@@ -203,7 +203,7 @@ export function MoreMenu({ label, items, className }: { label: string; items: Me
         <div role="menu" className="absolute end-0 top-12 z-20 w-60 rounded-[20px] border border-line bg-surface p-2 shadow-[0_12px_32px_rgba(14,29,56,0.14)]">
           {items.map((it, i) => {
             const cls = cx("flex min-h-[44px] w-full items-center gap-3 rounded-[12px] px-3 py-2 text-start text-[15px] font-medium",
-              it.disabled ? "cursor-not-allowed text-ink-muted" : it.danger ? "text-danger hover:bg-ground" : "text-ink hover:bg-ground");
+              it.disabled ? "cursor-not-allowed text-ink-muted" : it.danger ? "text-ink hover:bg-ground" : "text-ink hover:bg-ground");
             const body = (
               <>
                 {it.icon && <Icon name={it.icon} size={18} />}

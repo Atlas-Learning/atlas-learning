@@ -37,6 +37,7 @@ Une couleur, un sens. Dans un nouvel écran, utiliser les noms sémantiques plut
 | Estimé : hachure posée sur la couleur de l'état | `hatch-sand`, `hatch-teal`, `hatch-amber` | `hatch` |
 | Fond de page, surface, texte, détail, trait | `bg-ground`, `bg-surface`, `text-ink`, `text-ink-muted`, `border-line` | |
 | Erreur du système uniquement, jamais une lacune | `text-danger` | `danger` |
+| Action irréversible (supprimer, annuler, effacer) : gris foncé, pas de rouge (décision du 2026-12-14) | `Button variant="danger"` / `"danger-text"` | `sand-700` / `ink` |
 
 Univers élève : cinq familles de matières, chacune avec un pastel (`-tint`, fond) et un ton profond (`-deep`, texte et pictogramme). Ces couleurs disent la matière, jamais un état.
 

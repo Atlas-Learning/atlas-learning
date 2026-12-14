@@ -222,7 +222,7 @@ function StudentData() {
                 {t("it2.student.export")}
               </Button>
               {/* H20 : action destructive, séparée d'« Export » et marquée comme telle (lien rouge, puis dialogue danger) */}
-              <Button variant="text" className="!text-danger" onClick={() => erase(r)}>{t("it2.student.erase")}</Button>
+              <Button variant="danger-text" onClick={() => erase(r)}>{t("it2.student.erase")}</Button>
             </li>
           ))}
         </ul>

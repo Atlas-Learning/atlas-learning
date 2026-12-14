@@ -60,7 +60,7 @@ function Detail() {
             <Button variant="secondary" onClick={async () => { if (await confirm({ body: t("seq.close.confirm"), confirmLabel: t("seq.close") })) { await api.sequenceClose(sequenceId); load(); } }}>
               {t("seq.close")}
             </Button>
-            <Button variant="text" className="text-danger"
+            <Button variant="danger-text"
               onClick={async () => { if (await confirm({ body: t("seq.cancel.confirm"), confirmLabel: t("seq.cancel"), danger: true })) { await api.sequenceCancel(sequenceId); router.push(back); } }}>
               {t("seq.cancel")}
             </Button>

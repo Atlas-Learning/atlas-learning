@@ -399,3 +399,13 @@ Détail et suites : `19-retours-test-5.md`. Reste à faire par une personne :
 - Relecture de l'arabe : clés `pass.*`, `rcpt.*`, `cr.out.pass*`, et l'e-mail de reçu.
 - Liste des actions sur les plateformes : `20-a-faire-hors-code.md`.
 
+## Compte et limites (phase K, K8, 2026-12-14)
+
+- **Suppression sur Postgres** : supprimer un compte qui a servi (élèves, check-ins, exercices, achat) sur une copie de la base de production ; vérifier qu'il ne reste rien, sauf le reçu.
+- **Relier Google puis Microsoft** avec de vrais comptes ; vérifier le refus quand l'adresse diffère.
+- **Export** : l'ouvrir avec un enseignant ; est-il lisible, manque-t-il quelque chose qu'il attend ?
+- **Console** : traiter une demande « Atlas pour mon école » de bout en bout, jusqu'à la réponse par e-mail.
+- **Invitation** : arrivée en boîte réelle, hors courrier indésirable ; ton du message à valider.
+- **Juridique** : formulation de la suppression (« without refund », reçus gardés) et du message d'invitation à un tiers.
+- Relecture de l'arabe : clés `acct.*`, `sch.*`, `lim.*`, `cards.year.*`, et l'e-mail d'invitation.
+

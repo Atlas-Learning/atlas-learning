@@ -9,6 +9,7 @@ import { useLang } from "@/components/LanguageProvider";
 import { Button, EmptyState, Loading, PageHeader, StatusPill, buttonClass, cx, type StatusTone } from "@/components/ui";
 import { ActionMenu, ActionMenuItem, Dialog, INPUT, Inline, LINK, TD, TH } from "@/components/atlas/kit";
 import { LoginCard } from "@/components/cards/LoginCard";
+import { ConfirmDelete } from "@/components/individual/ConfirmDelete";
 import { api, ApiError, reasonOf } from "@/lib/api";
 import { fill } from "@/lib/i18n";
 import type { CardRoster, CardState, CardStudent, StudentCardData } from "@/lib/types";
@@ -37,6 +38,7 @@ function Students() {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
   const [dialogError, setDialogError] = useState<string | null>(null);
+  const [clearing, setClearing] = useState(false);
 
   const load = useCallback(() => api.myStudents().then(setRoster), []);
   useEffect(() => {
@@ -138,6 +140,26 @@ function Students() {
         </section>
       )}
       <p className="text-sm text-ink-muted">{t("cards.new.note")}</p>
+      {roster.count > 0 && (
+        <section className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-3xl border border-line bg-surface px-5 py-4">
+          <div className="min-w-[240px] flex-1">
+            <h2 className="font-display text-lg font-bold text-ink">{t("cards.year.title")}</h2>
+            <p className="text-ink-muted">{t("cards.year.body")}</p>
+          </div>
+          <Button variant="danger" onClick={() => { setClearing(true); setDialogError(null); }}>{t("cards.year.cta")}</Button>
+        </section>
+      )}
+      {clearing && (
+        <ConfirmDelete title={t("cards.year.confirm")} lead={t("cards.year.lead")} cta={t("cards.year.cta")} busy={busy} error={dialogError}
+          points={[fill(t("cards.year.p1"), { n: roster.count }), t("cards.year.p2")]} note={t("cards.year.kept")}
+          onCancel={() => setClearing(false)}
+          onConfirm={async (word) => {
+            setBusy(true); setDialogError(null);
+            try { const r = await api.clearStudents(word); await load(); setClearing(false); setNote({ tone: "ok", text: fill(t("cards.year.done"), { n: r.removed }) }); }
+            catch { setDialogError(t("cards.err")); }
+            setBusy(false);
+          }} />
+      )}
 
       {shown && (
         <Dialog title={fill(t("cards.show.title"), { name: iso(shown.name) })} onClose={() => setShown(null)}

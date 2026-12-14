@@ -4,10 +4,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLang } from "@/components/LanguageProvider";
 import { BackLink } from "@/components/BackLink";
-import { Button, Loading, cx } from "@/components/ui";
+import Link from "next/link";
+import { Button, Loading, buttonClass, cx } from "@/components/ui";
 import { Icon } from "@/components/ds/Icon";
 import { ParentFrame } from "@/components/access/AuthFrame";
-import { INPUT, Inline, Notice, TEXTAREA } from "@/components/atlas/kit";
+import { INPUT, Inline, TEXTAREA } from "@/components/atlas/kit";
 import { api, ApiError, getToken, reasonOf } from "@/lib/api";
 import { fill } from "@/lib/i18n";
 import { buildRoster, splitRoster } from "@/lib/roster";
@@ -148,7 +149,18 @@ export default function AddStudentsPage() {
         {built.skipped.length > 0 && <p className="text-sm text-ink">{fill(t("cards.add.skipped"), { names: iso(built.skipped.slice(0, 5).join(", ")) })}</p>}
       </section>
 
-      {over && <Notice>{fill(t("cards.add.err.cap"), { n: roster.cap })}</Notice>}
+      {over && (
+        <section role="alert" className="flex flex-col gap-3 rounded-3xl border border-line bg-surface p-5">
+          <h2 className="text-balance font-display text-lg font-bold text-ink">{fill(t("lim.title"), { n: roster.cap })}</h2>
+          <p className="text-ink">{fill(t("lim.body"), { n: roster.cap })}</p>
+          <dl className="rounded-2xl bg-ground px-4 py-2 text-ink">
+            <div className="flex justify-between gap-4 py-1"><dt>{t("lim.students")}</dt><dd className="num font-semibold">{fill(t("cards.count"), { n: total, cap: roster.cap })}</dd></div>
+            <div className="flex justify-between gap-4 py-1"><dt>{t("lim.groups")}</dt><dd className="num font-semibold">{fill(t("cards.count"), { n: 1, cap: 1 })}</dd></div>
+          </dl>
+          <p className="text-ink-muted">{t("lim.school")}</p>
+          <Link href="/account/school" className={buttonClass("secondary", "w-full")}>{t("lim.cta")}</Link>
+        </section>
+      )}
       {error && <Inline tone="error">{error}</Inline>}
       <Button disabled={busy || n === 0 || over || !group.trim()} onClick={submit} className="w-full !min-h-[56px]">
         {n === 0 ? t("cards.add.submit.none") : fill(t("cards.add.submit"), { n })}

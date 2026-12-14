@@ -51,6 +51,9 @@ Avec l'expert-comptable (Q43, Q60, Q61) :
 
 ## 5. Juridique
 
+- [ ] Invitation d'un collègue (K8) : Atlas écrit une fois à une adresse donnée par un tiers. Faire valider ce message et sa base légale.
+- [ ] Délai de réponse annoncé aux demandes « Atlas pour mon école » : à décider, puis à écrire sur l'écran.
+
 - [ ] Relecture par un avocat des CGU, CGV, notice de confidentialité et de leurs traductions (Q62).
 - [ ] Accord de traitement des données accepté à l'inscription : l'établissement est désigné responsable des données des élèves, mais ne signe rien (Q63).
 - [ ] Phrase d'attestation de l'enseignant et case « mise à disposition immédiate, pas de rétractation » de l'achat (CGV §6) : faire valider les deux formulations, en anglais et en arabe.

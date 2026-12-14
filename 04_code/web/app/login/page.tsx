@@ -28,6 +28,7 @@ export default function LoginPage() {
   const [providers, setProviders] = useState<string[] | null>(null);
   const [devLogin, setDevLogin] = useState(false);
   const [signupOpen, setSignupOpen] = useState(false);      // K2 : inscription libre ouverte ou non
+  const [deleted, setDeleted] = useState(false);
   const [error, setError] = useState<"sso" | "link" | null>(null);
   // K1 : trois refus ont leur phrase (e-mail non garanti, compte déjà lié, compte inconnu).
   const [ssoReason, setSsoReason] = useState<string | null>(null);
@@ -44,6 +45,7 @@ export default function LoginPage() {
     const qs = new URLSearchParams(window.location.search);
     if (qs.get("sso_error")) { setError("sso"); setSsoReason(qs.get("sso_error")); }
     if (qs.get("admin_error")) setError("link");
+    if (qs.get("deleted")) setDeleted(true);                   // K8 : retour après la suppression du compte
   }, []);
 
   return (
@@ -73,6 +75,7 @@ export default function LoginPage() {
           <h1 className="font-display text-[32px] font-bold leading-[38px]">{t("login.title")}</h1>
           {providers !== null && providers.length > 0 && <p className="text-ink-muted">{t(signupOpen ? "ind.login.sub" : "acc.login.sub")}</p>}
 
+          {deleted && <p role="status" className="rounded-2xl border border-line bg-surface px-4 py-3 text-ink">{t("acct.deleted")}</p>}
           {error && (
             <AuthNotice
               action={error === "link" ? <a href="/staff/login" className={QUIET_LINK}>{t("acc.login.newlink")}</a> : undefined}

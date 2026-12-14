@@ -281,3 +281,26 @@ def ai_pass_receipt_email(order: dict, link: str) -> Tuple[str, str, str]:
             f"Valid until {until}. Open the receipt: {link}\n"
             "One payment, no subscription. AI Pass credits are not refundable.")
     return subject, html, text
+
+
+def colleague_invite_email(link: str, from_name: str) -> Tuple[str, str, str]:
+    """(subject, html, text) — K8 : un enseignant invite un collègue à créer son compte gratuit.
+    Un seul message, sans relance ; l'adresse invitée n'est pas gardée par Atlas."""
+    who_en = f"{from_name} uses" if from_name else "A colleague uses"
+    who_ar = f"{from_name} يستخدم" if from_name else "زميل لك يستخدم"
+    subject = "A colleague invites you to Atlas / زميل يدعوك إلى أطلس"
+    html = _layout(
+        _block("A free class on Atlas",
+               f'<p style="margin:0">{who_en} Atlas Learning to see what each student has mastered, skill by skill, '
+               "and thought you might like it. One class of up to 100 students, every subject, free.</p>",
+               ("Create my free account", link),
+               "You received this once, because a colleague typed your address. Atlas does not keep it and will not write again."),
+        _block("صف مجاني على أطلس",
+               f'<p style="margin:0">{who_ar} أطلس للتعلّم لمعرفة ما أتقنه كل طالب، مهارةً بمهارة، '
+               "ورأى أنه قد يفيدك. صف واحد حتى 100 طالب، كل المواد، مجانًا.</p>",
+               ("أنشئ حسابي المجاني", link),
+               "وصلتك هذه الرسالة مرة واحدة، لأن زميلًا كتب عنوانك. أطلس لا يحتفظ به ولن يراسلك مجددًا.", rtl=True),
+    )
+    text = (f"{who_en} Atlas Learning and thought you might like it: one class of up to 100 students, every subject, "
+            f"free. Create your account: {link}\nYou received this once; Atlas does not keep your address.")
+    return subject, html, text

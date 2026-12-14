@@ -336,9 +336,18 @@ Cadre complet : `19-enseignant-individuel-ai-pass.md`. Maquettes : `maquettes/b2
 - Reste hors code : `20-a-faire-hors-code.md` (compte et clés Stripe, webhook, TVA, mentions du reçu).
 - Tests : `tests/test_ai_pass.py` (lot unique malgré trois confirmations, numéros de reçu qui se suivent, ordre de consommation, trois autres retours, accord et pays, signatures fausses, vieilles ou sur un corps modifié, appel à Stripe sans donnée de carte, qui achète, accès croisé), `tests/test_migrations.py::test_0060_ai_pass_order_reversible`, étape `K7` de `e2e/beta_pass.js`.
 
-**K8 · Compte et limites** (écrans E1, E2, E3)
+**K8 · Compte et limites** (écrans E1, E2, E3) — **Livré** (2026-12-14).
 - Objectif : moyens de connexion reliés, export, suppression du compte, limites de l'offre, demande « Atlas pour mon école », invitation d'un collègue.
-- Fait quand : la suppression efface le compte, la classe, les élèves et leurs cartes ; les reçus sont gardés.
+- Livré, serveur : `src/onboarding/account.py`, `src/api/routers/account.py` (`GET/PATCH /me/account`, `GET /me/export`, `POST /me/students/clear`, `POST /me/account/delete`, `POST /me/school-interest`, `POST /me/invite`), e-mail `colleague_invite_email`, nature `school` des demandes de support. Aucune migration.
+- Suppression du compte : mot `DELETE` exigé ; efface le compte, ses moyens de connexion et ses sessions, l'espace (classes, élèves et leurs comptes, cartes, réponses, plans, exercices, documents, conversations) et les crédits restants, sans remboursement. Les achats payés restent, détachés du compte (reçus). La trace d'audit ne garde ni e-mail ni identifiant. La même adresse peut se réinscrire.
+- Nouvelle année : « Remove all students » (mot `DELETE`) efface les élèves et leurs résultats ; les classes, les matières, les exercices et les crédits restent. Répond au « reste » de K4.
+- Export : compte, textes acceptés, groupe, élèves (mesuré et confiance à côté de chaque mesure), exercices, mouvements de crédits, achats. Aucun secret de carte.
+- Relier un moyen de connexion : « Link Google / Microsoft » passe par la connexion du fournisseur avec la même adresse (règle de liaison de K1) ; pas de second chemin.
+- Atlas pour mon école : la demande arrive dans les demandes de support de la console. Invitation d'un collègue : un e-mail avec le lien d'inscription, 5 par jour, l'adresse n'est pas gardée.
+- Écrans : `/account` (E1, lien « My account » dans le menu du compte), `/account/school` (E3), limite de l'offre dans « Add your students » (E2), « Start a new school year » dans « Students ».
+- Écarts avec les maquettes : E2 est un encart dans la page, pas une fenêtre ; « un second groupe » n'a pas d'écran, l'app n'offrant aucun moyen d'en créer un ; « We answer within two working days » retiré (délai non décidé) `[À CLARIFIER]` ; « Connected assistants » reste « Coming later » (phase J).
+- Reste : suppression automatique d'un compte après 24 mois d'inactivité et effacement automatique des élèves après le 15 août (Q59, Q63) : non codés.
+- Tests : `tests/test_account.py` (aperçu, export sans secret, nouvelle année, suppression complète avec reçu gardé et autre espace intact, demande pour l'école, invitation, accès fermé aux autres comptes), étape `K8` de `e2e/beta_pass.js`.
 
 **K9 · Crédits dans une école cliente** (écrans 64 à 72, à récupérer)
 - Objectif : cagnotte, part de 100 par enseignant, transferts, suivi par enseignant, AI Pass école par quantité, facture, journal d'audit.

@@ -2,7 +2,7 @@ import { translate, type DictKey } from "@/lib/i18n";
 // Client API minimal. Le token Bearer est stocké en localStorage (démo MVP).
 // Toutes les requêtes passent par /api/* (proxy Next → FastAPI), donc same-origin.
 
-import type { AIPassCatalog, AIPassOrder, CardRoster, CardSheet, CardStudent, CreditHistory, Credits, Plan, StudentCardData } from "@/lib/types";
+import type { AIPassCatalog, AIPassOrder, Account, CardRoster, CardSheet, CardStudent, CreditHistory, Credits, Plan, StudentCardData } from "@/lib/types";
 import type { AssistantThread, DocImport, DocImportCaps, DocImportExercise, MySequence, SequenceDetail, SequenceQuestion, SequenceSummary, StudentSequenceRecord } from "@/lib/types";
 import type {
   ArCoverage,
@@ -301,6 +301,16 @@ export const api = {
   openCheckins: () => request<{ checkins: { id: string; subject: string; kind: string }[] }>("/me/checkins/open"),
   enterCheckin: (id: string, locale: string) =>
     request<{ session_id: string; checkin_id: string }>(`/checkins/${id}/enter`, { method: "POST", body: JSON.stringify({ locale }) }),
+  // K8 : compte d'un enseignant individuel.
+  account: () => request<Account>("/me/account"),
+  accountLang: (lang: string) => request<Account>("/me/account", { method: "PATCH", body: JSON.stringify({ lang }) }),
+  accountExport: () => request<Record<string, unknown>>("/me/export"),
+  accountDelete: (confirm: string) =>
+    request<{ deleted: boolean; students: number; receipts_kept: number }>("/me/account/delete", { method: "POST", body: JSON.stringify({ confirm }) }),
+  clearStudents: (confirm: string) => request<{ removed: number }>("/me/students/clear", { method: "POST", body: JSON.stringify({ confirm }) }),
+  schoolInterest: (body: { school_name: string; role: string; email: string; note?: string }) =>
+    request<{ sent: boolean }>("/me/school-interest", { method: "POST", body: JSON.stringify(body) }),
+  inviteColleague: (email: string) => request<{ sent: boolean }>("/me/invite", { method: "POST", body: JSON.stringify({ email }) }),
   // K7 : AI Pass (achat hébergé chez le prestataire ; Atlas ne voit jamais de carte).
   aiPass: () => request<AIPassCatalog>("/me/ai-pass"),
   aiPassCheckout: (body: { product: string; country: string; waiver: boolean; lang: string }) =>
@@ -983,7 +993,7 @@ export interface BankDetail {
 }
 
 // Retours de test · lot E
-export type SupportKind = "add_class" | "seats" | "document" | "contact";
+export type SupportKind = "add_class" | "seats" | "document" | "contact" | "school";
 export interface SupportRequest {
   id: string; kind: SupportKind; message: string; status: "open" | "done"; created_at: string | null;
   created_by: string | null; resolved_at: string | null; resolution_note: string | null; school_id: string | null;

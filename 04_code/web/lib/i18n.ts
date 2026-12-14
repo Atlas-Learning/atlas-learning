@@ -1306,6 +1306,7 @@ const BASE = {
   "support.kind.seats": { en: "Change the licence or seats", ar: "تعديل الترخيص أو المقاعد" },
   "support.kind.document": { en: "Compliance document", ar: "وثيقة امتثال" },
   "support.kind.contact": { en: "Contact Atlas", ar: "التواصل مع أطلس" },
+  "support.kind.school": { en: "Atlas for a teacher's school", ar: "أطلس لمدرسة معلّم" },
   "support.message": { en: "Details", ar: "التفاصيل" },
   "support.ph.add_class": { en: "Class name, grade, teacher's email", ar: "اسم الصف، الصف الدراسي، بريد المعلّم" },
   "support.ph.seats": { en: "How many seats, from when", ar: "كم مقعدًا، ومن متى" },

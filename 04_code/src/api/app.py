@@ -2936,6 +2936,7 @@ from src.api.routers import email_link as _r_email_link  # noqa: E402
 from src.api.routers import student_cards as _r_student_cards  # noqa: E402
 from src.api.routers import credits as _r_credits  # noqa: E402
 from src.api.routers import ai_pass as _r_ai_pass  # noqa: E402
+from src.api.routers import account as _r_account  # noqa: E402
 from src.api import credits_service as _credits_service  # noqa: E402
 
 app.include_router(_r_department.router)
@@ -2963,6 +2964,7 @@ app.include_router(_r_email_link.router)
 app.include_router(_r_student_cards.router)
 app.include_router(_r_credits.router)
 app.include_router(_r_ai_pass.router)
+app.include_router(_r_account.router)
 
 
 @app.exception_handler(_credits_service.Insufficient)

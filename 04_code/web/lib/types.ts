@@ -1171,3 +1171,11 @@ export interface AIPassOrder {
   currency: string; vat_included: boolean; receipt_no: string | null; buyer_email: string; country: string;
   created_at: string; paid_at: string | null; valid_until: string | null;
 }
+
+/** K8 · Compte d'un enseignant individuel. */
+export interface Account {
+  email: string; first_name: string | null; lang: "en" | "ar" | null;
+  providers: { key: "google" | "microsoft"; linked: boolean }[];
+  group: string | null; subjects: number; students: number;
+  plan: { name: string; max_groups: number | null; max_students: number | null; ai_credits_month: number };
+}

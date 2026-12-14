@@ -455,6 +455,12 @@ function AccountMenu({ me, confirmSignOut = false }: { me: Me; confirmSignOut?: 
           {me.display_name && <p className="truncate px-3 pt-2 text-[15px] font-semibold text-ink">{me.display_name}</p>}
           {me.email && <p className="px-3 py-2 text-[13px] text-ink-muted [overflow-wrap:anywhere]">{me.email}</p>}
           <div className="mx-1 my-1.5 h-px bg-line" />
+          {/* K8 : un enseignant individuel gère lui-même son compte (connexion, export, suppression). */}
+          {me.individual && (
+            <Link href="/account" role="menuitem" onClick={() => setOpen(false)} className={MENU_ITEM}>
+              <Icon name="settings" size={20} /><span className="flex-1 font-medium">{t("acct.title")}</span>
+            </Link>
+          )}
           <button type="button" role="menuitem" onClick={() => { setOpen(false); toggle(); }} className={MENU_ITEM}>
             <Icon name="language" size={20} />
             <span className="flex-1">

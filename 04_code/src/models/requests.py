@@ -19,7 +19,8 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from .base import Base, utcnow, uuid_pk
 
-SUPPORT_KINDS = ("add_class", "seats", "document", "contact")
+# `school` (K8) : un enseignant individuel demande Atlas pour son école (écran E3).
+SUPPORT_KINDS = ("add_class", "seats", "document", "contact", "school")
 
 
 class LessonRequest(Base):

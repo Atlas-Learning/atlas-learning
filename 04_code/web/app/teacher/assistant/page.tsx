@@ -93,6 +93,14 @@ function Assistant() {
     setListening(true);
   }, [listening, lang]);
 
+  // K7 : la demande en cours est gardée dans l'onglet (aller-retour vers l'AI Pass et le paiement).
+  useEffect(() => {
+    try { const d = window.sessionStorage.getItem("atlas.asst.draft"); if (d) setText(d); } catch { /* stockage indisponible */ }
+  }, []);
+  useEffect(() => {
+    try { if (text) window.sessionStorage.setItem("atlas.asst.draft", text); else window.sessionStorage.removeItem("atlas.asst.draft"); } catch { /* idem */ }
+  }, [text]);
+
   const pays = !!credits?.applies;
   const cost = pays ? (file ? credits!.prices.assistant_file : credits!.prices.assistant) : 0;
   // Contrôle avant l'action : solde insuffisant = bouton inactif et manque chiffré, avant tout appel.

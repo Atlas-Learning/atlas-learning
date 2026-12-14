@@ -1154,7 +1154,20 @@ export interface Credits {
 export interface CreditLine {
   at: string; kind: "grant" | "purchase" | "use"; action: "assistant_request" | "doc_read" | null;
   label: string | null; credits: number; failed?: boolean;
+  /** K7 : commande d'un AI Pass, pour ouvrir son reçu. */
+  order_id?: string | null;
 }
 export interface CreditHistory {
   applies: boolean; month: string; months: string[]; entries: CreditLine[]; used: number; requests: number; documents: number;
+}
+
+/** K7 · AI Pass. Montants en centièmes de dirham. */
+export interface AIPassCatalog {
+  eligible: boolean; open: boolean; provider: string | null; countries: string[]; country: string | null; vat_included: boolean;
+  products: { code: string; credits: number; amount_minor: number; currency: string; months: number }[];
+}
+export interface AIPassOrder {
+  id: string; status: "pending" | "paid" | "failed" | "canceled"; product: string; credits: number; amount_minor: number;
+  currency: string; vat_included: boolean; receipt_no: string | null; buyer_email: string; country: string;
+  created_at: string; paid_at: string | null; valid_until: string | null;
 }

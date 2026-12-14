@@ -5,13 +5,13 @@ import Link from "next/link";
 import { useLang } from "@/components/LanguageProvider";
 import { Button, buttonClass } from "@/components/ui";
 import { Icon } from "@/components/ds/Icon";
-import { renewLabel, type CreditGap } from "@/lib/credits";
+import { rememberPassBack, renewLabel, useCredits, type CreditGap } from "@/lib/credits";
 import { fill } from "@/lib/i18n";
 
 /**
  * D3 · Crédits épuisés (maquettes `b2c/D3CreditsEpuisesAssistant`, `D3CreditsEpuisesDepot`) : ce
- * qui est gardé, puis les sorties, toutes de même poids (aucun bouton plein). L'AI Pass arrive
- * en K7 : la sortie « Get an AI Pass » s'ajoutera à cette liste quand l'achat sera ouvert.
+ * qui est gardé, puis les sorties, toutes de même poids (aucun bouton plein). « Get an AI Pass »
+ * (K7) n'apparaît que si l'achat est ouvert à ce compte ; elle ne passe jamais devant les autres.
  * `copyText` : la demande à coller dans son propre assistant (mode sans connecteur, J5).
  */
 export function OutOfCredits({ gap, kind, copyText, onKeep }: {
@@ -19,6 +19,7 @@ export function OutOfCredits({ gap, kind, copyText, onKeep }: {
 }) {
   const { t, lang } = useLang();
   const [copied, setCopied] = useState(false);
+  const credits = useCredits();
   const renew = renewLabel(gap.renews_on, lang);
   const copy = async () => {
     try { await navigator.clipboard.writeText(copyText ?? ""); setCopied(true); } catch { setCopied(false); }
@@ -43,6 +44,11 @@ export function OutOfCredits({ gap, kind, copyText, onKeep }: {
         <span><strong className="font-semibold">{t(kind === "assistant" ? "cr.out.saved.asst" : "cr.out.saved.doc")}</strong> {t("cr.out.saved.note")}</span>
       </p>
       <ul className="grid gap-4 sm:grid-cols-2">
+        {credits?.applies && credits.pass_available && (
+          <Exit icon="plus" title={t("cr.out.pass")} body={t("cr.out.pass.body")}>
+            <Link href="/teacher/credits/pass" onClick={rememberPassBack} className={buttonClass("secondary")}>{t("cr.out.pass.cta")}</Link>
+          </Exit>
+        )}
         <Exit icon="calendar" title={t("cr.out.wait")} body={fill(t(kind === "assistant" ? "cr.out.wait.asst" : "cr.out.wait.doc"), { n: gap.monthly, date: renew })}>
           <Button variant="secondary" onClick={onKeep}>{t(kind === "assistant" ? "cr.out.wait.cta" : "cr.out.wait.cta.doc")}</Button>
         </Exit>

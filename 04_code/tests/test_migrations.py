@@ -1186,3 +1186,28 @@ def test_0059_credit_entry_reversible():
         else:
             os.environ["DATABASE_URL"] = old_env
         os.unlink(tmp.name)
+
+
+def test_0060_ai_pass_order_reversible():
+    """K7 : la table des achats d'AI Pass se crée, se retire et se recrée."""
+    tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False); tmp.close()
+    url = f"sqlite:///{tmp.name}"
+    old_env = os.environ.get("DATABASE_URL")
+    os.environ["DATABASE_URL"] = url
+    try:
+        cfg = _alembic_cfg()
+        command.upgrade(cfg, "0059_credit_entry")
+        engine = sa.create_engine(url)
+        command.upgrade(cfg, "0060_ai_pass_order")
+        assert "ai_pass_order" in sa.inspect(engine).get_table_names()
+        command.downgrade(cfg, "0059_credit_entry")
+        assert "ai_pass_order" not in sa.inspect(engine).get_table_names()
+        command.upgrade(cfg, "head")
+        assert "ai_pass_order" in sa.inspect(engine).get_table_names()
+        engine.dispose()
+    finally:
+        if old_env is None:
+            os.environ.pop("DATABASE_URL", None)
+        else:
+            os.environ["DATABASE_URL"] = old_env
+        os.unlink(tmp.name)

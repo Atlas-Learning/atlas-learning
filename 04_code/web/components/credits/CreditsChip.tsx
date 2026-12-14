@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useLang } from "@/components/LanguageProvider";
 import { cx } from "@/components/ui";
 import { Icon } from "@/components/ds/Icon";
-import { renewLabel, useCredits } from "@/lib/credits";
+import { rememberPassBack, renewLabel, useCredits } from "@/lib/credits";
 import { fill } from "@/lib/i18n";
 
 /**
@@ -63,6 +63,10 @@ export function CreditsChip({ className }: { className?: string }) {
           )}
           <div className="flex items-center justify-between gap-3 border-t border-line pt-2">
             <Link href="/teacher/credits" onClick={close} className="inline-flex min-h-[44px] items-center font-semibold text-action hover:underline">{t("cr.history")}</Link>
+            {c.pass_available && (
+              <Link href="/teacher/credits/pass" onClick={() => { rememberPassBack(); close(); }}
+                className="inline-flex min-h-[44px] items-center font-semibold text-action hover:underline">{t("cr.more")}</Link>
+            )}
           </div>
         </div>
       )}

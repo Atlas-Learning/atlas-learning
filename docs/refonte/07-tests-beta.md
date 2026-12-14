@@ -388,3 +388,14 @@ Détail et suites : `19-retours-test-5.md`. Reste à faire par une personne :
 - **Lecture par de vrais enseignants** : le compteur, le rappel du prix et l'écran « crédits épuisés » se comprennent-ils sans explication ?
 - Relecture de l'arabe : clés `cr.*`.
 
+## AI Pass et paiement (phase K, K7, 2026-12-14)
+
+- **Vrai Stripe, clés de test** : un paiement réussi, un refus (carte refusée), un abandon, un paiement en attente ; vérifier les crédits, le reçu par e-mail et le numéro. Rien de cela n'a été joué avec le vrai prestataire.
+- **Message rejoué** : renvoyer deux fois le même événement depuis le tableau de bord Stripe ; un seul lot de crédits.
+- **Retour avant le message** : couper le webhook, payer, revenir ; la page doit trouver le paiement en interrogeant Stripe.
+- **Page de paiement** : en anglais et en arabe, sur téléphone ; nom du vendeur et montant en AED.
+- **Reçu** : mentions à faire valider par l'expert-comptable ; impression et PDF.
+- **Compréhension** : la case « mise à disposition immédiate, pas de rétractation » est-elle comprise ?
+- Relecture de l'arabe : clés `pass.*`, `rcpt.*`, `cr.out.pass*`, et l'e-mail de reçu.
+- Liste des actions sur les plateformes : `20-a-faire-hors-code.md`.
+

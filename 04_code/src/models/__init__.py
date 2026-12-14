@@ -28,3 +28,4 @@ from . import assistant  # noqa: F401
 from . import ai_usage  # noqa: F401
 from . import identity  # noqa: F401
 from . import credits  # noqa: F401
+from . import payments  # noqa: F401

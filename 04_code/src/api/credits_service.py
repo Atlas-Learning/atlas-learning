@@ -160,9 +160,14 @@ def summary(s: Session, user_id: uuid.UUID, now: Optional[datetime] = None) -> O
         "low": 0 < total <= int(monthly * LOW_SHARE),
         "prices": {"assistant": PRICES["assistant_request"], "assistant_file": PRICES["assistant_request_file"],
                    "document": PRICES["doc_read"]},
-        # K7 : l'achat d'un AI Pass n'est pas encore ouvert
-        "pass_available": False,
+        # K7 : l'achat d'un AI Pass est ouvert à ce compte (enseignant individuel, prestataire réglé)
+        "pass_available": _pass_available(s, user_id),
     }
+
+
+def _pass_available(s: Session, user_id: uuid.UUID) -> bool:
+    from src.api import ai_pass_service
+    return ai_pass_service.available(s, user_id)
 
 
 # --- débit --------------------------------------------------------------------------------
@@ -261,8 +266,10 @@ def history(s: Session, user_id: uuid.UUID, month: Optional[str] = None, now: Op
     out, holds = [], {}
     for r in rows:
         if r.kind in ("grant", "purchase"):
-            out.append({"at": ensure_utc(r.created_at).isoformat(), "kind": r.kind, "action": None, "label": None,
-                        "credits": r.amount})
+            out.append({"at": ensure_utc(r.created_at).isoformat(), "kind": r.kind, "action": None,
+                        "label": r.label if r.kind == "purchase" else None, "credits": r.amount,
+                        # K7 : le reçu de l'achat (clé « pass:<commande> »)
+                        "order_id": r.key.split(":", 1)[1] if r.kind == "purchase" and (r.key or "").startswith("pass:") else None})
             continue
         if r.hold_id not in holds:
             holds[r.hold_id] = {"at": ensure_utc(r.created_at).isoformat(), "kind": "use", "action": None, "label": None,

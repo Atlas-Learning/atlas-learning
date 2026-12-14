@@ -253,3 +253,31 @@ def family_update_email(summary: dict, child_label: str, link: str) -> Tuple[str
         lines.append(f"Working on now: {root.get('label_en', '')}")
     lines.append(link)
     return subject, html, "\n".join(lines)
+
+
+def ai_pass_receipt_email(order: dict, link: str) -> Tuple[str, str, str]:
+    """(subject, html, text) — K7 : reçu d'un AI Pass. Montant, numéro, fin de validité. Aucune
+    donnée de carte (Atlas n'en a pas)."""
+    amount = f"{order['currency']} {order['amount_minor'] / 100:.2f}"
+    no, credits, until = order["receipt_no"], order["credits"], order["valid_until"]
+    vat_en = " VAT included." if order.get("vat_included") else ""
+    vat_ar = " شاملة ضريبة القيمة المضافة." if order.get("vat_included") else ""
+    subject = f"Your Atlas receipt {no} / إيصالك من أطلس {no}"
+    html = _layout(
+        _block(f"{credits} AI credits added",
+               f'<p style="margin:0">Teacher AI Pass · {credits} AI credits · <span dir="ltr">{amount}</span>.{vat_en}</p>'
+               f'<p style="margin:10px 0 0">Receipt <span dir="ltr">{no}</span>. Your credits are valid until '
+               f'<span dir="ltr">{until}</span> and are used after your free credits of the month.</p>',
+               ("Open the receipt", link),
+               "One payment, no subscription: nothing renews by itself. AI Pass credits are not refundable."),
+        _block(f"أُضيفت {credits} أرصدة ذكاء اصطناعي",
+               f'<p style="margin:0">AI Pass للمعلّم · {credits} رصيد · <span dir="ltr">{amount}</span>.{vat_ar}</p>'
+               f'<p style="margin:10px 0 0">الإيصال <span dir="ltr">{no}</span>. أرصدتك صالحة حتى '
+               f'<span dir="ltr">{until}</span> وتُستخدم بعد أرصدتك المجانية للشهر.</p>',
+               ("افتح الإيصال", link),
+               "دفعة واحدة، بلا اشتراك: لا شيء يتجدّد تلقائيًا. أرصدة AI Pass غير قابلة للاسترداد.", rtl=True),
+    )
+    text = (f"{credits} AI credits added. Teacher AI Pass, {amount}.{vat_en} Receipt {no}. "
+            f"Valid until {until}. Open the receipt: {link}\n"
+            "One payment, no subscription. AI Pass credits are not refundable.")
+    return subject, html, text

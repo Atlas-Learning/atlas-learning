@@ -66,7 +66,7 @@ def left(client, h):
 def test_a_new_teacher_has_the_monthly_allowance_and_nothing_bought(acct):
     client, engine, h, _school, uid, _ = acct
     c = client.get("/me/credits", headers=h).json()
-    assert c["applies"] is True and c["total"] == 15 and c["low"] is False and c["pass_available"] is False
+    assert c["applies"] is True and c["total"] == 15 and c["low"] is False
     assert c["monthly"]["left"] == 15 and c["monthly"]["of"] == 15 and c["pass"] == {"left": 0, "next_expiry": None}
     assert c["prices"] == {"assistant": 1, "assistant_file": 3, "document": 3}
     assert c["monthly"]["renews_on"][8:] == "01"

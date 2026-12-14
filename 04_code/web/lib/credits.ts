@@ -35,6 +35,23 @@ export function useCredits(): Credits | null {
   return c;
 }
 
+/** D'où l'enseignant est parti vers l'AI Pass : il y revient après le paiement, son travail en place. */
+const BACK_KEY = "atlas.pass.back";
+export function rememberPassBack(): void {
+  try { window.sessionStorage.setItem(BACK_KEY, window.location.pathname + window.location.search); } catch { /* stockage indisponible */ }
+}
+export function passBack(): string {
+  try {
+    const b = window.sessionStorage.getItem(BACK_KEY);
+    return b && b.startsWith("/teacher/") && !b.startsWith("/teacher/credits/pass") ? b : "/teacher/assistant";
+  } catch { return "/teacher/assistant"; }
+}
+
+/** Montant en dirhams : « AED 55 », ou « AED 55.00 » sur un reçu. */
+export function money(minor: number, currency: string, cents = false): string {
+  return `${currency} ${cents || minor % 100 !== 0 ? (minor / 100).toFixed(2) : String(minor / 100)}`;
+}
+
 /** Ce que le serveur dit quand le solde ne suffit pas (402). */
 export type CreditGap = { need: number; have: number; renews_on: string; monthly: number };
 

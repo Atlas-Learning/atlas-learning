@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
 import { EmptyState, Loading, PageHeader, cx } from "@/components/ui";
@@ -38,7 +39,7 @@ function History() {
   };
   const what = (e: CreditLine): { title: string; sub: string | null } => {
     if (e.kind === "grant") return { title: t("cr.h.grant"), sub: "Atlas One" };
-    if (e.kind === "purchase") return { title: t("cr.h.purchase"), sub: null };
+    if (e.kind === "purchase") return { title: t("cr.h.purchase"), sub: e.label };
     return { title: t(`cr.h.${e.action ?? "assistant_request"}` as DictKey), sub: e.failed ? t("cr.h.failed") : e.label };
   };
   const sign = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "0");
@@ -87,6 +88,7 @@ function History() {
                     <td className={cx(TD, "align-top")}>
                       <p className="font-semibold">{w.title}</p>
                       {w.sub && <p className="text-sm text-ink-muted"><bdi>{w.sub}</bdi></p>}
+                      {e.order_id && <Link href={`/teacher/credits/receipt/${e.order_id}`} className="text-sm font-semibold text-action hover:underline">{t("cr.h.receipt")}</Link>}
                     </td>
                     <td className={cx(TD, "num !pe-0 text-end align-top font-display font-semibold")}><bdi dir="ltr">{sign(e.credits)}</bdi></td>
                   </tr>

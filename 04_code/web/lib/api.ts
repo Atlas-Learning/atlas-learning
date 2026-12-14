@@ -2,7 +2,7 @@ import { translate, type DictKey } from "@/lib/i18n";
 // Client API minimal. Le token Bearer est stocké en localStorage (démo MVP).
 // Toutes les requêtes passent par /api/* (proxy Next → FastAPI), donc same-origin.
 
-import type { CardRoster, CardSheet, CardStudent, CreditHistory, Credits, Plan, StudentCardData } from "@/lib/types";
+import type { AIPassCatalog, AIPassOrder, CardRoster, CardSheet, CardStudent, CreditHistory, Credits, Plan, StudentCardData } from "@/lib/types";
 import type { AssistantThread, DocImport, DocImportCaps, DocImportExercise, MySequence, SequenceDetail, SequenceQuestion, SequenceSummary, StudentSequenceRecord } from "@/lib/types";
 import type {
   ArCoverage,
@@ -301,6 +301,13 @@ export const api = {
   openCheckins: () => request<{ checkins: { id: string; subject: string; kind: string }[] }>("/me/checkins/open"),
   enterCheckin: (id: string, locale: string) =>
     request<{ session_id: string; checkin_id: string }>(`/checkins/${id}/enter`, { method: "POST", body: JSON.stringify({ locale }) }),
+  // K7 : AI Pass (achat hébergé chez le prestataire ; Atlas ne voit jamais de carte).
+  aiPass: () => request<AIPassCatalog>("/me/ai-pass"),
+  aiPassCheckout: (body: { product: string; country: string; waiver: boolean; lang: string }) =>
+    request<{ order_id: string; url: string }>("/me/ai-pass/checkout", { method: "POST", body: JSON.stringify(body) }),
+  aiPassOrder: (id: string, left = false) => request<AIPassOrder>(`/me/ai-pass/orders/${id}${left ? "?left=1" : ""}`),
+  simulatePayment: (ref: string, outcome: "paid" | "failed" | "canceled" | "pending") =>
+    request<{ status: string }>("/dev/payments/simulate", { method: "POST", body: JSON.stringify({ ref, outcome }) }),
   // K6 : crédits IA (solde, historique).
   credits: () => request<Credits>("/me/credits"),
   creditHistory: (month?: string) => request<CreditHistory>(`/me/credits/history${month ? `?month=${month}` : ""}`),

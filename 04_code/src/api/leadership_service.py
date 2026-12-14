@@ -85,6 +85,29 @@ def _comp(c: Optional[Competency]) -> Optional[dict]:
 
 # --- D1 · preuves par niveau --------------------------------------------------------------
 
+def loop_counts(s: Session, school_id: uuid.UUID, *, since: Optional[date] = None,
+                until: Optional[date] = None, window_days: int = 90) -> dict:
+    """Boucles bouclées, déblocages et élèves re-mesurés de TOUTES les classes de l'école, toutes
+    matières (retours test 3 : indicateurs du pilote). Même règle que `school_evidence`, sans les
+    calculs par niveau (une seule passe au lieu d'une par matière)."""
+    lo, hi = _window(since, until, window_days)
+    plans = {p.id: p for p in s.execute(select(WeeklyPlan).where(WeeklyPlan.school_id == school_id)).scalars()}
+    actions = {a.id: a for a in s.execute(select(PlanAction).where(PlanAction.plan_id.in_(list(plans)))).scalars()} if plans else {}
+    closed = set()
+    for c in s.execute(select(CheckIn).where(CheckIn.school_id == school_id, CheckIn.kind == CheckInKind.TARGETED,
+                                             CheckIn.status == CheckInStatus.CLOSED)).scalars():
+        at = ensure_utc(c.closed_at) if c.closed_at else None
+        a = actions.get(c.plan_action_id) if c.plan_action_id else None
+        if at and a is not None and lo <= at < hi and a.status == PlanActionStatus.DONE:
+            closed.add(a.id)
+    unlocks = rechecked = 0
+    if closed:
+        for pr in s.execute(select(Proof).where(Proof.action_id.in_(list(closed)))).scalars():
+            unlocks += int(pr.outcome == ProofOutcome.UNLOCKED)
+            rechecked += int(pr.outcome != ProofOutcome.NOT_RECHECKED)
+    return {"loops_closed": len(closed), "unlocks": unlocks, "rechecked": rechecked}
+
+
 def school_evidence(s: Session, school_id: uuid.UUID, *, since: Optional[date] = None,
                     until: Optional[date] = None, window_days: int = 90, subject: Optional[str] = None) -> dict:
     lo, hi = _window(since, until, window_days)

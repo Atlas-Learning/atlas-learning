@@ -34,6 +34,9 @@ function WeekView({ classroomId }: { classroomId: string }) {
   const [checkins, setCheckins] = useState<CheckInInfo[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // retours test 3 : message après la fermeture d'un check-in (?closed=kept|new)
+  const [closed, setClosed] = useState<string | null>(null);
+  useEffect(() => { setClosed(new URLSearchParams(window.location.search).get("closed")); }, []);
 
   const load = useCallback(() => {
     api.classroomPlan(classroomId).then(setPlan).catch((e) => {
@@ -102,6 +105,11 @@ function WeekView({ classroomId }: { classroomId: string }) {
   return (
     <div>
       <PageHeader eyebrow={eyebrow} title={title} actions={primary} />
+      {closed && (
+        <p role="status" className="-mt-2 mb-6 rounded-xl bg-teal-50 px-4 py-3 text-[15px] text-teal-800">
+          {t(closed === "kept" ? "week.closed.kept" : "week.closed.new")}
+        </p>
+      )}
       {noMeasure && <p className="-mt-4 mb-8 max-w-2xl text-[15px] text-sand-500">{t("week.nomeasure.body")}</p>}
 
       {/* Une ligne de détail : boucles bouclées (enseignant seul) et dernière preuve. */}
@@ -222,6 +230,8 @@ function ActionRow({ action, classroomId, lead, first }: { action: PlanAction; c
       </div>
       {done && <StatusPill tone="teal">{t("week.action.done")}</StatusPill>}
       {dismissed && <StatusPill>{t("week.action.dismissed")}</StatusPill>}
+      {/* retours test 3 : chaque ligne dit où elle en est */}
+      {!done && !dismissed && <StatusPill tone="amber">{t("week.action.todo")}</StatusPill>}
       {!dismissed && (
         lead ? (
           <Link href={href} className="inline-flex min-h-[44px] items-center rounded-xl bg-white px-4 text-sm font-semibold text-brand-600 ring-1 ring-inset ring-brand-600 hover:bg-brand-50">

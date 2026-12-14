@@ -201,6 +201,8 @@ export interface ReviewEntry {
   item_id: string;
   competency_id: string;
   competency_code: string | null;
+  competency_label_en?: string | null;
+  competency_label_ar?: string | null;
   status: string;
   origin: "atlas_template" | "school";
   version: number;

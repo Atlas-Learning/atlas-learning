@@ -208,7 +208,9 @@ function Builder() {
               <label htmlFor="b-skill" className={LABEL}>{t("builder.skill")}</label>
               <select id="b-skill" value={competencyId} onChange={(e) => setCompetencyId(e.target.value)} className={INPUT} disabled={!!editId}>
                 <option value="">{t("builder.skill.pick")}</option>
-                {nodes.map((n) => <option key={n.id} value={n.id}>{label(n)}</option>)}
+                {/* retours test 3 : par niveau, puis par nom dans la langue affichée */}
+                {[...nodes].sort((a, b) => a.grade - b.grade || label(a).localeCompare(label(b), lang))
+                  .map((n) => <option key={n.id} value={n.id}>{label(n)}</option>)}
               </select>
               {schools.length > 1 && (
                 <div className="mt-4">
@@ -336,10 +338,11 @@ function Builder() {
           </div>
         </section>
 
-        <aside>
+        <aside className="min-w-0">
           <p className="mb-3 text-[15px] font-semibold text-sand-800">{t("builder.preview")}</p>
-          <div className="rounded-2xl bg-white p-6 ring-1 ring-sand-200">
-            <p className="text-lg font-semibold leading-relaxed text-sand-800" dir="ltr">{stemEn ? <MathText text={stemEn} /> : "…"}</p>
+          {/* retours test 3 : un mot très long passe à la ligne au lieu de chevaucher le formulaire */}
+          <div className="min-w-0 rounded-2xl bg-white p-6 ring-1 ring-sand-200 [overflow-wrap:anywhere]">
+            <p className="text-lg font-semibold leading-relaxed text-sand-800" dir="auto">{stemEn ? <MathText text={stemEn} /> : "…"}</p>
             <Figure figure={figure} className="mt-4" />
             {format === "MCQ" ? (
               <div className="mt-4 grid gap-2 sm:grid-cols-2">

@@ -269,3 +269,13 @@ Détail et suites : `14-retours-test-2.md`. Reste à faire par un humain :
 - [ ] Télécharger le « evidence pack » et vérifier son contenu.
 - [ ] Rapprocher l'ajout / le retrait d'un rôle sur la fiche personne de la console `[À CLARIFIER]` (T44).
 - [ ] Glossaire du linguiste pour les autres matières (T49).
+
+## Retours du test 3 (2026-12-14)
+
+Détail et suites : `15-retours-test-3.md`. Reste à faire par un humain :
+
+- [ ] Le linguiste relit l'accord des noms après un nombre (`arabicCount` dans `web/lib/i18n.ts` : طالب واحد، طالبان، 5 طلاب، 16 مهارة…) et les phrases réécrites sans « من الطلاب ».
+- [ ] Formules dans une phrase arabe, sur un vrai écran : division, égalité, nombre négatif, équation chimique (U1).
+- [ ] Téléphone, zoom à 200 % et parcours au clavier (Tab), que l'agent n'a pas pu faire.
+- [ ] Boucle complète à 11 élèves avec re-check (la connexion de démo propose maintenant tous les élèves).
+- [ ] Supprimer un élève côté IT après son export, verrouiller un compte, vraie clé sur `/super/ai`, imports de fichiers, `send_family_update.py` et `.demo-outbox`.

@@ -530,7 +530,7 @@ export const DICT = {
 
   // — File de revue de la banque (O2) —
   "review.title": { en: "Review queue", ar: "قائمة المراجعة" },
-  "curricula.eyebrow2": { en: "Atlas admin · Curriculum mapping", ar: "إدارة أطلس · ربط المناهج" },
+  "curricula.eyebrow2": { en: "Super admin · Curriculum mapping", ar: "المسؤول العام · ربط المناهج" },
   "review.eyebrow": { en: "Atlas content", ar: "محتوى أطلس" },
   "review.headline.one": { en: "1 item needs a human look", ar: "سؤال واحد يحتاج نظرة بشرية" },
   "review.shown": { en: "The first {k} are listed.", ar: "تُعرض أول {k}." },
@@ -607,6 +607,13 @@ export const DICT = {
   "review.select": { en: "Select an item to see it in both languages.", ar: "اختر سؤالًا لعرضه باللغتين." },
 
   // — Phase B · E1 Cette semaine —
+  "flash.undo": { en: "Undone: the lesson is back to “to teach” and the re-check is cancelled.", ar: "تم التراجع: عاد الدرس إلى «للتدريس» وأُلغي إعادة الفحص." },
+  "flash.hw_created": { en: "Homework set. Students see it on their home screen.", ar: "تم تعيين الواجب. يراه الطلاب في صفحتهم الرئيسية." },
+  "flash.hw_cancelled": { en: "Homework cancelled. Students no longer see it.", ar: "أُلغي الواجب. لم يعد الطلاب يرونه." },
+  "flash.hw_saved": { en: "Changes saved.", ar: "تم حفظ التغييرات." },
+  "week.action.todo": { en: "To teach", ar: "للتدريس" },
+  "week.closed.kept": { en: "Check-in closed. Too few students answered to change the plan: this week's plan stays as it was.", ar: "أُغلق الفحص. أجاب عدد قليل من الطلاب فلم تتغير الخطة: تبقى خطة هذا الأسبوع كما هي." },
+  "week.closed.new": { en: "Check-in closed. Here is the plan built from its answers.", ar: "أُغلق الفحص. هذه هي الخطة المبنية على إجاباته." },
   "week.from": { en: "Plan from the week of {d} · run a check-in to update it", ar: "خطة أسبوع {d} · أجرِ فحصًا لتحديثها" },
   "week.title": { en: "This week", ar: "هذا الأسبوع" },
   "week.subtitle": { en: "Two to four actions, each with the students it unlocks and why.", ar: "من إجراءَين إلى أربعة، لكلٍّ منها الطلاب الذين يفتحها لهم والسبب." },
@@ -675,7 +682,7 @@ export const DICT = {
   "class.headline.ro": { en: "“{skill}” holds back the most students", ar: "«{skill}» تعيق أكبر عدد من الطلاب" },
   "class.week.see": { en: "See this week's plan", ar: "اطّلع على خطة هذا الأسبوع" },
   "class.headline": { en: "Focus your next lesson on “{skill}”", ar: "ركّز درسك القادم على «{skill}»" },
-  "class.headline.sub": { en: "It holds back {n} {n|student|students}.", ar: "تعيق {n} من الطلاب." },
+  "class.headline.sub": { en: "It holds back {n} {n|student|students}.", ar: "تعيق {n} طلاب." },
   "class.week.link2": { en: "Go to this week's plan", ar: "انتقل إلى خطة هذا الأسبوع" },
   "class.tab.priorities": { en: "Priorities", ar: "الأولويات" },
   "class.tab.map": { en: "Skills map", ar: "خريطة المهارات" },
@@ -704,15 +711,15 @@ export const DICT = {
   "domain.facts": { en: "Number facts", ar: "حقائق الأعداد" },
   "domain.mixed": { en: "Mixed numbers", ar: "الأعداد الكسرية" },
   "domain.other": { en: "Other skills", ar: "مهارات أخرى" },
-  "week.headline": { en: "Start with “{skill}”: {n} {n|student|students} {n|is|are} blocked on it", ar: "ابدأ بـ«{skill}»: يتعثّر فيه {n} من الطلاب" },
+  "week.headline": { en: "Start with “{skill}”: {n} {n|student|students} {n|is|are} blocked on it", ar: "ابدأ بـ«{skill}»: يتعثّر فيه {n} طلاب" },
   "week.nomeasure.title": { en: "No Atlas check-in for this subject yet", ar: "لا يوجد فحص من أطلس لهذه المادة بعد" },
   "week.nomeasure.body": { en: "Atlas has a qualified reviewer check these questions before they measure students. Until then, you can use your own exercises, assessments and homework.", ar: "يراجع مختص مؤهَّل أسئلة أطلس لهذه المادة قبل أن تُستخدم في قياس الطلاب. حتى ذلك الحين، يمكنك استخدام تمارينك وتقييماتك وواجباتك." },
   "week.headline.done": { en: "This week's plan is done", ar: "خطة هذا الأسبوع مكتملة" },
   "week.checkin.short": { en: "About 10 minutes · 4-digit code", ar: "نحو 10 دقائق · رمز من 4 أرقام" },
   "week.loops.line": { en: "{n} loops closed this term", ar: "{n} حلقات مكتملة هذا الفصل" },
   "week.lastproof.line": { en: "Latest proof: {u} of {n} unlocked on “{skill}”", ar: "آخر إثبات: {u} من {n} فُتح في «{skill}»" },
-  "week.row.practise": { en: "{n} {n|student|students} {n|is|are} missing “{skill}”", ar: "ينقص {n} من الطلاب «{skill}»" },
-  "week.row.missing": { en: "{n} {n|student|students} {n|is|are} missing “{skill}”", ar: "ينقص {n} من الطلاب «{skill}»" },
+  "week.row.practise": { en: "{n} {n|student|students} {n|is|are} missing “{skill}”", ar: "{n} طلاب ينقصهم «{skill}»" },
+  "week.row.missing": { en: "{n} {n|student|students} {n|is|are} missing “{skill}”", ar: "{n} طلاب ينقصهم «{skill}»" },
   "week.row.shows": { en: "Shows up in “{skill}”", ar: "يظهر ذلك في «{skill}»" },
   "week.row.lesson": { en: "{m} min lesson", ar: "درس {m} د" },
   "week.row.nolesson": { en: "No lesson yet", ar: "لا درس بعد" },
@@ -722,6 +729,7 @@ export const DICT = {
   // — E2 Check-in projeté —
   "checkin.title": { en: "Check-in", ar: "الفحص" },
   "checkin.code": { en: "Join code", ar: "رمز الالتحاق" },
+  "checkin.code.closed": { en: "This check-in is closed: the code no longer works.", ar: "هذا الفحص مغلق: لم يعد الرمز يعمل." },
   "checkin.code.hint": { en: "Students: sign in, then enter this code.", ar: "الطلاب: سجّلوا الدخول ثم أدخلوا هذا الرمز." },
   "checkin.joined": { en: "Joined", ar: "التحقوا" },
   "checkin.inprogress": { en: "In progress", ar: "قيد التقدّم" },
@@ -759,7 +767,7 @@ export const DICT = {
   "group.step.model": { en: "Model", ar: "نموذج" },
   "group.step.guided": { en: "Guided practice", ar: "تدريب موجّه" },
   "group.step.exit": { en: "Exit question", ar: "سؤال الخروج" },
-  "group.headline": { en: "{skill}: missing step for {n} {n|student|students}", ar: "{skill}: خطوة ناقصة لدى {n} من الطلاب" },
+  "group.headline": { en: "{skill}: missing step for {n} {n|student|students}", ar: "{skill}: خطوة ناقصة لدى {n} طلاب" },
   "group.sub.same": { en: "They have not mastered it yet. Teach the {m}-minute lesson, then mark it as taught.", ar: "لم يتقنوها بعد. درّس الدرس ({m} دقيقة)، ثم حدّده كمُدرَّس." },
   "group.sub.blocked": { en: "It blocks them on “{skill}”. Teach the {m}-minute lesson, then mark it as taught.", ar: "تعيقهم في «{skill}». درّس الدرس ({m} دقيقة)، ثم حدّده كمُدرَّس." },
   "group.sub.nolesson": { en: "No lesson yet for this missing step: teach it your way, then mark it as taught.", ar: "لا درس بعد لهذه الخطوة الناقصة: درّسها بطريقتك، ثم حدّدها كمُدرَّسة." },
@@ -795,7 +803,7 @@ export const DICT = {
   "proof.share": { en: "Copy link for the coordinator", ar: "انسخ الرابط للمنسّق" },
   "proof.shared": { en: "Link copied", ar: "تم نسخ الرابط" },
   "proof.loop": { en: "Loop closed", ar: "اكتملت الحلقة" },
-  "proof.headline": { en: "{x} of {y} {y|student|students} unlocked", ar: "فُتح {x} من {y} من الطلاب" },
+  "proof.headline": { en: "{x} of {y} {y|student|students} unlocked", ar: "فُتحت لـ {x} من {y} طلاب" },
   "proof.pending.title": { en: "Re-check not closed yet", ar: "لم تُغلق إعادة الفحص بعد" },
   "proof.col.student": { en: "Student", ar: "الطالب" },
   "proof.col.result": { en: "Result", ar: "النتيجة" },
@@ -999,6 +1007,8 @@ export const DICT = {
   "common.mastered": { en: "Mastered", ar: "مُتقَن" },
   "common.inprogress": { en: "In progress", ar: "قيد التقدّم" },
   "common.notmeasured": { en: "Not yet measured", ar: "لم يُقَس بعد" },
+  "common.n_students": { en: "{n} {n|student|students}", ar: "{n} طلاب" },
+  "common.n_skills": { en: "{n} {n|skill|skills}", ar: "{n} مهارات" },
   "common.students": { en: "students", ar: "طلاب" },
   "common.student": { en: "Student", ar: "طالب" },
   "common.close": { en: "Close", ar: "إغلاق" },
@@ -1185,7 +1195,7 @@ export const DICT = {
   "hw.edit.saved": { en: "Changes saved.", ar: "تم حفظ التغييرات." },
   "hw.extend.week": { en: "Extend by one week", ar: "تمديد أسبوعًا" },
   "hw.remind": { en: "Remind students who have not finished", ar: "تذكير الطلاب الذين لم ينتهوا" },
-  "hw.remind.done": { en: "Reminder shown to {n} {n|student|students} on their home screen.", ar: "سيظهر التذكير لـ {n} من الطلاب في صفحتهم الرئيسية." },
+  "hw.remind.done": { en: "Reminder shown to {n} {n|student|students} on their home screen.", ar: "سيظهر التذكير لـ {n} طلاب في صفحتهم الرئيسية." },
   "hw.reminded.on": { en: "Last reminder: {d}", ar: "آخر تذكير: {d}" },
   "hw.mine.reminded": { en: "Reminder from your teacher", ar: "تذكير من معلّمك" },
   "it2.doc.request": { en: "Request from Atlas", ar: "طلب من أطلس" },
@@ -1627,7 +1637,7 @@ export const DICT = {
   "tenants.status.at_risk": { en: "Needs attention", ar: "يحتاج انتباهًا" },
   "tenants.status.met": { en: "Met", ar: "تحقّق" },
   "tenants.indicators": { en: "Measured since the pilot started", ar: "المقيس منذ بدء التجربة" },
-  "tenants.eyebrow2": { en: "Atlas admin", ar: "إدارة أطلس" },
+  "tenants.eyebrow2": { en: "Super admin", ar: "المسؤول العام" },
   "tenants.ind2.teachers": { en: "Teachers active", ar: "المعلّمون النشطون" },
   "tenants.ind2.students": { en: "Students active", ar: "الطلاب النشطون" },
   "tenants.ind2.classes": { en: "Classes active", ar: "الصفوف النشطة" },
@@ -1756,9 +1766,9 @@ export const DICT = {
   "suspect.almost_nobody": { en: "Only {p}% of {n} {n|answer|answers} give the expected answer. The answer may be wrong, or the question unclear.", ar: "لم تُعطِ الإجابة المتوقعة إلا {p}% من {n} إجابة. قد تكون الإجابة خاطئة أو السؤال غير واضح." },
   "suspect.one_option_wins": { en: "{s}% of {n} {n|answer|answers} chose “{o}”, more than the expected answer. Is “{o}” the right answer?", ar: "اختارت {s}% من {n} إجابة «{o}»، أكثر من الإجابة المتوقعة. هل «{o}» هي الإجابة الصحيحة؟" },
   "suspect.best_miss_more": { en: "Students who master this skill best get it right less often ({h}%) than the others ({l}%). The expected answer may be wrong.", ar: "الطلاب الأكثر إتقانًا لهذه المهارة يجيبون عنه بشكل صحيح أقل ({h}%) من غيرهم ({l}%). قد تكون الإجابة المتوقعة خاطئة." },
-  "suspect.fix": { en: "Fix it in a copy", ar: "صحّحه في نسخة" },
+  "suspect.fix": { en: "Fix in a copy", ar: "صحّحه في نسخة" },
   "suspect.fix.help": { en: "Students have already answered it, so it can't change: make a corrected copy, then remove this one.", ar: "أجاب عنه الطلاب بالفعل، فلا يمكن تغييره: أنشئ نسخة مصحّحة ثم احذف هذا التمرين." },
-  "suspect.ok": { en: "It is correct", ar: "التمرين صحيح" },
+  "suspect.ok": { en: "The exercise is correct", ar: "التمرين صحيح" },
   "suspect.atlas": { en: "Atlas question: report it if you think it is wrong.", ar: "سؤال من أطلس: أبلغ عنه إن رأيت أنه خاطئ." },
   "seq.tab": { en: "Assessments", ar: "التقييمات" },
   "seq.title": { en: "Your assessments", ar: "تقييماتك" },
@@ -1885,7 +1895,8 @@ export const DICT = {
   "import.check.unverified": { en: "Atlas cannot check this answer itself: make sure it is right before publishing.", ar: "لا يستطيع أطلس التحقق من هذه الإجابة بنفسه: تأكّد من صحتها قبل النشر." },
   "import.closed": { en: "This import is closed.", ar: "عملية الاستيراد هذه مغلقة." },
   "library.empty": { en: "No exercise yet. Write one for a skill your class is working on.", ar: "لا تمارين بعد. اكتب تمرينًا لمهارة يعمل عليها صفّك." },
-  "library.responses": { en: "{n} of the {m} {m|answer|answers} needed before Atlas reviews it", ar: "{n} من {m} إجابة لازمة قبل أن يراجعه أطلس" },
+  "library.responses.enough": { en: "{n} {n|answer|answers}: enough for Atlas to review it", ar: "{n} إجابة: عدد كافٍ ليراجعه أطلس" },
+  "library.responses": { en: "{n} of {m} {m|answer|answers} needed before Atlas reviews it", ar: "{n} من {m} إجابة لازمة قبل أن يراجعه أطلس" },
   "library.success": { en: "{p}% correct", ar: "{p}% صحيحة" },
   "library.ready": { en: "Ready for Atlas review", ar: "جاهز لمراجعة أطلس" },
   "library.status.class_use": { en: "Class use · out of measurement", ar: "للاستخدام الصفّي · خارج القياس" },
@@ -1935,6 +1946,8 @@ export const DICT = {
   "exit.title": { en: "One last question from your teacher", ar: "سؤال أخير من معلّمك" },
   "exit.note": { en: "It does not change your results.", ar: "لا يغيّر نتائجك." },
   // — Démo : sélecteur de persona (simulateur SSO, jamais en production) —
+  "persona.students.all": { en: "Show all {n} students", ar: "عرض الطلاب الـ{n} كلهم" },
+  "persona.students.fewer": { en: "Show fewer", ar: "عرض أقل" },
   "persona.title": { en: "Demo · sign in as a persona", ar: "عرض توضيحي · الدخول بصفة شخصية" },
   "persona.note": {
     en: "Demo mode only: no password, one click per role. Data is fictitious.",
@@ -2100,7 +2113,7 @@ export const DICT = {
   "ling.flagged": { en: "Flagged", ar: "مُبلَّغ عنه" },
 
   // — O3 · Mapping d'un curriculum (refonte C3, super admin) —
-  "curricula.eyebrow": { en: "Atlas admin · Curriculums", ar: "إدارة أطلس · المناهج" },
+  "curricula.eyebrow": { en: "Super admin · Curriculums", ar: "المسؤول العام · المناهج" },
   "curricula.title": { en: "Curriculum mapping", ar: "ربط المناهج" },
   "curricula.subtitle": {
     en: "Import a curriculum, map each expectation to Atlas skills, review every line, then publish to schools.",
@@ -2195,10 +2208,42 @@ export type DictKey = keyof typeof DICT;
 /** Remplace les `{var}` d'une chaîne traduite (chiffres occidentaux, Brief §6). */
 /** Remplit `{var}` ; `{var|singulier|pluriel}` choisit la forme selon la valeur (retours test 2 :
  * « 1 students »). L'arabe garde des tournures valables pour tout nombre (« من الطلاب »). */
+// Retours test 3 : accord du nom arabe après un nombre (« 1 طلاب » → « طالب واحد »).
+// [un, deux, 3–10, 11–99 (accusatif), centaines rondes (génitif)]
+const AR_NOUNS: [string[], string[]][] = [
+  [["طلاب", "طالب", "طالبًا"], ["طالب واحد", "طالبان", "طلاب", "طالبًا", "طالب"]],
+  [["مهارات", "مهارة"], ["مهارة واحدة", "مهارتان", "مهارات", "مهارة", "مهارة"]],
+  [["أسئلة", "سؤال", "سؤالًا"], ["سؤال واحد", "سؤالان", "أسئلة", "سؤالًا", "سؤال"]],
+  [["صفوف", "صف", "صفًا"], ["صف واحد", "صفان", "صفوف", "صفًا", "صف"]],
+  [["إجابات", "إجابة"], ["إجابة واحدة", "إجابتان", "إجابات", "إجابة", "إجابة"]],
+  [["مدارس", "مدرسة"], ["مدرسة واحدة", "مدرستان", "مدارس", "مدرسة", "مدرسة"]],
+  [["معلمين", "معلّمين", "معلم", "معلّم"], ["معلّم واحد", "معلّمان", "معلّمين", "معلّمًا", "معلّم"]],
+  [["تمارين", "تمرين", "تمرينًا"], ["تمرين واحد", "تمرينان", "تمارين", "تمرينًا", "تمرين"]],
+  [["دقائق", "دقيقة"], ["دقيقة واحدة", "دقيقتان", "دقائق", "دقيقة", "دقيقة"]],
+  [["أسر", "أسرة"], ["أسرة واحدة", "أسرتان", "أسر", "أسرة", "أسرة"]],
+];
+const AR_RE = new RegExp(
+  "(^|[^\\d.])(\\d+)\\s+(" + AR_NOUNS.flatMap(([f]) => f).sort((x, y) => y.length - x.length).join("|") + ")(?![\\u0600-\\u06FF])", "g");
+
+export function arabicCount(text: string): string {
+  if (!/[\u0600-\u06FF]/.test(text)) return text;
+  return text.replace(AR_RE, (m, pre: string, num: string, noun: string) => {
+    const forms = AR_NOUNS.find(([f]) => f.includes(noun))?.[1];
+    if (!forms) return m;
+    const n = Number(num);
+    const r = n % 100;
+    if (n === 1) return `${pre}${forms[0]}`;
+    if (n === 2) return `${pre}${forms[1]}`;
+    if (r >= 3 && r <= 10) return `${pre}${num} ${forms[2]}`;
+    if (r >= 11) return `${pre}${num} ${forms[3]}`;
+    return `${pre}${num} ${forms[n === 0 ? 2 : 4]}`;
+  });
+}
+
 export function fill(text: string, vars: Record<string, string | number>): string {
-  return text
+  return arabicCount(text
     .replace(/\{(\w+)\|([^|{}]*)\|([^|{}]*)\}/g, (m, k, one, other) => (k in vars ? (Number(vars[k]) === 1 ? one : other) : m))
-    .replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
+    .replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)));
 }
 
 export function translate(key: DictKey, lang: Lang): string {

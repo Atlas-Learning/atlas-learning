@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useLang } from "@/components/LanguageProvider";
 import { Logo } from "@/components/AppShell";
 import { api, setToken } from "@/lib/api";
-import type { DictKey } from "@/lib/i18n";
+import { fill, type DictKey } from "@/lib/i18n";
 
 // Auth = SSO/OIDC uniquement (plus de mot de passe : cf. 0013_drop_direct_auth). Les boutons
 // reflètent les providers activés côté serveur (/auth/providers). En prod : Keycloak (TOTP).
@@ -108,7 +108,8 @@ export default function LoginPage() {
 /** Démo : un clic par persona (simulateur SSO `/dev/login`, fermé par défaut et en production). */
 function DemoPersonas() {
   const { t } = useLang();
-  const [personas, setPersonas] = useState<{ role: string; accounts: { email: string; school: string | null }[] }[]>([]);
+  const [personas, setPersonas] = useState<{ role: string; accounts: { email: string; school: string | null; featured?: boolean }[] }[]>([]);
+  const [allStudents, setAllStudents] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   useEffect(() => {
     api.devPersonas().then((r) => setPersonas(r.personas)).catch(() => setPersonas([]));
@@ -134,7 +135,7 @@ function DemoPersonas() {
             <p className="text-sm font-medium text-sand-800">{t(`persona.${p.role}` as DictKey)}</p>
             <p className="text-xs text-sand-500">{t(`persona.${p.role}.desc` as DictKey)}</p>
             <div className="mt-1.5 flex flex-wrap gap-1.5">
-              {p.accounts.map((a) => (
+              {p.accounts.filter((a) => allStudents || a.featured !== false).map((a) => (
                 <button
                   key={a.email}
                   onClick={() => signIn(a.email)}
@@ -146,6 +147,11 @@ function DemoPersonas() {
                   {a.school ? ` · ${a.school}` : ""}
                 </button>
               ))}
+              {p.accounts.some((a) => a.featured === false) && (
+                <button onClick={() => setAllStudents((v) => !v)} className="px-2 py-1 text-xs font-semibold text-brand-600 hover:underline">
+                  {allStudents ? t("persona.students.fewer") : fill(t("persona.students.all"), { n: p.accounts.length })}
+                </button>
+              )}
             </div>
           </li>
         ))}

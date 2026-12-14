@@ -203,9 +203,9 @@ export function CurriculaWorkbench({ frameworkId }: { frameworkId?: string }) {
         <p className="rounded-lg bg-gold-50 px-3 py-2 text-xs text-gold-700">{t("curricula.notpublishable")}</p>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid gap-6 xl:grid-cols-12">
         {/* Référentiels + import */}
-        <Card className="p-3 lg:col-span-3">
+        <Card className="p-3 xl:col-span-3">
           <p className="px-2 pb-2 text-[15px] font-semibold text-sand-800">{t("curricula.list")}</p>
           <ul className="space-y-1">
             {frameworks.map((fw) => (
@@ -236,7 +236,7 @@ export function CurriculaWorkbench({ frameworkId }: { frameworkId?: string }) {
         </Card>
 
         {importing ? (
-          <div className="lg:col-span-9">
+          <div className="xl:col-span-9">
             <ImportForm
               busy={busy}
               onCancel={() => setImporting(false)}
@@ -251,13 +251,13 @@ export function CurriculaWorkbench({ frameworkId }: { frameworkId?: string }) {
             />
           </div>
         ) : !detail || !cov ? (
-          <div className="lg:col-span-9">
+          <div className="xl:col-span-9">
             <EmptyState title={t("curricula.title")} body={t("curricula.pick")} />
           </div>
         ) : (
           <>
             {/* Table attendu ↔ compétence */}
-            <Card className="p-4 lg:col-span-6">
+            <Card className="p-4 xl:col-span-6">
               <div className="mb-3 flex flex-wrap items-center gap-2 text-xs text-sand-600">
                 {alignCounts.map(([a, n]) => (
                   <Chip key={a} className={ALIGN_CHIP[a]}>
@@ -285,7 +285,7 @@ export function CurriculaWorkbench({ frameworkId }: { frameworkId?: string }) {
                 <p className="py-8 text-center text-sm text-sand-500">{t("curricula.empty")}</p>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
+                  <table className="w-full min-w-[36rem] text-sm">
                     <thead className="text-xs text-sand-500">
                       <tr className="border-b border-sand-100">
                         <th className="py-2 pe-3 text-start font-medium">{t("curricula.col.standard")}</th>
@@ -306,7 +306,7 @@ export function CurriculaWorkbench({ frameworkId }: { frameworkId?: string }) {
             </Card>
 
             {/* Panneau d'édition */}
-            <Card className="p-5 lg:col-span-3">
+            <Card className="p-5 xl:col-span-3">
               {!selStd ? (
                 <p className="text-sm text-sand-500">{t("curricula.editor.pick")}</p>
               ) : (

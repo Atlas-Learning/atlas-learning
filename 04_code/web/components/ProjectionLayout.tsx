@@ -38,7 +38,8 @@ export function ProjectionLayout({
           <p className={cx("mt-2 font-bold tabular-nums tracking-[0.12em]", fullscreen ? "text-[9rem] leading-none" : "text-7xl")} data-ltr>
             {code ?? "····"}
           </p>
-          <p className="mt-4 text-lg text-brand-100">{t("checkin.code.hint")}</p>
+          {/* retours test 3 : un check-in fermé ne demande plus de saisir le code */}
+          <p className="mt-4 text-lg text-brand-100">{t(open === false ? "checkin.code.closed" : "checkin.code.hint")}</p>
           {c && (
             <dl className="mt-8 grid grid-cols-2 gap-4">
               {(["joined", "in_progress", "finished", "absent"] as const).map((k) => (

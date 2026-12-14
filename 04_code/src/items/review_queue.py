@@ -208,6 +208,11 @@ def build_queue(s: Session, *, source: Optional[str] = None, ctx: Optional[UserC
     # retours test 3 : la liste est coupée à `limit` ; on garde d'abord le plus urgent
     # (signalements, puis erreurs, exercices d'école…, l'arabe en dernier) pour que la coupe
     # ne fasse pas disparaître des éléments prioritaires après une action.
+    # retours test 3 : libellé de la compétence à côté du code (les codes bruts ne parlent pas)
+    labels = {c: (en, ar) for c, en, ar in s.execute(select(Competency.code, Competency.label_en, Competency.label_ar)).all()}
+    for e in entries:
+        en, ar = labels.get(e["competency_code"], (None, None))
+        e["competency_label_en"], e["competency_label_ar"] = en, ar
     prio = {k: i for i, k in enumerate(SOURCES)}
     entries.sort(key=lambda e: min(prio[x] for x in e["sources"]))
     entries = entries[:limit]

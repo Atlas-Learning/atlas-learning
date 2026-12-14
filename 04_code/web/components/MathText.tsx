@@ -31,8 +31,16 @@ function Simple({ text }: { text: string }) {
   );
 }
 
-export function MathText({ text }: { text?: string | null }) {
-  if (!text) return null;
+// Retours test 3 : un nombre et son unité ne se séparent pas en fin de ligne (« 0.2 s »),
+// et le degré se colle au nombre (« 272 ° » → « 272° »).
+const UNIT_RE = /(\d)[ \u00A0]+(°C|°F|°|%|km\/h|m\/s²|m\/s|kg|km|cm|mm|mL|ml|mol|kJ|kPa|Pa|Hz|kWh|kW|s|min|h|m|g|N|J|W|V|A|K|L)(?![A-Za-z\u0600-\u06FF])/g;
+function tidyUnits(t: string): string {
+  return t.replace(UNIT_RE, (_m, d: string, u: string) => (u.startsWith("°") || u === "%" ? `${d}${u}` : `${d}\u00A0${u}`));
+}
+
+export function MathText({ text: raw }: { text?: string | null }) {
+  if (!raw) return null;
+  const text = tidyUnits(raw);
   if (!text.includes("$")) return <Simple text={text} />;
   const parts = text.split(/\$([^$]+)\$/);
   return (

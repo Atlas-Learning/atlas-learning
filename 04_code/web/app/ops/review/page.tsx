@@ -36,7 +36,7 @@ export default function ReviewPage() {
 }
 
 function ReviewView() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   // ?source=import : lien « ouvrir la file de revue » après une publication (F5)
   const [source, setSource] = useState<ReviewSource | "all">(() => {
     const q = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("source");
@@ -100,7 +100,11 @@ function ReviewView() {
             items.map((e) => (
               <li key={e.item_id}>
                 <button
-                  onClick={() => setSelected(e.item_id)}
+                  onClick={() => {
+                    setSelected(e.item_id);
+                    // retours test 3 : sur tablette, le détail est sous la liste : on y descend
+                    if (window.innerWidth < 1024) window.setTimeout(() => document.getElementById("review-detail")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+                  }}
                   aria-pressed={selected === e.item_id}
                   aria-label={`${e.stem_en} · ${statusLabel(t, e.status) ?? ""}`}
                   className={cx(
@@ -110,7 +114,8 @@ function ReviewView() {
                 >
                   <span className="line-clamp-2 block text-[15px] font-semibold text-sand-800" dir="ltr">{e.stem_en}</span>
                   <span className="mt-1 block text-sm text-sand-500">
-                    {[t(SOURCE_KEY[e.sources[0] ?? "all"]), statusLabel(t, e.status), e.competency_code].filter(Boolean).join(" · ")}
+                    {[t(SOURCE_KEY[e.sources[0] ?? "all"]), statusLabel(t, e.status),
+                      (lang === "ar" ? e.competency_label_ar : e.competency_label_en) || e.competency_code].filter(Boolean).join(" · ")}
                   </span>
                 </button>
               </li>
@@ -118,7 +123,7 @@ function ReviewView() {
           )}
         </ul>
 
-        <div className="lg:col-span-3">
+        <div id="review-detail" className="scroll-mt-4 lg:col-span-3">
           {selected ? (
             <Detail itemId={selected} onChanged={load} key={selected} />
           ) : (
@@ -356,7 +361,7 @@ function Detail({ itemId, onChanged }: { itemId: string; onChanged: () => void }
         <summary className="cursor-pointer text-[15px] font-semibold text-brand-600">{t("review.details")}</summary>
         {d.versions.length > 1 && (
           <p className="mt-3 text-sm tabular-nums text-sand-500">
-            {t("review.versions")} : {d.versions.map((v) => `v${v.version} · ${statusLabel(t, v.status)}${v.deleted ? " · ✕" : ""}`).join(" — ")}
+            {t("review.versions")}: {d.versions.map((v) => `v${v.version} · ${statusLabel(t, v.status)}${v.deleted ? " · ✕" : ""}`).join(" — ")}
           </p>
         )}
         <p className="mt-3 text-sm text-sand-500">{t("review.lifecycle.note")}</p>

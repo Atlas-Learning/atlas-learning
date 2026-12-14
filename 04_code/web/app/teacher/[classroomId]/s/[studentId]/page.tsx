@@ -246,7 +246,9 @@ function SkillsSummary({ profile, onSeeAll }: { profile: StudentProfile; onSeeAl
       {mastered.length > 0 && (
         <div className="border-t border-sand-200 py-3">
           <button onClick={() => setOpenMastered((o) => !o)} aria-expanded={openMastered} className="flex min-h-[44px] items-center gap-3 text-[15px] font-semibold text-sand-800">
-            <svg className={cx("rtl-flip transition-transform", openMastered && "rotate-90")} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            <span className={cx("inline-flex transition-transform", openMastered && "rotate-90 rtl:-rotate-90")}>
+              <svg className="rtl-flip" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            </span>
             <Swatch kind={nMeasuredMastered === mastered.length ? "mastered" : "hatch-teal"} />
             {fill(t("profile.group.mastered_all"), { n: mastered.length, m: nMeasuredMastered })}
           </button>

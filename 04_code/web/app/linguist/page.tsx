@@ -72,8 +72,8 @@ function Queue() {
         ) : (
           <>
             <ul className="space-y-4">
-              {data.items.map((it) => (
-                <Row key={it.item_id} item={it} onChanged={load} />
+              {data.items.map((it, i) => (
+                <Row key={it.item_id} item={it} onChanged={load} primary={i === 0} />
               ))}
             </ul>
             {data.remaining > data.items.length && (
@@ -129,7 +129,8 @@ function fromDraft(it: LinguistItem, d: ArDraft): Record<string, unknown> {
   return { stem: d.stem.trim(), answer: d.answer.trim() };
 }
 
-function Row({ item, onChanged }: { item: LinguistItem; onChanged: () => void }) {
+// retours test 3 : un seul bouton principal par écran, sur la première question de la liste
+function Row({ item, onChanged, primary }: { item: LinguistItem; onChanged: () => void; primary?: boolean }) {
   const { t } = useLang();
   const [local, setLocal] = useState<LinguistItem>(item);
   const [editing, setEditing] = useState(false);
@@ -304,7 +305,7 @@ function Row({ item, onChanged }: { item: LinguistItem; onChanged: () => void })
         </div>
       ) : (
         <div className="mt-5 flex flex-wrap items-center gap-3">
-          <Button onClick={validate} disabled={busy !== null || !local.content_ar || editing}>{t("ling.validate")}</Button>
+          <Button variant={primary ? "primary" : "secondary"} onClick={validate} disabled={busy !== null || !local.content_ar || editing}>{t("ling.validate")}</Button>
           {editing ? (
             <Button variant="secondary" onClick={save} disabled={busy !== null}>{busy === "save" ? t("ling.saving") : t("ling.save")}</Button>
           ) : local.content_ar ? (

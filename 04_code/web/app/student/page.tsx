@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { AppShell, useMe, useSignOut } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
@@ -35,6 +35,20 @@ function SessionFlow() {
   const [selected, setSelected] = useState<string>("");
   const [pendingNext, setPendingNext] = useState<NextItem | null>(null);
   const [answered, setAnswered] = useState(0);
+  // retours test 3 : en changeant de langue, la même option reste choisie (même rang)
+  const prevLang = useRef(lang);
+  useEffect(() => {
+    const from = prevLang.current;
+    prevLang.current = lang;
+    if (from === lang || !item || !selected) return;
+    const opts = (l: string) => ((l === "ar" && item.content_ar) ? item.content_ar : item.content_en)?.options;
+    const a = opts(from), b = opts(lang);
+    if (Array.isArray(a) && Array.isArray(b)) {
+      const i = a.indexOf(selected);
+      if (i >= 0 && b[i] !== undefined) setSelected(b[i]);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lang]);
   const [exitQ, setExitQ] = useState<ExitQuestion | null>(null);
   const [exitChecked, setExitChecked] = useState(false);
   const signOut = useSignOut();
@@ -198,7 +212,7 @@ function SessionFlow() {
         <p className="mt-3 max-w-md text-lg text-sand-500">{t("session.start.body")}</p>
         {notice && <p className="mt-4 max-w-md rounded-xl bg-sand-100 px-4 py-3 text-[15px] text-sand-800" role="status">{notice}</p>}
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Link href="/student/join" className={buttonClass("primary", "px-8 py-3.5 text-lg")}>{t("join.cta")}</Link>
+          <Link href="/student/join" className={buttonClass(paused ? "secondary" : "primary", "px-8 py-3.5 text-lg")}>{t("join.cta")}</Link>
           <Button variant="secondary" className="px-8 py-3.5 text-lg" disabled={busy} onClick={begin}>
             {busy ? <Spinner /> : t("session.begin")}
           </Button>

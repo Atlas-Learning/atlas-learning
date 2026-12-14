@@ -37,11 +37,18 @@ function ClassView({ classroomId }: { classroomId: string }) {
   const [leadMembers, setLeadMembers] = useState<Set<string>>(new Set());
   const [className, setClassName] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [tab, setTab] = useState<Tab>("priorities");
-  // Phase I (I4) : ?tab=assessments ouvre l'onglet des évaluations (liens retour)
+  const [tab, setTabState] = useState<Tab>("priorities");
+  // ?tab=… ouvre l'onglet voulu ; retours test 3 : l'onglet choisi reste dans l'adresse (F5, partage)
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("tab") === "assessments") setTab("assessments");
+    const q = new URLSearchParams(window.location.search).get("tab");
+    if (q === "assessments" || q === "map" || q === "students" || q === "priorities") setTabState(q);
   }, []);
+  const setTab = (next: Tab) => {
+    setTabState(next);
+    const url = new URL(window.location.href);
+    if (next === "priorities") url.searchParams.delete("tab"); else url.searchParams.set("tab", next);
+    window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+  };
 
   const [reload, setReload] = useState(0);
   useEffect(() => {
@@ -68,7 +75,7 @@ function ClassView({ classroomId }: { classroomId: string }) {
   const top = lead ? { label_en: lead.root_cause.label_en, label_ar: lead.root_cause.label_ar, n: lead.n_members }
     : topGap ? { label_en: topGap.root_cause_label_en, label_ar: topGap.root_cause_label_ar, n: topGap.student_count } : null;
   const topLabel = top ? (lang === "ar" ? top.label_ar : top.label_en) : "";
-  const eyebrow = `${fill(t("shell.class"), { name: className })} · ${students.length} ${t("common.students")}`;
+  const eyebrow = `${fill(t("shell.class"), { name: className })} · ${fill(t("common.n_students"), { n: students.length })}`;
 
   return (
     <div>
@@ -170,7 +177,7 @@ function Priorities({ gaps, plan, classSize, classroomId, onAdded, canAct }: {
               <span className="relative h-2 w-40 overflow-hidden rounded-full bg-sand-100" aria-hidden>
                 <span className="hatch-amber absolute inset-y-0 start-0 rounded-full" style={{ width: `${pct}%` }} />
               </span>
-              <span className="w-24 text-end text-[15px] text-sand-800 tabular-nums">{g.student_count} {t("common.students")}</span>
+              <span className="w-24 text-end text-[15px] text-sand-800 tabular-nums">{fill(t("common.n_students"), { n: g.student_count })}</span>
             </li>
           );
         })}
@@ -238,7 +245,7 @@ function SkillsMap({ matrix }: { matrix: ClassMatrix }) {
             <section key={d} className={cx("py-4", di > 0 && "border-t border-sand-200")}>
               <div className="flex items-center justify-between gap-3">
                 <h3 className="text-lg font-semibold text-sand-800">
-                  {domainLabel(t, d, (k) => k in DICT)} <span className="font-normal text-sand-500">· {inDomain.length} {t("common.skills")}</span>
+                  {domainLabel(t, d, (k) => k in DICT)} <span className="font-normal text-sand-500">· {fill(t("common.n_skills"), { n: inDomain.length })}</span>
                 </h3>
                 {onlyToWork && hidden > 0 && (
                   <Button variant="text" onClick={() => setOpenDomains((s) => new Set(s).add(d))}>
@@ -300,8 +307,8 @@ function SkillRow({ c, n, matrix, open, onToggle }: {
       {open && (
         <tr>
           <td colSpan={4} className="pb-4 text-sm text-sand-800">
-            <p><span className="font-semibold">{t("map.col.next")} :</span> {next.length ? next.join(", ") : "—"}</p>
-            <p className="mt-1"><span className="font-semibold">{t("map.col.mastered")} :</span> {mastered.length ? mastered.join(", ") : "—"}</p>
+            <p><span className="font-semibold">{t("map.col.next")}:</span> {next.length ? next.join(", ") : "—"}</p>
+            <p className="mt-1"><span className="font-semibold">{t("map.col.mastered")}:</span> {mastered.length ? mastered.join(", ") : "—"}</p>
           </td>
         </tr>
       )}

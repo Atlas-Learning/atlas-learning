@@ -219,12 +219,22 @@ def dev_personas(s: Session = Depends(get_db)):
         # pour montrer chaque classe de démo sans noyer la liste
         prefix = user.email.split("@")[0].rstrip("0123456789")
         per_prefix = 3 if prefix in ("eleve", "lycee") else 1
-        if any(p["email"] == user.email for p in bucket) or (
-                role == "student" and sum(1 for p in bucket if p["email"].split("@")[0].rstrip("0123456789") == prefix) >= per_prefix):
+        if any(p["email"] == user.email for p in bucket):
             continue
-        bucket.append({"email": user.email, "school": schools.get(m.school_id) if m.school_id else None})
-    # le compte principal de la démo d'abord (prof@ avant prof2@, eleve01 avant eleve02…)
-    return {"personas": [{"role": r, "accounts": sorted(out[r], key=lambda a: (len(a["email"]), a["email"]))}
+        # retours test 3 : tous les élèves sont proposés (check-in à 11 élèves) ; les autres
+        # comptes d'une série sont repliés derrière « Show all » (featured = False)
+        featured = role != "student" or sum(
+            1 for p in bucket if p["featured"] and p["email"].split("@")[0].rstrip("0123456789") == prefix) < per_prefix
+        bucket.append({"email": user.email, "school": schools.get(m.school_id) if m.school_id else None,
+                       "featured": featured})
+
+    def _key(a: dict):
+        local = a["email"].split("@")[0]
+        pre = local.rstrip("0123456789")
+        num = local[len(pre):]
+        # le compte principal de la démo d'abord (prof@ avant prof2@), puis par série et numéro
+        return (pre != "eleve" and pre != "prof", pre, int(num) if num else 0, a["email"])
+    return {"personas": [{"role": r, "accounts": sorted(out[r], key=_key)}
                          for r in _PERSONA_ORDER if r in out]}
 
 
@@ -1443,7 +1453,7 @@ def get_student_profile(student_id: uuid.UUID, subject: Optional[str] = None, ct
     if st.classroom_id:
         ids.add(st.classroom_id)
     classes = []
-    for c in s.execute(select(Classroom).where(Classroom.id.in_(ids))).scalars():
+    for c in s.execute(select(Classroom).where(Classroom.id.in_(ids), Classroom.deleted_at.is_(None))).scalars():
         if can_access_classroom(ctx, c.id, c.school_id):
             classes.append({"id": str(c.id), "name": c.name, "subject": c.subject or "MATH"})
     out["classrooms"] = sorted(classes, key=lambda c: c["name"])

@@ -1,5 +1,6 @@
 "use client";
 
+import { gradeLabel } from "@/lib/grade";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -55,7 +56,7 @@ function Review() {
   }, [importId]);
 
   const exercises = useMemo(() => (imp?.exercises ?? []).map((e) => ({ ...e, ...(dirty[e.key] ?? {}) })), [imp, dirty]);
-  const label = (n: GraphNode) => `G${n.grade} · ${lang === "ar" ? n.label_ar || n.label_en : n.label_en}`;
+  const label = (n: GraphNode) => `${gradeLabel(t, n.grade)} · ${lang === "ar" ? n.label_ar || n.label_en : n.label_en}`;
   const edit = (key: number, patch: Partial<Change>) => setDirty((d) => ({ ...d, [key]: { ...(d[key] ?? { key }), ...patch, key } }));
 
   async function save(extra: Change[] = []): Promise<DocImport | null> {
@@ -179,7 +180,8 @@ function Review() {
                   <select value={e.competency_code} disabled={!open} onChange={(ev) => edit(e.key, { competency_code: ev.target.value })}
                     className={cx(INPUT, !e.competency_code && "ring-gold-400")}>
                     <option value="">{t("import.skill.none")}</option>
-                    {nodes.map((n) => <option key={n.code} value={n.code}>{label(n)}</option>)}
+                    {[...nodes].sort((a, b) => a.grade - b.grade || label(a).localeCompare(label(b), lang))
+                      .map((n) => <option key={n.code} value={n.code}>{label(n)}</option>)}
                   </select>
                 </label>
               </div>

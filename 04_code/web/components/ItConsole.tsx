@@ -241,14 +241,17 @@ export function SchoolToggles({ field, label }: { field: "family_mail_enabled" |
   const [schools, setSchools] = useAdminSchools();
   const [saving, setSaving] = useState<string | null>(null);
   const [error, setError] = useState(false);
+  const [saved, setSaved] = useState(false);
   if (!schools) return null;
   if (schools.length === 0) return <p className="text-[15px] text-sand-500">{t("it5.noschool")}</p>;
   async function toggle(s: SchoolMailSettings, next: boolean) {
     setSaving(s.id);
     setError(false);
+    setSaved(false);
     try {
       const r = await api.schoolSettingsPatch(s.id, { [field]: next } as Record<string, never>);
       setSchools((all) => (all ?? []).map((x) => (x.id === s.id ? { ...x, [field]: (r as unknown as Record<string, unknown>)[field] as boolean } : x)));
+      setSaved(true);
     } catch {
       setError(true);
     } finally {
@@ -278,6 +281,8 @@ export function SchoolToggles({ field, label }: { field: "family_mail_enabled" |
         </tbody>
       </table>
       {error && <p className="mt-3 text-[15px] text-gold-700" role="alert">{t("mail.error")}</p>}
+      {/* retours test 3 : l'interrupteur dit qu'il a bien enregistré */}
+      <p className="mt-3 text-[15px] text-teal-700" role="status">{saved ? t("mail.saved") : ""}</p>
     </div>
   );
 }

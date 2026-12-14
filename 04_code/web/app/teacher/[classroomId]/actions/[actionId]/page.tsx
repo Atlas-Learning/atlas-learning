@@ -39,6 +39,8 @@ function ActionView({ classroomId, actionId }: { classroomId: string; actionId: 
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
+  // retours test 3 : « Annuler » rétablit le groupe tel qu'il était à l'ouverture du mode édition
+  const [snapshot, setSnapshot] = useState<string[] | null>(null);
   const [toAdd, setToAdd] = useState("");
   const [projecting, setProjecting] = useState(false);
 
@@ -118,8 +120,20 @@ function ActionView({ classroomId, actionId }: { classroomId: string; actionId: 
             </h2>
             {editable && (
               editing
-                ? <Button variant="secondary" onClick={() => setEditing(false)}>{t("group.edit.done")}</Button>
-                : <Button variant="text" onClick={() => setEditing(true)}>{t("group.edit")}</Button>
+                ? (
+                  <span className="flex flex-wrap gap-2">
+                    <Button variant="text" disabled={busy !== null} onClick={async () => {
+                      const before = new Set(snapshot ?? []);
+                      const now = new Set(active.map((m) => m.student_id));
+                      const add = Array.from(before).filter((id) => !now.has(id));
+                      const remove = Array.from(now).filter((id) => !before.has(id));
+                      if (add.length || remove.length) await run("m", () => api.planActionMembers(action.id, add, remove));
+                      setEditing(false);
+                    }}>{t("common.cancel")}</Button>
+                    <Button variant="secondary" onClick={() => setEditing(false)}>{t("group.edit.done")}</Button>
+                  </span>
+                )
+                : <Button variant="text" onClick={() => { setSnapshot(active.map((m) => m.student_id)); setEditing(true); }}>{t("group.edit")}</Button>
             )}
           </div>
           <ul>
@@ -300,7 +314,10 @@ function SchoolExercises({ competencyId }: { competencyId: string }) {
       <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
         <button onClick={() => setOpen((o) => !o)} aria-expanded={open} disabled={items.length === 0}
           className="flex min-h-[44px] items-center gap-3 text-start text-lg font-semibold text-sand-800">
-          <svg className={cx("rtl-flip transition-transform", open && "rotate-90")} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          {/* retours test 3 : la rotation et le retournement RTL sont deux transform distincts */}
+          <span className={cx("inline-flex transition-transform", open && "rotate-90 rtl:-rotate-90")}>
+            <svg className="rtl-flip" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </span>
           <span>{t("library.forskill")} · <span className="tabular-nums">{items.length}</span></span>
         </button>
         <Link href={`/teacher/lessons/new?competency=${competencyId}`} className="text-[15px] font-semibold text-brand-600 hover:underline">

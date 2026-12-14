@@ -1,5 +1,6 @@
 "use client";
 
+import { gradeLabel } from "@/lib/grade";
 import { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
@@ -156,7 +157,9 @@ function NewSequence() {
           <p className="mt-1 text-sm text-sand-500">{t("seq.bank.help")}</p>
           <select id="seq-bank-skill" value={bankSkill} onChange={(e) => setBankSkill(e.target.value)} className={cx(INPUT, "mt-2")}>
             <option value="">{t("seq.bank.skill")}</option>
-            {nodes.map((n) => <option key={n.id} value={n.id}>{`G${n.grade} · ${lang === "ar" ? n.label_ar || n.label_en : n.label_en}`}</option>)}
+            {[...nodes].map((n) => ({ n, l: `${gradeLabel(t, n.grade)} · ${lang === "ar" ? n.label_ar || n.label_en : n.label_en}` }))
+              .sort((a, b) => a.n.grade - b.n.grade || a.l.localeCompare(b.l, lang))
+              .map(({ n, l }) => <option key={n.id} value={n.id}>{l}</option>)}
           </select>
           {bank && bank.length === 0 && <p className="mt-2 text-sm text-sand-500">{t("seq.bank.empty")}</p>}
           {bank && bank.length > 0 && (

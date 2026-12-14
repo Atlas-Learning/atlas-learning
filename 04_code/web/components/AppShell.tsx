@@ -1,5 +1,6 @@
 "use client";
 
+import { Flash } from "@/components/Flash";
 import { gradeLabel } from "@/lib/grade";
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
@@ -125,7 +126,7 @@ function sideNav(me: Me, schoolName: (id: string) => string | undefined, pathnam
   }
   // Refonte C3 / D6 : curriculums, écoles et pilotes — opérations Atlas, super admin seul.
   if (r.has("super_admin")) atlas.push({ href: "/ops/curricula", key: "nav.curricula" }, { href: "/ops/tenants", key: "nav.tenants" });
-  if (r.has("linguist")) atlas.push({ href: "/linguist", key: "nav.linguist" });
+  if (r.has("linguist") || r.has("super_admin")) atlas.push({ href: "/linguist", key: "nav.linguist" });
   if (atlas.length) sections.push({ label: "__atlas__", items: atlas });
   return sections;
 }
@@ -233,13 +234,13 @@ export function AppShell({ children, narrow }: { children: React.ReactNode; narr
         <div className="min-h-screen bg-sand-50 md:flex">
           <Sidebar me={me} />
           <main className={cx("mx-auto w-full px-4 py-8 sm:px-8", width)}>
-            <SuperScope me={me}><DeptBack me={me} />{children}</SuperScope>
+            <SuperScope me={me}><DeptBack me={me} /><Flash />{children}</SuperScope>
           </main>
         </div>
       ) : (
         <div className="min-h-screen bg-sand-50">
           <TopBar me={me} />
-          <main className={cx("mx-auto px-4 py-8 sm:px-6", width)}>{children}</main>
+          <main className={cx("mx-auto px-4 py-8 sm:px-6", width)}><Flash />{children}</main>
         </div>
       )}
     </MeCtx.Provider>
@@ -303,7 +304,7 @@ function Brand({ compact }: { compact?: boolean }) {
   );
 }
 
-function LangSwitch({ className }: { className?: string }) {
+export function LangSwitch({ className }: { className?: string }) {
   const { toggle, lang } = useLang();
   return (
     <button onClick={toggle} className={cx("text-[15px] text-sand-800 hover:text-brand-600", className)} aria-label="Switch language">
@@ -349,11 +350,12 @@ function AccountMenu({ me, confirmSignOut = false }: { me: Me; confirmSignOut?: 
   const confirm = useConfirm();
   const demo = useDemo();
   const rawSignOut = useSignOut();
+  const [open, setOpen] = useState(false);
   const signOut = async () => {
+    setOpen(false);           // retours test 3 : le menu ne reste pas ouvert derrière la confirmation
     if (confirmSignOut && !(await confirm({ body: t("shell.signout.confirm") }))) return;
     rawSignOut();
   };
-  const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useDismiss(ref, open, useCallback(() => setOpen(false), []));
   return (
@@ -478,7 +480,8 @@ function Sidebar({ me }: { me: Me }) {
             <AccountMenu me={me} />
           </div>
         </div>
-        <nav className="flex gap-1 overflow-x-auto border-t border-sand-200 px-2 py-2">
+        {/* retours test 3 : toutes les entrées visibles (plusieurs lignes) plutôt qu'un défilement caché */}
+        <nav className="flex flex-wrap gap-1 border-t border-sand-200 px-2 py-2">
           {all.map((it) => (
             <Link key={it.href} href={it.href} aria-current={it.href === active ? "page" : undefined}
               className={cx("whitespace-nowrap rounded-xl px-3 py-2 text-sm font-semibold",

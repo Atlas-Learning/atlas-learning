@@ -77,7 +77,10 @@ export function SchoolItemRow({ it, onRemoved, onChanged }: { it: SchoolItem; on
                 <span className="block h-full rounded-full bg-sand-800" style={{ width: `${pct}%` }} />
               </span>
               <span className="text-[15px] text-sand-500 tabular-nums">
-                {fill(t("library.responses"), { n: st.n_responses, m: st.min_responses })}
+                {/* retours test 3 : pas de « 31 sur les 30 » une fois le seuil atteint */}
+                {st.n_responses >= st.min_responses
+                  ? fill(t("library.responses.enough"), { n: st.n_responses })
+                  : fill(t("library.responses"), { n: st.n_responses, m: st.min_responses })}
                 {st.success_rate != null && ` · ${fill(t("library.success"), { p: Math.round(st.success_rate * 100) })}`}
               </span>
               {st.eligible_for_review && <StatusPill tone="teal">{t("library.ready")}</StatusPill>}

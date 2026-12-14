@@ -88,7 +88,7 @@ function NewHomework({ classroomId }: { classroomId: string }) {
         competency_ids: Array.from(skills), n_questions: count, due_on: due,
         student_ids: who === "some" ? Array.from(picked) : null, note: note || null,
       });
-      router.push(`/teacher/${classroomId}/homework/${hw.id}`);
+      router.push(`/teacher/${classroomId}/homework/${hw.id}?done=hw_created`);
     } catch (err) {
       setError(err instanceof ApiError ? err.detail : (err as Error).message);
       setBusy(false);
@@ -112,7 +112,7 @@ function NewHomework({ classroomId }: { classroomId: string }) {
               <div className="flex flex-wrap gap-2">
                 {items.map((n) => (
                   <label key={n.id} className={cx(pill(skills.has(n.id)), "inline-flex cursor-pointer items-center")}>
-                    <input type="checkbox" className="sr-only" checked={skills.has(n.id)} onChange={() => setSkills((s) => toggle(s, n.id))} />
+                    <input type="checkbox" className="sr-only" value={n.id} aria-label={lang === "ar" ? n.label_ar : n.label_en} checked={skills.has(n.id)} onChange={() => setSkills((s) => toggle(s, n.id))} />
                     {lang === "ar" ? n.label_ar : n.label_en}
                     <span className="ms-2 text-sm font-normal text-sand-500">{gradeLabel(t, n.grade)}</span>
                   </label>
@@ -153,7 +153,7 @@ function NewHomework({ classroomId }: { classroomId: string }) {
           <div className="mt-4 grid gap-2 sm:grid-cols-3">
             {students.map((st) => (
               <label key={st.student_id} className="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-xl px-3 text-[15px] text-sand-800 ring-1 ring-sand-200 hover:bg-sand-50">
-                <input type="checkbox" checked={picked.has(st.student_id)} onChange={() => setPicked((p) => toggle(p, st.student_id))} />
+                <input type="checkbox" value={st.student_id} aria-label={st.display_name ?? undefined} checked={picked.has(st.student_id)} onChange={() => setPicked((p) => toggle(p, st.student_id))} />
                 {st.display_name}
               </label>
             ))}

@@ -252,14 +252,15 @@ function PilotPanel({ organizationId, onSaved }: { organizationId: string; onSav
           </dl>
         </Card>
         <Card className="p-5">
-          <Button className="w-full" onClick={() => setShowReport((v) => !v)}>
+          <Button variant="secondary" className="w-full" onClick={() => setShowReport((v) => !v)}>
             {t("tenants.report")}
           </Button>
           {showReport && (
             <>
-              <pre className="mt-3 max-h-80 overflow-auto whitespace-pre-wrap rounded-lg bg-sand-50 p-3 text-xs text-sand-700" data-ltr>
-                {p.report_draft}
-              </pre>
+              {/* retours test 3 : le brouillon est mis en forme, pas affiché en Markdown brut */}
+              <div className="mt-3 max-h-80 overflow-auto rounded-lg bg-sand-50 p-3 text-sm text-sand-700" dir="auto">
+                <MarkdownLite text={p.report_draft ?? ""} />
+              </div>
               <div className="mt-2 flex items-center justify-between gap-2">
                 <p className="text-[11px] text-sand-500">{t("tenants.report.note")}</p>
                 <Button variant="ghost" onClick={() => navigator.clipboard?.writeText(p.report_draft)}>
@@ -281,4 +282,29 @@ function Ind({ label, value }: { label: string; value: React.ReactNode }) {
       <dd className="text-end font-semibold tabular-nums text-sand-800">{value}</dd>
     </div>
   );
+}
+
+
+/** Mise en forme minimale d'un brouillon Markdown (titres, puces, gras) sans HTML brut. */
+function MarkdownLite({ text }: { text: string }) {
+  const inline = (line: string) =>
+    line.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
+      part.startsWith("**") && part.endsWith("**") ? <strong key={i}>{part.slice(2, -2)}</strong> : <span key={i}>{part}</span>);
+  const out: JSX.Element[] = [];
+  let bullets: string[] = [];
+  const flush = () => {
+    if (bullets.length) out.push(<ul key={`u${out.length}`} className="my-1 list-disc ps-5">{bullets.map((b, i) => <li key={i}>{inline(b)}</li>)}</ul>);
+    bullets = [];
+  };
+  text.split("\n").forEach((raw) => {
+    const line = raw.trimEnd();
+    if (/^\s*[-*] /.test(line)) { bullets.push(line.replace(/^\s*[-*] /, "")); return; }
+    flush();
+    if (!line.trim()) return;
+    const h = line.match(/^(#{1,3}) (.*)$/);
+    if (h) out.push(<p key={out.length} className={h[1].length === 1 ? "mt-2 text-base font-semibold text-sand-800" : "mt-2 font-semibold text-sand-800"}>{inline(h[2])}</p>);
+    else out.push(<p key={out.length} className="my-1">{inline(line)}</p>);
+  });
+  flush();
+  return <>{out}</>;
 }

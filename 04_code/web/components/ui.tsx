@@ -190,7 +190,7 @@ export function PageHeader({
         <h1 className="text-balance font-display text-[24px] font-bold leading-[30px] text-ink sm:text-[30px] sm:leading-[37px]">{title}</h1>
         {subtitle && <p className="text-ink-muted">{subtitle}</p>}
       </div>
-      {actions && <div className="flex shrink-0 flex-wrap items-center gap-3">{actions}</div>}
+      {actions && <div className="flex max-w-full flex-wrap items-center gap-3">{actions}</div>}
     </div>
   );
 }
@@ -281,10 +281,10 @@ const LEGEND_TILE: Record<SwatchKind, string> = {
   "hatch-amber": "mist",
 };
 
-/** Petite tuile du kit (lot B1) : maîtrisé, prochaine étape, non mesuré, estimé (« dans la brume »). */
+/** Petite tuile du kit (V01, comme la légende des maquettes) : maîtrisé, prochaine étape, non mesuré, estimé (« dans la brume »). */
 export function TileMark({ kind, size = 28, className }: { kind: SwatchKind; size?: number; className?: string }) {
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={`/kit/V02/B1/light/${LEGEND_TILE[kind]}.svg`} alt="" width={size} height={size} className={cx("shrink-0", className)} />;
+  return <img src={`/kit/V01/svg/tiles/light/${LEGEND_TILE[kind]}.svg`} alt="" width={size} height={size} className={cx("shrink-0", className)} />;
 }
 
 /** Légende : « estimé » se dit une fois par écran, ici, jamais sur chaque ligne. */

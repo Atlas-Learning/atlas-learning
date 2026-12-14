@@ -5,7 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AppShell, useMe } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
-import { Button, EmptyState, ErrorPanel, Legend, Loading, PageHeader, StatusPill, buttonClass, cx } from "@/components/ui";
+import { Button, EmptyState, ErrorPanel, Loading, PageHeader, StatusPill, buttonClass, cx } from "@/components/ui";
+import { Icon } from "@/components/ds/Icon";
+import { CardTitle, ListCard, RankBadge, RowLink, TileNote } from "@/components/teacher-loop/parts";
 import { HomeworkRow } from "@/components/HomeworkRow";
 import { api, ApiError, type HomeworkSummary } from "@/lib/api";
 import { fill } from "@/lib/i18n";
@@ -13,7 +15,8 @@ import { formatDate } from "@/lib/format";
 import type { CheckInInfo, ClassroomProofs, PlanAction, WeeklyPlan } from "@/lib/types";
 import { CurriculumMark } from "@/components/CurriculumMark";
 
-// E1 · Cette semaine — refonte G2, maquette v2 « Enseignant · Cette semaine ».
+// E1 · Cette semaine — maquettes v3 « TeacherWeek » (et états : sans plan, check-in ouvert, terminé,
+// lecture seule).
 // Le titre est la conclusion (première action ouverte) ; une seule action pleine : le check-in.
 export default function WeekPage({ params }: { params: { classroomId: string } }) {
   return (
@@ -79,8 +82,9 @@ function WeekView({ classroomId }: { classroomId: string }) {
     : plan ? t("week.headline.done") : t("week.title");
   const eyebrow = plan ? `${t("week.title")} · ${formatDate(plan.week_start, lang)}` : t("week.title");
 
+  // Lecture seule (coordinateur, direction) : pas de bouton, une pastille le dit.
   const primary = isTeacher ? (
-    <div className="text-end">
+    <div className="flex flex-col items-start gap-2.5">
       {open ? (
         <Button onClick={() => router.push(`/teacher/${classroomId}/checkin/${open.id}`)}>
           {t("week.recheck.resume")} · {open.kind === "full" ? t("checkin.full") : t("checkin.targeted")}
@@ -88,39 +92,50 @@ function WeekView({ classroomId }: { classroomId: string }) {
       ) : (
         <Button onClick={launch} disabled={busy || noMeasure}>{t("week.checkin")}</Button>
       )}
-      {!noMeasure && <p className="mt-2 text-sm text-sand-500">{t("week.checkin.short")}</p>}
+      {open ? (
+        <p className="text-[13px] text-ink-muted">
+          {open.code ? <>{t("tl.week.open")} · <span data-ltr className="font-semibold tabular-nums text-ink">{open.code}</span></> : t("tl.week.open")}
+        </p>
+      ) : !noMeasure ? (
+        <p className="text-[13px] text-ink-muted">{t("week.checkin.short")}</p>
+      ) : null}
     </div>
-  ) : null;
+  ) : <StatusPill>{t("tl.readonly")}</StatusPill>;
 
   return (
-    <div>
-      <PageHeader eyebrow={eyebrow} title={title} actions={primary} />
-      {noMeasure && <p className="-mt-4 mb-8 max-w-2xl text-[15px] text-sand-500">{t("week.nomeasure.body")}</p>}
+    <div className="flex flex-col gap-5">
+      {/* En-tête dans une carte, avec Dalil (maquette TeacherWeek) : le titre est la conclusion. */}
+      <div className="[&>div]:mb-0">
+        <PageHeader card guide="hello" eyebrow={eyebrow} title={title}
+          subtitle={noMeasure ? t("week.nomeasure.body") : undefined} actions={primary} />
+      </div>
 
       {/* Une ligne de détail : boucles bouclées (enseignant seul) et dernière preuve. */}
       {(isTeacher && proofs) || last ? (
-        <p className="-mt-4 mb-8 text-[15px] text-sand-500">
-          {isTeacher && proofs && <span>{fill(t("week.loops.line"), { n: proofs.loops_closed })}</span>}
-          {last && (
-            <>
-              {isTeacher && proofs && " · "}
-              {fill(t("week.lastproof.line"), { u: last.header.unlocked, n: last.header.rechecked, skill: last.root_cause ? label(last.root_cause) : "" })}
-              {" · "}
-              <Link href={`/teacher/${classroomId}/actions/${last.action_id}/proof`} className="font-semibold text-brand-600 underline">
-                {t("week.lastproof.open")}
-              </Link>
-            </>
-          )}
-        </p>
+        <TileNote kind="mastered">
+          <span>
+            {isTeacher && proofs && <span>{fill(t("week.loops.line"), { n: proofs.loops_closed })}</span>}
+            {last && (
+              <>
+                {isTeacher && proofs && " · "}
+                {fill(t("week.lastproof.line"), { u: last.header.unlocked, n: last.header.rechecked, skill: last.root_cause ? label(last.root_cause) : "" })}
+                {" · "}
+                <Link href={`/teacher/${classroomId}/actions/${last.action_id}/proof`} className="font-semibold text-action underline">
+                  {t("week.lastproof.open")}
+                </Link>
+              </>
+            )}
+          </span>
+        </TileNote>
       ) : null}
 
-      {/* Re-check planifié : à démarrer (rare, discret). */}
+      {/* Re-check planifié : à démarrer (bandeau pastel, texte en encre, une action). */}
       {isTeacher && scheduled.length > 0 && (
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white px-6 py-4 ring-1 ring-sand-200">
-          <p className="text-[15px] text-sand-800">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-action-tint px-6 py-4">
+          <p className="text-ink">
             {t("week.recheck.scheduled")} · <span className="tabular-nums">{scheduled[0].n_members}</span> {t("week.action.members")}
           </p>
-          <Button variant="secondary" onClick={async () => {
+          <Button variant="secondary" size="sm" onClick={async () => {
             await api.startCheckin(scheduled[0].id);
             router.push(`/teacher/${classroomId}/checkin/${scheduled[0].id}`);
           }}>{t("week.recheck.start")}</Button>
@@ -131,12 +146,12 @@ function WeekView({ classroomId }: { classroomId: string }) {
         <EmptyState art="planPending" title={t("week.empty.title")} body={t("week.empty.body")} />
       ) : (
         <>
-          <ol className="overflow-hidden rounded-2xl bg-white ring-1 ring-sand-200">
+          <ListCard as="ol">
             {plan.actions.map((a, i) => (
               <ActionRow key={a.id} action={a} classroomId={classroomId} lead={a.id === lead?.id} first={i === 0} />
             ))}
-          </ol>
-          {anyEstimated && <Legend className="mt-5" items={[{ kind: "hatch", label: t("week.legend.estimated") }]} />}
+          </ListCard>
+          {anyEstimated && <TileNote kind="hatch" className="text-[13px]">{t("week.legend.estimated")}</TileNote>}
         </>
       )}
       <HomeworkSection classroomId={classroomId} />
@@ -152,7 +167,8 @@ function FamilyStatusLine({ classroomId }: { classroomId: string }) {
   useEffect(() => { api.familyStatus(classroomId).then(setSt).catch(() => setSt(null)); }, [classroomId]);
   if (!st) return null;
   return (
-    <p className="mt-8 text-[15px] text-sand-500">
+    <p className="flex items-center gap-2 text-sm text-ink-muted">
+      <Icon name="message" size={18} />
       {st.enabled ? fill(t("familystatus.on"), { d: formatDate(st.next_send_on, lang) }) : t("familystatus.off")}
     </p>
   );
@@ -168,19 +184,19 @@ function HomeworkSection({ classroomId }: { classroomId: string }) {
   }, [classroomId]);
   if (!rows) return null;
   return (
-    <section className="mt-10">
+    <section className="mt-3">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold text-sand-800">{t("hw.title")}</h2>
-        <span className="flex items-center gap-5">
-          {rows.length > 3 && <Link href={`/teacher/${classroomId}/homework`} className="text-[15px] font-semibold text-brand-600 hover:underline">{fill(t("common.showAll"), { n: rows.length })}</Link>}
-          {canAssign && <Link href={`/teacher/${classroomId}/homework/new`} className={buttonClass("secondary")}>{t("hw.set")}</Link>}
+        <CardTitle>{t("hw.title")}</CardTitle>
+        <span className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          {rows.length > 3 && <Link href={`/teacher/${classroomId}/homework`} className={buttonClass("text", undefined, "sm")}>{fill(t("common.showAll"), { n: rows.length })}</Link>}
+          {canAssign && <Link href={`/teacher/${classroomId}/homework/new`} className={buttonClass("secondary", undefined, "sm")}>{t("hw.set")}</Link>}
         </span>
       </div>
-      <div className="rounded-2xl bg-white px-6 py-2 ring-1 ring-sand-200">
-        {rows.length === 0 ? <p className="py-5 text-[15px] text-sand-500">{t("hw.none")}</p> : (
+      <ListCard as="div" className="px-5 py-1 sm:px-6">
+        {rows.length === 0 ? <p className="py-5 text-ink-muted">{t("hw.none")}</p> : (
           <ul>{rows.slice(0, 3).map((hw) => <HomeworkRow key={hw.id} hw={hw} classroomId={classroomId} />)}</ul>
         )}
-      </div>
+      </ListCard>
     </section>
   );
 }
@@ -200,29 +216,20 @@ function ActionRow({ action, classroomId, lead, first }: { action: PlanAction; c
   const href = done ? `/teacher/${classroomId}/actions/${action.id}/proof` : `/teacher/${classroomId}/actions/${action.id}`;
   const linkLabel = done ? t("group.proof") : action.lesson ? t("week.action.open") : t("week.action.opengroup");
   return (
-    <li className={cx("flex flex-wrap items-center gap-x-5 gap-y-3 px-6 py-5", !first && "border-t border-sand-200", dismissed && "opacity-60")}>
-      <span className={cx(
-        "grid h-9 w-9 shrink-0 place-items-center rounded-full text-[15px] font-semibold tabular-nums",
-        lead ? "bg-brand-600 text-white" : "bg-brand-50 text-brand-600",
-      )}>
-        {action.rank}
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="text-lg font-semibold text-sand-800">{title}</p>
-        <p className="mt-1 text-[15px] text-sand-500">{detail}</p>
-        <CurriculumMark mark={action.root_cause.curriculum_mark} className="mt-1" />
+    <li className={cx("flex flex-wrap items-center gap-x-4 gap-y-3 px-5 py-5 sm:px-6", !first && "border-t border-line")}>
+      <div className="flex min-w-0 flex-[1_1_280px] items-start gap-4 sm:items-center">
+        <RankBadge n={action.rank} lead={lead} />
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <p className={cx("font-display", lead ? "text-lg font-semibold" : "text-base font-medium", dismissed ? "text-ink-muted" : "text-ink")}>{title}</p>
+          <p className="text-sm text-ink-muted">{detail}</p>
+          <CurriculumMark mark={action.root_cause.curriculum_mark} className="mt-0.5" />
+        </div>
       </div>
-      {done && <StatusPill tone="teal">{t("week.action.done")}</StatusPill>}
-      {dismissed && <StatusPill>{t("week.action.dismissed")}</StatusPill>}
-      {!dismissed && (
-        lead ? (
-          <Link href={href} className="inline-flex min-h-[44px] items-center rounded-xl bg-white px-4 text-sm font-semibold text-brand-600 ring-1 ring-inset ring-brand-600 hover:bg-brand-50">
-            {linkLabel}
-          </Link>
-        ) : (
-          <Link href={href} className="text-[15px] font-semibold text-brand-600 hover:underline">{linkLabel}</Link>
-        )
-      )}
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-2 ps-12 sm:ps-0">
+        {done && <StatusPill tone="teal">{t("week.action.done")}</StatusPill>}
+        {dismissed && <StatusPill>{t("week.action.dismissed")}</StatusPill>}
+        {!dismissed && <RowLink href={href} lead={lead}>{linkLabel}</RowLink>}
+      </div>
     </li>
   );
 }

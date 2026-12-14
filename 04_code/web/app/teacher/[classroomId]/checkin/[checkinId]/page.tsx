@@ -7,12 +7,13 @@ import { AppShell, useMe } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
 import { useConfirm } from "@/components/ConfirmDialog";
 import { fill } from "@/lib/i18n";
-import { Button, ErrorPanel, Loading, PageHeader } from "@/components/ui";
-import { ProjectionLayout } from "@/components/ProjectionLayout";
+import Link from "next/link";
+import { Button, ErrorPanel, Loading, PageHeader, buttonClass } from "@/components/ui";
+import { ProjectionLayout, projectionButtonClass } from "@/components/ProjectionLayout";
 import { api, ApiError } from "@/lib/api";
 import type { CheckInInfo, CheckInProgress } from "@/lib/types";
 
-// E2 · Check-in projeté (B5) — maquette Checkin.dc.html. Progression anonyme, rafraîchie.
+// E2 · Check-in projeté (B5) — maquettes v3 « EnsCheckin » et « EnsCheckinFerme ». Progression anonyme, rafraîchie.
 export default function CheckinPage({ params }: { params: { classroomId: string; checkinId: string } }) {
   return (
     <AppShell>
@@ -99,42 +100,46 @@ function CheckinView({ classroomId, checkinId }: { classroomId: string; checkinI
   const title = info.kind === "full" ? t("checkin.full") : t("checkin.targeted");
   const subtitle = info.status === "scheduled" ? t("checkin.scheduled") : info.status === "closed" ? t("checkin.closed")
     : isTeacher ? (info.kind === "full" ? t("checkin.close.full") : t("checkin.close.targeted")) : undefined;
+  // Titre projeté : la classe et le type de check-in, jamais un nom d'élève (invariant 5).
+  const className = me?.classrooms.find((c) => c.id === classroomId)?.name;
+  const projected = className ? `${fill(t("shell.class"), { name: className })} · ${title}` : title;
   return (
-    <div>
+    <div className="flex flex-col gap-3">
       {/* H14/H35 : retour au groupe (re-check) ou à la semaine (check-in complet) */}
-      <div className="mb-4">
+      <div className="self-start">
         <BackLink href={info.plan_action_id ? `/teacher/${classroomId}/actions/${info.plan_action_id}` : `/teacher/${classroomId}/week`}>
           {info.plan_action_id ? t("checkin.back.group") : t("nav.week")}
         </BackLink>
       </div>
-      <PageHeader
-        title={title}
-        subtitle={subtitle}
-        actions={
-          <>
-            {info.status === "open" && <Button variant="secondary" onClick={() => setFullscreen(true)}>{t("checkin.project")}</Button>}
-            {isTeacher && info.status === "scheduled" && info.plan_action_id && (
-              <Button variant="text" onClick={undoTaught} disabled={busy}>{t("checkin.undo")}</Button>
-            )}
-            {isTeacher && info.status === "scheduled" && <Button onClick={start} disabled={busy}>{t("checkin.start")}</Button>}
-            {isTeacher && info.status === "open" && <Button onClick={close} disabled={busy}>{t("checkin.close")}</Button>}
-          </>
-        }
-      />
-      <ProjectionLayout code={info.code ?? null} progress={progress} fullscreen={fullscreen} open={info.status === "open"}>
+      <div className="[&>div]:mb-1">
+        <PageHeader
+          title={title}
+          subtitle={subtitle}
+          actions={
+            <>
+              {info.status === "open" && <Button variant="secondary" onClick={() => setFullscreen(true)}>{t("checkin.project")}</Button>}
+              {isTeacher && info.status === "scheduled" && info.plan_action_id && (
+                <Button variant="text" onClick={undoTaught} disabled={busy}>{t("checkin.undo")}</Button>
+              )}
+              {isTeacher && info.status === "scheduled" && <Button onClick={start} disabled={busy}>{t("checkin.start")}</Button>}
+              {isTeacher && info.status === "open" && <Button onClick={close} disabled={busy}>{t("checkin.close")}</Button>}
+              {/* Fermé : un re-check mène à sa preuve (le check-in complet, à la semaine par le lien de retour). */}
+              {info.status === "closed" && info.plan_action_id && (
+                <Link href={`/teacher/${classroomId}/actions/${info.plan_action_id}/proof`} className={buttonClass("secondary")}>{t("group.proof")}</Link>
+              )}
+            </>
+          }
+        />
+      </div>
+      <ProjectionLayout code={info.code ?? null} progress={progress} fullscreen={fullscreen} open={info.status === "open"}
+        closed={info.status === "closed"} title={projected}>
         {fullscreen && (
-          <div className="mt-10 flex flex-wrap justify-end gap-4">
-            <button onClick={() => setFullscreen(false)}
-              className="min-h-[52px] rounded-xl px-6 text-lg font-semibold text-white ring-1 ring-inset ring-white hover:bg-white/10">
-              {t("checkin.exit")}
-            </button>
+          <>
+            <button type="button" onClick={() => setFullscreen(false)} className={projectionButtonClass("outline")}>{t("checkin.exit")}</button>
             {isTeacher && info.status === "open" && (
-              <button onClick={close} disabled={busy}
-                className="min-h-[52px] rounded-xl bg-white px-6 text-lg font-semibold text-brand-800 hover:bg-brand-50 disabled:opacity-60">
-                {t("checkin.close")}
-              </button>
+              <button type="button" onClick={close} disabled={busy} className={projectionButtonClass("solid")}>{t("checkin.close")}</button>
             )}
-          </div>
+          </>
         )}
       </ProjectionLayout>
     </div>

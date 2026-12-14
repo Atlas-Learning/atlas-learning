@@ -12,22 +12,26 @@ export function HomeworkRow({ hw, classroomId }: { hw: HomeworkSummary; classroo
   const skills = hw.competencies.map((c) => (lang === "ar" ? c.label_ar : c.label_en)).join(" · ");
   const pct = hw.n_assigned ? Math.round((hw.n_done / hw.n_assigned) * 100) : 0;
   return (
-    <li className="border-t border-sand-200 py-4 first:border-0">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 flex-1">
-          <Link href={`/teacher/${classroomId}/homework/${hw.id}`} className="text-[15px] font-semibold text-brand-600 hover:underline">{skills}</Link>
-          <p className="mt-0.5 text-sm text-sand-500">
+    <li className="border-t border-line py-4 first:border-0">
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
+        <div className="min-w-0 flex-[1_1_280px]">
+          <Link href={`/teacher/${classroomId}/homework/${hw.id}`}
+            className="inline-flex min-h-[44px] items-center font-display text-base font-semibold text-ink hover:text-action hover:underline sm:min-h-0">
+            {skills}
+          </Link>
+          <p className="text-sm text-ink-muted">
             {[fill(t("hw.due"), { d: formatDate(hw.due_on, lang) }), fill(t("hw.questions"), { n: hw.n_questions }),
               hw.targeted ? t("hw.targeted") : t("hw.whole")].join(" · ")}
           </p>
         </div>
-        <p className="text-[15px] tabular-nums text-sand-800">
+        <p className="text-[15px] tabular-nums text-ink">
           {fill(t("hw.done.of"), { a: hw.n_done, n: hw.n_assigned })}
-          {hw.answered > 0 && <span className="text-sand-500"> · {fill(t("hw.correct.pct"), { p: Math.round((hw.correct / hw.answered) * 100) })}</span>}
+          {hw.answered > 0 && <span className="text-ink-muted"> · {fill(t("hw.correct.pct"), { p: Math.round((hw.correct / hw.answered) * 100) })}</span>}
         </p>
       </div>
-      <div className="mt-2 h-2 overflow-hidden rounded-full bg-sand-100" aria-hidden>
-        <span className="block h-full rounded-full bg-brand-600" style={{ width: `${pct}%` }} />
+      {/* Avancement (rendus), pas une maîtrise : navy sur la piste sable. */}
+      <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-unmeasured" aria-hidden>
+        <span className="block h-full rounded-full bg-action" style={{ width: `${pct}%` }} />
       </div>
     </li>
   );

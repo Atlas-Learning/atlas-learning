@@ -11,7 +11,7 @@ import { api, ApiError } from "@/lib/api";
 import { fill } from "@/lib/i18n";
 import type { ProofCardData } from "@/lib/types";
 
-// E4 · Carte de preuve — refonte G2, maquette v2 « Enseignant · Carte de preuve ».
+// E4 · Carte de preuve — maquettes v3 « TeacherProof » et « TeacherProofAttente ».
 export default function ProofPage({ params }: { params: { classroomId: string; actionId: string } }) {
   return (
     <AppShell>
@@ -42,33 +42,39 @@ function ProofView({ classroomId, actionId }: { classroomId: string; actionId: s
   const h = proof.header;
   const pendingRecheck = isTeacher && recheck && recheck.status !== "closed";
   return (
-    <div>
-      <div className="mb-6"><BackLink href={`/teacher/${classroomId}/week`}>{t("week.title")}</BackLink></div>
-      <PageHeader
-        eyebrow={`${t("proof.title")} · ${skill}`}
-        title={proof.computed ? fill(t("proof.headline"), { x: h.unlocked, y: h.rechecked }) : t("proof.pending.title")}
-        subtitle={
-          <span className="inline-flex flex-wrap items-center gap-3">
-            {proof.loop_closed && <StatusPill tone="teal" className="px-3 py-1 text-sm">{t("proof.loop")}</StatusPill>}
-            {proof.computed ? t("proof.header.hint") : t("proof.pending")}
-          </span>
-        }
-        actions={
-          <>
-            {pendingRecheck && (
-              <Button onClick={async () => {
-                if (recheck!.status === "scheduled") await api.startCheckin(recheck!.id);
-                router.push(`/teacher/${classroomId}/checkin/${recheck!.id}`);
-              }}>
-                {recheck!.status === "scheduled" ? t("week.recheck.start") : t("week.recheck.resume")}
+    <div className="flex flex-col gap-4">
+      <div className="self-start"><BackLink href={`/teacher/${classroomId}/week`}>{t("week.title")}</BackLink></div>
+      {/* En-tête dans une carte : Dalil fête une preuve qui débloque, salue sinon. */}
+      <div className="[&>div]:mb-0">
+        <PageHeader
+          card
+          guide={proof.computed && h.unlocked > 0 ? "celebrate" : "hello"}
+          eyebrow={`${t("proof.title")} · ${skill}`}
+          title={proof.computed ? fill(t("proof.headline"), { x: h.unlocked, y: h.rechecked }) : t("proof.pending.title")}
+          subtitle={
+            <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+              {proof.loop_closed && <StatusPill tone="teal">{t("proof.loop")}</StatusPill>}
+              {proof.computed ? t("proof.header.hint") : t("proof.pending")}
+            </span>
+          }
+          actions={
+            // l'en-tête du socle ne laisse pas ses actions passer à la ligne : on borne leur largeur ici
+            <div className="flex max-w-[calc(100vw-5.5rem)] flex-wrap items-center gap-3">
+              {pendingRecheck && (
+                <Button onClick={async () => {
+                  if (recheck!.status === "scheduled") await api.startCheckin(recheck!.id);
+                  router.push(`/teacher/${classroomId}/checkin/${recheck!.id}`);
+                }}>
+                  {recheck!.status === "scheduled" ? t("week.recheck.start") : t("week.recheck.resume")}
+                </Button>
+              )}
+              <Button variant="secondary" onClick={() => { navigator.clipboard?.writeText(window.location.href); setCopied(true); }}>
+                {copied ? t("proof.shared") : t("proof.share")}
               </Button>
-            )}
-            <Button variant="secondary" onClick={() => { navigator.clipboard?.writeText(window.location.href); setCopied(true); }}>
-              {copied ? t("proof.shared") : t("proof.share")}
-            </Button>
-          </>
-        }
-      />
+            </div>
+          }
+        />
+      </div>
       <ProofCard proof={proof} />
     </div>
   );

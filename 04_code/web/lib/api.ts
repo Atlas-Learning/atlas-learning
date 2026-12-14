@@ -2,7 +2,7 @@ import { translate, type DictKey } from "@/lib/i18n";
 // Client API minimal. Le token Bearer est stocké en localStorage (démo MVP).
 // Toutes les requêtes passent par /api/* (proxy Next → FastAPI), donc same-origin.
 
-import type { Plan } from "@/lib/types";
+import type { CardRoster, CardSheet, CardStudent, Plan, StudentCardData } from "@/lib/types";
 import type { AssistantThread, DocImport, DocImportCaps, DocImportExercise, MySequence, SequenceDetail, SequenceQuestion, SequenceSummary, StudentSequenceRecord } from "@/lib/types";
 import type {
   ArCoverage,
@@ -284,6 +284,23 @@ export const api = {
     request<EmailProof>("/auth/email/confirm", { method: "POST", body: JSON.stringify(body) }),
   emailFinish: (body: { ticket: string; accepted_version: string; lang?: string }) =>
     request<{ token: string; sid?: string; created: boolean }>("/auth/email/finish", { method: "POST", body: JSON.stringify(body) }),
+  // K4 : élèves à carte (enseignant individuel) et entrée de l'élève par sa carte.
+  myStudents: () => request<CardRoster>("/me/students"),
+  addStudents: (names: string[], group_name?: string) =>
+    request<CardRoster & { created: number }>("/me/students", { method: "POST", body: JSON.stringify({ names, group_name }) }),
+  studentCards: (studentId?: string) =>
+    request<CardSheet>(`/me/students/cards${studentId ? `?student_id=${studentId}` : ""}`),
+  newStudentCard: (id: string) => request<StudentCardData>(`/me/students/${id}/card`, { method: "POST" }),
+  renameStudent: (id: string, name: string) =>
+    request<CardStudent>(`/me/students/${id}`, { method: "PATCH", body: JSON.stringify({ name }) }),
+  removeStudent: (id: string) => request<{ erased_student: string }>(`/me/students/${id}`, { method: "DELETE" }),
+  exportStudent: (id: string) => request<Record<string, unknown>>(`/me/students/${id}/export`),
+  cardSignIn: (body: { token?: string; login_id?: string; code?: string }) =>
+    request<{ token: string; sid?: string; name: string; group: string | null; grade: number | null }>(
+      "/auth/card", { method: "POST", body: JSON.stringify(body) }),
+  openCheckins: () => request<{ checkins: { id: string; subject: string; kind: string }[] }>("/me/checkins/open"),
+  enterCheckin: (id: string, locale: string) =>
+    request<{ session_id: string; checkin_id: string }>(`/checkins/${id}/enter`, { method: "POST", body: JSON.stringify({ locale }) }),
   signupOptions: (grade: number) =>
     request<{ grade: number; subjects: { code: string; name_en: string; name_ar: string; measurable: boolean }[] }>(`/signup/options?grade=${grade}`),
   meSetup: (body: { country: string | null; grade: number; subjects: string[]; name: string; lang: string }) =>

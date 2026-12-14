@@ -27,7 +27,7 @@ Les présentes conditions encadrent l'accès et l'utilisation de la plateforme A
 
 ### 2. Qui peut utiliser le Service
 - Une école ou un groupe scolaire (l'« Établissement ») qui a conclu un contrat ou un pilote avec Atlas. Il crée ou synchronise les comptes de ses enseignants, élèves, parents et personnels.
-- Un enseignant à titre individuel, qui ouvre une classe gratuite lorsque cette offre est disponible. Il doit être majeur et agir dans le cadre de son activité d'enseignement.
+- Un enseignant à titre individuel, qui ouvre une classe gratuite lorsque cette offre est disponible. Il doit être majeur et agir dans le cadre de son activité d'enseignement. Il agit pour le compte de l'établissement scolaire où il enseigne, qui reste responsable des données de ses élèves, et atteste être autorisé à les inscrire.
 - Un élève n'accède au Service que par un Établissement ou par la classe d'un enseignant, jamais en créant seul un compte.
 - Un parent accède aux informations de son enfant par un lien envoyé à l'adresse connue de l'Établissement.
 
@@ -120,11 +120,13 @@ Pour le reste, les CGU s'appliquent, notamment sur la responsabilité, la propri
 
 ### 1. Qui est responsable
 - Pour les données des élèves, parents et personnels d'un Établissement, l'Établissement est responsable du traitement. Atlas agit comme sous-traitant, selon un accord de traitement des données signé avec lui.
+- Pour les élèves d'un enseignant individuel, l'établissement scolaire où cet enseignant exerce est responsable du traitement. L'enseignant agit pour le compte de son établissement et atteste y être autorisé. Atlas agit comme sous-traitant.
 - Pour les comptes d'enseignants individuels, les visiteurs du site, les prospects et la facturation, Atlas est responsable du traitement : Nassim Boughazi EI, 44 rue Camille Desmoulins, 94600 Choisy-le-Roi, France.
 
 ### 2. Données traitées
 | Personnes | Données | Finalité |
 | Élèves | Prénom, classe, niveau, identifiant de l'Établissement, réponses aux questions, mesures de compétences | Mesurer les apprentissages, proposer la prochaine étape |
+| Élèves d'un enseignant individuel | Prénom, avec une initiale si deux élèves portent le même, identifiant de carte, réponses aux questions, mesures de compétences. Ni nom de famille, ni e-mail | Mesurer les apprentissages, proposer la prochaine étape |
 | Enseignants et personnels | Nom, e-mail professionnel, rôle, classes, contenus créés, usage des crédits d'IA | Faire fonctionner le Service, gérer les accès et les crédits |
 | Parents | E-mail, lien avec l'élève | Envoyer le message mensuel et le lien d'accès |
 | Tous | Journaux de connexion et d'actions, données techniques | Sécurité, journal d'audit, support |
@@ -157,6 +159,7 @@ Atlas étant établi en France, le Règlement général sur la protection des do
 | Suivi d'un élève d'un Établissement client | Tant que l'élève est inscrit et que le contrat court, pour suivre sa progression d'une année scolaire à l'autre |
 | Élève qui quitte l'Établissement | Compte désactivé par l'Établissement ; données supprimées à la fin de l'année scolaire suivante, sauf demande contraire de l'Établissement |
 | Fin du contrat d'un Établissement | Restitution sur demande, puis suppression sous 30 jours |
+| Élève d'un enseignant individuel | Carte de connexion valable jusqu'au 15 août qui clôt l'année scolaire. Données effacées dès que l'enseignant retire l'élève ou vide son groupe pour la nouvelle année, et au plus tard avec le compte de l'enseignant |
 | Compte d'enseignant individuel | Durée du compte ; suppression après 24 mois d'inactivité, précédée d'un e-mail d'avertissement |
 | Journal d'audit | 12 mois |
 | Prospects et liste d'attente | 3 ans après le dernier contact |
@@ -169,7 +172,7 @@ Ces durées suivent le principe de limitation de la conservation du RGPD (articl
 Isolation des données de chaque Établissement, contrôle des accès par rôle, double authentification pour les personnels, chiffrement des échanges, journal d'audit, export et effacement des données d'un élève par l'Établissement.
 
 ### 9. Vos droits
-Accès, rectification, effacement, limitation, opposition et portabilité. Pour les données d'un élève, la demande s'adresse à son Établissement, que nous aidons à y répondre. Pour le reste, écrivez à contact@atlaslearning.ae. Vous pouvez saisir la CNIL (cnil.fr) ou l'autorité compétente aux Émirats.
+Accès, rectification, effacement, limitation, opposition et portabilité. Pour les données d'un élève, la demande s'adresse à son Établissement, ou à son enseignant s'il utilise Atlas à titre individuel ; nous les aidons à y répondre. Pour le reste, écrivez à contact@atlaslearning.ae. Vous pouvez saisir la CNIL (cnil.fr) ou l'autorité compétente aux Émirats.
 
 ### 10. Mineurs
 Le Service est utilisé par des élèves mineurs, toujours sous la responsabilité de leur Établissement ou de leur enseignant. Aucun élève ne crée seul un compte. Aucune publicité ni aucun suivi commercial ne visent les élèves.

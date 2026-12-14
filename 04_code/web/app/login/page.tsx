@@ -111,6 +111,8 @@ export default function LoginPage() {
 
           <div className="flex flex-col border-t border-line pt-3">
             {signupOpen && <a href="/signup" className={QUIET_LINK}>{t("ind.login.create")}</a>}
+            {/* K4 : l'élève d'un enseignant individuel entre par sa carte. */}
+            {signupOpen && <a href="/enter" className={QUIET_LINK}>{t("enter.from.login")}</a>}
             <a href="/parent" className={QUIET_LINK}>{t("login.parent")}</a>
             <a href="/staff/login" className={QUIET_LINK}>{t("login.staff")}</a>
           </div>

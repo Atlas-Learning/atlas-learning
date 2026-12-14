@@ -16,6 +16,9 @@ export interface Me {
   // Niveau de la classe principale de l'élève (variante d'écran par âge) ; null sinon.
   own_grade?: number | null;
   own_measurable?: boolean;
+  /** K4 : élève à carte d'un enseignant individuel, et le nom de son groupe. */
+  own_card?: boolean;
+  own_group?: string | null;
   // K2 : offre et ses limites, espace personnel d'un enseignant individuel, installation à faire.
   plan?: Plan | null;
   individual?: boolean;
@@ -1126,3 +1129,14 @@ export interface AssistantMessage { role: "teacher" | "assistant"; text: string;
   attachment?: string | null; handwriting?: boolean; n_exercises?: number }
 export interface AssistantThread { id: string; school_id: string; subject: string; classroom_id: string | null;
   messages: AssistantMessage[]; n_turns: number; max_turns: number; updated_at: string | null; draft: DocImport | null }
+
+/** K4 · Élèves à carte d'un enseignant individuel. */
+export type CardState = "not_yet" | "signed_in" | "blocked" | "expired";
+export interface CardStudent { id: string; name: string; login_id: string; state: CardState }
+export interface CardRoster {
+  group: { name: string; grade: number | null; classroom_id: string };
+  cap: number; count: number; students: CardStudent[];
+}
+/** La carte en clair : `code` et `qr_url` sont vides si la carte est à refaire. */
+export interface StudentCardData extends CardStudent { code: string | null; qr_url: string | null }
+export interface CardSheet { group: { name: string; grade: number | null }; expires_on: string; cards: StudentCardData[] }

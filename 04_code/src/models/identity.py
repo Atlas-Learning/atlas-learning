@@ -83,3 +83,24 @@ class RateBucket(Base):
     key: Mapped[str] = mapped_column(String(160), primary_key=True)    # jamais un e-mail en clair : une empreinte
     count: Mapped[int] = mapped_column(Integer, default=0)
     reset_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+
+
+class StudentCard(Base):
+    """K4 : carte de connexion d'un élève d'un enseignant individuel (espace personnel seulement).
+    Deux secrets : le jeton du QR (long, aléatoire) et le code à 6 chiffres qui accompagne
+    l'identifiant. La base garde leurs empreintes, plus une copie chiffrée (`secret_enc`, Fernet,
+    comme `src/imports/credentials.py`) pour que l'enseignant puisse réafficher la carte.
+    « Nouvelle carte » remplace les trois valeurs : l'ancienne carte cesse de marcher aussitôt."""
+    __tablename__ = "student_card"
+    id: Mapped[uuid.UUID] = uuid_pk()
+    student_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("student.id", ondelete="CASCADE"), unique=True)
+    school_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("school.id", ondelete="CASCADE"), index=True)
+    login_id: Mapped[str] = mapped_column(String(8), unique=True)        # « KXTP23 », affiché « KXTP-23 »
+    code_hash: Mapped[str] = mapped_column(String(64))
+    qr_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    secret_enc: Mapped[str] = mapped_column(String)                      # {"code", "qr"} chiffré
+    failed: Mapped[int] = mapped_column(Integer, default=0)              # essais ratés depuis le dernier succès
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    first_used_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), default=None)
+    last_used_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), default=None)

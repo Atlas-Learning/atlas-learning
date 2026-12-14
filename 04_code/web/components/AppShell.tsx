@@ -235,6 +235,11 @@ export function AppShell({ children, narrow, chrome }: { children: React.ReactNo
       });
   }, [router]);
 
+  useIdleSignOut(!!me?.own_card);
+  useEffect(() => {
+    if (me?.own_card) { try { window.sessionStorage.setItem(CARD_KEY, "1"); } catch { /* stockage indisponible */ } }
+  }, [me]);
+
   if (error) return <CenterMessage>{error}</CenterMessage>;
   if (!me) return <FullLoading />;
 
@@ -285,8 +290,30 @@ export function useSignOut() {
       window.localStorage.removeItem("atlas.session.paused");
       window.sessionStorage.removeItem("atlas.flash");
     } catch { /* stockage indisponible */ }
-    router.replace("/login");
+    // K4 : un élève entré par sa carte revient à l'écran des cartes, pas à la connexion des adultes.
+    let card = false;
+    try { card = window.sessionStorage.getItem(CARD_KEY) === "1"; window.sessionStorage.removeItem(CARD_KEY); } catch { /* idem */ }
+    router.replace(card ? "/enter" : "/login");
   };
+}
+
+/** K4 : posé par `/enter` quand un élève entre par sa carte (appareil partagé). */
+export const CARD_KEY = "atlas.card";
+const CARD_IDLE_MS = 60 * 60 * 1000;
+
+/** Appareil partagé : un élève à carte est déconnecté après une heure sans geste. */
+function useIdleSignOut(on: boolean) {
+  const signOut = useSignOut();
+  const ref = useRef(signOut);
+  ref.current = signOut;
+  useEffect(() => {
+    if (!on) return;
+    let timer = window.setTimeout(() => ref.current(), CARD_IDLE_MS);
+    const reset = () => { window.clearTimeout(timer); timer = window.setTimeout(() => ref.current(), CARD_IDLE_MS); };
+    const events = ["pointerdown", "keydown", "touchstart"] as const;
+    events.forEach((e) => window.addEventListener(e, reset, { passive: true }));
+    return () => { window.clearTimeout(timer); events.forEach((e) => window.removeEventListener(e, reset)); };
+  }, [on]);
 }
 
 /** Icône de chaque entrée de navigation (design system, coque latérale). */

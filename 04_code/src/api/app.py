@@ -1230,11 +1230,17 @@ def me(ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
     # G2, G3 à G8, G9 à G12). C'est la seule donnée de classe exposée à l'élève.
     own_grade = None
     own_measurable = True
+    own_group = None
+    # K4 : élève à carte (espace d'un enseignant individuel) → check-in affiché sans code,
+    # « Se déconnecter » en action principale, nom du groupe à l'accueil.
+    from src.onboarding import student_cards as _cards
+    own_card = _cards.is_card_student(s, ctx.own_student_id)
     if ctx.own_student_id:
         own_st = s.get(Student, ctx.own_student_id)
         own_cls = s.get(Classroom, own_st.classroom_id) if own_st is not None and own_st.classroom_id else None
         if own_cls is not None and own_cls.deleted_at is None:
             own_grade = own_cls.grade
+            own_group = own_cls.name if own_card else None
             # retours test 4 : sans question en mesure, l'accueil n'offre ni entraînement ni carte
             own_measurable = subject_is_measurable(s, own_cls.subject or "MATH")
     return {
@@ -1254,6 +1260,8 @@ def me(ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
         "own_student_id": str(ctx.own_student_id) if ctx.own_student_id else None,
         "own_grade": own_grade,
         "own_measurable": own_measurable,
+        "own_card": own_card,
+        "own_group": own_group,
         # H33 (retours test 2026-12) : l'élève voit son prénom dans le menu compte (école seulement)
         "display_name": (student_display_name(s.get(Student, ctx.own_student_id)) if ctx.own_student_id else None),
         # K2 : offre et ses limites (enseignants et personnels ; rien pour un élève ou un parent),
@@ -2925,6 +2933,7 @@ from src.api.routers import assistant as _r_assistant  # noqa: E402
 from src.api.routers import auth_session as _r_auth_session  # noqa: E402
 from src.api.routers import signup as _r_signup  # noqa: E402
 from src.api.routers import email_link as _r_email_link  # noqa: E402
+from src.api.routers import student_cards as _r_student_cards  # noqa: E402
 
 app.include_router(_r_department.router)
 app.include_router(_r_school.router)
@@ -2948,6 +2957,7 @@ app.include_router(_r_assistant.router)
 app.include_router(_r_auth_session.router)
 app.include_router(_r_signup.router)
 app.include_router(_r_email_link.router)
+app.include_router(_r_student_cards.router)
 
 
 _static = Path(__file__).resolve().parent / "static"

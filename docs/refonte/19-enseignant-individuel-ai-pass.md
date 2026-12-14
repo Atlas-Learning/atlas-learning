@@ -54,6 +54,7 @@ L'enseignant colle sa liste ou dépose un CSV ; Atlas crée un compte par élèv
 - **Rattachement** : l'élève connecté est dans la classe ; un check-in ouvert s'affiche seul, sans code de séance (comme les devoirs, F3).
 - **Appareil partagé** : « C'est bien toi ? » après le scan, « Se déconnecter » en action principale à la fin, déconnexion après inactivité.
 - **Réservé aux espaces individuels.** Les écoles clientes gardent le SSO.
+- **Responsable des données** (décision du 2026-12-14) : l'établissement scolaire de l'enseignant ; l'enseignant agit pour son compte et l'atteste à l'inscription ; Atlas est sous-traitant. Reste à écrire : l'accord de traitement des données (Q63).
 - **Côté code** : un compte technique par élève (`app_user` sans e-mail réel, rôle `student`), pour ne pas retoucher le cœur des droits (`get_context`, `build_user_context`). `[À CLARIFIER]` Q39 : forme de ce compte.
 
 ### Crédits IA

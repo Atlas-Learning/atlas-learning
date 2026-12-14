@@ -283,7 +283,8 @@ function SessionFlow() {
           actions={
             <>
               <Button
-                className={bigFor(age)}
+                variant={me?.own_card ? "secondary" : "primary"}
+                className={cx(bigFor(age), me?.own_card && "order-2 font-bold")}
                 onClick={() => {
                   setSessionId(null);
                   setAnswered(0);
@@ -297,13 +298,13 @@ function SessionFlow() {
               >
                 {t("session.done.home")}
               </Button>
-              <Button variant="secondary" className={cx(bigFor(age), "font-bold")} onClick={signOut}>{t("nav.signout")}</Button>
+              <Button variant={me?.own_card ? "primary" : "secondary"} className={cx(bigFor(age), "font-bold", me?.own_card && "order-1")} onClick={signOut}>{t("nav.signout")}</Button>
             </>
           }
         >
           {won && notice && <p className={STAGE_BODY} role="status">{notice}</p>}
           {won && next && <p className="font-display text-lg font-semibold">{next}</p>}
-          <p className={STAGE_BODY}>{t("done.nothing")}</p>
+          <p className={STAGE_BODY}>{t(me?.own_card ? "enter.done.shared" : "done.nothing")}</p>
         </Stage>
       </StudentFrame>
     );

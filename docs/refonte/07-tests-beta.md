@@ -360,3 +360,15 @@ Détail et suites : `19-retours-test-5.md`. Reste à faire par une personne :
 - **Téléphone** : saisie du code au clavier numérique et collage du code depuis l'e-mail, sur iOS et Android.
 - **Revue sécurité** : durée de 15 minutes, 5 essais, limites de débit, et le refus d'un domaine d'école cliente dès la demande (révèle que l'école est cliente).
 - Relecture de l'arabe : clés `ind.link.*`, `ind.check.*`, `ind.open.*`, et l'e-mail de connexion.
+
+## Élèves à carte (phase K, K4, 2026-12-14)
+
+- **Vraie caméra** : scanner une carte imprimée avec une tablette Android, un iPad et un téléphone, depuis `/enter` (« Scan my card ») et depuis l'appareil photo ; vérifier la demande d'accès à la caméra et le repli sur l'identifiant.
+- **Vraie imprimante** : imprimer 23 cartes (3 feuilles A4), en anglais puis en arabe ; vérifier les marges, la découpe, la lisibilité du QR en noir et blanc et après photocopie.
+- **Vrais élèves** : faire entrer une classe de maternelle, une de primaire et une de lycée ; noter où ils butent (saisie de l'identifiant, « Is that you? », « Sign out » à la fin).
+- **Vraie liste** : coller une liste d'école et déposer un CSV exporté d'un tableur (Excel, Google Sheets), en anglais et en arabe ; vérifier les prénoms composés et les doublons.
+- **Appareil partagé** : vérifier la déconnexion après une heure sans geste, et qu'il ne reste rien du précédent élève.
+- **Revue sécurité** : limites d'essais, blocage à 20 codes faux (un tiers peut bloquer une carte), durée de session, code à 6 chiffres.
+- **Juridique** : ajouts à la notice (§1, §2, §7, §9), aux CGU (§2) et à l'attestation, écrits sans juriste ; accord de traitement des données à faire écrire (Q63).
+- Relecture de l'arabe : clés `cards.*` et `enter.*`, textes de la carte et de la feuille imprimée (`web/components/cards/LoginCard.tsx`, `web/app/teacher/students/cards/page.tsx`).
+

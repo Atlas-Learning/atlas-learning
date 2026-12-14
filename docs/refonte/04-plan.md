@@ -293,11 +293,17 @@ Cadre complet : `19-enseignant-individuel-ai-pass.md`. Maquettes : `maquettes/b2
 - Reste : l'e-mail de bienvenue des maquettes (non envoyé) ; le claim Microsoft `xms_edov` n'est plus bloquant, le lien sert de preuve de rechange.
 - Tests : `tests/test_email_link.py` (rejeu du lien et du code, expiration, trop d'essais, ouverture sans consommation, école cliente, inscription fermée, compte d'école, limite de débit), `tests/test_migrations.py::test_0056_email_challenge_reversible`, étape `K3` de `e2e/beta_pass.js`.
 
-**K4 · Élèves à carte** (écrans B2, B3, B4, C1 à C4)
+**K4 · Élèves à carte** (écrans B2, B3, B4, C1 à C4) — **Livré** (2026-12-14).
 - Objectif : liste collée ou CSV, comptes d'élèves, cartes et feuille A4, connexion par QR ou par identifiant et code, check-in affiché sans code de séance.
-- Fichiers : `src/models/` (identifiants de carte), migration, `src/api/routers/` (nouveau `student_cards.py`), `web/app/teacher/**`, `web/app/student/**`, impression.
-- Fait quand : aucun nom de famille n'atteint le serveur ; « Nouvelle carte » invalide l'ancienne aussitôt ; plafond de 100 ; les trois âges ; refusé dans une école cliente.
-- Tests : essais en série bloqués, carte remplacée, accès croisé, export et effacement d'un élève, EN et AR.
+- Livré, serveur : `src/onboarding/student_cards.py`, `src/api/routers/student_cards.py`, table `student_card` (migration `0057_student_card`). Un compte technique par élève (sans e-mail réel, rôle `student`), inscrit dans toutes les matières du groupe. Deux secrets par carte (jeton du QR, code à 6 chiffres) : empreintes en base, copie chiffrée pour le réaffichage. Identifiant `KXTP-23` sans 0, O, 1, I, L. Routes : `GET/POST /me/students`, `GET /me/students/cards`, `POST /me/students/{id}/card`, `PATCH`, `DELETE`, `GET …/export`, `POST /auth/card`, `GET /me/checkins/open`, `POST /checkins/{id}/enter`.
+- Livré, écrans : `/teacher/students/add` (B2 : liste ou CSV, aperçu, initiale pour deux prénoms identiques, doublons écartés), `/teacher/students/cards` (B3 : cartes en anglais ou en arabe, feuilles A4 de dix cartes en noir et blanc), `/teacher/students` (B4 : état de chaque carte, « Show card », « New card », prénom à corriger, export, retrait), `/enter` (C1 et C2 : scanner ou taper, « Is that you? »), accueil de l'élève (check-in ouvert sans code) et fin de séance (« Sign out » en premier). La bienvenue (B1) mène maintenant à B2 puis B3.
+- Nom de famille : retiré dans le navigateur (`web/lib/roster.ts`) ; le serveur refuse en plus tout ce qui dépasse un mot et une initiale.
+- Essais : 8 par identifiant et par quart d'heure, 300 par adresse et par heure ; 20 codes faux depuis la dernière entrée réussie bloquent la carte jusqu'à « New card ». Session d'élève : 12 heures au plus, fermée après une heure d'inactivité.
+- Fin d'année : la carte cesse de marcher le 15 août (`ATLAS_STUDENT_CARD_END`). « New card » la prolonge jusqu'au 15 août suivant.
+- Responsable des données : l'établissement de l'enseignant (décision du 2026-12-14, Q56) ; notice, CGU et attestation mises à jour dans les trois langues.
+- Écarts avec les maquettes : « Download PDF » passe par l'impression du navigateur ; C1 avant connexion prend la variante d'âge du dernier élève entré sur l'appareil (le niveau n'est pas connu avant) ; pastille « Signed in » en bleu marine, pas en teal (invariant 9) ; `[À CLARIFIER]` le kit n'a ni icône « QR » ni icône « clavier » (icônes voisines en attendant).
+- Reste : vider le groupe en fin d'année et effacement automatique après le 15 août (K8, Q63) ; un prénom composé avec une espace (« Abdul Rahman ») doit s'écrire d'un seul mot ou avec un trait d'union ; la matière ajoutée plus tard inscrit les élèves par `enroll_everywhere` (à appeler en K5).
+- Tests : `tests/test_student_cards.py` (création, nom de famille refusé, doublons et plafond, QR et code, essais en série, carte bloquée, nouvelle carte, fin d'année, prénom corrigé, export, effacement, check-in sans code, accès croisé entre deux espaces et avec une école cliente), `tests/test_migrations.py::test_0057_student_card_reversible`, étape `K4` de `e2e/beta_pass.js`.
 
 **K5 · Première semaine et matières** (écrans B5, B6)
 - Objectif : trois étapes de démarrage ; sélecteur de matière et « Ajouter une matière » sur le même groupe.

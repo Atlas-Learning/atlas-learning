@@ -1412,7 +1412,7 @@ print(json.dumps({"id": r[0], "en": json.loads(r[1]), "ar": json.loads(r[2]) if 
     await shot(page, "K2-welcome-ar");
     await page.getByRole("radio", { name: "English" }).check();
     await next.click();
-    await page.waitForURL(/\/teacher\/[0-9a-f-]{36}/, { timeout: 15000 });
+    await page.waitForURL(/\/teacher\/students\/add/, { timeout: 15000 });
     await page.waitForTimeout(900);
     const tok = await page.evaluate(() => sessionStorage.getItem("atlas.token"));
     const me = (await api(tok, "/me")).body;
@@ -1526,6 +1526,159 @@ print(json.dumps({"id": r[0], "en": json.loads(r[1]), "ar": json.loads(r[2]) if 
     await s3.page.waitForURL(/\/welcome/, { timeout: 15000 }).catch(() => undefined);
     record(row, "deux cases cochées : compte créé sans second e-mail", /\/welcome/.test(s3.page.url()), s3.page.url());
     await s3.ctx.close();
+  });
+
+  // ---------- Phase K, K4 : élèves à carte (B2 à B4), entrée de l'élève (C1, C2), check-in sans code ----------
+  await step("K4", async () => {
+    const row = "K4";
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 960 } });
+    const page = await ctx.newPage();
+    const errors = [], sent = [];
+    page.on("pageerror", (e) => errors.push("pageerror: " + e.message.slice(0, 200)));
+    page.on("response", (r) => { if (r.url().includes("/api/") && r.status() >= 400 && !/\/plan$/.test(r.url())) errors.push(`HTTP ${r.status()} ${r.url().replace(BASE, "")}`); });
+    page.on("request", (r) => { if (r.method() === "POST" && /\/me\/students$/.test(r.url())) sent.push(r.postData() || ""); });
+    await page.goto(`${BASE}/signup`, { waitUntil: "networkidle" });
+    for (const box of await page.getByRole("checkbox").all()) await box.check();
+    await page.getByRole("button", { name: /create a test teacher/ }).click();
+    await page.waitForURL(/\/welcome/, { timeout: 15000 });
+    await page.getByRole("checkbox", { name: /Mathematics|Maths/ }).first().waitFor({ timeout: 8000 }).catch(() => undefined);
+    await page.getByRole("checkbox", { name: /Mathematics|Maths/ }).first().click();
+    await page.getByRole("button", { name: "Next: my students" }).click();
+    await page.waitForURL(/\/teacher\/students\/add/, { timeout: 15000 });
+    await page.getByRole("heading", { name: "Add your students" }).waitFor({ timeout: 8000 }).catch(() => undefined);
+    record(row, "B2 : étape 2 sur 3, « Add your students »", (await page.getByText("Step 2 of 3").count()) === 1
+      && (await page.getByRole("heading", { name: "Add your students" }).count()) === 1);
+    const create = page.getByRole("button", { name: /^Create/ });
+    record(row, "liste vide : le bouton attend", await create.isDisabled());
+    await page.getByLabel("Group name").fill("Grade 4 · 4B");
+    await page.getByLabel(/One student per line/).fill("Amira Khalil\nFatima Al Nuaimi\nSara Ali, Sara Mansour\nOmar Rashed\nOmar Rashed\n1234");
+    await page.waitForTimeout(300);
+    const chips = await page.locator("section ul li").allInnerTexts();
+    record(row, "aperçu : prénoms seuls, initiale pour les deux Sara, doublon écarté",
+      JSON.stringify(chips) === JSON.stringify(["Amira", "Fatima", "Sara A.", "Sara M.", "Omar"]), JSON.stringify(chips));
+    record(row, "aperçu : compteur, doublon et ligne illisible expliqués", (await page.getByText("5 of 100").count()) === 1
+      && (await page.getByText(/Omar.? appears twice/).count()) === 1 && (await page.getByText(/Not read as a name: .?1234/).count()) === 1);
+    await shot(page, "K4-add-en");
+    await page.getByRole("button", { name: "العربية" }).click();
+    await page.waitForTimeout(400);
+    record(row, "B2 en arabe, de droite à gauche", (await page.evaluate(() => document.documentElement.dir)) === "rtl"
+      && (await page.getByRole("heading", { name: "أضف طلابك" }).count()) === 1);
+    await shot(page, "K4-add-ar");
+    await page.getByRole("button", { name: "English" }).click();
+    await page.getByRole("button", { name: "Create 5 students" }).click();
+    await page.waitForURL(/\/teacher\/students\/cards/, { timeout: 15000 });
+    await page.getByRole("heading", { name: /sign-in cards/ }).waitFor({ timeout: 8000 }).catch(() => undefined);
+    record(row, "aucun nom de famille n'est parti vers le serveur", sent.length === 1 && !/Khalil|Nuaimi|Mansour|Rashed|Ali\b/.test(sent[0]), sent[0]);
+    record(row, "B3 : étape 3 sur 3, 5 cartes sur 1 feuille", (await page.getByText("Step 3 of 3").count()) === 1
+      && (await page.getByText("5 cards · A4 sheets: 1").count()) === 1);
+    await shot(page, "K4-cards-en");
+    await page.getByRole("radio", { name: "العربية" }).check();
+    await page.waitForTimeout(300);
+    record(row, "cartes en arabe : identifiant et code restent de gauche à droite", (await page.locator('.print\\:hidden [lang="ar"][dir="rtl"] p[dir="ltr"]').count()) >= 10);
+    await shot(page, "K4-cards-ar");
+    await page.emulateMedia({ media: "print" });
+    record(row, "à l'impression : la feuille A4 seule, 5 cartes", (await page.locator(".print\\:block section").count()) === 1
+      && (await page.locator(".print\\:block svg").count()) === 5 && !(await page.getByRole("button", { name: "Print" }).isVisible()));
+    await page.pdf({ path: path.join(OUT, "K4-sheet.pdf"), format: "A4" }).catch(() => undefined);
+    await page.emulateMedia({ media: "screen" });
+    await page.getByRole("button", { name: "Go to This week" }).click();
+    await page.waitForURL(/\/teacher\/[0-9a-f-]{36}\/week/, { timeout: 15000 }).catch(() => undefined);
+    record(row, "« Go to This week » mène à la semaine de la classe", /\/week/.test(page.url()), page.url());
+    const tok = await page.evaluate(() => sessionStorage.getItem("atlas.token"));
+    const classroom = (page.url().match(/teacher\/([0-9a-f-]{36})/) || [])[1];
+
+    // B4 · gérer : la liste, « Show card », « New card »
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto(`${BASE}/teacher/students`, { waitUntil: "networkidle" });
+    await page.getByRole("heading", { name: "Students", level: 1 }).waitFor({ timeout: 8000 }).catch(() => undefined);
+    record(row, "B4 : 5 élèves sur 100, cartes « Not yet »", (await page.getByText("5 of 100 students").count()) === 1
+      && (await page.getByText("Not yet").count()) === 5);
+    await shot(page, "K4-manage-en");
+    const before = (await api(tok, "/me/students/cards")).body.cards;
+    const amira = before.find((c) => c.name === "Amira"), omar = before.find((c) => c.name === "Omar");
+    await page.getByRole("row", { name: /Amira/ }).getByRole("button", { name: "Show card" }).click();
+    await page.getByRole("heading", { name: "Amira’s card" }).waitFor({ timeout: 8000 }).catch(() => undefined);
+    record(row, "« Show card » : identifiant et code de la carte", (await page.getByText(amira.login_id).count()) >= 2
+      && (await page.getByText(`${amira.code.slice(0, 3)} ${amira.code.slice(3)}`).count()) === 1);
+    await page.waitForTimeout(500);
+    await shot(page, "K4-show-en");
+    await page.getByRole("button", { name: "Done" }).click();
+    await page.evaluate(() => { localStorage.setItem("atlas.lang", "ar"); sessionStorage.setItem("atlas.lang", "ar"); });
+    await page.reload({ waitUntil: "networkidle" });
+    await page.getByRole("heading", { name: "الطلاب", level: 1 }).waitFor({ timeout: 8000 }).catch(() => undefined);
+    await shot(page, "K4-manage-ar");
+    record(row, "B4 en arabe", (await page.getByRole("heading", { name: "الطلاب", level: 1 }).count()) === 1);
+    record(row, "aucune erreur côté enseignant", errors.length === 0, errors.join(" | "));
+
+    // C1 · C2 : l'élève entre sur une tablette, par l'identifiant et le code
+    const tab = await browser.newContext({ viewport: { width: 1024, height: 768 } });
+    const sp = await tab.newPage();
+    const serr = [];
+    sp.on("pageerror", (e) => serr.push("pageerror: " + e.message.slice(0, 200)));
+    await sp.goto(`${BASE}/enter`, { waitUntil: "networkidle" });
+    record(row, "C1 : « Scan my card » et « Type my ID »", (await sp.getByRole("button", { name: "Scan my card" }).count()) === 1
+      && (await sp.getByRole("button", { name: "Type my ID" }).count()) === 1);
+    await shot(sp, "K4-enter-en");
+    await sp.getByRole("button", { name: "Type my ID" }).click();
+    const boxes = sp.getByRole("textbox");
+    await boxes.first().click();
+    await sp.keyboard.type(amira.login_id.replace("-", "").toLowerCase());
+    await boxes.nth(6).click();
+    await sp.keyboard.type(amira.code === "000000" ? "111111" : "000000");
+    await sp.waitForTimeout(300);
+    await shot(sp, "K4-type-en");
+    await sp.getByRole("button", { name: "Go", exact: true }).click();
+    await sp.getByText("That ID and code do not match").waitFor({ timeout: 8000 }).catch(() => undefined);
+    record(row, "mauvais code : message clair, sans rien révéler", (await sp.getByText("That ID and code do not match").count()) === 1);
+    await boxes.nth(6).click();
+    await sp.keyboard.type(amira.code);
+    await sp.getByRole("button", { name: "Go", exact: true }).click();
+    await sp.getByRole("button", { name: "Yes, it’s me" }).waitFor({ timeout: 8000 }).catch(() => undefined);
+    record(row, "C2 : « Hello Amira! Is that you? » avec le nom du groupe", (await sp.getByRole("heading", { name: /Hello .?Amira.?!/ }).count()) === 1
+      && (await sp.getByText("Grade 4 · 4B").count()) === 1);
+    await shot(sp, "K4-confirm-en");
+    await sp.getByRole("button", { name: "Yes, it’s me" }).click();
+    await sp.waitForURL(/\/student/, { timeout: 15000 });
+    await sp.getByText("No class check-in is open right now.").waitFor({ timeout: 10000 }).catch(() => undefined);
+    record(row, "accueil : pas de code à taper, « aucun check-in ouvert »", (await sp.getByText("No class check-in is open right now.").count()) === 1
+      && (await sp.getByRole("link", { name: "Join a class check-in" }).count()) === 0);
+    const ci = await api(tok, `/classrooms/${classroom}/checkins`, { method: "POST", body: "{}" });
+    await sp.getByRole("button", { name: "Start my class check-in" }).waitFor({ timeout: 15000 }).catch(() => undefined);
+    record(row, "le check-in ouvert par l'enseignant apparaît seul", ci.status < 300 && (await sp.getByRole("button", { name: "Start my class check-in" }).count()) === 1, String(ci.status));
+    await shot(sp, "K4-home-en");
+    await sp.getByRole("button", { name: "Start my class check-in" }).click();
+    await sp.waitForURL(/session=/, { timeout: 15000 }).catch(() => undefined);
+    await sp.waitForTimeout(1500);
+    const prog = await api(tok, `/checkins/${ci.body.id}/progress`);
+    record(row, "l'élève est entré dans le check-in sans code", /session=/.test(sp.url()) && prog.status === 200
+      && JSON.stringify(prog.body).includes("in_progress") , JSON.stringify(prog.body).slice(0, 160));
+    await shot(sp, "K4-question-en");
+    record(row, "aucune erreur côté élève", serr.length === 0, serr.join(" | "));
+    record(row, "B4 : la carte d'Amira passe à « Signed in »", (await api(tok, "/me/students")).body.students.find((s) => s.name === "Amira").state === "signed_in");
+
+    // QR ouvert par l'appareil photo, en arabe, puis « ce n'est pas moi »
+    const tab2 = await browser.newContext({ viewport: { width: 1024, height: 768 } });
+    await tab2.addInitScript(() => localStorage.setItem("atlas.lang", "ar"));
+    const qp = await tab2.newPage();
+    await qp.goto(`${BASE}/enter`, { waitUntil: "networkidle" });
+    await shot(qp, "K4-enter-ar");
+    await qp.goto("about:blank");
+    await qp.goto(omar.qr_url.replace(/^https?:\/\/[^/]+/, BASE), { waitUntil: "networkidle" });
+    await qp.getByRole("button", { name: "نعم، أنا" }).waitFor({ timeout: 10000 }).catch(() => undefined);
+    record(row, "QR : arrivée directe sur « هل هذا أنت؟ », jeton retiré de l'adresse", (await qp.getByRole("button", { name: "نعم، أنا" }).count()) === 1
+      && !qp.url().includes("#k="), qp.url());
+    await shot(qp, "K4-confirm-ar");
+    await qp.getByRole("button", { name: "لا، لست أنا" }).click();
+    await qp.getByRole("button", { name: "أمسح بطاقتي" }).waitFor({ timeout: 8000 }).catch(() => undefined);
+    record(row, "« ce n'est pas moi » : retour à l'entrée, session fermée", (await qp.getByRole("button", { name: "أمسح بطاقتي" }).count()) === 1
+      && (await qp.evaluate(() => sessionStorage.getItem("atlas.token"))) === null);
+
+    // « New card » : l'ancienne carte cesse de marcher aussitôt
+    const fresh = await api(tok, `/me/students/${omar.id}/card`, { method: "POST" });
+    const old = await fetch(`${BASE}/api/auth/card`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ login_id: omar.login_id, code: omar.code }) });
+    const neu = await fetch(`${BASE}/api/auth/card`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ login_id: fresh.body.login_id, code: fresh.body.code }) });
+    record(row, "nouvelle carte : l'ancienne est refusée, la nouvelle ouvre", old.status === 401 && neu.status === 200, `${old.status} ${neu.status}`);
+    await tab.close(); await tab2.close(); await ctx.close();
   });
 
   // ---------- Phase K, K0 : mesure des appels à l'IA (les demandes de l'étape I6 sont comptées) ----------

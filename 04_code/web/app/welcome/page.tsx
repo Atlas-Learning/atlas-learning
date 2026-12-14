@@ -73,11 +73,11 @@ export default function WelcomePage() {
   const submit = async () => {
     setBusy(true); setError(null);
     try {
-      const r = await api.meSetup({ country: country === "OTHER" ? null : country, grade, subjects: picked,
-        // Nom du groupe par défaut, à la manière des classes d'école (« 4A ») ; il se change en K4.
+      await api.meSetup({ country: country === "OTHER" ? null : country, grade, subjects: picked,
+        // Nom du groupe par défaut, à la manière des classes d'école (« 4A ») ; il se change à l'étape suivante (B2).
         name: grade === 0 ? "KG A" : `${grade}A`, lang });
-      // Étape suivante : les élèves (onglet « Students » de la classe ; liste et cartes en K4).
-      router.replace(`/teacher/${r.classrooms[0].id}?tab=students`);
+      // Étape suivante : les élèves (B2), puis leurs cartes (B3).
+      router.replace("/teacher/students/add?first=1");
     } catch {
       setBusy(false);
       setError(t("ind.welcome.err"));

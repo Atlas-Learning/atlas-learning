@@ -22,7 +22,7 @@ These terms govern access to and use of the Atlas Learning platform, its website
 
 ## 2. Who can use the Service
 - A school or school group (the "Institution") that has signed a contract or a pilot with Atlas. It creates or synchronises the accounts of its teachers, students, parents and staff.
-- A teacher acting individually, who opens a free class when this offer is available. The teacher must be an adult and act as part of their teaching work.
+- A teacher acting individually, who opens a free class when this offer is available. The teacher must be an adult and act as part of their teaching work. The teacher acts on behalf of the school where they teach, which remains responsible for its students' data, and confirms being allowed to register them.
 - A student reaches the Service only through an Institution or a teacher's class, never by creating an account alone.
 - A parent reaches their child's information through a link sent to the address known to the Institution.
 
@@ -113,11 +113,13 @@ For everything else, the terms of use apply, in particular on liability, intelle
 
 ## 1. Who is responsible
 - For the data of an Institution's students, parents and staff, the Institution is the data controller. Atlas acts as processor, under a data processing agreement signed with it.
+- For the students of an individual teacher, the school where that teacher works is the data controller. The teacher acts on behalf of their school and confirms being allowed to do so. Atlas acts as processor.
 - For individual teachers' accounts, website visitors, prospects and invoicing, Atlas is the data controller: Nassim Boughazi EI, 44 rue Camille Desmoulins, 94600 Choisy-le-Roi, France.
 
 ## 2. Data processed
 | People | Data | Purpose |
 | Students | First name, class, grade, Institution identifier, answers to questions, skill measures | Measure learning, suggest the next step |
+| Students of an individual teacher | First name, with an initial when two students share it, card ID, answers to questions, skill measures. No family name, no e-mail | Measure learning, suggest the next step |
 | Teachers and staff | Name, work e-mail, role, classes, content created, use of AI credits | Run the Service, manage access and credits |
 | Parents | E-mail, link with the student | Send the monthly message and the access link |
 | Everyone | Sign-in and action logs, technical data | Security, audit log, support |
@@ -150,6 +152,7 @@ As Atlas is established in France, the General Data Protection Regulation applie
 | Follow-up of a student of a client Institution | As long as the student is enrolled and the contract runs, to follow their progress from one school year to the next |
 | Student who leaves the Institution | Account deactivated by the Institution; data deleted at the end of the following school year, unless the Institution asks otherwise |
 | End of an Institution's contract | Returned on request, then deleted within 30 days |
+| Student of an individual teacher | Sign-in card valid until 15 August, the end of the school year. Data erased as soon as the teacher removes the student or empties the group for the new year, and at the latest with the teacher's account |
 | Individual teacher's account | For the life of the account; deleted after 24 months of inactivity, after a warning e-mail |
 | Audit log | 12 months |
 | Prospects and waiting list | 3 years after the last contact |
@@ -162,7 +165,7 @@ These periods follow the storage limitation principle of the GDPR (article 5) an
 Isolation of each Institution's data, role-based access control, two-factor authentication for staff, encryption of exchanges, audit log, export and erasure of a student's data by the Institution.
 
 ## 9. Your rights
-Access, rectification, erasure, restriction, objection and portability. For a student's data, the request goes to their Institution, which we help to answer. For everything else, write to contact@atlaslearning.ae. You can lodge a complaint with the CNIL (cnil.fr) or with the competent authority in the UAE.
+Access, rectification, erasure, restriction, objection and portability. For a student's data, the request goes to their Institution, or to their teacher when the teacher uses Atlas individually; we help them to answer. For everything else, write to contact@atlaslearning.ae. You can lodge a complaint with the CNIL (cnil.fr) or with the competent authority in the UAE.
 
 ## 10. Minors
 The Service is used by students who are minors, always under the responsibility of their Institution or their teacher. No student creates an account alone. No advertising and no commercial tracking target students.

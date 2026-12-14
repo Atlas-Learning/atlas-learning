@@ -88,3 +88,12 @@ vraies réponses.
 | Q49 | ~~Apple et UAE PASS~~ **Tranché le 2026-12-14** : plus tard dans la feuille de route | — | — |
 | Q50 | ~~Nom de l'offre gratuite~~ **Tranché le 2026-12-14** : Atlas One | — | — |
 | Q51 | ~~Écoles déjà clientes~~ **Sans objet** (2026-12-14) : pas encore d'école cliente, les crédits s'appliquent dès le départ | — | — |
+
+### Phase L — page d'accueil du site (2026-12-14)
+
+| # | Question | Bloque | Proposition par défaut |
+| --- | --- | --- | --- |
+| Q52 | Prix du pilote affiché sur le site (« AED [PILOT PRICE] » par élève) | L1 | Ne pas afficher de prix tant qu'il n'est pas fixé |
+| Q53 | Réservation de démo : outil de rendez-vous externe ou simple formulaire ? | L3 | Formulaire qui arrive dans les demandes de l'équipe Atlas ; créneaux plus tard |
+| Q54 | « Try a check-in » sans compte et « See a sample proof » : séance de démonstration publique à construire dans l'app, ou visite en images ? | L4 | Visite en images au lancement, séance publique ensuite |
+| Q55 | « Three teachers from the same school on the list? We offer your school a pilot » : engagement commercial à confirmer | L2 | Retirer la phrase tant que ce n'est pas décidé |

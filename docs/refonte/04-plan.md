@@ -304,5 +304,33 @@ Cadre complet : `19-enseignant-individuel-ai-pass.md`. Maquettes : `maquettes/b2
 **K11 · Rattachement à l'école** (écran E4, e-mail)
 - Objectif : proposer, jamais imposer ; l'école personnelle change d'organisation ; les crédits achetés restent à l'enseignant. `[À CLARIFIER]` Q44.
 
-**K12 · Arabe et site**
-- Objectif : tous les écrans en arabe, relecture du linguiste ; appel à l'inscription sur `site/` (invariant 10, `make site-check`).
+**K12 · Arabe**
+- Objectif : tous les écrans de la phase K en arabe, relecture du linguiste (`relecture-arabe.csv`).
+
+## Phase L — Refonte de la page d'accueil du site (2026-12-14)
+
+Maquettes : `maquettes/site/` (page 12 du canevas, « Site public » : `Landing`, `LandingAr`, `LandingMobile`, `LandingDemo`, `LandingListe`, source du canevas). Le site (`04_code/site/`) est indépendant de l'app : la phase L peut avancer en parallèle de la phase K, mais **la page ne sort qu'une fois la phase K livrée**, AI Pass compris. Règles : `CLAUDE.md`, « Site vitrine » ; `make site-check` vert, EN et AR, ordinateur et téléphone.
+
+Les maquettes datent d'avant les décisions du 14 décembre : elles annoncent « Teacher accounts open soon » et une liste d'attente. Décision : à la sortie, l'inscription est ouverte et l'offre s'appelle Atlas One.
+
+**L1 · Nouvelle page d'accueil**
+- Objectif : deux publics dès le haut de page (« I lead a school » : démo ; « I am a teacher » : classe gratuite), puis la boucle en trois temps, la direction, le pilote, l'essai, les enseignants, la confidentialité, l'équipe, les questions.
+- Fichiers : `site/src/app/page.tsx`, `site/src/components/**` (sections à réécrire), `site/src/lib/config.ts`, `site/src/app/layout.tsx` (SEO, JSON-LD).
+- Fait quand : chaque texte en anglais et en arabe ; barre « For schools · How it works · For teachers · Privacy » ; aucun chiffre d'efficacité (`npm run check`).
+- `[À CLARIFIER]` Q52 : prix du pilote (« AED [PILOT PRICE] » dans les questions).
+
+**L2 · Parcours enseignant**
+- Objectif : « Get a free class » mène à l'inscription de l'app (`/signup?lang=`), avec le nom Atlas One, 15 crédits par mois et l'AI Pass. La liste d'attente (`LandingListe`) n'est construite que si le site doit sortir avant l'app.
+- Fait quand : les textes « open soon », « early access » ont disparu ; le lien « Sign in » et « I am a student » pointent vers l'app.
+
+**L3 · Réserver une démo**
+- Objectif : page `LandingDemo` : créneaux, nom, e-mail, école, rôle, confirmation.
+- `[À CLARIFIER]` Q53 : le site est statique, sans serveur. Créneaux par un outil de prise de rendez-vous externe, ou simple formulaire qui arrive dans les demandes de l'équipe Atlas.
+
+**L4 · Essayer un check-in sans compte**
+- Objectif : « Try a check-in » (deux minutes, sans compte), puis le plan qu'obtient un enseignant et un exemple de preuve.
+- Demande une brique côté app : une séance de démonstration publique, sans compte, sur des données fictives, qui n'écrit rien dans la mesure. `[À CLARIFIER]` Q54 : à construire, ou remplacé par une visite en images.
+
+**L5 · Confidentialité, mentions et captures**
+- Objectif : page publique de la liste des données collectées (« The list is public, on one page »), conditions d'utilisation et notice de confidentialité (textes du juridique, Q38), captures produit refaites depuis l'app (`make site-shots`) avec les nouveaux écrans, relues en EN et en AR.
+- Fait quand : aucune image de maquette sur le site ; données de démo signalées sous les images.

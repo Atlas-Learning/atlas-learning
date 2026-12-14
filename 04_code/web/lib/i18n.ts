@@ -930,7 +930,7 @@ const BASE = {
   "magic.confirm.submit": { en: "Continue", ar: "متابعة" },
   "login.sso.or": { en: "or", ar: "أو" },
   "login.sso.with": { en: "Continue with", ar: "المتابعة عبر" },
-  "login.sso.error": { en: "Single sign-on failed. Try again or use your password.", ar: "فشل الدخول الموحّد. حاول مجددًا أو استخدم كلمة المرور." },
+  "login.sso.error": { en: "Single sign-on failed. Try again, or contact your school.", ar: "فشل الدخول الموحّد. حاول مجددًا أو تواصل مع مدرستك." },
 
   // — Enrôlement MFA (1er login staff) —
   "mfa.setup.title": { en: "Set up two-factor authentication", ar: "إعداد المصادقة الثنائية" },

@@ -2,9 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { useLang } from "@/components/LanguageProvider";
-import { Logo } from "@/components/AppShell";
+import { EmptyState, buttonClass, cx } from "@/components/ui";
+import { Dalil } from "@/components/ds/Dalil";
+import { Icon } from "@/components/ds/Icon";
+import { AuthNotice, LangToggle, QUIET_LINK, Wordmark } from "@/components/access/AuthFrame";
 import { api, setToken } from "@/lib/api";
-import type { DictKey } from "@/lib/i18n";
+import { fill, type DictKey } from "@/lib/i18n";
 
 // Auth = SSO/OIDC uniquement (plus de mot de passe : cf. 0013_drop_direct_auth). Les boutons
 // reflètent les providers activés côté serveur (/auth/providers). En prod : Keycloak (TOTP).
@@ -15,11 +18,16 @@ const PROVIDER_LABEL: Record<string, string> = {
   generic: "Atlas",
 };
 
+/**
+ * Écran 1 · Connexion (maquettes v3 `Connexion`, `ConnexionAr`, états de `etats.md`) : panneau de
+ * marque sombre avec Dalil, carte de connexion à côté. Sur téléphone, la carte seule, le logotype
+ * au-dessus. Le mode démo ajoute une ligne par persona.
+ */
 export default function LoginPage() {
-  const { t, toggle, lang } = useLang();
+  const { t, lang, setLang } = useLang();
   const [providers, setProviders] = useState<string[] | null>(null);
   const [devLogin, setDevLogin] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<"sso" | "link" | null>(null);
 
   useEffect(() => {
     api
@@ -30,57 +38,58 @@ export default function LoginPage() {
       })
       .catch(() => setProviders([]));
     const qs = new URLSearchParams(window.location.search);
-    if (qs.get("sso_error")) setError(t("login.sso.error"));
-    if (qs.get("admin_error")) setError(t("login.link.error"));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (qs.get("sso_error")) setError("sso");
+    if (qs.get("admin_error")) setError("link");
   }, []);
 
   return (
-    <div className="grid min-h-screen lg:grid-cols-2">
-      {/* Panneau marque. */}
-      <aside className="relative hidden flex-col justify-between bg-brand-800 p-10 text-white lg:flex">
-        <div className="flex items-center gap-2">
-          <Logo />
-          <span className="text-lg font-semibold">{t("app.name")}</span>
+    <div className="min-h-screen bg-ground text-ink lg:grid lg:grid-cols-2">
+      {/* Panneau de marque : absent sur téléphone. */}
+      <aside className="sticky top-0 hidden h-screen flex-col justify-between gap-6 bg-night px-14 py-12 text-white lg:flex">
+        <Wordmark inverse className="self-start" />
+        <div className="flex flex-col gap-4">
+          <Dalil pose="hello" theme="night" size={220} className="-ms-4" />
+          <p className="max-w-[420px] text-balance font-display text-[36px] font-bold leading-[44px]">{t("app.tagline")}</p>
+          <p className="max-w-[420px] text-brand-200">{t("acc.login.brand.body")}</p>
         </div>
-        <div className="max-w-md">
-          <h1 className="text-3xl font-semibold leading-tight">{t("app.tagline")}</h1>
-          <p className="mt-4 text-brand-100/80">
-            {lang === "ar"
-              ? "نُظهر مسار تعلّم الطفل — قابلًا للقياس والإثبات — مهارةً مهارة."
-              : "We make a child's learning trajectory visible and provable — skill by skill."}
-          </p>
+        <div role="group" aria-label={t("acc.lang.label")} className="flex items-center gap-1 text-sm text-brand-200">
+          <LangChoice current={lang} value="en" onPick={setLang}>English</LangChoice>
+          <span aria-hidden>·</span>
+          <LangChoice current={lang} value="ar" onPick={setLang}>العربية</LangChoice>
         </div>
-        <div className="h-1 w-24 rounded-full bg-gold-400" />
       </aside>
 
-      {/* Connexion. */}
-      <div className="flex flex-col items-center justify-center bg-sand-50 px-6 py-12">
-        <div className="w-full max-w-sm">
-          <div className="mb-6 flex items-center justify-between">
-            <h2 className="text-xl font-semibold text-sand-800">{t("login.title")}</h2>
-            <button onClick={toggle} className="text-sm font-medium text-brand-600 hover:underline">
-              {lang === "en" ? "العربية" : "English"}
-            </button>
+      <main className="flex min-h-screen items-center justify-center px-5 py-10 sm:px-8 sm:py-12">
+        <div className="flex w-full max-w-[400px] flex-col gap-4">
+          <div className="mb-2 flex items-center justify-between gap-3 lg:hidden">
+            <Wordmark />
+            <LangToggle />
           </div>
 
-          {error && <p className="mb-4 text-sm text-danger">{error}</p>}
+          <h1 className="font-display text-[32px] font-bold leading-[38px]">{t("login.title")}</h1>
+          {providers !== null && providers.length > 0 && <p className="text-ink-muted">{t("acc.login.sub")}</p>}
+
+          {error && (
+            <AuthNotice
+              action={error === "link" ? <a href="/staff/login" className={QUIET_LINK}>{t("acc.login.newlink")}</a> : undefined}
+            >
+              {t(error === "link" ? "login.link.error" : "login.sso.error")}
+            </AuthNotice>
+          )}
 
           {providers === null ? (
-            <p className="text-sm text-sand-500">{t("common.loading")}</p>
+            // Chargement : deux contours de bouton à la place des fournisseurs.
+            <div role="status" aria-label={t("acc.login.providers.loading")} className="flex flex-col gap-4">
+              <span className="block h-[52px] animate-pulse rounded-2xl bg-unmeasured" />
+              <span className="block h-[52px] animate-pulse rounded-2xl bg-unmeasured" />
+            </div>
           ) : providers.length === 0 ? (
-            devLogin ? null : <p className="rounded-xl border border-sand-200 bg-white p-4 text-sm text-sand-500">
-              {t("login.noprovider")}
-            </p>
+            devLogin ? null : <EmptyState art="noResults" title={t("login.noprovider")} />
           ) : (
-            <div className="space-y-2">
+            <div className="flex flex-col gap-4 pb-1">
               {providers.map((key) => (
                 // Navigation pleine page : /start redirige vers l'IdP (Keycloak → TOTP).
-                <a
-                  key={key}
-                  href={`/api/oauth/${key}/start`}
-                  className="block w-full rounded-xl bg-brand-600 px-3.5 py-3 text-center text-sm font-semibold text-white hover:bg-brand-700"
-                >
+                <a key={key} href={`/api/oauth/${key}/start`} className={buttonClass("secondary", "w-full !min-h-[52px] !text-ink")}>
                   {t("login.sso.with")} {PROVIDER_LABEL[key] ?? key}
                 </a>
               ))}
@@ -89,27 +98,39 @@ export default function LoginPage() {
 
           {devLogin && <DemoPersonas />}
 
-          <p className="mt-6 text-center text-sm text-sand-500">
-            <a href="/parent" className="font-medium text-brand-600 hover:underline">
-              {t("login.parent")}
-            </a>
-          </p>
-          <p className="mt-2 text-center text-sm text-sand-500">
-            <a href="/staff/login" className="font-medium text-brand-600 hover:underline">
-              {t("login.staff")}
-            </a>
-          </p>
+          <div className="flex flex-col border-t border-line pt-3">
+            <a href="/parent" className={QUIET_LINK}>{t("login.parent")}</a>
+            <a href="/staff/login" className={QUIET_LINK}>{t("login.staff")}</a>
+          </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 }
 
-/** Démo : un clic par persona (simulateur SSO `/dev/login`, fermé par défaut et en production). */
+function LangChoice({ current, value, onPick, children }: {
+  current: "en" | "ar"; value: "en" | "ar"; onPick: (l: "en" | "ar") => void; children: string;
+}) {
+  const on = current === value;
+  return (
+    <button type="button" lang={value} aria-pressed={on} onClick={() => onPick(value)}
+      className={cx("min-h-[44px] rounded-xl px-1.5 hover:underline", on && "font-semibold text-white")}>
+      {children}
+    </button>
+  );
+}
+
+type Persona = { role: string; accounts: { email: string; school: string | null }[] };
+
+/**
+ * Démo : une ligne par persona (simulateur SSO `/dev/login`, fermé par défaut et en production).
+ * Un persona à un seul compte s'ouvre d'un clic ; à plusieurs comptes, la ligne se déplie.
+ */
 function DemoPersonas() {
   const { t } = useLang();
-  const [personas, setPersonas] = useState<{ role: string; accounts: { email: string; school: string | null }[] }[]>([]);
+  const [personas, setPersonas] = useState<Persona[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
+  const [open, setOpen] = useState<string | null>(null);
   useEffect(() => {
     api.devPersonas().then((r) => setPersonas(r.personas)).catch(() => setPersonas([]));
   }, []);
@@ -125,31 +146,57 @@ function DemoPersonas() {
   }
   if (personas.length === 0) return null;
   return (
-    <div className="mt-6 rounded-xl border border-gold-200 bg-gold-50/50 p-4">
-      <p className="text-sm font-semibold text-sand-800">{t("persona.title")}</p>
-      <p className="mt-0.5 text-xs text-sand-500">{t("persona.note")}</p>
-      <ul className="mt-3 space-y-2">
-        {personas.map((p) => (
-          <li key={p.role} className="rounded-lg bg-white p-2.5 ring-1 ring-sand-200">
-            <p className="text-sm font-medium text-sand-800">{t(`persona.${p.role}` as DictKey)}</p>
-            <p className="text-xs text-sand-500">{t(`persona.${p.role}.desc` as DictKey)}</p>
-            <div className="mt-1.5 flex flex-wrap gap-1.5">
-              {p.accounts.map((a) => (
-                <button
-                  key={a.email}
-                  onClick={() => signIn(a.email)}
-                  disabled={busy !== null}
-                  className="rounded-md bg-brand-50 px-2 py-1 text-xs font-medium text-brand-700 hover:bg-brand-100 disabled:opacity-50"
-                  data-ltr
-                >
-                  {a.email}
-                  {a.school ? ` · ${a.school}` : ""}
-                </button>
-              ))}
-            </div>
-          </li>
-        ))}
+    <section className="rounded-3xl border border-line bg-surface px-4 pb-2 pt-4">
+      <h2 className="font-display text-lg font-bold text-ink">{t("persona.title")}</h2>
+      <p className="mt-0.5 text-sm text-ink-muted">{t("persona.note")}</p>
+      <ul className="mt-2 divide-y divide-line">
+        {personas.map((p) => {
+          const single = p.accounts.length === 1 ? p.accounts[0] : null;
+          const expanded = open === p.role;
+          return (
+            <li key={p.role}>
+              <button
+                type="button"
+                disabled={busy !== null}
+                aria-expanded={single ? undefined : expanded}
+                onClick={() => (single ? signIn(single.email) : setOpen(expanded ? null : p.role))}
+                className="flex min-h-[60px] w-full items-center gap-3 py-2 text-start disabled:opacity-60"
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="block font-display font-semibold text-ink">{t(`persona.${p.role}` as DictKey)}</span>
+                  <span className="block text-sm text-ink-muted">{t(`persona.${p.role}.desc` as DictKey)}</span>
+                  <span className="block truncate text-sm text-ink-muted">
+                    {single ? <AccountLabel a={single} /> : fill(t("acc.login.demo.accounts"), { n: p.accounts.length })}
+                  </span>
+                </span>
+                <Icon name={single ? "chevron-right" : "chevron-down"} size={16}
+                  className={cx("text-ink-muted", !single && expanded && "rotate-180")} />
+              </button>
+              {!single && expanded && (
+                <ul aria-label={t("acc.login.demo.pick")} className="flex flex-col gap-1 pb-3">
+                  {p.accounts.map((a) => (
+                    <li key={a.email}>
+                      <button type="button" onClick={() => signIn(a.email)} disabled={busy !== null}
+                        className="flex min-h-[44px] w-full items-center rounded-xl bg-ground px-3 text-start text-sm font-medium text-ink hover:bg-action-tint disabled:opacity-60">
+                        <AccountLabel a={a} />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          );
+        })}
       </ul>
-    </div>
+    </section>
+  );
+}
+
+function AccountLabel({ a }: { a: { email: string; school: string | null } }) {
+  return (
+    <span>
+      <span data-ltr>{a.email}</span>
+      {a.school ? ` · ${a.school}` : ""}
+    </span>
   );
 }

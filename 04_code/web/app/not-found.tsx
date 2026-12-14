@@ -4,17 +4,19 @@ import Link from "next/link";
 import { useLang } from "@/components/LanguageProvider";
 import { KitArtImage, buttonClass } from "@/components/ui";
 
-/** 404 habillée Atlas (retours test 2 : la page noire par défaut de Next.js). */
+/** Écran 5 · 404 habillée Atlas (maquette v3 `Introuvable`) : l'illustration, le titre, une action. */
 export default function NotFound() {
   const { t } = useLang();
   return (
-    <main className="flex min-h-screen items-center justify-center bg-sand-50 px-4">
-      <div className="max-w-lg rounded-2xl bg-white px-6 py-8 text-center ring-1 ring-sand-200">
-        <KitArtImage art="notFound" className="mx-auto mb-4" />
-        <p className="text-sm font-semibold text-sand-500">Atlas Learning</p>
-        <h1 className="mt-2 text-2xl font-semibold text-sand-800">{t("error.notfound")}</h1>
-        <Link href="/" className={buttonClass("primary") + " mt-6"}>{t("error.home")}</Link>
-      </div>
-    </main>
+    <div className="flex min-h-screen items-center justify-center bg-ground text-ink">
+      <main className="flex max-w-[760px] flex-wrap items-center justify-center gap-x-12 gap-y-6 px-6 py-12 sm:px-8">
+        <KitArtImage art="notFound" className="!h-[200px] !w-[200px] flex-none sm:!h-[260px] sm:!w-[260px]" />
+        <div className="flex flex-[1_1_300px] flex-col items-start gap-3">
+          <h1 className="text-balance font-display text-[32px] font-bold leading-[38px] sm:text-[40px] sm:leading-[46px]">{t("error.notfound")}</h1>
+          <p className="text-lg text-ink-muted">{t("acc.notfound.body")}</p>
+          <Link href="/" className={buttonClass("primary", "mt-1")}>{t("error.home")}</Link>
+        </div>
+      </main>
+    </div>
   );
 }

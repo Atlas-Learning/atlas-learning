@@ -3,20 +3,21 @@
 import { useEffect, useState } from "react";
 import { useLang } from "@/components/LanguageProvider";
 import { Button } from "@/components/ui";
-import { Logo } from "@/components/AppShell";
+import { Dalil } from "@/components/ds/Dalil";
+import { AuthNotice, AuthTitle, EmailField, ParentFrame, QUIET_LINK } from "@/components/access/AuthFrame";
 import { api } from "@/lib/api";
 
 // Accès parent sans mot de passe : on saisit son email → on reçoit un lien magique.
+// Écran 27 (maquettes v3 `ParentLien`, `ParentLienEnvoye`, lien expiré de `etats.md`), téléphone d'abord.
 export default function ParentRequestPage() {
-  const { t, lang, toggle } = useLang();
+  const { t } = useLang();
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [expired, setExpired] = useState(false);
 
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("error")) setError(t("parent.login.expired"));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (new URLSearchParams(window.location.search).get("error")) setExpired(true);
   }, []);
 
   async function submit(e: React.FormEvent) {
@@ -32,44 +33,33 @@ export default function ParentRequestPage() {
     }
   }
 
-  return (
-    <div className="grid min-h-screen place-items-center bg-sand-50 px-6 py-12">
-      <div className="w-full max-w-sm">
-        <div className="mb-6 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Logo />
-            <span className="text-lg font-semibold text-sand-800">{t("app.name")}</span>
-          </div>
-          <button onClick={toggle} className="text-sm font-medium text-brand-600 hover:underline">
-            {lang === "en" ? "العربية" : "English"}
-          </button>
+  if (sent) {
+    return (
+      <ParentFrame>
+        <Dalil pose="hello" size={140} className="-ms-3" />
+        <AuthTitle>{t("parent.login.sent.title")}</AuthTitle>
+        <p className="text-ink-muted">{t("parent.login.sent.body")}</p>
+        <div className="rounded-3xl border border-line bg-surface px-4 py-3.5">
+          <p className="font-semibold text-ink">{t("acc.parent.sent.help.title")}</p>
+          <p className="text-sm text-ink-muted">{t("acc.parent.sent.help.body")}</p>
         </div>
+        <button type="button" onClick={() => setSent(false)} className={QUIET_LINK}>{t("acc.link.other")}</button>
+      </ParentFrame>
+    );
+  }
 
-        {sent ? (
-          <div className="rounded-xl border border-sand-200 bg-white p-6 text-sm text-sand-700">
-            <p className="font-medium">{t("parent.login.sent.title")}</p>
-            <p className="mt-1 text-sand-500">{t("parent.login.sent.body")}</p>
-          </div>
-        ) : (
-          <form onSubmit={submit} className="space-y-4">
-            <h1 className="text-xl font-semibold text-sand-800">{t("parent.login.title")}</h1>
-            <p className="text-sm text-sand-500">{t("parent.login.intro")}</p>
-            {error && <p className="text-sm text-danger">{error}</p>}
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(ev) => setEmail(ev.target.value)}
-              placeholder={t("login.email")}
-              className="w-full rounded-xl border border-sand-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-brand-400"
-              autoComplete="email"
-            />
-            <Button type="submit" disabled={busy} className="w-full">
-              {t("parent.login.submit")}
-            </Button>
-          </form>
-        )}
-      </div>
-    </div>
+  return (
+    <ParentFrame>
+      {expired ? <AuthNotice>{t("parent.login.expired")}</AuthNotice> : <Dalil pose="hello" size={140} className="-ms-3" />}
+      <form onSubmit={submit} className="flex flex-col gap-3.5">
+        <AuthTitle>{t("parent.login.title")}</AuthTitle>
+        <p className="text-ink-muted">{t("parent.login.intro")}</p>
+        <EmailField label={t("acc.link.email.yours")} value={email} onChange={setEmail} placeholder="name@example.com" />
+        <Button type="submit" disabled={busy} className="w-full">
+          {busy ? t("acc.link.sending") : t("parent.login.submit")}
+        </Button>
+      </form>
+      <p className="mt-auto pt-4 text-[13px] text-ink-muted">{t("acc.parent.promise")}</p>
+    </ParentFrame>
   );
 }

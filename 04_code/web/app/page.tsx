@@ -2,8 +2,7 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useLang } from "@/components/LanguageProvider";
-import { Loading } from "@/components/ui";
+import { FullPageLoading } from "@/components/access/AuthFrame";
 import { api, ApiError, clearToken, getToken } from "@/lib/api";
 import type { Me } from "@/lib/types";
 
@@ -25,7 +24,6 @@ function landingFor(me: Me): string {
 
 export default function Home() {
   const router = useRouter();
-  const { t } = useLang();
 
   useEffect(() => {
     if (!getToken()) {
@@ -41,9 +39,5 @@ export default function Home() {
       });
   }, [router]);
 
-  return (
-    <div className="grid min-h-screen place-items-center bg-sand-50">
-      <Loading label={t("common.loading")} />
-    </div>
-  );
+  return <FullPageLoading />;
 }

@@ -241,6 +241,7 @@ export const INDIVIDUAL = {
 
   // — K4 · L'élève entre par sa carte : C1, C2, puis accueil et fin de séance —
   "enter.from.login": { en: "I am a student: use my card", ar: "أنا طالب: أستخدم بطاقتي" },
+  "enter.school": { en: "No card? Sign in with my school account", ar: "بلا بطاقة؟ أدخل بحساب مدرستي" },
   "enter.title": { en: "Hi! Let’s get you in", ar: "مرحبًا! لندخل معًا" },
   "enter.title.young": { en: "Hello!", ar: "مرحبًا!" },
   "enter.title.senior": { en: "Sign in to Atlas", ar: "الدخول إلى أطلس" },

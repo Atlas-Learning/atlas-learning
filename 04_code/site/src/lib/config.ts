@@ -19,5 +19,7 @@ export const DEMO_MAILTO = `mailto:${CONTACT}?subject=Atlas%20Learning%20%E2%80%
 // `lang` est relu par l'app pour garder la langue choisie ici.
 export const APP_URL = (process.env.NEXT_PUBLIC_APP_URL || "https://app.atlaslearning.ae").replace(/\/+$/, "");
 export const appLoginUrl = (lang: "en" | "ar") => `${APP_URL}/login?lang=${lang}`;
+/** Entrée des élèves : par carte ; l'écran renvoie aussi vers le compte de l'école. */
+export const appStudentUrl = (lang: "en" | "ar") => `${APP_URL}/enter?lang=${lang}`;
 /** Inscription libre d'un enseignant (offre Atlas One). */
 export const appSignupUrl = (lang: "en" | "ar") => `${APP_URL}/signup?lang=${lang}`;

@@ -1,5 +1,6 @@
 "use client";
 
+import { QUIET_LINK } from "@/components/access/AuthFrame";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLang } from "@/components/LanguageProvider";
@@ -140,6 +141,8 @@ export default function EnterPage() {
               <Icon name="pencil" size={young ? 56 : 40} className="text-action" />{t(young ? "enter.type.young" : "enter.type")}
             </button>
           </div>
+          {/* L2 : le site public envoie ici tous les élèves ; celui d'une école passe par son compte. */}
+          <p className="mt-6"><a href="/login" className={QUIET_LINK}>{t("enter.school")}</a></p>
           {message}
         </Stage>
       )}

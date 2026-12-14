@@ -436,3 +436,9 @@ Détail et suites : `19-retours-test-5.md`. Reste à faire par une personne :
 - [ ] Relire les réponses aux questions avec l'équipe : couverture des matières et des niveaux, déroulé de la mise en place, « 12-minute lesson », « Sign-in and class lists from Google Workspace ».
 - [ ] Décider du délai de réponse annoncé aux écoles et du prix du pilote (Q52) : aucun des deux n'est affiché.
 - [ ] Après publication : vérifier l'aperçu de partage (Open Graph) et les données structurées des questions.
+
+## Parcours enseignant du site (phase L, L2, 2026-12-14)
+
+- [ ] En production, cliquer « Get a free class », « Sign in » et « I am a student » depuis le site, en anglais et en arabe : arrivée sur l'app dans la même langue (rejoué ici sur la démo locale seulement).
+- [ ] N'ouvrir la page qu'une fois l'inscription ouverte (`ATLAS_SIGNUP_OPEN=1`) : fermée, « Get a free class » mène à un écran « inscription fermée ».
+- [ ] Confirmer le prix affiché de l'AI Pass (AED 55, sans mention de taxe) avec l'expert-comptable avant publication.

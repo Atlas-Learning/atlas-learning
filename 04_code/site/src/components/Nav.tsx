@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { C, DEMO_MAILTO, DISPLAY, appLoginUrl } from "@/lib/config";
+import { C, DEMO_MAILTO, DISPLAY, appLoginUrl, appStudentUrl } from "@/lib/config";
 import { useLang } from "@/lib/i18n";
 import { Mark } from "./ui";
 
@@ -29,6 +29,7 @@ export default function Nav() {
           {links.map((l) => <a key={l.href} href={l.href}>{l.label}</a>)}
         </nav>
         <div className="nav-side">
+          <a className="nav-text nav-signin nav-hide" href={appStudentUrl(lang)}>{t("I am a student", "أنا طالب")}</a>
           <span className="nav-hide">{other}</span>
           <a className="nav-text nav-signin nav-hide" href={appLoginUrl(lang)}>{t("Sign in", "تسجيل الدخول")}</a>
           <a className="btn btn-primary btn-sm" style={{ color: "#ffffff", marginInlineStart: 6 }} href={DEMO_MAILTO}>
@@ -44,6 +45,7 @@ export default function Nav() {
       </div>
       <div id="nav-panel" className={`nav-panel${open ? " open" : ""}`}>
         {links.map((l) => <a key={l.href} href={l.href} onClick={() => setOpen(false)}>{l.label}</a>)}
+        <a href={appStudentUrl(lang)} style={{ color: C.action, fontWeight: 600 }}>{t("I am a student", "أنا طالب")}</a>
         <a href={appLoginUrl(lang)} style={{ color: C.action, fontWeight: 600 }}>{t("Sign in", "تسجيل الدخول")}</a>
         {other}
       </div>

@@ -74,3 +74,9 @@ Pour le pass d'école payé par virement (K9) :
 ## 7. Vérifications humaines
 
 Regroupées par ticket dans `07-tests-beta.md` : revue sécurité de la connexion et des cartes, essais sur de vraies tablettes et une vraie imprimante, relecture de l'arabe par la linguiste.
+
+## Site public (phase L)
+
+- [ ] Netlify : poser `NEXT_PUBLIC_APP_URL` si l'app n'est pas sur `https://app.atlaslearning.ae`.
+- [ ] Ouvrir l'inscription (`ATLAS_SIGNUP_OPEN=1`) avant de fusionner la nouvelle page dans `main` : la fusion la publie.
+- [ ] Décider du prix du pilote et du délai de réponse aux écoles : ni l'un ni l'autre n'est affiché.

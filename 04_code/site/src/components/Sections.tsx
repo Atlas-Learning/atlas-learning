@@ -213,6 +213,10 @@ export function Teachers() {
                 "Atlas One مجاني للمعلّمين الأفراد. بلا بطاقة دفع. يدخل طلابك ببطاقة مطبوعة، دون أن يُطلب منهم أي بريد إلكتروني.")}
             </span>
           </div>
+          <p style={{ marginTop: 20, paddingTop: 16, borderTop: `1px solid ${C.line}`, color: C.body, maxWidth: 760 }}>
+            {t("Need more than 15 credits in a month? An AI Pass adds 100 credits for AED 55, with no subscription. They stay valid for 12 months. The AI Pass is sold in the United Arab Emirates for now. Everything else in Atlas stays free.",
+              "تحتاج إلى أكثر من 15 رصيدًا في الشهر؟ يضيف AI Pass 100 رصيد مقابل 55 درهمًا إماراتيًا، دون اشتراك، وتبقى صالحة 12 شهرًا. يُباع AI Pass في الإمارات العربية المتحدة حاليًا. وكل ما عدا ذلك في أطلس يبقى مجانيًا.")}
+          </p>
         </div>
       </div>
     </section>

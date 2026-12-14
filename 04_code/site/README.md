@@ -46,10 +46,10 @@ variable `NEXT_PUBLIC_APP_URL` dans Netlify, lue au build.
 
 Une seule ligne (`src/components/Nav.tsx`, règles dans `globals.css`, bloc « en-tête ») :
 
-- ordinateur (980 px et plus) : « For schools · How it works · For teachers · Privacy », langue,
+- ordinateur (1100 px et plus) : « For schools · How it works · For teachers · Privacy », « I am a student », langue,
   « Sign in », « Book a school demo » ;
 - en dessous : logo, « Book a school demo » et un bouton menu ; le panneau qu'il ouvre contient les
-  sections, « Sign in » et la langue. Il se ferme au choix d'une section, avec Échap ou par le bouton.
+  sections, « I am a student », « Sign in » et la langue. Il se ferme au choix d'une section, avec Échap ou par le bouton.
 
 - `public/founders/` : photos des fondateurs (carré, 400×400, JPEG).
 - `public/product/` : captures de l'app, `<écran>-en.webp` et `<écran>-ar.webp`.

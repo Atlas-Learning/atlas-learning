@@ -37,7 +37,7 @@ img { max-width: 100%; display: block; }
 .link { color: #1f3f77; font-weight: 600; text-decoration: none; }
 .link:hover { text-decoration: underline; }
 
-/* ---- en-tête : une ligne ; sous 980 px, les sections passent dans un panneau ---- */
+/* ---- en-tête : une ligne ; sous 1100 px, les sections passent dans un panneau ---- */
 .nav { position: sticky; top: 0; z-index: 40; background: #ffffff; border-bottom: 1px solid #e0dcd3; }
 .nav-bar { min-height: 68px; display: flex; align-items: center; gap: 8px 18px; }
 .nav-links { display: flex; flex: 1; gap: 2px; font-weight: 500; }
@@ -51,11 +51,11 @@ img { max-width: 100%; display: block; }
 .nav-burger { display: none; width: 44px; height: 44px; align-items: center; justify-content: center; border: 0; background: none; border-radius: 10px; cursor: pointer; color: #1b1a17; }
 .nav-panel { display: none; flex-direction: column; gap: 2px; padding: 8px clamp(18px, 4vw, 32px) 16px; border-top: 1px solid #e0dcd3; background: #ffffff; }
 .nav-panel.open { display: flex; }
-@media (max-width: 979px) {
+@media (max-width: 1099px) {
   .nav-links, .nav-side .nav-hide { display: none; }
   .nav-burger { display: inline-flex; }
 }
-@media (min-width: 980px) { .nav-panel.open { display: none; } }
+@media (min-width: 1100px) { .nav-panel.open { display: none; } }
 
 /* ---- grilles ---- */
 .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 56px); align-items: center; }

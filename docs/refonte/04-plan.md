@@ -244,6 +244,8 @@ Cadre complet : `18-connecteur-assistants.md`. L'enseignant crée ses exercices 
 
 ## Phase K — Enseignant individuel et crédits IA (décisions du 2026-12-14)
 
+**Démarrage** : les phases K, L et J attendent la fin des correctifs de la refonte en cours et une CI verte sur `main` (décision du 2026-12-14). Repartir alors de `main` à jour.
+
 Cadre complet : `19-enseignant-individuel-ai-pass.md`. Maquettes : `maquettes/b2c/`. La phase K passe avant la phase J : le « mode sans connecteur » (J5) sert de sortie gratuite quand les crédits sont épuisés, le connecteur MCP vient ensuite. À faire, dans l'ordre.
 
 **K0 · Mesurer les appels à l'IA**

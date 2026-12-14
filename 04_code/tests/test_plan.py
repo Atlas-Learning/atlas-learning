@@ -331,3 +331,13 @@ def test_week_start_is_iso_monday():
     assert plan_service.week_start_of(date(2026, 11, 5)) == date(2026, 11, 2)     # jeudi → lundi
     assert plan_service.week_start_of(date(2026, 11, 2)) == date(2026, 11, 2)
     assert plan_service.week_start_of(date(2026, 11, 8)) == date(2026, 11, 2)     # dimanche → lundi précédent
+
+
+def test_prerequisite_action_comes_first():
+    """Retours test 4 : la marche manquante passe avant l'action qui en dépend."""
+    from src.restitution.plan import _prereqs_first, ActionDraft
+    big = ActionDraft(0, "B", "B", [], "measured", "", "")
+    small = ActionDraft(0, "A", "A", [], "measured", "", "")
+    other = ActionDraft(0, "C", "C", [], "measured", "", "")
+    out = _prereqs_first([big, other, small], {"B": ["A"]})
+    assert [d.root_cause for d in out] == ["A", "B", "C"]

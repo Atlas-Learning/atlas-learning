@@ -8,6 +8,8 @@ export const STUDENT = {
     ar: "خريطة من {n} بلاطات: {a} مفتوحة، {b} تالية، {c} في الضباب (مُقدَّرة).",
   },
   "stu.map.empty": { en: "Your map fills in after your first check-in.", ar: "تمتلئ خريطتك بعد أول فحص لك." },
+  "stu.map.empty.nomeasure": { en: "Atlas has no questions for this subject yet: your teacher's activities come first.", ar: "لا أسئلة لدى أطلس في هذه المادة بعد: أنشطة معلّمك أولًا." },
+  "stu.nothing.body.nomeasure": { en: "Nothing is waiting from your teacher. Atlas practice is not open for this subject yet.", ar: "لا شيء بانتظارك من معلّمك. التدرّب في أطلس غير متاح لهذه المادة بعد." },
   "stu.tiles": { en: "{n} {n|tile|tiles}", ar: "البلاطات: {n}" },
   "stu.tiles.aria": { en: "{n} {n|tile|tiles} unlocked", ar: "البلاطات المفتوحة: {n}" },
   // Accueil : reprise, travail de l'enseignant, entrées

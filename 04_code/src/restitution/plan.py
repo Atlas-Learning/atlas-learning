@@ -97,6 +97,37 @@ def observed_error_text(wrong: List[WrongAnswer], n_items: int) -> Optional[str]
     return f"{top.stem} → {top.selected} · {n_wrong}/{n_items}"
 
 
+def _ancestors(code: str, hard_prereqs: Dict[str, List[str]]) -> set:
+    seen: set = set()
+    stack = list(hard_prereqs.get(code, []))
+    while stack:
+        c = stack.pop()
+        if c not in seen:
+            seen.add(c)
+            stack.extend(hard_prereqs.get(c, []))
+    return seen
+
+
+def _prereqs_first(drafts: List["ActionDraft"], hard_prereqs: Dict[str, List[str]]) -> List["ActionDraft"]:
+    """Retours test 4 : quand la racine d'une action est un prérequis de celle d'une autre action
+    retenue, elle passe avant (la marche manquante d'abord). Sinon l'ordre par taille est gardé."""
+    anc = {d.root_cause: _ancestors(d.root_cause, hard_prereqs) for d in drafts}
+    out: List["ActionDraft"] = []
+
+    def place(d: "ActionDraft", path: tuple = ()) -> None:
+        if d in out or d in path:
+            return
+        for o in drafts:                       # ses prérequis retenus d'abord, dans l'ordre par taille
+            if o is not d and o.root_cause in anc[d.root_cause]:
+                place(o, path + (d,))
+        if d not in out:
+            out.append(d)
+
+    for d in drafts:
+        place(d)
+    return out
+
+
 def build_plan(
     abilities_by_student: Dict[str, Dict[str, Ability]],
     hard_prereqs: Dict[str, List[str]],
@@ -146,7 +177,7 @@ def build_plan(
         drafts.append(ActionDraft(0, root, blocked, members, confidence, en, ar))
 
     drafts.sort(key=lambda a: (-a.n_unlockable, a.root_cause))
-    drafts = drafts[:max_actions]
+    drafts = _prereqs_first(drafts[:max_actions], hard_prereqs)
     for i, a in enumerate(drafts, start=1):
         a.rank = i
     return drafts

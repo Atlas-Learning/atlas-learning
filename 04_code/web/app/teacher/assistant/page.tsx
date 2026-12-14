@@ -44,7 +44,9 @@ async function toB64(file: File): Promise<string> {
 function Assistant() {
   const { t, lang } = useLang();
   const me = useMe();
-  const classes = useMemo(() => me?.classrooms ?? [], [me]);
+  // retours test 4 : par niveau (KG d'abord), puis par nom, comme le sélecteur de l'en-tête
+  const classes = useMemo(() => [...(me?.classrooms ?? [])].sort((a, b) => ((a.grade ?? 99) - (b.grade ?? 99))
+    || a.name.localeCompare(b.name, undefined, { numeric: true })), [me]);
   const [classId, setClassId] = useState("");
   const [thread, setThread] = useState<AssistantThread | null>(null);
   const [caps, setCaps] = useState<DocImportCaps | null>(null);
@@ -126,7 +128,7 @@ function Assistant() {
         </Field>
       )}
       {aiOff && (
-        <EmptyState art="denied" className="mb-5" title={t("tt.asst.off.title")} body={t(`import.ai.off.${caps!.ai_reason ?? "no_key"}` as DictKey)} />
+        <EmptyState art="denied" className="mb-5" title={t(caps!.ai_reason === "no_key" ? "tt.asst.off.title.nokey" : "tt.asst.off.title")} body={t(`import.ai.off.${caps!.ai_reason ?? "no_key"}` as DictKey)} />
       )}
       {/* retours test 3 (U5) : sans IA, aucune zone de demande (même grisée) : l'écran s'arrête là */}
       {aiOff ? null : <>

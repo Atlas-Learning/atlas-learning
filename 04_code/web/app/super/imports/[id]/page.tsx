@@ -55,7 +55,7 @@ function ImportView({ id }: { id: string }) {
       <PageHeader eyebrow={`${name} · ${t(imp.source === "ai" ? "imp.source.ai" : "imp.source.file")}${imp.ai_model ? ` (${imp.ai_model})` : ""}`}
         title={imp.filename}
         subtitle={fill(t("imp.counts"), { c: draft.competencies.length, p: draft.prerequisites.length, i: draft.items.length })}
-        actions={<StatusPill tone={imp.status === "published" ? "teal" : imp.status === "draft" ? "navy" : "neutral"}>
+        actions={<StatusPill tone={imp.status === "published" ? "navy" : imp.status === "draft" ? "navy" : "neutral"}>
           {t(`imp.status.${imp.status}` as "imp.status.draft")}</StatusPill>} />
 
       {imp.status === "published" && imp.summary && (

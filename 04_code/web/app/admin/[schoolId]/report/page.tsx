@@ -323,7 +323,7 @@ function CoverageBlock({ coverage }: { coverage: CurriculumCoverage }) {
                   toujours fausse serait un bug déguisé en verdict). */}
               {coverage.shows_covered && (
                 <Td align="end" className="whitespace-nowrap">
-                  {s.covered ? <StatusPill tone="teal">{t("coverage.covered")}</StatusPill> : <span className="text-sm text-ink-muted">{t("common.inprogress")}</span>}
+                  {s.covered ? <StatusPill tone="navy">{t("coverage.covered")}</StatusPill> : <span className="text-sm text-ink-muted">{t("common.inprogress")}</span>}
                 </Td>
               )}
             </tr>

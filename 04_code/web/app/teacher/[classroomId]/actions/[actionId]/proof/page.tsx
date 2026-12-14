@@ -51,7 +51,7 @@ function ProofView({ classroomId, actionId }: { classroomId: string; actionId: s
       <div className="[&>div]:mb-0">
         <PageHeader
           card
-          guide={proof.computed && h.unlocked > 0 ? "celebrate" : "hello"}
+          guide={proof.computed && h.rechecked > 0 && h.unlocked * 2 >= h.rechecked ? "celebrate" : proof.computed ? "proof" : "hello"}
           eyebrow={`${t("proof.title")} · ${skill}`}
           title={proof.computed ? fill(t("proof.headline"), { x: h.unlocked, y: h.rechecked }) : t("proof.pending.title")}
           subtitle={

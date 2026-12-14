@@ -108,6 +108,14 @@ def is_own_question(item: Item, ctx: Optional[UserContext]) -> bool:
     return bool(author) and ctx is not None and author == str(ctx.user_id)
 
 
+def reviewer_may_activate(item: Item) -> bool:
+    """Retours test 4 : un exercice d'école (écrit par un enseignant, mis en revue par le relecteur,
+    arabe validé par le linguiste) peut être activé par le relecteur : les quatre yeux sont déjà là.
+    Les autres activations restent au super admin."""
+    return (item.origin == ItemOrigin.SCHOOL and item.status == ItemStatus.LINGUIST_VALIDATED
+            and bool(item.ar_validated))
+
+
 def allowed_actions(ctx: UserContext, item: Item, open_flags: int) -> List[str]:
     """Actions possibles pour CE rôle sur CET item. Le relecteur ne voit pas celles du super admin."""
     acts: List[str] = []
@@ -124,6 +132,8 @@ def allowed_actions(ctx: UserContext, item: Item, open_flags: int) -> List[str]:
         acts.append("resolve_flag")
     if item.template_key:
         acts.append("quarantine_template")
+    if not is_super(ctx) and reviewer_may_activate(item):
+        acts.append("activate")
     if is_super(ctx):
         if item.status == ItemStatus.LINGUIST_VALIDATED and item.ar_validated:
             acts.append("activate")
@@ -163,6 +173,8 @@ def _entry(item: Item, code_of: Dict[uuid.UUID, str], flags: List[ItemFlag],
         "template": _template_of(item.template_key),
         "owner_school_id": str(item.owner_school_id) if item.owner_school_id else None,
         "stem_en": (item.content_en or {}).get("stem"),
+        # retours test 4 : distinguer deux questions au même énoncé (leurs choix)
+        "options_en": list((item.content_en or {}).get("options") or [])[:4],
         "stem_ar": (item.content_ar or {}).get("stem") if item.content_ar else None,
         "ar_validated": item.ar_validated,
         "n_responses": item.n_responses,

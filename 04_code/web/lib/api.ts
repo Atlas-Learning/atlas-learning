@@ -497,8 +497,8 @@ export const api = {
 
   // — File de revue de la banque (refonte A4) : relecteur de contenu, super admin —
   // — Curriculums dynamiques (refonte C2/C3, écran O3) : super admin —
-  competencies: (opts?: { classroomId?: string; subject?: string }) =>
-    request<{ nodes: GraphNode[] }>(`/competencies${opts?.classroomId ? `?classroom_id=${opts.classroomId}` : opts?.subject ? `?subject=${opts.subject}` : ""}`),
+  competencies: (opts?: { classroomId?: string; subject?: string; all?: boolean }) =>
+    request<{ nodes: GraphNode[] }>(`/competencies${opts?.classroomId ? `?classroom_id=${opts.classroomId}${opts.all ? "&all_grades=true" : ""}` : opts?.subject ? `?subject=${opts.subject}` : ""}`),
   opsCurricula: () => request<{ frameworks: CurriculumFrameworkRow[] }>("/ops/curricula"),
   opsCurriculaImport: (body: Record<string, unknown>) =>
     request<CurriculumFrameworkRow & { import: Record<string, number | boolean> }>("/ops/curricula", {
@@ -528,8 +528,8 @@ export const api = {
   opsCurriculumUnpublish: (id: string) => request<CurriculumFrameworkRow>(`/ops/curricula/${id}/unpublish`, { method: "POST" }),
   opsCurriculumDelete: (id: string) => request<{ deleted: string }>(`/ops/curricula/${id}`, { method: "DELETE" }),
 
-  opsReview: (source?: ReviewSource) =>
-    request<ReviewQueue>(`/ops/review${source ? `?source=${source}` : ""}`),
+  opsReview: (source?: ReviewSource, limit = 500) =>
+    request<ReviewQueue>(`/ops/review?limit=${limit}${source ? `&source=${source}` : ""}`),
   opsReviewItem: (itemId: string) => request<ReviewDetail>(`/ops/review/items/${itemId}`),
   itemTransition: (itemId: string, target: "human_reviewed" | "quarantined" | "active", reason?: string) =>
     request<ReviewDetail>(`/items/${itemId}/transition`, {
@@ -672,6 +672,7 @@ export const api = {
       body: JSON.stringify(subject ? { student_id, subject } : { student_id }),
     }),
 
+  sessionStatus: (sessionId: string) => request<{ completed: boolean; stop_reason: string | null }>(`/sessions/${sessionId}/status`),
   nextItem: (sessionId: string) => request<NextItem>(`/sessions/${sessionId}/next-item`),
 
   submitResponse: (sessionId: string, item_id: string, selected: string, lang: string) =>

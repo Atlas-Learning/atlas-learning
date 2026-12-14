@@ -60,14 +60,21 @@ function DataView() {
     iso ? instant(iso).toLocaleString(lang === "ar" ? "ar-u-nu-latn" : "en-GB", { dateStyle: "medium", timeStyle: "short" }) : "";
   const what = (e: AuditEntry) =>
     // une action sans phrase : « Other action », le code technique seulement en infobulle
-    AUDIT_TEXT[e.action] ? t(AUDIT_TEXT[e.action]) : <span title={e.action}>{t("audit.other")}</span>;
+    AUDIT_TEXT[e.action]
+      ? (e.action === "school.settings" && (e as AuditEntry & { fields?: string[] }).fields?.length
+        // retours test 4 : quel réglage, pour quelle école
+        ? fill(t("audit.school.settings.detail"), {
+            what: ((e as AuditEntry & { fields?: string[] }).fields ?? []).map((f) => t(`audit.field.${f}` as DictKey)).join(", "),
+            school: (e as AuditEntry & { school_name?: string }).school_name ?? "" })
+        : t(AUDIT_TEXT[e.action]))
+      : <span title={e.action}>{t("audit.other")}</span>;
   const shownAudit = allAudit ? audit : audit.slice(0, SHOW_FIRST);
   const retention = fill(t("it2.retention.rule"), { n: gov.retention.days_after_leaving }) + " " + t("it2.retention.hold");
 
   return (
     <div>
       <PageHeader
-        eyebrow={[gov.organization.name, t("it5.setup")].filter(Boolean).join(" · ")}
+        eyebrow={[gov.organization.name, t("it.area")].filter(Boolean).join(" · ")}
         title={t("it2.title")}
         actions={
           <Button variant="secondary" onClick={async () => download(`atlas-export-${gov.organization.id}.json`, await api.adminExport())}>
@@ -121,7 +128,7 @@ function DataView() {
               </tbody>
             </DataTable>
           )}
-          {audit.length > SHOW_FIRST && <ShowAll className="mt-1" total={audit.length} expanded={allAudit} onToggle={() => setAllAudit((v) => !v)} />}
+          {audit.length > SHOW_FIRST && <ShowAll className="mt-1" total={audit.length} of={auditTotal} expanded={allAudit} onToggle={() => setAllAudit((v) => !v)} />}
           {/* U3 : le journal en compte plus que les lignes chargées, on le dit */}
           {auditTotal > audit.length && <Note className="mt-3">{fill(t("it2.audit.latest"), { k: audit.length, n: auditTotal })}</Note>}
         </Section>

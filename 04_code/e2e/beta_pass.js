@@ -347,7 +347,7 @@ function latestEmailTo(addr) {
       if (lang !== "en") return;
       const t = await page.evaluate(() => document.body.innerText);
       record(row, "D2 · sièges, offre, fin de pilote, statuts", /Student seats|Seats used across/.test(t) && /Pilot ends/.test(t) && /Active this month|Active this quarter|Inactive/.test(t));
-      record(row, "D2 · places : contrat du groupe et élèves de l'école (H4)", /Seats used across .+ \(2 schools\)\. This school: \d+ students/.test(t), t.match(/Seats used[^\n]*/)?.[0]);
+      record(row, "D2 · places : contrat du groupe et élèves de l'école (H4)", /Seats used across .+ \(2 schools\)\. This school: \d+[\s\u00A0]students/.test(t), t.match(/Seats used[^\n]*/)?.[0]);
       record(row, "D2 · aucun résultat par classe", !/mastery|Avg\. level|unlock/i.test(t.split("Classes and licences")[1] || t));
     });
   });
@@ -916,7 +916,7 @@ function latestEmailTo(addr) {
       record(row, "H40 · échéance prolongée", /Changes saved/.test(await body(o)));
       const rem = o.page.getByRole("button", { name: "Remind students who have not finished" });
       if (await rem.isEnabled()) { await rem.click(); await o.page.waitForTimeout(600); }
-      record(row, "H40 · relance", /Reminder shown to \d+ students/.test(await body(o)));
+      record(row, "H40 · relance", /Reminder shown to \d+[\s\u00A0]students/.test(await body(o)));
       record(row, "H40 · annuler en bouton", (await o.page.getByRole("button", { name: "Cancel this homework" }).count()) === 1);
       await shot(o.page, "H-E-homework-en");
       await o.ctx.close();

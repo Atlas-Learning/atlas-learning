@@ -64,7 +64,7 @@ function SchoolView({ id }: { id: string }) {
                   {/* F4 · matière de la classe : l'historique garde sa propre matière */}
                   <select value={c.subject} aria-label={fill(t("console.class.subject"), { name: c.name })}
                     onChange={(e) => api.consoleClassroomSubject(c.id, e.target.value).then(setSch).catch((err) => setError(err.message))}
-                    className={`${INPUT_SM} !w-auto max-w-[13rem]`}>
+                    className={`${INPUT_SM} !w-auto max-w-full`}>
                     {sch.subjects.map((s) => <option key={s.code} value={s.code}>{lang === "ar" ? s.name_ar : s.name_en}</option>)}
                   </select>
                   <span className="-mt-1 flex w-full flex-wrap gap-x-5">

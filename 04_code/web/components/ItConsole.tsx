@@ -254,17 +254,18 @@ export function SchoolToggles({ field, label }: { field: "family_mail_enabled" |
   const [schools, setSchools] = useAdminSchools();
   const [saving, setSaving] = useState<string | null>(null);
   const [error, setError] = useState(false);
-  const [saved, setSaved] = useState(false);
+  // retours test 4 : « Saved » à côté du réglage modifié (école), pas sous la dernière ligne
+  const [saved, setSaved] = useState<string | null>(null);
   if (!schools) return null;
   if (schools.length === 0) return <Note className="pb-1">{t("it5.noschool")}</Note>;
   async function toggle(s: SchoolMailSettings, next: boolean) {
     setSaving(s.id);
     setError(false);
-    setSaved(false);
+    setSaved(null);
     try {
       const r = await api.schoolSettingsPatch(s.id, { [field]: next } as Record<string, never>);
       setSchools((all) => (all ?? []).map((x) => (x.id === s.id ? { ...x, [field]: (r as unknown as Record<string, unknown>)[field] as boolean } : x)));
-      setSaved(true);
+      setSaved(s.id);
     } catch {
       setError(true);
     } finally {
@@ -277,11 +278,12 @@ export function SchoolToggles({ field, label }: { field: "family_mail_enabled" |
       {error && <ActionError className="mb-1">{t("mail.error")}</ActionError>}
       {schools.map((s, i) => (
         <SettingRow key={s.id} first={i === 0} title={s.name}>
-          <Toggle checked={!!s[field]} disabled={saving === s.id} label={`${label} · ${s.name}`} onChange={(v) => toggle(s, v)} />
+          <span className="inline-flex items-center gap-3">
+            {saved === s.id && <span className="text-sm font-semibold text-mastered-text" role="status">{t("mail.saved")}</span>}
+            <Toggle checked={!!s[field]} disabled={saving === s.id} label={`${label} · ${s.name}`} onChange={(v) => toggle(s, v)} />
+          </span>
         </SettingRow>
       ))}
-      {/* retours test 3 (U37) : l'interrupteur dit qu'il a bien enregistré ; zone toujours présente pour l'annonce */}
-      <p className="text-sm font-semibold text-mastered-text" role="status">{saved ? t("mail.saved") : ""}</p>
     </div>
   );
 }

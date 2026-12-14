@@ -277,7 +277,7 @@ def payload(s: Session, item: Item, *, comps: Optional[Dict[uuid.UUID, Competenc
         "id": str(item.id), "status": item.status.value, "answer_format": item.answer_format.value,
         "competency": None if comp is None else {"competency_id": str(comp.id), "code": comp.code,
                                                  "label_en": comp.label_en, "label_ar": comp.label_ar,
-                                                 "grade": comp.grade},
+                                                 "grade": comp.grade, "subject": comp.subject or "MATH"},
         "content_en": item.content_en, "content_ar": item.content_ar, "ar_validated": item.ar_validated,
         "share_scope": item.share_scope, "owner_school_id": str(item.owner_school_id) if item.owner_school_id else None,
         "mine": None, "in_measurement": item.status in (ItemStatus.ACTIVE,),

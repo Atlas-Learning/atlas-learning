@@ -23,7 +23,7 @@ function SignInView() {
   const st = stepStates(d);
   return (
     <div>
-      <PageHeader eyebrow={[d.integration?.organization.name, t("it5.setup")].filter(Boolean).join(" · ")} title={t("it5.signin")} />
+      <PageHeader eyebrow={[d.integration?.organization.name, t("it.area")].filter(Boolean).join(" · ")} title={t("it5.signin")} />
       <div className="flex flex-col gap-5">
         <ItCard title={t("it5.sso.title")} state={st.sso}><SsoBody sso={d.sso} /></ItCard>
         <ItCard title={t("it1.domains.title")} state={st.domains}><DomainsBody warnings={d.warnings} /></ItCard>

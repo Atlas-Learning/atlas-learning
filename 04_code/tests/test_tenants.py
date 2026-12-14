@@ -45,7 +45,7 @@ def test_pilot_criteria_patch_validation_and_report_draft():
         assert ind["loops_closed"] == 1 and ind["unlocks"] == 2 and ind["rechecked"] == 2
         draft = body["report_draft"]
         assert "Pilot report (draft) — Groupe A" in draft and "2 of 2" in draft
-        assert "MAU" in draft and "No efficacy gain is claimed" in draft and "Weekly loop in most classes: on track" in draft
+        assert "this month" in draft and "MAU" not in draft and "No efficacy gain is claimed" in draft and "Weekly loop in most classes: on track" in draft
         assert "t4a@" not in draft and "@" not in draft
         for bad in ({"stage": "won"}, {"pilot_criteria": [{"label": "", "status": "met"}]},
                     {"pilot_criteria": [{"label": "x", "status": "great"}]},

@@ -308,3 +308,13 @@ Détail et suites : `15-retours-test-3.md`. Reste à faire par un humain :
 - [ ] Boucle complète à 11 élèves avec re-check (la connexion de démo propose maintenant tous les élèves).
 - [ ] Supprimer un élève côté IT après son export, verrouiller un compte, vraie clé sur `/super/ai`, imports de fichiers, `send_family_update.py` et `.demo-outbox`.
 - [ ] Projeter un check-in planifié (pas encore démarré) : la consigne dit « Scheduled — start it to get a code » (corrigé le 2026-12-14, non vu à l'écran).
+
+## Retours du test 4 (2026-12-14)
+
+Détail et suites : `17-retours-test-4.md`. Reste à faire par une personne :
+
+- [ ] Page de connexion : le premier clic sur un persona ouvre bien la ligne (non reproduit en automatique, V3).
+- [ ] Formules dans une phrase arabe, à l'œil, sur un vrai écran (« g = 9.8 م/ث² », « 598 ÷ 23 ») : vérifié par mesure, à confirmer (V23).
+- [ ] Le linguiste relit les nouveaux accords (duel du verbe, « حلقتان مكتملتان », accusatif « أسرةً، مهارةً »).
+- [ ] Zoom 200 %, vrai 730 px et mode réduit des animations ; boucle complète du §13 avec 11 élèves.
+- [ ] Saisir la vraie clé IA et effacer un élève côté IT (gestes laissés à l'humain).

@@ -230,3 +230,17 @@ def test_builder_checks_follow_the_subject_of_the_skill():
     tricky = run_checks(stem_en="A plant grows 2 cm then 3 cm. Name the process.", answer="growth",
                         answer_format="SHORT", subject="SCIENCE")
     assert not [c for c in tricky if c["status"] == "fail"]
+
+
+def test_reviewer_activates_school_item_after_arabic():
+    """Retours test 4 : le relecteur active un exercice d'école une fois l'arabe validé."""
+    from src.items import review_queue
+    from src.models.base import ItemOrigin, ItemStatus
+    from src.models.item import Item
+    it = Item(origin=ItemOrigin.SCHOOL, status=ItemStatus.LINGUIST_VALIDATED, ar_validated=True)
+    assert review_queue.reviewer_may_activate(it)
+    it.status = ItemStatus.HUMAN_REVIEWED
+    assert not review_queue.reviewer_may_activate(it)
+    tpl = Item(origin=ItemOrigin.TEMPLATE if hasattr(ItemOrigin, "TEMPLATE") else ItemOrigin.SCHOOL,
+               status=ItemStatus.LINGUIST_VALIDATED, ar_validated=False)
+    assert not review_queue.reviewer_may_activate(tpl)

@@ -2,7 +2,7 @@
  "_note": "Banque de maths K-12, programme du ministère de l'Éducation des Émirats (décision du 2026-12-13). Rédigée par l'IA à partir du dataset GCC (unités du MoE par classe et trimestre). Questions produites par les générateurs de src/items/math_calcs.py ; arabe PROVISOIRE. Les compétences de fractions G2–G5 du référentiel restent celles de src/items/deterministic.py (external_competencies). Correction ici, puis scripts/seed_subject.py --subject MATH.",
  "subject": {
   "code": "MATH",
-  "name_en": "Mathematics",
+  "name_en": "Maths",
   "name_ar": "الرياضيات"
  },
  "external_competencies": [

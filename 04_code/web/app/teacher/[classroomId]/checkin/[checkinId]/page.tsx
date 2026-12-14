@@ -1,5 +1,6 @@
 "use client";
 
+import { flash } from "@/components/Flash";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { BackLink } from "@/components/BackLink";
@@ -64,7 +65,8 @@ function CheckinView({ classroomId, checkinId }: { classroomId: string; checkinI
     if (progress && progress.kind === "full" && progress.has_plan && progress.enough_for_plan === false) {
       const ok = await confirm({
         title: t("checkin.close.few.title"),
-        body: fill(t("checkin.close.few.body"), { a: progress.counts.took_part ?? 0, n: progress.counts.expected, k: progress.counts.needed_for_plan ?? 0 }),
+        // retours test 4 : sans aucune réponse, pas de « leurs réponses sont gardées »
+        body: fill(t((progress.counts.took_part ?? 0) === 0 ? "checkin.close.none.body" : "checkin.close.few.body"), { a: progress.counts.took_part ?? 0, n: progress.counts.expected, k: progress.counts.needed_for_plan ?? 0 }),
         confirmLabel: t("checkin.close.few.ok"), cancelLabel: t("checkin.close.few.wait"), safeDefault: true,
       });
       if (!ok) return;
@@ -88,7 +90,8 @@ function CheckinView({ classroomId, checkinId }: { classroomId: string; checkinI
     setBusy(true);
     try {
       await api.planActionUndoDone(info.plan_action_id);
-      router.push(`/teacher/${classroomId}/actions/${info.plan_action_id}?done=undo`);
+      flash("undo");
+      router.push(`/teacher/${classroomId}/actions/${info.plan_action_id}`);
     } catch (e) {
       setError(e instanceof ApiError ? e.detail : (e as Error).message);
       setBusy(false);
@@ -99,7 +102,8 @@ function CheckinView({ classroomId, checkinId }: { classroomId: string; checkinI
   if (!info) return <Loading label={t("common.loading")} />;
 
   const title = info.kind === "full" ? t("checkin.full") : t("checkin.targeted");
-  const subtitle = info.status === "scheduled" ? t("checkin.scheduled") : info.status === "closed" ? t("checkin.closed")
+  // retours test 4 : la consigne « start it to get a code » est déjà dans le bloc du code
+  const subtitle = info.status === "scheduled" ? t("department.effect.recheck_scheduled") : info.status === "closed" ? t("checkin.closed")
     : isTeacher ? (info.kind === "full" ? t("checkin.close.full") : t("checkin.close.targeted")) : undefined;
   // Titre projeté : la classe et le type de check-in, jamais un nom d'élève (invariant 5).
   const className = me?.classrooms.find((c) => c.id === classroomId)?.name;
@@ -113,7 +117,7 @@ function CheckinView({ classroomId, checkinId }: { classroomId: string; checkinI
         </BackLink>
       </div>
       <div className="[&>div]:mb-1">
-        <PageHeader
+        <PageHeader guide="plan"
           title={title}
           subtitle={subtitle}
           actions={

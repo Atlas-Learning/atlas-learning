@@ -10,6 +10,8 @@ export const TEACHER_LOOP = {
   "tl.week.open": { en: "Open now", ar: "مفتوح الآن" },
   // 7 · Ma classe
   "tl.students.ingroup": { en: "In a group", ar: "ضمن مجموعة" },
+  "tl.students.ingroup.n": { en: "Group {n} this week", ar: "المجموعة {n} هذا الأسبوع" },
+  "class.legend.groups": { en: "“Group n this week”: the student is in that group of this week's plan.", ar: "«المجموعة n هذا الأسبوع»: الطالب ضمن تلك المجموعة في خطة هذا الأسبوع." },
   "tl.students.open": { en: "Open", ar: "فتح" },
   "tl.students.order": { en: "No ranking: students are listed in alphabetical order.", ar: "لا ترتيب بحسب النتائج: الطلاب مرتَّبون أبجديًا." },
   "tl.students.none": { en: "No student matches this name.", ar: "لا طالب يطابق هذا الاسم." },

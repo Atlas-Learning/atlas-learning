@@ -138,7 +138,7 @@ export function StudentHome({ paused, busy, age = "middle", notice, onResume, on
               <KitArtImage art="upToDate" className="!h-[88px] !w-[88px] flex-none" />
               <div className="min-w-0">
                 <h2 className="font-display text-lg font-semibold">{t("stu.nothing.title")}</h2>
-                <p className="text-sm text-ink-muted">{doneHw.length > 0 ? t("hw.mine.alldone") : t("stu.nothing.body")}</p>
+                <p className="text-sm text-ink-muted">{doneHw.length > 0 ? t("hw.mine.alldone") : me?.own_measurable === false ? t("stu.nothing.body.nomeasure") : t("stu.nothing.body")}</p>
               </div>
             </section>
           )}
@@ -149,7 +149,7 @@ export function StudentHome({ paused, busy, age = "middle", notice, onResume, on
             <Link href="/student/join" className={cx(buttonClass(paused ? "secondary" : "primary"), "min-h-[52px] flex-1 basis-[150px] whitespace-nowrap px-3 text-[15px] font-bold", young && "min-h-[68px] text-xl")}>
               {t("join.cta")}
             </Link>
-            <Button variant="secondary" className={cx("min-h-[52px] flex-1 basis-[130px] whitespace-nowrap px-3 text-[15px] font-bold", young && "min-h-[68px] text-xl")} disabled={busy} onClick={() => onBegin(code)}>
+            <Button variant="secondary" className={cx("min-h-[52px] flex-1 basis-[130px] whitespace-nowrap px-3 text-[15px] font-bold", young && "min-h-[68px] text-xl")} disabled={busy || me?.own_measurable === false} title={me?.own_measurable === false ? t("session.nomeasure") : undefined} onClick={() => onBegin(code)}>
               {busy && !paused ? <Spinner /> : t("stu.practice")}
             </Button>
           </div>
@@ -166,7 +166,7 @@ export function StudentHome({ paused, busy, age = "middle", notice, onResume, on
               <TileLegend className="pt-3" />
             </>
           ) : (
-            <p className="m-auto max-w-xs py-8 text-center text-ink-muted">{t("stu.map.empty")}</p>
+            <p className="m-auto max-w-xs py-8 text-center text-ink-muted">{t(me?.own_measurable === false ? "stu.map.empty.nomeasure" : "stu.map.empty")}</p>
           ))}
         </section>
       </div>

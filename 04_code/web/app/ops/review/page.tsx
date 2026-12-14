@@ -47,12 +47,14 @@ function ReviewView() {
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
 
+  // retours test 4 : au-delà des 500 premières, « Show 500 more » (jusqu'à 2000)
+  const [limit, setLimit] = useState(500);
   const load = useCallback(() => {
     api
-      .opsReview(source === "all" ? undefined : source)
+      .opsReview(source === "all" ? undefined : source, limit)
       .then(setQueue)
       .catch((e) => setError(e instanceof ApiError ? e.detail : (e as Error).message));
-  }, [source]);
+  }, [source, limit]);
 
   useEffect(() => {
     load();
@@ -61,7 +63,11 @@ function ReviewView() {
   if (error) return <ErrorPanel detail={error} />;
   if (!queue) return <Loading label={t("common.loading")} />;
 
-  const items = queue.groups.flatMap((g) => g.items);
+  // retours test 4 : l'ordre d'urgence (signalements, échecs de validation…, arabe en dernier)
+  const URG = ["flag", "validation", "school", "import", "new", "arabic"];
+  const items = queue.groups.flatMap((g) => g.items)
+    .map((e, i) => ({ e, i })).sort((a, b) => (URG.indexOf(a.e.sources[0]) - URG.indexOf(b.e.sources[0])) || a.i - b.i)
+    .map((x) => x.e);
   // Retours test 2 : le titre donne le vrai total de la source (la liste est limitée à 500).
   const total = Math.max(queue.counts[source] ?? items.length, items.length);
   return (
@@ -75,7 +81,13 @@ function ReviewView() {
       {/* Filtres par source, avec compteurs globaux : un seul actif. */}
       <Pills label={t("review.title")} active={source}
         items={SOURCES.map((s) => ({ key: s, label: t(SOURCE_KEY[s]), count: queue.counts[s] }))}
-        onChange={(s) => { setSource(s); setSelected(null); }} />
+        onChange={(s) => {
+          setSource(s); setSelected(null);
+          // retours test 4 : le filtre reste dans l'adresse (retour arrière, actualisation)
+          const url = new URL(window.location.href);
+          if (s === "all") url.searchParams.delete("source"); else url.searchParams.set("source", s);
+          window.history.replaceState(window.history.state, "", url.pathname + url.search);
+        }} />
 
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
         {items.length === 0 ? (
@@ -99,6 +111,7 @@ function ReviewView() {
                     >
                       <span className="min-w-0 flex-1">
                         <span className="line-clamp-2 block font-semibold text-ink" dir="ltr">{e.stem_en}</span>
+                  {(e.options_en?.length ?? 0) > 0 && <span className="mt-0.5 block truncate text-sm text-ink-muted" dir="ltr">{e.options_en!.join(" · ")}</span>}
                         <span className="block text-sm text-ink-muted">
                           {[t(SOURCE_KEY[e.sources[0] ?? "all"]), statusLabel(t, e.status),
                             (lang === "ar" ? e.competency_label_ar : e.competency_label_en) || e.competency_code].filter(Boolean).join(" · ")}
@@ -110,6 +123,11 @@ function ReviewView() {
                 );
               })}
             </ul>
+            {items.length < total && limit < 2000 && (
+              <Button variant="text" className="mt-2" onClick={() => setLimit((l) => Math.min(2000, l + 500))}>
+                {fill(t("review.showmore"), { n: Math.min(500, total - items.length) })}
+              </Button>
+            )}
           </Panel>
         )}
 
@@ -187,7 +205,7 @@ function Detail({ itemId, onChanged }: { itemId: string; onChanged: () => void }
     setNotice(null);
     try {
       await fn();
-      const k = DONE[label];
+      const k = label === "flag_accept" && d.status === "active" ? "review.done.flag_accept_active" as DictKey : DONE[label];
       if (k) setNotice(t(k));
       setPending(null);
       setReason("");
@@ -262,7 +280,7 @@ function Detail({ itemId, onChanged }: { itemId: string; onChanged: () => void }
         (d.provenance?.school_calibration as { n?: number } | undefined)?.n && d.status !== "class_use"
           ? fill(t("review.item.calibrated"), { n: (d.provenance.school_calibration as { n: number }).n })
           : fill(t("review.item.responses2"), { n: d.n_responses })].join(" · ")}
-      action={<StatusPill tone={d.status === "active" ? "teal" : d.status === "quarantined" ? "amber" : "navy"}>{statusLabel(t, d.status)}</StatusPill>}>
+      action={<StatusPill tone={d.status === "active" ? "navy" : d.status === "quarantined" ? "amber" : "navy"}>{statusLabel(t, d.status)}</StatusPill>}>
 
       {/* EN / AR côte à côte — l'arabe en RTL, les maths restent LTR. */}
       <div className="mt-2 grid gap-4 sm:grid-cols-2">

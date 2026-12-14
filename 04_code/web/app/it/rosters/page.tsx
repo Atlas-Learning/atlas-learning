@@ -69,7 +69,7 @@ function RostersView() {
   return (
     <div>
       <PageHeader
-        eyebrow={[d.integration?.organization.name, t("it5.setup")].filter(Boolean).join(" · ")}
+        eyebrow={[d.integration?.organization.name, t("it.area")].filter(Boolean).join(" · ")}
         title={t("it5.rosters")}
         actions={<SyncButton d={d} busy={it.busy} onSync={it.sync} />}
       />

@@ -1,9 +1,10 @@
 "use client";
 
+import { flash } from "@/components/Flash";
 import { gradeLabel } from "@/lib/grade";
 import { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { AppShell } from "@/components/AppShell";
+import { AppShell, useMe } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
 import { BackLink } from "@/components/BackLink";
 import { MathText } from "@/components/MathText";
@@ -47,12 +48,17 @@ function NewSequence() {
   const [bank, setBank] = useState<{ id: string; stem: string }[] | null>(null);
   const [bankStems, setBankStems] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
+  const me = useMe();
+  const classSubject = me?.classrooms.find((c) => c.id === classroomId)?.subject ?? null;
 
   useEffect(() => {
-    api.schoolItems().then((r) => setItems(r.items.filter((x) => x.status === "class_use"))).catch((e) => setError(e.message));
+    if (!me) return;
+    // retours test 4 : seulement les exercices de la matière de la classe
+    api.schoolItems().then((r) => setItems(r.items.filter((x) => x.status === "class_use"
+      && (!classSubject || (x.competency as { subject?: string } | null)?.subject === classSubject)))).catch((e) => setError(e.message));
     api.classStudents(classroomId).then((r) => { setStudents(r.students); setClassName(r.name); }).catch(() => undefined);
     api.competencies({ classroomId }).then((g) => setNodes(g.nodes)).catch(() => undefined);
-  }, [classroomId]);
+  }, [classroomId, me, classSubject]);
   useEffect(() => {
     if (!bankSkill) { setBank(null); return; }
     api.sequenceBank(classroomId, bankSkill).then((r) => {
@@ -81,6 +87,7 @@ function NewSequence() {
         title: title.trim(), item_ids: order, due_on: due || undefined, note: note.trim() || undefined,
         student_ids: who === "some" ? Array.from(picked) : undefined,
       });
+      flash("seq_created");
       router.push(`/teacher/${classroomId}/assessments/${r.id}`);
     } catch (e) {
       setError((e as Error).message);
@@ -95,7 +102,7 @@ function NewSequence() {
   const pickRow = (id: string, stem: string, detail?: string) => (
     <li key={id} className="border-t border-line first:border-t-0">
       <label className={cx("flex min-h-[56px] cursor-pointer items-center gap-3 py-2.5", order.includes(id) && "font-semibold")}>
-        <input type="checkbox" checked={order.includes(id)} onChange={() => toggle(id)} className="h-5 w-5 shrink-0 accent-action" />
+        <input type="checkbox" value={id} aria-label={stem} checked={order.includes(id)} onChange={() => toggle(id)} className="h-5 w-5 shrink-0 accent-action" />
         <span className="min-w-0">
           <span className="block font-semibold text-ink" dir="ltr"><MathText text={stem} /></span>
           {detail && <span className="block text-sm font-normal text-ink-muted">{detail}</span>}
@@ -154,7 +161,7 @@ function NewSequence() {
         <Panel className="flex min-w-0 flex-[1.15_1_380px] flex-col gap-[18px]">
           <PanelTitle>{t("seq.pick")} · {order.length}</PanelTitle>
           <Field label={t("seq.field.title")}>
-            <input id="seq-title" value={title} maxLength={120} dir="auto" onChange={(e) => setTitle(e.target.value)} className={INPUT} />
+            <input id="seq-title" aria-label={t("seq.field.title")} value={title} maxLength={120} dir="auto" onChange={(e) => setTitle(e.target.value)} className={INPUT} />
           </Field>
           {order.length > 0 && (
             <ol className="border-y border-line">
@@ -197,7 +204,7 @@ function NewSequence() {
                 {students.map((st) => (
                   <label key={st.student_id} className={cx("flex min-h-[44px] cursor-pointer items-center gap-3 rounded-[12px] border px-3 text-[15px] text-ink",
                     picked.has(st.student_id) ? "border-action bg-action-tint font-semibold" : "border-line bg-surface hover:border-brand-200")}>
-                    <input type="checkbox" checked={picked.has(st.student_id)} className="h-[18px] w-[18px] accent-action"
+                    <input type="checkbox" value={st.student_id} aria-label={st.display_name ?? undefined} checked={picked.has(st.student_id)} className="h-[18px] w-[18px] accent-action"
                       onChange={() => setPicked((p) => { const n = new Set(p); if (n.has(st.student_id)) n.delete(st.student_id); else n.add(st.student_id); return n; })} />
                     <bdi>{st.display_name}</bdi>
                   </label>

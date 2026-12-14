@@ -81,7 +81,7 @@ export function StudentAccount() {
           {me?.display_name && <p className="truncate px-3 pt-2 font-display text-[15px] font-semibold text-ink">{me.display_name}</p>}
           {me?.email && <p className="px-3 py-2 text-[13px] text-ink-muted [overflow-wrap:anywhere]">{me.email}</p>}
           <div className="mx-1 my-1.5 h-px bg-line" />
-          <button type="button" role="menuitem" onClick={toggle} className={MENU_ITEM}>
+          <button type="button" role="menuitem" onClick={() => { setOpen(false); toggle(); }} className={MENU_ITEM}>
             <Icon name="language" size={20} />
             <span className="flex-1">
               <span className="font-medium" lang={lang === "en" ? "ar" : "en"}>{lang === "en" ? "العربية" : "English"}</span><br />

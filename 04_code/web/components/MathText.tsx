@@ -34,8 +34,11 @@ function Simple({ text }: { text: string }) {
 // Retours test 3 : un nombre et son unité ne se séparent pas en fin de ligne (« 0.2 s »),
 // et le degré se colle au nombre (« 272 ° » → « 272° »).
 const UNIT_RE = /(\d)[ \u00A0]+(°C|°F|°|%|km\/h|m\/s²|m\/s|kg|km|cm|mm|mL|ml|mol|kJ|kPa|Pa|Hz|kWh|kW|s|min|h|m|g|N|J|W|V|A|K|L)(?![A-Za-z\u0600-\u06FF])/g;
+// retours test 4 : unités arabes (م، سم، كغ، ث، م/ث²…) : le nombre et l'unité ne se séparent pas non plus
+const AR_UNIT_RE = /(\d)[ \u00A0]+((?:كم\/س|م\/ث²|م\/ث|كم|سم|مم|مل|كغ|غ|م|ث|د|س|ل|نيوتن|جول|واط|فولت|أمبير|°م)(?:\/[\u0600-\u06FF²³]+)?)(?![\u0600-\u06FF])/g;
 function tidyUnits(t: string): string {
-  return t.replace(UNIT_RE, (_m, d: string, u: string) => (u.startsWith("°") || u === "%" ? `${d}${u}` : `${d}\u00A0${u}`));
+  return t.replace(UNIT_RE, (_m, d: string, u: string) => (u.startsWith("°") || u === "%" ? `${d}${u}` : `${d}\u00A0${u}`))
+    .replace(AR_UNIT_RE, (_m, d: string, u: string) => `${d}\u00A0${u}`);
 }
 
 export function MathText({ text: raw }: { text?: string | null }) {

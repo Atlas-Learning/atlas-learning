@@ -140,7 +140,7 @@ export function CurriculaWorkbench({ frameworkId }: { frameworkId?: string }) {
         eyebrow={detail ? (
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
             {t("curricula.eyebrow2")}
-            <StatusPill tone={detail.status === "published" ? "teal" : "navy"}>
+            <StatusPill tone={detail.status === "published" ? "navy" : "neutral"}>
               {t(detail.status === "published" ? "curricula.short.published" : "curricula.short.draft")}
             </StatusPill>
           </span>
@@ -155,7 +155,7 @@ export function CurriculaWorkbench({ frameworkId }: { frameworkId?: string }) {
             {" · "}
             {t(detail.status === "published" ? "curricula.status.published" : "curricula.status.draft")}
           </span>
-        ) : t("curricula.subtitle")}
+        ) : `${t("curricula.subtitle")} ${t("curricula.banks.note")}`}
         actions={detail && cov ? (
           <>
             {detail.status === "draft" && detail.n_organizations === 0 && (

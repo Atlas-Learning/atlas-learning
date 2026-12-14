@@ -70,10 +70,25 @@ function SessionFlow() {
   const studentId = me?.own_student_id;
   // Pause (retours test 2) : la session reste ouverte côté serveur ; on garde son identifiant pour
   // proposer « Reprendre » sur l'accueil, à la même question.
-  const PAUSED_KEY = "atlas.session.paused";
-  const PAUSED_SUBJECT_KEY = "atlas.session.paused.subject";
+  // retours test 4 : l'enseignant ferme le check-in → l'élève est prévenu sans attendre sa réponse
+  useEffect(() => {
+    if (!sessionId || (phase !== "question" && phase !== "feedback")) return;
+    const id = window.setInterval(() => {
+      api.sessionStatus(sessionId).then((st) => {
+        if (st.completed && st.stop_reason === "checkin_closed") {
+          setNotice(t("session.closed"));
+          setItem(null); setPhase("done");
+        }
+      }).catch(() => undefined);
+    }, 8000);
+    return () => window.clearInterval(id);
+  }, [sessionId, phase, t]);
+
+  // retours test 4 : la pause appartient à l'élève (tablette partagée : rien ne reste pour le suivant)
+  const PAUSED_KEY = `atlas.session.paused.${studentId ?? "none"}`;
+  const PAUSED_SUBJECT_KEY = `atlas.session.paused.subject.${studentId ?? "none"}`;
   const [paused, setPaused] = useState<string | null>(null);
-  useEffect(() => { setPaused(window.localStorage.getItem(PAUSED_KEY)); }, [phase]);
+  useEffect(() => { setPaused(studentId ? window.localStorage.getItem(PAUSED_KEY) : null); }, [phase, PAUSED_KEY, studentId]);
 
   // S1 → S2 : une session de check-in déjà ouverte (?session=) démarre sans intro.
   useEffect(() => {

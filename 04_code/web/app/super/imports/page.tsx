@@ -78,11 +78,11 @@ function ImportsView() {
                   </p>
                 </div>
                 <span className="flex flex-wrap gap-2">
-                  <StatusPill tone={r.status === "published" ? "teal" : r.status === "draft" ? "navy" : "neutral"}>
+                  <StatusPill tone={r.status === "published" ? "navy" : r.status === "draft" ? "navy" : "neutral"}>
                     {t(`imp.status.${r.status}` as "imp.status.draft")}
                   </StatusPill>
                   {r.status === "draft" && (
-                    <StatusPill tone={r.n_errors ? "amber" : "teal"}>
+                    <StatusPill tone={r.n_errors ? "amber" : "navy"}>
                       {r.n_errors ? fill(t("imp.errors"), { n: r.n_errors }) : t("imp.ready")}
                     </StatusPill>
                   )}

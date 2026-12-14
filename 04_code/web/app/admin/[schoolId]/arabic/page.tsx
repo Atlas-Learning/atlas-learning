@@ -118,7 +118,7 @@ function ArRow({ item, onChanged }: { item: ArItem; onChanged: () => void }) {
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
         {local.content_ar ? (
-          <StatusPill tone={local.math_preserved ? "teal" : "amber"}>{local.math_preserved ? t("ar.math.ok") : t("ar.math.warn")}</StatusPill>
+          <StatusPill tone={local.math_preserved ? "navy" : "amber"}>{local.math_preserved ? t("ar.math.ok") : t("ar.math.warn")}</StatusPill>
         ) : <span />}
         <div className="flex flex-wrap items-center gap-3">
           <Button variant="text" onClick={propose} disabled={busy !== null}>

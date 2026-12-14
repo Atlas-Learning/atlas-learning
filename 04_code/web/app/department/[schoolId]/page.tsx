@@ -10,6 +10,7 @@ import { Button, EmptyState, ErrorPanel, Loading, PageHeader, SHOW_FIRST, ShowAl
 import { ActionError, DataTable, EstimatedNote, FIELD, Note, RowTh, Section, Td, Th } from "@/components/school/kit";
 import { api } from "@/lib/api";
 import { fill } from "@/lib/i18n";
+import type { DictKey } from "@/lib/i18n";
 import { gradeLabel } from "@/lib/grade";
 import type { DepartmentReview, DeptAction, DeptRootCause } from "@/lib/types";
 
@@ -99,7 +100,15 @@ function Review({
   grades: number[];
   onGo: (g: number, m?: string) => void;
 }) {
-  const { t, lang } = useLang();
+  const { t: tt, lang } = useLang();
+  // retours test 4 : sur un mois passé, « this month » devient « in November »
+  const isPast = !!month && month < new Date().toISOString().slice(0, 7);
+  const t = (k: DictKey) => {
+    const v = tt(k);
+    if (!isPast || !month) return v;
+    const ml = monthLabel(month, lang);
+    return v.replace(/this month/g, `in ${ml}`).replace(/هذا الشهر/g, `في ${ml}`);
+  };
   const [data, setData] = useState<DepartmentReview | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
@@ -167,6 +176,7 @@ function Review({
       {data.previous_decision && <PreviousDecision data={data} />}
 
       <Section className="mb-5" title={t("department.review.title")}>
+        <p className="-mt-1 mb-3 text-sm text-ink-muted">{t("department.review.note")}</p>
         {data.classes.length === 0 ? (
           <Note className="py-3">{t("department.noclass")}</Note>
         ) : data.root_causes.length === 0 ? (

@@ -60,6 +60,12 @@ const BASE = {
   "hw.status.in_progress": { en: "In progress", ar: "قيد الإنجاز" },
   "hw.status.not_started": { en: "Not started", ar: "لم يبدأ" },
   "hw.from.group": { en: "Set as homework", ar: "حدّده واجبًا" },
+  "hw.skills.earlier": { en: "Skills from earlier grades, to review ({n})", ar: "مهارات من صفوف سابقة للمراجعة ({n})" },
+  "hw.missing.skill": { en: "To set it: choose at least one skill.", ar: "للتعيين: اختر مهارة واحدة على الأقل." },
+  "hw.missing.students": { en: "To set it: choose at least one student.", ar: "للتعيين: اختر طالبًا واحدًا على الأقل." },
+  "hw.missing.due": { en: "To set it: choose a due date.", ar: "للتعيين: اختر تاريخ التسليم." },
+  "hw.missing.past": { en: "The due date has passed: choose today or a later day.", ar: "تاريخ التسليم مضى: اختر اليوم أو يومًا لاحقًا." },
+  "stu.q.noarabic": { en: "This question is only in English for now.", ar: "هذا السؤال متاح بالإنجليزية فقط حاليًا." },
   "hw.mine": { en: "My homework", ar: "واجباتي" },
   "hw.mine.alldone": { en: "All your homework is done.", ar: "أنجزت كل واجباتك." },
   "hw.mine.start": { en: "Start", ar: "ابدأ" },
@@ -328,6 +334,7 @@ const BASE = {
   "it5.state.todo": { en: "To do", ar: "للإنجاز" },
   "it5.state.pending": { en: "Pending", ar: "قيد الانتظار" },
   "it5.state.done": { en: "Done", ar: "تمّ" },
+  "it.area": { en: "IT administration", ar: "إدارة تقنية المعلومات" },
   "it5.setup": { en: "Set-up", ar: "الإعداد" },
   "it5.setup.title": { en: "{n} of 4 set-up steps done", ar: "{n} من 4 خطوات إعداد مكتملة" },
   "it5.setup.sub": { en: "Teachers and students sign in with the school's sign-in provider (step 1). Step 2 brings in their classes.", ar: "يسجّل المعلّمون والطلاب الدخول عبر مزوّد تسجيل الدخول في المدرسة (الخطوة 1). وتجلب الخطوة 2 صفوفهم." },
@@ -382,6 +389,13 @@ const BASE = {
   "audit.school.view_evidence": { en: "Leadership viewed the evidence by grade", ar: "اطّلعت الإدارة على الأدلّة حسب الصف" },
   "audit.school.view_proof": { en: "Leadership viewed the proof", ar: "اطّلعت الإدارة على الإثبات" },
   "audit.school.export_evidence": { en: "Leadership downloaded the evidence pack", ar: "نزّلت الإدارة حزمة الأدلّة" },
+  "audit.school.settings.detail": { en: "Setting changed: {what} · {school}", ar: "تغيّر إعداد: {what} · {school}" },
+  "audit.field.family_mail_enabled": { en: "monthly message to families", ar: "الرسالة الشهرية إلى الأسر" },
+  "audit.field.ai_import_enabled": { en: "AI for teachers", ar: "الذكاء الاصطناعي للمعلّمين" },
+  "audit.field.plan_mail_weekday": { en: "day of the plan e-mail", ar: "يوم بريد الخطة" },
+  "audit.field.plan_mail_hour": { en: "time of the plan e-mail", ar: "وقت بريد الخطة" },
+  "audit.field.country": { en: "country", ar: "البلد" },
+  "audit.field.timezone": { en: "time zone", ar: "المنطقة الزمنية" },
   "audit.school.settings": { en: "School settings changed", ar: "تغيّرت إعدادات المدرسة" },
   "audit.department.view_review": { en: "The coordinator viewed the department review", ar: "اطّلع المنسّق على مراجعة القسم" },
   "audit.department.decision": { en: "The coordinator recorded a department decision", ar: "سجّل المنسّق قرار القسم" },
@@ -459,7 +473,8 @@ const BASE = {
   "department.headline.common": { en: "One missing step shows up in every class: “{skill}”", ar: "خطوة ناقصة واحدة تظهر في كل الصفوف: «{skill}»" },
   "department.headline.top": { en: "Biggest missing step this month: “{skill}” ({n} {n|student|students})", ar: "أكبر خطوة ناقصة هذا الشهر: «{skill}» ({n} طلاب)" },
   "department.headline.none": { en: "No plan this month yet", ar: "لا خطة لهذا الشهر بعد" },
-  "department.review.title": { en: "Common missing steps · students blocked, by class", ar: "الخطوات الناقصة المشتركة · الطلاب المتعثّرون حسب الصف" },
+  "department.review.title": { en: "Common missing steps · students grouped on them in this month's plans, by class", ar: "الخطوات الناقصة المشتركة · الطلاب المجمَّعون عليها في خطط هذا الشهر حسب الصف" },
+  "department.review.note": { en: "These counts add up the month's weekly plans. A class page shows its current plan, and a proof shows who unlocked the step after the lesson.", ar: "هذه الأعداد تجمع خطط أسابيع الشهر. تعرض صفحة الصف خطته الحالية، ويُظهر الإثبات من فتح الخطوة بعد الدرس." },
   "department.review.col.step": { en: "Missing step", ar: "الخطوة الناقصة" },
   "department.review.col.reading": { en: "Reading", ar: "القراءة" },
   "department.review.empty": {
@@ -547,6 +562,7 @@ const BASE = {
   "review.done.quarantine": { en: "Quarantined: students no longer receive this question.", ar: "عُزل السؤال: لم يعد يُعرض على الطلاب." },
   "review.done.activate": { en: "Active: the question is back in the measurement.", ar: "مفعّل: عاد السؤال إلى القياس." },
   "review.done.reject": { en: "Rejected: the question will not be used.", ar: "مرفوض: لن يُستخدم السؤال." },
+  "review.done.flag_accept_active": { en: "Flag accepted: the question no longer reaches students. Fix it in its generator.", ar: "قُبلت الإشارة: لم يعد السؤال يُعرض على الطلاب. صحّحه في مولّده." },
   "review.done.flag_accept": { en: "Flag accepted. If the question was in use, students no longer receive it; fix it in its generator.", ar: "قُبلت الإشارة. إن كان السؤال مستخدمًا فلم يعد يُعرض على الطلاب؛ صحّحه في مولّده." },
   "review.done.flag_reject": { en: "Flag rejected. The question stays in the queue only if something else is pending, such as its Arabic.", ar: "رُفضت الإشارة. يبقى السؤال في القائمة فقط إذا بقي شيء آخر معلّقًا، مثل عربيته." },
   "review.item.calibrated": { en: "Starting difficulty from {n} class answers", ar: "الصعوبة الأولية من {n} إجابة صفية" },
@@ -563,6 +579,7 @@ const BASE = {
   "review.more": { en: "More actions", ar: "إجراءات أخرى" },
   "review.details": { en: "Versions and status cycle", ar: "الإصدارات ودورة الحالات" },
   "review.superonly2": { en: "Regenerating from a template is for the Atlas super admin.", ar: "إعادة التوليد من القالب لمسؤول أطلس الأعلى." },
+  "review.showmore": { en: "Show {n} more", ar: "عرض {n} أخرى" },
   "review.status.ai_generated": { en: "Generated", ar: "مولَّد" },
   "review.status.human_reviewed": { en: "Reviewed", ar: "مُراجَع" },
   "review.status.linguist_validated": { en: "Arabic validated", ar: "العربية معتمدة" },
@@ -609,6 +626,9 @@ const BASE = {
   "review.select": { en: "Select an item to see it in both languages.", ar: "اختر سؤالًا لعرضه باللغتين." },
 
   // — Phase B · E1 Cette semaine —
+  "flash.taught": { en: "Marked as taught. The re-check is ready: start it when the group is with you.", ar: "تم وضع علامة «دُرِّس». إعادة الفحص جاهزة: ابدأها عندما تكون المجموعة معك." },
+  "flash.seq_created": { en: "Assessment assigned. Students see it on their home screen.", ar: "تم تعيين التقييم. يراه الطلاب في صفحتهم الرئيسية." },
+  "flash.support_done": { en: "Reply sent. The school sees it with its request.", ar: "أُرسل الرد. تراه المدرسة مع طلبها." },
   "flash.undo": { en: "Undone: the lesson is back to “to teach” and the re-check is cancelled.", ar: "تم التراجع: عاد الدرس إلى «للتدريس» وأُلغي إعادة الفحص." },
   "flash.hw_created": { en: "Homework set. Students see it on their home screen.", ar: "تم تعيين الواجب. يراه الطلاب في صفحتهم الرئيسية." },
   "flash.hw_cancelled": { en: "Homework cancelled. Students no longer see it.", ar: "أُلغي الواجب. لم يعد الطلاب يرونه." },
@@ -718,7 +738,7 @@ const BASE = {
   "week.nomeasure.body": { en: "Atlas has a qualified reviewer check these questions before they measure students. Until then, you can use your own exercises, assessments and homework.", ar: "يراجع مختص مؤهَّل أسئلة أطلس لهذه المادة قبل أن تُستخدم في قياس الطلاب. حتى ذلك الحين، يمكنك استخدام تمارينك وتقييماتك وواجباتك." },
   "week.headline.done": { en: "This week's plan is done", ar: "خطة هذا الأسبوع مكتملة" },
   "week.checkin.short": { en: "About 10 minutes · 4-digit code", ar: "نحو 10 دقائق · رمز من 4 أرقام" },
-  "week.loops.line": { en: "{n} loops closed this term", ar: "{n} حلقات مكتملة هذا الفصل" },
+  "week.loops.line": { en: "{n} {n|loop|loops} closed this term", ar: "{n} حلقات مكتملة هذا الفصل" },
   "week.lastproof.line": { en: "Latest proof: {u} of {n} unlocked on “{skill}”", ar: "آخر إثبات: {u} من {n} فُتح في «{skill}»" },
   "week.row.practise": { en: "{n} {n|student|students} {n|is|are} missing “{skill}”", ar: "{n} طلاب ينقصهم «{skill}»" },
   "week.row.missing": { en: "{n} {n|student|students} {n|is|are} missing “{skill}”", ar: "{n} طلاب ينقصهم «{skill}»" },
@@ -809,7 +829,7 @@ const BASE = {
   "proof.pending.title": { en: "Re-check not closed yet", ar: "لم تُغلق إعادة الفحص بعد" },
   "proof.col.student": { en: "Student", ar: "الطالب" },
   "proof.col.result": { en: "Result", ar: "النتيجة" },
-  "proof.legend": { en: "The dot is the measure, the band its likely range. The band is wider when confidence is low.", ar: "النقطة هي القياس، والشريط مداه المرجّح. يتّسع الشريط حين تنخفض الثقة." },
+  "proof.legend": { en: "The dot is the measure, the band its likely range. The band is wider when confidence is low. A hatched “Before” marker was estimated (few answers before the lesson).", ar: "النقطة هي القياس، والشريط مداه المرجّح. يتّسع الشريط حين تنخفض الثقة. علامة «قبل» المظلّلة مُقدَّرة (إجابات قليلة قبل الدرس)." },
 
   // — E5 Matrice de classe —
   "matrix.title": { en: "Skills map", ar: "خريطة المهارات" },
@@ -1169,6 +1189,7 @@ const BASE = {
   "banks.arabic.note": { en: "Curriculum links come from the GCC K-12 dataset (December 2026); most rows are from third-party sites and have not been checked against the textbooks.", ar: "روابط المناهج مأخوذة من مجموعة بيانات مناهج الخليج (ديسمبر 2026)؛ معظمها من مواقع غير رسمية ولم يُتحقق منها مقابل الكتب المدرسية." },
   "builder.title.edit": { en: "Edit exercise", ar: "تعديل التمرين" },
   "checkin.close.few.title": { en: "Few students have answered", ar: "عدد قليل من الطلاب أجابوا" },
+  "checkin.close.none.body": { en: "No student has answered yet. Closing now ends the check-in with no answers; your current plan stays as it is.", ar: "لم يُجب أي طالب بعد. الإغلاق الآن يُنهي الفحص بلا إجابات، وتبقى خطتك الحالية كما هي." },
   "checkin.close.few.body": { en: "Only {a} of {n} {n|student|students} answered at least 3 questions. Atlas needs {k} to update your plan, so your current plan will stay as it is. Their answers are kept.", ar: "أجاب {a} فقط من {n} طلاب عن 3 أسئلة على الأقل. يحتاج أطلس إلى {k} لتحديث خطتك، لذلك ستبقى خطتك الحالية كما هي. تُحفظ إجاباتهم." },
   "checkin.close.few.ok": { en: "Close anyway", ar: "أغلق على أي حال" },
   "checkin.close.few.wait": { en: "Keep it open", ar: "أبقِه مفتوحًا" },
@@ -1177,6 +1198,8 @@ const BASE = {
   "banks.expert.body": { en: "Islamic Education questions are never approved in a batch. A qualified reviewer checks each one in the review queue before it can measure students.", ar: "لا تُعتمد أسئلة التربية الإسلامية دفعةً واحدة. يراجع مختص مؤهَّل كل سؤال في قائمة المراجعة قبل استخدامه في قياس الطلاب." },
   "confirm.title": { en: "Are you sure?", ar: "هل أنت متأكد؟" },
   "confirm.ok": { en: "Confirm", ar: "تأكيد" },
+  "dialog.keep": { en: "Keep it", ar: "أبقِه" },
+  "common.showLatest": { en: "Show the latest {n} of {m}", ar: "عرض أحدث {n} من {m}" },
   "common.cancel": { en: "Cancel", ar: "إلغاء" },
   "familystatus.linked": { en: "{n} of {m} families have a parent account to read it.", ar: "لدى {n} من {m} أسرة حساب وليّ أمر لقراءتها." },
   "familystatus.on": { en: "Monthly message to families: on · next one on {d}.", ar: "الرسالة الشهرية إلى الأسر: مفعّلة · الرسالة التالية في {d}." },
@@ -1256,7 +1279,8 @@ const BASE = {
   "support.inbox.none": { en: "No request waiting.", ar: "لا طلبات بالانتظار." },
   "support.resolve": { en: "Mark as done", ar: "وضع علامة تم" },
   "support.resolve.send": { en: "Send and mark as done", ar: "إرسال ووضع علامة تم" },
-  "support.resolve.note": { en: "Reply shown to the school (optional)", ar: "رد قصير يظهر للمدرسة (اختياري)" },
+  "support.reply.from": { en: "Atlas replied:", ar: "ردّ أطلس:" },
+  "support.resolve.note": { en: "Reply shown to the school", ar: "رد يظهر للمدرسة" },
   "common.back": { en: "Back", ar: "رجوع" },
   "common.percentile": { en: "percentile", ar: "المئين" },
   "common.level": { en: "Level", ar: "المستوى" },
@@ -1280,6 +1304,8 @@ const BASE = {
   "error.notfound": { en: "This page doesn't exist or was removed.", ar: "هذه الصفحة غير موجودة أو حُذفت." },
   "error.conflict": { en: "This was already done or has changed. Reload the page.", ar: "تم ذلك مسبقًا أو تغيّر. أعد تحميل الصفحة." },
   "error.server": { en: "Atlas couldn't complete this request. Try again in a moment.", ar: "تعذّر على أطلس إتمام هذا الطلب. حاول مرة أخرى بعد قليل." },
+  "error.notfound.title": { en: "Page not found", ar: "الصفحة غير موجودة" },
+  "error.forbidden.title": { en: "Not available with this account", ar: "غير متاح لهذا الحساب" },
   "error.home": { en: "Back to my home page", ar: "العودة إلى صفحتي الرئيسية" },
   "error.title": { en: "Something's not right", ar: "هناك مشكلة" },
   "error.generic": { en: "Something went wrong.", ar: "حدث خطأ ما." },
@@ -1339,7 +1365,7 @@ const BASE = {
   },
 
   // — Tuteur causal (Mouvement 04) —
-  "tutor.why": { en: "Why this exercise?", ar: "لماذا هذا التمرين؟" },
+  "tutor.why": { en: "Why this step?", ar: "لماذا هذه الخطوة؟" },
   "tutor.hide": { en: "Hide", ar: "إخفاء" },
   "tutor.loading": { en: "Thinking it through…", ar: "جارٍ التفكير…" },
   "tutor.steps": { en: "Step by step", ar: "خطوة بخطوة" },
@@ -1374,6 +1400,8 @@ const BASE = {
   "join.cta": { en: "Join a class check-in", ar: "التحق بفحص الصف" },
 
   // — Admin: school —
+  "school.kpi.students.in": { en: "Students in {s}", ar: "الطلاب في {s}" },
+  "school.kpi.classes.in": { en: "{s} classes", ar: "صفوف {s}" },
   "school.kpi.students": { en: "Students", ar: "الطلاب" },
   "school.eyebrow": { en: "School overview", ar: "نظرة عامة على المدرسة" },
   "school.headline": { en: "“{skill}” is the weakest Grade {grade} skill measured in the school", ar: "«{skill}» هي أضعف مهارة مَقيسة من الصف {grade} في المدرسة" },
@@ -1402,7 +1430,7 @@ const BASE = {
   "department.review.col.blocks": { en: "Blocks students on", ar: "يعيق الطلاب في" },
   "department.review.self": { en: "The skill itself", ar: "المهارة نفسها" },
   "department.estimated.legend": { en: "Hatched counts are partly estimated.", ar: "الأعداد المظلَّلة مُقدَّرة جزئيًا." },
-  "department.previous.blocked2": { en: "students blocked by it, from {month} to this month", ar: "طلاب تعيقهم، من {month} إلى هذا الشهر" },
+  "department.previous.blocked2": { en: "students blocked by it: in {month}, then in the classes' current plans", ar: "طلاب تعيقهم: في {month}، ثم في الخطط الحالية للصفوف" },
   "department.decision.root2": { en: "Linked missing step (optional)", ar: "الخطوة الناقصة المرتبطة (اختياري)" },
   "group.eyebrow2": { en: "{subject} · last {d} days", ar: "{subject} · آخر {d} يومًا" },
   "group.common.body2": { en: "“{root}” blocks students in {n} {n|school|schools}. The cause is likely the teaching sequence, not one school: a shared lesson sequence would address it everywhere.", ar: "«{root}» تعيق الطلاب في {n} مدارس. السبب على الأرجح تسلسل التدريس لا مدرسة بعينها: تسلسل دروس مشترك يعالجها في كل مكان." },
@@ -1680,6 +1708,7 @@ const BASE = {
   },
   "builder.checks": { en: "Checks", ar: "الفحوص" },
   "builder.check.required.stem": { en: "Write the question.", ar: "اكتب السؤال." },
+  "builder.lang.mismatch": { en: "This field is for the English question. Write the Arabic in “Question (Arabic)” below.", ar: "هذا الحقل للسؤال بالإنجليزية. اكتب العربية في «السؤال (بالعربية)» أدناه." },
   "builder.check.required": { en: "Write the question and its answer.", ar: "اكتب السؤال وإجابته." },
   "builder.check.numeric_format": { en: "The answer is not a number Atlas can read.", ar: "الإجابة ليست عددًا يقرؤه أطلس." },
   "builder.check.answer_computed.ok": { en: "Answer computed by Atlas ({d}). It matches yours.", ar: "الإجابة التي حسبها أطلس ({d}) تطابق إجابتك." },
@@ -1729,6 +1758,7 @@ const BASE = {
   "mark.country.KW": { en: "Kuwait curriculum", ar: "المنهج الكويتي" },
   "mark.country.OM": { en: "Oman curriculum", ar: "المنهج العُماني" },
   "mark.country.BH": { en: "Bahrain curriculum", ar: "المنهج البحريني" },
+  "mark.taught": { en: "{c}: taught in {w}", ar: "{c}: تُدرَّس في {w}" },
   "mark.term": { en: "Term {t}", ar: "الفصل {t}" },
   "mark.grade_term": { en: "Grade {g} · Term {t}", ar: "الصف {g} · الفصل {t}" },
   "mark.grade": { en: "Grade {g}", ar: "الصف {g}" },
@@ -1923,6 +1953,8 @@ const BASE = {
   "builder.missing.checks": { en: "To save: fix the points marked “!” above.", ar: "للحفظ: صحّح النقاط المُعلَّمة بـ «!» أعلاه." },
   "builder.missing.school": { en: "To save: choose the school.", ar: "للحفظ: اختر المدرسة." },
   "group.observed.none": { en: "Not asked on this step yet: the group comes from answers on the skills it blocks. The re-check will measure it directly.", ar: "لم يُسأل عن هذه الخطوة بعد: جاءت المجموعة من الإجابات على المهارات التي تعيقها. وسيقيسها إعادة الفحص مباشرة." },
+  "group.observed.measured": { en: "Measured on this step: not mastered yet.", ar: "مَقيس في هذه الخطوة: لم يُتقنها بعد." },
+  "group.hatch.note": { en: "A hatched name: the level on this step is still estimated (too few answers on it), even after an error.", ar: "الاسم المظلّل: المستوى في هذه الخطوة ما زال مُقدَّرًا (إجابات قليلة عليها)، حتى بعد خطأ." },
   "group.observed": { en: "Observed error:", ar: "الخطأ الملاحَظ:" },
   "group.observed.legend": { en: "wrong answers / questions on this skill", ar: "الإجابات الخاطئة / الأسئلة في هذه المهارة" },
   "family.home.noanswer": { en: "The answer is not shown: this question may come up again in class. Ask your child to explain how they found it.", ar: "لا تُعرض الإجابة: قد يعود هذا السؤال في الصف. اطلب من طفلك أن يشرح كيف وجدها." },
@@ -2067,6 +2099,10 @@ const BASE = {
   "ling.search.go": { en: "Search", ar: "بحث" },
   "ling.more": { en: "Show 30 more", ar: "اعرض 30 أخرى" },
   "ling.shown": { en: "{k} of {n} shown", ar: "معروض {k} من {n}" },
+  "atl.check.na": { en: "Not applicable in this subject", ar: "لا ينطبق على هذه المادة" },
+  "ling.results": { en: "{n} {n|result|results} for “{q}”", ar: "{n} نتيجة لـ«{q}»" },
+  "ling.validated": { en: "Validated: the Arabic of this question is now checked.", ar: "تم التحقق: صارت عربية هذا السؤال مراجَعة." },
+  "ling.validate.noar": { en: "Add the Arabic first to validate.", ar: "أضف العربية أولًا للتحقق." },
   "ling.check.latin_tokens": { en: "No leftover English words", ar: "لا كلمات إنجليزية متبقّية" },
   "ling.check.glyphs": { en: "No broken characters", ar: "لا محارف تالفة" },
   "ling.check.glossary": { en: "Glossary terms used consistently (advice)", ar: "مصطلحات المسرد مستخدمة باتساق (نصيحة)" },
@@ -2129,6 +2165,7 @@ const BASE = {
   "curricula.short.published": { en: "Published", ar: "منشور" },
   "curricula.of": { en: "of", ar: "من" },
   "curricula.reviewed.label": { en: "expectations reviewed", ar: "متطلَّبات تمت مراجعتها" },
+  "curricula.banks.note": { en: "Other subjects carry the GCC curriculum marks of their question banks (Subject banks), aligned from the GCC dataset.", ar: "تحمل المواد الأخرى إشارات مناهج دول الخليج من بنوك أسئلتها (بنوك المواد)، مرتبطة من بيانات دول الخليج." },
   "curricula.skills.label": { en: "Atlas skills mapped", ar: "مهارات أطلس المربوطة" },
   "curricula.orgs.label": { en: "organisations using it", ar: "مؤسسات تستخدمه" },
   "curricula.standards.label": { en: "expectations", ar: "متطلَّبات" },
@@ -2282,15 +2319,16 @@ export type DictKey = keyof typeof DICT;
 // [un, deux, 3–10, 11–99 (accusatif), centaines rondes (génitif)]
 const AR_NOUNS: [string[], string[]][] = [
   [["طلاب", "طالب", "طالبًا"], ["طالب واحد", "طالبان", "طلاب", "طالبًا", "طالب"]],
-  [["مهارات", "مهارة"], ["مهارة واحدة", "مهارتان", "مهارات", "مهارة", "مهارة"]],
+  [["مهارات", "مهارة"], ["مهارة واحدة", "مهارتان", "مهارات", "مهارةً", "مهارة"]],
   [["أسئلة", "سؤال", "سؤالًا"], ["سؤال واحد", "سؤالان", "أسئلة", "سؤالًا", "سؤال"]],
   [["صفوف", "صف", "صفًا"], ["صف واحد", "صفان", "صفوف", "صفًا", "صف"]],
-  [["إجابات", "إجابة"], ["إجابة واحدة", "إجابتان", "إجابات", "إجابة", "إجابة"]],
-  [["مدارس", "مدرسة"], ["مدرسة واحدة", "مدرستان", "مدارس", "مدرسة", "مدرسة"]],
+  [["إجابات", "إجابة"], ["إجابة واحدة", "إجابتان", "إجابات", "إجابةً", "إجابة"]],
+  [["مدارس", "مدرسة"], ["مدرسة واحدة", "مدرستان", "مدارس", "مدرسةً", "مدرسة"]],
   [["معلمين", "معلّمين", "معلم", "معلّم"], ["معلّم واحد", "معلّمان", "معلّمين", "معلّمًا", "معلّم"]],
   [["تمارين", "تمرين", "تمرينًا"], ["تمرين واحد", "تمرينان", "تمارين", "تمرينًا", "تمرين"]],
-  [["دقائق", "دقيقة"], ["دقيقة واحدة", "دقيقتان", "دقائق", "دقيقة", "دقيقة"]],
-  [["أسر", "أسرة"], ["أسرة واحدة", "أسرتان", "أسر", "أسرة", "أسرة"]],
+  [["دقائق", "دقيقة"], ["دقيقة واحدة", "دقيقتان", "دقائق", "دقيقةً", "دقيقة"]],
+  [["أسر", "أسرة"], ["أسرة واحدة", "أسرتان", "أسر", "أسرةً", "أسرة"]],
+  [["حلقات", "حلقة"], ["حلقة واحدة", "حلقتان", "حلقات", "حلقةً", "حلقة"]],
 ];
 const AR_RE = new RegExp(
   "(^|[^\\d.])(\\d+)\\s+(" + AR_NOUNS.flatMap(([f]) => f).sort((x, y) => y.length - x.length).join("|") + ")(?![\\u0600-\\u06FF])", "g");
@@ -2310,10 +2348,20 @@ export function arabicCount(text: string): string {
   });
 }
 
+function arabicVerbs(text: string): string {
+  return text
+    .replace(/طالبان ينقصهم/g, "طالبان ينقصهما").replace(/طالب واحد ينقصهم/g, "طالب واحد ينقصه")
+    .replace(/طالبان يتعثّرون/g, "طالبان يتعثّران").replace(/طالب واحد يتعثّرون/g, "طالب واحد يتعثّر")
+    .replace(/حلقتان مكتملة/g, "حلقتان مكتملتان").replace(/(\d+ حلقةً) مكتملة/g, "$1 مكتملةً");
+}
+
+// retours test 4 : un nombre ne reste pas seul en fin de ligne (« 4 » / « students are blocked »)
+const NUM_WORD = /(\d) (?=[A-Za-z\u0600-\u06FF]{3,})/g;
+
 export function fill(text: string, vars: Record<string, string | number>): string {
-  return arabicCount(text
+  return arabicVerbs(arabicCount(text
     .replace(/\{(\w+)\|([^|{}]*)\|([^|{}]*)\}/g, (m, k, one, other) => (k in vars ? (Number(vars[k]) === 1 ? one : other) : m))
-    .replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)));
+    .replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)))).replace(NUM_WORD, "$1\u00A0");
 }
 
 export function translate(key: DictKey, lang: Lang): string {

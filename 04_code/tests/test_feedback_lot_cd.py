@@ -1,7 +1,7 @@
 """Retours du test des 11 rôles (2026-12) — lots C et D : libellés, énoncés, navigation."""
 from src.api import it_service, leadership_service
 from src.items.deterministic import GENERATORS
-from src.models.org import AppUser, Membership, Organization, TenantIntegration
+from src.models.org import AppUser, Classroom, Membership, Organization, TenantIntegration
 from src.models.base import Role
 from src.models.measurement import Student
 from tests.phase_d_fixtures import auth, build, teardown
@@ -26,7 +26,13 @@ def test_me_has_student_first_name_and_report_names_the_school():
         st.first_name = "Adam"
         u = AppUser(email="child@a1.io"); s.add(u); s.flush()
         s.add(Membership(user_id=u.id, role=Role.STUDENT, school_id=st.school_id)); st.user_id = u.id; s.commit()
-        assert client.get("/me", headers=auth(u.id)).json()["display_name"] == "Adam"
+        me = client.get("/me", headers=auth(u.id)).json()
+        assert me["display_name"] == "Adam"
+        # maquettes v3 : le niveau de sa classe principale, pour la variante d'écran de son âge
+        cls = s.get(Classroom, st.classroom_id) if st.classroom_id else None
+        assert me["own_grade"] == (cls.grade if cls is not None else None)
+        # un enseignant n'a pas de niveau propre
+        assert client.get("/me", headers=auth(ids["t4a"])).json()["own_grade"] is None
         ev = leadership_service.school_evidence(s, ids["a1"])
         assert ev["school_name"] and ev["organization_id"] == str(ids["org_a"])
     finally:

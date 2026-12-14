@@ -13,6 +13,8 @@ export interface Me {
   department_scopes: { school_id: string; grade: number }[];
   child_student_ids: string[];
   own_student_id: string | null;
+  // Niveau de la classe principale de l'élève (variante d'écran par âge) ; null sinon.
+  own_grade?: number | null;
 }
 
 // Refonte phase B — plan de la semaine, check-ins, preuves, leçons (écrans E1–E6, S1–S3).

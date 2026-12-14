@@ -16,7 +16,9 @@ const TMP = process.argv[2] || fs.mkdtempSync(path.join(os.tmpdir(), "atlas-site
 const sharp = createRequire(path.join(SITE, "package.json"))("sharp");
 
 // Libellés lus dans l'i18n de l'app : un texte renommé ne casse pas le script.
-const I18N = fs.readFileSync(path.join(__dirname, "..", "web", "lib", "i18n.ts"), "utf8");
+const LIB = path.join(__dirname, "..", "web", "lib");
+const I18N = [path.join(LIB, "i18n.ts"), ...fs.readdirSync(path.join(LIB, "i18n-screens")).map((f) => path.join(LIB, "i18n-screens", f))]
+  .map((f) => fs.readFileSync(f, "utf8")).join("\n");
 function label(key, lang) {
   const m = I18N.match(new RegExp(`"${key.replace(".", "\\.")}":\\s*\\{\\s*en:\\s*"([^"]*)",\\s*ar:\\s*"([^"]*)"`));
   if (!m) throw new Error(`clé i18n introuvable : ${key}`);
@@ -27,7 +29,7 @@ function label(key, lang) {
 const SHOTS = [
   { name: "teacher-week", who: "prof@demo.atlas", viewport: [1440, 900], width: 2000, crop: true, expect: /\/teacher\/[^/]+\/week$/ },
   { name: "teacher-class", who: "prof@demo.atlas", viewport: [1100, 825], width: 1200, click: "nav.class", expect: /\/teacher\/[^/]+$/ },
-  { name: "student-question", who: null, viewport: [880, 660], width: 1200, click: "session.begin", expect: /\/student$/ },
+  { name: "student-question", who: null, viewport: [880, 660], width: 1200, click: "stu.practice", expect: /\/student$/ },
   { name: "parent", who: "parent1@demo.atlas", viewport: [390, 844], width: 780, expect: /\/parent\/[^/]+$/ },
 ];
 
@@ -67,7 +69,7 @@ async function pickStudent(browser) {
     const { ctx, page } = await open(browser, email, "en", [880, 660]);
     try {
       await page.goto(`${BASE}/student`, { waitUntil: "networkidle" });
-      await clickLabel(page, "session.begin", "en");
+      await clickLabel(page, "stu.practice", "en");
       // boutons de réponse seulement (ni « Pause » ni « Submit »)
       const choices = await page.locator("main button.rounded-2xl.border-2").count();
       if (choices === 4) return email;

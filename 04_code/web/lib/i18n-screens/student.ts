@@ -27,6 +27,4 @@ export const STUDENT = {
   // Fin
   "stu.end.unlocked": { en: "{n|Tile|Tiles} unlocked", ar: "فُتحت {n|بلاطة|بلاطات} جديدة" },
   "stu.end.next": { en: "Next step: {skill}", ar: "الخطوة التالية: {skill}" },
-  // Rejoindre
-  "stu.join.retry": { en: "Try another code", ar: "جرّب رمزًا آخر" },
 } as const;

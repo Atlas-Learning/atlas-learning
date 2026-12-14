@@ -23,7 +23,7 @@ import { TileLegend, TileMap } from "./TileMap";
  */
 export function StudentHome({ paused, busy, age = "middle", onResume, onBegin, onStartHomework }: {
   paused: boolean; busy: boolean; age?: StudentAge;
-  onResume: () => void; onBegin: () => void; onStartHomework: (row: MyHomeworkRow) => void;
+  onResume: () => void; onBegin: (subject?: string) => void; onStartHomework: (row: MyHomeworkRow) => void;
 }) {
   const me = useMe();
   const { t, lang } = useLang();
@@ -145,7 +145,7 @@ export function StudentHome({ paused, busy, age = "middle", onResume, onBegin, o
             <Link href="/student/join" className={cx(buttonClass(paused ? "secondary" : "primary"), "min-h-[52px] flex-1 basis-[150px] whitespace-nowrap px-3 text-[15px] font-bold", young && "min-h-[68px] text-xl")}>
               {t("join.cta")}
             </Link>
-            <Button variant="secondary" className={cx("min-h-[52px] flex-1 basis-[130px] whitespace-nowrap px-3 text-[15px] font-bold", young && "min-h-[68px] text-xl")} disabled={busy} onClick={onBegin}>
+            <Button variant="secondary" className={cx("min-h-[52px] flex-1 basis-[130px] whitespace-nowrap px-3 text-[15px] font-bold", young && "min-h-[68px] text-xl")} disabled={busy} onClick={() => onBegin(code)}>
               {busy && !paused ? <Spinner /> : t("stu.practice")}
             </Button>
           </div>

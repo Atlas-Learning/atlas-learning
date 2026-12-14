@@ -9,7 +9,6 @@ import { api, type MyHomework as MyHomeworkRow } from "@/lib/api";
 import { fill } from "@/lib/i18n";
 import { sound } from "@/lib/sound";
 import { Dalil } from "@/components/ds/Dalil";
-import { HexTile } from "@/components/ds/HexTile";
 import { KitLottie } from "@/components/ds/KitLottie";
 import { StudentHome } from "@/components/student/Home";
 import { PauseDialog } from "@/components/student/PauseDialog";
@@ -100,14 +99,15 @@ function SessionFlow() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, endTraj, exitChecked]);
 
-  async function begin() {
+  async function begin(subjectCode?: string) {
     if (!studentId) return;
     setBusy(true);
     setError(null);
     try {
       api.studentTrajectory(studentId).then(setStartTraj).catch(() => undefined);
-      const { session_id } = await api.startSession(studentId);
-      setSubject("MATH"); // `api.startSession` ne passe pas de matière : l'entraînement libre est en maths
+      // l'entraînement libre se fait dans la matière affichée à l'accueil (maths par défaut)
+      const { session_id } = await api.startSession(studentId, subjectCode);
+      setSubject(subjectCode ?? "MATH");
       setSessionId(session_id);
       const first = await api.nextItem(session_id);
       handleNext(first);
@@ -211,8 +211,7 @@ function SessionFlow() {
 
   if (phase === "done") {
     const before = new Set((startTraj?.mastered ?? []).map((m) => m.label_en));
-    let unlocked = startTraj ? (endTraj?.mastered ?? []).filter((m) => !before.has(m.label_en)) : [];
-    if (window.localStorage.getItem("TMPDEBUG.unlock")) unlocked = [{ label_en: "Find least common multiple", label_ar: "إيجاد المضاعف المشترك الأصغر" }]; // TMPDEBUG
+    const unlocked = startTraj ? (endTraj?.mastered ?? []).filter((m) => !before.has(m.label_en)) : [];
     const lbl = (m: { label_en: string; label_ar: string }) => (lang === "ar" ? m.label_ar : m.label_en);
     const won = unlocked.length > 0;
     const next = endTraj?.next_step ? fill(t("stu.end.next"), { skill: lang === "ar" ? endTraj.next_step.skill_label_ar : endTraj.next_step.skill_label_en }) : null;
@@ -223,7 +222,8 @@ function SessionFlow() {
         {age !== "senior" && <Dalil pose="celebrate" age={kitAge} size={age === "young" ? 220 : 180} className="at-cheer relative z-10 -mb-12 max-md:h-[130px] max-md:w-[130px]" />}
         {/* Compétence débloquée : la tuile teal, animée une fois (900 ms) ; pose fixe en mouvement réduit. */}
         <KitLottie src="/kit/V02/B3/light/unlock.json" size={age === "senior" ? 160 : 200}
-          fallback={<HexTile state="mastered" size={150} label={t("done.unlocked")} className="at-pop" />} />
+          // eslint-disable-next-line @next/next/no-img-element
+          fallback={<img src="/kit/V01/svg/tiles/light/unlocked.svg" alt="" width={190} height={190} className="at-pop" />} />
       </div>
     ) : age === "senior" ? undefined : (
       <StageArt src={`/kit/V02/C2/light/${dir}/${kitAge}/sessionDone.svg`} />

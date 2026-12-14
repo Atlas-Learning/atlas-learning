@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useMe } from "@/components/AppShell";
 
 /**
  * Les trois âges de l'univers élève (kit V02) :
@@ -8,11 +9,9 @@ import { useEffect, useState } from "react";
  *  - `middle` : G3 à G8 — la variante par défaut ;
  *  - `senior` : G9 à G12 — aucun personnage.
  *
- * [À CLARIFIER] Côté élève, l'API ne donne pas le niveau de la classe : `GET /me` renvoie
- * `classrooms: []` pour un élève, et `restitution.level` est un niveau mesuré, pas un âge. Tant que
- * ce champ manque, tout le monde reçoit `middle`. Les écrans prennent déjà l'âge en prop : le jour
- * où `/me` expose le niveau, il suffit de le lire ici. `?age=young|senior` dans l'adresse sert à
- * relire les deux autres variantes (présentation seulement, aucune donnée ne change).
+ * L'âge vient du niveau de la classe principale de l'élève (`own_grade` de `GET /me`). Sans classe
+ * principale, la variante `middle` s'applique. `?age=young|senior` dans l'adresse sert à relire
+ * les deux autres variantes (présentation seulement, aucune donnée ne change).
  */
 export type StudentAge = "young" | "middle" | "senior";
 
@@ -24,10 +23,11 @@ export function ageFromGrade(grade: number | null | undefined): StudentAge {
 }
 
 export function useStudentAge(): StudentAge {
-  const [age, setAge] = useState<StudentAge>("middle");
+  const me = useMe();
+  const [forced, setForced] = useState<StudentAge | null>(null);
   useEffect(() => {
     const q = new URLSearchParams(window.location.search).get("age");
-    if (q === "young" || q === "senior") setAge(q);
+    if (q === "young" || q === "senior" || q === "middle") setForced(q);
   }, []);
-  return age;
+  return forced ?? ageFromGrade(me?.own_grade);
 }

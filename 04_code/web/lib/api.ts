@@ -662,10 +662,10 @@ export const api = {
     request<SuperContext>(`/super/context?classroom_id=${classroomId}${studentId ? `&student_id=${studentId}` : ""}`),
 
   // — Session élève —
-  startSession: (student_id: string) =>
+  startSession: (student_id: string, subject?: string) =>
     request<{ session_id: string; status: string }>("/sessions", {
       method: "POST",
-      body: JSON.stringify({ student_id }),
+      body: JSON.stringify(subject ? { student_id, subject } : { student_id }),
     }),
 
   nextItem: (sessionId: string) => request<NextItem>(`/sessions/${sessionId}/next-item`),

@@ -1137,6 +1137,14 @@ def me(ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
             organizations.append({"id": str(org.id), "name": org.name})
 
     me_user = s.get(AppUser, ctx.user_id)
+    # Univers élève : le niveau de la classe principale choisit la variante d'écran (maternelle à
+    # G2, G3 à G8, G9 à G12). C'est la seule donnée de classe exposée à l'élève.
+    own_grade = None
+    if ctx.own_student_id:
+        own_st = s.get(Student, ctx.own_student_id)
+        own_cls = s.get(Classroom, own_st.classroom_id) if own_st is not None and own_st.classroom_id else None
+        if own_cls is not None and own_cls.deleted_at is None:
+            own_grade = own_cls.grade
     return {
         "user_id": str(ctx.user_id),
         # Refonte G1 : affiché dans le menu du compte (l'utilisateur voit son propre e-mail).
@@ -1152,6 +1160,7 @@ def me(ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
             key=lambda d: (d["school_id"], d["grade"])),
         "child_student_ids": [str(x) for x in ctx.child_student_ids],
         "own_student_id": str(ctx.own_student_id) if ctx.own_student_id else None,
+        "own_grade": own_grade,
         # H33 (retours test 2026-12) : l'élève voit son prénom dans le menu compte (école seulement)
         "display_name": (student_display_name(s.get(Student, ctx.own_student_id)) if ctx.own_student_id else None),
     }

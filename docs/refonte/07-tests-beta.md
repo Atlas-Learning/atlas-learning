@@ -409,3 +409,12 @@ Détail et suites : `19-retours-test-5.md`. Reste à faire par une personne :
 - **Juridique** : formulation de la suppression (« without refund », reçus gardés) et du message d'invitation à un tiers.
 - Relecture de l'arabe : clés `acct.*`, `sch.*`, `lim.*`, `cards.year.*`, et l'e-mail d'invitation.
 
+## Crédits d'une école (phase K, K9, 2026-12-14)
+
+- **Avec une vraie école** : l'admin IT et la direction comprennent-ils la cagnotte, le pass et les transferts sans explication ?
+- **Facture et virement** : envoyer une facture, recevoir un virement réel, le constater dans la console ; vérifier le délai et le rapprochement par numéro de facture.
+- **Carte, vrai prestataire** : achat de plusieurs pass, reçu au nom de l'établissement.
+- **Transferts croisés sur Postgres** : deux personnes déplacent des crédits au même moment ; aucun solde négatif.
+- **Fiscal** : mentions de la facture et du reçu d'école, numéro fiscal de l'acheteur, autoliquidation (expert-comptable).
+- Relecture de l'arabe : clés `sc.*`, `nav.credits`, `cr.school*`, `cr.out.school*`, et les deux e-mails.
+

@@ -18,13 +18,17 @@ export default function SimulatedPayPage() {
   const { t } = useLang();
   const [ref, setRef] = useState("");
   const [order, setOrder] = useState("");
+  const [home, setHome] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     setRef(q.get("ref") ?? ""); setOrder(q.get("order") ?? "");
+    // retour : un chemin de l'app seulement (jamais une autre adresse)
+    const b = q.get("back") ?? "";
+    setHome(b.startsWith("/") && !b.startsWith("//") ? b : "");
   }, []);
-  const back = (left = false) => window.location.assign(`/teacher/credits/pass/return?order=${order}${left ? "&left=1" : ""}`);
+  const back = (left = false) => window.location.assign(`${home || `/teacher/credits/pass/return?order=${order}`}${left ? "&left=1" : ""}`);
   const play = async (outcome: Outcome) => {
     setBusy(true); setError(false);
     try {

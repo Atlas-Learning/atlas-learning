@@ -304,3 +304,57 @@ def colleague_invite_email(link: str, from_name: str) -> Tuple[str, str, str]:
     text = (f"{who_en} Atlas Learning and thought you might like it: one class of up to 100 students, every subject, "
             f"free. Create your account: {link}\nYou received this once; Atlas does not keep your address.")
     return subject, html, text
+
+
+def school_pass_invoice_email(order: dict, school_name: str) -> Tuple[str, str, str]:
+    """(subject, html, text) — K9 : facture d'un AI Pass d'école payé par virement. Les crédits
+    arrivent quand le virement est reçu. `ATLAS_BANK_DETAILS` : coordonnées bancaires à afficher."""
+    import os
+    from html import escape
+    amount = f"{order['currency']} {order['amount_minor'] / 100:.2f}"
+    no, credits, qty = order["invoice_no"], order["credits"], order["quantity"]
+    # textes saisis par l'école : jamais interprétés comme du HTML
+    order = dict(order, invoice_to=escape(order.get("invoice_to") or ""), tax_no=escape(order.get("tax_no") or ""))
+    school_name = escape(school_name or "")
+    bank = escape(os.environ.get("ATLAS_BANK_DETAILS", "").strip())
+    bank_html = (f'<p style="margin:10px 0 0" dir="ltr">{bank}</p>' if bank
+                 else '<p style="margin:10px 0 0">Reply to this message to receive our bank details.</p>')
+    tax = f" · TRN {order['tax_no']}" if order.get("tax_no") else ""
+    subject = f"Atlas invoice {no} / فاتورة أطلس {no}"
+    html = _layout(
+        _block(f"Invoice {no}",
+               f'<p style="margin:0">{order["invoice_to"]}{tax}</p>'
+               f'<p style="margin:10px 0 0">School AI Pass × {qty} · {credits} AI credits for {school_name} · '
+               f'<span dir="ltr">{amount}</span></p>' + bank_html,
+               None,
+               "Quote the invoice number with your transfer. The credits are added to your school as soon as the transfer is received, valid 12 months from that day."),
+        _block(f"الفاتورة {no}",
+               f'<p style="margin:0">{order["invoice_to"]}{tax}</p>'
+               f'<p style="margin:10px 0 0">AI Pass للمدرسة × {qty} · {credits} رصيد لـ {school_name} · '
+               f'<span dir="ltr">{amount}</span></p>',
+               None,
+               "اذكر رقم الفاتورة مع التحويل. تُضاف الأرصدة إلى مدرستك فور استلام التحويل، وتبقى صالحة 12 شهرًا من ذلك اليوم.", rtl=True),
+    )
+    text = (f"Invoice {no}. {order['invoice_to']}{tax}. School AI Pass x {qty}, {credits} AI credits for {school_name}, {amount}. "
+            + (f"Bank details: {bank}. " if bank else "Reply to this message to receive our bank details. ")
+            + "Quote the invoice number with your transfer. Credits are added when the transfer is received.")
+    return subject, html, text
+
+
+def credits_moved_email(delta: int, left: int, school_name: str) -> Tuple[str, str, str]:
+    """(subject, html, text) — K9 : l'école a ajouté ou retiré des crédits IA à un enseignant."""
+    from html import escape
+    school_name = escape(school_name or "")
+    n = abs(delta)
+    if delta > 0:
+        en, ar = f"Your school added {n} AI credits", f"أضافت مدرستك {n} رصيدًا"
+    else:
+        en, ar = f"Your school moved {n} of your AI credits", f"نقلت مدرستك {n} من أرصدتك"
+    subject = f"{en} / {ar}"
+    html = _layout(
+        _block(en, f'<p style="margin:0">{school_name} changed your AI credits. You now have {left}.</p>', None,
+               "Your IT team or your school leadership decides how credits are shared. Your history is in Atlas, under AI credits."),
+        _block(ar, f'<p style="margin:0">غيّرت {school_name} أرصدتك. لديك الآن {left}.</p>', None,
+               "فريق تقنية المعلومات أو إدارة مدرستك يقرّر توزيع الأرصدة. سجلّك في أطلس، ضمن أرصدة الذكاء الاصطناعي.", rtl=True),
+    )
+    return subject, html, f"{en}. {school_name} changed your AI credits. You now have {left}."

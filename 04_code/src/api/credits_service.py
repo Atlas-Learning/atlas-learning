@@ -39,6 +39,7 @@ from src.models.org import AppUser, Membership, Organization
 
 UAE = timezone(timedelta(hours=4))                      # Asia/Dubai : UTC+4, sans heure d'été
 PRICES = {"assistant_request": 1, "assistant_request_file": 3, "doc_read": 3}
+LOT_KINDS = ("grant", "purchase", "transfer_in")        # ce qui forme un lot de crédits à dépenser
 LOW_SHARE = 0.20                                        # « bientôt à sec » : solde ≤ 20 % du forfait
 PASS_MONTHS = 12
 
@@ -111,7 +112,7 @@ def _lots(s: Session, user_id: uuid.UUID, now: datetime) -> List[Tuple[CreditEnt
     """Lots encore valables et ce qu'il en reste, dans l'ordre de consommation : le forfait d'abord,
     puis les crédits achetés, celui qui expire le plus tôt en premier."""
     lots = s.execute(select(CreditEntry).where(CreditEntry.user_id == user_id,
-                                               CreditEntry.kind.in_(("grant", "purchase")))).scalars().all()
+                                               CreditEntry.kind.in_(LOT_KINDS))).scalars().all()
     lots = [x for x in lots if x.expires_at is None or ensure_utc(x.expires_at) > now]
     if not lots:
         return []
@@ -162,7 +163,14 @@ def summary(s: Session, user_id: uuid.UUID, now: Optional[datetime] = None) -> O
                    "document": PRICES["doc_read"]},
         # K7 : l'achat d'un AI Pass est ouvert à ce compte (enseignant individuel, prestataire réglé)
         "pass_available": _pass_available(s, user_id),
+        # K9 : enseignant d'une école : ses crédits en plus viennent de l'école, il n'achète pas
+        "school": not _individual(s, user_id),
     }
+
+
+def _individual(s: Session, user_id: uuid.UUID) -> bool:
+    from src.onboarding import individual
+    return individual.individual_school(s, user_id) is not None
 
 
 def _pass_available(s: Session, user_id: uuid.UUID) -> bool:
@@ -265,6 +273,14 @@ def history(s: Session, user_id: uuid.UUID, month: Optional[str] = None, now: Op
                                                CreditEntry.created_at < end).order_by(CreditEntry.created_at.desc())).scalars().all()
     out, holds = [], {}
     for r in rows:
+        if r.kind in ("transfer_in", "transfer_out"):       # K9 : crédits reçus de l'école, ou déplacés par elle
+            key = (r.kind, r.hold_id)
+            if key not in holds:
+                holds[key] = {"at": ensure_utc(r.created_at).isoformat(), "kind": r.kind, "action": None,
+                              "label": r.label, "credits": 0, "order_id": None}
+                out.append(holds[key])
+            holds[key]["credits"] += r.amount
+            continue
         if r.kind in ("grant", "purchase"):
             out.append({"at": ensure_utc(r.created_at).isoformat(), "kind": r.kind, "action": None,
                         "label": r.label if r.kind == "purchase" else None, "credits": r.amount,

@@ -208,6 +208,7 @@ function Assistant() {
         <Banner tone="neutral" className="mt-4">
           <strong className="font-semibold">{fill(t("cr.low.lead"), { n: credits!.total })}</strong>{" "}
           {fill(t("cr.low.body"), { n: credits!.monthly.of, date: renewLabel(credits!.monthly.renews_on, lang) })}
+          {credits!.school && <> {t("cr.low.school")}</>}
         </Banner>
       )}
       {atLimit ? <Banner tone="amber" className="mt-5">{t("asst.limit")}</Banner> : (

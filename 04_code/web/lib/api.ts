@@ -2,7 +2,7 @@ import { translate, type DictKey } from "@/lib/i18n";
 // Client API minimal. Le token Bearer est stocké en localStorage (démo MVP).
 // Toutes les requêtes passent par /api/* (proxy Next → FastAPI), donc same-origin.
 
-import type { AIPassCatalog, AIPassOrder, Account, CardRoster, CardSheet, CardStudent, CreditHistory, Credits, Plan, StudentCardData } from "@/lib/types";
+import type { AIPassCatalog, AIPassOrder, Account, SchoolCreditsOverview, SchoolPassCatalog, TeacherCredits, CardRoster, CardSheet, CardStudent, CreditHistory, Credits, Plan, StudentCardData } from "@/lib/types";
 import type { AssistantThread, DocImport, DocImportCaps, DocImportExercise, MySequence, SequenceDetail, SequenceQuestion, SequenceSummary, StudentSequenceRecord } from "@/lib/types";
 import type {
   ArCoverage,
@@ -301,6 +301,21 @@ export const api = {
   openCheckins: () => request<{ checkins: { id: string; subject: string; kind: string }[] }>("/me/checkins/open"),
   enterCheckin: (id: string, locale: string) =>
     request<{ session_id: string; checkin_id: string }>(`/checkins/${id}/enter`, { method: "POST", body: JSON.stringify({ locale }) }),
+  // K9 : crédits IA d'une école (admin IT et direction).
+  schoolCredits: (schoolId: string) => request<SchoolCreditsOverview>(`/schools/${schoolId}/ai-credits`),
+  schoolCreditsTeachers: (schoolId: string) => request<{ teachers: TeacherCredits[]; per_teacher: number }>(`/schools/${schoolId}/ai-credits/teachers`),
+  schoolCreditsMove: (schoolId: string, body: { from_user: string; to_user: string; credits: number }) =>
+    request<{ credits: number }>(`/schools/${schoolId}/ai-credits/move`, { method: "POST", body: JSON.stringify(body) }),
+  schoolCreditsGive: (schoolId: string, body: { to_user: string; credits: number }) =>
+    request<{ credits: number; pass_left: number }>(`/schools/${schoolId}/ai-credits/give`, { method: "POST", body: JSON.stringify(body) }),
+  schoolPass: (schoolId: string) => request<SchoolPassCatalog>(`/schools/${schoolId}/ai-pass`),
+  schoolPassCheckout: (schoolId: string, body: { quantity: number; method: "card" | "invoice"; invoice_to: string; tax_no?: string; lang: string }) =>
+    request<{ order_id: string; url: string | null; invoice_no: string | null }>(`/schools/${schoolId}/ai-pass/checkout`, { method: "POST", body: JSON.stringify(body) }),
+  schoolPassOrders: (schoolId: string) => request<{ orders: AIPassOrder[] }>(`/schools/${schoolId}/ai-pass/orders`),
+  schoolPassOrder: (schoolId: string, orderId: string, left = false) =>
+    request<AIPassOrder>(`/schools/${schoolId}/ai-pass/orders/${orderId}${left ? "?left=1" : ""}`),
+  passTransfers: () => request<{ orders: AIPassOrder[] }>("/console/ai-pass/transfers"),
+  passTransferReceived: (orderId: string) => request<AIPassOrder>(`/console/ai-pass/orders/${orderId}/received`, { method: "POST" }),
   // K8 : compte d'un enseignant individuel.
   account: () => request<Account>("/me/account"),
   accountLang: (lang: string) => request<Account>("/me/account", { method: "PATCH", body: JSON.stringify({ lang }) }),

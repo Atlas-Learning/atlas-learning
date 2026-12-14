@@ -349,11 +349,19 @@ Cadre complet : `19-enseignant-individuel-ai-pass.md`. Maquettes : `maquettes/b2
 - Reste : suppression automatique d'un compte après 24 mois d'inactivité et effacement automatique des élèves après le 15 août (Q59, Q63) : non codés.
 - Tests : `tests/test_account.py` (aperçu, export sans secret, nouvelle année, suppression complète avec reçu gardé et autre espace intact, demande pour l'école, invitation, accès fermé aux autres comptes), étape `K8` de `e2e/beta_pass.js`.
 
-**K9 · Crédits dans une école cliente** (écrans 64 à 72, à récupérer)
+**K9 · Crédits dans une école cliente** (écrans 64 à 72, `maquettes/b2c/credits-ecole/`) — **Livré** (2026-12-14), paiement par carte avec le prestataire simulé.
 - Objectif : cagnotte, part de 100 par enseignant, transferts, suivi par enseignant, AI Pass école par quantité, facture, journal d'audit.
-- Tests : invariant 4 (usage seulement), réservé à l'IT et à l'administration, accès croisé.
+- Livré, serveur : `src/api/school_credits_service.py`, `src/api/routers/school_credits.py` (`GET /schools/{id}/ai-credits`, `…/teachers`, `POST …/move`, `POST …/give`, `GET /schools/{id}/ai-pass`, `POST …/checkout`, `GET …/orders[/{id}]`, console : `GET /console/ai-pass/transfers`, `POST /console/ai-pass/orders/{id}/received`), migration `0061_school_credits` (une ligne du registre peut appartenir à une école ; commande d'école : quantité, mode de paiement, destinataire, numéro fiscal, numéro de facture), e-mails `school_pass_invoice_email` et `credits_moved_email`.
+- Cagnotte du mois : 100 par enseignant, attribués sans action de l'école. Pass d'école : 1 000 crédits, AED 550, jusqu'à 50 par commande ; les crédits vont à l'école, qui les donne aux enseignants. Chez l'enseignant, ils gardent leur fin de validité et passent après le forfait.
+- Transferts (IT ou direction) : d'un enseignant à un autre, ou du pass vers un enseignant ; jamais plus que ce qui reste ; journal d'audit ; les enseignants concernés reçoivent un e-mail et le voient dans leur historique.
+- Paiement : par carte (crédits à la confirmation du prestataire) ou sur facture et virement (facture numérotée `AF-<année>-<rang>` envoyée par e-mail ; les crédits arrivent quand l'équipe Atlas constate le virement dans la console, écran « AI settings »). Reçu au nom de l'établissement.
+- Suivi par enseignant : attribué, utilisé, restant, dernière utilisation, sous 20 %. Usage seulement (invariant 4) : cette vue ne lit que le registre des crédits.
+- Écrans : `/it/credits` (admin IT, choix de l'école) et `/admin/<école>/credits` (direction), même composant `web/components/school/SchoolCredits.tsx` ; retour du paiement et reçu `/school-credits/…`. Côté enseignant d'école : « From your school » dans le compteur et l'historique, « parlez à la direction ou à l'IT » à la place de l'achat.
+- Écarts avec les maquettes : enseignants désignés par leur e-mail (l'app n'a pas leur nom) ; pas de ligne de TVA calculée (Q43, Q61) ; l'écran « School AI key » relève de K10, mis de côté.
+- `[À CLARIFIER]` coordonnées bancaires de la facture (`ATLAS_BANK_DETAILS`) ; un enseignant de deux écoles a un seul forfait de 100 et apparaît dans les deux cagnottes.
+- Tests : `tests/test_school_credits.py` (cagnotte, usage seulement, transfert et ses refus, pass par carte, pass sur facture, commandes refusées, qui a accès, espace individuel sans cagnotte), `tests/test_migrations.py::test_0061_school_credits_reversible`, étape `K9` de `e2e/beta_pass.js`.
 
-**K10 · Clé d'IA par école** (Q31)
+**K10 · Clé d'IA par école** (Q31) — **Mis de côté** par le fondateur le 2026-12-14 : non codé, à ressortir quand il demandera ce qui reste dans la feuille de route.
 - Objectif : clé chiffrée, testée avant enregistrement, bascule hors crédits. Claude et ChatGPT au minimum (un client par fournisseur, mêmes tests de lecture de documents et de sortie structurée) ; Gemini et Copilot ensuite.
 
 **K11 · Rattachement à l'école** (écran E4, e-mail)

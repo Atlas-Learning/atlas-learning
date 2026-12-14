@@ -32,6 +32,13 @@ class AIPassOrder(Base):
     lang: Mapped[str] = mapped_column(String(2), default="en")
     # Accord de l'acheteur : mise à disposition immédiate, renonciation au droit de rétractation (CGV §6).
     waiver_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    # K9 : commande d'une école (les crédits vont à sa cagnotte), par quantité, par carte ou sur facture.
+    school_id: Mapped[Optional[uuid.UUID]] = mapped_column(ForeignKey("school.id", ondelete="SET NULL"), index=True, default=None)
+    quantity: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
+    method: Mapped[str] = mapped_column(String(12), default="card", server_default="card")       # card | invoice
+    invoice_to: Mapped[Optional[str]] = mapped_column(String(200), default=None)
+    tax_no: Mapped[Optional[str]] = mapped_column(String(40), default=None)
+    invoice_no: Mapped[Optional[str]] = mapped_column(String(24), unique=True, default=None)
     status: Mapped[str] = mapped_column(String(12), default="pending")
     provider: Mapped[str] = mapped_column(String(16))
     provider_ref: Mapped[Optional[str]] = mapped_column(String(120), unique=True, default=None)

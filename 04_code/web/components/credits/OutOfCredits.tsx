@@ -52,6 +52,9 @@ export function OutOfCredits({ gap, kind, copyText, onKeep }: {
         <Exit icon="calendar" title={t("cr.out.wait")} body={fill(t(kind === "assistant" ? "cr.out.wait.asst" : "cr.out.wait.doc"), { n: gap.monthly, date: renew })}>
           <Button variant="secondary" onClick={onKeep}>{t(kind === "assistant" ? "cr.out.wait.cta" : "cr.out.wait.cta.doc")}</Button>
         </Exit>
+        {credits?.applies && credits.school && (
+          <Exit icon="message" title={t("cr.out.school")} body={t("cr.out.school.body")}>{null}</Exit>
+        )}
         {kind === "assistant" && copyText && (
           <Exit icon="copy" title={t("cr.out.own")} body={t("cr.out.own.body")}>
             <Button variant="secondary" onClick={copy}>{t(copied ? "cr.out.own.copied" : "cr.out.own.cta")}</Button>

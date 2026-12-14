@@ -133,8 +133,11 @@ class SimulatedProvider:
 
     def create_checkout(self, *, order_id: str, label: str, amount_minor: int, currency: str, email: Optional[str],
                         success_url: str, cancel_url: str, lang: str = "en") -> Tuple[str, str]:
+        from urllib.parse import quote
         ref = f"sim_{order_id.replace('-', '')}"
-        return ref, f"{self._web}/pay/simulated?ref={ref}&order={order_id}"
+        # la page simulée revient où le vrai prestataire reviendrait (enseignant ou école)
+        back = success_url[len(self._web):] if success_url.startswith(self._web) else ""
+        return ref, f"{self._web}/pay/simulated?ref={ref}&order={order_id}&back={quote(back, safe='')}"
 
     def event_for(self, ref: str, outcome: str) -> Tuple[bytes, str]:
         """Le message signé qu'enverrait le prestataire pour cette issue."""

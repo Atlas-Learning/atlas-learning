@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useConfirm } from "@/components/ConfirmDialog";
+import type { AIPassOrder } from "@/lib/types";
 import { AppShell } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
 import { Button, ErrorPanel, Loading, PageHeader, StatusPill, type StatusTone } from "@/components/ui";
@@ -105,6 +107,7 @@ function AISettings() {
       )}
       <p className="text-sm text-ink-muted">{t("ai.schools")}</p>
       <AIUsagePanel />
+      <TransfersPanel />
     </div>
   );
 }
@@ -215,5 +218,40 @@ function UsageList({ title, head, rows }: { title: string; head: string; rows: {
         </table>
       </div>
     </div>
+  );
+}
+
+
+/** K9 · Factures d'AI Pass d'école en attente de virement : l'équipe Atlas constate le virement,
+ * les crédits rejoignent alors la cagnotte de l'école. */
+function TransfersPanel() {
+  const { t } = useLang();
+  const confirm = useConfirm();
+  const [orders, setOrders] = useState<AIPassOrder[] | null>(null);
+  const load = useCallback(() => { api.passTransfers().then((r) => setOrders(r.orders)).catch(() => setOrders([])); }, []);
+  useEffect(() => { load(); }, [load]);
+  if (!orders) return null;
+  return (
+    <section className="mt-5 rounded-3xl border border-line bg-surface p-5">
+      <h2 className="font-display text-xl font-bold text-ink">{t("sc.tr.title")}</h2>
+      {orders.length === 0 ? <p className="mt-1 text-ink-muted">{t("sc.tr.none")}</p> : (
+        <ul className="mt-2">
+          {orders.map((o) => (
+            <li key={o.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-line py-3 first:border-0">
+              <p className="text-ink">
+                <span className="font-semibold"><bdi>{o.school}</bdi></span>{" · "}<bdi dir="ltr">{o.invoice_no}</bdi>{" · "}
+                {fill(t("sc.orders.line"), { q: o.quantity ?? 1, n: o.credits })}{" · "}
+                <bdi dir="ltr" className="num">{o.currency} {(o.amount_minor / 100).toFixed(2)}</bdi>{" · "}<bdi dir="ltr">{o.buyer_email}</bdi>
+              </p>
+              <Button variant="secondary" onClick={async () => {
+                if (!(await confirm({ body: fill(t("sc.tr.confirm"), { no: o.invoice_no ?? "" }), confirmLabel: t("sc.tr.received") }))) return;
+                await api.passTransferReceived(o.id).catch(() => undefined);
+                load();
+              }}>{t("sc.tr.received")}</Button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }

@@ -100,6 +100,7 @@ function sideNav(me: Me, schoolName: (id: string) => string | undefined, pathnam
       { href: `/admin/${school.id}`, key: "nav.school" },
       { href: `/admin/${school.id}/classes`, key: "nav.classes" },
       { href: `/admin/${school.id}/report`, key: "nav.report" },
+      { href: `/admin/${school.id}/credits`, key: "nav.credits" },
     ] });
   }
   if (r.has("dept_lead")) {
@@ -133,6 +134,7 @@ function sideNav(me: Me, schoolName: (id: string) => string | undefined, pathnam
       { href: "/it/sign-in", key: "nav.signin" },
       { href: "/it/rosters", key: "nav.rosters" },
       { href: "/it/people", key: "nav.people" },
+      { href: "/it/credits", key: "nav.credits" },
       { href: "/it/notifications", key: "nav.notifications" },
       { href: "/it/data", key: "nav.data" },
     ] });
@@ -324,7 +326,7 @@ function useIdleSignOut(on: boolean) {
 const NAV_ICON: Partial<Record<DictKey, string>> = {
   "nav.week": "calendar", "nav.class": "class", "hw.title": "pencil", "nav.exercises": "copy", "super.open.class": "class",
   "nav.school": "home", "nav.classes": "class", "nav.report": "download", "nav.department": "calendar", "nav.group": "school",
-  "nav.setup": "settings", "nav.signin": "lock", "nav.rosters": "copy", "nav.people": "student", "nav.notifications": "message",
+  "nav.setup": "settings", "nav.signin": "lock", "nav.rosters": "copy", "nav.people": "student", "nav.credits": "skill", "nav.notifications": "message",
   "nav.data": "eye", "nav.review": "filter", "nav.banks": "skill", "nav.questions": "help", "nav.lessons": "report",
   "nav.curricula": "map", "nav.tenants": "school", "nav.linguist": "language", "nav.console": "search", "nav.super": "project",
   "nav.imports": "download", "nav.ai": "settings",

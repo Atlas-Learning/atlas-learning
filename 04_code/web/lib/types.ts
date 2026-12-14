@@ -1150,9 +1150,11 @@ export interface Credits {
   low: boolean;
   prices: { assistant: number; assistant_file: number; document: number };
   pass_available: boolean;
+  /** K9 : enseignant d'une école : ses crédits en plus viennent de l'école, il n'achète pas. */
+  school?: boolean;
 }
 export interface CreditLine {
-  at: string; kind: "grant" | "purchase" | "use"; action: "assistant_request" | "doc_read" | null;
+  at: string; kind: "grant" | "purchase" | "use" | "transfer_in" | "transfer_out"; action: "assistant_request" | "doc_read" | null;
   label: string | null; credits: number; failed?: boolean;
   /** K7 : commande d'un AI Pass, pour ouvrir son reçu. */
   order_id?: string | null;
@@ -1170,6 +1172,9 @@ export interface AIPassOrder {
   id: string; status: "pending" | "paid" | "failed" | "canceled"; product: string; credits: number; amount_minor: number;
   currency: string; vat_included: boolean; receipt_no: string | null; buyer_email: string; country: string;
   created_at: string; paid_at: string | null; valid_until: string | null;
+  /** K9 : commande d'école. */
+  quantity?: number; method?: "card" | "invoice"; invoice_no?: string | null; invoice_to?: string | null;
+  tax_no?: string | null; school_id?: string | null; school?: string;
 }
 
 /** K8 · Compte d'un enseignant individuel. */
@@ -1178,4 +1183,18 @@ export interface Account {
   providers: { key: "google" | "microsoft"; linked: boolean }[];
   group: string | null; subjects: number; students: number;
   plan: { name: string; max_groups: number | null; max_students: number | null; ai_credits_month: number };
+}
+
+/** K9 · Crédits IA d'une école : usage seulement, jamais un résultat d'élèves. */
+export interface SchoolCreditsOverview {
+  applies: boolean; school: string; teachers: number; per_teacher: number;
+  month: { total: number; left: number; used: number; renews_on: string };
+  pass: { left: number; next_expiry: string | null;
+    lots: { bought_on: string; by: string | null; credits: number; left: number; valid_until: string; order_id: string | null }[] };
+  low_teachers: number;
+}
+export interface TeacherCredits { user_id: string; email: string; given: number; used: number; left: number; last_use: string | null; low: boolean }
+export interface SchoolPassCatalog {
+  open: boolean; card: boolean; provider: string | null; vat_included: boolean; max_quantity: number; invoice_to: string;
+  product: { code: string; credits: number; amount_minor: number; currency: string; months: number };
 }

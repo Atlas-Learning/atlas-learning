@@ -38,7 +38,8 @@ function History() {
       : d.toLocaleDateString(loc, { day: "numeric", month: "long" });
   };
   const what = (e: CreditLine): { title: string; sub: string | null } => {
-    if (e.kind === "grant") return { title: t("cr.h.grant"), sub: "Atlas One" };
+    if (e.kind === "grant") return credits.school ? { title: t("cr.h.grant.school"), sub: null } : { title: t("cr.h.grant"), sub: "Atlas One" };
+    if (e.kind === "transfer_in" || e.kind === "transfer_out") return { title: t(`cr.h.${e.kind}` as DictKey), sub: e.label };
     if (e.kind === "purchase") return { title: t("cr.h.purchase"), sub: e.label };
     return { title: t(`cr.h.${e.action ?? "assistant_request"}` as DictKey), sub: e.failed ? t("cr.h.failed") : e.label };
   };
@@ -64,7 +65,7 @@ function History() {
         )} />
       <div className="flex flex-col gap-3 sm:flex-row">
         <Tile big={String(credits.total)} title={t("cr.h.left")}
-          sub={fill(t("cr.h.left.sub"), { free: credits.monthly.left, pass: credits.pass.left })} />
+          sub={fill(t(credits.school ? "cr.h.left.sub.school" : "cr.h.left.sub"), { free: credits.monthly.left, pass: credits.pass.left })} />
         <Tile big={String(hist.used)} title={fill(t("cr.h.used"), { month: monthName(hist.month, false) })}
           sub={fill(t("cr.h.used.sub"), { r: hist.requests, d: hist.documents })} />
         <Tile big={renewLabel(credits.monthly.renews_on, lang)} title={fill(t("cr.h.renew"), { n: credits.monthly.of })} sub={t("cr.h.renew.sub")} />

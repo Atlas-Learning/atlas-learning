@@ -1884,7 +1884,7 @@ print(json.dumps({"id": r[0], "en": json.loads(r[1]), "ar": json.loads(r[2]) if 
     record(row, "staff Atlas : mesuré, jamais débité (pas de crédits)", st.status === 200 && st.body.applies === false);
     const o = await open(browser, T.prof, "en", "/");
     await o.page.waitForTimeout(1500);
-    record(row, "enseignant d'une école : 100 crédits par mois", /^(100|\d{1,2}) AI credits$/.test(((await o.page.getByRole("button", { name: /AI credits$/ }).innerText().catch(() => "")) || "").trim()));
+    record(row, "enseignant d'une école : 100 crédits par mois", /^\d+ AI credits$/.test(((await o.page.getByRole("button", { name: /AI credits$/ }).innerText().catch(() => "")) || "").trim()));
     await o.ctx.close();
   });
 
@@ -2119,6 +2119,125 @@ print(json.dumps({"id": r[0], "en": json.loads(r[1]), "ar": json.loads(r[2]) if 
     await ctx.close();
     const school = await api(T.prof, "/me/account");
     record(row, "enseignant d'une école : pas de « mon compte » individuel (403)", school.status === 403);
+  });
+
+  // ---------- Phase K, K9 : crédits IA d'une école (cagnotte, par enseignant, transferts, AI Pass d'école) ----------
+  await step("K9", async () => {
+    const row = "K9";
+    const meIt = (await api(T.it, "/me")).body;
+    const schools = (await api(T.it, "/admin/schools")).body.schools;
+    const meProf = (await api(T.prof, "/me")).body;
+    const sid = (schools.find((x) => x.id === meProf.classrooms[0].school_id) || schools[0]).id;
+    const before = (await api(T.it, `/schools/${sid}/ai-credits`)).body;
+    const o = await open(browser, T.it, "en", `/it/credits?school=${sid}`, { keepConfirm: true });
+    const page = o.page;
+    await page.getByRole("heading", { name: /^AI credits for / }).waitFor({ timeout: 10000 }).catch(() => undefined);
+    record(row, "vue d'ensemble : cagnotte du mois = enseignants × 100", before.month.total === before.teachers * 100 && before.teachers >= 2
+      && (await page.getByText("left this month").count()) === 1 && (await page.getByText("teachers under 20 %").count()) === 1, JSON.stringify(before.month));
+    await shot(page, "K9-overview-en");
+    await page.getByRole("tab", { name: /By teacher/ }).click();
+    await page.getByRole("columnheader", { name: "Given" }).waitFor({ timeout: 8000 }).catch(() => undefined);
+    const heads = await page.locator("thead th").allInnerTexts();
+    record(row, "par enseignant : usage seulement (attribué, utilisé, restant, dernière utilisation), aucun résultat d'élèves",
+      JSON.stringify(heads.slice(0, 5)) === JSON.stringify(["Teacher", "Given", "Used", "Left", "Last use"])
+      && (await page.locator("tbody tr").count()) === before.teachers);
+    await shot(page, "K9-teachers-en");
+
+    // Transfert entre deux enseignants
+    const rows = (await api(T.it, `/schools/${sid}/ai-credits/teachers`)).body.teachers;
+    const prof = rows.find((r) => r.user_id === meProf.user_id);
+    const giver = rows.find((r) => r.user_id !== meProf.user_id && r.left >= 10);
+    await page.getByRole("row", { name: new RegExp(giver.email.replace(/[.]/g, "\\.")) }).getByRole("button", { name: "Move credits" }).click();
+    const dlg = page.getByRole("dialog");
+    await dlg.getByRole("combobox").selectOption(prof.user_id);
+    await dlg.getByRole("spinbutton").fill("10");
+    await shot(page, "K9-move-en");
+    await dlg.getByRole("button", { name: /Move .?10.? credits/ }).click();
+    await page.getByText(/credits moved to/).first().waitFor({ timeout: 10000 }).catch(() => undefined);
+    await page.waitForTimeout(400);
+    const after = (await api(T.it, `/schools/${sid}/ai-credits/teachers`)).body.teachers;
+    const total = (xs) => xs.reduce((a, r) => a + r.left, 0);
+    record(row, "transfert : 10 crédits passent d'un enseignant à l'autre, le total ne bouge pas",
+      after.find((r) => r.user_id === prof.user_id).left === prof.left + 10 && after.find((r) => r.user_id === giver.user_id).left === giver.left - 10
+      && total(after) === total(rows));
+    const told = latestEmailTo(prof.email);
+    record(row, "l'enseignant est prévenu par e-mail", !!told && /Your school added 10 AI credits/.test(told));
+
+    // AI Pass d'école sur facture : les crédits attendent le virement
+    await page.getByRole("tab", { name: "Buy an AI Pass" }).click();
+    await page.getByRole("heading", { name: "Buy a school AI Pass" }).waitFor({ timeout: 8000 }).catch(() => undefined);
+    await page.getByRole("button", { name: "One pass more" }).click();
+    await page.getByLabel("Tax registration number (optional)").fill("100123456700003");
+    await page.getByRole("radio", { name: /Invoice and bank transfer/ }).check();
+    record(row, "achat : 2 pass, AED 1100.00, sans mention de TVA tant qu'Atlas n'est pas immatriculé", (await page.getByText("AED 1100.00").count()) === 1
+      && (await page.getByText("VAT included").count()) === 0);
+    await shot(page, "K9-buy-en");
+    await page.getByRole("button", { name: /Send me the invoice for 2,000 credits/ }).click();
+    await page.getByText(/Invoice .?AF-\d{4}-\d{6}.? was e-mailed to you/).waitFor({ timeout: 10000 }).catch(() => undefined);
+    const mid = (await api(T.it, `/schools/${sid}/ai-credits`)).body;
+    const waiting = (await api(T.ops, "/console/ai-pass/transfers")).body.orders;
+    const inv = waiting[waiting.length - 1];
+    record(row, "facture : numéro envoyé, aucun crédit avant le virement", (await page.getByText(/was e-mailed to you/).count()) === 1
+      && mid.pass.left === before.pass.left && !!inv && /^AF-/.test(inv.invoice_no) && inv.credits === 2000);
+    const ops = await open(browser, T.ops, "en", "/super/ai");
+    await ops.page.getByRole("heading", { name: "School AI Pass invoices waiting for a transfer" }).waitFor({ timeout: 10000 }).catch(() => undefined);
+    await shot(ops.page, "K9-console-en");
+    await ops.page.getByRole("button", { name: "Transfer received" }).last().click();
+    await ops.page.waitForTimeout(1500);
+    await ops.ctx.close();
+    const paid = (await api(T.it, `/schools/${sid}/ai-credits`)).body;
+    record(row, "virement constaté par l'équipe Atlas : 2 000 crédits dans la cagnotte de l'école", paid.pass.left === before.pass.left + 2000, String(paid.pass.left));
+
+    // Donner des crédits du pass à un enseignant
+    await page.reload({ waitUntil: "networkidle" });
+    await page.getByRole("button", { name: "Give credits from the AI Pass" }).click();
+    const g = page.getByRole("dialog");
+    await g.getByRole("combobox").selectOption(prof.user_id);
+    await g.getByRole("spinbutton").fill("50");
+    await g.getByRole("button", { name: /Give .?50.? credits/ }).click();
+    await page.getByText(/credits given to/).first().waitFor({ timeout: 10000 }).catch(() => undefined);
+    await page.waitForTimeout(400);
+    const mine = (await api(T.prof, "/me/credits")).body;
+    record(row, "don depuis le pass : l'enseignant a 50 crédits « de son école », l'école en a 50 de moins", mine.pass.left >= 50 && mine.school === true
+      && (await api(T.it, `/schools/${sid}/ai-credits`)).body.pass.left === paid.pass.left - 50, JSON.stringify(mine.pass));
+    await page.evaluate(() => { localStorage.setItem("atlas.lang", "ar"); sessionStorage.setItem("atlas.lang", "ar"); });
+    await page.reload({ waitUntil: "networkidle" });
+    await page.getByRole("tab").first().waitFor({ timeout: 8000 }).catch(() => undefined);
+    await shot(page, "K9-overview-ar");
+    record(row, "écran de l'école en arabe, de droite à gauche", (await page.evaluate(() => document.documentElement.dir)) === "rtl"
+      && (await page.getByRole("button", { name: "اشترِ AI Pass" }).count()) >= 1);
+    await page.evaluate(() => { localStorage.setItem("atlas.lang", "en"); sessionStorage.setItem("atlas.lang", "en"); });
+
+    // AI Pass d'école par carte (prestataire simulé)
+    await page.goto(`${BASE}/it/credits?school=${sid}&tab=buy`, { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: /Pay and add 1,000 credits/ }).click();
+    await page.waitForURL(/\/pay\/simulated/, { timeout: 15000 }).catch(() => undefined);
+    await page.getByRole("button", { name: /Pay AED/ }).click();
+    await page.getByRole("heading", { name: /1,000.? credits added/ }).waitFor({ timeout: 15000 }).catch(() => undefined);
+    record(row, "par carte : retour « 1,000 credits added », reçu au nom de l'établissement", (await page.getByRole("heading", { name: /1,000.? credits added/ }).count()) === 1
+      && (await api(T.it, `/schools/${sid}/ai-credits`)).body.pass.left === paid.pass.left - 50 + 1000);
+    await shot(page, "K9-paid-en");
+    await page.getByRole("link", { name: "Open the receipt" }).click();
+    await page.getByRole("heading", { name: /Receipt .?AP-/ }).waitFor({ timeout: 10000 }).catch(() => undefined);
+    record(row, "reçu d'école : destinataire de la facture et montant", (await page.getByText("Invoice to").count()) === 1 && (await page.getByText("AED 550.00").count()) === 1);
+    await shot(page, "K9-receipt-en");
+    record(row, "aucune erreur côté admin IT", o.errors.length === 0, o.errors.join(" | "));
+    await o.ctx.close();
+
+    // Côté enseignant d'école : ses crédits, « From your school », pas d'achat
+    const tp = await open(browser, T.prof, "en", "/teacher/credits");
+    await tp.page.getByRole("heading", { name: "AI credits history" }).waitFor({ timeout: 10000 }).catch(() => undefined);
+    record(row, "enseignant d'école : « Added by your school » dans son historique, aucun achat proposé", (await tp.page.getByText("Added by your school").count()) >= 1
+      && (await api(T.prof, "/me/credits")).body.pass_available === false);
+    await shot(tp.page, "K9-teacher-en");
+    await tp.ctx.close();
+    // Qui : la direction oui, un enseignant non
+    record(row, "direction de l'école : accès ; enseignant : refusé", (await api(T.admin, `/schools/${sid}/ai-credits`)).status === 200
+      && (await api(T.prof, `/schools/${sid}/ai-credits`)).status === 403 && (await api(T.prof, `/schools/${sid}/ai-credits/teachers`)).status === 403);
+    const d = await open(browser, T.admin, "en", `/admin/${sid}/credits`);
+    await d.page.getByRole("heading", { name: /^AI credits for / }).waitFor({ timeout: 10000 }).catch(() => undefined);
+    record(row, "la direction a le même écran dans son espace", (await d.page.getByRole("heading", { name: /^AI credits for / }).count()) === 1);
+    await d.ctx.close();
   });
 
   // ---------- Phase K, K0 : mesure des appels à l'IA (les demandes de l'étape I6 sont comptées) ----------

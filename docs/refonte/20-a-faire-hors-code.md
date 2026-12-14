@@ -26,6 +26,12 @@ Avec l'expert-comptable (Q43, Q60, Q61) :
 - [ ] Ouvrir d'autres pays que les Émirats : `ATLAS_PASS_COUNTRIES=AE,SA,…` (l'Union européenne reste fermée quoi qu'il arrive). Chaque pays a sa TVA.
 - [ ] Comptabilité : les achats sont dans la table `ai_pass_order` (numéro de reçu, montant, date). Décider de l'export attendu.
 
+Pour le pass d'école payé par virement (K9) :
+
+- [ ] Coordonnées bancaires à faire figurer sur la facture : variable `ATLAS_BANK_DETAILS` du serveur (IBAN, banque, titulaire). Sans elle, la facture demande à l'école de répondre pour les recevoir.
+- [ ] Qui, dans l'équipe, relève les virements et les constate dans la console (écran « AI settings », « invoices waiting for a transfer »), et sous quel délai.
+- [ ] Facture d'école : mentions, numéro fiscal de l'acheteur, autoliquidation de la TVA pour un établissement immatriculé (CGV §4).
+
 ## 2. Connexion (K1 à K3)
 
 - [ ] **Google** : créer l'application OAuth (écran de consentement, domaine vérifié), ajouter l'adresse de retour `https://<domaine>/api/oauth/google/callback`. Saisir `OIDC_GOOGLE_CLIENT_ID` et `OIDC_GOOGLE_CLIENT_SECRET`.

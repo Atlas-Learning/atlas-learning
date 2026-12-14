@@ -59,3 +59,8 @@ export type CreditGap = { need: number; have: number; renews_on: string; monthly
 export function renewLabel(iso: string, lang: string): string {
   return new Date(`${iso}T00:00:00`).toLocaleDateString(lang === "ar" ? "ar-AE-u-nu-latn" : "en-GB", { day: "numeric", month: "long" });
 }
+
+/** K9 · Où l'acheteur gère les crédits de l'école : l'admin IT dans sa console, la direction dans la sienne. */
+export function schoolCreditsHome(roles: string[], schoolId: string): string {
+  return roles.includes("it_admin") || roles.includes("super_admin") ? `/it/credits?school=${schoolId}` : `/admin/${schoolId}/credits`;
+}

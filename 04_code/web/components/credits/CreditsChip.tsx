@@ -55,10 +55,10 @@ export function CreditsChip({ className }: { className?: string }) {
           {(c.pass_available || c.pass.left > 0) && (
             <div className="border-t border-line pt-3">
               <div className="flex items-baseline justify-between gap-3">
-                <p className="font-semibold text-ink">{t("cr.pass")}</p>
+                <p className="font-semibold text-ink">{t(c.school ? "cr.school" : "cr.pass")}</p>
                 <p className="num text-ink">{c.pass.left}</p>
               </div>
-              <p className="mt-1 text-sm text-ink-muted">{t("cr.pass.note")}</p>
+              <p className="mt-1 text-sm text-ink-muted">{t(c.school ? "cr.school.note" : "cr.pass.note")}</p>
             </div>
           )}
           <div className="flex items-center justify-between gap-3 border-t border-line pt-2">

@@ -1211,3 +1211,31 @@ def test_0060_ai_pass_order_reversible():
         else:
             os.environ["DATABASE_URL"] = old_env
         os.unlink(tmp.name)
+
+
+def test_0061_school_credits_reversible():
+    """K9 : la cagnotte d'école et la commande d'école s'ajoutent, se retirent et se rajoutent."""
+    tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False); tmp.close()
+    url = f"sqlite:///{tmp.name}"
+    old_env = os.environ.get("DATABASE_URL")
+    os.environ["DATABASE_URL"] = url
+    try:
+        cfg = _alembic_cfg()
+        command.upgrade(cfg, "0060_ai_pass_order")
+        engine = sa.create_engine(url)
+        cols = lambda t: {c["name"]: c for c in sa.inspect(engine).get_columns(t)}  # noqa: E731
+        command.upgrade(cfg, "0061_school_credits")
+        assert cols("credit_entry")["user_id"]["nullable"] is True and "school_id" in cols("credit_entry")
+        assert {"school_id", "quantity", "method", "invoice_to", "tax_no", "invoice_no"} <= set(cols("ai_pass_order"))
+        command.downgrade(cfg, "0060_ai_pass_order")
+        assert cols("credit_entry")["user_id"]["nullable"] is False and "school_id" not in cols("credit_entry")
+        assert "quantity" not in cols("ai_pass_order")
+        command.upgrade(cfg, "head")
+        assert "school_id" in cols("credit_entry")
+        engine.dispose()
+    finally:
+        if old_env is None:
+            os.environ.pop("DATABASE_URL", None)
+        else:
+            os.environ["DATABASE_URL"] = old_env
+        os.unlink(tmp.name)

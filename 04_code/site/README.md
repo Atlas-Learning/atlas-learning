@@ -49,9 +49,10 @@ Variables), que `.github/workflows/site.yml` passe au build.
 Tous les boutons « Book a school demo » mènent à `src/app/demo/page.tsx`. Les créneaux sont ceux du
 Calendly d'Atlas, affichés dans un cadre :
 
-- le lien de l'événement vient de `NEXT_PUBLIC_CALENDLY_URL` (variable du dépôt, voir ci-dessus) ;
-  seule une adresse `https://calendly.com/…` est acceptée. Sans elle, la page propose d'écrire à
-  l'équipe ;
+- le lien de l'événement est dans `src/lib/config.ts` ; `NEXT_PUBLIC_CALENDLY_URL` (variable du
+  dépôt, voir ci-dessus) le remplace. Seule une adresse `https://calendly.com/…` est acceptée ;
+  sinon la page propose d'écrire à l'équipe. L'option « Add to website » de Calendly est inutile :
+  la page fait déjà l'équivalent de son « Inline embed », sans son script ;
 - rien n'est chargé depuis Calendly avant que le visiteur presse « See available times », et la page
   le lui dit. Aucun script tiers : un simple cadre. Le site ne reçoit ni ne garde ce qui y est saisi ;
 - à la réservation, Calendly prévient la page (message `calendly.event_scheduled`, origine vérifiée)

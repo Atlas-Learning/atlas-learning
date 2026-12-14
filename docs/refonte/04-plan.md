@@ -401,7 +401,7 @@ Les maquettes datent d'avant les décisions du 14 décembre : elles annoncent «
 **L3 · Réserver une démo** — **Livré** (2026-12-14)
 - Objectif : page `LandingDemo` : créneaux, nom, e-mail, école, rôle, confirmation.
 - Q53 tranché le 2026-12-14 : le Calendly d'Atlas.
-- Livré : page `/demo` (texte de la maquette, EN et AR), calendrier Calendly dans un cadre chargé à la demande, confirmation « Booked. » dans la page, repli sur l'e-mail tant que le lien n'est pas réglé ; tous les boutons « Book a school demo » y mènent. Nom, e-mail, école et rôle sont demandés par Calendly, pas par le site : aucune donnée de prospect ne passe par Atlas à cette étape. `[À CLARIFIER]` lien de l'événement à fournir (`NEXT_PUBLIC_CALENDLY_URL`).
+- Livré : page `/demo` (texte de la maquette, EN et AR), calendrier Calendly dans un cadre chargé à la demande, confirmation « Booked. » dans la page, repli sur l'e-mail tant que le lien n'est pas réglé ; tous les boutons « Book a school demo » y mènent. Nom, e-mail, école et rôle sont demandés par Calendly, pas par le site : aucune donnée de prospect ne passe par Atlas à cette étape. Lien branché ; `[À CLARIFIER]` l'événement dure 30 minutes, le site annonce 20.
 
 **L4 · Essayer un check-in sans compte**
 - Objectif : « Try a check-in » (deux minutes, sans compte), puis le plan qu'obtient un enseignant et un exemple de preuve.

@@ -15,9 +15,11 @@ export const CONTACT = "contact@atlaslearning.ae";
 export const DEMO_MAILTO = `mailto:${CONTACT}?subject=Atlas%20Learning%20%E2%80%94%20School%20demo`;
 /** Page « Book a school demo » (L3). */
 export const DEMO_URL = "/demo";
-// Lien de l'événement Calendly (20 minutes), fixé au build : NEXT_PUBLIC_CALENDLY_URL dans Netlify.
+// Lien de l'événement Calendly. Autre événement : variable du dépôt NEXT_PUBLIC_CALENDLY_URL, lue au build.
 // Seule une adresse https://calendly.com/… est acceptée ; sans elle, la page propose l'e-mail.
-const CAL = (process.env.NEXT_PUBLIC_CALENDLY_URL || "").trim();
+// [À CLARIFIER] l'événement dure 30 minutes, la page annonce 20 : créer un événement de 20 minutes
+// ou changer le texte.
+const CAL = (process.env.NEXT_PUBLIC_CALENDLY_URL || "https://calendly.com/nassimboughazi/30min").trim();
 export const CALENDLY_URL = /^https:\/\/calendly\.com\/[\w./-]+(\?[\w=&%.-]*)?$/.test(CAL) ? CAL : "";
 
 // L'app. Fixée au build : NEXT_PUBLIC_APP_URL dans Netlify pour une autre cible (préproduction…).

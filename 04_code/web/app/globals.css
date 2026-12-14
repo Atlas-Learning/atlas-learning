@@ -56,7 +56,7 @@ html[lang="ar"] {
 
 /* Focus visible accessible (WCAG 2.1 AA). */
 :focus-visible {
-  outline: 2px solid theme("colors.brand.500");
+  outline: 2px solid var(--action);
   outline-offset: 2px;
 }
 
@@ -78,6 +78,71 @@ html[lang="ar"] {
 }
 .animate-fade-up {
   animation: fadeUp 0.35s ease-out both;
+}
+
+/* ---------- Design system : boutons à tranche pleine, pour tous les publics ----------
+   Sans ombre floue ; le bouton descend sur sa tranche à l'appui. `--danger-depth` n'est pas dans
+   tokens.json : valeur relevée sur la maquette « États génériques et dialogues ». */
+:root {
+  --danger-depth: #5f1512;
+  --secondary-edge: var(--brand-200);
+}
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 16px;
+    font-family: var(--font-display);
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 80ms var(--ease-standard), box-shadow 80ms var(--ease-standard), background-color var(--motion-fast);
+  }
+  html[lang="ar"] .btn { font-family: var(--font-plex-ar), var(--font-display); }
+  .btn-primary, .btn-danger {
+    min-height: 52px;
+    padding: 0 26px;
+    color: #ffffff;
+    font-size: 17px;
+    font-weight: 700;
+  }
+  .btn-primary { background: var(--action); box-shadow: 0 5px 0 var(--action-depth); }
+  .btn-primary:hover { background: var(--action-hover); }
+  .btn-danger { background: var(--danger); box-shadow: 0 5px 0 var(--danger-depth); }
+  .btn-secondary {
+    min-height: 48px;
+    padding: 0 20px;
+    background: var(--surface);
+    color: var(--action);
+    font-size: 16px;
+    font-weight: 600;
+    box-shadow: inset 0 0 0 2px var(--secondary-edge), 0 5px 0 var(--secondary-edge);
+  }
+  .btn-secondary:hover { background: var(--action-tint); }
+  .btn-primary:active, .btn-danger:active { transform: translateY(5px); box-shadow: none; }
+  .btn-secondary:active { transform: translateY(5px); box-shadow: inset 0 0 0 2px var(--secondary-edge); }
+  .btn-text {
+    min-height: 44px;
+    padding: 0 8px;
+    border-radius: 12px;
+    font-family: inherit;
+    font-weight: 600;
+    color: var(--action);
+  }
+  .btn-text:hover { text-decoration: underline; }
+  .btn-sm { min-height: 44px; padding: 0 16px; font-size: 15px; }
+  .btn:disabled, .btn[aria-disabled="true"] {
+    background: var(--unmeasured);
+    color: var(--ink-muted);
+    box-shadow: none;
+    transform: none;
+    cursor: not-allowed;
+  }
+  .btn-text:disabled { background: transparent; text-decoration: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn, .btn:active { transition: none; transform: none; }
 }
 
 /* Estimé (invariant 3/9) : hachure, jamais une couleur pleine.

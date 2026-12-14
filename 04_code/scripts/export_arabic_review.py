@@ -50,9 +50,16 @@ def parse_i18n(text: str) -> Dict[str, Tuple[str, str]]:
     return {k: (_unescape(en), _unescape(ar)) for k, en, ar in _ENTRY.findall(text)}
 
 
+def i18n_text() -> str:
+    """Tout le dictionnaire de l'interface : `i18n.ts` et un fichier par espace d'écrans
+    (`i18n-screens/`, maquettes v3)."""
+    lib = ROOT / "web" / "lib"
+    files = [lib / "i18n.ts"] + sorted((lib / "i18n-screens").glob("*.ts"))
+    return "\n".join(f.read_text(encoding="utf-8") for f in files)
+
+
 def i18n_rows() -> List[dict]:
-    path = ROOT / "web" / "lib" / "i18n.ts"
-    current = parse_i18n(path.read_text(encoding="utf-8"))
+    current = parse_i18n(i18n_text())
     try:
         old_text = subprocess.run(["git", "show", f"{REFONTE_BASE}:04_code/web/lib/i18n.ts"], cwd=ROOT,
                                   capture_output=True, text=True, check=True).stdout

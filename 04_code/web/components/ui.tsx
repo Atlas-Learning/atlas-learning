@@ -4,6 +4,7 @@ import { ButtonHTMLAttributes, ReactNode, RefObject, useEffect, forwardRef } fro
 import Link from "next/link";
 import { useLang } from "@/components/LanguageProvider";
 import { fill } from "@/lib/i18n";
+import { Dalil, type DalilPose } from "@/components/ds/Dalil";
 
 export function cx(...parts: (string | false | null | undefined)[]) {
   return parts.filter(Boolean).join(" ");
@@ -19,7 +20,7 @@ export function Card({
   as?: keyof JSX.IntrinsicElements;
 }) {
   return (
-    <Tag className={cx("rounded-2xl bg-white ring-1 ring-sand-200", className)}>
+    <Tag className={cx("rounded-3xl border border-line bg-surface", className)}>
       {children}
     </Tag>
   );
@@ -28,50 +29,43 @@ export function Card({
 export function SectionTitle({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
     <div className="mb-4">
-      <h2 className="text-lg font-semibold text-sand-800">{title}</h2>
+      <h2 className="font-display text-xl font-bold text-ink">{title}</h2>
       {subtitle && <p className="mt-0.5 text-sm text-sand-500">{subtitle}</p>}
     </div>
   );
 }
 
 /**
- * Boutons — refonte G1 (« Règles d'interface ») :
+ * Boutons (design system, « Une seule marque, trois publics ») : à tranche pleine pour tous les
+ * publics, sans ombre floue, qui s'enfoncent à l'appui. Styles dans globals.css (`.btn`).
  * - primary : navy plein, UN seul par écran ;
- * - secondary : contour navy ;
+ * - secondary : blanc, contour et tranche navy clair, pour l'action d'à côté ;
  * - text : lien navy, pour les actions rares (dans un menu si possible) ;
+ * - danger : réservé aux actions irréversibles (effacer, supprimer), jamais pour une lacune ;
  * - désactivé : gris, jamais bleu pâle.
- * `accent`, `outline` et `ghost` restent des alias (l'or ne sert plus aux boutons).
+ * `size="sm"` : 44 px, pour une action dans une ligne de tableau ou de liste.
+ * `accent`, `outline` et `ghost` restent des alias (l'or ne sert pas aux boutons).
  */
-type Variant = "primary" | "secondary" | "text" | "accent" | "ghost" | "outline";
+export type Variant = "primary" | "secondary" | "text" | "danger" | "accent" | "ghost" | "outline";
 
 const BUTTON_STYLES: Record<Variant, string> = {
-  primary:
-    "bg-brand-600 text-white hover:bg-brand-700 font-semibold disabled:bg-sand-100 disabled:text-sand-500",
-  secondary:
-    "bg-white text-brand-600 ring-1 ring-inset ring-brand-600 hover:bg-brand-50 font-semibold " +
-    "disabled:text-sand-400 disabled:ring-sand-200 disabled:bg-white",
-  text: "text-brand-600 hover:underline font-semibold disabled:text-sand-400 px-1",
-  accent: "",
-  ghost: "",
-  outline: "",
+  primary: "btn-primary",
+  secondary: "btn-secondary",
+  text: "btn-text",
+  danger: "btn-danger",
+  accent: "btn-primary",
+  outline: "btn-secondary",
+  ghost: "btn-text",
 };
-BUTTON_STYLES.accent = BUTTON_STYLES.primary;
-BUTTON_STYLES.outline = BUTTON_STYLES.secondary;
-BUTTON_STYLES.ghost = BUTTON_STYLES.text;
 
-export function buttonClass(variant: Variant = "primary", className?: string) {
-  return cx(
-    "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm",
-    "transition-colors disabled:cursor-not-allowed",
-    BUTTON_STYLES[variant],
-    className,
-  );
+export function buttonClass(variant: Variant = "primary", className?: string, size?: "sm") {
+  return cx("btn", BUTTON_STYLES[variant], size === "sm" && "btn-sm", className);
 }
 
-export const Button = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }>(
-  function Button({ variant = "primary", className, children, ...props }, ref) {
+export const Button = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; size?: "sm" }>(
+  function Button({ variant = "primary", size, className, children, type = "button", ...props }, ref) {
     return (
-      <button ref={ref} className={buttonClass(variant, className)} {...props}>
+      <button ref={ref} type={type} className={buttonClass(variant, className, size)} {...props}>
         {children}
       </button>
     );
@@ -105,11 +99,16 @@ export function Spinner({ className }: { className?: string }) {
   );
 }
 
+/** Chargement : la forme de la page en gris, jamais une roue seule (design system, états génériques). */
 export function Loading({ label }: { label: string }) {
   return (
-    <div className="flex items-center justify-center gap-3 py-16 text-sand-500">
-      <Spinner />
-      <span className="text-sm">{label}</span>
+    <div role="status" aria-label={label} className="flex w-full flex-col gap-3.5 py-6">
+      <span className="block h-3 w-2/5 max-w-[220px] animate-pulse rounded-full bg-unmeasured" />
+      <span className="block h-[26px] w-[90%] max-w-[560px] animate-pulse rounded-full bg-unmeasured" />
+      <span className="block h-[26px] w-[70%] max-w-[420px] animate-pulse rounded-full bg-unmeasured" />
+      <span className="mt-2 block h-16 w-full animate-pulse rounded-3xl bg-unmeasured" />
+      <span className="block h-16 w-full animate-pulse rounded-3xl bg-unmeasured" />
+      <span className="sr-only">{label}</span>
     </div>
   );
 }
@@ -123,72 +122,73 @@ export type KitArt =
 export function KitArtImage({ art, className }: { art: KitArt; className?: string }) {
   const { dir } = useLang();
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={`/kit/V02/C4/light/${dir}/${art}.svg`} alt="" className={cx("h-32 w-auto", className)} />;
+  return <img src={`/kit/V02/C4/light/${dir}/${art}.svg`} alt="" className={cx("h-[150px] w-[150px]", className)} />;
 }
 
-export function EmptyState({ title, body, icon, art }: { title: string; body: string; icon?: ReactNode; art?: KitArt }) {
+/** État vide : l'illustration indiquée par `etats.md`, un titre, une phrase, une action au plus. */
+export function EmptyState({ title, body, icon, art, action, className }: {
+  title: string; body?: string; icon?: ReactNode; art?: KitArt; action?: ReactNode; className?: string;
+}) {
   return (
-    <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-sand-300 bg-sand-25 px-6 py-14 text-center">
-      {art ? <KitArtImage art={art} /> : <div className="text-brand-300">{icon ?? <DotsIcon />}</div>}
-      <h3 className="text-base font-semibold text-sand-700">{title}</h3>
-      <p className="max-w-sm text-sm text-sand-500">{body}</p>
+    <div className={cx("flex flex-col items-center justify-center gap-2.5 rounded-3xl border border-line bg-surface px-6 py-7 text-center", className)}>
+      {art ? <KitArtImage art={art} /> : icon ? <div className="text-brand-300">{icon}</div> : null}
+      <h2 className="font-display text-xl font-bold text-ink">{title}</h2>
+      {body && <p className="max-w-md text-ink-muted">{body}</p>}
+      {action && <div className="mt-1.5">{action}</div>}
     </div>
   );
 }
 
-/** Erreur d'une page (retours test 2) : phrase claire, ton neutre (pas de rouge), retour à
- * l'accueil du compte. */
+/** Erreur d'une page : jamais de rouge sur toute la page ; le texte dit ce qui s'est passé et quoi
+ * faire. Une action pleine (réessayer), un retour à l'accueil du compte. */
 export function ErrorPanel({ detail }: { detail: string }) {
-  return (
-    <div className="mx-auto mt-10 max-w-lg rounded-2xl bg-white px-6 py-6 text-center ring-1 ring-sand-200" role="alert">
-      <ErrorPanelBody detail={detail} />
-    </div>
-  );
-}
-
-function ErrorPanelBody({ detail }: { detail: string }) {
   const { t } = useLang();
   return (
-    <>
-      <KitArtImage art="error" className="mx-auto mb-4" />
-      <h2 className="text-lg font-semibold text-sand-800">{t("error.title")}</h2>
-      <p className="mt-2 text-[15px] text-sand-600">{detail}</p>
-      <Link href="/" className={cx(buttonClass("secondary"), "mt-5")}>{t("error.home")}</Link>
-    </>
+    <div className="mx-auto mt-10 flex max-w-lg flex-col items-center gap-2.5 rounded-3xl border border-line bg-surface px-6 py-7 text-center" role="alert">
+      <KitArtImage art="error" />
+      <h2 className="font-display text-xl font-bold text-ink">{t("error.title")}</h2>
+      <p className="text-ink-muted">{detail}</p>
+      <div className="mt-1.5 flex flex-wrap items-center justify-center gap-3">
+        <Button onClick={() => window.location.reload()}>{t("error.retry")}</Button>
+        <Link href="/" className={buttonClass("text")}>{t("error.home")}</Link>
+      </div>
+    </div>
   );
 }
 
-function DotsIcon() {
-  return (
-    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-      <circle cx="5" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="19" cy="12" r="1.6" />
-    </svg>
-  );
-}
 
 
 // ---------- Refonte G1 : composants communs (« Règles d'interface ») ----------
 
-/** Trois niveaux de texte : la réponse (titre = conclusion), les actions, le détail. */
+/**
+ * En-tête de page : sur-titre, titre (la conclusion de l'écran, en Rubik 700), sous-titre, actions.
+ * `guide` pose Dalil à côté du titre : une fois par écran adulte, toujours détouré (charte).
+ * `card` met l'en-tête dans une carte blanche (écran « Cette semaine »).
+ */
 export function PageHeader({
   eyebrow,
   title,
   subtitle,
   actions,
+  guide,
+  card,
 }: {
   eyebrow?: ReactNode;
   title: ReactNode;
   subtitle?: ReactNode;
   actions?: ReactNode;
+  guide?: DalilPose;
+  card?: boolean;
 }) {
   return (
-    <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
-      <div className="min-w-0 max-w-3xl">
-        {eyebrow && <p className="mb-2 text-sm text-sand-500">{eyebrow}</p>}
-        <h1 className="text-[28px] font-semibold leading-tight text-sand-800 sm:text-[32px]">{title}</h1>
-        {subtitle && <p className="mt-2 text-base text-sand-500">{subtitle}</p>}
+    <div className={cx("mb-5 flex flex-wrap items-center gap-x-6 gap-y-3", card && "rounded-3xl border border-line bg-surface px-6 py-6 sm:px-7")}>
+      {guide && <Dalil pose={guide} size={96} className="hidden sm:block" />}
+      <div className="flex min-w-0 flex-[1_1_360px] flex-col gap-1.5">
+        {eyebrow && <p className="text-sm text-ink-muted">{eyebrow}</p>}
+        <h1 className="text-balance font-display text-[24px] font-bold leading-[30px] text-ink sm:text-[30px] sm:leading-[37px]">{title}</h1>
+        {subtitle && <p className="text-ink-muted">{subtitle}</p>}
       </div>
-      {actions && <div className="ms-auto flex shrink-0 flex-wrap items-center gap-3">{actions}</div>}
+      {actions && <div className="flex shrink-0 flex-wrap items-center gap-3">{actions}</div>}
     </div>
   );
 }
@@ -234,19 +234,22 @@ export function MasteryPill({
   );
 }
 
-export type StatusTone = "neutral" | "teal" | "amber" | "navy";
+export type StatusTone = "neutral" | "teal" | "amber" | "navy" | "danger";
 
-const STATUS_TONE: Record<StatusTone, string> = {
-  neutral: "bg-sand-100 text-sand-800",
-  teal: "bg-teal-50 text-teal-700",
-  amber: "bg-gold-50 text-gold-700",
-  navy: "bg-brand-50 text-brand-700",
+const STATUS_DOT: Record<StatusTone, string> = {
+  neutral: "bg-hatch",
+  teal: "bg-mastered",
+  amber: "bg-progress",
+  navy: "bg-action",
+  danger: "bg-danger",
 };
 
-/** Étiquette de statut (brouillon, actif, en attente…) — jamais pour une note. */
+/** Étiquette de statut (proposé, planifié, fait, écarté…) : pastille blanche, point de couleur,
+ * texte en encre. Jamais pour une note. `danger` : état du système seulement (clé invalide). */
 export function StatusPill({ tone = "neutral", children, className }: { tone?: StatusTone; children: ReactNode; className?: string }) {
   return (
-    <span className={cx("inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold", STATUS_TONE[tone], className)}>
+    <span className={cx("inline-flex min-h-[32px] items-center gap-2 whitespace-nowrap rounded-full border border-line bg-surface px-3 text-sm font-medium text-ink", className)}>
+      <span aria-hidden className={cx("h-2.5 w-2.5 shrink-0 rounded-full", STATUS_DOT[tone])} />
       {children}
     </span>
   );
@@ -267,13 +270,28 @@ export function Swatch({ kind, className }: { kind: SwatchKind; className?: stri
   return <span aria-hidden className={cx("inline-block h-3.5 w-3.5 shrink-0 rounded-[4px]", SWATCH[kind], className)} />;
 }
 
+const LEGEND_TILE: Record<SwatchKind, string> = {
+  mastered: "unlocked",
+  next: "next",
+  unmeasured: "unknown",
+  hatch: "mist",
+  "hatch-teal": "mist",
+  "hatch-amber": "mist",
+};
+
+/** Petite tuile du kit (lot B1) : maîtrisé, prochaine étape, non mesuré, estimé (« dans la brume »). */
+export function TileMark({ kind, size = 28, className }: { kind: SwatchKind; size?: number; className?: string }) {
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={`/kit/V02/B1/light/${LEGEND_TILE[kind]}.svg`} alt="" width={size} height={size} className={cx("shrink-0", className)} />;
+}
+
 /** Légende : « estimé » se dit une fois par écran, ici, jamais sur chaque ligne. */
 export function Legend({ items, className }: { items: { kind: SwatchKind; label: ReactNode }[]; className?: string }) {
   return (
-    <ul className={cx("flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-sand-500", className)}>
+    <ul className={cx("flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-ink", className)}>
       {items.map((it, i) => (
-        <li key={i} className="inline-flex items-center gap-2">
-          <Swatch kind={it.kind} />
+        <li key={i} className="inline-flex items-center gap-1.5">
+          <TileMark kind={it.kind} />
           {it.label}
         </li>
       ))}
@@ -281,35 +299,41 @@ export function Legend({ items, className }: { items: { kind: SwatchKind; label:
   );
 }
 
-/** Onglets dans la page : un seul actif, souligné en navy. */
+/** Onglets dans la page : un seul actif, souligné en navy ; le compteur vit dans une pastille. */
 export function Tabs<K extends string>({
   tabs,
   active,
   onChange,
   className,
+  label,
 }: {
   tabs: { key: K; label: ReactNode; count?: number }[];
   active: K;
   onChange: (key: K) => void;
   className?: string;
+  label?: string;
 }) {
   return (
-    <div role="tablist" className={cx("mb-6 flex gap-1 overflow-x-auto border-b border-sand-200", className)}>
+    <div role="tablist" aria-label={label} className={cx("mb-6 flex gap-1 overflow-x-auto border-b border-line", className)}>
       {tabs.map((tb) => {
         const on = tb.key === active;
         return (
           <button
             key={tb.key}
+            type="button"
             role="tab"
             aria-selected={on}
             onClick={() => onChange(tb.key)}
             className={cx(
-              "-mb-px min-h-[44px] whitespace-nowrap border-b-2 px-4 text-base font-semibold transition-colors",
-              on ? "border-brand-600 text-brand-600" : "border-transparent text-sand-500 hover:text-sand-800",
+              "flex min-h-[48px] items-center gap-2 whitespace-nowrap px-3.5 font-display text-[15px] transition-colors",
+              on ? "font-semibold text-action shadow-[inset_0_-3px_0_var(--action)]" : "font-medium text-ink-muted hover:text-ink",
             )}
           >
             {tb.label}
-            {tb.count != null && <span className="tabular-nums"> · {tb.count}</span>}
+            {tb.count != null && (
+              <span className={cx("min-w-[22px] rounded-full px-1.5 text-center font-sans text-xs font-semibold tabular-nums",
+                on ? "bg-action text-white" : "bg-unmeasured text-ink")}>{tb.count}</span>
+            )}
           </button>
         );
       })}
@@ -331,7 +355,7 @@ export function ShowAll({
 }) {
   const { t } = useLang();
   return (
-    <Button variant="secondary" onClick={onToggle} className={className}>
+    <Button variant="text" onClick={onToggle} className={className}>
       {expanded ? t("common.showLess") : fill(t("common.showAll"), { n: total })}
     </Button>
   );
@@ -378,14 +402,15 @@ export function Toggle({
   );
 }
 
-/** Chiffres clés sur une ligne, séparés par un trait (direction, groupe, pilotes). */
-export function StatRow({ items }: { items: { value: ReactNode; label: ReactNode }[] }) {
+/** Chiffres clés : une carte par chiffre (valeur en Rubik, libellé, périmètre du chiffre en détail). */
+export function StatRow({ items }: { items: { value: ReactNode; label: ReactNode; sub?: ReactNode }[] }) {
   return (
-    <div className="mb-8 grid overflow-hidden rounded-2xl bg-white ring-1 ring-sand-200 sm:grid-flow-col sm:auto-cols-fr">
+    <div className="mb-5 flex flex-wrap gap-4">
       {items.map((it, i) => (
-        <div key={i} className={cx("px-6 py-5", i > 0 && "border-t border-sand-200 sm:border-s sm:border-t-0")}>
-          <p className="text-[32px] font-semibold leading-tight text-sand-800 tabular-nums">{it.value}</p>
-          <p className="mt-1 text-sm text-sand-500">{it.label}</p>
+        <div key={i} className="flex-[1_1_200px] rounded-3xl border border-line bg-surface px-5 py-[18px]">
+          <p className="font-display text-[34px] font-bold leading-10 text-ink tabular-nums">{it.value}</p>
+          <p className="font-semibold text-ink">{it.label}</p>
+          {it.sub && <p className="text-sm text-ink-muted">{it.sub}</p>}
         </div>
       ))}
     </div>

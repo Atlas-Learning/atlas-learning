@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_every_i18n_key_is_exported_with_arabic():
-    text = (ROOT / "web" / "lib" / "i18n.ts").read_text(encoding="utf-8")
+    text = ex.i18n_text()
     keys = re.findall(r'^\s*"([a-z0-9_.]+)":\s*\{', text, re.M)
     parsed = ex.parse_i18n(text)
     assert set(parsed) == set(keys) and len(keys) > 800

@@ -2,6 +2,8 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { SoundControl } from "@/components/ds/SoundControl";
+import { Icon } from "@/components/ds/Icon";
+import { SubjectBadge } from "@/components/SubjectTabs";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useLang } from "@/components/LanguageProvider";
@@ -158,7 +160,7 @@ export function activeHref(items: NavItem[], pathname: string): string | null {
   return best;
 }
 
-export function AppShell({ children, narrow }: { children: React.ReactNode; narrow?: boolean }) {
+export function AppShell({ children, narrow, chrome }: { children: React.ReactNode; narrow?: boolean; chrome?: "none" }) {
   const router = useRouter();
   const [me, setMe] = useState<Me | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -184,20 +186,23 @@ export function AppShell({ children, narrow }: { children: React.ReactNode; narr
   if (error) return <CenterMessage>{error}</CenterMessage>;
   if (!me) return <FullLoading />;
 
-  const width = narrow ? "max-w-2xl" : "max-w-6xl";
+  const width = narrow ? "max-w-2xl" : "max-w-[1000px]";
+  // `chrome="none"` : l'univers élève a sa propre barre (pastel de la matière, carte, son) ;
+  // la coque ne fournit alors que la session et le compte.
+  if (chrome === "none") return <MeCtx.Provider value={me}>{children}</MeCtx.Provider>;
   return (
     <MeCtx.Provider value={me}>
       {shellKind(me) === "side" ? (
-        <div className="min-h-screen bg-sand-50 md:flex">
+        <div className="min-h-screen bg-ground md:flex">
           <Sidebar me={me} />
-          <main className={cx("mx-auto w-full px-4 py-8 sm:px-8", width)}>
+          <main className={cx("w-full min-w-0 px-4 pb-12 pt-5 sm:px-10 sm:pt-7", narrow ? "mx-auto max-w-2xl" : "max-w-[1160px]")}>
             <SuperScope me={me}><DeptBack me={me} />{children}</SuperScope>
           </main>
         </div>
       ) : (
-        <div className="min-h-screen bg-sand-50">
+        <div className="min-h-screen bg-ground">
           <TopBar me={me} />
-          <main className={cx("mx-auto px-4 py-8 sm:px-6", width)}>{children}</main>
+          <main className={cx("mx-auto px-4 pb-12 pt-4 sm:px-8", width)}>{children}</main>
         </div>
       )}
     </MeCtx.Provider>
@@ -220,18 +225,30 @@ export function useSignOut() {
   };
 }
 
-function NavLink({ item, active, block }: { item: NavItem; active: boolean; block?: boolean }) {
+/** Icône de chaque entrée de navigation (design system, coque latérale). */
+const NAV_ICON: Partial<Record<DictKey, string>> = {
+  "nav.week": "calendar", "nav.class": "class", "hw.title": "pencil", "nav.exercises": "copy", "super.open.class": "class",
+  "nav.school": "home", "nav.classes": "class", "nav.report": "download", "nav.department": "calendar", "nav.group": "school",
+  "nav.setup": "settings", "nav.signin": "lock", "nav.rosters": "copy", "nav.people": "student", "nav.notifications": "message",
+  "nav.data": "eye", "nav.review": "filter", "nav.banks": "skill", "nav.questions": "help", "nav.lessons": "report",
+  "nav.curricula": "map", "nav.tenants": "school", "nav.linguist": "language", "nav.console": "search", "nav.super": "project",
+  "nav.imports": "download", "nav.ai": "settings",
+};
+
+function NavLink({ item, active, block, onClick }: { item: NavItem; active: boolean; block?: boolean; onClick?: () => void }) {
   const { t } = useLang();
   if (block) {
     return (
       <Link
         href={item.href}
+        onClick={onClick}
         aria-current={active ? "page" : undefined}
         className={cx(
-          "block rounded-xl px-3 py-2.5 text-[15px] font-semibold transition-colors",
-          active ? "bg-brand-50 text-brand-600" : "text-sand-800 hover:bg-sand-50",
+          "flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-[15px] transition-colors",
+          active ? "bg-action-tint font-semibold text-action" : "font-medium text-ink hover:bg-ground",
         )}
       >
+        <Icon name={NAV_ICON[item.key] ?? "skill"} size={20} />
         {t(item.key)}
       </Link>
     );
@@ -241,8 +258,9 @@ function NavLink({ item, active, block }: { item: NavItem; active: boolean; bloc
       href={item.href}
       aria-current={active ? "page" : undefined}
       className={cx(
-        "-mb-px flex h-16 items-center whitespace-nowrap border-b-2 px-2 text-[15px] font-semibold transition-colors",
-        active ? "border-brand-600 text-brand-600" : "border-transparent text-sand-500 hover:text-sand-800",
+        "flex min-h-[48px] shrink-0 items-center whitespace-nowrap px-3 text-[15px] transition-colors sm:min-h-[64px]",
+        "max-sm:px-3.5 max-sm:font-display",
+        active ? "font-semibold text-action shadow-[inset_0_-3px_0_var(--action)]" : "font-medium text-ink-muted hover:text-ink",
       )}
     >
       {t(item.key)}
@@ -255,16 +273,18 @@ function Brand({ compact }: { compact?: boolean }) {
   return (
     <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label={t("app.name")}>
       <Logo />
-      {/* Sur téléphone, le logo seul : la barre garde la place du sélecteur et du compte. */}
-      <span className={cx("text-[17px] font-semibold text-sand-800", compact && "hidden sm:inline")}>{t("app.name")}</span>
+      {/* Sur téléphone, le symbole seul : la barre garde la place du sélecteur et du compte. */}
+      <span className={cx("font-display text-[17px] font-semibold text-ink", compact && "hidden sm:inline")}>{t("app.name")}</span>
     </Link>
   );
 }
 
-function LangSwitch({ className }: { className?: string }) {
-  const { toggle, lang } = useLang();
+function LangSwitch({ className, icon }: { className?: string; icon?: boolean }) {
+  const { t, toggle, lang } = useLang();
   return (
-    <button onClick={toggle} className={cx("text-[15px] text-sand-800 hover:text-brand-600", className)} aria-label="Switch language">
+    <button type="button" onClick={toggle} lang={lang === "en" ? "ar" : "en"} aria-label={t("shell.lang.switch")}
+      className={cx("min-h-[44px] text-[15px] text-ink hover:text-action", className)}>
+      {icon && <Icon name="language" size={20} />}
       {lang === "en" ? "العربية" : "English"}
     </button>
   );
@@ -277,24 +297,24 @@ function TopBar({ me }: { me: Me }) {
   const active = activeHref(items, pathname);
   const isStudent = me.roles.includes("student") && !me.roles.includes("teacher") && !me.roles.includes("parent");
   return (
-    <header className="sticky top-0 z-20 border-b border-sand-200 bg-white">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:gap-6 sm:px-6">
+    <header className="sticky top-0 z-20 border-b border-line bg-surface">
+      <div className="mx-auto flex min-h-[56px] max-w-[1120px] items-center gap-x-3 px-4 sm:min-h-[64px] sm:gap-x-5 sm:px-8">
         <Brand compact />
         {me.roles.includes("teacher") && me.classrooms.length > 0 && <ClassSwitcher me={me} />}
         {me.roles.includes("parent") && me.child_student_ids.length > 0 && <ChildSwitcher me={me} />}
-        <nav className="hidden items-stretch gap-5 sm:flex">
+        <nav aria-label={t("shell.nav")} className="hidden grow gap-1 sm:flex">
           {items.map((it) => <NavLink key={it.href} item={it} active={it.href === active} />)}
         </nav>
-        <div className="ms-auto flex items-center gap-3 sm:gap-4">
-          {/* Design system : le son n'existe que côté élève, avec sa commande muet toujours visible. */}
+        <div className="ms-auto flex items-center gap-2 sm:gap-3">
+          {/* Le son n'existe que côté élève, avec sa commande muet toujours visible. */}
           {isStudent && <SoundControl />}
-          <LangSwitch />
-          {/* H33 (retours test 2026-12) : un seul menu compte pour tout le monde (élève et parent compris) */}
+          <LangSwitch className="hidden px-3 sm:block" />
+          {/* un seul menu compte pour tout le monde (élève et parent compris) */}
           <AccountMenu me={me} confirmSignOut={isStudent && pathname.startsWith("/student")} />
         </div>
       </div>
       {items.length > 0 && (
-        <nav className="flex gap-5 overflow-x-auto border-t border-sand-200 px-4 sm:hidden">
+        <nav aria-label={t("shell.nav")} className="flex overflow-x-auto px-1.5 [scrollbar-width:none] sm:hidden">
           {items.map((it) => <NavLink key={it.href} item={it} active={it.href === active} />)}
         </nav>
       )}
@@ -302,8 +322,11 @@ function TopBar({ me }: { me: Me }) {
   );
 }
 
+const MENU_PANEL = "absolute z-30 flex flex-col gap-0.5 rounded-[18px] border border-line bg-surface p-2 shadow-[0_12px_32px_rgba(14,29,56,0.14)]";
+const MENU_ITEM = "flex min-h-[48px] w-full items-center gap-3 rounded-xl px-3 py-1.5 text-start text-[15px] text-ink hover:bg-ground";
+
 function AccountMenu({ me, confirmSignOut = false }: { me: Me; confirmSignOut?: boolean }) {
-  const { t } = useLang();
+  const { t, toggle, lang } = useLang();
   const confirm = useConfirm();
   const demo = useDemo();
   const rawSignOut = useSignOut();
@@ -317,27 +340,35 @@ function AccountMenu({ me, confirmSignOut = false }: { me: Me; confirmSignOut?: 
   return (
     <div className="relative" ref={ref}>
       <button
+        type="button"
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={t("shell.account")}
-        className="grid h-11 w-11 place-items-center rounded-full bg-white text-sand-800 ring-1 ring-sand-200 hover:bg-sand-50"
+        className="grid h-11 w-11 place-items-center rounded-full border border-line bg-surface text-ink hover:bg-ground"
       >
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-          <circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" strokeLinecap="round" />
-        </svg>
+        <Icon name="user" size={18} />
       </button>
       {open && (
-        <div role="menu" className="absolute end-0 top-12 z-30 w-64 rounded-2xl bg-white p-2 ring-1 ring-sand-200 shadow-lift">
-          {me.display_name && <p className="truncate px-3 pt-2 text-[15px] font-semibold text-sand-800">{me.display_name}</p>}
-          {me.email && <p className="truncate px-3 py-2 text-sm text-sand-500">{me.email}</p>}
+        <div role="menu" aria-label={t("shell.account")} className={cx(MENU_PANEL, "end-0 top-12 w-64")}>
+          {me.display_name && <p className="truncate px-3 pt-2 text-[15px] font-semibold text-ink">{me.display_name}</p>}
+          {me.email && <p className="px-3 py-2 text-[13px] text-ink-muted [overflow-wrap:anywhere]">{me.email}</p>}
+          <div className="mx-1 my-1.5 h-px bg-line" />
+          <button type="button" role="menuitem" onClick={toggle} className={MENU_ITEM}>
+            <Icon name="language" size={20} />
+            <span className="flex-1">
+              <span className="font-medium" lang={lang === "en" ? "ar" : "en"}>{lang === "en" ? "العربية" : "English"}</span><br />
+              <span className="text-[13px] text-ink-muted">{t("shell.lang.switch")}</span>
+            </span>
+          </button>
           {demo && (
-            <button role="menuitem" onClick={signOut} className="block w-full rounded-xl px-3 py-2.5 text-start text-[15px] text-sand-800 hover:bg-sand-50">
-              {t("persona.switch")}
+            <button type="button" role="menuitem" onClick={signOut} className={MENU_ITEM}>
+              <Icon name="refresh" size={20} /><span className="flex-1 font-medium">{t("persona.switch")}</span>
             </button>
           )}
-          <button role="menuitem" onClick={signOut} className="block w-full rounded-xl px-3 py-2.5 text-start text-[15px] text-sand-800 hover:bg-sand-50">
-            {t("nav.signout")}
+          <div className="mx-1 my-1.5 h-px bg-line" />
+          <button type="button" role="menuitem" onClick={signOut} className={MENU_ITEM}>
+            <Icon name="logout" size={20} /><span className="flex-1 font-medium">{t("nav.signout")}</span>
           </button>
         </div>
       )}
@@ -345,14 +376,40 @@ function AccountMenu({ me, confirmSignOut = false }: { me: Me; confirmSignOut?: 
   );
 }
 
-const SELECT_CLASS =
-  "min-h-[44px] appearance-none rounded-xl bg-white py-2 pe-10 ps-4 text-[15px] font-semibold text-sand-800 ring-1 ring-sand-200 hover:bg-sand-50";
-
-function Chevron() {
+/** Sélecteur en pastille (classe, enfant) : le choix courant, un menu avec une ligne par choix. */
+function PillMenu({ label, text, items, current, onPick }: {
+  label: string; text: string; current: string | null; onPick: (id: string) => void;
+  items: { id: string; title: string; sub?: string; subject?: string }[];
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useDismiss(ref, open, useCallback(() => setOpen(false), []));
   return (
-    <svg className="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 text-sand-800" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-      <path d="M6 9l6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
+    <div className="relative min-w-0" ref={ref}>
+      <button type="button" aria-haspopup="menu" aria-expanded={open} aria-label={label} onClick={() => setOpen((o) => !o)}
+        className="flex min-h-[44px] max-w-[46vw] items-center gap-2 rounded-full border border-line bg-surface px-3.5 text-[15px] font-medium text-ink hover:bg-ground max-sm:font-display max-sm:font-semibold">
+        <span className="truncate">{text}</span>
+        <Icon name="chevron-down" size={14} />
+      </button>
+      {open && (
+        <div role="menu" aria-label={label} className={cx(MENU_PANEL, "start-0 top-12 max-h-[70vh] w-72 overflow-y-auto")}>
+          {items.map((it) => {
+            const on = it.id === current;
+            return (
+              <button key={it.id} type="button" role="menuitem" aria-current={on ? "true" : undefined}
+                onClick={() => { setOpen(false); onPick(it.id); }} className={cx(MENU_ITEM, on && "bg-action-tint hover:bg-action-tint")}>
+                {it.subject && <SubjectBadge code={it.subject} />}
+                <span className="min-w-0 flex-1">
+                  <span className={cx("block truncate", on ? "font-semibold" : "font-medium")}>{it.title}</span>
+                  {it.sub && <span className="block text-[13px] text-ink-muted">{it.sub}</span>}
+                </span>
+                {on && <Icon name="check" size={18} className="text-action" />}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -370,20 +427,16 @@ function ClassSwitcher({ me }: { me: Me }) {
     const sub = m ? m[1] ?? "" : null;
     router.push(`/teacher/${id}${sub === "" || (sub && sub.startsWith("/s/")) ? "" : "/week"}`);
   }
+  const cur = me.classrooms.find((c) => c.id === current);
+  // par niveau (maternelle d'abord), puis par nom : « 2A » avant « 10B »
+  const sorted = [...me.classrooms].sort((a, b) => ((a.grade ?? 99) - (b.grade ?? 99)) || a.name.localeCompare(b.name, undefined, { numeric: true }));
   return (
-    <div className="relative">
-      <select aria-label={t("shell.class.pick")} value={current && me.classrooms.some((c) => c.id === current) ? current : ""}
-        onChange={(e) => go(e.target.value)} className={SELECT_CLASS}>
-        {/* classe hors de la liste (URL d'une autre classe) : aucune classe ne paraît choisie à tort */}
-        {!(current && me.classrooms.some((c) => c.id === current)) && <option value="" disabled>{t("shell.class.pick")}</option>}
-        {/* par niveau (maternelle d'abord), puis par nom : « 2A » avant « 10B » */}
-        {[...me.classrooms].sort((a, b) => ((a.grade ?? 99) - (b.grade ?? 99)) || a.name.localeCompare(b.name, undefined, { numeric: true }))
-          .map((c) => (
-            <option key={c.id} value={c.id}>{fill(t("shell.class"), { name: c.name })}</option>
-          ))}
-      </select>
-      <Chevron />
-    </div>
+    <PillMenu label={t("shell.class.pick")} current={cur?.id ?? null} onPick={go}
+      text={cur ? fill(t("shell.class"), { name: cur.name }) : t("shell.class.pick")}
+      items={sorted.map((c) => ({
+        id: c.id, title: fill(t("shell.class"), { name: c.name }), subject: c.subject,
+        sub: c.grade != null ? `${t("usage.grade")} ${c.grade}` : undefined,
+      }))} />
   );
 }
 
@@ -400,12 +453,9 @@ function ChildSwitcher({ me }: { me: Me }) {
   const current = m?.[1] ?? me.child_student_ids[0];
   if (kids.length === 0) return null;
   return (
-    <div className="relative">
-      <select aria-label={t("shell.child.pick")} value={current} onChange={(e) => router.push(`/parent/${e.target.value}`)} className={SELECT_CLASS}>
-        {kids.map((k) => <option key={k.student_id} value={k.student_id}>{k.label}</option>)}
-      </select>
-      <Chevron />
-    </div>
+    <PillMenu label={t("shell.child.pick")} current={current} onPick={(id) => router.push(`/parent/${id}`)}
+      text={kids.find((k) => k.student_id === current)?.label ?? t("shell.child.pick")}
+      items={kids.map((k) => ({ id: k.student_id, title: k.label }))} />
   );
 }
 
@@ -414,71 +464,64 @@ function Sidebar({ me }: { me: Me }) {
   const pathname = usePathname();
   const demo = useDemo();
   const signOut = useSignOut();
+  const [drawer, setDrawer] = useState(false);
+  useEffect(() => { setDrawer(false); }, [pathname]);
   const schoolName = (id: string) => me.schools.find((x) => x.id === id)?.name;
   const sections = sideNav(me, schoolName, pathname);
-  const all = sections.flatMap((x) => x.items);
+  const all = sections.flatMap((s) => s.items);
   const active = activeHref(all, pathname);
+  const current = all.find((it) => it.href === active);
   const label = (l?: string) => (l === "__atlas__" ? t("nav.section.atlas") : l === "__super__" ? t("nav.section.super") : l);
+  const FOOT = "flex min-h-[44px] w-full items-center gap-3 rounded-xl px-3 text-start text-[15px] font-medium text-ink hover:bg-ground";
+  const panel = (
+    <>
+      <div className="px-3 pb-2 pt-1"><Brand /></div>
+      <nav aria-label={t("shell.nav")} className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto">
+        {sections.map((sec, i) => (
+          <div key={i} className="flex flex-col gap-0.5">
+            {label(sec.label) && <p className="mx-3 mb-1 mt-3.5 text-xs font-semibold uppercase tracking-[0.04em] text-ink-muted">{label(sec.label)}</p>}
+            {sec.items.map((it) => <NavLink key={it.href} item={it} active={it.href === active} block />)}
+          </div>
+        ))}
+      </nav>
+      <div className="mt-4 flex flex-col gap-0.5 border-t border-line pt-4">
+        {me.email && <p className="px-3 py-2 text-[13px] text-ink-muted [overflow-wrap:anywhere]">{me.email}</p>}
+        <LangSwitch icon className={cx(FOOT, "font-normal")} />
+        {demo && (
+          <button type="button" onClick={signOut} className={FOOT}><Icon name="refresh" size={20} />{t("persona.switch")}</button>
+        )}
+        <button type="button" onClick={signOut} className={FOOT}><Icon name="logout" size={20} />{t("nav.signout")}</button>
+      </div>
+    </>
+  );
   return (
     <>
-      {/* Mobile : barre compacte avec les entrées en ligne. */}
-      <header className="sticky top-0 z-20 border-b border-sand-200 bg-white md:hidden">
-        <div className="flex h-16 items-center gap-3 px-4">
-          <Brand compact />
-          <div className="ms-auto flex items-center gap-4">
-            <LangSwitch />
-            <AccountMenu me={me} />
-          </div>
-        </div>
-        <nav className="flex gap-1 overflow-x-auto border-t border-sand-200 px-2 py-2">
-          {all.map((it) => (
-            <Link key={it.href} href={it.href} aria-current={it.href === active ? "page" : undefined}
-              className={cx("whitespace-nowrap rounded-xl px-3 py-2 text-sm font-semibold",
-                it.href === active ? "bg-brand-50 text-brand-600" : "text-sand-800")}>
-              {t(it.key)}
-            </Link>
-          ))}
-        </nav>
+      {/* Téléphone : barre avec le titre de la page courante, le menu s'ouvre en tiroir. */}
+      <header className="sticky top-0 z-20 flex min-h-[56px] items-center justify-between gap-2 border-b border-line bg-surface px-4 md:hidden">
+        <span className="flex min-w-0 items-center gap-2.5 font-display font-semibold text-ink">
+          <Logo /><span className="truncate">{current ? t(current.key) : t("app.name")}</span>
+        </span>
+        <button type="button" aria-label={t(drawer ? "shell.menu.close" : "shell.menu.open")} aria-expanded={drawer} onClick={() => setDrawer((d) => !d)}
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-line bg-surface text-ink">
+          <Icon name={drawer ? "close" : "more"} size={20} />
+        </button>
       </header>
-      {/* Bureau : barre latérale fixe. */}
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-e border-sand-200 bg-white px-4 py-6 md:flex">
-        <div className="px-2"><Brand /></div>
-        <nav className="mt-6 min-h-0 flex-1 space-y-5 overflow-y-auto pe-1">
-          {sections.map((sec, i) => (
-            <div key={i}>
-              {label(sec.label) && <p className="mb-2 px-3 text-sm text-sand-500">{label(sec.label)}</p>}
-              <div className="space-y-1">
-                {sec.items.map((it) => <NavLink key={it.href} item={it} active={it.href === active} block />)}
-              </div>
-            </div>
-          ))}
-        </nav>
-        <div className="space-y-1 border-t border-sand-200 pt-4">
-          {me.email && <p className="truncate px-3 pb-1 text-xs text-sand-500">{me.email}</p>}
-          <LangSwitch className="block w-full rounded-xl px-3 py-2.5 text-start hover:bg-sand-50" />
-          {demo && (
-            <button onClick={signOut} className="block w-full rounded-xl px-3 py-2.5 text-start text-[15px] text-sand-800 hover:bg-sand-50">
-              {t("persona.switch")}
-            </button>
-          )}
-          <button onClick={signOut} className="block w-full rounded-xl px-3 py-2.5 text-start text-[15px] text-sand-500 hover:bg-sand-50">
-            {t("nav.signout")}
-          </button>
+      {drawer && (
+        <div className="fixed inset-0 z-40 md:hidden">
+          <div className="absolute inset-0 bg-night/45" onClick={() => setDrawer(false)} />
+          <div className="absolute inset-y-0 start-0 flex w-[300px] max-w-[85vw] flex-col bg-surface px-3 py-4">{panel}</div>
         </div>
-      </aside>
+      )}
+      {/* Bureau : barre latérale fixe. */}
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-e border-line bg-surface px-3 py-4 md:flex">{panel}</aside>
     </>
   );
 }
 
-export function Logo() {
-  return (
-    <span className="grid h-8 w-8 place-items-center rounded-lg bg-brand-600 text-white">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-        <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" strokeLinejoin="round" />
-        <path d="M12 8v8M8 10v4M16 10v4" strokeLinecap="round" />
-      </svg>
-    </span>
-  );
+export function Logo({ size = 30 }: { size?: number }) {
+  // Symbole de la marque (charte, « Logo ») : il vient du code et ne se redessine pas.
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src="/kit/V02/F2/favicon.svg" alt="" width={size} height={size} className="shrink-0" />;
 }
 
 function FullLoading() {
@@ -541,11 +584,12 @@ function SuperScope({ me, children }: { me: Me; children: React.ReactNode }) {
   return (
     <SuperCtx.Provider value={classroomId ? ctx : null}>
       {classroomId && ctx && (
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-brand-50 px-5 py-3 ring-1 ring-brand-100" role="status">
-          <p className="text-[15px] text-sand-800">
+        <div className="mb-5 flex min-h-[44px] flex-wrap items-center gap-x-4 gap-y-1 rounded-2xl border border-brand-100 bg-action-tint px-4 py-2 text-sm" role="status">
+          <Icon name="eye" size={18} className="text-action" />
+          <p className="text-ink">
             {fill(t("super.banner"), { where, subject: lang === "ar" ? ctx.subject.name_ar : ctx.subject.name_en })}
           </p>
-          <Link href={`/super?school=${ctx.school.id}`} className="text-[15px] font-semibold text-brand-600 hover:underline">{t("super.banner.change")}</Link>
+          <Link href={`/super?school=${ctx.school.id}`} className="font-semibold text-action hover:underline">{t("super.banner.change")}</Link>
         </div>
       )}
       {children}

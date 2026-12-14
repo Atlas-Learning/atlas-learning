@@ -1,9 +1,11 @@
 // Dictionnaire bilingue EN / AR. Conçu dès le départ pour les deux scripts (Brief §6).
 // Les chiffres restent occidentaux (0-9), usuels en maths GCC.
 
+import { SCREENS } from "./i18n-screens";
+
 export type Lang = "en" | "ar";
 
-export const DICT = {
+const BASE = {
   // — Global / nav —
   "app.name": { en: "Atlas Learning", ar: "أطلس للتعلّم" },
   "app.tagline": {
@@ -2131,6 +2133,14 @@ export const DICT = {
   "curricula.alignment.BROADER": { en: "Broader — one skill within it", ar: "أوسع — مهارة ضمنه" },
   "curricula.alignment.PREREQ": { en: "Prerequisite — needed before it", ar: "متطلَّب سابق — لازم قبله" },
   "curricula.alignment.ENRICH": { en: "Enrichment — beyond it", ar: "إغناء — يتجاوزه" },
+  // Design system : socle (coque, états génériques)
+  "error.retry": { en: "Try again", ar: "حاول مرة أخرى" },
+  "shell.menu.open": { en: "Open the menu", ar: "افتح القائمة" },
+  "shell.menu.close": { en: "Close the menu", ar: "أغلق القائمة" },
+  "shell.lang.switch": { en: "Switch language", ar: "تغيير اللغة" },
+  "shell.nav": { en: "Main", ar: "الرئيسية" },
+  "subject.more": { en: "More subjects", ar: "مواد أخرى" },
+  "usage.grade.subject": { en: "Grade {g} · {s}", ar: "الصف {g} · {s}" },
   // Design system : son de l'univers élève (commande muet toujours visible)
   "sound.mute": { en: "Turn sound off", ar: "أوقف الصوت" },
   "sound.unmute": { en: "Turn sound on", ar: "شغّل الصوت" },
@@ -2194,6 +2204,9 @@ export const DICT = {
     ar: "الإطار المختار لمؤسستكم ما يزال مسودة لدى أطلس: ترى المدارس عرض أطلس المحايد حتى يُنشر.",
   },
 } as const;
+
+// Textes des écrans redessinés (maquettes v3) : un fichier par espace dans `lib/i18n-screens/`.
+export const DICT = { ...BASE, ...SCREENS } as const;
 
 export type DictKey = keyof typeof DICT;
 

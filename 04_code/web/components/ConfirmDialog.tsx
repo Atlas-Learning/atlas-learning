@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { useLang } from "@/components/LanguageProvider";
-import { Button, cx } from "@/components/ui";
+import { Button } from "@/components/ui";
 
 /** Confirmation dans la page (retours test 2, 2026-12-13) : remplace `window.confirm`, qui gèle
  * la page, ne suit ni la langue ni le sens de lecture, et que certains navigateurs bloquent.
@@ -31,15 +31,16 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
     <Ctx.Provider value={confirm}>
       {children}
       {pending && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-sand-900/40 p-4" onClick={() => done(false)}>
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-night/45 p-4 sm:items-center" onClick={() => done(false)}>
+          {/* Dialogue du design system : titre en Rubik, annulation à côté, action pleine ; l'action
+              irréversible prend la couleur danger (jamais une lacune). */}
           <div role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-body"
-            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
-            <h2 id="confirm-title" className="text-lg font-semibold text-sand-800">{pending.title ?? t("confirm.title")}</h2>
-            <p id="confirm-body" className="mt-2 text-[15px] leading-relaxed text-sand-600">{pending.body}</p>
-            <div className="mt-6 flex flex-wrap justify-end gap-3">
+            className="at-rise flex w-full max-w-[460px] flex-col gap-2.5 rounded-3xl bg-surface p-6 shadow-[0_12px_32px_rgba(14,29,56,0.18)]" onClick={(e) => e.stopPropagation()}>
+            <h2 id="confirm-title" className="font-display text-[22px] font-bold leading-7 text-ink">{pending.title ?? t("confirm.title")}</h2>
+            <p id="confirm-body" className="text-sand-700">{pending.body}</p>
+            <div className="flex flex-wrap justify-end gap-3 pt-2.5">
               <Button variant="secondary" onClick={() => done(false)}>{pending.cancelLabel ?? t("common.cancel")}</Button>
-              <Button ref={okRef} onClick={() => done(true)}
-                className={cx(pending.danger && "bg-sand-800 hover:bg-sand-900")}>{pending.confirmLabel ?? t("confirm.ok")}</Button>
+              <Button ref={okRef} variant={pending.danger ? "danger" : "primary"} onClick={() => done(true)}>{pending.confirmLabel ?? t("confirm.ok")}</Button>
             </div>
           </div>
         </div>

@@ -12,8 +12,13 @@ export const SANS = "'IBM Plex Sans', 'IBM Plex Sans Arabic', system-ui, sans-se
 export const DISPLAY = "'Rubik', 'IBM Plex Sans Arabic', 'IBM Plex Sans', system-ui, sans-serif";
 
 export const CONTACT = "contact@atlaslearning.ae";
-// [À CLARIFIER] L3 : « Book a school demo » mènera à la page de réservation ; d'ici là, un e-mail.
 export const DEMO_MAILTO = `mailto:${CONTACT}?subject=Atlas%20Learning%20%E2%80%94%20School%20demo`;
+/** Page « Book a school demo » (L3). */
+export const DEMO_URL = "/demo";
+// Lien de l'événement Calendly (20 minutes), fixé au build : NEXT_PUBLIC_CALENDLY_URL dans Netlify.
+// Seule une adresse https://calendly.com/… est acceptée ; sans elle, la page propose l'e-mail.
+const CAL = (process.env.NEXT_PUBLIC_CALENDLY_URL || "").trim();
+export const CALENDLY_URL = /^https:\/\/calendly\.com\/[\w./-]+(\?[\w=&%.-]*)?$/.test(CAL) ? CAL : "";
 
 // L'app. Fixée au build : NEXT_PUBLIC_APP_URL dans Netlify pour une autre cible (préproduction…).
 // `lang` est relu par l'app pour garder la langue choisie ici.

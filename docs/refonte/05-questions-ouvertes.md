@@ -94,7 +94,7 @@ vraies réponses.
 | # | Question | Bloque | Proposition par défaut |
 | --- | --- | --- | --- |
 | Q52 | ~~Prix du pilote sur le site~~ **Tranché le 2026-12-14** : aucun prix affiché tant qu'il n'est pas fixé | — | — |
-| Q53 | ~~Réservation de démo~~ **Tranché le 2026-12-14** : formulaire qui arrive dans les demandes de l'équipe Atlas ; outil de rendez-vous plus tard | — | — |
+| Q53 | ~~Réservation de démo~~ **Tranché le 2026-12-14** : le Calendly d'Atlas, dans la page `/demo` (remplace le formulaire d'abord retenu) | — | — |
 | Q54 | ~~Essai sans compte~~ **Tranché le 2026-12-14** : visite en images au lancement ; séance de démonstration publique ensuite | — | — |
 | Q55 | ~~Pilote offert à trois enseignants~~ **Tranché le 2026-12-14** : phrase retirée tant que ce n'est pas décidé | — | — |
 
@@ -106,7 +106,7 @@ Le texte est repris tel quel. Ces points sont à trancher avec l'avocat : corrig
 | --- | --- | --- | --- |
 | Q56 | Élèves d'un enseignant individuel : qui est responsable de leurs données, et combien de temps durent leurs comptes | K4 | **Tranché le 2026-12-14** : l'établissement scolaire de l'enseignant reste responsable du traitement, l'enseignant agit pour son compte, Atlas est sous-traitant (modèle des notices de Canva Education, non relues ici : l'hôte n'est pas joignable depuis la session). Ajouté à la notice (§1, §2, §7, §9), aux CGU (§2) et à l'attestation de l'inscription, dans les trois langues. Carte valable jusqu'au 15 août. Reste Q63 |
 | Q57 | « Double authentification pour les personnels » (§8) : l'application la délègue au fournisseur d'identité et ne la garantit pas (lien magique, comptes individuels) | Lancement | Reformuler le texte |
-| Q58 | Sous-traitants (§5) : Microsoft n'y figure pas alors que « Continuer avec Microsoft » est proposé ; Calendly y figure alors que la réservation de démo a été décidée par formulaire (Q53) | Lancement, L3 | Ajouter Microsoft ; trancher Calendly ou formulaire |
+| Q58 | Sous-traitants (§5) : Microsoft n'y figure pas alors que « Continuer avec Microsoft » est proposé ; Calendly y figure, à juste titre depuis L3 | Lancement, L3 | Ajouter Microsoft |
 | Q59 | Durées (§7) non appliquées par le code : suppression d'un compte individuel après 24 mois d'inactivité avec e-mail d'avertissement ; journal d'audit à 12 mois ; élève qui quitte l'établissement, fin de l'année suivante | K8, exploitation | Tâches planifiées à écrire |
 | Q60 | AI Pass réservé aux acheteurs résidant hors de l'Union européenne (CGV §2) : le pays choisi à l'installation de la classe sert-il de preuve de résidence ? « Autre pays » ne dit rien | K7 | Demander le pays de résidence à l'achat |
 | Q61 | « Atlas est immatriculé auprès de la FTA et facture la TVA de 5 % » (CGV §4) : à n'afficher qu'une fois l'immatriculation faite | K7 | Vérifier avec l'expert-comptable |

@@ -92,3 +92,6 @@ img { max-width: 100%; display: block; }
 .faq-a[hidden] { display: none; }
 .faq-a { padding: 0 4px 18px; max-width: 760px; color: #34322e; display: grid; gap: 10px; }
 @media (max-width: 559px) { .side-art-inline { display: none; } }
+.only-narrow { display: none; }
+.nav-bar > a { white-space: nowrap; }
+@media (max-width: 559px) { .only-wide { display: none; } .only-narrow { display: inline; } }

@@ -442,3 +442,9 @@ Détail et suites : `19-retours-test-5.md`. Reste à faire par une personne :
 - [ ] En production, cliquer « Get a free class », « Sign in » et « I am a student » depuis le site, en anglais et en arabe : arrivée sur l'app dans la même langue (rejoué ici sur la démo locale seulement).
 - [ ] N'ouvrir la page qu'une fois l'inscription ouverte (`ATLAS_SIGNUP_OPEN=1`) : fermée, « Get a free class » mène à un écran « inscription fermée ».
 - [ ] Confirmer le prix affiché de l'AI Pass (AED 55, sans mention de taxe) avec l'expert-comptable avant publication.
+
+## Réserver une démo (phase L, L3, 2026-12-14)
+
+- [ ] Avec le vrai lien Calendly : ouvrir `/demo`, presser « See available times », réserver un créneau d'essai, vérifier « Booked. » dans la page et l'invitation reçue (testé ici avec un faux calendrier : Calendly n'est pas joignable depuis l'environnement de développement).
+- [ ] Vérifier le cadre Calendly sur téléphone (hauteur, défilement) et en arabe (Calendly choisit lui-même sa langue).
+- [ ] Vérifier que le bandeau de cookies de Calendly s'affiche bien dans le cadre.

@@ -398,9 +398,10 @@ Les maquettes datent d'avant les décisions du 14 décembre : elles annoncent «
 - Fait quand : les textes « open soon », « early access » ont disparu ; le lien « Sign in » et « I am a student » pointent vers l'app.
 - Livré : trois entrées vers l'inscription (`/signup?lang=`), « Sign in » vers `/login`, « I am a student » vers `/enter` (carte), qui gagne un lien « No card? Sign in with my school account » ; la langue choisie sur le site est gardée dans l'app ; la section enseignants annonce l'AI Pass (100 crédits, AED 55, 12 mois, vendu aux Émirats pour l'instant). La liste d'attente n'est pas construite.
 
-**L3 · Réserver une démo**
+**L3 · Réserver une démo** — **Livré** (2026-12-14)
 - Objectif : page `LandingDemo` : créneaux, nom, e-mail, école, rôle, confirmation.
-- `[À CLARIFIER]` Q53 : le site est statique, sans serveur. Créneaux par un outil de prise de rendez-vous externe, ou simple formulaire qui arrive dans les demandes de l'équipe Atlas.
+- Q53 tranché le 2026-12-14 : le Calendly d'Atlas.
+- Livré : page `/demo` (texte de la maquette, EN et AR), calendrier Calendly dans un cadre chargé à la demande, confirmation « Booked. » dans la page, repli sur l'e-mail tant que le lien n'est pas réglé ; tous les boutons « Book a school demo » y mènent. Nom, e-mail, école et rôle sont demandés par Calendly, pas par le site : aucune donnée de prospect ne passe par Atlas à cette étape. `[À CLARIFIER]` lien de l'événement à fournir (`NEXT_PUBLIC_CALENDLY_URL`).
 
 **L4 · Essayer un check-in sans compte**
 - Objectif : « Try a check-in » (deux minutes, sans compte), puis le plan qu'obtient un enseignant et un exemple de preuve.

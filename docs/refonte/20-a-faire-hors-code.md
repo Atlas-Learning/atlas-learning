@@ -80,3 +80,11 @@ Regroupées par ticket dans `07-tests-beta.md` : revue sécurité de la connexio
 - [ ] Netlify : poser `NEXT_PUBLIC_APP_URL` si l'app n'est pas sur `https://app.atlaslearning.ae`.
 - [ ] Ouvrir l'inscription (`ATLAS_SIGNUP_OPEN=1`) avant de fusionner la nouvelle page dans `main` : la fusion la publie.
 - [ ] Décider du prix du pilote et du délai de réponse aux écoles : ni l'un ni l'autre n'est affiché.
+
+### Calendly (démo d'école, L3)
+
+- [ ] Donner le lien de l'événement (`https://calendly.com/<compte>/<événement>`), puis le poser dans les variables du dépôt GitHub : `NEXT_PUBLIC_CALENDLY_URL` (Settings → Secrets and variables → Actions → Variables). Même endroit pour `NEXT_PUBLIC_APP_URL` (pas dans Netlify : le build se fait dans GitHub Actions).
+- [ ] Régler l'événement : 20 minutes, fuseau des Émirats, réservation au plus tard la veille, visioconférence.
+- [ ] Ajouter deux questions à l'événement : « School » et « Your role » (la page annonce qu'elles sont posées).
+- [ ] Autoriser l'affichage dans un cadre sur `atlaslearning.ae` si Calendly le demande, et relire son texte de confirmation.
+- [ ] Juridique : Calendly est déjà dans la liste des sous-traitants de la notice ; vérifier l'accord de traitement des données avec lui.

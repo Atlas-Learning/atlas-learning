@@ -40,7 +40,26 @@ Depuis `04_code/` : `make site-check` (check + build, ce que fait la CI) et `mak
 Le bouton « Sign in / تسجيل الدخول » de la barre mène à `https://app.atlaslearning.ae/login?lang=<en|ar>`.
 L'app lit `?lang=` (`web/components/LanguageProvider.tsx`) et s'ouvre dans la langue choisie sur le
 site (les deux domaines ne partagent pas leur stockage local). Autre cible (préproduction…) :
-variable `NEXT_PUBLIC_APP_URL` dans Netlify, lue au build.
+variable `NEXT_PUBLIC_APP_URL`, lue au build. Le build se fait dans GitHub Actions, pas chez Netlify :
+la variable se pose dans les variables du dépôt (Settings → Secrets and variables → Actions →
+Variables), que `.github/workflows/site.yml` passe au build.
+
+## Réserver une démo (`/demo`)
+
+Tous les boutons « Book a school demo » mènent à `src/app/demo/page.tsx`. Les créneaux sont ceux du
+Calendly d'Atlas, affichés dans un cadre :
+
+- le lien de l'événement vient de `NEXT_PUBLIC_CALENDLY_URL` (variable du dépôt, voir ci-dessus) ;
+  seule une adresse `https://calendly.com/…` est acceptée. Sans elle, la page propose d'écrire à
+  l'équipe ;
+- rien n'est chargé depuis Calendly avant que le visiteur presse « See available times », et la page
+  le lui dit. Aucun script tiers : un simple cadre. Le site ne reçoit ni ne garde ce qui y est saisi ;
+- à la réservation, Calendly prévient la page (message `calendly.event_scheduled`, origine vérifiée)
+  et elle affiche « Booked. » dans la langue du visiteur ;
+- le contenu du cadre (langue, questions posées, fuseau) se règle dans Calendly, pas ici.
+
+La langue choisie suit le visiteur d'une page à l'autre (`src/lib/i18n.tsx` : `?lang=`, puis le
+dernier choix gardé dans le navigateur).
 
 ## Barre de navigation
 

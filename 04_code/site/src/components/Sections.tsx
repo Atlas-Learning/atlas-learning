@@ -1,6 +1,6 @@
 "use client";
 
-import { C, CONTACT, DEMO_MAILTO, DISPLAY, APP_URL, appSignupUrl } from "@/lib/config";
+import { C, CONTACT, DEMO_URL, DISPLAY, APP_URL, appSignupUrl } from "@/lib/config";
 import { useLang } from "@/lib/i18n";
 import { Bullets, Dalil, Eyebrow, H2, Shot, Step } from "./ui";
 
@@ -32,7 +32,7 @@ export function Hero() {
               "يقيس أطلس ما أتقنه كل طالب، مهارةً بمهارة. يرى المعلّمون ما يدرّسونه بعد ذلك، وترى الإدارة ما قبل وما بعد.")}
           </p>
           <div className="cta-row" style={{ marginTop: 26 }}>
-            <a className="btn btn-primary btn-block-sm" href={DEMO_MAILTO}>{cta.demo}</a>
+            <a className="btn btn-primary btn-block-sm" href={DEMO_URL}>{cta.demo}</a>
             <a className="link" href={cta.signup} style={{ minHeight: 44, display: "inline-flex", alignItems: "center", gap: 8 }}>
               {t("I am a teacher: get a free class", "أنا معلّم: أحصل على صف مجاني")}
               <span aria-hidden="true">{ar ? "←" : "→"}</span>
@@ -66,7 +66,7 @@ export function Audiences() {
             t("A data and compliance page for your IT lead", "صفحة للبيانات والامتثال لمسؤول تقنية المعلومات"),
           ]} />
           <div className="cta-row" style={{ marginTop: 24 }}>
-            <a className="btn btn-light btn-block-sm" href={DEMO_MAILTO}>{cta.demo}</a>
+            <a className="btn btn-light btn-block-sm" href={DEMO_URL}>{cta.demo}</a>
             <span style={{ color: C.nightMuted, fontSize: 15 }}>{t("One grade, one subject, one term", "صف واحد، مادة واحدة، فصل دراسي واحد")}</span>
           </div>
         </div>
@@ -135,7 +135,7 @@ export function Leadership() {
             t("Every loop that was closed, with its proof", "كل حلقة أُغلقت، مع دليلها"),
             t("A report you can print for families and inspectors", "تقرير يمكن طباعته لأولياء الأمور والمفتشين"),
           ]} />
-          <a className="btn btn-primary btn-block-sm" style={{ marginTop: 24 }} href={DEMO_MAILTO}>{cta.demo}</a>
+          <a className="btn btn-primary btn-block-sm" style={{ marginTop: 24 }} href={DEMO_URL}>{cta.demo}</a>
         </div>
         <Shot src={`/product/school-overview-${ar ? "ar" : "en"}.webp`}
           alt={t("The school page for leadership, grade by grade", "صفحة المدرسة للإدارة، صفًّا بصف")} />
@@ -174,7 +174,7 @@ export function Pilot() {
             ))}
           </ol>
           <div className="cta-row" style={{ marginTop: 28 }}>
-            <a className="btn btn-primary btn-block-sm" href={DEMO_MAILTO}>{cta.demo}</a>
+            <a className="btn btn-primary btn-block-sm" href={DEMO_URL}>{cta.demo}</a>
             <span style={{ color: C.skyDeep, fontSize: 15 }}>{t("Pilots only for now.", "تجارب فقط في الوقت الحالي.")}</span>
           </div>
         </div>
@@ -300,7 +300,7 @@ export function FinalCta() {
       <div className="wrap" style={{ paddingBlock: "clamp(40px, 7vw, 72px)", textAlign: "center" }}>
         <H2 style={{ color: "#ffffff", marginBottom: 24 }}>{t("See Atlas on a class like yours", "شاهد أطلس على صف يشبه صفوفكم")}</H2>
         <div className="cta-row" style={{ justifyContent: "center" }}>
-          <a className="btn btn-light btn-block-sm" href={DEMO_MAILTO}>{cta.demo}</a>
+          <a className="btn btn-light btn-block-sm" href={DEMO_URL}>{cta.demo}</a>
           <a href={cta.signup} style={{ color: C.nightText, fontWeight: 600, minHeight: 44, display: "inline-flex", alignItems: "center" }}>
             {t("Teachers: get a free class", "للمعلّمين: احصلوا على صف مجاني")}
           </a>

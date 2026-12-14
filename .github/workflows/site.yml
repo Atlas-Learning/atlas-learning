@@ -45,6 +45,11 @@ jobs:
 
       - name: Build (typage + export statique)
         run: npm run build
+        env:
+          # Variables du dépôt (Settings → Secrets and variables → Actions → Variables), non secrètes.
+          # Vides : l'app par défaut, et la page de démo propose l'e-mail au lieu du calendrier.
+          NEXT_PUBLIC_APP_URL: ${{ vars.NEXT_PUBLIC_APP_URL }}
+          NEXT_PUBLIC_CALENDLY_URL: ${{ vars.NEXT_PUBLIC_CALENDLY_URL }}
 
       - name: Publier sur Netlify (main uniquement)
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

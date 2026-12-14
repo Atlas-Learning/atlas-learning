@@ -5,7 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
-import { Button, ErrorPanel, Loading, PageHeader, StatusPill, cx } from "@/components/ui";
+import { Button, EmptyState, ErrorPanel, Loading, PageHeader, StatusPill, buttonClass, cx } from "@/components/ui";
+import { Icon } from "@/components/ds/Icon";
+import { Field, INPUT, Inline, Panel, Row, Rows } from "@/components/atlas/kit";
 import { api, ApiError, type CurriculumImportRow, type ImportCaps, type SuperSubject } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 import { fill } from "@/lib/i18n";
@@ -44,50 +46,51 @@ function ImportsView() {
   const name = (s: { name_en: string; name_ar: string }) => (lang === "ar" ? s.name_ar : s.name_en);
 
   return (
-    <div>
+    <div className="flex flex-col gap-5">
       <PageHeader eyebrow={t("imp.eyebrow")} title={t("imp.title")} subtitle={t("imp.subtitle")} />
 
-      <label className="mb-6 block max-w-xs text-sm text-sand-500">
-        {t("imp.subject")}
-        <select value={subject} onChange={(e) => setSubject(e.target.value)}
-          className="mt-1 min-h-[44px] w-full rounded-xl border border-sand-300 bg-white px-3 text-[15px] text-sand-800">
+      <Field label={t("imp.subject")} className="-mt-5 max-w-xs">
+        <select value={subject} onChange={(e) => setSubject(e.target.value)} className={INPUT}>
           {subjects.map((s) => <option key={s.code} value={s.code}>{name(s)}</option>)}
         </select>
-      </label>
+      </Field>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-5 lg:grid-cols-2">
         <UploadCard mode="file" subject={subject} accept={caps.file_types.join(",")}
           title={t("imp.file.title")} help={t("imp.file.help")} />
         <UploadCard mode="ai" subject={subject} accept={caps.document_types.join(",")}
           title={t("imp.doc.title")} help={t("imp.doc.help")} disabledNote={caps.ai_available ? null : t("imp.doc.off")} />
       </div>
 
-      <h2 className="mb-3 mt-10 text-lg font-semibold text-sand-800">{t("imp.history")}</h2>
       {rows.length === 0 ? (
-        <p className="text-[15px] text-sand-500">{t("imp.none")}</p>
+        <EmptyState art="noResults" title={t("imp.history")} body={t("imp.none")} />
       ) : (
-        <ul className="rounded-2xl bg-white px-6 ring-1 ring-sand-200">
-          {rows.map((r) => (
-            <li key={r.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-sand-200 py-4 first:border-0">
-              <Link href={`/super/imports/${r.id}`} className="text-[15px] font-semibold text-brand-600 hover:underline">{r.filename}</Link>
-              <span className="text-sm text-sand-500">{name(r.subject)} · {t(r.source === "ai" ? "imp.source.ai" : "imp.source.file")}
-                {r.created_at ? ` · ${formatDate(r.created_at, lang)}` : ""}</span>
-              <span className="text-sm tabular-nums text-sand-800">
-                {fill(t("imp.counts"), { c: r.counts.competencies, p: r.counts.prerequisites, i: r.counts.items })}
-              </span>
-              <span className="ms-auto flex gap-2">
-                <StatusPill tone={r.status === "published" ? "teal" : r.status === "draft" ? "navy" : "neutral"}>
-                  {t(`imp.status.${r.status}` as "imp.status.draft")}
-                </StatusPill>
-                {r.status === "draft" && (
-                  <StatusPill tone={r.n_errors ? "amber" : "teal"}>
-                    {r.n_errors ? fill(t("imp.errors"), { n: r.n_errors }) : t("imp.ready")}
+        <Panel title={t("imp.history")}>
+          <Rows>
+            {rows.map((r) => (
+              <Row key={r.id}>
+                <div className="min-w-0 flex-[1_1_280px]">
+                  <Link href={`/super/imports/${r.id}`} className="font-semibold text-action hover:underline" dir="ltr">{r.filename}</Link>
+                  <p className="text-sm text-ink-muted">
+                    {name(r.subject)} · {t(r.source === "ai" ? "imp.source.ai" : "imp.source.file")}
+                    {r.created_at ? ` · ${formatDate(r.created_at, lang)}` : ""}
+                    {" · "}<span className="tabular-nums">{fill(t("imp.counts"), { c: r.counts.competencies, p: r.counts.prerequisites, i: r.counts.items })}</span>
+                  </p>
+                </div>
+                <span className="flex flex-wrap gap-2">
+                  <StatusPill tone={r.status === "published" ? "teal" : r.status === "draft" ? "navy" : "neutral"}>
+                    {t(`imp.status.${r.status}` as "imp.status.draft")}
                   </StatusPill>
-                )}
-              </span>
-            </li>
-          ))}
-        </ul>
+                  {r.status === "draft" && (
+                    <StatusPill tone={r.n_errors ? "amber" : "teal"}>
+                      {r.n_errors ? fill(t("imp.errors"), { n: r.n_errors }) : t("imp.ready")}
+                    </StatusPill>
+                  )}
+                </span>
+              </Row>
+            ))}
+          </Rows>
+        </Panel>
       )}
     </div>
   );
@@ -115,27 +118,35 @@ function UploadCard({ mode, subject, accept, title, help, disabledNote }: {
       setBusy(false);
     }
   };
+  // Zone de dépôt (maquette « SuperImports ») : contour en pointillés ; on choisit un fichier ou on
+  // le dépose, puis on crée le brouillon. Sans IA, la carte l'explique et renvoie au réglage.
   return (
-    <section className={cx("rounded-2xl bg-white p-6 ring-1 ring-sand-200", off && "opacity-70")}>
-      <h2 className="text-[17px] font-semibold text-sand-800">{title}</h2>
-      <p className="mt-1 text-[15px] text-sand-500">{help}</p>
+    <section aria-label={title}
+      onDragOver={(e) => { if (!off) e.preventDefault(); }}
+      onDrop={(e) => { if (off) return; e.preventDefault(); setFile(e.dataTransfer.files?.[0] ?? null); }}
+      className={cx("flex flex-col items-center gap-2.5 rounded-3xl border-2 border-dashed bg-surface px-6 py-6 text-center", off ? "border-line" : "border-brand-300")}>
+      <Icon name="download" size={36} className={off ? "text-ink-muted" : "text-action"} />
+      <h2 className="font-display text-xl font-bold text-ink">{title}</h2>
+      <p className="max-w-md text-ink-muted">{help}</p>
       {off ? (
         <>
-          <p className="mt-4 text-[15px] font-semibold text-sand-800">{disabledNote}</p>
-          <Link href="/super/ai" className="mt-2 inline-block text-[15px] font-semibold text-brand-600 hover:underline">{t("ai.setup")}</Link>
+          <p className="font-semibold text-ink">{disabledNote}</p>
+          <Link href="/super/ai" className={buttonClass("secondary")}>{t("ai.setup")}</Link>
         </>
       ) : (
         <>
           <input ref={input} type="file" accept={accept} className="sr-only" aria-label={`${title} · ${t("imp.choose")}`}
             onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
-          <div className="mt-4 flex flex-wrap items-center gap-3">
+          {file && <p className="font-semibold text-ink" dir="ltr">{file.name}</p>}
+          {err && <Inline tone="error">{err}</Inline>}
+          <div className="mt-1 flex flex-wrap items-center justify-center gap-3">
             <Button variant="secondary" onClick={() => input.current?.click()}>{t("imp.choose")}</Button>
-            <span className="text-sm text-sand-800" dir="ltr">{file?.name ?? ""}</span>
+            {file && (
+              <Button disabled={busy} onClick={submit}>
+                {busy && mode === "ai" ? t("imp.reading") : t("imp.create")}
+              </Button>
+            )}
           </div>
-          {err && <p className="mt-3 text-sm text-sand-800">{err}</p>}
-          <Button className="mt-4" disabled={!file || busy} onClick={submit}>
-            {busy && mode === "ai" ? t("imp.reading") : t("imp.create")}
-          </Button>
         </>
       )}
     </section>

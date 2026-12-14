@@ -3,7 +3,9 @@
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
-import { Button, Card, ErrorPanel, Loading, PageHeader, SectionTitle, StatusPill, cx } from "@/components/ui";
+import { Button, ErrorPanel, Loading, PageHeader, StatusPill, cx, type StatusTone } from "@/components/ui";
+import { Icon } from "@/components/ds/Icon";
+import { Fact, Field, INPUT, INPUT_SM, Inline, Panel, TD, TH } from "@/components/atlas/kit";
 import { api } from "@/lib/api";
 import { fill, type DictKey } from "@/lib/i18n";
 import type { CriterionStatus, PilotCriterion, TenantPilot, TenantRow } from "@/lib/types";
@@ -20,12 +22,14 @@ export default function TenantsPage() {
   );
 }
 
-const STATUS_STYLE: Record<CriterionStatus, string> = {
-  not_started: "bg-sand-100 text-sand-600 ring-sand-200",
-  on_track: "bg-brand-50 text-brand-700 ring-brand-100",
-  at_risk: "bg-gold-50 text-gold-700 ring-gold-200",
-  met: "bg-teal-50 text-teal-700 ring-teal-100",
+// Statut d'un critère, posé par un humain : point de couleur à côté du menu (texte en encre).
+const STATUS_TONE: Record<CriterionStatus, StatusTone> = {
+  not_started: "neutral",
+  on_track: "navy",
+  at_risk: "amber",
+  met: "teal",
 };
+const TONE_DOT: Record<StatusTone, string> = { neutral: "bg-hatch", navy: "bg-action", amber: "bg-progress", teal: "bg-mastered", danger: "bg-danger" };
 const STATUSES: CriterionStatus[] = ["not_started", "on_track", "at_risk", "met"];
 const STAGE_KEY: Record<string, DictKey> = {
   demo: "usage.stage.demo",
@@ -62,62 +66,73 @@ function TenantsView() {
     return `${base} · ${r.pilot.of ? fill(t("tenants.week"), { w: r.pilot.week, n: r.pilot.of }) : fill(t("tenants.week.open"), { w: r.pilot.week })}`;
   };
 
+  // Une ligne se choisit au clic ou au clavier (Entrée, Espace).
+  const pick = (id: string) => ({
+    tabIndex: 0,
+    onClick: () => setSelected(id),
+    onKeyDown: (e: React.KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSelected(id); } },
+  });
+
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-5">
       <PageHeader eyebrow={t("tenants.eyebrow2")} title={t("tenants.title")} />
 
-      <Card className="p-5">
+      <Panel className="-mt-5 !pt-2">
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="w-full min-w-[820px]">
             <thead>
-              <tr className="border-b border-sand-100 text-xs text-sand-500">
-                <th className="px-2 py-2 text-start font-semibold">{t("tenants.col.org")}</th>
-                <th className="px-2 py-2 text-start font-semibold">{t("tenants.col.schools")}</th>
-                <th className="px-2 py-2 text-start font-semibold">{t("tenants.col.curriculum")}</th>
-                <th className="px-2 py-2 text-start font-semibold">{t("tenants.col.stage")}</th>
-                <th className="px-2 py-2 text-center font-semibold">{t("tenants.col.students")}</th>
-                <th className="px-2 py-2 text-start font-semibold">{t("tenants.col.looping")}</th>
-                <th className="px-2 py-2 text-start font-semibold">{t("tenants.col.students_active")}</th>
+              <tr>
+                <th className={cx(TH, "ps-2")}>{t("tenants.col.org")}</th>
+                <th className={TH}>{t("tenants.col.schools")}</th>
+                <th className={TH}>{t("tenants.col.curriculum")}</th>
+                <th className={TH}>{t("tenants.col.stage")}</th>
+                <th className={cx(TH, "!text-end")}>{t("tenants.col.students")}</th>
+                <th className={TH}>{t("tenants.col.looping")}</th>
+                <th className={TH}>{t("tenants.col.students_active")}</th>
               </tr>
             </thead>
             <tbody>
-              {rows.map((r) => (
-                <tr
-                  key={r.organization_id}
-                  onClick={() => setSelected(r.organization_id)}
-                  className={cx("cursor-pointer border-b border-sand-100 hover:bg-sand-25", selected === r.organization_id && "bg-brand-50/50")}
-                >
-                  <td className="px-2 py-3 font-medium text-sand-800">{r.name}</td>
-                  <td className="px-2 py-3 text-sand-600">
-                    {r.schools.map((s) => `${s.name}${s.country ? ` (${s.country})` : ""}`).join(", ") || "—"}
-                  </td>
-                  <td className="px-2 py-3 text-sand-600">
-                    {r.curriculum ? (lang === "ar" ? r.curriculum.name_ar : r.curriculum.name_en) : t("group.curriculum.atlas")}
-                  </td>
-                  <td className="tabular-nums px-2 py-3 text-sand-700">{stageText(r)}</td>
-                  <td className="num px-2 py-3 text-center text-sand-600">{r.n_students}</td>
-                  <td className="tabular-nums px-2 py-3 text-sand-600">
-                    {r.usage.teachers.total === 0 ? (
-                      t("tenants.notstarted")
-                    ) : (
-                      <span className="num">
-                        {r.usage.teachers.mau} · {r.usage.teachers.qau}
-                        <span className="text-sand-400"> / {r.usage.teachers.total}</span>
+              {rows.map((r) => {
+                const on = selected === r.organization_id;
+                return (
+                  <tr key={r.organization_id} {...pick(r.organization_id)} aria-selected={on}
+                    className={cx("cursor-pointer border-t border-line align-top", on ? "bg-action-tint" : "hover:bg-ground")}>
+                    <td className={cx(TD, "ps-2 font-semibold")}>{r.name}</td>
+                    <td className={TD}>
+                      {r.schools.map((s) => `${s.name}${s.country ? ` (${s.country})` : ""}`).join(", ") || "—"}
+                    </td>
+                    <td className={TD}>
+                      {r.curriculum ? (lang === "ar" ? r.curriculum.name_ar : r.curriculum.name_en) : t("group.curriculum.atlas")}
+                    </td>
+                    <td className={cx(TD, "tabular-nums")}>{stageText(r)}</td>
+                    <td className={cx(TD, "text-end tabular-nums")}>{r.n_students}</td>
+                    <td className={cx(TD, "tabular-nums")}>
+                      {r.usage.teachers.total === 0 ? (
+                        t("tenants.notstarted")
+                      ) : (
+                        <span data-ltr>
+                          {r.usage.teachers.mau} · {r.usage.teachers.qau}
+                          <span className="text-ink-muted"> / {r.usage.teachers.total}</span>
+                        </span>
+                      )}
+                    </td>
+                    <td className={cx(TD, "tabular-nums")}>
+                      <span data-ltr>
+                        {r.usage.students.mau} · {r.usage.students.qau}
+                        <span className="text-ink-muted"> / {r.usage.students.total}</span>
                       </span>
-                    )}
-                  </td>
-                  <td className="num px-2 py-3 text-sand-600">
-                    {r.usage.students.mau} · {r.usage.students.qau}
-                    <span className="text-sand-400"> / {r.usage.students.total}</span>
-                  </td>
-                </tr>
-              ))}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
-      </Card>
+      </Panel>
 
-      {selected ? <PilotPanel key={selected} organizationId={selected} onSaved={load} /> : <p className="text-sm text-sand-500">{t("tenants.pick")}</p>}
+      {selected ? <PilotPanel key={selected} organizationId={selected} onSaved={load} /> : (
+        <Panel><p className="py-8 text-center text-ink-muted">{t("tenants.pick")}</p></Panel>
+      )}
     </div>
   );
 }
@@ -165,15 +180,12 @@ function PilotPanel({ organizationId, onSaved }: { organizationId: string; onSav
   }
 
   const ind = p.indicators;
-  const INPUT = "mt-1 w-full rounded-lg border border-sand-300 bg-white px-2 py-1.5 text-sm outline-none focus:border-brand-400";
 
   return (
-    <div className="grid gap-6 lg:grid-cols-3">
-      <Card className="p-5 lg:col-span-2">
-        <SectionTitle title={`${t("tenants.pilot")} · ${p.name}`} />
-        <div className="grid gap-3 sm:grid-cols-4">
-          <label className="text-xs text-sand-500">
-            {t("tenants.col.stage")}
+    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      <Panel title={`${t("tenants.pilot")} · ${p.name}`}>
+        <div className="grid gap-4 pt-1 sm:grid-cols-2">
+          <Field label={t("tenants.col.stage")}>
             <select value={form.stage} onChange={(e) => setForm({ ...form, stage: e.target.value })} className={INPUT}>
               <option value="">{t("tenants.stage.none")}</option>
               {Object.keys(STAGE_KEY).map((k) => (
@@ -182,103 +194,98 @@ function PilotPanel({ organizationId, onSaved }: { organizationId: string; onSav
                 </option>
               ))}
             </select>
-          </label>
-          <label className="text-xs text-sand-500 sm:col-span-3">
-            {t("tenants.plan")}
-            <input value={form.plan_label} onChange={(e) => setForm({ ...form, plan_label: e.target.value })} className={INPUT} />
-          </label>
-          <label className="text-xs text-sand-500 sm:col-span-2">
-            {t("tenants.dates")}
-            <div className="flex gap-2">
-              <input type="date" value={form.pilot_start} onChange={(e) => setForm({ ...form, pilot_start: e.target.value })} className={cx(INPUT, "num")} data-ltr />
-              <input type="date" value={form.pilot_end} onChange={(e) => setForm({ ...form, pilot_end: e.target.value })} className={cx(INPUT, "num")} data-ltr />
+          </Field>
+          <Field label={t("tenants.plan")}>
+            <input value={form.plan_label} onChange={(e) => setForm({ ...form, plan_label: e.target.value })} className={INPUT} dir="auto" />
+          </Field>
+          <fieldset className="sm:col-span-2">
+            <legend className="font-semibold text-ink">{t("tenants.dates")}</legend>
+            <div className="mt-1.5 flex flex-wrap gap-3">
+              <input type="date" aria-label={`${t("tenants.dates")} 1`} value={form.pilot_start} onChange={(e) => setForm({ ...form, pilot_start: e.target.value })} className={cx(INPUT, "!w-auto flex-1 tabular-nums")} data-ltr />
+              <input type="date" aria-label={`${t("tenants.dates")} 2`} value={form.pilot_end} onChange={(e) => setForm({ ...form, pilot_end: e.target.value })} className={cx(INPUT, "!w-auto flex-1 tabular-nums")} data-ltr />
             </div>
-          </label>
+          </fieldset>
         </div>
 
-        <h3 className="mb-2 mt-5 text-sm font-semibold text-sand-700">{t("tenants.criteria")}</h3>
-        {criteria.length === 0 && <p className="text-sm text-sand-400">{t("tenants.criteria.none")}</p>}
-        <ul className="space-y-2">
+        <h3 className="mb-2 mt-5 font-display text-[17px] font-bold text-ink">{t("tenants.criteria")}</h3>
+        {criteria.length === 0 && <p className="text-ink-muted">{t("tenants.criteria.none")}</p>}
+        <ul className="flex flex-col gap-2.5">
           {criteria.map((c, i) => (
-            <li key={i} className="flex flex-wrap items-center gap-2">
+            <li key={i} className="flex flex-wrap items-center gap-2.5">
               <input
                 value={c.label}
                 placeholder={t("tenants.criteria.label")}
+                aria-label={t("tenants.criteria.label")}
                 onChange={(e) => setCriteria(criteria.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)))}
-                className="min-w-0 flex-1 rounded-lg border border-sand-300 bg-white px-2 py-1.5 text-sm"
+                className={cx(INPUT_SM, "!w-auto min-w-[12rem] flex-1")}
                 dir="auto"
               />
-              <select
-                value={c.status}
-                onChange={(e) => setCriteria(criteria.map((x, j) => (j === i ? { ...x, status: e.target.value as CriterionStatus } : x)))}
-                className={cx("rounded-full px-2 py-1 text-xs font-medium ring-1", STATUS_STYLE[c.status])}
-              >
-                {STATUSES.map((st) => (
-                  <option key={st} value={st}>
-                    {t(`tenants.status.${st}` as DictKey)}
-                  </option>
-                ))}
-              </select>
-              <button onClick={() => setCriteria(criteria.filter((_, j) => j !== i))} className="text-xs text-sand-400 hover:text-sand-700" aria-label="remove">
-                ✕
+              <span className="inline-flex items-center gap-2">
+                <span aria-hidden className={cx("h-2.5 w-2.5 shrink-0 rounded-full", TONE_DOT[STATUS_TONE[c.status]])} />
+                <select
+                  value={c.status}
+                  aria-label={t("usage.col.status")}
+                  onChange={(e) => setCriteria(criteria.map((x, j) => (j === i ? { ...x, status: e.target.value as CriterionStatus } : x)))}
+                  className={cx(INPUT_SM, "!w-auto")}
+                >
+                  {STATUSES.map((st) => (
+                    <option key={st} value={st}>
+                      {t(`tenants.status.${st}` as DictKey)}
+                    </option>
+                  ))}
+                </select>
+              </span>
+              <button type="button" onClick={() => setCriteria(criteria.filter((_, j) => j !== i))} aria-label={t("imp.remove")}
+                className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-ink-muted hover:bg-ground hover:text-ink">
+                <Icon name="close" size={18} />
               </button>
             </li>
           ))}
         </ul>
-        <div className="mt-3 flex flex-wrap items-center gap-3">
-          <Button variant="ghost" onClick={() => setCriteria([...criteria, { label: "", status: "not_started" }])}>
+        <div className="mt-3 flex flex-wrap items-center gap-3 pb-1.5">
+          <Button variant="text" onClick={() => setCriteria([...criteria, { label: "", status: "not_started" }])}>
             + {t("tenants.criteria.add")}
           </Button>
-          <span className="ms-auto text-xs">
-            {state === "saved" && <span className="text-teal-700">{t("tenants.saved")}</span>}
-            {state !== "idle" && state !== "saved" && state !== "saving" && <span className="text-danger">{state}</span>}
+          <span className="ms-auto">
+            {state === "saved" && <Inline tone="ok">{t("tenants.saved")}</Inline>}
+            {state !== "idle" && state !== "saved" && state !== "saving" && <Inline tone="error">{state}</Inline>}
           </span>
           <Button onClick={save} disabled={state === "saving"}>
             {t("tenants.save")}
           </Button>
         </div>
-      </Card>
+      </Panel>
 
-      <div className="space-y-6">
-        <Card className="p-5">
-          <SectionTitle title={t("tenants.indicators")} />
-          <dl className="divide-y divide-sand-200 border-t border-sand-200 text-[15px]">
-            <Ind label={t("tenants.ind2.teachers")} value={fill(t("group.teachers.mq"), { m: ind.usage.teachers.mau, q: ind.usage.teachers.qau, n: ind.usage.teachers.total })} />
-            <Ind label={t("tenants.ind2.students")} value={fill(t("group.teachers.mq"), { m: ind.usage.students.mau, q: ind.usage.students.qau, n: ind.usage.students.total })} />
-            <Ind label={t("tenants.ind2.classes")} value={fill(t("group.teachers.mq"), { m: ind.usage.classes.mau, q: ind.usage.classes.qau, n: ind.usage.classes.total })} />
-            <Ind label={t("tenants.ind2.loops")} value={String(ind.loops_closed)} />
-            <Ind label={t("tenants.ind2.unlocks")} value={fill(t("evidence.of"), { a: ind.unlocks, n: ind.rechecked })} />
-            <Ind label={t("tenants.ind2.it")} value={<>{ind.it_warnings}{ind.it_blocking && <StatusPill tone="amber" className="ms-2">{t("it1.warn.blocking")}</StatusPill>}</>} />
+      <div className="flex min-w-0 flex-col gap-5">
+        <Panel title={t("tenants.indicators")}>
+          <dl className="divide-y divide-line">
+            <Fact label={t("tenants.ind2.teachers")}><span className="tabular-nums">{fill(t("group.teachers.mq"), { m: ind.usage.teachers.mau, q: ind.usage.teachers.qau, n: ind.usage.teachers.total })}</span></Fact>
+            <Fact label={t("tenants.ind2.students")}><span className="tabular-nums">{fill(t("group.teachers.mq"), { m: ind.usage.students.mau, q: ind.usage.students.qau, n: ind.usage.students.total })}</span></Fact>
+            <Fact label={t("tenants.ind2.classes")}><span className="tabular-nums">{fill(t("group.teachers.mq"), { m: ind.usage.classes.mau, q: ind.usage.classes.qau, n: ind.usage.classes.total })}</span></Fact>
+            <Fact label={t("tenants.ind2.loops")}><span className="tabular-nums">{ind.loops_closed}</span></Fact>
+            <Fact label={t("tenants.ind2.unlocks")}><span className="tabular-nums">{fill(t("evidence.of"), { a: ind.unlocks, n: ind.rechecked })}</span></Fact>
+            <Fact label={t("tenants.ind2.it")}>
+              <span className="inline-flex flex-wrap items-center justify-end gap-2 tabular-nums">{ind.it_warnings}{ind.it_blocking && <StatusPill tone="amber">{t("it1.warn.blocking")}</StatusPill>}</span>
+            </Fact>
           </dl>
-        </Card>
-        <Card className="p-5">
-          <Button className="w-full" onClick={() => setShowReport((v) => !v)}>
-            {t("tenants.report")}
-          </Button>
+        </Panel>
+        <Panel className="!pt-4">
+          <Button variant="secondary" className="w-full" aria-expanded={showReport} onClick={() => setShowReport((v) => !v)}>{t("tenants.report")}</Button>
+          <p className="mt-3 pb-1.5 text-sm text-ink-muted">{t("tenants.report.note")}</p>
           {showReport && (
             <>
-              <pre className="mt-3 max-h-80 overflow-auto whitespace-pre-wrap rounded-lg bg-sand-50 p-3 text-xs text-sand-700" data-ltr>
+              <pre className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap rounded-2xl bg-ground p-4 font-sans text-sm text-ink" data-ltr>
                 {p.report_draft}
               </pre>
-              <div className="mt-2 flex items-center justify-between gap-2">
-                <p className="text-[11px] text-sand-500">{t("tenants.report.note")}</p>
-                <Button variant="ghost" onClick={() => navigator.clipboard?.writeText(p.report_draft)}>
+              <div className="mt-1 flex justify-end">
+                <Button variant="text" onClick={() => navigator.clipboard?.writeText(p.report_draft)}>
                   {t("tenants.report.copy")}
                 </Button>
               </div>
             </>
           )}
-        </Card>
+        </Panel>
       </div>
-    </div>
-  );
-}
-
-function Ind({ label, value }: { label: string; value: React.ReactNode }) {
-  return (
-    <div className="flex items-start justify-between gap-4 py-3">
-      <dt className="text-sand-500">{label}</dt>
-      <dd className="text-end font-semibold tabular-nums text-sand-800">{value}</dd>
     </div>
   );
 }

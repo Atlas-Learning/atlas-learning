@@ -4,9 +4,10 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
-import { Button, ErrorPanel, Loading, PageHeader } from "@/components/ui";
+import { Button, EmptyState, ErrorPanel, Loading, PageHeader, StatusPill } from "@/components/ui";
+import { Field as FormField, INPUT, INPUT_SM, Inline, LINK, Row, Rows } from "@/components/atlas/kit";
 import { BackLink } from "@/components/BackLink";
-import { Card, Field, GrantForm, HistoryList, MembershipList, ShortId } from "@/components/Console";
+import { Card, Field, GrantForm, HistoryList, MembershipList, ROW_LINK, ShortId } from "@/components/Console";
 import { api, ApiError, type ConsoleSchool } from "@/lib/api";
 import { fill } from "@/lib/i18n";
 
@@ -38,9 +39,9 @@ function SchoolView({ id }: { id: string }) {
         <BackLink href="/console">{t("console.title")}</BackLink>
       )}
       <PageHeader eyebrow={t("console.school")} title={sch.name} actions={<ShortId value={sch.short_id} />} />
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid items-start gap-5 lg:grid-cols-2">
         <Card title={t("console.sheet")}>
-          <dl>
+          <dl className="divide-y divide-line">
             <Field label={t("console.students")}>{sch.n_students}</Field>
             <Field label={t("console.teachers")}>{sch.n_teachers}</Field>
             <Field label={t("it1.parents.monthly")}>{sch.family_mail_enabled ? t("common.on") : t("common.off")}</Field>
@@ -53,39 +54,39 @@ function SchoolView({ id }: { id: string }) {
           <GrantForm roles={["ped_admin", "dept_lead"]} schoolId={sch.id} onDone={load} />
         </Card>
         <Card title={fill(t("console.classes.n"), { n: sch.classes.length })}>
-          {sch.classes.length === 0 ? <p className="text-[15px] text-sand-500">{t("usage.empty")}</p> : (
-            <ul>
+          {sch.classes.length === 0 ? <EmptyState art="noStudents" title={t("usage.empty")} className="!border-0 !px-0 !py-2" /> : (
+            <Rows>
               {sch.classes.map((c) => (
-                <li key={c.id} className="flex flex-wrap items-center gap-3 border-t border-sand-200 py-3 first:border-0">
-                  <span className="text-[15px] font-semibold text-sand-800">{c.grade != null ? `${t("usage.grade")} ${c.grade} · ` : ""}{c.name}</span>
+                <Row key={c.id}>
+                  <span className="min-w-[7rem] flex-1 font-semibold text-ink">{c.grade != null ? `${t("usage.grade")} ${c.grade} · ` : ""}{c.name}</span>
                   {/* F4 · matière de la classe : l'historique garde sa propre matière */}
                   <select value={c.subject} aria-label={fill(t("console.class.subject"), { name: c.name })}
                     onChange={(e) => api.consoleClassroomSubject(c.id, e.target.value).then(setSch).catch((err) => setError(err.message))}
-                    className="min-h-[36px] rounded-lg border border-sand-300 bg-white px-2 text-sm text-sand-800">
+                    className={`${INPUT_SM} !w-auto max-w-[13rem]`}>
                     {sch.subjects.map((s) => <option key={s.code} value={s.code}>{lang === "ar" ? s.name_ar : s.name_en}</option>)}
                   </select>
-                  <span className="ms-auto inline-flex gap-5 text-[15px]">
-                    <Link href={`/teacher/${c.id}/week`} className="font-semibold text-brand-600 hover:underline">{t("super.open.week")}</Link>
-                    <Link href={`/teacher/${c.id}`} className="font-semibold text-brand-600 hover:underline">{t("super.open.class")}</Link>
+                  <span className="-mt-1 flex w-full flex-wrap gap-x-5">
+                    <Link href={`/teacher/${c.id}/week`} className={LINK}>{t("super.open.week")}</Link>
+                    <Link href={`/teacher/${c.id}`} className={LINK}>{t("super.open.class")}</Link>
                   </span>
-                </li>
+                </Row>
               ))}
-            </ul>
+            </Rows>
           )}
-          <p className="mt-3 text-sm text-sand-500">{t("console.classes.note")}</p>
+          <p className="mt-2 text-sm text-ink-muted">{t("console.classes.note")}</p>
         </Card>
         <Card title={fill(t("console.teachers.n"), { n: sch.n_teachers })}>
-          {sch.teachers.length === 0 ? <p className="text-[15px] text-sand-500">{t("console.none")}</p> : (
-            <ul>
+          {sch.teachers.length === 0 ? <p className="text-ink-muted">{t("console.none")}</p> : (
+            <Rows>
               {sch.teachers.map((u) => (
-                <li key={u.id} className="flex flex-wrap items-center gap-3 border-t border-sand-200 py-2.5 first:border-0">
-                  <Link href={`/console/u/${u.id}`} className="text-[15px] font-semibold text-brand-600 hover:underline" data-ltr>{u.email}</Link>
-                  {!u.is_active && <span className="text-sm text-sand-500">{t("console.locked")}</span>}
-                </li>
+                <Row key={u.id}>
+                  <Link href={`/console/u/${u.id}`} className={`${ROW_LINK} break-all`} data-ltr>{u.email}</Link>
+                  {!u.is_active && <StatusPill>{t("console.locked")}</StatusPill>}
+                </Row>
               ))}
-            </ul>
+            </Rows>
           )}
-          <p className="mt-3 text-sm text-sand-500">{t("console.teachers.note")}</p>
+          <p className="mt-2 text-sm text-ink-muted">{t("console.teachers.note")}</p>
         </Card>
         <Card title={t("it2.audit")}>
           <HistoryList rows={sch.history} />
@@ -113,18 +114,17 @@ function SchoolForm({ sch, onSaved }: { sch: ConsoleSchool; onSaved: (s: Console
       setBusy(false);
     }
   }
-  const INPUT = "mt-2 min-h-[44px] w-full rounded-xl border border-sand-300 bg-white px-3 text-[15px] outline-none focus:border-brand-600";
   return (
-    <form onSubmit={submit} className="mt-4 grid gap-4 border-t border-sand-200 pt-4 sm:grid-cols-[1fr_8rem]">
-      <label className="block text-[15px] font-semibold text-sand-800">{t("console.org.name")}
-        <input value={name} onChange={(e) => setName(e.target.value)} className={INPUT} />
-      </label>
-      <label className="block text-[15px] font-semibold text-sand-800">{t("console.country")}
+    <form onSubmit={submit} className="mt-2 grid gap-4 border-t border-line pt-3 sm:grid-cols-[1fr_8rem]">
+      <FormField label={t("console.org.name")}>
+        <input value={name} onChange={(e) => setName(e.target.value)} className={INPUT} dir="auto" />
+      </FormField>
+      <FormField label={t("console.country")}>
         <input value={country} maxLength={2} onChange={(e) => setCountry(e.target.value.toUpperCase())} placeholder="AE" className={INPUT} data-ltr />
-      </label>
-      <div className="flex items-center gap-3 sm:col-span-2">
+      </FormField>
+      <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
         <Button type="submit" variant="secondary" disabled={busy}>{t("it5.save")}</Button>
-        {msg && <span className={msg.ok ? "text-[15px] text-teal-700" : "text-[15px] text-gold-700"} role="status">{msg.text}</span>}
+        {msg && <Inline tone={msg.ok ? "ok" : "error"}>{msg.text}</Inline>}
       </div>
     </form>
   );

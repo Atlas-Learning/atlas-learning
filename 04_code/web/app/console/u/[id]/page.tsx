@@ -6,8 +6,9 @@ import { AppShell, useMe } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
 import { useConfirm } from "@/components/ConfirmDialog";
 import { Button, ErrorPanel, Loading, PageHeader, StatusPill } from "@/components/ui";
+import { Inline, Row, Rows } from "@/components/atlas/kit";
 import { BackLink } from "@/components/BackLink";
-import { Card, Field, HistoryList, MembershipList, ShortId } from "@/components/Console";
+import { Card, Field, HistoryList, MembershipList, ROW_LINK, ShortId } from "@/components/Console";
 import { api, ApiError, type ConsolePerson } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 
@@ -39,7 +40,7 @@ function PersonView({ id }: { id: string }) {
   const self = me?.email === p.email;
 
   async function lock(locked: boolean) {
-    if (locked && !(await confirm({ body: t("console.lock.confirm"), danger: true }))) return;
+    if (locked && !(await confirm({ body: t("console.lock.confirm"), danger: true, confirmLabel: t("console.lock") }))) return;
     setBusy(true); setActionError(null);
     try {
       setP(await api.consoleLock(id, locked));
@@ -55,41 +56,45 @@ function PersonView({ id }: { id: string }) {
       <BackLink href="/console">{t("console.title")}</BackLink>
       <PageHeader
         eyebrow={t("console.person")}
-        title={<span data-ltr>{p.email}</span>}
+        title={<span className="break-all" data-ltr>{p.email}</span>}
         actions={<ShortId value={p.short_id} />}
       />
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid items-start gap-5 lg:grid-cols-2">
         <Card title={t("console.identity")} action={<StatusPill tone={p.is_active ? "teal" : "neutral"}>{p.is_active ? t("console.active") : t("console.locked")}</StatusPill>}>
-          <dl>
-            <Field label={t("login.email")}><span data-ltr>{p.email}</span></Field>
+          <dl className="divide-y divide-line">
+            <Field label={t("login.email")}><span className="break-all" data-ltr>{p.email}</span></Field>
             <Field label={t("console.signin.mode")}>{p.managed_by_directory ? t("console.signin.directory") : t("console.signin.manual")}</Field>
             <Field label={t("console.created")}>{p.created_at ? formatDate(p.created_at, lang) : "—"}</Field>
             {p.student && <Field label={t("console.student")}>{p.student.school ?? "—"}</Field>}
           </dl>
-          <div className="mt-4 border-t border-sand-200 pt-4">
+          <div className="mt-2 border-t border-line pt-3">
             {!self && (p.is_active
               ? <Button variant="secondary" disabled={busy} onClick={() => lock(true)}>{t("console.lock")}</Button>
               : <Button variant="secondary" disabled={busy} onClick={() => lock(false)}>{t("console.unlock")}</Button>)}
-            <p className="mt-2 text-sm text-sand-500">{t("console.lock.help")}</p>
-            {actionError && <p className="mt-2 text-[15px] text-gold-700" role="alert">{actionError}</p>}
+            <p className="mt-2 text-sm text-ink-muted">{t("console.lock.help")}</p>
+            {actionError && <p className="mt-2"><Inline tone="error">{actionError}</Inline></p>}
           </div>
         </Card>
         <Card title={t("console.memberships")}>
           <MembershipList rows={p.memberships} show="scope" onChanged={load} />
-          <p className="mt-3 text-sm text-sand-500">{t("console.memberships.note")}</p>
+          <p className="mt-2 text-sm text-ink-muted">{t("console.memberships.note")}</p>
         </Card>
         {p.classes.length > 0 && (
           <Card title={t("console.classes.taught")}>
-            <ul>
+            <Rows>
               {p.classes.map((c) => (
-                <li key={c.id} className="flex flex-wrap items-center gap-3 border-t border-sand-200 py-3 first:border-0">
-                  <Link href={`/teacher/${c.id}/week`} className="text-[15px] font-semibold text-brand-600 hover:underline">
-                    {c.grade != null ? `${t("usage.grade")} ${c.grade} · ` : ""}{c.name}
-                  </Link>
-                  <span className="ms-auto text-sm text-sand-500">{c.school}</span>
-                </li>
+                <Row key={c.id}>
+                  <div className="min-w-0 flex-1">
+                    <p>
+                      <Link href={`/teacher/${c.id}/week`} className={ROW_LINK}>
+                        {c.grade != null ? `${t("usage.grade")} ${c.grade} · ` : ""}{c.name}
+                      </Link>
+                    </p>
+                    <p className="text-sm text-ink-muted">{c.school}</p>
+                  </div>
+                </Row>
               ))}
-            </ul>
+            </Rows>
           </Card>
         )}
         <Card title={t("console.activity")}>

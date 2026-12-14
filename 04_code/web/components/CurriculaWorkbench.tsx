@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useLang } from "@/components/LanguageProvider";
 import { useConfirm } from "@/components/ConfirmDialog";
-import { Button, Card, Chip, EmptyState, ErrorPanel, Loading, SectionTitle, cx } from "@/components/ui";
+import { Button, EmptyState, ErrorPanel, Loading, PageHeader, StatusPill, cx, type StatusTone } from "@/components/ui";
+import { Field, INPUT, Notice, Panel, TD, TEXTAREA, TH } from "@/components/atlas/kit";
 import { api, ApiError } from "@/lib/api";
 import type {
   AlignmentType,
@@ -29,20 +30,20 @@ import type { DictKey } from "@/lib/i18n";
 
 const ALIGNMENTS: AlignmentType[] = ["EXACT", "PARTIAL", "BROADER", "PREREQ", "ENRICH"];
 const CONFIDENCES: MappingConfidence[] = ["H", "M", "L"];
-const ALIGN_CHIP: Record<AlignmentType, string> = {
-  EXACT: "bg-teal-50 text-teal-700 ring-teal-100",
-  PARTIAL: "bg-gold-50 text-gold-700 ring-gold-200",
-  BROADER: "bg-sand-100 text-sand-700 ring-sand-300",
-  PREREQ: "bg-sand-100 text-sand-600 ring-sand-300",
-  ENRICH: "bg-brand-50 text-brand-700 ring-brand-200",
+// Pastilles de statut : point de couleur, texte en encre (jamais de texte coloré sur fond teinté).
+const ALIGN_TONE: Record<AlignmentType, StatusTone> = {
+  EXACT: "teal",
+  PARTIAL: "amber",
+  BROADER: "neutral",
+  PREREQ: "neutral",
+  ENRICH: "navy",
 };
-const STATE_CHIP: Record<StandardState | "nomatch", string> = {
-  reviewed: "bg-teal-50 text-teal-700 ring-teal-100",
-  suggested: "bg-gold-50 text-gold-700 ring-gold-200",
-  unmapped: "bg-sand-100 text-sand-600 ring-sand-300",
-  nomatch: "bg-sand-100 text-sand-500 ring-sand-300",
+const STATE_TONE: Record<StandardState | "nomatch", StatusTone> = {
+  reviewed: "teal",
+  suggested: "amber",
+  unmapped: "neutral",
+  nomatch: "neutral",
 };
-const INPUT = "w-full rounded-lg border border-sand-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand-400";
 
 type Selection = { standardId: string; competencyId: string | null };
 type Draft = {
@@ -130,49 +131,46 @@ export function CurriculaWorkbench({ frameworkId }: { frameworkId?: string }) {
   const selMap = selStd && sel?.competencyId ? selStd.mappings.find((m) => m.competency_id === sel.competencyId) ?? null : null;
 
   return (
-    <div className="space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0 max-w-3xl">
-          <p className="mb-2 text-sm text-sand-500">{t("curricula.eyebrow2")}</p>
-          <h1 className="text-[28px] font-semibold leading-tight text-sand-800 sm:text-[32px]">{detail ? name(detail) : t("curricula.title")}</h1>
-          <p className="mt-2 text-base text-sand-500">
-            {detail && cov ? (
-              <>
-                <span className="num">
-                  {cov.counts.reviewed} {t("curricula.of")} {cov.counts.standards} {t("curricula.reviewed.label")}
-                </span>
-                {" · "}
-                <span className="num">
-                  {cov.counts.competencies_mapped} {t("curricula.of")} {cov.counts.competencies_total} {t("curricula.skills.label")}
-                </span>
-                {" · "}
-                {t(detail.status === "published" ? "curricula.status.published" : "curricula.status.draft")}
-              </>
-            ) : (
-              t("curricula.subtitle")
-            )}
-          </p>
-        </div>
-        {detail && cov && (
-          <div className="flex flex-wrap gap-2">
-            {detail.status === "draft" && (
-              <Button variant="outline" disabled={busy} onClick={() => run(() => api.opsCurriculumSuggest(detail.id), (r) => {
-                setNotice(`${r.suggested} ${t("curricula.suggested.n")}`);
-                loadDetail();
-              })}>
-                {t("curricula.suggest")}
-              </Button>
-            )}
+    <div>
+      <PageHeader
+        eyebrow={detail ? (
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            {t("curricula.eyebrow2")}
+            <StatusPill tone={detail.status === "published" ? "teal" : "navy"}>
+              {t(detail.status === "published" ? "curricula.short.published" : "curricula.short.draft")}
+            </StatusPill>
+          </span>
+        ) : t("curricula.eyebrow2")}
+        title={detail ? name(detail) : t("curricula.title")}
+        subtitle={detail && cov ? (
+          <span className="tabular-nums">
+            {cov.counts.reviewed} {t("curricula.of")} {cov.counts.standards} {t("curricula.reviewed.label")}
+            {" · "}
+            {cov.counts.competencies_mapped} {t("curricula.of")} {cov.counts.competencies_total} {t("curricula.skills.label")}
+            {" · "}
+            {t(detail.status === "published" ? "curricula.status.published" : "curricula.status.draft")}
+          </span>
+        ) : t("curricula.subtitle")}
+        actions={detail && cov ? (
+          <>
             {detail.status === "draft" && detail.n_organizations === 0 && (
-              <Button variant="ghost" disabled={busy} onClick={async () => {
+              <Button variant="text" disabled={busy} onClick={async () => {
                 if (!(await confirm({ body: t("curricula.delete.confirm"), danger: true }))) return;
                 run(() => api.opsCurriculumDelete(detail.id), () => router.push("/ops/curricula"));
               }}>
                 {t("curricula.delete")}
               </Button>
             )}
+            {detail.status === "draft" && (
+              <Button variant="secondary" disabled={busy} onClick={() => run(() => api.opsCurriculumSuggest(detail.id), (r) => {
+                setNotice(`${r.suggested} ${t("curricula.suggested.n")}`);
+                loadDetail();
+              })}>
+                {t("curricula.suggest")}
+              </Button>
+            )}
             {detail.status === "published" ? (
-              <Button variant="outline" disabled={busy} onClick={() => run(() => api.opsCurriculumUnpublish(detail.id), () => {
+              <Button variant="secondary" disabled={busy} onClick={() => run(() => api.opsCurriculumUnpublish(detail.id), () => {
                 setNotice(t("curricula.unpublished"));
                 loadList();
                 loadDetail();
@@ -180,7 +178,7 @@ export function CurriculaWorkbench({ frameworkId }: { frameworkId?: string }) {
                 {t("curricula.unpublish")}
               </Button>
             ) : (
-              <Button variant="accent" disabled={busy || !cov.publishable} title={cov.publishable ? undefined : t("curricula.notpublishable")}
+              <Button disabled={busy || !cov.publishable} title={cov.publishable ? undefined : t("curricula.notpublishable")}
                 onClick={() => run(() => api.opsCurriculumPublish(detail.id), () => {
                   setNotice(t("curricula.published"));
                   loadList();
@@ -189,86 +187,78 @@ export function CurriculaWorkbench({ frameworkId }: { frameworkId?: string }) {
                 {t("curricula.publish")}
               </Button>
             )}
-          </div>
-        )}
-      </header>
+          </>
+        ) : undefined}
+      />
 
-      {notice && <p className="rounded-xl bg-teal-50 px-4 py-3 text-[15px] text-teal-700" role="status">{notice}</p>}
-      {error && <p className="rounded-xl bg-gold-50 px-4 py-3 text-[15px] text-gold-700" dir="auto" role="alert">{error}</p>}
-      {detail && cov && detail.status === "draft" && !cov.publishable && (
-        <p className="rounded-lg bg-gold-50 px-3 py-2 text-xs text-gold-700">{t("curricula.notpublishable")}</p>
-      )}
+      <div className="flex flex-col gap-5">
+        {notice && <Notice tone="ok">{notice}</Notice>}
+        {error && <Notice tone="error">{error}</Notice>}
+        {detail && cov && detail.status === "draft" && !cov.publishable && <Notice>{t("curricula.notpublishable")}</Notice>}
 
-      <div className="grid gap-6 lg:grid-cols-12">
         {/* Référentiels + import */}
-        <Card className="p-3 lg:col-span-3">
-          <p className="px-2 pb-2 text-[15px] font-semibold text-sand-800">{t("curricula.list")}</p>
-          <ul className="space-y-1">
-            {frameworks.map((fw) => (
-              <li key={fw.id}>
-                <Link
-                  href={`/ops/curricula/${fw.id}`}
-                  className={cx(
-                    "block rounded-lg px-3 py-2 ring-1 transition-colors",
-                    fw.id === frameworkId ? "bg-brand-50 ring-brand-200" : "ring-transparent hover:bg-sand-50",
-                  )}
-                >
-                  <span className="block text-sm font-semibold text-sand-800">{name(fw)}</span>
-                  <span className="num block text-xs text-sand-500">
-                    {t(fw.status === "published" ? "curricula.short.published" : "curricula.short.draft")} · {fw.n_standards}{" "}
-                    {t("curricula.standards.label")}
-                    {fw.n_organizations > 0 ? ` · ${fw.n_organizations} ${t("curricula.orgs.label")}` : ""}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <button
-            onClick={() => setImporting(true)}
-            className="mt-3 flex min-h-[44px] w-full items-center justify-center rounded-xl border border-brand-600 bg-white px-3 text-[15px] font-semibold text-brand-600 hover:bg-brand-50"
-          >
-            {t("curricula.import")}
-          </button>
-        </Card>
+        {frameworks.length === 0 && !importing ? (
+          <EmptyState art="noResults" title={t("atl.curricula.none")} body={t("curricula.subtitle")}
+            action={<Button variant="secondary" onClick={() => setImporting(true)}>{t("curricula.import")}</Button>} />
+        ) : (
+          <Panel title={t("curricula.list")}
+            action={<Button variant="secondary" size="sm" onClick={() => setImporting(true)}>{t("curricula.import")}</Button>}>
+            <ul className="flex flex-wrap gap-2 pb-1.5">
+              {frameworks.map((fw) => {
+                const on = fw.id === frameworkId;
+                return (
+                  <li key={fw.id}>
+                    <Link href={`/ops/curricula/${fw.id}`} aria-current={on ? "page" : undefined}
+                      className={cx("flex min-h-[52px] flex-col justify-center rounded-2xl border-2 bg-surface px-4 py-1.5",
+                        on ? "border-action" : "border-line hover:border-brand-200")}>
+                      <span className="font-semibold text-ink">{name(fw)}</span>
+                      <span className="text-sm tabular-nums text-ink-muted">
+                        {t(fw.status === "published" ? "curricula.short.published" : "curricula.short.draft")} · {fw.n_standards}{" "}
+                        {t("curricula.standards.label")}
+                        {fw.n_organizations > 0 ? ` · ${fw.n_organizations} ${t("curricula.orgs.label")}` : ""}
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </Panel>
+        )}
 
         {importing ? (
-          <div className="lg:col-span-9">
-            <ImportForm
-              busy={busy}
-              onCancel={() => setImporting(false)}
-              onSubmit={(body) =>
-                run(() => api.opsCurriculaImport(body), (r) => {
-                  setImporting(false);
-                  setNotice(t("curricula.imported"));
-                  loadList();
-                  router.push(`/ops/curricula/${r.id}`);
-                })
-              }
-            />
-          </div>
+          <ImportForm
+            busy={busy}
+            onCancel={() => setImporting(false)}
+            onSubmit={(body) =>
+              run(() => api.opsCurriculaImport(body), (r) => {
+                setImporting(false);
+                setNotice(t("curricula.imported"));
+                loadList();
+                router.push(`/ops/curricula/${r.id}`);
+              })
+            }
+          />
         ) : !detail || !cov ? (
-          <div className="lg:col-span-9">
-            <EmptyState title={t("curricula.title")} body={t("curricula.pick")} />
-          </div>
+          frameworks.length > 0 && <Panel><p className="py-8 text-center text-ink-muted">{t("curricula.pick")}</p></Panel>
         ) : (
-          <>
+          <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
             {/* Table attendu ↔ compétence */}
-            <Card className="p-4 lg:col-span-6">
-              <div className="mb-3 flex flex-wrap items-center gap-2 text-xs text-sand-600">
+            <Panel className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2 pb-2">
                 {alignCounts.map(([a, n]) => (
-                  <Chip key={a} className={ALIGN_CHIP[a]}>
-                    {a} · <span className="num">{n}</span>
-                  </Chip>
+                  <StatusPill key={a} tone={ALIGN_TONE[a]}>
+                    <span data-ltr>{a}</span> · <span className="tabular-nums">{n}</span>
+                  </StatusPill>
                 ))}
                 {cov.counts.suggested > 0 && (
-                  <Chip className={STATE_CHIP.suggested}>
-                    {t("curricula.state.suggested")} · <span className="num">{cov.counts.suggested}</span>
-                  </Chip>
+                  <StatusPill tone={STATE_TONE.suggested}>
+                    {t("curricula.state.suggested")} · <span className="tabular-nums">{cov.counts.suggested}</span>
+                  </StatusPill>
                 )}
                 <select
                   value={filter}
                   onChange={(e) => setFilter(e.target.value as StandardState | "all")}
-                  className="ms-auto rounded-lg border border-sand-300 bg-white px-2 py-1 text-xs"
+                  className="ms-auto min-h-[44px] rounded-xl border border-hatch bg-surface px-3 text-[15px] text-ink"
                   aria-label={t("curricula.col.state")}
                 >
                   <option value="all">{t("curricula.filter.all")}</option>
@@ -278,17 +268,15 @@ export function CurriculaWorkbench({ frameworkId }: { frameworkId?: string }) {
                 </select>
               </div>
               {shown.length === 0 ? (
-                <p className="py-8 text-center text-sm text-sand-500">{t("curricula.empty")}</p>
+                <p className="py-8 text-center text-ink-muted">{t("curricula.empty")}</p>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
-                    <thead className="text-xs text-sand-500">
-                      <tr className="border-b border-sand-100">
-                        <th className="py-2 pe-3 text-start font-medium">{t("curricula.col.standard")}</th>
-                        <th className="py-2 pe-3 text-start font-medium">{t("curricula.col.skill")}</th>
-                        <th className="py-2 pe-3 text-start font-medium">{t("curricula.col.alignment")}</th>
-                        <th className="py-2 pe-3 text-start font-medium">{t("curricula.col.confidence")}</th>
-                        <th className="py-2 text-start font-medium">{t("curricula.col.state")}</th>
+                  <table className="w-full min-w-[460px]">
+                    <thead>
+                      <tr>
+                        <th className={cx(TH, "ps-2")}>{t("curricula.col.standard")}</th>
+                        <th className={TH}>{t("curricula.col.skill")}</th>
+                        <th className={TH}>{t("curricula.col.alignment")}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -299,34 +287,32 @@ export function CurriculaWorkbench({ frameworkId }: { frameworkId?: string }) {
                   </table>
                 </div>
               )}
-            </Card>
+            </Panel>
 
             {/* Panneau d'édition */}
-            <Card className="p-5 lg:col-span-3">
-              {!selStd ? (
-                <p className="text-sm text-sand-500">{t("curricula.editor.pick")}</p>
-              ) : (
-                <MappingEditor
-                  key={`${selStd.id}:${sel?.competencyId ?? "new"}`}
-                  frameworkId={detail.id}
-                  published={detail.status === "published"}
-                  st={selStd}
-                  m={selMap}
-                  nodes={nodes}
-                  busy={busy}
-                  onSaved={(c) => {
-                    applyCoverage(c);
-                    setNotice(t("curricula.saved"));
-                  }}
-                  onRemoved={(c) => {
-                    applyCoverage(c);
-                    setSel({ standardId: selStd.id, competencyId: null });
-                  }}
-                  run={run}
-                />
-              )}
-            </Card>
-          </>
+            {!selStd ? (
+              <Panel><p className="py-6 text-center text-ink-muted">{t("curricula.editor.pick")}</p></Panel>
+            ) : (
+              <MappingEditor
+                key={`${selStd.id}:${sel?.competencyId ?? "new"}`}
+                frameworkId={detail.id}
+                published={detail.status === "published"}
+                st={selStd}
+                m={selMap}
+                nodes={nodes}
+                busy={busy}
+                onSaved={(c) => {
+                  applyCoverage(c);
+                  setNotice(t("curricula.saved"));
+                }}
+                onRemoved={(c) => {
+                  applyCoverage(c);
+                  setSel({ standardId: selStd.id, competencyId: null });
+                }}
+                run={run}
+              />
+            )}
+          </div>
         )}
       </div>
     </div>
@@ -343,26 +329,33 @@ function StandardRows({
   t: (k: DictKey) => string;
 }) {
   const stateKey: DictKey = st.no_match ? "curricula.state.nomatch" : (`curricula.state.${st.state}` as DictKey);
-  const stateChip = <Chip className={STATE_CHIP[st.no_match ? "nomatch" : st.state]}>{t(stateKey)}</Chip>;
+  const stateChip = <StatusPill tone={STATE_TONE[st.no_match ? "nomatch" : st.state]}>{t(stateKey)}</StatusPill>;
   const stdCell = (
-    <td className="py-2 pe-3 align-top">
-      <span className="num block font-mono text-xs text-sand-500" data-ltr>
+    <td className={cx(TD, "ps-2 align-top")}>
+      <span className="block font-mono text-xs tabular-nums text-ink-muted" data-ltr>
         {st.code}
         {st.grade_hint ? ` · ${st.grade_hint}` : ""}
       </span>
-      <span className="block text-sm text-sand-800">{label(st)}</span>
+      <span className="block font-semibold text-ink">{label(st)}</span>
+      {/* L'état de l'attendu se lit sous son libellé (le tableau tient à côté du panneau d'édition). */}
+      <span className="mt-1.5 block">{stateChip}</span>
     </td>
   );
+  // Une ligne se choisit au clic ou au clavier (Entrée, Espace).
+  const pick = (competencyId: string | null) => ({
+    tabIndex: 0,
+    onClick: () => onSelect({ standardId: st.id, competencyId }),
+    onKeyDown: (e: React.KeyboardEvent) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSelect({ standardId: st.id, competencyId }); }
+    },
+  });
   if (st.mappings.length === 0) {
     const active = sel?.standardId === st.id && sel.competencyId === null;
     return (
-      <tr
-        onClick={() => onSelect({ standardId: st.id, competencyId: null })}
-        className={cx("cursor-pointer border-b border-sand-100", active ? "bg-brand-50" : "hover:bg-sand-50")}
-      >
+      <tr {...pick(null)} aria-selected={active}
+        className={cx("cursor-pointer border-t border-line", active ? "bg-action-tint" : "hover:bg-ground")}>
         {stdCell}
-        <td className="py-2 pe-3 text-sand-400" colSpan={3}>—</td>
-        <td className="py-2">{stateChip}</td>
+        <td className={cx(TD, "text-ink-muted")} colSpan={2}>—</td>
       </tr>
     );
   }
@@ -371,33 +364,24 @@ function StandardRows({
       {st.mappings.map((m, i) => {
         const active = sel?.standardId === st.id && sel.competencyId === m.competency_id;
         return (
-          <tr
-            key={m.competency_id}
-            onClick={() => onSelect({ standardId: st.id, competencyId: m.competency_id })}
-            className={cx(
-              "cursor-pointer",
-              i === st.mappings.length - 1 && "border-b border-sand-100",
-              active ? "bg-brand-50" : "hover:bg-sand-50",
-              m.suggested && "text-sand-500",
-            )}
-          >
-            {i === 0 ? stdCell : <td className="pe-3" />}
-            <td className="py-2 pe-3 align-top">
-              <span className="block text-sm text-sand-800">{label({ label_en: m.competency_label_en, label_ar: m.competency_label_ar })}</span>
-              <span className="num block font-mono text-xs text-sand-400" data-ltr>
+          <tr key={m.competency_id} {...pick(m.competency_id)} aria-selected={active}
+            className={cx("cursor-pointer", i === 0 && "border-t border-line", active ? "bg-action-tint" : "hover:bg-ground")}>
+            {i === 0 ? stdCell : <td className="pe-4" />}
+            <td className={cx(TD, "align-top")}>
+              <span className="block text-ink">{label({ label_en: m.competency_label_en, label_ar: m.competency_label_ar })}</span>
+              <span className="block font-mono text-xs tabular-nums text-ink-muted" data-ltr>
                 {m.competency_code}
                 {m.competency_grade != null ? ` · G${m.competency_grade}` : ""}
               </span>
             </td>
-            <td className="py-2 pe-3 align-top">
-              <Chip className={cx(ALIGN_CHIP[m.alignment_type], m.suggested && "opacity-70 ring-dashed")}>
-                {m.alignment_type}
+            <td className="py-2 pe-4 align-top">
+              <StatusPill tone={ALIGN_TONE[m.alignment_type]} className={cx(m.suggested && "border-dashed")}>
+                <span data-ltr>{m.alignment_type}</span>
                 {m.enrich_kind ? ` · ${m.enrich_kind}` : ""}
-              </Chip>
-            </td>
-            <td className="num py-2 pe-3 align-top">{m.confidence}</td>
-            <td className="py-2 align-top">
-              {m.suggested ? <Chip className={STATE_CHIP.suggested}>{t("curricula.state.suggested")}</Chip> : i === 0 ? stateChip : null}
+              </StatusPill>
+              {/* La confiance se lit sous l'alignement : une colonne de moins, le tableau tient à côté du panneau. */}
+              <span className="mt-1 block text-sm text-ink-muted">{t("curricula.col.confidence")} <span data-ltr>{m.confidence}</span></span>
+              {m.suggested && <StatusPill tone={STATE_TONE.suggested} className="mt-1">{t("curricula.state.suggested")}</StatusPill>}
             </td>
           </tr>
         );
@@ -476,107 +460,101 @@ function MappingEditor({
   }
 
   return (
-    <div className="space-y-4">
-      <SectionTitle title={m ? t("curricula.editor.title") : t("curricula.editor.new")} />
-      <div>
-        <p className="text-xs font-semibold text-sand-500">{t("curricula.editor.standard")}</p>
-        <p className="num font-mono text-xs text-sand-500" data-ltr>
-          {st.code}
-          {st.grade_hint ? ` · ${st.grade_hint}` : ""}
-        </p>
-        <p className="text-sm font-medium text-sand-800">{st.label_en}</p>
-        <p className="font-ar text-sm text-sand-600" dir="rtl">{st.label_ar}</p>
-      </div>
-      {m?.suggested && <p className="rounded-lg bg-gold-50 px-3 py-2 text-xs text-gold-700">{t("curricula.editor.suggested")}</p>}
+    <Panel title={m ? t("curricula.editor.title") : t("curricula.editor.new")} className="xl:sticky xl:top-4">
+      <div className="flex flex-col gap-4 pb-1.5">
+        <div>
+          <p className="text-sm font-semibold text-ink-muted">{t("curricula.editor.standard")}</p>
+          <p className="font-mono text-xs tabular-nums text-ink-muted" data-ltr>
+            {st.code}
+            {st.grade_hint ? ` · ${st.grade_hint}` : ""}
+          </p>
+          <p className="font-semibold text-ink" dir="ltr">{st.label_en}</p>
+          <p className="font-ar text-ink" dir="rtl">{st.label_ar}</p>
+        </div>
+        {m?.suggested && <Notice>{t("curricula.editor.suggested")}</Notice>}
 
-      <label className="block">
-        <span className="mb-1 block text-xs text-sand-500">{t("curricula.editor.skill")}</span>
-        <select value={draft.competency_id} onChange={(e) => setDraft({ ...draft, competency_id: e.target.value })} className={INPUT} disabled={!!m}>
-          <option value="">{t("curricula.editor.skill.pick")}</option>
-          {sorted.map((n) => (
-            <option key={n.id} value={n.id}>
-              G{n.grade} · {lang === "ar" ? n.label_ar : n.label_en} ({n.code.replace("MATH.", "")})
-            </option>
-          ))}
-        </select>
-      </label>
-      <div className="grid grid-cols-2 gap-3">
-        <label className="block">
-          <span className="mb-1 block text-xs text-sand-500">{t("curricula.editor.alignment")}</span>
-          <select value={draft.alignment_type} onChange={(e) => setDraft({ ...draft, alignment_type: e.target.value as AlignmentType })} className={INPUT}>
-            {ALIGNMENTS.map((a) => (
-              <option key={a} value={a}>{a}</option>
+        <Field label={t("curricula.editor.skill")}>
+          <select value={draft.competency_id} onChange={(e) => setDraft({ ...draft, competency_id: e.target.value })} className={INPUT} disabled={!!m}>
+            <option value="">{t("curricula.editor.skill.pick")}</option>
+            {sorted.map((n) => (
+              <option key={n.id} value={n.id}>
+                G{n.grade} · {lang === "ar" ? n.label_ar : n.label_en} ({n.code.replace("MATH.", "")})
+              </option>
             ))}
           </select>
-        </label>
-        <label className="block">
-          <span className="mb-1 block text-xs text-sand-500">{t("curricula.editor.confidence")}</span>
-          <select value={draft.confidence} onChange={(e) => setDraft({ ...draft, confidence: e.target.value as MappingConfidence })} className={INPUT}>
-            {CONFIDENCES.map((c) => (
-              <option key={c} value={c}>{c}</option>
-            ))}
-          </select>
-        </label>
-      </div>
-      <p className="text-xs text-sand-500">{t(`curricula.alignment.${draft.alignment_type}` as DictKey)}</p>
-      {draft.alignment_type === "ENRICH" && (
-        <label className="block">
-          <span className="mb-1 block text-xs text-sand-500">{t("curricula.editor.enrich")}</span>
-          <select value={draft.enrich_kind} onChange={(e) => setDraft({ ...draft, enrich_kind: e.target.value as Draft["enrich_kind"] })} className={INPUT}>
-            <option value="">—</option>
-            <option value="grade">{t("curricula.enrich.grade")}</option>
-            <option value="requirement">{t("curricula.enrich.requirement")}</option>
-          </select>
-        </label>
-      )}
-      <label className="block">
-        <span className="mb-1 block text-xs text-sand-500">{t("curricula.editor.note")}</span>
-        <input value={draft.note} onChange={(e) => setDraft({ ...draft, note: e.target.value })} className={INPUT} />
-      </label>
-
-      <div className="rounded-xl bg-sand-50 px-3.5 py-3">
-        <p className="text-xs font-semibold text-sand-500">{t("curricula.editor.preview")}</p>
-        {previewErr ? (
-          <p className="mt-1 text-xs text-sand-500" dir="auto">{previewErr}</p>
-        ) : preview ? (
-          <>
-            <p className="mt-1 text-sm text-sand-800" dir="ltr">{preview.preview_en}</p>
-            <p className="font-ar mt-0.5 text-sm text-sand-700" dir="rtl">{preview.preview_ar}</p>
-          </>
-        ) : (
-          <p className="mt-1 text-xs text-sand-400">—</p>
+        </Field>
+        <div className="grid grid-cols-2 gap-3">
+          <Field label={t("curricula.editor.alignment")}>
+            <select value={draft.alignment_type} onChange={(e) => setDraft({ ...draft, alignment_type: e.target.value as AlignmentType })} className={INPUT}>
+              {ALIGNMENTS.map((a) => (
+                <option key={a} value={a}>{a}</option>
+              ))}
+            </select>
+          </Field>
+          <Field label={t("curricula.editor.confidence")}>
+            <select value={draft.confidence} onChange={(e) => setDraft({ ...draft, confidence: e.target.value as MappingConfidence })} className={INPUT}>
+              {CONFIDENCES.map((c) => (
+                <option key={c} value={c}>{c}</option>
+              ))}
+            </select>
+          </Field>
+        </div>
+        <p className="-mt-2 text-sm text-ink-muted">{t(`curricula.alignment.${draft.alignment_type}` as DictKey)}</p>
+        {draft.alignment_type === "ENRICH" && (
+          <Field label={t("curricula.editor.enrich")}>
+            <select value={draft.enrich_kind} onChange={(e) => setDraft({ ...draft, enrich_kind: e.target.value as Draft["enrich_kind"] })} className={INPUT}>
+              <option value="">—</option>
+              <option value="grade">{t("curricula.enrich.grade")}</option>
+              <option value="requirement">{t("curricula.enrich.requirement")}</option>
+            </select>
+          </Field>
         )}
-      </div>
+        <Field label={t("curricula.editor.note")}>
+          <input value={draft.note} onChange={(e) => setDraft({ ...draft, note: e.target.value })} className={INPUT} dir="auto" />
+        </Field>
 
-      <div className="flex flex-wrap gap-2">
-        <Button variant="accent" onClick={save} disabled={busy || !canSave}>
-          {m?.suggested ? t("curricula.editor.validate") : t("curricula.editor.save")}
-        </Button>
-        {m && (
-          <Button variant="ghost" disabled={busy} onClick={() => run(() => api.opsCurriculumDeleteMapping(frameworkId, st.id, m.competency_id), onRemoved)}>
-            {t("curricula.editor.remove")}
-          </Button>
-        )}
-      </div>
-      {!published && (
-        <div className="border-t border-sand-100 pt-3">
-          {st.no_match ? (
-            <Button variant="outline" disabled={busy} onClick={() => run(() => api.opsCurriculumNoMatch(frameworkId, st.id, false), onSaved)}>
-              {t("curricula.editor.reopen")}
-            </Button>
+        <div className="rounded-2xl bg-ground p-4">
+          <p className="text-sm font-semibold text-ink-muted">{t("curricula.editor.preview")}</p>
+          {previewErr ? (
+            <p className="mt-1 text-sm text-ink-muted" dir="auto">{previewErr}</p>
+          ) : preview ? (
+            <>
+              <p className="mt-1 text-ink" dir="ltr">{preview.preview_en}</p>
+              <p className="mt-0.5 font-ar text-ink" dir="rtl">{preview.preview_ar}</p>
+            </>
           ) : (
-            !hasValidated && (
-              <>
-                <Button variant="outline" disabled={busy} onClick={() => run(() => api.opsCurriculumNoMatch(frameworkId, st.id, true), onRemoved)}>
-                  {t("curricula.editor.nomatch")}
-                </Button>
-                <p className="mt-1 text-xs text-sand-500">{t("curricula.editor.nomatch.hint")}</p>
-              </>
-            )
+            <p className="mt-1 text-ink-muted">—</p>
           )}
         </div>
-      )}
-    </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <Button variant="secondary" onClick={save} disabled={busy || !canSave}>
+            {m?.suggested ? t("curricula.editor.validate") : t("curricula.editor.save")}
+          </Button>
+          {m && (
+            <Button variant="text" disabled={busy} onClick={() => run(() => api.opsCurriculumDeleteMapping(frameworkId, st.id, m.competency_id), onRemoved)}>
+              {t("curricula.editor.remove")}
+            </Button>
+          )}
+        </div>
+        {!published && (st.no_match || !hasValidated) && (
+          <div className="border-t border-line pt-3">
+            {st.no_match ? (
+              <Button variant="secondary" size="sm" disabled={busy} onClick={() => run(() => api.opsCurriculumNoMatch(frameworkId, st.id, false), onSaved)}>
+                {t("curricula.editor.reopen")}
+              </Button>
+            ) : (
+              <>
+                <Button variant="secondary" size="sm" disabled={busy} onClick={() => run(() => api.opsCurriculumNoMatch(frameworkId, st.id, true), onRemoved)}>
+                  {t("curricula.editor.nomatch")}
+                </Button>
+                <p className="mt-2 text-sm text-ink-muted">{t("curricula.editor.nomatch.hint")}</p>
+              </>
+            )}
+          </div>
+        )}
+      </div>
+    </Panel>
   );
 }
 
@@ -598,58 +576,48 @@ function ImportForm({
   }
 
   return (
-    <Card className="space-y-4 p-5">
-      <SectionTitle title={t("curricula.import.title")} subtitle={t("curricula.import.hint")} />
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Field label={t("curricula.import.key")}>
-          <input value={f.key} onChange={(e) => setF({ ...f, key: e.target.value })} className={INPUT} data-ltr />
-        </Field>
-        <Field label={t("curricula.import.country")}>
-          <input value={f.country} maxLength={2} onChange={(e) => setF({ ...f, country: e.target.value })} className={INPUT} data-ltr />
-        </Field>
-        <Field label={t("curricula.import.name_en")}>
-          <input value={f.name_en} onChange={(e) => setF({ ...f, name_en: e.target.value })} className={INPUT} />
-        </Field>
-        <Field label={t("curricula.import.name_ar")}>
-          <input value={f.name_ar} onChange={(e) => setF({ ...f, name_ar: e.target.value })} className={cx(INPUT, "font-ar")} dir="rtl" />
-        </Field>
-        <div className="sm:col-span-2">
-          <Field label={t("curricula.import.source")}>
+    <Panel title={t("curricula.import.title")} sub={t("curricula.import.hint")}>
+      <div className="flex flex-col gap-4 pb-1.5 pt-2">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label={t("curricula.import.key")}>
+            <input value={f.key} onChange={(e) => setF({ ...f, key: e.target.value })} className={INPUT} data-ltr />
+          </Field>
+          <Field label={t("curricula.import.country")}>
+            <input value={f.country} maxLength={2} onChange={(e) => setF({ ...f, country: e.target.value })} className={INPUT} data-ltr />
+          </Field>
+          <Field label={t("curricula.import.name_en")}>
+            <input value={f.name_en} onChange={(e) => setF({ ...f, name_en: e.target.value })} className={INPUT} dir="ltr" />
+          </Field>
+          <Field label={t("curricula.import.name_ar")}>
+            <input value={f.name_ar} onChange={(e) => setF({ ...f, name_ar: e.target.value })} className={cx(INPUT, "font-ar")} dir="rtl" />
+          </Field>
+          <Field label={t("curricula.import.source")} className="sm:col-span-2">
             <input value={f.source_note} onChange={(e) => setF({ ...f, source_note: e.target.value })} className={INPUT} />
           </Field>
         </div>
+        <Field label={t("curricula.import.csv")}>
+          <textarea rows={8} value={f.csv} onChange={(e) => setF({ ...f, csv: e.target.value })} className={cx(TEXTAREA, "font-mono !text-sm")} dir="ltr"
+            placeholder={"code,label_en,label_ar,grade_hint\nY4.F.1,Recognise and show families of equivalent fractions,,Y4"} />
+        </Field>
+        <label className="flex flex-wrap items-center gap-3 text-ink">
+          <span className="font-semibold">{t("curricula.import.file")}</span>
+          <input type="file" accept=".csv,text/csv" onChange={(e) => loadFile(e.target.files?.[0])} className="min-h-[44px] text-sm" />
+        </label>
+        <label className="flex min-h-[44px] items-center gap-2.5 text-ink">
+          <input type="checkbox" className="h-5 w-5 shrink-0 accent-action" checked={f.suggest} onChange={(e) => setF({ ...f, suggest: e.target.checked })} />
+          {t("curricula.import.suggest")}
+        </label>
+        <div className="flex flex-wrap justify-end gap-3">
+          <Button variant="secondary" onClick={onCancel} disabled={busy}>{t("lessons.cancel")}</Button>
+          <Button disabled={busy || !f.key.trim() || !f.name_en.trim() || !f.csv.trim()}
+            onClick={() => onSubmit({
+              key: f.key.trim(), name_en: f.name_en.trim(), name_ar: f.name_ar.trim() || null, country: f.country.trim() || null,
+              source_note: f.source_note.trim() || null, csv: f.csv, suggest: f.suggest,
+            })}>
+            {t("curricula.import.submit")}
+          </Button>
+        </div>
       </div>
-      <Field label={t("curricula.import.csv")}>
-        <textarea rows={8} value={f.csv} onChange={(e) => setF({ ...f, csv: e.target.value })} className={cx(INPUT, "font-mono text-xs")} dir="ltr"
-          placeholder={"code,label_en,label_ar,grade_hint\nY4.F.1,Recognise and show families of equivalent fractions,,Y4"} />
-      </Field>
-      <label className="flex items-center gap-2 text-sm text-sand-700">
-        <span className="text-xs text-sand-500">{t("curricula.import.file")}</span>
-        <input type="file" accept=".csv,text/csv" onChange={(e) => loadFile(e.target.files?.[0])} className="text-xs" />
-      </label>
-      <label className="flex items-center gap-2 text-sm text-sand-700">
-        <input type="checkbox" checked={f.suggest} onChange={(e) => setF({ ...f, suggest: e.target.checked })} />
-        {t("curricula.import.suggest")}
-      </label>
-      <div className="flex justify-end gap-2">
-        <Button variant="ghost" onClick={onCancel} disabled={busy}>{t("lessons.cancel")}</Button>
-        <Button variant="accent" disabled={busy || !f.key.trim() || !f.name_en.trim() || !f.csv.trim()}
-          onClick={() => onSubmit({
-            key: f.key.trim(), name_en: f.name_en.trim(), name_ar: f.name_ar.trim() || null, country: f.country.trim() || null,
-            source_note: f.source_note.trim() || null, csv: f.csv, suggest: f.suggest,
-          })}>
-          {t("curricula.import.submit")}
-        </Button>
-      </div>
-    </Card>
-  );
-}
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <label className="block">
-      <span className="mb-1 block text-xs text-sand-500">{label}</span>
-      {children}
-    </label>
+    </Panel>
   );
 }

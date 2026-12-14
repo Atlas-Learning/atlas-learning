@@ -5,7 +5,9 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
-import { Button, ErrorPanel, Loading, PageHeader, cx } from "@/components/ui";
+import { Button, EmptyState, ErrorPanel, Loading, PageHeader, cx } from "@/components/ui";
+import { SubjectBadge } from "@/components/SubjectTabs";
+import { Field, INPUT, Inline, LINK, Panel, Pills, TD, TH } from "@/components/atlas/kit";
 import { api, ApiError, type SuperClassroom, type SuperSchool, type SuperSubject } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 import { fill } from "@/lib/i18n";
@@ -60,26 +62,19 @@ function SuperView() {
   const shownSchools = needle
     ? schools.filter((s) => `${s.name} ${s.organization?.name ?? ""}`.toLowerCase().includes(needle))
     : schools;
-  const pill = (on: boolean) =>
-    cx("min-h-[44px] rounded-full border px-4 text-[15px]",
-      on ? "border-2 border-brand-600 bg-brand-50 font-semibold text-brand-600" : "border-sand-300 bg-white text-sand-800 hover:border-brand-300");
 
   return (
-    <div>
+    <div className="flex flex-col gap-5">
       <PageHeader eyebrow={t("super.eyebrow")} title={t("super.title")} subtitle={t("super.subtitle")} />
 
       {/* 1 · Matière */}
-      <Step n={1} title={t("super.step.subject")}>
-        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("super.step.subject")}>
-          {subjects.map((s) => (
-            <button key={s.code} role="radio" aria-checked={s.code === subject} className={pill(s.code === subject)}
-              onClick={() => go({ subject: s.code, school: null })}>
-              {lang === "ar" ? s.name_ar : s.name_en}
-              <span className="ms-2 text-sm font-normal text-sand-500 tabular-nums">{fill(t("super.skills"), { n: s.n_skills })}</span>
-            </button>
-          ))}
-        </div>
-        <p className="mt-3 text-sm text-sand-500">{t("super.subject.note")}</p>
+      <Step n={1} title={t("super.step.subject")} className="-mt-5">
+        <Pills label={t("super.step.subject")} active={subject} className="!mb-0" onChange={(c) => go({ subject: c, school: null })}
+          items={subjects.map((s) => ({
+            key: s.code, lead: <SubjectBadge code={s.code} />,
+            label: <>{lang === "ar" ? s.name_ar : s.name_en}<span className="text-sm font-normal tabular-nums text-ink-muted">{fill(t("super.skills"), { n: s.n_skills })}</span></>,
+          }))} />
+        <p className="mt-3 text-sm text-ink-muted">{t("super.subject.note")}</p>
         <AddSubject onAdded={(s) => { setSubjects([...subjects, s]); go({ subject: s.code, school: null }); }} />
       </Step>
 
@@ -87,22 +82,21 @@ function SuperView() {
       <Step n={2} title={t("super.step.school")}>
         {schools.length > 6 && (
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("super.school.search")}
-            aria-label={t("super.school.search")}
-            className="mb-4 min-h-[44px] w-full max-w-md rounded-xl border border-sand-300 bg-white px-4 text-[15px] outline-none focus:border-brand-600" />
+            aria-label={t("super.school.search")} className={cx(INPUT, "mb-4 max-w-md")} />
         )}
         {shownSchools.length === 0 ? (
-          <p className="text-[15px] text-sand-500">{t("super.school.none")}</p>
+          <EmptyState art="noStudents" title={t("super.school.none")} className="!border-0 !py-3" />
         ) : (
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-3 pb-1.5 sm:grid-cols-2 xl:grid-cols-3">
             {shownSchools.map((s) => (
               <li key={s.id}>
                 <button onClick={() => go({ school: s.id })} aria-pressed={s.id === schoolId}
                   aria-label={[s.name, s.organization?.name, s.country].filter(Boolean).join(" · ")}
-                  className={cx("h-full w-full rounded-2xl bg-white px-5 py-4 text-start transition-colors",
-                    s.id === schoolId ? "bg-brand-50 ring-2 ring-brand-600" : "ring-1 ring-sand-200 hover:ring-brand-300")}>
-                  <span className="block text-[17px] font-semibold text-sand-800">{s.name}</span>
-                  <span className="mt-0.5 block text-sm text-sand-500">{[s.organization?.name, s.country].filter(Boolean).join(" · ")}</span>
-                  <span className="mt-2 block text-sm tabular-nums text-sand-800">
+                  className={cx("h-full w-full rounded-2xl border-2 bg-surface px-4 py-3 text-start",
+                    s.id === schoolId ? "border-action" : "border-line hover:border-brand-200")}>
+                  <span className="block font-display text-[17px] font-bold text-ink">{s.name}</span>
+                  <span className="mt-0.5 block text-sm text-ink-muted">{[s.organization?.name, s.country].filter(Boolean).join(" · ")}</span>
+                  <span className="mt-2 block text-sm tabular-nums text-ink">
                     {fill(t(s.n_classes === 1 ? "super.school.counts.one" : "super.school.counts"), { c: s.n_classes, s: s.n_students })}
                     {s.grades.length > 0 && ` · ${t("usage.grade")} ${grades(t, s.grades)}`}
                   </span>
@@ -119,28 +113,28 @@ function SuperView() {
           {!classes ? (
             <Loading label={t("common.loading")} />
           ) : classes.length === 0 ? (
-            <p className="text-[15px] text-sand-500">{t("usage.empty")}</p>
+            <p className="py-3 text-ink-muted">{t("usage.empty")}</p>
           ) : (
-            <div className="overflow-x-auto rounded-2xl bg-white px-6 py-2 ring-1 ring-sand-200">
-              <table className="w-full text-[15px]">
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[560px]">
                 <thead>
-                  <tr className="text-sm text-sand-500">
-                    <th className="py-2 pe-4 text-start font-semibold">{t("usage.col.class")}</th>
-                    <th className="py-2 pe-4 text-end font-semibold">{t("usage.col.students")}</th>
-                    <th className="py-2 pe-4 text-start font-semibold">{t("usage.col.last")}</th>
-                    <th className="py-2" />
+                  <tr>
+                    <th className={TH}>{t("usage.col.class")}</th>
+                    <th className={cx(TH, "!text-end")}>{t("usage.col.students")}</th>
+                    <th className={TH}>{t("usage.col.last")}</th>
+                    <th />
                   </tr>
                 </thead>
                 <tbody>
                   {classes.map((c) => (
-                    <tr key={c.id} className="border-t border-sand-200">
-                      <td className="py-3 pe-4 font-semibold text-sand-800">{c.grade != null ? `${t("usage.grade")} ${c.grade} · ` : ""}{c.name}</td>
-                      <td className="py-3 pe-4 text-end tabular-nums text-sand-800">{c.n_students}</td>
-                      <td className="py-3 pe-4 tabular-nums text-sand-800">{c.last_checkin_at ? formatDate(c.last_checkin_at, lang) : <span className="text-sand-500">{t("usage.none")}</span>}</td>
-                      <td className="py-3 text-end">
-                        <span className="inline-flex flex-wrap justify-end gap-x-5 gap-y-1">
-                          <Link href={`/teacher/${c.id}/week`} className="font-semibold text-brand-600 hover:underline">{t("super.open.week")}</Link>
-                          <Link href={`/teacher/${c.id}`} className="font-semibold text-brand-600 hover:underline">{t("super.open.class")}</Link>
+                    <tr key={c.id} className="border-t border-line">
+                      <td className={cx(TD, "font-semibold")}>{c.grade != null ? `${t("usage.grade")} ${c.grade} · ` : ""}{c.name}</td>
+                      <td className={cx(TD, "text-end tabular-nums")}>{c.n_students}</td>
+                      <td className={cx(TD, "tabular-nums")}>{c.last_checkin_at ? formatDate(c.last_checkin_at, lang) : <span className="text-ink-muted">{t("usage.none")}</span>}</td>
+                      <td className="py-1 text-end">
+                        <span className="inline-flex flex-wrap justify-end gap-x-5">
+                          <Link href={`/teacher/${c.id}/week`} className={LINK}>{t("super.open.week")}</Link>
+                          <Link href={`/teacher/${c.id}`} className={LINK}>{t("super.open.class")}</Link>
                         </span>
                       </td>
                     </tr>
@@ -149,11 +143,11 @@ function SuperView() {
               </table>
             </div>
           )}
-          <p className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-[15px]">
-            <Link href={`/admin/${school.id}`} className="font-semibold text-brand-600 hover:underline">{t("super.open.school")}</Link>
-            <Link href={`/admin/${school.id}/report`} className="font-semibold text-brand-600 hover:underline">{t("group.school.open")}</Link>
+          <p className="mt-1 flex flex-wrap gap-x-6 border-t border-line pt-1">
+            <Link href={`/admin/${school.id}`} className={LINK}>{t("super.open.school")}</Link>
+            <Link href={`/admin/${school.id}/report`} className={LINK}>{t("group.school.open")}</Link>
           </p>
-          <p className="mt-3 text-sm text-sand-500">{t("super.audit.note")}</p>
+          <p className="pb-1.5 text-sm text-ink-muted">{t("super.audit.note")}</p>
         </Step>
       )}
     </div>
@@ -171,7 +165,7 @@ function AddSubject({ onAdded }: { onAdded: (s: SuperSubject) => void }) {
   const [err, setErr] = useState<string | null>(null);
   if (!open) {
     return (
-      <Button variant="text" className="mt-2 px-0" onClick={() => setOpen(true)}>{t("super.subject.add")}</Button>
+      <Button variant="text" className="mt-1 !px-0" onClick={() => setOpen(true)}>{t("super.subject.add")}</Button>
     );
   }
   const ready = /^[A-Za-z][A-Za-z0-9_]{1,31}$/.test(code.trim()) && en.trim() !== "" && ar.trim() !== "";
@@ -187,24 +181,25 @@ function AddSubject({ onAdded }: { onAdded: (s: SuperSubject) => void }) {
       setBusy(false);
     }
   };
-  const input = "min-h-[44px] w-full rounded-xl border border-sand-300 bg-white px-4 text-[15px] outline-none focus:border-brand-600";
   return (
-    <div className="mt-4 max-w-xl rounded-2xl bg-white p-5 ring-1 ring-sand-200">
-      <h3 className="text-[17px] font-semibold text-sand-800">{t("super.subject.add")}</h3>
-      <p className="mt-1 text-sm text-sand-500">{t("super.subject.add.help")}</p>
-      <div className="mt-4 grid gap-3 sm:grid-cols-3">
-        <label className="text-sm text-sand-500">{t("super.subject.code")}
-          <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="SCIENCE" dir="ltr" className={cx(input, "mt-1")} />
-        </label>
-        <label className="text-sm text-sand-500">{t("super.subject.name_en")}
-          <input value={en} onChange={(e) => setEn(e.target.value)} placeholder="Science" dir="ltr" className={cx(input, "mt-1")} />
-        </label>
-        <label className="text-sm text-sand-500">{t("super.subject.name_ar")}
-          <input value={ar} onChange={(e) => setAr(e.target.value)} placeholder="العلوم" dir="rtl" className={cx(input, "mt-1")} />
-        </label>
+    <div className="mt-3 flex max-w-2xl flex-col gap-4 rounded-2xl bg-ground p-4">
+      <div>
+        <h3 className="font-display text-[17px] font-bold text-ink">{t("super.subject.add")}</h3>
+        <p className="mt-0.5 text-sm text-ink-muted">{t("super.subject.add.help")}</p>
       </div>
-      {err && <p className="mt-3 text-sm text-sand-800">{err}</p>}
-      <div className="mt-4 flex gap-3">
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Field label={t("super.subject.code")}>
+          <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="SCIENCE" dir="ltr" className={INPUT} />
+        </Field>
+        <Field label={t("super.subject.name_en")}>
+          <input value={en} onChange={(e) => setEn(e.target.value)} placeholder="Science" dir="ltr" className={INPUT} />
+        </Field>
+        <Field label={t("super.subject.name_ar")}>
+          <input value={ar} onChange={(e) => setAr(e.target.value)} placeholder="العلوم" dir="rtl" className={cx(INPUT, "font-ar")} />
+        </Field>
+      </div>
+      {err && <Inline tone="error">{err}</Inline>}
+      <div className="flex flex-wrap gap-3">
         <Button disabled={!ready || busy} onClick={submit}>{t("super.subject.create")}</Button>
         <Button variant="secondary" onClick={() => setOpen(false)}>{t("lessons.cancel")}</Button>
       </div>
@@ -216,14 +211,16 @@ function grades(t: (k: "group.grades.only" | "group.grades.range") => string, g:
   return g.length === 1 ? fill(t("group.grades.only"), { a: g[0] }) : fill(t("group.grades.range"), { a: g[0], b: g[g.length - 1] });
 }
 
-function Step({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
+/** Une étape du choix : carte blanche, numéro dans une pastille sable, titre en Rubik. */
+function Step({ n, title, children, className }: { n: number; title: string; children: React.ReactNode; className?: string }) {
   return (
-    <section className="mb-8">
-      <h2 className="mb-3 flex items-center gap-3 text-lg font-semibold text-sand-800">
-        <span className="grid h-8 w-8 place-items-center rounded-full bg-sand-100 text-[15px] tabular-nums text-sand-500" aria-hidden>{n}</span>
+    <Panel className={className} title={
+      <span className="flex items-center gap-3">
+        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-unmeasured font-sans text-[15px] font-semibold tabular-nums text-ink" aria-hidden>{n}</span>
         {title}
-      </h2>
-      {children}
-    </section>
+      </span>
+    }>
+      <div className="pt-1.5">{children}</div>
+    </Panel>
   );
 }

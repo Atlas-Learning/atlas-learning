@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
-import { Button, EmptyState, ErrorPanel, Loading, PageHeader, StatusPill, cx } from "@/components/ui";
+import { Button, EmptyState, ErrorPanel, Loading, PageHeader, StatusPill } from "@/components/ui";
+import { Dialog, Field, INPUT, Notice, Panel, Row, Rows, TEXTAREA } from "@/components/atlas/kit";
 import { api, ApiError } from "@/lib/api";
 import { fill, type DictKey, translate } from "@/lib/i18n";
 import type { GlossaryTerm, LinguistItem, LinguistQueue } from "@/lib/types";
@@ -56,40 +57,37 @@ function Queue() {
         subtitle={t("ling.subtitle2")}
       />
 
-      <div className="grid items-start gap-6 lg:grid-cols-[1fr_20rem]">
-      <div>
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="min-w-0">
         {data.items.length === 0 ? (
           <EmptyState art="upToDate" title={t("ling.none2")} body={t("ling.subtitle2")} />
         ) : (
           <>
-            <ul className="space-y-4">
-              {data.items.slice(0, shown).map((it) => (
-                <Row key={it.item_id} item={it} onChanged={load} />
+            <ul className="space-y-5">
+              {data.items.slice(0, shown).map((it, i) => (
+                <ItemCard key={it.item_id} item={it} lead={i === 0} onChanged={load} />
               ))}
             </ul>
             {data.items.length > shown && (
               <div className="mt-6 flex flex-wrap items-center gap-4">
                 <Button variant="secondary" onClick={() => setShown((n) => n + PAGE)}>{t("ling.more")}</Button>
-                <span className="text-sm text-sand-500">{fill(t("ling.shown"), { k: shown, n: data.items.length })}</span>
+                <span className="text-sm text-ink-muted">{fill(t("ling.shown"), { k: shown, n: data.items.length })}</span>
               </div>
             )}
           </>
         )}
       </div>
       {glossary.length > 0 && (
-        <section className="rounded-2xl bg-white p-6 ring-1 ring-sand-200">
-          <h2 className="text-lg font-semibold text-sand-800">{t("ling.glossary")}</h2>
-          <div className="mt-3 flex justify-between text-sm text-sand-500"><span>{t("review.item.en2")}</span><span>{t("review.item.ar2")}</span></div>
-          <dl className="mt-1 text-[15px]">
+        <Panel title={t("ling.glossary")} sub={t("ling.glossary.note")}>
+          <dl className="divide-y divide-line">
             {glossary.map((g) => (
-              <div key={g.en} className="flex items-baseline justify-between gap-3 border-t border-sand-200 py-2.5">
-                <dt className="font-semibold text-sand-800" dir="ltr">{g.en}</dt>
-                <dd className="text-sand-800" dir="rtl">{g.ar}</dd>
+              <div key={g.en} className="flex min-h-[52px] flex-col justify-center py-2">
+                <dt className="font-semibold text-ink" dir="ltr" lang="en">{g.en}</dt>
+                <dd className="font-ar text-ink-muted" dir="rtl" lang="ar">{g.ar}</dd>
               </div>
             ))}
           </dl>
-          <p className="mt-3 text-sm text-sand-500">{t("ling.glossary.note")}</p>
-        </section>
+        </Panel>
       )}
       </div>
     </div>
@@ -120,7 +118,10 @@ function fromDraft(it: LinguistItem, d: ArDraft): Record<string, unknown> {
   return { stem: d.stem.trim(), answer: d.answer.trim() };
 }
 
-function Row({ item, onChanged }: { item: LinguistItem; onChanged: () => void }) {
+/** Une question de la file : l'anglais (source) et l'arabe côte à côte, les contrôles
+ * automatiques, puis valider, corriger ou renvoyer avec une note (dialogue). `lead` : la première
+ * de la file porte le bouton plein de l'écran. */
+function ItemCard({ item, lead, onChanged }: { item: LinguistItem; lead: boolean; onChanged: () => void }) {
   const { t } = useLang();
   const [local, setLocal] = useState<LinguistItem>(item);
   const [editing, setEditing] = useState(false);
@@ -176,65 +177,63 @@ function Row({ item, onChanged }: { item: LinguistItem; onChanged: () => void })
   const checks = local.checks ?? [];
   const evaluated = checks.filter((c) => c.ok !== null);
   const passed = evaluated.filter((c) => c.ok).length;
+  const mathWarn = local.ar_math_broken || (!!local.content_ar && !local.math_preserved);
 
   return (
-    <li className="rounded-2xl bg-white p-6 ring-1 ring-sand-200">
-      <div className="grid gap-4 sm:grid-cols-2">
+    <Panel as="li">
+      <div className="grid gap-4 pt-1.5 md:grid-cols-2">
         {/* Anglais (source) — LTR. */}
-        <div className="rounded-xl bg-sand-50 p-4">
-          <p className="text-sm text-sand-500">{t("ling.en")}</p>
-          <p className="mt-2 text-[15px] font-semibold text-sand-800" dir="ltr"><MathText text={local.content_en.stem} /></p>{!!local.content_en.figure && <div className="mt-2"><Figure figure={local.content_en.figure as ItemFigure} /></div>}
-          <p className="mt-3 text-[15px] text-sand-800" dir="ltr">
+        <div className="rounded-2xl bg-ground p-4">
+          <h3 className="font-display text-[17px] font-bold text-ink">{t("ling.en")}</h3>
+          <p className="mt-2 font-semibold text-ink" dir="ltr"><MathText text={local.content_en.stem} /></p>
+          {!!local.content_en.figure && <div className="mt-2"><Figure figure={local.content_en.figure as ItemFigure} /></div>}
+          <p className="mt-3 text-ink" dir="ltr">
             {local.content_en.options && <>{t("ling.options")}: {local.content_en.options.join(" · ")}. </>}
             {t("ling.answer")}: {local.content_en.answer}
           </p>
         </div>
 
         {/* Arabe (à valider) — RTL. */}
-        <div className="rounded-xl bg-sand-50 p-4">
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-sm text-sand-500">{local.content_ar ? t("ling.ar") : t("review.item.ar2")}</p>
-            {(local.ar_math_broken || (local.content_ar && !local.math_preserved)) && (
-              <StatusPill tone="amber">{t("ling.math.warn2")}</StatusPill>
-            )}
+        <div className="rounded-2xl bg-ground p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-display text-[17px] font-bold text-ink">{local.content_ar ? t("ling.ar") : t("review.item.ar2")}</h3>
+            {mathWarn && <StatusPill tone="amber">{t("ling.math.warn2")}</StatusPill>}
           </div>
           {editing ? (
-            <div className="mt-2 space-y-3">
-              <label className="block text-sm text-sand-500">{t("ling.form.stem")}
-                <textarea value={draft.stem} onChange={(e) => setDraft({ ...draft, stem: e.target.value })} dir="rtl" rows={3}
-                  className="mt-1 w-full rounded-xl border border-sand-300 bg-white p-3 text-[15px] text-sand-800 outline-none focus:border-brand-600" />
-              </label>
+            <div className="mt-3 space-y-4">
+              <Field label={t("ling.form.stem")}>
+                <textarea value={draft.stem} onChange={(e) => setDraft({ ...draft, stem: e.target.value })} dir="rtl" rows={3} className={TEXTAREA} />
+              </Field>
               {(local.content_en.options ?? []).length > 0 ? (
                 <fieldset>
-                  <legend className="text-sm text-sand-500">{t("ling.form.options")}</legend>
+                  <legend className="font-semibold text-ink">{t("ling.form.options")}</legend>
                   {(local.content_en.options ?? []).map((enOpt, i) => (
                     <div key={i} className="mt-3">
                       {/* l'option anglaise au-dessus du champ : rien n'est coupé dans une colonne étroite */}
-                      <span className="block text-sm text-sand-500" dir="ltr">{enOpt}</span>
+                      <span className="block text-sm text-ink-muted" dir="ltr">{enOpt}</span>
                       <div className="mt-1 flex items-center gap-3">
                         <input type="radio" name={`ans-${local.item_id}`} checked={draft.answer === String(i)}
                           aria-label={`${t("ling.form.correct")} ${i + 1}`}
-                          onChange={() => setDraft({ ...draft, answer: String(i) })} className="h-5 w-5 shrink-0 accent-brand-600" />
+                          onChange={() => setDraft({ ...draft, answer: String(i) })} className="h-6 w-6 shrink-0 accent-action" />
                         <input value={draft.options[i] ?? ""} dir="rtl" placeholder={enOpt} aria-label={`${t("ling.form.option")} ${i + 1} (${enOpt})`}
                           onChange={(e) => { const options = [...draft.options]; options[i] = e.target.value; setDraft({ ...draft, options }); }}
-                          className="min-h-[40px] w-full min-w-0 flex-1 rounded-xl border border-sand-300 bg-white px-3 text-[15px] text-sand-800 outline-none focus:border-brand-600" />
+                          className={`${INPUT} min-w-0 flex-1`} />
                       </div>
                     </div>
                   ))}
-                  <p className="mt-2 text-sm text-sand-500">{t("ling.form.options.help")}</p>
+                  <p className="mt-2 text-sm text-ink-muted">{t("ling.form.options.help")}</p>
                 </fieldset>
               ) : (
-                <label className="block text-sm text-sand-500">{t("ling.answer")}
-                  <input value={draft.answer} dir="rtl" onChange={(e) => setDraft({ ...draft, answer: e.target.value })}
-                    className="mt-1 min-h-[40px] w-full rounded-xl border border-sand-300 bg-white px-3 text-[15px] text-sand-800 outline-none focus:border-brand-600" />
-                </label>
+                <Field label={t("ling.answer")}>
+                  <input value={draft.answer} dir="rtl" onChange={(e) => setDraft({ ...draft, answer: e.target.value })} className={INPUT} />
+                </Field>
               )}
             </div>
           ) : local.content_ar ? (
             <>
-              <p className="mt-2 text-[15px] font-semibold text-sand-800" dir="rtl"><MathText text={local.content_ar.stem} /></p>
+              <p className="mt-2 font-ar font-semibold text-ink" dir="rtl"><MathText text={local.content_ar.stem} /></p>
               {/* Retours test 2 : la colonne arabe se lit en arabe (libellés compris), options comprises. */}
-              <p className="mt-3 text-[15px] text-sand-800" dir="rtl">
+              <p className="mt-3 font-ar text-ink" dir="rtl">
                 {Array.isArray(local.content_ar.options) && local.content_ar.options.length > 0 && (
                   <>{translate("ling.options", "ar")}: {(local.content_ar.options as string[]).map((o, i) => <span key={i}>{i > 0 && " · "}<bdi>{o}</bdi></span>)}. </>
                 )}
@@ -243,12 +242,15 @@ function Row({ item, onChanged }: { item: LinguistItem; onChanged: () => void })
             </>
           ) : (
             <>
-              <p className="mt-2 text-[15px] text-sand-500">{t("ling.notyet2")}</p>
+              <p className="mt-2 text-ink-muted">{t("ling.notyet2")}</p>
               <Button variant="secondary" className="mt-3" onClick={() => setEditing(true)} disabled={busy !== null}>{t("ling.add")}</Button>
             </>
           )}
           {local.provenance.flag_reason && (
-            <p className="mt-2 text-sm text-gold-700" dir="auto">{t("ling.flagged")}: {local.provenance.flag_reason}</p>
+            <p className="mt-3 flex flex-wrap items-center gap-2 text-ink" dir="auto">
+              <StatusPill tone="amber">{t("ling.flagged")}</StatusPill>
+              {local.provenance.flag_reason}
+            </p>
           )}
         </div>
       </div>
@@ -256,54 +258,46 @@ function Row({ item, onChanged }: { item: LinguistItem; onChanged: () => void })
       {/* Contrôles automatiques : seulement quand l'arabe existe. */}
       {local.content_ar && evaluated.length > 0 && (
         <div className="mt-4">
-          <p className={cx("text-[15px] font-semibold", passed === evaluated.length ? "text-teal-700" : "text-gold-700")}>
-            {fill(t("ling.checks.passed"), { a: passed, n: evaluated.length })}
-          </p>
-          <ul className="mt-2 grid gap-x-6 gap-y-1.5 text-[15px] sm:grid-cols-2">
+          <h3 className="font-display text-[17px] font-bold text-ink">{t("atl.ling.checks")}</h3>
+          <p className="text-sm text-ink-muted">{fill(t("ling.checks.passed"), { a: passed, n: evaluated.length })}</p>
+          <Rows className="mt-1">
             {evaluated.map((c) => (
-              <li key={c.key} className="flex items-start gap-2 text-sand-800">
-                {c.ok ? (
-                  <svg className="mt-1 shrink-0 text-teal-700" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden><path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                ) : (
-                  <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-gold-400" aria-hidden />
-                )}
-                <span>
+              <Row key={c.key}>
+                <p className="min-w-0 flex-1 text-ink">
                   {t(`ling.check.${c.key}` as DictKey)}
-                  {c.detail && <span className="ms-1 text-sand-500" dir="auto">({c.detail})</span>}
-                </span>
-              </li>
+                  {c.detail && <span className="ms-1 text-ink-muted" dir="auto">({c.detail})</span>}
+                </p>
+                <StatusPill tone={c.ok ? "teal" : "amber"}>{t(c.ok ? "atl.check.passed" : "atl.check.tocheck")}</StatusPill>
+              </Row>
             ))}
-          </ul>
+          </Rows>
         </div>
       )}
 
-      {err && <p className="mt-3 text-[15px] text-gold-700" dir="auto" role="alert">{err}</p>}
+      {err && !flagOpen && <Notice tone="error" className="mt-3">{err}</Notice>}
 
-      {flagOpen ? (
-        <div className="mt-5 space-y-3">
-          <input
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-            placeholder={t("ling.flag.reason")}
-            dir="auto"
-            className="min-h-[44px] w-full rounded-xl border border-sand-300 bg-white px-3 text-[15px] outline-none focus:border-brand-600"
-          />
-          <div className="flex flex-wrap items-center gap-3">
-            <Button variant="secondary" onClick={flag} disabled={busy !== null || !reason.trim()}>{t("ling.flag.submit")}</Button>
-            <Button variant="text" onClick={() => setFlagOpen(false)} disabled={busy !== null}>{t("ling.cancel")}</Button>
-          </div>
-        </div>
-      ) : (
-        <div className="mt-5 flex flex-wrap items-center gap-3">
-          <Button onClick={validate} disabled={busy !== null || !local.content_ar || editing}>{t("ling.validate")}</Button>
-          {editing ? (
-            <Button variant="secondary" onClick={save} disabled={busy !== null}>{busy === "save" ? t("ling.saving") : t("ling.save")}</Button>
-          ) : local.content_ar ? (
-            <Button variant="secondary" onClick={() => setEditing(true)} disabled={busy !== null}>{t("ling.edit")}</Button>
-          ) : null}
-          <Button variant="text" onClick={() => setFlagOpen(true)} disabled={busy !== null}>{t("ling.flag")}</Button>
-        </div>
+      <div className="mt-4 flex flex-wrap items-center gap-3 pb-1.5">
+        <Button variant={lead && !editing ? "primary" : "secondary"} onClick={validate} disabled={busy !== null || !local.content_ar || editing}>{t("ling.validate")}</Button>
+        {editing ? (
+          <>
+            <Button variant={lead ? "primary" : "secondary"} onClick={save} disabled={busy !== null}>{busy === "save" ? t("ling.saving") : t("ling.save")}</Button>
+            <Button variant="text" onClick={() => { setEditing(false); setDraft(toDraft(local)); }} disabled={busy !== null}>{t("ling.cancel")}</Button>
+          </>
+        ) : local.content_ar ? (
+          <Button variant="secondary" onClick={() => setEditing(true)} disabled={busy !== null}>{t("ling.edit")}</Button>
+        ) : null}
+        <Button variant="text" onClick={() => { setErr(null); setFlagOpen(true); }} disabled={busy !== null}>{t("ling.flag")}</Button>
+      </div>
+
+      {/* Renvoi avec une note : dialogue (etats.md, ligne 45) ; même appel d'API. */}
+      {flagOpen && (
+        <Dialog title={t("ling.flag")} onClose={() => { setFlagOpen(false); setErr(null); }}
+          confirmLabel={t("ling.flag.submit")} onConfirm={flag} confirmDisabled={!reason.trim()} busy={busy !== null} error={err}>
+          <Field label={t("ling.flag.reason")}>
+            <textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={3} dir="auto" className={TEXTAREA} />
+          </Field>
+        </Dialog>
       )}
-    </li>
+    </Panel>
   );
 }

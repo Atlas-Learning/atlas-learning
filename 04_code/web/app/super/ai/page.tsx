@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
-import { Button, ErrorPanel, Loading, PageHeader, StatusPill } from "@/components/ui";
+import { Button, ErrorPanel, Loading, PageHeader, StatusPill, type StatusTone } from "@/components/ui";
+import { Field, INPUT, Inline, Panel } from "@/components/atlas/kit";
 import { api, ApiError, type AIState } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 import { fill, type DictKey } from "@/lib/i18n";
@@ -41,65 +42,68 @@ function AISettings() {
     try { const r = await fn(); setSt(r); after?.(); } catch (e) { setMsg(e instanceof ApiError ? e.message : String(e)); }
     finally { setBusy(false); }
   };
-  const tone = (s: string) => (s === "valid" ? "teal" : s === "invalid" ? "amber" : "neutral") as "teal" | "amber" | "neutral";
-  const input = "mt-1 min-h-[44px] w-full rounded-xl border border-sand-300 bg-white px-3 text-[15px] outline-none focus:border-brand-600";
+  // Clé refusée par le fournisseur : état du système, pastille danger (jamais une lacune).
+  const tone = (s: string): StatusTone => (s === "valid" ? "teal" : s === "invalid" ? "danger" : "neutral");
   const active = st.active_source === "ui" ? t("ai.active.ui") : st.active_source === "env" ? t("ai.active.env") : t("ai.active.none");
 
   return (
-    <div className="max-w-2xl">
-      <PageHeader eyebrow={t("imp.eyebrow")} title={t("ai.title")} subtitle={t("ai.subtitle")} />
-      <p className="mb-6 rounded-2xl bg-white p-4 text-[15px] font-semibold text-sand-800 ring-1 ring-sand-200">{active}</p>
+    <div className="flex max-w-3xl flex-col gap-5">
+      {/* Le titre dit la conclusion : quelle clé sert, ou qu'il n'y en a pas. */}
+      <PageHeader eyebrow={`${t("imp.eyebrow")} · ${t("ai.title")}`} title={active} subtitle={t("ai.subtitle")} />
 
       {st.key && (
-        <section className="mb-6 rounded-2xl bg-white p-6 ring-1 ring-sand-200">
-          <h2 className="text-[17px] font-semibold text-sand-800">{t("ai.current")}</h2>
-          <div className="mt-3 flex flex-wrap items-center gap-3">
-            <bdi className="font-mono text-[15px] text-sand-800" dir="ltr">{st.key.hint}</bdi>
-            <StatusPill tone={tone(st.key.status)}>{t(`ai.status.${st.key.status}` as "ai.status.valid")}</StatusPill>
-            <span className="text-sm text-sand-500">{t(`ai.provider.${st.key.provider}` as "ai.provider.anthropic")} · <span dir="ltr">{st.key.model ?? st.default_model}</span></span>
+        <Panel className="-mt-5" title={t("ai.current")}
+          action={<StatusPill tone={tone(st.key.status)}>{t(`ai.status.${st.key.status}` as "ai.status.valid")}</StatusPill>}>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <bdi className="font-mono text-ink" dir="ltr">{st.key.hint}</bdi>
+            <span className="text-sm text-ink-muted">{t(`ai.provider.${st.key.provider}` as "ai.provider.anthropic")} · <span dir="ltr">{st.key.model ?? st.default_model}</span></span>
           </div>
           {/* H21 : « vérifiée le … » seulement si la vérification a abouti ; sinon « dernier essai ». */}
           {st.key.last_checked_at && (
-            <p className="mt-2 text-sm text-sand-500">
+            <p className="mt-1 text-sm text-ink-muted">
               {fill(t(st.key.status === "unverified" ? "ai.tried" : "ai.checked"), { d: formatDate(st.key.last_checked_at, lang) })}
             </p>
           )}
-          {!st.key.readable ? <p className="mt-2 text-sm font-semibold text-gold-700" role="alert">{t("ai.unreadable")}</p>
+          {!st.key.readable ? <p className="mt-2"><Inline tone="error">{t("ai.unreadable")}</Inline></p>
             : st.key.last_error && (
-              <p className="mt-2 text-sm font-semibold text-gold-700" role="alert">{t(`ai.err.${st.key.last_error}` as DictKey)}</p>
+              <p className="mt-2"><Inline tone="error">{t(`ai.err.${st.key.last_error}` as DictKey)}</Inline></p>
             )}
-          <div className="mt-4 flex flex-wrap gap-3">
+          {!editing && msg && <p className="mt-2"><Inline tone="error">{msg}</Inline></p>}
+          <div className="mt-3 flex flex-wrap items-center gap-3 pb-1.5">
             <Button variant="secondary" disabled={busy} onClick={() => run(() => api.aiCheck())}>{t("ai.check")}</Button>
             {!editing && <Button variant="secondary" disabled={busy} onClick={() => setEditing(true)}>{t("ai.replace")}</Button>}
             <Button variant="text" disabled={busy} onClick={() => run(() => api.aiDelete(), () => setEditing(true))}>{t("ai.delete")}</Button>
           </div>
-        </section>
+        </Panel>
       )}
 
       {editing && (
-        <section className="rounded-2xl bg-white p-6 ring-1 ring-sand-200">
-          <label className="block text-sm text-sand-500">{t("ai.provider")}
-            <select className={input} value="anthropic" disabled>
-              {st.providers.map((p) => <option key={p} value={p}>{t(`ai.provider.${p}` as "ai.provider.anthropic")}</option>)}
-            </select>
-          </label>
-          <label className="mt-4 block text-sm text-sand-500">{t("ai.key")}
-            <input type="password" autoComplete="off" spellCheck={false} dir="ltr" value={key} placeholder="sk-ant-…"
-              onChange={(e) => setKey(e.target.value)} className={input} />
-          </label>
-          <p className="mt-1 text-sm text-sand-500">{t("ai.key.help")} {t("ai.where")}</p>
-          <label className="mt-4 block text-sm text-sand-500">{t("ai.model")}
-            <input dir="ltr" value={model} onChange={(e) => setModel(e.target.value)} className={input} />
-          </label>
-          {msg && <p className="mt-3 text-sm text-sand-800">{msg}</p>}
-          <Button className="mt-4" disabled={busy || key.trim().length < 20}
-            onClick={() => run(() => api.aiSetKey({ provider: "anthropic", api_key: key.trim(), model: model.trim() || undefined }),
-              () => { setKey(""); setEditing(false); })}>
-            {t("ai.save")}
-          </Button>
-        </section>
+        <Panel className={st.key ? undefined : "-mt-5"} title={st.key ? t("ai.replace") : t("ai.key")}>
+          <div className="flex flex-col gap-4 pb-1.5 pt-1">
+            <Field label={t("ai.provider")}>
+              <select className={INPUT} value="anthropic" disabled>
+                {st.providers.map((p) => <option key={p} value={p}>{t(`ai.provider.${p}` as "ai.provider.anthropic")}</option>)}
+              </select>
+            </Field>
+            <Field label={t("ai.key")} hint={<>{t("ai.key.help")} {t("ai.where")}</>}>
+              <input type="password" autoComplete="off" spellCheck={false} dir="ltr" value={key} placeholder="sk-ant-…"
+                onChange={(e) => setKey(e.target.value)} className={INPUT} />
+            </Field>
+            <Field label={t("ai.model")}>
+              <input dir="ltr" value={model} onChange={(e) => setModel(e.target.value)} className={INPUT} />
+            </Field>
+            {msg && <Inline tone="error">{msg}</Inline>}
+            <div>
+              <Button disabled={busy || key.trim().length < 20}
+                onClick={() => run(() => api.aiSetKey({ provider: "anthropic", api_key: key.trim(), model: model.trim() || undefined }),
+                  () => { setKey(""); setEditing(false); })}>
+                {t("ai.save")}
+              </Button>
+            </div>
+          </div>
+        </Panel>
       )}
-      <p className="mt-6 text-sm text-sand-500">{t("ai.schools")}</p>
+      <p className="text-sm text-ink-muted">{t("ai.schools")}</p>
     </div>
   );
 }

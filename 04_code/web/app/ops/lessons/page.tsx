@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
-import { Button, ErrorPanel, Loading, PageHeader, SHOW_FIRST, ShowAll, StatusPill, cx, type StatusTone } from "@/components/ui";
+import { Button, EmptyState, ErrorPanel, Loading, PageHeader, SHOW_FIRST, ShowAll, StatusPill, type StatusTone } from "@/components/ui";
+import { Field, INPUT, INPUT_SM, Notice, Panel, Pills, Row, Rows, TD, TEXTAREA, TH } from "@/components/atlas/kit";
 import { api, ApiError } from "@/lib/api";
 import type { Lesson, LessonCoverage, LessonStep, LessonSummary } from "@/lib/types";
 import { fill, type DictKey } from "@/lib/i18n";
@@ -81,49 +82,50 @@ function LessonsView() {
         eyebrow={t("review.eyebrow")}
         title={t("lessons.title")}
         subtitle={t("lessons.subtitle2")}
-        actions={!draft ? <Button variant="secondary" onClick={() => setDraft(emptyDraft())}>{t("lessons.new")}</Button> : undefined}
+        actions={!draft ? <Button onClick={() => setDraft(emptyDraft())}>{t("lessons.new")}</Button> : undefined}
       />
-      {notice && <p className="mb-4 rounded-xl bg-teal-50 px-4 py-3 text-[15px] text-teal-700" role="status">{notice}</p>}
+      {notice && <Notice tone="ok" className="mb-5">{notice}</Notice>}
 
       {draft ? (
-        <section className="space-y-4 rounded-2xl bg-white p-6 ring-1 ring-sand-200">
-          <h2 className="text-lg font-semibold text-sand-800">{draft.id ? t("lessons.edit") : t("lessons.new")}</h2>
-          {error && <p className="text-sm text-danger" dir="auto">{error}</p>}
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Field label={t("lessons.field.competency")}>
-              <input list="comps" value={draft.competency} onChange={(e) => setDraft({ ...draft, competency: e.target.value })} className={INPUT} data-ltr />
-              <datalist id="comps">{coverage.map((c) => <option key={c.code} value={c.code}>{label(c)}</option>)}</datalist>
-            </Field>
-            <Field label={t("lessons.field.title")}><input value={draft.title_en} onChange={(e) => setDraft({ ...draft, title_en: e.target.value })} className={INPUT} /></Field>
-            <Field label={t("lessons.field.title_ar")}><input value={draft.title_ar} onChange={(e) => setDraft({ ...draft, title_ar: e.target.value })} className={INPUT} dir="rtl" /></Field>
-            <div className="grid grid-cols-2 gap-3">
-              <Field label={t("lessons.field.duration")}><input type="number" min={1} max={60} value={draft.duration_min} onChange={(e) => setDraft({ ...draft, duration_min: Number(e.target.value) })} className={INPUT} /></Field>
-              <Field label={t("lessons.field.version")}><input type="number" min={1} value={draft.version} onChange={(e) => setDraft({ ...draft, version: Number(e.target.value) })} className={INPUT} disabled={!!draft.id} /></Field>
+        <Panel title={draft.id ? t("lessons.edit") : t("lessons.new")}>
+          <div className="flex flex-col gap-4 pb-1.5">
+            {error && <Notice tone="error">{error}</Notice>}
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label={t("lessons.field.competency")}>
+                <input list="comps" value={draft.competency} onChange={(e) => setDraft({ ...draft, competency: e.target.value })} className={INPUT} data-ltr />
+                <datalist id="comps">{coverage.map((c) => <option key={c.code} value={c.code}>{label(c)}</option>)}</datalist>
+              </Field>
+              <Field label={t("lessons.field.title")}><input value={draft.title_en} onChange={(e) => setDraft({ ...draft, title_en: e.target.value })} className={INPUT} /></Field>
+              <Field label={t("lessons.field.title_ar")}><input value={draft.title_ar} onChange={(e) => setDraft({ ...draft, title_ar: e.target.value })} className={`${INPUT} font-ar`} dir="rtl" /></Field>
+              <div className="grid grid-cols-2 gap-4">
+                <Field label={t("lessons.field.duration")}><input type="number" min={1} max={60} value={draft.duration_min} onChange={(e) => setDraft({ ...draft, duration_min: Number(e.target.value) })} className={INPUT} /></Field>
+                <Field label={t("lessons.field.version")}><input type="number" min={1} value={draft.version} onChange={(e) => setDraft({ ...draft, version: Number(e.target.value) })} className={INPUT} disabled={!!draft.id} /></Field>
+              </div>
+            </div>
+            <ol className="flex flex-col gap-3">
+              {draft.steps.map((st, i) => (
+                <li key={KINDS[i]} className="rounded-2xl bg-ground p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <p className="font-display text-[17px] font-bold text-ink">{t(`group.step.${st.kind}` as DictKey)}</p>
+                    <label className="flex items-center gap-2 text-sm text-ink-muted">
+                      <input type="number" min={1} max={60} value={st.minutes} className={`${INPUT_SM} !w-20 tabular-nums`}
+                        onChange={(e) => setDraft({ ...draft, steps: draft.steps.map((x, j) => j === i ? { ...x, minutes: Number(e.target.value) } : x) })} />
+                      {t("lessons.field.minutes")}
+                    </label>
+                  </div>
+                  <textarea rows={3} value={st.body_en} placeholder={t("lessons.field.body_en")} aria-label={t("lessons.field.body_en")} className={`${TEXTAREA} mt-3`}
+                    onChange={(e) => setDraft({ ...draft, steps: draft.steps.map((x, j) => j === i ? { ...x, body_en: e.target.value } : x) })} />
+                  <textarea rows={2} value={st.body_ar ?? ""} placeholder={t("lessons.field.body_ar")} aria-label={t("lessons.field.body_ar")} className={`${TEXTAREA} mt-3 font-ar`} dir="rtl"
+                    onChange={(e) => setDraft({ ...draft, steps: draft.steps.map((x, j) => j === i ? { ...x, body_ar: e.target.value } : x) })} />
+                </li>
+              ))}
+            </ol>
+            <div className="flex flex-wrap justify-end gap-3">
+              <Button variant="secondary" onClick={() => { setDraft(null); setError(null); }} disabled={busy}>{t("lessons.cancel")}</Button>
+              <Button onClick={save} disabled={busy || !draft.competency || !draft.title_en}>{t("lessons.save")}</Button>
             </div>
           </div>
-          <ol className="space-y-3">
-            {draft.steps.map((st, i) => (
-              <li key={KINDS[i]} className="rounded-xl border border-sand-200 p-3">
-                <div className="flex items-center justify-between">
-                  <p className="text-[15px] font-semibold text-sand-800">{t(`group.step.${st.kind}` as DictKey)}</p>
-                  <label className="flex items-center gap-1 text-xs text-sand-500">
-                    <input type="number" min={1} max={60} value={st.minutes} className="num w-14 rounded-md border border-sand-300 px-2 py-1 text-sm"
-                      onChange={(e) => setDraft({ ...draft, steps: draft.steps.map((x, j) => j === i ? { ...x, minutes: Number(e.target.value) } : x) })} />
-                    {t("lessons.field.minutes")}
-                  </label>
-                </div>
-                <textarea rows={3} value={st.body_en} placeholder={t("lessons.field.body_en")} className={cx(INPUT, "mt-2")}
-                  onChange={(e) => setDraft({ ...draft, steps: draft.steps.map((x, j) => j === i ? { ...x, body_en: e.target.value } : x) })} />
-                <textarea rows={2} value={st.body_ar ?? ""} placeholder={t("lessons.field.body_ar")} className={cx(INPUT, "mt-2 font-ar")} dir="rtl"
-                  onChange={(e) => setDraft({ ...draft, steps: draft.steps.map((x, j) => j === i ? { ...x, body_ar: e.target.value } : x) })} />
-              </li>
-            ))}
-          </ol>
-          <div className="flex justify-end gap-2">
-            <Button variant="text" onClick={() => { setDraft(null); setError(null); }} disabled={busy}>{t("lessons.cancel")}</Button>
-            <Button onClick={save} disabled={busy || !draft.competency || !draft.title_en}>{t("lessons.save")}</Button>
-          </div>
-        </section>
+        </Panel>
       ) : (
         <LessonTable coverage={coverage} onEdit={edit} onNew={(code) => setDraft(emptyDraft(code))} onChanged={load} />
       )}
@@ -161,72 +163,66 @@ function LessonTable({ coverage, onEdit, onNew, onChanged }: {
   return (
     <>
       {orphans.length > 0 && (
-        <section className="mb-6 rounded-2xl bg-white p-6 ring-1 ring-sand-200">
-          <h2 className="text-lg font-semibold text-sand-800">{t("lessonreq.orphans")}</h2>
-          <ul className="mt-3">
+        <Panel className="mb-5" title={t("lessonreq.orphans")}>
+          <Rows>
             {orphans.map(([id, r]) => (
-              <li key={id} className="flex flex-wrap items-center gap-3 border-t border-sand-200 py-3 first:border-0">
-                <span className="text-[15px] font-semibold text-sand-800">{lang === "ar" ? r.label_ar : r.label_en}</span>
-                {r.grade != null && <span className="text-sm text-sand-500">{t("usage.grade")} {r.grade}</span>}
+              <Row key={id}>
+                <div className="min-w-0 flex-[1_1_240px]">
+                  <p className="font-semibold text-ink">{lang === "ar" ? r.label_ar : r.label_en}</p>
+                  {r.grade != null && <p className="text-sm text-ink-muted">{t("usage.grade")} {r.grade}</p>}
+                </div>
                 <StatusPill tone="amber">{fill(t("lessonreq.ops"), { n: r.n_classes, k: r.n_schools })}</StatusPill>
-                <Button variant="secondary" className="ms-auto" onClick={() => onNew(r.code!)}>{t("lessons.new")}</Button>
-              </li>
+                <Button variant="secondary" size="sm" onClick={() => onNew(r.code!)}>{t("lessons.new")}</Button>
+              </Row>
             ))}
-          </ul>
-        </section>
+          </Rows>
+        </Panel>
       )}
-      <div className="mb-6 flex flex-wrap gap-2" role="tablist">
-        {FILTERS.map((f) => (
-          <button key={f} role="tab" aria-selected={f === filter} onClick={() => { setFilter(f); setAll(false); }}
-            className={cx("min-h-[44px] rounded-full border px-4 text-[15px]",
-              f === filter ? "border-2 border-brand-600 bg-brand-50 font-semibold text-brand-600" : "border-sand-300 bg-white text-sand-800 hover:border-brand-300")}>
-            {t(FILTER_KEY[f])}
-          </button>
-        ))}
-      </div>
-      <section className="rounded-2xl bg-white p-6 ring-1 ring-sand-200">
-        {rows.length === 0 ? (
-          <p className="py-6 text-[15px] text-sand-500">{t("lessons.none")}</p>
-        ) : (
+      <Pills label={t("usage.col.status")} active={filter} onChange={(f) => { setFilter(f); setAll(false); }}
+        items={FILTERS.map((f) => ({ key: f, label: t(FILTER_KEY[f]) }))} />
+      {rows.length === 0 ? (
+        <EmptyState art="noLesson" title={t("lessons.none")} />
+      ) : (
+        <Panel className="!pt-2">
           <div className="overflow-x-auto">
-            <table className="w-full text-[15px]">
+            <table className="w-full min-w-[760px]">
               <thead>
-                <tr className="text-sm text-sand-500">
-                  <th className="py-2 pe-4 text-start font-semibold">{t("lessons.col.step")}</th>
-                  <th className="py-2 pe-4 text-start font-semibold">{t("evidence.col.grade")}</th>
-                  <th className="py-2 pe-4 text-end font-semibold">{t("lessons.col.unlocks")}</th>
-                  <th className="py-2 pe-4 text-start font-semibold">{t("lessons.col.lesson")}</th>
-                  <th className="py-2 pe-4 text-start font-semibold">{t("usage.col.status")}</th>
-                  <th className="py-2" />
+                <tr>
+                  <th className={TH}>{t("lessons.col.step")}</th>
+                  <th className={TH}>{t("evidence.col.grade")}</th>
+                  <th className={`${TH} !text-end`}>{t("lessons.col.unlocks")}</th>
+                  <th className={TH}>{t("lessons.col.lesson")}</th>
+                  <th className={TH}>{t("usage.col.status")}</th>
+                  <th />
                 </tr>
               </thead>
               <tbody>
                 {shown.map((c) => {
                   const l = best(c);
                   return (
-                    <tr key={c.code} className="border-t border-sand-200 align-top">
-                      <td className="py-3 pe-4 font-semibold text-sand-800">
+                    <tr key={c.code} className="border-t border-line align-top">
+                      <td className={`${TD} font-semibold`}>
                         {label(c)}
                         {requests[c.competency_id] && (
-                          <StatusPill tone="amber" className="ms-2">
+                          <StatusPill tone="amber" className="mt-1 !flex w-fit">
                             {fill(t("lessonreq.ops"), { n: requests[c.competency_id].n_classes, k: requests[c.competency_id].n_schools })}
                           </StatusPill>
                         )}
                       </td>
-                      <td className="py-3 pe-4 whitespace-nowrap text-sand-800">{t("usage.grade")} {c.grade}</td>
-                      <td className="py-3 pe-4 text-end tabular-nums text-sand-800">{c.unlocks}</td>
-                      <td className="py-3 pe-4 text-sand-800">
+                      <td className={`${TD} whitespace-nowrap`}>{t("usage.grade")} {c.grade}</td>
+                      <td className={`${TD} text-end tabular-nums`}>{c.unlocks}</td>
+                      <td className={TD}>
                         {l ? (
                           <>
                             <span dir="auto">{lang === "ar" && l.title_ar ? l.title_ar : l.title_en}</span>
-                            <span className="block text-sm text-sand-500">{fill(t("week.row.lesson"), { m: l.duration_min })}{l.arabic_complete ? ` · ${t("lessons.ar.done")}` : ""}</span>
+                            <span className="block text-sm text-ink-muted">{fill(t("week.row.lesson"), { m: l.duration_min })}{l.arabic_complete ? ` · ${t("lessons.ar.done")}` : ""}</span>
                           </>
-                        ) : <span className="text-sand-500">{t("lessons.coverage.none")}</span>}
+                        ) : <span className="text-ink-muted">{t("lessons.coverage.none")}</span>}
                       </td>
-                      <td className="py-3 pe-4">{l && <StatusPill tone={STATUS_TONE[l.status]}>{t(STATUS_KEY[l.status])}</StatusPill>}</td>
-                      <td className="py-3 text-end whitespace-nowrap">
+                      <td className={TD}>{l && <StatusPill tone={STATUS_TONE[l.status]}>{t(STATUS_KEY[l.status])}</StatusPill>}</td>
+                      <td className="py-1 text-end whitespace-nowrap">
                         {l ? (
-                          <span className="inline-flex gap-4">
+                          <span className="inline-flex gap-1">
                             {l.status === "linguist_validated" && (
                               <Button variant="text" onClick={async () => { await api.lessonActivate(l.id); onChanged(); }}>{t("lessons.activate")}</Button>
                             )}
@@ -242,23 +238,12 @@ function LessonTable({ coverage, onEdit, onNew, onChanged }: {
               </tbody>
             </table>
           </div>
-        )}
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-sand-500">{t("lessons.sorted")}</p>
-          {rows.length > SHOW_FIRST + 1 && <ShowAll total={rows.length} expanded={all} onToggle={() => setAll((v) => !v)} />}
-        </div>
-      </section>
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-2">
+            <p className="text-sm text-ink-muted">{t("lessons.sorted")}</p>
+            {rows.length > SHOW_FIRST + 1 && <ShowAll total={rows.length} expanded={all} onToggle={() => setAll((v) => !v)} />}
+          </div>
+        </Panel>
+      )}
     </>
-  );
-}
-
-const INPUT = "w-full rounded-lg border border-sand-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand-400";
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <label className="block">
-      <span className="mb-1 block text-xs text-sand-500">{label}</span>
-      {children}
-    </label>
   );
 }

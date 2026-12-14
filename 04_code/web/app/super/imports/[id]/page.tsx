@@ -6,7 +6,8 @@ import { useParams } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { BackLink } from "@/components/BackLink";
 import { useLang } from "@/components/LanguageProvider";
-import { Button, ErrorPanel, Loading, PageHeader, StatusPill, Tabs, cx } from "@/components/ui";
+import { Button, ErrorPanel, Loading, PageHeader, StatusPill, Tabs, buttonClass, cx } from "@/components/ui";
+import { INPUT_SM, Inline, Panel, Row, Rows, TH } from "@/components/atlas/kit";
 import { api, ApiError, type CurriculumImportView, type ImportPayload } from "@/lib/api";
 import { fill, type DictKey } from "@/lib/i18n";
 
@@ -58,29 +59,32 @@ function ImportView({ id }: { id: string }) {
           {t(`imp.status.${imp.status}` as "imp.status.draft")}</StatusPill>} />
 
       {imp.status === "published" && imp.summary && (
-        <div className="mb-6 rounded-2xl bg-white p-5 ring-1 ring-sand-200">
-          <p className="text-[15px] text-sand-800">{fill(t("imp.published"), { c: imp.summary.competencies, p: imp.summary.prerequisites, i: imp.summary.items })}</p>
-          <Link href="/ops/review?source=import" className="mt-2 inline-block font-semibold text-brand-600 hover:underline">{t("imp.toreview")}</Link>
-        </div>
+        <Panel className="mb-5 !pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-1.5">
+            <p className="min-w-0 flex-[1_1_280px] text-ink">{fill(t("imp.published"), { c: imp.summary.competencies, p: imp.summary.prerequisites, i: imp.summary.items })}</p>
+            <Link href="/ops/review?source=import" className={buttonClass("secondary", undefined, "sm")}>{t("imp.toreview")}</Link>
+          </div>
+        </Panel>
       )}
 
       {editable && (
-        <section className="mb-6 rounded-2xl bg-white p-5 ring-1 ring-sand-200">
-          <h2 className="text-[17px] font-semibold text-sand-800">{t("imp.issues")}</h2>
+        <Panel className="mb-5" title={t("imp.issues")}>
           {imp.issues.length === 0 ? (
-            <p className="mt-2 text-[15px] text-sand-800">{t("imp.issues.none")}</p>
+            <p className="pb-1.5 text-ink">{t("imp.issues.none")}</p>
           ) : (
-            <ul className="mt-2 space-y-1.5">
+            <Rows>
               {[...errors, ...warnings].slice(0, 30).map((i, k) => (
-                <li key={k} className="flex flex-wrap items-baseline gap-2 text-[15px] text-sand-800">
+                <Row key={k}>
+                  <div className="min-w-0 flex-[1_1_280px]">
+                    <p className="text-ink">{fill(t(`imp.issue.${i.code}` as DictKey), i.params)}</p>
+                    <p className="text-sm text-ink-muted">{whereLabel(t, i.where)}</p>
+                  </div>
                   <StatusPill tone={i.level === "error" ? "amber" : "neutral"}>{t(i.level === "error" ? "imp.error" : "imp.warning")}</StatusPill>
-                  <span className="text-sm text-sand-500">{whereLabel(t, i.where)}</span>
-                  <span>{fill(t(`imp.issue.${i.code}` as DictKey), i.params)}</span>
-                </li>
+                </Row>
               ))}
-            </ul>
+            </Rows>
           )}
-        </section>
+        </Panel>
       )}
 
       <Tabs<Tab> active={tab} onChange={setTab} tabs={[
@@ -92,8 +96,8 @@ function ImportView({ id }: { id: string }) {
       {tab === "skills" && (
         <Table head={[t("imp.col.code"), t("imp.col.grade"), t("imp.col.en"), t("imp.col.ar"), ""]}>
           {draft.competencies.map((c, k) => (
-            <tr key={k} className="border-t border-sand-200 align-top">
-              <td className="py-2 pe-3 font-mono text-xs text-sand-800" dir="ltr">{c.code}</td>
+            <tr key={k} className="border-t border-line align-top">
+              <td className="py-2 pe-3 font-mono text-xs text-ink" dir="ltr">{c.code}</td>
               <td className="py-2 pe-3 tabular-nums">{c.grade ?? "—"}</td>
               <td className="py-2 pe-3"><Cell value={c.label_en} dir="ltr" disabled={!editable}
                 onChange={(v) => edit({ ...draft, competencies: draft.competencies.map((x, j) => (j === k ? { ...x, label_en: v } : x)) })} /></td>
@@ -113,7 +117,7 @@ function ImportView({ id }: { id: string }) {
       {tab === "prereqs" && (
         <Table head={[t("imp.col.before"), t("imp.col.skill"), t("imp.col.type"), ""]}>
           {draft.prerequisites.map((e, k) => (
-            <tr key={k} className="border-t border-sand-200">
+            <tr key={k} className="border-t border-line">
               <td className="py-2 pe-3 font-mono text-xs" dir="ltr">{e.source}</td>
               <td className="py-2 pe-3 font-mono text-xs" dir="ltr">{e.target}</td>
               <td className="py-2 pe-3">{t(e.type === "SOFT" ? "imp.soft" : "imp.hard")}{e.strength != null ? ` · ${e.strength}` : ""}</td>
@@ -126,9 +130,9 @@ function ImportView({ id }: { id: string }) {
       {tab === "items" && (
         <Table head={[t("imp.col.skill"), t("imp.col.en"), t("imp.col.ar"), t("imp.col.answer"), ""]}>
           {draft.items.map((it, k) => (
-            <tr key={k} className="border-t border-sand-200 align-top">
-              <td className="py-2 pe-3 font-mono text-xs" dir="ltr">{it.competency}<div className="mt-1 font-sans text-sand-500">{it.answer_format}</div></td>
-              <td className="py-2 pe-3" dir="ltr">{it.stem_en}{it.options.length > 0 && <div className="mt-1 text-sm text-sand-500">{it.options.join(" · ")}</div>}</td>
+            <tr key={k} className="border-t border-line align-top">
+              <td className="py-2 pe-3 font-mono text-xs" dir="ltr">{it.competency}<div className="mt-1 font-sans text-ink-muted">{it.answer_format}</div></td>
+              <td className="py-2 pe-3" dir="ltr">{it.stem_en}{it.options.length > 0 && <div className="mt-1 text-sm text-ink-muted">{it.options.join(" · ")}</div>}</td>
               <td className="py-2 pe-3"><Cell value={it.stem_ar ?? ""} dir="rtl" disabled={!editable} placeholder={t("imp.missing")}
                 onChange={(v) => edit({ ...draft, items: draft.items.map((x, j) => (j === k ? { ...x, stem_ar: v || null } : x)) })} /></td>
               <td className="py-2 pe-3 font-semibold" dir="ltr">{it.answer}</td>
@@ -139,10 +143,10 @@ function ImportView({ id }: { id: string }) {
       )}
 
       {editable && (
-        <div className="sticky bottom-0 z-10 mt-8 border-t border-sand-200 bg-white/95 py-3 backdrop-blur">
+        <div className="sticky bottom-3 z-10 mt-6 rounded-3xl border border-line bg-surface px-5 py-3 shadow-[0_12px_32px_rgba(14,29,56,0.14)]">
           <div className="flex flex-wrap items-center gap-3">
-            <p className="me-auto max-w-xl text-sm text-sand-500">{dirty ? t("imp.unsaved") : t("imp.publish.note")}</p>
-            {msg && <p className="w-full text-sm text-sand-800">{msg}</p>}
+            <p className="me-auto min-w-0 max-w-xl flex-[1_1_240px] text-sm text-ink-muted">{dirty ? t("imp.unsaved") : t("imp.publish.note")}</p>
+            {msg && <p className="w-full"><Inline tone="error">{msg}</Inline></p>}
             <Button variant="text" disabled={busy} onClick={() => run(() => api.importDiscard(imp.id))}>{t("imp.discard")}</Button>
             {dirty ? (
               <Button disabled={busy} onClick={() => run(() => api.importSave(imp.id, draft))}>{t("imp.save")}</Button>
@@ -168,27 +172,29 @@ function whereLabel(t: (k: DictKey) => string, where: string): string {
 
 function Table({ head, children }: { head: string[]; children: React.ReactNode }) {
   return (
-    <div className="overflow-x-auto rounded-2xl bg-white px-5 py-2 ring-1 ring-sand-200">
-      <table className="w-full text-[15px] text-sand-800">
-        <thead><tr className="text-sm text-sand-500">{head.map((h, k) => <th key={k} className="py-2 pe-3 text-start font-semibold">{h}</th>)}</tr></thead>
-        <tbody>{children}</tbody>
-      </table>
-    </div>
+    <Panel className="!pt-2">
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[640px] text-ink">
+          <thead><tr>{head.map((h, k) => <th key={k} className={TH}>{h}</th>)}</tr></thead>
+          <tbody>{children}</tbody>
+        </table>
+      </div>
+    </Panel>
   );
 }
 
 function Cell({ value, onChange, dir, disabled, placeholder }: {
   value: string; onChange: (v: string) => void; dir: "ltr" | "rtl"; disabled?: boolean; placeholder?: string;
 }) {
-  if (disabled) return <span dir={dir}>{value}</span>;
+  if (disabled) return <span dir={dir} className={dir === "rtl" ? "font-ar" : undefined}>{value}</span>;
+  // Champ vide : contour ambre (il manque un texte à écrire, ce n'est pas une erreur du système).
   return (
-    <input value={value} dir={dir} placeholder={placeholder} onChange={(e) => onChange(e.target.value)}
-      className={cx("min-h-[36px] w-full min-w-[12rem] rounded-lg border bg-white px-2 text-[15px] outline-none focus:border-brand-600",
-        value ? "border-sand-300" : "border-gold-500")} />
+    <input value={value} dir={dir} placeholder={placeholder} aria-label={placeholder} onChange={(e) => onChange(e.target.value)}
+      className={cx(INPUT_SM, "min-w-[12rem]", dir === "rtl" && "font-ar", !value && "!border-progress")} />
   );
 }
 
 function Remove({ onClick }: { onClick: () => void }) {
   const { t } = useLang();
-  return <button onClick={onClick} className="text-sm font-semibold text-sand-500 hover:text-sand-800">{t("imp.remove")}</button>;
+  return <button type="button" onClick={onClick} className="inline-flex min-h-[44px] items-center px-2 text-sm font-semibold text-action hover:underline">{t("imp.remove")}</button>;
 }

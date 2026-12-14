@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AppShell, useMe } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
-import { Button, EmptyState, ErrorPanel, Loading, PageHeader, StatusPill, cx, useDismiss } from "@/components/ui";
+import { Button, EmptyState, ErrorPanel, Loading, PageHeader, StatusPill, cx } from "@/components/ui";
+import { ActionMenu, ActionMenuItem, Dialog, Field, Notice, Panel, Pills, TEXTAREA } from "@/components/atlas/kit";
 import { api, ApiError } from "@/lib/api";
 import type { ReviewAction, ReviewDetail, ReviewEntry, ReviewQueue, ReviewSource } from "@/lib/types";
 import { fill, translate, type DictKey } from "@/lib/i18n";
@@ -72,60 +73,49 @@ function ReviewView() {
       />
 
       {/* Filtres par source, avec compteurs globaux : un seul actif. */}
-      <div className="mb-6 flex flex-wrap gap-2" role="tablist">
-        {SOURCES.map((s) => (
-          <button
-            key={s}
-            role="tab"
-            aria-selected={s === source}
-            onClick={() => {
-              setSource(s);
-              setSelected(null);
-            }}
-            className={cx(
-              "min-h-[44px] rounded-full border px-4 text-[15px] transition-colors",
-              s === source ? "border-2 border-brand-600 bg-brand-50 font-semibold text-brand-600" : "border-sand-300 bg-white text-sand-800 hover:border-brand-300",
-            )}
-          >
-            {t(SOURCE_KEY[s])} <span className="tabular-nums">· {queue.counts[s]}</span>
-          </button>
-        ))}
-      </div>
+      <Pills label={t("review.title")} active={source}
+        items={SOURCES.map((s) => ({ key: s, label: t(SOURCE_KEY[s]), count: queue.counts[s] }))}
+        onChange={(s) => { setSource(s); setSelected(null); }} />
 
-      <div className="grid gap-6 lg:grid-cols-5">
-        <ul className="space-y-3 lg:col-span-2">
-          {items.length === 0 ? (
-            <li><EmptyState art="upToDate" title={t("review.title")} body={t("review.empty")} /></li>
-          ) : (
-            items.map((e) => (
-              <li key={e.item_id}>
-                <button
-                  onClick={() => setSelected(e.item_id)}
-                  aria-pressed={selected === e.item_id}
-                  aria-label={`${e.stem_en} · ${statusLabel(t, e.status) ?? ""}`}
-                  className={cx(
-                    "w-full rounded-2xl bg-white px-5 py-4 text-start transition-colors",
-                    selected === e.item_id ? "ring-2 ring-brand-600 bg-brand-50" : "ring-1 ring-sand-200 hover:ring-brand-300",
-                  )}
-                >
-                  <span className="line-clamp-2 block text-[15px] font-semibold text-sand-800" dir="ltr">{e.stem_en}</span>
-                  <span className="mt-1 block text-sm text-sand-500">
-                    {[t(SOURCE_KEY[e.sources[0] ?? "all"]), statusLabel(t, e.status), e.competency_code].filter(Boolean).join(" · ")}
-                  </span>
-                </button>
-              </li>
-            ))
-          )}
-        </ul>
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+        {items.length === 0 ? (
+          <EmptyState art="upToDate" title={t("review.title")} body={t("review.empty")} />
+        ) : (
+          <Panel title={t("atl.review.queue")} className="lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
+            <ul className="divide-y divide-line">
+              {items.map((e) => {
+                const on = selected === e.item_id;
+                return (
+                  <li key={e.item_id}>
+                    <button
+                      onClick={() => setSelected(e.item_id)}
+                      aria-pressed={on}
+                      aria-label={`${e.stem_en} · ${statusLabel(t, e.status) ?? ""}`}
+                      className={cx("-mx-2 flex min-h-[52px] w-[calc(100%+1rem)] flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-xl px-2 py-2 text-start", on ? "bg-action-tint" : "hover:bg-ground")}
+                    >
+                      <span className="min-w-0 flex-1">
+                        <span className="line-clamp-2 block font-semibold text-ink" dir="ltr">{e.stem_en}</span>
+                        <span className="block text-sm text-ink-muted">
+                          {[t(SOURCE_KEY[e.sources[0] ?? "all"]), statusLabel(t, e.status), e.competency_code].filter(Boolean).join(" · ")}
+                        </span>
+                      </span>
+                      {on && <StatusPill tone="navy">{t("atl.selected")}</StatusPill>}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </Panel>
+        )}
 
-        <div className="lg:col-span-3">
+        <div className="min-w-0">
           {selected ? (
             <Detail itemId={selected} onChanged={load} key={selected} />
-          ) : (
-            <section className="rounded-2xl bg-white p-6 ring-1 ring-sand-200">
-              <p className="py-10 text-center text-[15px] text-sand-500">{t("review.select")}</p>
-            </section>
-          )}
+          ) : items.length > 0 ? (
+            <Panel>
+              <p className="py-10 text-center text-ink-muted">{t("review.select")}</p>
+            </Panel>
+          ) : null}
         </div>
       </div>
     </div>
@@ -250,159 +240,120 @@ function Detail({ itemId, onChanged }: { itemId: string; onChanged: () => void }
   const more = others.filter((a) => a !== primary);
   const flag = openFlags[0];
 
+  const closePending = () => { setPending(null); setReason(""); setErr(null); };
+
   return (
-    <section className="rounded-2xl bg-white p-6 ring-1 ring-sand-200">
-      <h2 className="text-xl font-semibold leading-snug text-sand-800" dir="ltr"><MathText text={d.content_en.stem} /></h2>
-      <p className="mt-1 text-[15px] text-sand-500">
-        {[d.competency_code, `${t("review.item.version2")} ${d.version}`, statusLabel(t, d.status), fill(t("review.item.responses2"), { n: d.n_responses })].join(" · ")}
-      </p>
+    <Panel title={<span dir="ltr"><MathText text={d.content_en.stem} /></span>}
+      sub={[d.competency_code, `${t("review.item.version2")} ${d.version}`, fill(t("review.item.responses2"), { n: d.n_responses })].join(" · ")}
+      action={<StatusPill tone={d.status === "active" ? "teal" : d.status === "quarantined" ? "amber" : "navy"}>{statusLabel(t, d.status)}</StatusPill>}>
 
       {/* EN / AR côte à côte — l'arabe en RTL, les maths restent LTR. */}
-      <div className="mt-5 grid gap-4 sm:grid-cols-2">
-        <div className="rounded-xl bg-sand-50 p-4">
-          <p className="text-sm text-sand-500">{t("review.item.en2")}</p>
-          <p className="mt-2 text-[15px] font-semibold text-sand-800" dir="ltr"><MathText text={d.content_en.stem} /></p>{!!d.content_en.figure && <div className="mt-2"><Figure figure={d.content_en.figure as ItemFigure} /></div>}
+      <div className="mt-2 grid gap-4 sm:grid-cols-2">
+        <div className="rounded-2xl bg-ground p-4">
+          <h3 className="text-sm font-semibold text-ink-muted">{t("review.item.en2")}</h3>
+          <p className="mt-2 font-semibold text-ink" dir="ltr"><MathText text={d.content_en.stem} /></p>
+          {!!d.content_en.figure && <div className="mt-2"><Figure figure={d.content_en.figure as ItemFigure} /></div>}
           <Options options={d.content_en.options} answer={answerEn} dir="ltr" labels={[translate("review.box.options", "en"), translate("review.box.answer", "en")]} />
         </div>
-        <div className="rounded-xl bg-sand-50 p-4">
-          <p className="text-sm text-sand-500">{t("review.item.ar2")}</p>
+        <div className="rounded-2xl bg-ground p-4">
+          <h3 className="text-sm font-semibold text-ink-muted">{t("review.item.ar2")}</h3>
           {d.content_ar ? (
             <>
-              <p className="mt-2 font-ar text-[15px] font-semibold text-sand-800" dir="rtl"><MathText text={d.content_ar.stem} /></p>
+              <p className="mt-2 font-ar font-semibold text-ink" dir="rtl"><MathText text={d.content_ar.stem} /></p>
               <Options options={d.content_ar.options} answer={answerAr} dir="rtl" labels={[translate("review.box.options", "ar"), translate("review.box.answer", "ar")]} />
             </>
           ) : (
-            <p className="mt-2 text-[15px] text-sand-500">{t("review.item.noar")}</p>
+            <p className="mt-2 text-ink-muted">{t("review.item.noar")}</p>
           )}
         </div>
       </div>
 
       {d.validation_errors.length > 0 && (
-        <div className="mt-5 border-t border-sand-200 pt-5">
-          <p className="text-[15px] font-semibold text-sand-800">{t("review.item.errors")}</p>
-          <ul className="mt-2 space-y-1 text-[15px] text-sand-800">
+        <div className="mt-4 border-t border-line pt-3">
+          <p className="font-semibold text-ink">{t("review.item.errors")}</p>
+          <ul className="mt-1.5 space-y-1 text-ink">
             {d.validation_errors.map((e) => (
-              <li key={e} className="flex gap-2" dir="auto"><span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-gold-400" aria-hidden />{e}</li>
+              <li key={e} className="flex gap-2" dir="auto"><span className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-progress" aria-hidden />{e}</li>
             ))}
           </ul>
         </div>
       )}
 
       {flag && (
-        <div className="mt-5 border-t border-sand-200 pt-5">
-          <p className="flex flex-wrap items-center gap-3 text-[15px] font-semibold text-sand-800">
+        <div className="mt-4 border-t border-line pt-3">
+          <p className="flex flex-wrap items-center gap-3 font-semibold text-ink">
             {t("review.flag.teacher")}
-            <StatusPill tone="amber" className="text-sm">{FLAG_REASON[flag.reason] ? t(FLAG_REASON[flag.reason]) : flag.reason}</StatusPill>
-            {openFlags.length > 1 && <span className="text-sm font-normal text-sand-500">{fill(t("review.flag.more"), { n: openFlags.length - 1 })}</span>}
+            <StatusPill tone="amber">{FLAG_REASON[flag.reason] ? t(FLAG_REASON[flag.reason]) : flag.reason}</StatusPill>
+            {openFlags.length > 1 && <span className="text-sm font-normal text-ink-muted">{fill(t("review.flag.more"), { n: openFlags.length - 1 })}</span>}
           </p>
-          {flag.comment && <p className="mt-2 text-[15px] text-sand-800" dir="auto">{flag.comment}</p>}
+          {flag.comment && <p className="mt-1.5 text-ink" dir="auto">{flag.comment}</p>}
         </div>
       )}
 
-      {notice && <p className="mt-5 rounded-xl bg-teal-50 px-4 py-3 text-[15px] text-teal-700" dir="auto">{notice}</p>}
-      {err && <p className="mt-5 text-[15px] text-gold-700" dir="auto" role="alert">{err}</p>}
+      {notice && <Notice tone="ok" className="mt-4">{notice}</Notice>}
+      {err && !pending && <Notice tone="error" className="mt-4">{err}</Notice>}
 
       {/* Actions : seulement celles que le serveur autorise pour ce rôle. */}
-      {pending ? (
-        <div className="mt-5 space-y-3 rounded-xl bg-sand-50 p-4">
-          <p className="text-[15px] font-semibold text-sand-800">{t(`review.action.${pending}` as DictKey)}</p>
-          {needsReason(pending) && (
-            <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t("review.action.reason")} dir="auto"
-              className="min-h-[44px] w-full rounded-xl border border-sand-300 bg-white px-3 text-[15px] outline-none focus:border-brand-600" />
-          )}
-          <div className="flex flex-wrap gap-3">
-            <Button onClick={() => act(pending)} disabled={busy !== null || (pending === "reject" && !reason.trim())}>{t("review.action.confirm")}</Button>
-            <Button variant="text" onClick={() => setPending(null)} disabled={busy !== null}>{t("ling.cancel")}</Button>
-          </div>
-        </div>
-      ) : (
-        <>
-          <div className="mt-5 flex flex-wrap items-center gap-3">
-            {flag && d.actions.includes("resolve_flag") && (
-              <>
-                <Button disabled={busy !== null} onClick={() => run(async () => void (await api.itemFlagResolve(flag.id, true)), "flag")}>{t("review.flag.accept")}</Button>
-                <Button variant="secondary" disabled={busy !== null} onClick={() => run(async () => void (await api.itemFlagResolve(flag.id, false)), "flag")}>{t("review.flag.reject")}</Button>
-              </>
-            )}
-            {primary && (
-              <Button disabled={busy !== null} onClick={() => (needsReason(primary) ? setPending(primary) : act(primary))}>{t(`review.action.${primary}` as DictKey)}</Button>
-            )}
-            {(more.length > 0 || (isSuper && d.template)) && (
-              <MoreActions>
-                {more.map((a) => (
-                  <MenuItem key={a} disabled={busy !== null} onClick={() => (needsReason(a) ? setPending(a) : act(a))}>{t(`review.action.${a}` as DictKey)}</MenuItem>
-                ))}
-                {isSuper && d.template && <MenuItem disabled={busy !== null} onClick={preview}>{t("review.action.regenerate.dry")}</MenuItem>}
-              </MoreActions>
-            )}
-          </div>
-          {flag && <p className="mt-3 text-sm text-sand-500">{t("review.flag.accept.hint")}</p>}
-          {!isSuper && d.template && <p className="mt-3 text-sm text-sand-500">{t("review.superonly2")}</p>}
-        </>
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        {flag && d.actions.includes("resolve_flag") && (
+          <>
+            <Button disabled={busy !== null} onClick={() => run(async () => void (await api.itemFlagResolve(flag.id, true)), "flag")}>{t("review.flag.accept")}</Button>
+            <Button variant="secondary" disabled={busy !== null} onClick={() => run(async () => void (await api.itemFlagResolve(flag.id, false)), "flag")}>{t("review.flag.reject")}</Button>
+          </>
+        )}
+        {primary && (
+          <Button disabled={busy !== null} onClick={() => (needsReason(primary) ? setPending(primary) : act(primary))}>{t(`review.action.${primary}` as DictKey)}</Button>
+        )}
+        {(more.length > 0 || (isSuper && d.template)) && (
+          <ActionMenu label={t("review.more")}>
+            {more.map((a) => (
+              <ActionMenuItem key={a} disabled={busy !== null} onClick={() => (needsReason(a) ? setPending(a) : act(a))}>{t(`review.action.${a}` as DictKey)}</ActionMenuItem>
+            ))}
+            {isSuper && d.template && <ActionMenuItem disabled={busy !== null} onClick={preview}>{t("review.action.regenerate.dry")}</ActionMenuItem>}
+          </ActionMenu>
+        )}
+      </div>
+      {flag && <p className="mt-2 text-sm text-ink-muted">{t("review.flag.accept.hint")}</p>}
+      {!isSuper && d.template && <p className="mt-2 text-sm text-ink-muted">{t("review.superonly2")}</p>}
+
+      {/* Action à motif (rejet, quarantaine) : dialogue (etats.md, ligne 46). Le motif reste
+          obligatoire pour un rejet, facultatif pour une quarantaine, comme avant. */}
+      {pending && (
+        <Dialog title={t(`review.action.${pending}` as DictKey)} onClose={closePending}
+          confirmLabel={t("review.action.confirm")} onConfirm={() => act(pending)}
+          confirmDisabled={pending === "reject" && !reason.trim()} busy={busy !== null} error={err}>
+          <Field label={t("review.action.reason")}>
+            <textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={3} dir="auto" className={TEXTAREA} />
+          </Field>
+        </Dialog>
       )}
 
       {/* Détails : versions et cycle des statuts, repliés. */}
-      <details className="mt-6 border-t border-sand-200 pt-4">
-        <summary className="cursor-pointer text-[15px] font-semibold text-brand-600">{t("review.details")}</summary>
+      <details className="mt-4 border-t border-line pt-1">
+        <summary className="flex min-h-[44px] cursor-pointer items-center font-semibold text-action">{t("review.details")}</summary>
         {d.versions.length > 1 && (
-          <p className="mt-3 text-sm tabular-nums text-sand-500">
+          <p className="mt-1 text-sm tabular-nums text-ink-muted">
             {t("review.versions")} : {d.versions.map((v) => `v${v.version} · ${statusLabel(t, v.status)}${v.deleted ? " · ✕" : ""}`).join(" — ")}
           </p>
         )}
-        <p className="mt-3 text-sm text-sand-500">{t("review.lifecycle.note")}</p>
-        <ol className="mt-2 flex flex-wrap items-center gap-1 text-sm text-sand-800" dir="ltr">
+        <p className="mt-2 text-sm text-ink-muted">{t("review.lifecycle.note")}</p>
+        <ol className="mb-2 mt-2 flex flex-wrap items-center gap-1.5 text-sm text-ink">
           {d.lifecycle.map((st, i) => (
-            <li key={st} className="flex items-center gap-1">
-              <span className={cx("rounded-full px-2.5 py-0.5", st === d.status ? "bg-brand-600 text-white" : "bg-sand-50")}>{statusLabel(t, st)}</span>
-              {i < d.lifecycle.length - 1 && <span className="text-sand-500">→</span>}
+            <li key={st} className="flex items-center gap-1.5">
+              <span className={cx("rounded-full px-3 py-1", st === d.status ? "bg-action font-semibold text-white" : "bg-ground")}>{statusLabel(t, st)}</span>
+              {i < d.lifecycle.length - 1 && <span className="text-ink-muted rtl-flip" aria-hidden>→</span>}
             </li>
           ))}
         </ol>
       </details>
-    </section>
-  );
-}
-
-/** « More actions » : menu des actions secondaires (dont « faire entrer en mesure », E3). */
-function MoreActions({ children }: { children: React.ReactNode }) {
-  const { t } = useLang();
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  useDismiss(ref, open, useCallback(() => setOpen(false), []));
-  return (
-    <div ref={ref} className="relative" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOpen(false); }}>
-      <button
-        type="button"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
-        className="inline-flex min-h-[44px] items-center gap-2 px-2 text-[15px] font-semibold text-brand-600 hover:underline"
-      >
-        {t("review.more")}
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M6 9l6 6 6-6" strokeLinecap="round" strokeLinejoin="round" /></svg>
-      </button>
-      {open && (
-        <div role="menu" className="absolute start-0 top-12 z-20 w-72 rounded-2xl bg-white p-2 shadow-lift ring-1 ring-sand-200" onClick={() => setOpen(false)}>
-          {children}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function MenuItem({ children, onClick, disabled }: { children: React.ReactNode; onClick: () => void; disabled?: boolean }) {
-  return (
-    <button role="menuitem" type="button" disabled={disabled} onClick={onClick}
-      className="block w-full rounded-xl px-3 py-2.5 text-start text-[15px] text-sand-800 hover:bg-sand-50 disabled:text-sand-500">
-      {children}
-    </button>
+    </Panel>
   );
 }
 
 /** Options et réponse, libellées dans la langue de l'encadré (pas celle de l'interface). */
 function Options({ options, answer, dir, labels }: { options?: string[]; answer?: string; dir: "ltr" | "rtl"; labels: [string, string] }) {
   return (
-    <p className="mt-3 text-[15px] text-sand-800" dir={dir}>
+    <p className={cx("mt-3 text-ink", dir === "rtl" && "font-ar")} dir={dir}>
       {options && options.length > 0 && <>{labels[0]} <bdi className="tabular-nums">{options.join(" · ")}</bdi>. </>}
       {answer != null && <>{labels[1]} <bdi className="font-semibold tabular-nums">{answer}</bdi></>}
     </p>

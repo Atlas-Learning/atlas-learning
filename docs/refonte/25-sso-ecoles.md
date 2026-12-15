@@ -63,13 +63,24 @@ Spécification d'origine de M2 (3 jours)
 - Mappage de l'attribut organisation vers l'organisation Atlas ; refus si l'organisation n'existe pas chez Atlas.
 - Fini quand : une école de test en SAML (Keycloak de test jouant l'IdP SAML) et une en OIDC se connectent, chacune dans sa propre organisation, sans redéploiement.
 
-**M3 · Mise en place du SSO par l'IT de l'école** (4 jours)
+**M3 · Mise en place du SSO par l'IT de l'école** — **Livré le 2026-12-15.** Ce qui est en place :
+- table `organization_sso` (migration 0068) : une connexion par protocole et par organisation, alias de fournisseur dans Keycloak, domaine prouvé orienté, statut `draft` → `tested` → `active`, dernier refus. Aucun secret : celui du client OIDC part directement dans Keycloak, il n'est ni gardé, ni renvoyé, ni journalisé (test dédié) ;
+- service `src/onboarding/school_sso_setup.py` et routes `src/api/routers/school_sso.py` : IT `/admin/school-sso` (lire, enregistrer, essayer, activer, désactiver, retirer), super admin `/console/organizations/{id}/school-sso` ;
+- écran IT > Sign-in, carte « Your school's own sign-in » : valeurs à saisir chez le fournisseur (SAML : identifiant d'entité, ACS, métadonnées d'Atlas, format du NameID, attributs ; OIDC : URI de retour, portées), métadonnées par URL ou fichier XML, découverte OIDC + identifiant et secret du client ;
+- l'essai : adresse signée valable 15 minutes, ouverte dans un nouvel onglet, qui force le fournisseur de l'école (`kc_idp_hint`) même avant l'activation et préremplit l'e-mail de l'IT. Il ne compte que si c'est CE compte qui revient, avec le bon domaine et la bonne organisation ; sinon la raison s'affiche (« Last test refused (…) ») ;
+- « Activate » reste grisé tant que l'essai n'a pas réussi ; activer oriente le domaine vers le fournisseur dans Keycloak, désactiver le retire, modifier une connexion active coupe l'orientation jusqu'au nouvel essai ;
+- la page de connexion d'Atlas ne propose le SSO de l'école (`/auth/school-sso`) qu'une fois la connexion ACTIVE pour ce domaine (ferme le `[À CLARIFIER]` de M4) ;
+- `scripts/kc_school_sso.py` passe par le même service (la connexion apparaît dans l'écran de l'IT) ; `--activate-without-test` existe pour l'équipe Atlas, journalisé ;
+- vérifié avec un vrai Keycloak 26.8.2 (`e2e/kc_broker.js`, 10 contrôles) : un IT branche son école OIDC dans l'écran, l'essaie, l'active ; un enseignant de chaque école (OIDC, SAML) entre ensuite par la page de connexion d'Atlas.
+- `[À CLARIFIER]` le critère « moins de 30 minutes sans l'équipe Atlas » se mesure avec un vrai IT d'école (`07-tests-beta.md`).
+
+Spécification d'origine de M3 (4 jours)
 - Écran IT « Connexion » : choisir le protocole (SAML ou OIDC), coller l'URL des métadonnées SAML ou de découverte OIDC (ou téléverser le fichier XML), choisir les domaines prouvés, essayer la connexion avant d'activer.
 - Atlas affiche ce que l'IT doit saisir chez lui : URL de retour (ACS), identifiant d'entité, certificat, attributs attendus (e-mail, prénom, identifiant stable).
 - Atlas crée le fournisseur dans Keycloak par son API d'administration (compte de service limité au royaume `schools`).
 - Fini quand : un IT de test branche un IdP SAML seul, sans l'équipe Atlas, en moins de 30 minutes ; le bouton « Activer » reste grisé tant que l'essai n'a pas réussi.
 
-**M4 · Orientation par l'e-mail sur la page de connexion d'Atlas** — **Livré le 2026-12-15** : champ « Your school e-mail », vérification `/auth/school-sso` (oui ou non, limitée par adresse IP), `login_hint` vers le courtier qui oriente selon le domaine ; un domaine sans SSO reste sur Atlas avec une explication. `[À CLARIFIER]` Atlas ne sait pas encore si le SSO d'une organisation est réellement branché dans Keycloak (M3 l'enregistrera) : un domaine prouvé sans fournisseur mène à la page Keycloak.
+**M4 · Orientation par l'e-mail sur la page de connexion d'Atlas** — **Livré le 2026-12-15** : champ « Your school e-mail », vérification `/auth/school-sso` (oui ou non, limitée par adresse IP), `login_hint` vers le courtier qui oriente selon le domaine ; un domaine sans SSO reste sur Atlas avec une explication. Depuis M3, le SSO n'est proposé que pour un domaine dont la connexion est active.
 
 Spécification d'origine de M4 (1 jour)
 - Champ « Votre e-mail d'école » : domaine connu et prouvé → fournisseur de l'école ; sinon, Google, Microsoft, UAE PASS et lien par e-mail comme aujourd'hui.

@@ -510,11 +510,13 @@ Détail et suites : `19-retours-test-5.md`. Reste à faire par une personne :
 - [ ] Un enseignant individuel dont l'e-mail est sur un domaine secondaire prouvé voit la proposition de rattachement à l'école (K11).
 - [ ] Console super admin : « Verified outside Atlas » ; retrait du domaine principal (le suivant devient principal).
 
-## SSO des écoles par le courtier Keycloak (phase M, M2 et M4, 2026-12-15)
+## SSO des écoles par le courtier Keycloak (phase M, M2, M3 et M4, 2026-12-15)
 
-Essai automatique : `node e2e/kc_broker.js` (Keycloak local, une école OIDC, une école SAML). Reste à faire par une personne :
+Essai automatique : `node e2e/kc_broker.js` (Keycloak local ; l'école OIDC branchée par son IT dans l'écran, l'école SAML par l'outil de l'équipe Atlas). Reste à faire par une personne :
 
-- [ ] Un vrai fournisseur d'école en SAML (ADFS ou Entra ID en SAML) et un en OIDC (Keycloak ou Okta d'une école), branchés par `scripts/kc_school_sso.py`.
+- [ ] Un vrai IT d'école branche son fournisseur SAML (ADFS ou Entra ID en SAML) seul, depuis IT > Sign-in, sans l'aide de l'équipe Atlas : chronométrer (objectif : moins de 30 minutes) et noter où il hésite.
+- [ ] Un vrai fournisseur OIDC d'école (Keycloak ou Okta), branché de la même façon ; le secret du client n'apparaît plus nulle part dans Atlas après l'enregistrement.
+- [ ] L'essai « Test with my account » refusé (mauvais compte, domaine d'un autre fournisseur) : la raison affichée est-elle compréhensible pour un IT ? (EN et AR)
 - [ ] Page de connexion de Keycloak (identité d'abord, puis redirection) : thème Atlas en anglais et en arabe `[À CLARIFIER]` (aujourd'hui le thème par défaut de Keycloak).
 - [ ] Un enseignant sans classe arrive sur « Your account is ready » (EN et AR), puis sur sa semaine après la synchronisation de l'annuaire.
 - [ ] « Your school e-mail » avec une adresse Gmail : explication sur la page, aucun détour.

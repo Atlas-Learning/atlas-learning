@@ -52,8 +52,9 @@ Dans Cloud Shell (icône `>_` en haut de la console) :
 ## Vérifier
 
 - `ssh ubuntu@<public_ip>` fonctionne depuis ton adresse ; `cat ~/ATLAS-READY.txt` existe (fin du cloud-init).
-- Sur la VM : `oci vault secret list --auth instance_principal --compartment-id <compartment_id> --query 'data[].\"secret-name\"'`
-  liste les 7 secrets (preuve que la politique et le groupe dynamique fonctionnent).
+- Sur la VM : `oci vault secret list --auth instance_principal --compartment-id <compartment_id> --vault-id <vault_id> --query 'data[].\"secret-name\"'`
+  liste les 7 secrets (preuve que la politique et le groupe dynamique fonctionnent). Sans `--vault-id`,
+  Oracle refuse (`NotAuthorizedOrNotFound`) : la politique est limitée à ce Vault.
 - Depuis une autre connexion que la tienne : le port 22 ne répond pas ; 80 et 443 répondent une fois l'app lancée.
 
 ## Notes

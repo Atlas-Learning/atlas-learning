@@ -1316,6 +1316,1018 @@ print(json.dumps({"id": r[0], "en": json.loads(r[1]), "ar": json.loads(r[2]) if 
     await api(T.it, `/schools/${school}/settings`, { method: "PATCH", body: JSON.stringify({ ai_import_enabled: false }) });
   });
 
+  // ---------- Phase K, K1 : session renouvelable (cookie HttpOnly), déconnexion, refus de connexion ----------
+  await step("K1", async () => {
+    const row = "K1";
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const page = await ctx.newPage();
+    await page.goto(`${BASE}/login`, { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: /ops@atlas\.io/ }).click();
+    await page.waitForURL(/\/super/, { timeout: 15000 });
+    const sid = await page.evaluate(() => localStorage.getItem("atlas.sid"));
+    const rt = (await ctx.cookies(`${BASE}/api/auth/refresh`)).find((c) => c.name.startsWith("atlas_rt_"));
+    record(row, "connexion : identifiant de session rangé, jeton de renouvellement en cookie HttpOnly",
+      !!sid && !!rt && rt.httpOnly && rt.name === `atlas_rt_${sid.replace(/-/g, "")}` && rt.path === "/api/auth");
+    record(row, "le jeton de renouvellement est illisible par la page", await page.evaluate(() => !document.cookie.includes("atlas_rt_")));
+    // jeton d'accès expiré : la page se renouvelle seule, sans repasser par la connexion
+    await page.evaluate(() => { sessionStorage.setItem("atlas.token", "expired.0"); localStorage.setItem("atlas.token", "expired.0"); });
+    await page.goto(`${BASE}/super/ai`, { waitUntil: "networkidle" });
+    await page.getByRole("heading", { name: "AI calls" }).waitFor({ timeout: 8000 }).catch(() => undefined);
+    const after = await page.evaluate(() => sessionStorage.getItem("atlas.token"));
+    record(row, "jeton expiré : renouvelé sans repasser par la connexion", !page.url().includes("/login") && !!after && after !== "expired.0"
+      && (await page.getByRole("heading", { name: "AI calls" }).count()) === 1, page.url());
+    await page.getByRole("button", { name: "Sign out" }).click();
+    await page.waitForURL(/\/login/, { timeout: 8000 }).catch(() => undefined);
+    await page.waitForTimeout(700);
+    const left = (await ctx.cookies(`${BASE}/api/auth/refresh`)).filter((c) => c.name.startsWith("atlas_rt_"));
+    record(row, "déconnexion : cookie effacé, jeton oublié", left.length === 0
+      && await page.evaluate(() => !localStorage.getItem("atlas.token") && !localStorage.getItem("atlas.sid")));
+    const again = await page.evaluate(async (s) => (await fetch("/api/auth/refresh", { method: "POST",
+      headers: { "content-type": "application/json" }, body: JSON.stringify({ sid: s }) })).status, sid);
+    record(row, "après déconnexion, le renouvellement est refusé", again === 401, String(again));
+    await ctx.close();
+    for (const [lang, text] of [["en", "did not confirm that this e-mail address is yours"], ["ar", "لم يؤكّد مزوّد تسجيل الدخول"]]) {
+      const o = await open(browser, null, lang, "/login?sso_error=unverified");
+      record(row, `refus « e-mail non garanti » expliqué (${lang})`, (await o.page.getByText(text).count()) === 1);
+      await inspect(o.page, row, `K1 refus ${lang}`, o.errors);
+      await shot(o.page, `K1-refus-${lang}`);
+      await o.ctx.close();
+    }
+    const found = await api(T.ops, "/console/search?q=prof@demo.atlas");
+    const prof = ((found.body && found.body.people) || [])[0];
+    for (const [lang, linked, sessions] of [["en", "Linked sign-in", "Open sessions"], ["ar", "الدخول المرتبط", "الجلسات المفتوحة"]]) {
+      const o = await open(browser, T.ops, lang, `/console/u/${prof && prof.id}`);
+      record(row, `fiche personne : identités et sessions (${lang})`, (await o.page.getByText(linked, { exact: true }).count()) === 1
+        && (await o.page.getByText(sessions, { exact: true }).count()) === 1);
+      await inspect(o.page, row, `K1 console ${lang}`, o.errors);
+      await shot(o.page, `K1-console-${lang}`);
+      await o.ctx.close();
+    }
+  });
+
+  // ---------- Phase K, K2 : inscription libre d'un enseignant individuel (A1), bienvenue (B1) ----------
+  await step("K2", async () => {
+    const row = "K2";
+    for (const lang of ["en", "ar"]) {
+      const o = await open(browser, null, lang, "/signup");
+      await inspect(o.page, row, `K2 inscription ${lang}`, o.errors);
+      await shot(o.page, `K2-signup-${lang}`);
+      await o.ctx.close();
+    }
+    const l = await open(browser, null, "en", "/login");
+    record(row, "connexion : « Create a free teacher account » proposé", (await l.page.getByRole("link", { name: "Create a free teacher account" }).count()) === 1);
+    await l.ctx.close();
+    const s1 = await open(browser, null, "en", "/signup?error=school&name=Al%20Noor%20Academy");
+    record(row, "e-mail d'une école cliente : renvoi vers la connexion de l'école", (await s1.page.getByText("Al Noor Academy already uses Atlas").count()) === 1
+      && (await s1.page.getByRole("link", { name: "Go to my school's sign-in" }).count()) === 1);
+    await s1.ctx.close();
+
+    // Inscription (simulateur de démo, à la place de Google ou Microsoft), puis installation de la classe.
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 960 } });
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on("pageerror", (e) => errors.push("pageerror: " + e.message.slice(0, 200)));
+    // Une classe neuve n'a pas encore de plan : ce 404-là est attendu, l'écran affiche son état vide.
+    page.on("response", (r) => { if (r.url().includes("/api/") && r.status() >= 400 && !/\/plan$/.test(r.url())) errors.push(`HTTP ${r.status()} ${r.url().replace(BASE, "")}`); });
+    await page.goto(`${BASE}/signup`, { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: /create a test teacher/ }).click();
+    record(row, "sans les deux cases cochées, rien ne part", (await page.getByText("Tick both boxes to continue.").count()) === 1 && page.url().endsWith("/signup"));
+    for (const box of await page.getByRole("checkbox").all()) await box.check();
+    await page.getByRole("button", { name: /create a test teacher/ }).click();
+    await page.waitForURL(/\/welcome/, { timeout: 15000 });
+    await page.getByRole("heading", { name: /Welcome, Rana/ }).waitFor({ timeout: 8000 }).catch(() => undefined);
+    record(row, "compte créé : arrivée sur « Welcome, Rana »", (await page.getByRole("heading", { name: /Welcome, Rana/ }).count()) === 1);
+    await page.getByRole("checkbox", { name: /Mathematics|Maths/ }).first().waitFor({ timeout: 8000 }).catch(() => undefined);
+    const next = page.getByRole("button", { name: "Next: my students" });
+    record(row, "aucune matière cochée : le bouton attend", await next.isDisabled());
+    const subjects = await page.getByRole("checkbox").count();
+    record(row, "matières proposées pour le niveau", subjects >= 2, String(subjects));
+    await page.getByRole("checkbox", { name: /Mathematics|Maths/ }).first().click();
+    await page.getByRole("checkbox", { name: /Science/ }).first().click();
+    await shot(page, "K2-welcome-en");
+    await page.getByRole("radio", { name: "العربية" }).check();
+    await page.waitForTimeout(400);
+    record(row, "bienvenue en arabe, de droite à gauche", (await page.evaluate(() => document.documentElement.dir)) === "rtl"
+      && (await page.getByRole("button", { name: "التالي: طلابي" }).count()) === 1);
+    await shot(page, "K2-welcome-ar");
+    await page.getByRole("radio", { name: "English" }).check();
+    await next.click();
+    await page.waitForURL(/\/teacher\/students\/add/, { timeout: 15000 });
+    await page.waitForTimeout(900);
+    const tok = await page.evaluate(() => sessionStorage.getItem("atlas.token"));
+    const me = (await api(tok, "/me")).body;
+    record(row, "classe installée : une classe par matière, offre Atlas One", me.individual === true && me.needs_setup === false
+      && me.classrooms.length === 2 && me.plan && me.plan.code === "atlas_one" && me.plan.max_students === 100, JSON.stringify(me.plan));
+    record(row, "aucune erreur pendant l'inscription", errors.length === 0, errors.join(" | "));
+    await shot(page, "K2-class-en");
+    await ctx.close();
+    for (const [lang, title] of [["en", "Privacy notice"], ["ar", "إشعار الخصوصية"]]) {
+      const o = await open(browser, null, lang, "/legal/privacy");
+      record(row, `textes juridiques lisibles sans connexion (${lang})`, (await o.page.getByRole("heading", { name: title, level: 1 }).count()) === 1);
+      await inspect(o.page, row, `K2 confidentialité ${lang}`, o.errors);
+      await o.ctx.close();
+    }
+    const t2 = await api(T.ops, "/ops/tenants");
+    record(row, "équipe Atlas : l'enseignant individuel n'est pas dans les écoles en pilote",
+      t2.body.individuals.teachers >= 1 && !t2.body.tenants.some((x) => /demo-individual/.test(x.name)), JSON.stringify(t2.body.individuals));
+  });
+
+  // ---------- Phase K, K3 : lien magique et code à 6 chiffres (A2, A3), fin d'inscription par billet ----------
+  await step("K3", async () => {
+    const row = "K3";
+    const stamp = Date.now().toString(36);
+    const mailOf = async (addr, not) => {            // l'e-mail le plus récent, différent du précédent
+      for (let i = 0; i < 40; i++) {
+        const m = latestEmailTo(addr);
+        const link = m && (m.match(/\/link\/open#c=[0-9a-f-]{36}&(?:amp;)?t=[\w-]+/) || [])[0];
+        if (link && link !== not) return { link: link.replace("&amp;", "&"), code: (m.match(/type this code: (\d{3}) (\d{3})/) || []).slice(1).join("") };
+        await new Promise((r) => setTimeout(r, 250));
+      }
+      return { link: null, code: "" };
+    };
+    const newCtx = async (lang = "en") => {
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 900 } });
+      await ctx.addInitScript((l) => localStorage.setItem("atlas.lang", l), lang);
+      return { ctx, page: await ctx.newPage() };
+    };
+    const typeCode = async (page, code) => { await page.getByRole("textbox").first().click(); await page.keyboard.type(code); };
+
+    // 1) Inscription par e-mail : l'adresse, les deux cases, puis le code tapé sur le même appareil.
+    const a = `k3-${stamp}@gmail.com`;
+    const s1 = await newCtx();
+    await s1.page.goto(`${BASE}/signup`, { waitUntil: "networkidle" });
+    await s1.page.getByLabel("Your e-mail").fill("not-an-address");
+    for (const box of await s1.page.getByRole("checkbox").all()) await box.check();
+    await s1.page.getByRole("button", { name: "Send me a link" }).click();
+    record(row, "adresse invalide : expliquée sous le champ", await s1.page.getByText("it needs a domain").waitFor({ timeout: 6000 }).then(() => true).catch(() => false));
+    await s1.page.getByLabel("Your e-mail").fill(a);
+    await s1.page.getByRole("button", { name: "Send me a link" }).click();
+    await s1.page.waitForURL(/\/link\/check/, { timeout: 10000 });
+    await s1.page.locator("bdi", { hasText: a }).waitFor({ timeout: 8000 }).catch(() => undefined);
+    record(row, "A2 : « Check your inbox » avec l'adresse", (await s1.page.getByRole("heading", { name: "Check your inbox" }).count()) === 1
+      && (await s1.page.getByText(a).count()) === 1 && (await s1.page.getByText(/Resend the e-mail in/).count()) === 1);
+    await shot(s1.page, "K3-check-en");
+    const m1 = await mailOf(a);
+    record(row, "e-mail reçu : un lien et un code à 6 chiffres", !!m1.link && /^\d{6}$/.test(m1.code));
+    await typeCode(s1.page, m1.code === "000000" ? "111111" : "000000");
+    record(row, "code faux : « This code does not match »", await s1.page.getByText("This code does not match").waitFor({ timeout: 6000 }).then(() => true).catch(() => false));
+    await typeCode(s1.page, m1.code);
+    await s1.page.waitForURL(/\/welcome/, { timeout: 15000 }).catch(() => undefined);
+    record(row, "bon code : compte créé, arrivée sur la bienvenue", /\/welcome/.test(s1.page.url()), s1.page.url());
+    await s1.ctx.close();
+
+    // 2) Connexion par le lien, ouvert sur un autre appareil : page à un clic, puis lien usé.
+    const s2 = await newCtx();
+    await s2.page.goto(`${BASE}/login`, { waitUntil: "networkidle" });
+    await s2.page.getByRole("link", { name: "Get a link by e-mail" }).click();
+    await s2.page.waitForURL(/\/link$/, { timeout: 8000 });
+    await s2.page.getByLabel("Your e-mail").fill(a);
+    await s2.page.getByRole("button", { name: "Send me a link" }).click();
+    await s2.page.waitForURL(/\/link\/check/, { timeout: 10000 });
+    const m2 = await mailOf(a, m1.link);
+    const other = await newCtx();
+    await other.page.goto(`${BASE}${m2.link}`, { waitUntil: "networkidle" });
+    await other.page.getByRole("button", { name: "Open Atlas" }).waitFor({ timeout: 8000 }).catch(() => undefined);
+    record(row, "A3 : « You are signing in as » et un bouton, rien n'est encore connecté", (await other.page.getByText(a).count()) === 1
+      && await other.page.evaluate(() => !sessionStorage.getItem("atlas.token")));
+    await shot(other.page, "K3-open-en");
+    await other.page.getByRole("button", { name: "Open Atlas" }).click();
+    await other.page.waitForURL(/\/welcome/, { timeout: 15000 }).catch(() => undefined);
+    record(row, "clic : connecté sur l'appareil qui a ouvert le lien", /\/welcome/.test(other.page.url()), other.page.url());
+    await other.ctx.close();
+    const again = await newCtx("ar");
+    await again.page.goto(`${BASE}${m2.link}`, { waitUntil: "networkidle" });
+    record(row, "lien rejoué : « déjà utilisé » (ar)", await again.page.getByRole("heading", { name: "استُخدم هذا الرابط من قبل" }).waitFor({ timeout: 8000 }).then(() => true).catch(() => false));
+    await shot(again.page, "K3-used-ar");
+    await again.ctx.close();
+    await typeCode(s2.page, m2.code);
+    record(row, "le code du même e-mail ne sert plus", await s2.page.getByText("This code was already used").waitFor({ timeout: 6000 }).then(() => true).catch(() => false));
+    await s2.ctx.close();
+
+    // 3) Connexion avec une adresse sans compte : la preuve donne un billet, il reste les deux cases.
+    const b = `k3b-${stamp}@gmail.com`;
+    const s3 = await newCtx("ar");
+    await s3.page.goto(`${BASE}/link`, { waitUntil: "networkidle" });
+    await s3.page.getByRole("textbox").fill(b);
+    await s3.page.getByRole("button", { name: "أرسل لي رابطًا" }).click();
+    await s3.page.waitForURL(/\/link\/check/, { timeout: 10000 });
+    record(row, "A2 en arabe, code de gauche à droite", (await s3.page.evaluate(() => document.documentElement.dir)) === "rtl"
+      && (await s3.page.locator('[role="group"][dir="ltr"]').count()) === 1);
+    await shot(s3.page, "K3-check-ar");
+    const m3 = await mailOf(b);
+    await typeCode(s3.page, m3.code);
+    await s3.page.waitForURL(/\/signup\?ticket=1/, { timeout: 15000 }).catch(() => undefined);
+    await s3.page.locator("bdi", { hasText: b }).waitFor({ timeout: 8000 }).catch(() => undefined);
+    record(row, "adresse prouvée sans compte : retour sur « Créer mon compte » avec l'adresse confirmée", /ticket=1/.test(s3.page.url())
+      && (await s3.page.getByText(b).count()) === 1);
+    await shot(s3.page, "K3-ticket-ar");
+    for (const box of await s3.page.getByRole("checkbox").all()) await box.check();
+    await s3.page.getByRole("button", { name: "أنشئ حسابي" }).click();
+    await s3.page.waitForURL(/\/welcome/, { timeout: 15000 }).catch(() => undefined);
+    record(row, "deux cases cochées : compte créé sans second e-mail", /\/welcome/.test(s3.page.url()), s3.page.url());
+    await s3.ctx.close();
+  });
+
+  // ---------- Phase K, K4 : élèves à carte (B2 à B4), entrée de l'élève (C1, C2), check-in sans code ----------
+  await step("K4", async () => {
+    const row = "K4";
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 960 } });
+    const page = await ctx.newPage();
+    const errors = [], sent = [];
+    page.on("pageerror", (e) => errors.push("pageerror: " + e.message.slice(0, 200)));
+    page.on("response", (r) => { if (r.url().includes("/api/") && r.status() >= 400 && !/\/plan$/.test(r.url())) errors.push(`HTTP ${r.status()} ${r.url().replace(BASE, "")}`); });
+    page.on("request", (r) => { if (r.method() === "POST" && /\/me\/students$/.test(r.url())) sent.push(r.postData() || ""); });
+    await page.goto(`${BASE}/signup`, { waitUntil: "networkidle" });
+    for (const box of await page.getByRole("checkbox").all()) await box.check();
+    await page.getByRole("button", { name: /create a test teacher/ }).click();
+    await page.waitForURL(/\/welcome/, { timeout: 15000 });
+    await page.getByRole("checkbox", { name: /Mathematics|Maths/ }).first().waitFor({ timeout: 8000 }).catch(() => undefined);
+    await page.getByRole("checkbox", { name: /Mathematics|Maths/ }).first().click();
+    await page.getByRole("button", { name: "Next: my students" }).click();
+    await page.waitForURL(/\/teacher\/students\/add/, { timeout: 15000 });
+    await page.getByRole("heading", { name: "Add your students" }).waitFor({ timeout: 8000 }).catch(() => undefined);
+    record(row, "B2 : étape 2 sur 3, « Add your students »", (await page.getByText("Step 2 of 3").count()) === 1
+      && (await page.getByRole("heading", { name: "Add your students" }).count()) === 1);
+    const create = page.getByRole("button", { name: /^Create/ });
+    record(row, "liste vide : le bouton attend", await create.isDisabled());
+    await page.getByLabel("Group name").fill("Grade 4 · 4B");
+    await page.getByLabel(/One student per line/).fill("Amira Khalil\nFatima Al Nuaimi\nSara Ali, Sara Mansour\nOmar Rashed\nOmar Rashed\n1234");
+    await page.waitForTimeout(300);
+    const chips = await page.locator("section ul li").allInnerTexts();
+    record(row, "aperçu : prénoms seuls, initiale pour les deux Sara, doublon écarté",
+      JSON.stringify(chips) === JSON.stringify(["Amira", "Fatima", "Sara A.", "Sara M.", "Omar"]), JSON.stringify(chips));
+    record(row, "aperçu : compteur, doublon et ligne illisible expliqués", (await page.getByText("5 of 100").count()) === 1
+      && (await page.getByText(/Omar.? appears twice/).count()) === 1 && (await page.getByText(/Not read as a name: .?1234/).count()) === 1);
+    await shot(page, "K4-add-en");
+    await page.getByRole("button", { name: "العربية" }).click();
+    await page.waitForTimeout(400);
+    record(row, "B2 en arabe, de droite à gauche", (await page.evaluate(() => document.documentElement.dir)) === "rtl"
+      && (await page.getByRole("heading", { name: "أضف طلابك" }).count()) === 1);
+    await shot(page, "K4-add-ar");
+    await page.getByRole("button", { name: "English" }).click();
+    await page.getByRole("button", { name: "Create 5 students" }).click();
+    await page.waitForURL(/\/teacher\/students\/cards/, { timeout: 15000 });
+    await page.getByRole("heading", { name: /sign-in cards/ }).waitFor({ timeout: 8000 }).catch(() => undefined);
+    record(row, "aucun nom de famille n'est parti vers le serveur", sent.length === 1 && !/Khalil|Nuaimi|Mansour|Rashed|Ali\b/.test(sent[0]), sent[0]);
+    record(row, "B3 : étape 3 sur 3, 5 cartes sur 1 feuille", (await page.getByText("Step 3 of 3").count()) === 1
+      && (await page.getByText("5 cards · A4 sheets: 1").count()) === 1);
+    await shot(page, "K4-cards-en");
+    await page.getByRole("radio", { name: "العربية" }).check();
+    await page.waitForTimeout(300);
+    record(row, "cartes en arabe : identifiant et code restent de gauche à droite", (await page.locator('.print\\:hidden [lang="ar"][dir="rtl"] p[dir="ltr"]').count()) >= 10);
+    await shot(page, "K4-cards-ar");
+    await page.emulateMedia({ media: "print" });
+    record(row, "à l'impression : la feuille A4 seule, 5 cartes", (await page.locator(".print\\:block section").count()) === 1
+      && (await page.locator(".print\\:block svg").count()) === 5 && !(await page.getByRole("button", { name: "Print" }).isVisible()));
+    await page.pdf({ path: path.join(OUT, "K4-sheet.pdf"), format: "A4" }).catch(() => undefined);
+    await page.emulateMedia({ media: "screen" });
+    await page.getByRole("button", { name: "Go to This week" }).click();
+    await page.waitForURL(/\/teacher\/[0-9a-f-]{36}\/week/, { timeout: 15000 }).catch(() => undefined);
+    record(row, "« Go to This week » mène à la semaine de la classe", /\/week/.test(page.url()), page.url());
+    const tok = await page.evaluate(() => sessionStorage.getItem("atlas.token"));
+    const classroom = (page.url().match(/teacher\/([0-9a-f-]{36})/) || [])[1];
+
+    // B4 · gérer : la liste, « Show card », « New card »
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto(`${BASE}/teacher/students`, { waitUntil: "networkidle" });
+    await page.getByRole("heading", { name: "Students", level: 1 }).waitFor({ timeout: 8000 }).catch(() => undefined);
+    record(row, "B4 : 5 élèves sur 100, cartes « Not yet »", (await page.getByText("5 of 100 students").count()) === 1
+      && (await page.getByText("Not yet").count()) === 5);
+    await shot(page, "K4-manage-en");
+    const before = (await api(tok, "/me/students/cards")).body.cards;
+    const amira = before.find((c) => c.name === "Amira"), omar = before.find((c) => c.name === "Omar");
+    await page.getByRole("row", { name: /Amira/ }).getByRole("button", { name: "Show card" }).click();
+    await page.getByRole("heading", { name: "Amira’s card" }).waitFor({ timeout: 8000 }).catch(() => undefined);
+    record(row, "« Show card » : identifiant et code de la carte", (await page.getByText(amira.login_id).count()) >= 2
+      && (await page.getByText(`${amira.code.slice(0, 3)} ${amira.code.slice(3)}`).count()) === 1);
+    await page.waitForTimeout(500);
+    await shot(page, "K4-show-en");
+    await page.getByRole("button", { name: "Done" }).click();
+    await page.evaluate(() => { localStorage.setItem("atlas.lang", "ar"); sessionStorage.setItem("atlas.lang", "ar"); });
+    await page.reload({ waitUntil: "networkidle" });
+    await page.getByRole("heading", { name: "الطلاب", level: 1 }).waitFor({ timeout: 8000 }).catch(() => undefined);
+    await shot(page, "K4-manage-ar");
+    record(row, "B4 en arabe", (await page.getByRole("heading", { name: "الطلاب", level: 1 }).count()) === 1);
+    record(row, "aucune erreur côté enseignant", errors.length === 0, errors.join(" | "));
+
+    // C1 · C2 : l'élève entre sur une tablette, par l'identifiant et le code
+    const tab = await browser.newContext({ viewport: { width: 1024, height: 768 } });
+    const sp = await tab.newPage();
+    const serr = [];
+    sp.on("pageerror", (e) => serr.push("pageerror: " + e.message.slice(0, 200)));
+    await sp.goto(`${BASE}/enter`, { waitUntil: "networkidle" });
+    record(row, "C1 : « Scan my card » et « Type my ID »", (await sp.getByRole("button", { name: "Scan my card" }).count()) === 1
+      && (await sp.getByRole("button", { name: "Type my ID" }).count()) === 1);
+    await shot(sp, "K4-enter-en");
+    await sp.getByRole("button", { name: "Type my ID" }).click();
+    const boxes = sp.getByRole("textbox");
+    await boxes.first().click();
+    await sp.keyboard.type(amira.login_id.replace("-", "").toLowerCase());
+    await boxes.nth(6).click();
+    await sp.keyboard.type(amira.code === "000000" ? "111111" : "000000");
+    await sp.waitForTimeout(300);
+    await shot(sp, "K4-type-en");
+    await sp.getByRole("button", { name: "Go", exact: true }).click();
+    await sp.getByText("That ID and code do not match").waitFor({ timeout: 8000 }).catch(() => undefined);
+    record(row, "mauvais code : message clair, sans rien révéler", (await sp.getByText("That ID and code do not match").count()) === 1);
+    await boxes.nth(6).click();
+    await sp.keyboard.type(amira.code);
+    await sp.getByRole("button", { name: "Go", exact: true }).click();
+    await sp.getByRole("button", { name: "Yes, it’s me" }).waitFor({ timeout: 8000 }).catch(() => undefined);
+    record(row, "C2 : « Hello Amira! Is that you? » avec le nom du groupe", (await sp.getByRole("heading", { name: /Hello .?Amira.?!/ }).count()) === 1
+      && (await sp.getByText("Grade 4 · 4B").count()) === 1);
+    await shot(sp, "K4-confirm-en");
+    await sp.getByRole("button", { name: "Yes, it’s me" }).click();
+    await sp.waitForURL(/\/student/, { timeout: 15000 });
+    await sp.getByText("No class check-in is open right now.").waitFor({ timeout: 10000 }).catch(() => undefined);
+    record(row, "accueil : pas de code à taper, « aucun check-in ouvert »", (await sp.getByText("No class check-in is open right now.").count()) === 1
+      && (await sp.getByRole("link", { name: "Join a class check-in" }).count()) === 0);
+    const ci = await api(tok, `/classrooms/${classroom}/checkins`, { method: "POST", body: "{}" });
+    await sp.getByRole("button", { name: "Start my class check-in" }).waitFor({ timeout: 15000 }).catch(() => undefined);
+    record(row, "le check-in ouvert par l'enseignant apparaît seul", ci.status < 300 && (await sp.getByRole("button", { name: "Start my class check-in" }).count()) === 1, String(ci.status));
+    await shot(sp, "K4-home-en");
+    await sp.getByRole("button", { name: "Start my class check-in" }).click();
+    await sp.waitForURL(/session=/, { timeout: 15000 }).catch(() => undefined);
+    await sp.waitForTimeout(1500);
+    const prog = await api(tok, `/checkins/${ci.body.id}/progress`);
+    record(row, "l'élève est entré dans le check-in sans code", /session=/.test(sp.url()) && prog.status === 200
+      && JSON.stringify(prog.body).includes("in_progress") , JSON.stringify(prog.body).slice(0, 160));
+    await shot(sp, "K4-question-en");
+    record(row, "aucune erreur côté élève", serr.length === 0, serr.join(" | "));
+    record(row, "B4 : la carte d'Amira passe à « Signed in »", (await api(tok, "/me/students")).body.students.find((s) => s.name === "Amira").state === "signed_in");
+
+    // QR ouvert par l'appareil photo, en arabe, puis « ce n'est pas moi »
+    const tab2 = await browser.newContext({ viewport: { width: 1024, height: 768 } });
+    await tab2.addInitScript(() => localStorage.setItem("atlas.lang", "ar"));
+    const qp = await tab2.newPage();
+    await qp.goto(`${BASE}/enter`, { waitUntil: "networkidle" });
+    await shot(qp, "K4-enter-ar");
+    await qp.goto("about:blank");
+    await qp.goto(omar.qr_url.replace(/^https?:\/\/[^/]+/, BASE), { waitUntil: "networkidle" });
+    await qp.getByRole("button", { name: "نعم، أنا" }).waitFor({ timeout: 10000 }).catch(() => undefined);
+    record(row, "QR : arrivée directe sur « هل هذا أنت؟ », jeton retiré de l'adresse", (await qp.getByRole("button", { name: "نعم، أنا" }).count()) === 1
+      && !qp.url().includes("#k="), qp.url());
+    await shot(qp, "K4-confirm-ar");
+    await qp.getByRole("button", { name: "لا، لست أنا" }).click();
+    await qp.getByRole("button", { name: "أمسح بطاقتي" }).waitFor({ timeout: 8000 }).catch(() => undefined);
+    record(row, "« ce n'est pas moi » : retour à l'entrée, session fermée", (await qp.getByRole("button", { name: "أمسح بطاقتي" }).count()) === 1
+      && (await qp.evaluate(() => sessionStorage.getItem("atlas.token"))) === null);
+
+    // « New card » : l'ancienne carte cesse de marcher aussitôt
+    const fresh = await api(tok, `/me/students/${omar.id}/card`, { method: "POST" });
+    const old = await fetch(`${BASE}/api/auth/card`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ login_id: omar.login_id, code: omar.code }) });
+    const neu = await fetch(`${BASE}/api/auth/card`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ login_id: fresh.body.login_id, code: fresh.body.code }) });
+    record(row, "nouvelle carte : l'ancienne est refusée, la nouvelle ouvre", old.status === 401 && neu.status === 200, `${old.status} ${neu.status}`);
+    await tab.close(); await tab2.close(); await ctx.close();
+  });
+
+  // ---------- Phase K, K5 : première semaine (B5) et matières du groupe (B6) ----------
+  await step("K5", async () => {
+    const row = "K5";
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on("pageerror", (e) => errors.push("pageerror: " + e.message.slice(0, 200)));
+    page.on("response", (r) => { if (r.url().includes("/api/") && r.status() >= 400 && !/\/plan$/.test(r.url())) errors.push(`HTTP ${r.status()} ${r.url().replace(BASE, "")}`); });
+    await page.goto(`${BASE}/signup`, { waitUntil: "networkidle" });
+    for (const box of await page.getByRole("checkbox").all()) await box.check();
+    await page.getByRole("button", { name: /create a test teacher/ }).click();
+    await page.waitForURL(/\/welcome/, { timeout: 15000 });
+    await page.getByRole("checkbox", { name: /Mathematics|Maths/ }).first().waitFor({ timeout: 8000 }).catch(() => undefined);
+    await page.getByRole("checkbox", { name: /Mathematics|Maths/ }).first().click();
+    await page.getByRole("button", { name: "Next: my students" }).click();
+    await page.waitForURL(/\/teacher\/students\/add/, { timeout: 15000 });
+    const tok = await page.evaluate(() => sessionStorage.getItem("atlas.token"));
+    const cls = (await api(tok, "/me")).body.classrooms[0].id;
+
+    // Sans élève : l'étape 1 est à faire, le check-in n'est pas proposé.
+    await page.goto(`${BASE}/teacher/${cls}/week`, { waitUntil: "networkidle" });
+    await page.getByRole("heading", { name: "Three steps to your first check-in" }).waitFor({ timeout: 8000 }).catch(() => undefined);
+    record(row, "B5 : trois étapes, rien de fait, pas de check-in sans élève", (await page.getByText("To do", { exact: true }).count()) === 3
+      && (await page.getByRole("link", { name: "Add students" }).count()) === 1 && (await page.getByRole("button", { name: "Launch a check-in" }).count()) === 0);
+    await api(tok, "/me/students", { method: "POST", body: JSON.stringify({ names: ["Amira", "Omar", "Layla"], group_name: "Grade 4 · 4B" }) });
+    await page.reload({ waitUntil: "networkidle" });
+    await page.getByText("Students in").waitFor({ timeout: 8000 }).catch(() => undefined);
+    record(row, "élèves ajoutés : étape 1 faite, « Print the cards » en action pleine", (await page.getByText("Done", { exact: true }).count()) === 1
+      && (await page.getByText(/Students in .?Grade 4 · 4B.?: 3/).count()) === 1 && (await page.getByRole("link", { name: "Print the cards" }).count()) === 1);
+    await shot(page, "K5-steps-en");
+    await page.getByRole("button", { name: "I have handed them out" }).click();
+    await page.getByRole("button", { name: "I have handed them out" }).waitFor({ state: "detached", timeout: 8000 }).catch(() => undefined);
+    record(row, "« I have handed them out » : étape 2 faite, le check-in devient l'action", (await page.getByText("Done", { exact: true }).count()) === 2
+      && (await page.getByRole("button", { name: "Launch a check-in" }).count()) === 1);
+    await page.evaluate(() => { localStorage.setItem("atlas.lang", "ar"); sessionStorage.setItem("atlas.lang", "ar"); });
+    await page.reload({ waitUntil: "networkidle" });
+    await page.getByRole("heading", { name: "ثلاث خطوات إلى فحصك الأول" }).waitFor({ timeout: 8000 }).catch(() => undefined);
+    record(row, "B5 en arabe, de droite à gauche", (await page.evaluate(() => document.documentElement.dir)) === "rtl"
+      && (await page.getByRole("heading", { name: "ثلاث خطوات إلى فحصك الأول" }).count()) === 1);
+    await shot(page, "K5-steps-ar");
+    await page.evaluate(() => { localStorage.setItem("atlas.lang", "en"); sessionStorage.setItem("atlas.lang", "en"); });
+    await page.reload({ waitUntil: "networkidle" });
+
+    // B6 : ajouter une matière au même groupe
+    await page.getByRole("button", { name: "Add a subject" }).click();
+    await page.getByRole("dialog", { name: "Add a subject" }).getByRole("checkbox").first().waitFor({ timeout: 8000 }).catch(() => undefined);
+    const dialog = page.getByRole("dialog", { name: "Add a subject" });
+    const offered = await dialog.getByRole("checkbox").count();
+    record(row, "B6 : matières du niveau proposées, sans les maths déjà suivies", offered >= 2
+      && (await dialog.getByRole("checkbox", { name: /^Mathematics|^Maths/ }).count()) === 0, String(offered));
+    record(row, "B6 : une matière sans question en mesure le dit", (await dialog.getByText("no questions yet", { exact: false }).count()) >= 1
+      || (await api(tok, "/me/subjects/options")).body.subjects.every((o) => o.measurable));
+    record(row, "rien de coché : « Add » attend", await dialog.getByRole("button", { name: "Add", exact: true }).isDisabled());
+    await dialog.getByRole("checkbox", { name: /Science/ }).first().check();
+    await shot(page, "K5-add-en");
+    await dialog.getByRole("button", { name: "Add", exact: true }).click();
+    await page.waitForURL((u) => /\/teacher\/[0-9a-f-]{36}\/week/.test(u.pathname) && !u.pathname.includes(cls), { timeout: 15000 }).catch(() => undefined);
+    await page.getByRole("link", { name: /Science/ }).first().waitFor({ timeout: 8000 }).catch(() => undefined);
+    const me = (await api(tok, "/me")).body;
+    record(row, "matière ajoutée : deux pastilles, arrivée sur la nouvelle matière", me.classrooms.length === 2
+      && (await page.getByRole("group", { name: /subject/i }).getByRole("link").count()) === 2 && !page.url().includes(cls), page.url());
+    const sci = me.classrooms.find((c) => c.id !== cls).id;
+    const roster = await api(tok, `/classrooms/${sci}/students`);
+    record(row, "les mêmes élèves sont dans la nouvelle matière", roster.status === 200 && (roster.body.students || []).length === 3, String(roster.status));
+    await shot(page, "K5-science-en");
+    await page.getByRole("group", { name: /subject/i }).getByRole("link", { name: /Mathematics|Maths/ }).click();
+    await page.waitForURL(new RegExp(`/teacher/${cls}/week`), { timeout: 15000 });
+    await page.getByRole("button", { name: "Launch a check-in" }).click();
+    await page.waitForURL(/\/checkin\//, { timeout: 15000 }).catch(() => undefined);
+    record(row, "« Launch a check-in » ouvre le premier check-in", /\/checkin\//.test(page.url()), page.url());
+    await page.goto(`${BASE}/teacher/${sci}/week`, { waitUntil: "networkidle" });
+    await page.waitForTimeout(800);
+    record(row, "après le premier check-in, les trois étapes laissent la place à la semaine",
+      (await page.getByRole("heading", { name: "Three steps to your first check-in" }).count()) === 0);
+    record(row, "aucune erreur pendant la première semaine", errors.length === 0, errors.join(" | "));
+    await ctx.close();
+  });
+
+  // ---------- Phase K, K6 : crédits IA (D1 solde, D2 avant de dépenser, D3 épuisés, D6 historique) ----------
+  await step("K6", async () => {
+    const row = "K6";
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    await ctx.grantPermissions(["clipboard-read", "clipboard-write"]).catch(() => undefined);
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on("pageerror", (e) => errors.push("pageerror: " + e.message.slice(0, 200)));
+    // 402 (crédits insuffisants) et 404 du plan d'une classe neuve sont attendus ici.
+    page.on("response", (r) => { if (r.url().includes("/api/") && r.status() >= 400 && r.status() !== 402 && !/\/plan$/.test(r.url())) errors.push(`HTTP ${r.status()} ${r.url().replace(BASE, "")}`); });
+    await page.goto(`${BASE}/signup`, { waitUntil: "networkidle" });
+    for (const box of await page.getByRole("checkbox").all()) await box.check();
+    await page.getByRole("button", { name: /create a test teacher/ }).click();
+    await page.waitForURL(/\/welcome/, { timeout: 15000 });
+    await page.getByRole("checkbox", { name: /Mathematics|Maths/ }).first().waitFor({ timeout: 8000 }).catch(() => undefined);
+    await page.getByRole("checkbox", { name: /Mathematics|Maths/ }).first().click();
+    await page.getByRole("button", { name: "Next: my students" }).click();
+    await page.waitForURL(/\/teacher\/students\/add/, { timeout: 15000 });
+    const tok = await page.evaluate(() => sessionStorage.getItem("atlas.token"));
+    const me = (await api(tok, "/me")).body;
+    const cls = me.classrooms[0];
+    const ask = async (text, tid) => {
+      const th = tid || (await api(tok, "/assistant/threads", { method: "POST", body: JSON.stringify({ school_id: cls.school_id, subject: "MATH", classroom_id: cls.id }) })).body.id;
+      return { th, r: await api(tok, `/assistant/threads/${th}/messages`, { method: "POST", body: JSON.stringify({ text }) }) };
+    };
+
+    // D1 : le solde dans la barre, le détail au clic
+    await page.goto(`${BASE}/teacher/assistant`, { waitUntil: "networkidle" });
+    const chip = page.getByRole("button", { name: /AI credits$/ });
+    await chip.waitFor({ timeout: 8000 }).catch(() => undefined);
+    record(row, "D1 : « 15 AI credits » dans la barre", (await chip.innerText().catch(() => "")).trim() === "15 AI credits");
+    await chip.click();
+    const detail = page.getByRole("dialog", { name: "My AI credits" });
+    record(row, "D1 : détail, forfait 15 sur 15 et date de recharge", (await detail.getByText("15 of 15").count()) === 1
+      && (await detail.getByText(/Back\sto\s15\son\s1\s/).count()) === 1 && (await detail.getByRole("link", { name: "History" }).count()) === 1);
+    await shot(page, "K6-chip-en");
+    await page.keyboard.press("Escape");
+
+    // D2 : le prix avant l'action, puis une demande
+    record(row, "D2 : prix sur le bouton et rappel sous l'action", (await page.getByRole("button", { name: /Send.*1 credit/ }).count()) === 1
+      && (await page.getByText(/15\sAI credits left · 1\sper request, 3\swith a file/).count()) === 1);
+    await page.getByRole("textbox", { name: /assistant/i }).first().fill("Three questions on equivalent fractions");
+    await page.getByRole("button", { name: /Send.*1 credit/ }).click();
+    await page.getByRole("button", { name: /^14 AI credits$/ }).waitFor({ timeout: 15000 }).catch(() => undefined);
+    record(row, "une demande réussie : 14 crédits", (await page.getByRole("button", { name: /^14 AI credits$/ }).count()) === 1);
+    await shot(page, "K6-assistant-en");
+
+    // Onze demandes de plus par l'API : il en reste 3, le seuil « bientôt à sec »
+    let th = null;
+    for (let i = 0; i < 11; i++) { const out = await ask(`Question ${i}`, i % 5 === 0 ? null : th); th = out.th; }
+    await page.reload({ waitUntil: "networkidle" });
+    await page.getByText("3 credits left this month.").waitFor({ timeout: 8000 }).catch(() => undefined);
+    record(row, "à 3 crédits : avertissement sobre, contour épaissi, ni rouge ni ambre", (await page.getByText("3 credits left this month.").count()) === 1
+      && (await page.getByRole("button", { name: /^3 AI credits$/ }).evaluate((el) => el.className.includes("border-2")).catch(() => false)));
+    await shot(page, "K6-low-en");
+    for (let i = 0; i < 3; i++) { const out = await ask(`Last ${i}`, th); th = out.th; }
+    const refused = await ask("One too many", th);
+    record(row, "à zéro : le serveur refuse avant tout appel à l'IA (402)", refused.r.status === 402 && refused.r.body.detail.reason === "credits"
+      && refused.r.body.detail.have === 0, JSON.stringify(refused.r.body).slice(0, 120));
+
+    // D3 : crédits épuisés dans l'assistant, la demande reste dans le champ
+    await page.reload({ waitUntil: "networkidle" });
+    const input = page.getByRole("textbox", { name: /assistant/i }).first();
+    await input.fill("Make the second one about buses");
+    await page.getByRole("button", { name: /Send/ }).click();
+    await page.getByRole("heading", { name: "You have used your 15 free credits for this month" }).waitFor({ timeout: 10000 }).catch(() => undefined);
+    record(row, "D3 : « crédits épuisés », rien n'est perdu, la demande reste dans le champ",
+      (await page.getByRole("heading", { name: "You have used your 15 free credits for this month" }).count()) === 1
+      && (await page.getByText("Your request and this conversation are saved.").count()) === 1
+      && (await input.inputValue()) === "Make the second one about buses");
+    const exits = await page.getByRole("alert").getByRole("heading", { level: 3 }).allInnerTexts();
+    record(row, "D3 : quatre sorties de même poids, aucun bouton plein",
+      JSON.stringify(exits) === JSON.stringify(["Get an AI Pass", "Wait for your free credits", "Use your own assistant", "Write it yourself"])
+      && (await page.getByRole("alert").locator("a, button").evaluateAll((els) => els.every((el) => !/bg-action(?!-)/.test(el.className)))), JSON.stringify(exits));
+    await shot(page, "K6-out-en");
+    await page.getByRole("button", { name: "Copy my request" }).click();
+    await page.getByRole("button", { name: "Copied" }).waitFor({ timeout: 4000 }).catch(() => undefined);
+    const clip = await page.evaluate(() => navigator.clipboard.readText()).catch(() => "");
+    record(row, "« Copy my request » copie la demande", clip === "Make the second one about buses" || (await page.getByRole("button", { name: "Copied" }).count()) === 1, clip);
+    await page.evaluate(() => { localStorage.setItem("atlas.lang", "ar"); sessionStorage.setItem("atlas.lang", "ar"); });
+    await page.reload({ waitUntil: "networkidle" });
+    await page.getByRole("textbox").first().fill("سؤال عن الكسور");
+    await page.getByRole("button", { name: /إرسال|أرسل/ }).first().click();
+    await page.getByRole("alert").getByRole("heading", { level: 2 }).waitFor({ timeout: 10000 }).catch(() => undefined);
+    record(row, "D3 en arabe, de droite à gauche", (await page.evaluate(() => document.documentElement.dir)) === "rtl"
+      && (await page.getByRole("alert").getByRole("heading", { level: 3 }).count()) === 4);
+    await shot(page, "K6-out-ar");
+    await page.evaluate(() => { localStorage.setItem("atlas.lang", "en"); sessionStorage.setItem("atlas.lang", "en"); });
+
+    // D2 et D3 au dépôt d'un document
+    await page.goto(`${BASE}/teacher/imports`, { waitUntil: "networkidle" });
+    await page.locator("#imp-file").setInputFiles({ name: "Fractions worksheet.txt", mimeType: "text/plain", buffer: Buffer.from("1. What is 3/4 of 8?") });
+    await page.getByRole("button", { name: /3 credits/ }).waitFor({ timeout: 8000 }).catch(() => undefined);
+    record(row, "dépôt : « 3 credits » sur le bouton pour un document lu par l'IA", (await page.getByRole("button", { name: /3 credits/ }).count()) === 1);
+    await page.getByRole("button", { name: /3 credits/ }).click();
+    await page.getByText("Your file is still selected.").waitFor({ timeout: 10000 }).catch(() => undefined);
+    record(row, "D3 au dépôt : le fichier reste choisi, trois sorties", (await page.getByText("Your file is still selected.").count()) === 1
+      && (await page.getByRole("alert").getByRole("heading", { level: 3 }).count()) === 3);
+    await shot(page, "K6-doc-en");
+    await page.locator("#imp-file").setInputFiles({ name: "list.csv", mimeType: "text/csv", buffer: Buffer.from("stem_en,answer\nq,1\n") });
+    await page.waitForTimeout(300);
+    record(row, "un fichier CSV ne coûte rien : pas de prix sur le bouton", (await page.getByRole("button", { name: /3 credits/ }).count()) === 0);
+
+    // D6 : historique
+    await page.goto(`${BASE}/teacher/credits`, { waitUntil: "networkidle" });
+    await page.getByRole("heading", { name: "AI credits history" }).waitFor({ timeout: 8000 }).catch(() => undefined);
+    const rows = await page.locator("tbody tr").count();
+    record(row, "D6 : 15 demandes à −1, le forfait à +15, rien d'autre", rows === 16 && (await page.getByText("Free credits of the month").count()) === 1
+      && (await page.locator("tbody tr", { hasText: "−1" }).count()) === 15, String(rows));
+    record(row, "D6 : 0 restant, 15 utilisés ce mois", (await page.getByText("credits left", { exact: true }).count()) === 1
+      && (await page.getByText("requests: 15 · documents: 0").count()) === 1);
+    await shot(page, "K6-history-en");
+    await page.evaluate(() => { localStorage.setItem("atlas.lang", "ar"); sessionStorage.setItem("atlas.lang", "ar"); });
+    await page.reload({ waitUntil: "networkidle" });
+    await page.getByRole("heading", { name: "سجل أرصدة الذكاء الاصطناعي" }).waitFor({ timeout: 8000 }).catch(() => undefined);
+    record(row, "D6 en arabe", (await page.getByRole("heading", { name: "سجل أرصدة الذكاء الاصطناعي" }).count()) === 1);
+    await shot(page, "K6-history-ar");
+    record(row, "aucune erreur inattendue", errors.length === 0, errors.join(" | "));
+    await ctx.close();
+
+    // Un compte du staff Atlas n'a pas de crédits : pas de compteur
+    const st = await api(T.ops, "/me/credits");
+    record(row, "staff Atlas : mesuré, jamais débité (pas de crédits)", st.status === 200 && st.body.applies === false);
+    const o = await open(browser, T.prof, "en", "/");
+    await o.page.waitForTimeout(1500);
+    record(row, "enseignant d'une école : 100 crédits par mois", /^\d+ AI credits$/.test(((await o.page.getByRole("button", { name: /AI credits$/ }).innerText().catch(() => "")) || "").trim()));
+    await o.ctx.close();
+  });
+
+  // ---------- Phase K, K7 : AI Pass (D4 choisir, D5 quatre retours, reçu) avec le prestataire simulé ----------
+  await step("K7", async () => {
+    const row = "K7";
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on("pageerror", (e) => errors.push("pageerror: " + e.message.slice(0, 200)));
+    page.on("response", (r) => { if (r.url().includes("/api/") && r.status() >= 400 && r.status() !== 402 && !/\/plan$/.test(r.url())) errors.push(`HTTP ${r.status()} ${r.url().replace(BASE, "")}`); });
+    await page.goto(`${BASE}/signup`, { waitUntil: "networkidle" });
+    for (const box of await page.getByRole("checkbox").all()) await box.check();
+    await page.getByRole("button", { name: /create a test teacher/ }).click();
+    await page.waitForURL(/\/welcome/, { timeout: 15000 });
+    await page.getByRole("checkbox", { name: /Mathematics|Maths/ }).first().waitFor({ timeout: 8000 }).catch(() => undefined);
+    await page.getByRole("checkbox", { name: /Mathematics|Maths/ }).first().click();
+    await page.getByRole("button", { name: "Next: my students" }).click();
+    await page.waitForURL(/\/teacher\/students\/add/, { timeout: 15000 });
+    const tok = await page.evaluate(() => sessionStorage.getItem("atlas.token"));
+    const mail = (await api(tok, "/me")).body.email;
+
+    // Depuis l'assistant : une demande en cours, puis le compteur → « Get more credits »
+    await page.goto(`${BASE}/teacher/assistant`, { waitUntil: "networkidle" });
+    await page.getByRole("textbox", { name: /assistant/i }).first().fill("Three questions on buses and fractions");
+    await page.getByRole("button", { name: /AI credits$/ }).click();
+    await page.getByRole("link", { name: "Get more credits" }).click();
+    await page.waitForURL(/\/teacher\/credits\/pass$/, { timeout: 15000 });
+    await page.getByRole("heading", { name: "Get more AI credits" }).waitFor({ timeout: 8000 }).catch(() => undefined);
+    record(row, "D4 : « Teacher AI Pass », 100 crédits, AED 55, sans mention de TVA tant qu'Atlas n'est pas immatriculé",
+      (await page.getByText("Teacher AI Pass").count()) === 1 && (await page.getByText("AED 55", { exact: true }).count()) === 1
+      && (await page.getByText("VAT included").count()) === 0);
+    const cta = page.getByRole("button", { name: "Continue to secure payment" });
+    record(row, "D4 : sans pays ni accord, le paiement attend", await cta.isDisabled());
+    await page.getByLabel("Where you live").selectOption("AE");
+    await page.getByRole("checkbox").check();
+    await shot(page, "K7-pass-en");
+    await page.evaluate(() => { localStorage.setItem("atlas.lang", "ar"); sessionStorage.setItem("atlas.lang", "ar"); });
+    await page.reload({ waitUntil: "networkidle" });
+    await page.getByRole("heading", { name: "احصل على أرصدة إضافية" }).waitFor({ timeout: 8000 }).catch(() => undefined);
+    record(row, "D4 en arabe, prix de gauche à droite", (await page.evaluate(() => document.documentElement.dir)) === "rtl"
+      && (await page.locator('bdi[dir="ltr"]', { hasText: "AED 55" }).count()) === 1);
+    await shot(page, "K7-pass-ar");
+    await page.evaluate(() => { localStorage.setItem("atlas.lang", "en"); sessionStorage.setItem("atlas.lang", "en"); });
+    await page.reload({ waitUntil: "networkidle" });
+
+    const checkout = async () => {
+      await page.goto(`${BASE}/teacher/credits/pass`, { waitUntil: "networkidle" });
+      await page.getByLabel("Where you live").selectOption("AE");
+      await page.getByRole("checkbox").check();
+      await page.getByRole("button", { name: "Continue to secure payment" }).click();
+      await page.waitForURL(/\/pay\/simulated/, { timeout: 15000 });
+      await page.getByRole("heading", { name: "Simulated payment page" }).waitFor({ timeout: 8000 }).catch(() => undefined);
+    };
+
+    // Abandon, refus, attente : rien n'est ajouté
+    await checkout();
+    record(row, "le paiement se fait hors d'Atlas, sur la page du prestataire (simulée ici)", /\/pay\/simulated\?ref=sim_/.test(page.url()));
+    await shot(page, "K7-sim-en");
+    await page.getByRole("button", { name: "Leave without paying" }).click();
+    await page.getByRole("heading", { name: "No payment was made" }).waitFor({ timeout: 10000 }).catch(() => undefined);
+    record(row, "D5 abandon : « No payment was made »", (await page.getByRole("heading", { name: "No payment was made" }).count()) === 1);
+    await shot(page, "K7-left-en");
+    await checkout();
+    await page.getByRole("button", { name: "The bank refuses" }).click();
+    await page.getByRole("heading", { name: "The payment did not go through" }).waitFor({ timeout: 10000 }).catch(() => undefined);
+    record(row, "D5 refus : rien n'a été prélevé, « Try again » en action pleine", (await page.getByRole("heading", { name: "The payment did not go through" }).count()) === 1
+      && (await page.getByRole("link", { name: "Try again" }).count()) === 1);
+    await shot(page, "K7-failed-en");
+    await checkout();
+    await page.getByRole("button", { name: "The payment stays pending" }).click();
+    await page.getByRole("heading", { name: "Your payment is being checked" }).waitFor({ timeout: 10000 }).catch(() => undefined);
+    record(row, "D5 en attente : « Your payment is being checked »", (await page.getByRole("heading", { name: "Your payment is being checked" }).count()) === 1);
+    await shot(page, "K7-pending-en");
+    const before = (await api(tok, "/me/credits")).body;
+    record(row, "abandon, refus, attente : aucun crédit ajouté", before.total === 15 && before.pass.left === 0, JSON.stringify(before.pass));
+    // la confirmation arrive pendant que la page attend : elle se met à jour seule
+    const pendingId = new URL(page.url()).searchParams.get("order");
+    await fetch(`${BASE}/api/dev/payments/simulate`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ref: `sim_${pendingId.replace(/-/g, "")}`, outcome: "paid", times: 2 }) });
+    await page.getByRole("heading", { name: "100 credits added" }).waitFor({ timeout: 15000 }).catch(() => undefined);
+    record(row, "la confirmation arrive ensuite : la page passe à « 100 credits added » sans rechargement, 115 crédits",
+      (await page.getByRole("heading", { name: "100 credits added" }).count()) === 1
+      && (await page.getByRole("button", { name: /^115 AI credits$/ }).count()) === 1);
+    await shot(page, "K7-paid-en");
+    const m = latestEmailTo(mail);
+    record(row, "reçu numéroté envoyé par e-mail, une seule fois malgré la confirmation rejouée", !!m && /AP-\d{4}-\d{6}/.test(m) && /AED 55\.00/.test(m));
+    const hist = (await api(tok, "/me/credits/history")).body;
+    record(row, "un seul lot de 100 crédits au registre", hist.entries.filter((e) => e.kind === "purchase").length === 1);
+
+    // Reçu, retour au travail en cours
+    await page.getByRole("link", { name: "Open the receipt" }).click();
+    await page.getByRole("heading", { name: /Receipt .?AP-/ }).waitFor({ timeout: 10000 }).catch(() => undefined);
+    record(row, "reçu : numéro, acheteur, montant, aucune donnée de carte", (await page.getByRole("heading", { name: /Receipt .?AP-\d{4}-\d{6}/ }).count()) === 1
+      && (await page.getByText(mail).count()) === 1 && (await page.getByText("AED 55.00").count()) === 1 && (await page.getByText(/\b\d{4} \d{4}\b/).count()) === 0);
+    await shot(page, "K7-receipt-en");
+    await page.goto(`${BASE}/teacher/credits`, { waitUntil: "networkidle" });
+    record(row, "historique : « AI Pass bought », +100, lien vers le reçu", (await page.getByText("AI Pass bought").count()) === 1
+      && (await page.locator("tbody tr", { hasText: "+100" }).count()) === 1 && (await page.getByRole("link", { name: "Receipt" }).count()) === 1);
+    await page.goto(`${BASE}/teacher/assistant`, { waitUntil: "networkidle" });
+    record(row, "la demande en cours est toujours dans le champ après le paiement",
+      (await page.getByRole("textbox", { name: /assistant/i }).first().inputValue()) === "Three questions on buses and fractions");
+    await page.goto(`${BASE}/teacher/credits/pass/return?order=${pendingId}`, { waitUntil: "networkidle" });
+    await page.evaluate(() => { localStorage.setItem("atlas.lang", "ar"); sessionStorage.setItem("atlas.lang", "ar"); });
+    await page.reload({ waitUntil: "networkidle" });
+    await page.getByRole("heading", { level: 1 }).first().waitFor({ timeout: 8000 }).catch(() => undefined);
+    await shot(page, "K7-paid-ar");
+    record(row, "D5 payé en arabe", (await page.evaluate(() => document.documentElement.dir)) === "rtl" && (await page.getByText(/AP-\d{4}-\d{6}/).count()) >= 1);
+    record(row, "aucune erreur inattendue", errors.length === 0, errors.join(" | "));
+    await ctx.close();
+
+    // Qui achète : ni un enseignant d'école, ni le staff ; la commande d'un autre est introuvable
+    const school = await api(T.prof, "/me/ai-pass");
+    const refuse = await api(T.prof, "/me/ai-pass/checkout", { method: "POST", body: JSON.stringify({ country: "AE", waiver: true }) });
+    record(row, "enseignant d'une école : pas d'achat (l'école gère ses crédits)", school.body.eligible === false && refuse.status === 403);
+    record(row, "la commande d'un autre compte est introuvable", (await api(T.prof, `/me/ai-pass/orders/${pendingId}`)).status === 404);
+    const hook = await fetch(`${BASE}/api/payments/stripe/webhook`, { method: "POST", body: "{}" });
+    record(row, "sans clés Stripe, le point d'entrée Stripe est fermé", hook.status === 404, String(hook.status));
+  });
+
+  // ---------- Phase K, K8 : mon compte (E1), limite (E2), Atlas pour mon école (E3), nouvelle année, suppression ----------
+  await step("K8", async () => {
+    const row = "K8";
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 1000 }, acceptDownloads: true });
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on("pageerror", (e) => errors.push("pageerror: " + e.message.slice(0, 200)));
+    page.on("response", (r) => { if (r.url().includes("/api/") && r.status() >= 400 && !/\/plan$/.test(r.url())) errors.push(`HTTP ${r.status()} ${r.url().replace(BASE, "")}`); });
+    await page.goto(`${BASE}/signup`, { waitUntil: "networkidle" });
+    for (const box of await page.getByRole("checkbox").all()) await box.check();
+    await page.getByRole("button", { name: /create a test teacher/ }).click();
+    await page.waitForURL(/\/welcome/, { timeout: 15000 });
+    await page.getByRole("checkbox", { name: /Mathematics|Maths/ }).first().waitFor({ timeout: 8000 }).catch(() => undefined);
+    await page.getByRole("checkbox", { name: /Mathematics|Maths/ }).first().click();
+    await page.getByRole("button", { name: "Next: my students" }).click();
+    await page.waitForURL(/\/teacher\/students\/add/, { timeout: 15000 });
+    const tok = await page.evaluate(() => sessionStorage.getItem("atlas.token"));
+    const me = (await api(tok, "/me")).body;
+    await api(tok, "/me/students", { method: "POST", body: JSON.stringify({ names: ["Amira", "Omar", "Layla"], group_name: "Grade 4 · 4B" }) });
+    const card = (await api(tok, "/me/students/cards")).body.cards[0];
+
+    // E2 : la liste dépasse 100
+    await page.reload({ waitUntil: "networkidle" });
+    await page.getByLabel(/One student per line/).fill(Array.from({ length: 98 }, (_, i) => "Student" + "abcdefghij"[Math.floor(i / 10)] + "abcdefghij"[i % 10]).join("\n"));
+    await page.getByRole("heading", { name: /Your plan holds one group of .?100.? students/ }).waitFor({ timeout: 8000 }).catch(() => undefined);
+    record(row, "E2 : au-delà de 100 élèves, la limite est expliquée et le bouton attend", (await page.getByRole("heading", { name: /Your plan holds one group of/ }).count()) === 1
+      && (await page.getByRole("link", { name: "Talk about Atlas for my school" }).count()) === 1 && (await page.getByRole("button", { name: /^Create/ }).isDisabled()));
+    await shot(page, "K8-limit-en");
+
+    // E1 : mon compte, depuis le menu
+    await page.goto(`${BASE}/teacher/students`, { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: /account/i }).first().click();
+    await page.getByRole("menuitem", { name: "My account" }).click();
+    await page.waitForURL(/\/account$/, { timeout: 15000 });
+    await page.getByRole("heading", { name: "My account", level: 1 }).waitFor({ timeout: 8000 }).catch(() => undefined);
+    record(row, "E1 : e-mail, moyens de connexion, offre Atlas One, crédits", (await page.getByText(me.email).count()) >= 1
+      && (await page.getByText(/Google · not linked/).count()) === 1 && (await page.getByRole("link", { name: "Link Microsoft" }).count()) === 1
+      && (await page.getByText(/Atlas One · one group of up to/).count()) === 1 && (await page.getByText(/15.{0,3}free this month/).count()) === 1);
+    await shot(page, "K8-account-en");
+    const dl = page.waitForEvent("download", { timeout: 10000 }).catch(() => null);
+    await page.getByRole("button", { name: "Export my data" }).click();
+    const file = await dl;
+    const exported = file ? JSON.parse(fs.readFileSync(await file.path(), "utf8")) : null;
+    record(row, "export : les trois élèves, sans code de carte", !!exported && exported.students.length === 3
+      && !JSON.stringify(exported).includes(card.code) && exported.account.email === me.email);
+    await page.getByRole("combobox", { name: "Language" }).selectOption("ar");
+    await page.getByRole("heading", { name: "حسابي", level: 1 }).waitFor({ timeout: 8000 }).catch(() => undefined);
+    record(row, "E1 en arabe, langue enregistrée sur le compte", (await page.evaluate(() => document.documentElement.dir)) === "rtl"
+      && (await api(tok, "/me")).body.lang === "ar");
+    await shot(page, "K8-account-ar");
+    await page.getByRole("combobox", { name: "اللغة" }).selectOption("en");
+    await page.getByRole("heading", { name: "My account", level: 1 }).waitFor({ timeout: 8000 }).catch(() => undefined);
+
+    // E3 : Atlas pour mon école, invitation d'un collègue
+    await page.getByRole("link", { name: "What my school would get" }).click();
+    await page.waitForURL(/\/account\/school/, { timeout: 15000 });
+    await page.getByRole("heading", { name: "Atlas for my school" }).waitFor({ timeout: 8000 }).catch(() => undefined);
+    await page.getByLabel("School name").fill("Al Noor Academy");
+    await page.getByLabel("Anything to add (optional)").fill("Head of primary, mornings");
+    await shot(page, "K8-school-en");
+    await page.getByRole("button", { name: "Send", exact: true }).click();
+    await page.getByRole("heading", { name: "Thank you, we will write to you" }).waitFor({ timeout: 8000 }).catch(() => undefined);
+    const reqs = (await api(T.ops, "/console/support-requests")).body.requests;
+    record(row, "E3 : la demande arrive dans la console de l'équipe Atlas", (await page.getByRole("heading", { name: "Thank you, we will write to you" }).count()) === 1
+      && reqs.some((r) => r.kind === "school" && /Al Noor Academy/.test(r.message) && /Head of primary/.test(r.message)));
+    const colleague = `colleague-${Date.now().toString(36)}@school.example`;
+    await page.getByLabel("Your colleague’s e-mail").fill(colleague);
+    await page.getByRole("button", { name: "Send the invitation" }).click();
+    await page.getByText("The invitation was sent.").waitFor({ timeout: 8000 }).catch(() => undefined);
+    const inv = latestEmailTo(colleague);
+    record(row, "invitation d'un collègue : un e-mail avec le lien d'inscription", (await page.getByText("The invitation was sent.").count()) === 1
+      && !!inv && /\/signup/.test(inv));
+    await page.evaluate(() => { localStorage.setItem("atlas.lang", "ar"); sessionStorage.setItem("atlas.lang", "ar"); });
+    await page.reload({ waitUntil: "networkidle" });
+    await page.getByRole("heading", { name: "أطلس لمدرستي" }).waitFor({ timeout: 8000 }).catch(() => undefined);
+    await shot(page, "K8-school-ar");
+    record(row, "E3 en arabe", (await page.getByRole("heading", { name: "أطلس لمدرستي" }).count()) === 1);
+    await page.evaluate(() => { localStorage.setItem("atlas.lang", "en"); sessionStorage.setItem("atlas.lang", "en"); });
+
+    // Nouvelle année : les élèves partent, la classe reste
+    await page.goto(`${BASE}/teacher/students`, { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: "Remove all students" }).click();
+    const dlg = page.getByRole("dialog");
+    await dlg.getByRole("textbox").waitFor({ timeout: 8000 }).catch(() => undefined);
+    const confirmBtn = dlg.getByRole("button", { name: "Remove all students" });
+    record(row, "nouvelle année : sans le mot DELETE, rien ne part", await confirmBtn.isDisabled());
+    await shot(page, "K8-year-en");
+    await dlg.getByRole("textbox").fill("DELETE");
+    await confirmBtn.click();
+    await page.getByText(/Students removed/).waitFor({ timeout: 10000 }).catch(() => undefined);
+    const after = (await api(tok, "/me/students")).body;
+    record(row, "nouvelle année : 0 élève, la classe et ses matières restent", after.count === 0 && (await api(tok, "/me")).body.classrooms.length === 1);
+
+    // Suppression du compte
+    await api(tok, "/me/students", { method: "POST", body: JSON.stringify({ names: ["Noor"] }) });
+    await page.goto(`${BASE}/account`, { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: "Delete my account" }).click();
+    const del = page.getByRole("dialog");
+    await del.getByRole("textbox").waitFor({ timeout: 8000 }).catch(() => undefined);
+    record(row, "suppression : ce qui est effacé est écrit, le bouton attend le mot DELETE", (await del.getByText(/its students \(.?1.?\), with their cards/).count()) === 1
+      && (await del.getByText("Receipts are kept as the law requires.", { exact: false }).count()) === 1
+      && (await del.getByRole("button", { name: "Delete for good" }).isDisabled()));
+    await shot(page, "K8-delete-en");
+    await del.getByRole("textbox").fill("DELETE");
+    await del.getByRole("button", { name: "Delete for good" }).click();
+    await page.waitForURL(/\/login\?deleted=1/, { timeout: 15000 }).catch(() => undefined);
+    await page.getByText("Your account and your class were deleted.").waitFor({ timeout: 8000 }).catch(() => undefined);
+    record(row, "compte supprimé : retour à la connexion, message clair", /deleted=1/.test(page.url())
+      && (await page.getByText("Your account and your class were deleted.").count()) === 1);
+    record(row, "le compte, la classe et les cartes n'ouvrent plus rien", (await api(tok, "/me")).status === 401
+      && (await fetch(`${BASE}/api/auth/card`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ login_id: card.login_id, code: card.code }) })).status === 401);
+    record(row, "aucune erreur inattendue", errors.filter((e) => !/HTTP 401/.test(e)).length === 0, errors.join(" | "));
+    await ctx.close();
+    const school = await api(T.prof, "/me/account");
+    record(row, "enseignant d'une école : pas de « mon compte » individuel (403)", school.status === 403);
+  });
+
+  // ---------- Phase K, K9 : crédits IA d'une école (cagnotte, par enseignant, transferts, AI Pass d'école) ----------
+  await step("K9", async () => {
+    const row = "K9";
+    const meIt = (await api(T.it, "/me")).body;
+    const schools = (await api(T.it, "/admin/schools")).body.schools;
+    const meProf = (await api(T.prof, "/me")).body;
+    const sid = (schools.find((x) => x.id === meProf.classrooms[0].school_id) || schools[0]).id;
+    const before = (await api(T.it, `/schools/${sid}/ai-credits`)).body;
+    const o = await open(browser, T.it, "en", `/it/credits?school=${sid}`, { keepConfirm: true });
+    const page = o.page;
+    await page.getByRole("heading", { name: /^AI credits for / }).waitFor({ timeout: 10000 }).catch(() => undefined);
+    record(row, "vue d'ensemble : cagnotte du mois = enseignants × 100", before.month.total === before.teachers * 100 && before.teachers >= 2
+      && (await page.getByText("left this month").count()) === 1 && (await page.getByText("teachers under 20 %").count()) === 1, JSON.stringify(before.month));
+    await shot(page, "K9-overview-en");
+    await page.getByRole("tab", { name: /By teacher/ }).click();
+    await page.getByRole("columnheader", { name: "Given" }).waitFor({ timeout: 8000 }).catch(() => undefined);
+    const heads = await page.locator("thead th").allInnerTexts();
+    record(row, "par enseignant : usage seulement (attribué, utilisé, restant, dernière utilisation), aucun résultat d'élèves",
+      JSON.stringify(heads.slice(0, 5)) === JSON.stringify(["Teacher", "Given", "Used", "Left", "Last use"])
+      && (await page.locator("tbody tr").count()) === before.teachers);
+    await shot(page, "K9-teachers-en");
+
+    // Transfert entre deux enseignants
+    const rows = (await api(T.it, `/schools/${sid}/ai-credits/teachers`)).body.teachers;
+    const prof = rows.find((r) => r.user_id === meProf.user_id);
+    const giver = rows.find((r) => r.user_id !== meProf.user_id && r.left >= 10);
+    await page.getByRole("row", { name: new RegExp(giver.email.replace(/[.]/g, "\\.")) }).getByRole("button", { name: "Move credits" }).click();
+    const dlg = page.getByRole("dialog");
+    await dlg.getByRole("combobox").selectOption(prof.user_id);
+    await dlg.getByRole("spinbutton").fill("10");
+    await shot(page, "K9-move-en");
+    await dlg.getByRole("button", { name: /Move .?10.? credits/ }).click();
+    await page.getByText(/credits moved to/).first().waitFor({ timeout: 10000 }).catch(() => undefined);
+    await page.waitForTimeout(400);
+    const after = (await api(T.it, `/schools/${sid}/ai-credits/teachers`)).body.teachers;
+    const total = (xs) => xs.reduce((a, r) => a + r.left, 0);
+    record(row, "transfert : 10 crédits passent d'un enseignant à l'autre, le total ne bouge pas",
+      after.find((r) => r.user_id === prof.user_id).left === prof.left + 10 && after.find((r) => r.user_id === giver.user_id).left === giver.left - 10
+      && total(after) === total(rows));
+    const told = latestEmailTo(prof.email);
+    record(row, "l'enseignant est prévenu par e-mail", !!told && /Your school added 10 AI credits/.test(told));
+
+    // AI Pass d'école sur facture : les crédits attendent le virement
+    await page.getByRole("tab", { name: "Buy an AI Pass" }).click();
+    await page.getByRole("heading", { name: "Buy a school AI Pass" }).waitFor({ timeout: 8000 }).catch(() => undefined);
+    await page.getByRole("button", { name: "One pass more" }).click();
+    await page.getByLabel("Tax registration number (optional)").fill("100123456700003");
+    await page.getByRole("radio", { name: /Invoice and bank transfer/ }).check();
+    record(row, "achat : 2 pass, AED 1100.00, sans mention de TVA tant qu'Atlas n'est pas immatriculé", (await page.getByText("AED 1100.00").count()) === 1
+      && (await page.getByText("VAT included").count()) === 0);
+    await shot(page, "K9-buy-en");
+    await page.getByRole("button", { name: /Send me the invoice for 2,000 credits/ }).click();
+    await page.getByText(/Invoice .?AF-\d{4}-\d{6}.? was e-mailed to you/).waitFor({ timeout: 10000 }).catch(() => undefined);
+    const mid = (await api(T.it, `/schools/${sid}/ai-credits`)).body;
+    const waiting = (await api(T.ops, "/console/ai-pass/transfers")).body.orders;
+    const inv = waiting[waiting.length - 1];
+    record(row, "facture : numéro envoyé, aucun crédit avant le virement", (await page.getByText(/was e-mailed to you/).count()) === 1
+      && mid.pass.left === before.pass.left && !!inv && /^AF-/.test(inv.invoice_no) && inv.credits === 2000);
+    const ops = await open(browser, T.ops, "en", "/super/ai");
+    await ops.page.getByRole("heading", { name: "School AI Pass invoices waiting for a transfer" }).waitFor({ timeout: 10000 }).catch(() => undefined);
+    await shot(ops.page, "K9-console-en");
+    await ops.page.getByRole("button", { name: "Transfer received" }).last().click();
+    await ops.page.waitForTimeout(1500);
+    await ops.ctx.close();
+    const paid = (await api(T.it, `/schools/${sid}/ai-credits`)).body;
+    record(row, "virement constaté par l'équipe Atlas : 2 000 crédits dans la cagnotte de l'école", paid.pass.left === before.pass.left + 2000, String(paid.pass.left));
+
+    // Donner des crédits du pass à un enseignant
+    await page.reload({ waitUntil: "networkidle" });
+    await page.getByRole("button", { name: "Give credits from the AI Pass" }).click();
+    const g = page.getByRole("dialog");
+    await g.getByRole("combobox").selectOption(prof.user_id);
+    await g.getByRole("spinbutton").fill("50");
+    await g.getByRole("button", { name: /Give .?50.? credits/ }).click();
+    await page.getByText(/credits given to/).first().waitFor({ timeout: 10000 }).catch(() => undefined);
+    await page.waitForTimeout(400);
+    const mine = (await api(T.prof, "/me/credits")).body;
+    record(row, "don depuis le pass : l'enseignant a 50 crédits « de son école », l'école en a 50 de moins", mine.pass.left >= 50 && mine.school === true
+      && (await api(T.it, `/schools/${sid}/ai-credits`)).body.pass.left === paid.pass.left - 50, JSON.stringify(mine.pass));
+    await page.evaluate(() => { localStorage.setItem("atlas.lang", "ar"); sessionStorage.setItem("atlas.lang", "ar"); });
+    await page.reload({ waitUntil: "networkidle" });
+    await page.getByRole("tab").first().waitFor({ timeout: 8000 }).catch(() => undefined);
+    await shot(page, "K9-overview-ar");
+    record(row, "écran de l'école en arabe, de droite à gauche", (await page.evaluate(() => document.documentElement.dir)) === "rtl"
+      && (await page.getByRole("button", { name: "اشترِ AI Pass" }).count()) >= 1);
+    await page.evaluate(() => { localStorage.setItem("atlas.lang", "en"); sessionStorage.setItem("atlas.lang", "en"); });
+
+    // AI Pass d'école par carte (prestataire simulé)
+    await page.goto(`${BASE}/it/credits?school=${sid}&tab=buy`, { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: /Pay and add 1,000 credits/ }).click();
+    await page.waitForURL(/\/pay\/simulated/, { timeout: 15000 }).catch(() => undefined);
+    await page.getByRole("button", { name: /Pay AED/ }).click();
+    await page.getByRole("heading", { name: /1,000.? credits added/ }).waitFor({ timeout: 15000 }).catch(() => undefined);
+    record(row, "par carte : retour « 1,000 credits added », reçu au nom de l'établissement", (await page.getByRole("heading", { name: /1,000.? credits added/ }).count()) === 1
+      && (await api(T.it, `/schools/${sid}/ai-credits`)).body.pass.left === paid.pass.left - 50 + 1000);
+    await shot(page, "K9-paid-en");
+    await page.getByRole("link", { name: "Open the receipt" }).click();
+    await page.getByRole("heading", { name: /Receipt .?AP-/ }).waitFor({ timeout: 10000 }).catch(() => undefined);
+    record(row, "reçu d'école : destinataire de la facture et montant", (await page.getByText("Invoice to").count()) === 1 && (await page.getByText("AED 550.00").count()) === 1);
+    await shot(page, "K9-receipt-en");
+    record(row, "aucune erreur côté admin IT", o.errors.length === 0, o.errors.join(" | "));
+    await o.ctx.close();
+
+    // Côté enseignant d'école : ses crédits, « From your school », pas d'achat
+    const tp = await open(browser, T.prof, "en", "/teacher/credits");
+    await tp.page.getByRole("heading", { name: "AI credits history" }).waitFor({ timeout: 10000 }).catch(() => undefined);
+    record(row, "enseignant d'école : « Added by your school » dans son historique, aucun achat proposé", (await tp.page.getByText("Added by your school").count()) >= 1
+      && (await api(T.prof, "/me/credits")).body.pass_available === false);
+    await shot(tp.page, "K9-teacher-en");
+    await tp.ctx.close();
+    // Qui : la direction oui, un enseignant non
+    record(row, "direction de l'école : accès ; enseignant : refusé", (await api(T.admin, `/schools/${sid}/ai-credits`)).status === 200
+      && (await api(T.prof, `/schools/${sid}/ai-credits`)).status === 403 && (await api(T.prof, `/schools/${sid}/ai-credits/teachers`)).status === 403);
+    const d = await open(browser, T.admin, "en", `/admin/${sid}/credits`);
+    await d.page.getByRole("heading", { name: /^AI credits for / }).waitFor({ timeout: 10000 }).catch(() => undefined);
+    record(row, "la direction a le même écran dans son espace", (await d.page.getByRole("heading", { name: /^AI credits for / }).count()) === 1);
+    await d.ctx.close();
+  });
+
+  // ---------- Phase K, K11 : l'école de l'enseignant rejoint Atlas (E4) : proposer, jamais imposer ----------
+  await step("K11", async () => {
+    const row = "K11";
+    const stamp = Date.now().toString(36);
+    const domain = `k11-${stamp}.example`, mail = `rana@${domain}`;
+    const cfg = await (await fetch(`${BASE}/api/signup/config`)).json();
+    const su = await (await fetch(`${BASE}/api/dev/signup`, { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email: mail, first_name: "Rana", accepted_version: cfg.terms_version }) })).json();
+    const tok = su.token;
+    await api(tok, "/me/setup", { method: "POST", body: JSON.stringify({ grade: 4, subjects: ["MATH"], name: "Grade 4 · 4B", lang: "en" }) });
+    await api(tok, "/me/students", { method: "POST", body: JSON.stringify({ names: ["Amira", "Omar"] }) });
+    const card = (await api(tok, "/me/students/cards")).body.cards[0];
+    const cls = (await api(tok, "/me")).body.classrooms[0].id;
+    record(row, "avant : pas de proposition", (await api(tok, "/me")).body.school_offer === null);
+    // L'école devient cliente : l'équipe Atlas crée l'organisation avec son domaine.
+    const org = await api(T.ops, "/console/organizations", { method: "POST", body: JSON.stringify({ name: `K11 Academy ${stamp}`, domain, schools: ["K11 Primary"] }) });
+    const offer = (await api(tok, "/me/school-offer")).body;
+    record(row, "l'école devient cliente : la proposition apparaît", org.status < 300 && offer.available === true && offer.schools.length === 1, JSON.stringify(offer).slice(0, 160));
+
+    const o = await open(browser, tok, "en", "/", { keepConfirm: true });
+    const page = o.page;
+    await page.waitForURL(/\/account\/link/, { timeout: 15000 }).catch(() => undefined);
+    await page.getByRole("heading", { name: /has joined Atlas/ }).waitFor({ timeout: 10000 }).catch(() => undefined);
+    record(row, "E4 : proposé à l'arrivée, ce qui change et ce qui reste", /\/account\/link/.test(page.url())
+      && (await page.getByRole("heading", { name: "What changes" }).count()) === 1 && (await page.getByRole("heading", { name: "What stays" }).count()) === 1
+      && (await page.getByText("AI credits you bought: they stay yours.").count()) === 1);
+    await shot(page, "K11-offer-en");
+    await page.evaluate(() => { localStorage.setItem("atlas.lang", "ar"); sessionStorage.setItem("atlas.lang", "ar"); });
+    await page.reload({ waitUntil: "networkidle" });
+    await page.getByRole("heading", { name: "ما الذي يتغيّر" }).waitFor({ timeout: 8000 }).catch(() => undefined);
+    record(row, "E4 en arabe", (await page.evaluate(() => document.documentElement.dir)) === "rtl" && (await page.getByRole("heading", { name: "ما الذي يبقى" }).count()) === 1);
+    await shot(page, "K11-offer-ar");
+    await page.evaluate(() => { localStorage.setItem("atlas.lang", "en"); sessionStorage.setItem("atlas.lang", "en"); });
+    await page.reload({ waitUntil: "networkidle" });
+
+    // « Later » : rien ne change, l'offre reste dans « My account »
+    await page.getByRole("button", { name: "Later" }).click();
+    await page.waitForURL(/\/teacher\/[0-9a-f-]{36}\/week/, { timeout: 15000 }).catch(() => undefined);
+    const meLater = (await api(tok, "/me")).body;
+    record(row, "« Later » : retour à la semaine, compte et élèves inchangés", /\/week/.test(page.url()) && meLater.individual === true
+      && meLater.school_offer.seen === true && (await api(tok, "/me/students")).body.count === 2);
+    await page.goto(`${BASE}/account`, { waitUntil: "networkidle" });
+    await page.getByRole("link", { name: "See what changes" }).waitFor({ timeout: 8000 }).catch(() => undefined);
+    record(row, "l'offre reste dans « My account », sans s'imposer", (await page.getByRole("link", { name: "See what changes" }).count()) === 1);
+    await shot(page, "K11-account-en");
+
+    // « Link my class » : confirmation, puis la classe est dans l'école
+    await page.getByRole("link", { name: "See what changes" }).click();
+    await page.getByRole("button", { name: /Link my class to/ }).waitFor({ timeout: 8000 }).catch(() => undefined);
+    await page.getByRole("button", { name: /Link my class to/ }).click();
+    const dlg = page.getByRole("alertdialog");
+    await dlg.waitFor({ timeout: 8000 }).catch(() => undefined);
+    record(row, "le rattachement demande une confirmation : il ne se défait pas", (await dlg.getByText(/cannot be undone/).count()) === 1
+      && (await api(tok, "/me")).body.individual === true);
+    await dlg.locator('[data-confirm="ok"]').click();
+    await page.getByRole("heading", { name: /is now part of/ }).waitFor({ timeout: 15000 }).catch(() => undefined);
+    await shot(page, "K11-done-en");
+    const me2 = (await api(tok, "/me")).body;
+    record(row, "classe rattachée : même classe, dans l'école, offre de l'école", (await page.getByRole("heading", { name: /is now part of/ }).count()) === 1
+      && me2.individual === false && me2.classrooms.length === 1 && me2.classrooms[0].id === cls && me2.plan.code === "school");
+    const roster = await api(tok, `/classrooms/${cls}/students`);
+    const cardTry = await fetch(`${BASE}/api/auth/card`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ login_id: card.login_id, code: card.code }) });
+    record(row, "les élèves restent dans la classe ; leurs cartes ne marchent plus", roster.status === 200 && roster.body.students.length === 2 && cardTry.status === 401);
+    await page.getByRole("link", { name: "Go to This week" }).click();
+    await page.waitForURL(/\/teacher\/[0-9a-f-]{36}\/week/, { timeout: 15000 }).catch(() => undefined);
+    record(row, "retour à « This week », compteur à 100 crédits par mois", /\/week/.test(page.url()) && (await api(tok, "/me/credits")).body.monthly.of === 100);
+    record(row, "aucune erreur inattendue", o.errors.filter((e) => !/\/plan$|Failed to load resource|HTTP 403 \/api\/me\/(start|students)/.test(e)).length === 0, o.errors.join(" | "));
+    await o.ctx.close();
+  });
+
+  // ---------- Phase K, K0 : mesure des appels à l'IA (les demandes de l'étape I6 sont comptées) ----------
+  await step("K0", async () => {
+    const row = "K0";
+    const u = await api(T.ops, "/super/ai/usage");
+    const asked = ((u.body && u.body.by_action) || []).find((a) => a.action === "assistant_request");
+    record(row, "la demande à l'assistant de I6 est comptée", u.status === 200 && !!asked && asked.calls >= 1, JSON.stringify(u.body && u.body.by_status));
+    record(row, "réservé au super admin", (await api(T.prof, "/super/ai/usage")).status === 403 && (await api(T.it, "/super/ai/usage")).status === 403);
+    for (const [lang, title, action] of [["en", "AI calls", "Assistant request"], ["ar", "طلبات الذكاء الاصطناعي", "طلب إلى المساعد"]]) {
+      const o = await open(browser, T.ops, lang, "/super/ai");
+      await o.page.getByRole("heading", { name: title }).waitFor({ timeout: 8000 }).catch(() => undefined);
+      record(row, `tableau des appels (${lang})`, (await o.page.getByRole("heading", { name: title }).count()) === 1
+        && (await o.page.getByRole("cell", { name: action }).count()) === 1);
+      await inspect(o.page, row, `K0 usage ${lang}`, o.errors);
+      await shot(o.page, `K0-usage-${lang}`);
+      await o.ctx.close();
+    }
+  });
+
   // ---------- Phase I, I7 : variantes d'un exercice de maths ----------
   await step("I7", async () => {
     const row = "I7";

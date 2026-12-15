@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 
 from src.audit import log_action
 from src.imports import ai as ai_mod
+from src.imports.usage import Usage
 from src.imports.parse import ImportFormatError, normalize, validate
 from src.models.base import AnswerFormat, ItemOrigin, ItemStatus
 from src.models.competency import Competency
@@ -134,7 +135,7 @@ def propose(s: Session, *, competency_id: uuid.UUID, n: int, actor: uuid.UUID) -
     instruction = ai_mod.propose_instruction(
         subject_name=names["name_en"], code=comp.code, label_en=comp.label_en, label_ar=comp.label_ar,
         grade=comp.grade, description=comp.description, existing=[e for e in existing if e], n=n)
-    client = ai_mod.get_client(s)
+    client = ai_mod.get_client(s, Usage(action="propose_questions", user_id=actor))
     raw = ai_mod.parse_output(client.propose(instruction=instruction))
     if not isinstance(raw, dict) or not isinstance(raw.get("items"), list):
         raise ai_mod.ImportAIError("sortie de l'IA inattendue")

@@ -12,9 +12,9 @@ import uuid
 from pathlib import Path
 from typing import Callable, List, Literal, Optional
 
-from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ValidationError
 from sqlalchemy import select
@@ -91,7 +91,9 @@ from src.notify.templates import (
 )
 from src.onboarding.service import onboard_tenant
 from src.restitution.proof import proof_surfaces
+from src.onboarding import individual
 from src.rbac import oidc
+from src.rbac import identity as identity_mod, ratelimit, sessions as auth_sessions
 from src.rostering import google as gdir
 from src.rostering import oneroster, oneroster_csv, wonde
 from src.rostering.sync import sync_directory
@@ -146,6 +148,28 @@ app.add_middleware(
 # Pour le DEV / la démo / les tests e2e (sans IdP externe), un simulateur SSO permet
 # d'ouvrir une session pour un utilisateur EXISTANT. Il est FERMÉ par défaut et en prod.
 
+def _session_json(opened: auth_sessions.Opened, extra: Optional[dict] = None) -> JSONResponse:
+    """Réponse d'une connexion réussie (K1) : jeton d'accès et identifiant de session dans le
+    corps, jeton de renouvellement dans un cookie HttpOnly — jamais dans le corps."""
+    resp = JSONResponse({"token": opened.token, "sid": str(opened.sid), **(extra or {})})
+    auth_sessions.set_cookie(resp, opened)
+    return resp
+
+
+def _session_redirect(opened: auth_sessions.Opened) -> RedirectResponse:
+    """Retour d'un fournisseur d'identité : jeton d'accès dans le fragment (jamais envoyé au
+    serveur ni journalisé), jeton de renouvellement dans le cookie."""
+    resp = RedirectResponse(f"{_web_base()}/oauth/callback#token={opened.token}&sid={opened.sid}", status_code=302)
+    auth_sessions.set_cookie(resp, opened)
+    return resp
+
+
+def _link_rules(request: Request, email: str) -> list:
+    """Demandes de lien magique : 5 par heure et par adresse, 60 par heure et par adresse IP."""
+    return [ratelimit.Rule("link:mail", ratelimit.digest(email), 5, 3600),
+            ratelimit.Rule("link:ip", ratelimit.client_ip(request), 60, 3600)]
+
+
 def _dev_login_enabled() -> bool:
     is_prod = os.environ.get("ATLAS_ENV", "dev").lower() in ("prod", "production")
     return (not is_prod) and os.environ.get("OIDC_DEV_LOGIN") == "1"
@@ -171,8 +195,9 @@ def dev_login(body: DevLoginIn, s: Session = Depends(get_db)):
     if user is None or not user.is_active:
         raise HTTPException(status_code=401, detail="utilisateur inconnu")
     log_action(s, action="auth.dev_login", user_id=user.id)
+    opened = auth_sessions.open_session(s, user.id, "dev")
     s.commit()
-    return {"token": make_token(str(user.id)), "user_id": str(user.id)}
+    return _session_json(opened, {"user_id": str(user.id)})
 
 
 # ---------- SSO / OIDC (fallback compte direct conservé) ----------
@@ -239,16 +264,27 @@ def dev_personas(s: Session = Depends(get_db)):
 
 
 @app.get("/oauth/{provider_key}/start")
-def oauth_start(provider_key: str):
-    """Démarre le flux OIDC : redirige vers l'IdP avec un `state` signé (anti-CSRF)."""
+def oauth_start(provider_key: str, intent: str = "login", accept: Optional[str] = None, lang: Optional[str] = None):
+    """Démarre le flux OIDC : redirige vers l'IdP avec un `state` signé (anti-CSRF).
+
+    K2 : `intent=signup` (écran « Créer mon compte ») porte la version des conditions acceptées
+    et la langue choisie ; elles voyagent dans le `state` signé, donc non modifiables en route."""
     p = oidc.get_provider(provider_key)
     if p is None:
         raise HTTPException(status_code=404, detail="fournisseur SSO non configuré")
+    signup = intent == "signup"
+    if signup and (not individual.signup_open() or provider_key not in ("google", "microsoft")):
+        raise HTTPException(status_code=404, detail="inscription indisponible")
+    if signup and accept != individual.TERMS_VERSION:
+        return RedirectResponse(f"{_web_base()}/signup?error=terms", status_code=302)
     # state = jeton signé HMAC (purpose cloisonné) ; pas de stockage serveur nécessaire.
     # Il PORTE le nonce (anti-rejeu du ID token) : signé par nous, donc non forgeable et
     # revérifiable au callback sans état serveur.
     nonce = secrets.token_urlsafe(16)
-    state = make_token(f"{provider_key}|{nonce}", purpose="oidc_state", ttl_s=600)
+    marker = f"{provider_key}|{nonce}"
+    if signup:
+        marker += f"|signup|{accept}|{lang if lang in individual.LANGS else ''}"
+    state = make_token(marker, purpose="oidc_state", ttl_s=600)
     url = oidc.authorize_url(p, _oidc_redirect_uri(provider_key), state, nonce=nonce)
     return RedirectResponse(url, status_code=302)
 
@@ -273,7 +309,9 @@ def oauth_callback(provider_key: str, code: Optional[str] = None, state: Optiona
         raise HTTPException(status_code=400, detail="state invalide")
     if not marker.startswith(f"{provider_key}|"):
         raise HTTPException(status_code=400, detail="state/provider incohérent")
-    nonce = marker.split("|", 1)[1]
+    parts = marker.split("|")
+    nonce = parts[1]
+    signup = len(parts) == 5 and parts[2] == "signup"       # K2 : intention d'inscription, signée dans le state
     if not code:
         raise HTTPException(status_code=400, detail="code manquant")
 
@@ -287,16 +325,41 @@ def oauth_callback(provider_key: str, code: Optional[str] = None, state: Optiona
         return RedirectResponse(f"{web}/login?sso_error=token", status_code=302)
     except Exception:
         return RedirectResponse(f"{web}/login?sso_error=exchange", status_code=302)
-    email = oidc.extract_email(claims)
-    if not email:
-        return RedirectResponse(f"{web}/login?sso_error=email", status_code=302)
-
-    # 3) l'utilisateur doit déjà exister (pas d'auto-provisioning d'un email inconnu).
-    user = s.execute(
-        select(AppUser).where(AppUser.email == email, AppUser.deleted_at.is_(None))
-    ).scalar_one_or_none()
-    if user is None or not user.is_active:
-        return RedirectResponse(f"{web}/login?sso_error=unknown", status_code=302)
+    # 3) K1 : le compte se retrouve par l'identité (émetteur + sujet), plus par l'e-mail. Une
+    #    première connexion ne rattache l'identité à un compte existant que si le fournisseur
+    #    GARANTIT l'e-mail (src/rbac/identity.py). Aucun compte n'est créé ici.
+    res = identity_mod.resolve(s, p, claims)
+    created = False
+    if res.user is None and res.reason == "unknown":
+        # K2 : e-mail garanti par le fournisseur, aucun compte. Inscription demandée → on crée
+        # l'espace personnel. Simple connexion → on propose l'inscription, sauf si le domaine est
+        # celui d'une école cliente (l'enseignant doit être ajouté par son école).
+        email = oidc.trusted_email(p, claims)
+        school_org = individual.client_org_for(s, email) if email else None
+        if signup and email:
+            try:
+                with s.begin_nested():
+                    user = individual.create_teacher(s, email=email, accepted_version=parts[3],
+                                                     first_name=oidc.extract_first_name(claims),
+                                                     lang=parts[4] or None, via=f"oidc:{provider_key}")
+                res = identity_mod.resolve(s, p, claims)        # rattache l'identité au compte neuf
+                created = res.user is not None
+            except individual.SignupError as e:
+                s.rollback()
+                from urllib.parse import quote
+                extra = f"&name={quote(str(e))}" if e.reason == "school" else ""
+                return RedirectResponse(f"{web}/signup?error={e.reason}{extra}", status_code=302)
+        elif individual.signup_open() and school_org is None and provider_key in ("google", "microsoft"):
+            s.rollback()
+            return RedirectResponse(f"{web}/signup?notice=no_account", status_code=302)
+    if res.user is None:
+        s.rollback()
+        issuer, _subject = oidc.identity_of(p, claims)
+        log_action(s, action="auth.sso_refused", details={"provider": provider_key, "reason": res.reason,
+                                                          "issuer": issuer})
+        s.commit()
+        return RedirectResponse(f"{web}/login?sso_error={res.reason}", status_code=302)
+    user = res.user
 
     # Refonte G0 (Q26) : l'IdP fait foi pour le prénom d'un élève ; le roster l'a déjà posé
     # en général, la connexion le complète ou le corrige.
@@ -308,11 +371,11 @@ def oauth_callback(provider_key: str, code: Optional[str] = None, state: Optiona
             st.first_name = first
 
     # MFA porté par l'IdP côté SSO : on ouvre directement la session applicative.
-    log_action(s, action="auth.sso_login", user_id=user.id)
+    log_action(s, action="auth.sso_login", user_id=user.id,
+               details={"provider": provider_key, "identity_bound": res.bound, "signup": created})
+    opened = auth_sessions.open_session(s, user.id, f"oidc:{provider_key}")
     s.commit()
-    session_token = make_token(str(user.id))
-    # token dans le fragment (#) : jamais envoyé au serveur ni journalisé.
-    return RedirectResponse(f"{web}/oauth/callback#token={session_token}", status_code=302)
+    return _session_redirect(opened)
 
 
 # ---------- onboarding self-service (création de tenant par l'IT admin) ----------
@@ -367,7 +430,7 @@ def onboarding_callback(code: Optional[str] = None, state: Optional[str] = None,
     except Exception:
         return RedirectResponse(f"{web}/login?onboarding_error=exchange", status_code=302)
 
-    email = oidc.extract_email(claims)
+    email = oidc.trusted_email(p, claims)   # K1 : e-mail garanti par Google, pas seulement annoncé
     hd = claims.get("hd")  # domaine Workspace (claim signé ; absent pour un compte perso)
     if not email or not hd:
         return RedirectResponse(f"{web}/login?onboarding_error=workspace", status_code=302)
@@ -380,9 +443,9 @@ def onboarding_callback(code: Optional[str] = None, state: Optional[str] = None,
                          seats=int(default_seats) if default_seats else None)
     log_action(s, action="onboarding.tenant_created" if res.created else "onboarding.admin_login",
                user_id=res.user.id)
+    opened = auth_sessions.open_session(s, res.user.id, "oidc:google")
     s.commit()
-    token = make_token(str(res.user.id))
-    return RedirectResponse(f"{web}/oauth/callback#token={token}", status_code=302)
+    return _session_redirect(opened)
 
 
 # ---------- console IT admin : rostering (statut, sync, historique) ----------
@@ -674,9 +737,7 @@ def admin_erase_tenant(body: TenantEraseIn, ctx: UserContext = Depends(get_conte
 
 # ---------- accès parent : lien magique (sans mot de passe, hors Workspace) ----------
 
-def get_email_sender():
-    """Injectable (tests : FakeEmailSender ; prod : provider via env)."""
-    return build_email_sender()
+from src.api.deps import get_email_sender  # noqa: E402,F401  (K3 : partagé avec les routeurs)
 
 
 def get_llm_client():
@@ -704,9 +765,10 @@ class ParentRequestIn(BaseModel):
 
 
 @app.post("/parent/request-link")
-def parent_request_link(body: ParentRequestIn, s: Session = Depends(get_db),
+def parent_request_link(body: ParentRequestIn, request: Request, s: Session = Depends(get_db),
                         sender=Depends(get_email_sender)):
     """Auto-demande d'un lien magique. Réponse constante → pas d'énumération de comptes."""
+    ratelimit.enforce(s, _link_rules(request, body.email))     # K1 : avant tout envoi d'e-mail
     user = s.execute(
         select(AppUser).where(AppUser.email == body.email.strip().lower(),
                               AppUser.deleted_at.is_(None))
@@ -772,9 +834,10 @@ def parent_login_confirm(body: MagicLinkConfirmIn, s: Session = Depends(get_db))
     if user is None or not user.is_active or user.deleted_at is not None:
         raise HTTPException(status_code=401, detail="invalid")
     log_action(s, action="parent.login", user_id=user.id)
+    opened = auth_sessions.open_session(s, user.id, "magic_link")
     s.commit()
     # La racine route le parent → /parent/{enfant}.
-    return {"token": make_token(str(user.id))}
+    return _session_json(opened)
 
 
 # ---------- accès par lien magique : super-admin Atlas, et rôles attribués hors roster ----------
@@ -802,13 +865,14 @@ def _magic_link_role(ctx: UserContext) -> Optional[Role]:
 
 
 @app.post("/admin/request-link")
-def admin_request_link(body: ParentRequestIn, s: Session = Depends(get_db),
+def admin_request_link(body: ParentRequestIn, request: Request, s: Session = Depends(get_db),
                        sender=Depends(get_email_sender)):
     """Auto-demande d'un lien magique. Réservé aux rôles de `grants.MAGIC_LINK_ROLES`
     (super_admin, group_admin, dept_lead).
 
     Réponse constante (anti-énumération) : on ne révèle jamais si l'email y a droit.
     """
+    ratelimit.enforce(s, _link_rules(request, body.email))     # K1 : avant tout envoi d'e-mail
     user = s.execute(
         select(AppUser).where(AppUser.email == body.email.strip().lower(),
                               AppUser.deleted_at.is_(None))
@@ -871,8 +935,9 @@ def admin_login_confirm(body: MagicLinkConfirmIn, s: Session = Depends(get_db)):
     if role is None:
         raise HTTPException(status_code=403, detail="forbidden")
     log_action(s, action="admin.login", user_id=user.id, details={"role": role.value})
+    opened = auth_sessions.open_session(s, user.id, "magic_link")
     s.commit()
-    return {"token": make_token(str(user.id))}
+    return _session_json(opened)
 
 
 # ---------- accès linguiste Atlas (staff éditeur global) : lien magique interne ----------
@@ -886,12 +951,13 @@ _LINGUIST_LINK_TTL = 30 * 60  # 30 min : accès éditeur, fenêtre courte (comme
 
 
 @app.post("/linguist/request-link")
-def linguist_request_link(body: ParentRequestIn, s: Session = Depends(get_db),
+def linguist_request_link(body: ParentRequestIn, request: Request, s: Session = Depends(get_db),
                           sender=Depends(get_email_sender)):
     """Auto-demande d'un lien magique d'accès linguiste. Réservé aux comptes `linguist`.
 
     Réponse constante (anti-énumération) : on ne révèle jamais si l'email est linguiste.
     """
+    ratelimit.enforce(s, _link_rules(request, body.email))     # K1 : avant tout envoi d'e-mail
     user = s.execute(
         select(AppUser).where(AppUser.email == body.email.strip().lower(),
                               AppUser.deleted_at.is_(None))
@@ -951,8 +1017,9 @@ def linguist_login_confirm(body: MagicLinkConfirmIn, s: Session = Depends(get_db
     if not can_review_arabic(build_user_context(s, user.id)):
         raise HTTPException(status_code=403, detail="forbidden")
     log_action(s, action="linguist.login", user_id=user.id)
+    opened = auth_sessions.open_session(s, user.id, "magic_link")
     s.commit()
-    return {"token": make_token(str(user.id))}
+    return _session_json(opened)
 
 
 @app.post("/admin/parents/invite")
@@ -1126,6 +1193,10 @@ def me(ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
     # group_admin : toutes les écoles de son organisation ; enseignant/dept_lead : écoles de
     # ses classes
     seen = list(ctx.school_ids) + [x for x in ctx.group_school_ids if x not in ctx.school_ids]
+    # K2 : l'école de l'espace personnel d'un enseignant individuel, même avant sa première classe.
+    own_school = individual.individual_school(s, ctx.user_id)
+    if own_school is not None and own_school.id not in seen:
+        seen.append(own_school.id)
     for cid in own_class_ids:
         cls = s.get(Classroom, cid)
         if cls is not None and cls.deleted_at is None and cls.school_id not in seen:
@@ -1159,11 +1230,17 @@ def me(ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
     # G2, G3 à G8, G9 à G12). C'est la seule donnée de classe exposée à l'élève.
     own_grade = None
     own_measurable = True
+    own_group = None
+    # K4 : élève à carte (espace d'un enseignant individuel) → check-in affiché sans code,
+    # « Se déconnecter » en action principale, nom du groupe à l'accueil.
+    from src.onboarding import student_cards as _cards
+    own_card = _cards.is_card_student(s, ctx.own_student_id)
     if ctx.own_student_id:
         own_st = s.get(Student, ctx.own_student_id)
         own_cls = s.get(Classroom, own_st.classroom_id) if own_st is not None and own_st.classroom_id else None
         if own_cls is not None and own_cls.deleted_at is None:
             own_grade = own_cls.grade
+            own_group = own_cls.name if own_card else None
             # retours test 4 : sans question en mesure, l'accueil n'offre ni entraînement ni carte
             own_measurable = subject_is_measurable(s, own_cls.subject or "MATH")
     return {
@@ -1183,9 +1260,36 @@ def me(ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
         "own_student_id": str(ctx.own_student_id) if ctx.own_student_id else None,
         "own_grade": own_grade,
         "own_measurable": own_measurable,
+        "own_card": own_card,
+        "own_group": own_group,
         # H33 (retours test 2026-12) : l'élève voit son prénom dans le menu compte (école seulement)
         "display_name": (student_display_name(s.get(Student, ctx.own_student_id)) if ctx.own_student_id else None),
+        # K2 : offre et ses limites (enseignants et personnels ; rien pour un élève ou un parent),
+        # espace personnel ou non, installation de la classe à faire, prénom et langue du compte.
+        "plan": _plan_payload(s, ctx, own_school, schools),
+        "individual": own_school is not None,
+        "needs_setup": own_school is not None and not individual.classrooms_of(s, own_school),
+        # K11 : l'école de cet enseignant individuel a rejoint Atlas (proposé une fois, puis dans « Mon compte »)
+        "school_offer": _school_offer(s, me_user) if own_school is not None else None,
+        "first_name": me_user.first_name if me_user is not None else None,
+        "lang": me_user.lang if me_user is not None else None,
     }
+
+
+def _school_offer(s: Session, user) -> Optional[dict]:
+    from src.onboarding import school_link
+    o = school_link.offer(s, user)
+    return {"organization": o["organization"], "seen": o["seen"]} if o.get("available") else None
+
+
+def _plan_payload(s: Session, ctx: UserContext, own_school, schools: list) -> Optional[dict]:
+    from src.licensing import plans
+    if own_school is not None:
+        return plans.payload(s.get(Organization, own_school.organization_id))
+    staff = {Role.TEACHER, Role.PED_ADMIN, Role.IT_ADMIN, Role.DEPT_LEAD, Role.GROUP_ADMIN}
+    if not (ctx.roles & staff) or not schools:
+        return None
+    return plans.payload(None)
 
 
 from src.api.deps import authorize_student as _authorize_student  # noqa: E402
@@ -2834,6 +2938,15 @@ from src.api.routers import assets as _r_assets  # noqa: E402
 from src.api.routers import doc_imports as _r_doc_imports  # noqa: E402
 from src.api.routers import sequences as _r_sequences  # noqa: E402
 from src.api.routers import assistant as _r_assistant  # noqa: E402
+from src.api.routers import auth_session as _r_auth_session  # noqa: E402
+from src.api.routers import signup as _r_signup  # noqa: E402
+from src.api.routers import email_link as _r_email_link  # noqa: E402
+from src.api.routers import student_cards as _r_student_cards  # noqa: E402
+from src.api.routers import credits as _r_credits  # noqa: E402
+from src.api.routers import ai_pass as _r_ai_pass  # noqa: E402
+from src.api.routers import account as _r_account  # noqa: E402
+from src.api.routers import school_credits as _r_school_credits  # noqa: E402
+from src.api import credits_service as _credits_service  # noqa: E402
 
 app.include_router(_r_department.router)
 app.include_router(_r_school.router)
@@ -2854,6 +2967,21 @@ app.include_router(_r_assets.router)
 app.include_router(_r_doc_imports.router)
 app.include_router(_r_sequences.router)
 app.include_router(_r_assistant.router)
+app.include_router(_r_auth_session.router)
+app.include_router(_r_signup.router)
+app.include_router(_r_email_link.router)
+app.include_router(_r_student_cards.router)
+app.include_router(_r_credits.router)
+app.include_router(_r_ai_pass.router)
+app.include_router(_r_account.router)
+app.include_router(_r_school_credits.router)
+
+
+@app.exception_handler(_credits_service.Insufficient)
+async def _insufficient_credits(_request, exc):
+    """K6 : solde insuffisant → 402, avec ce qu'il faut pour l'écran « crédits épuisés »."""
+    from fastapi.responses import JSONResponse as _JSON
+    return _JSON(status_code=402, content={"detail": exc.detail()})
 
 
 _static = Path(__file__).resolve().parent / "static"

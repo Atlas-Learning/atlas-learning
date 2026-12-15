@@ -132,6 +132,9 @@ def email_rows() -> List[dict]:
                "working_on": {"root_cause": {"label_en": "Add unlike fractions", "label_ar": "جمع الكسور المختلفة"},
                               "in_class_this_week": True,
                               "home_activity": {"example_en": "What is 1/3 + 1/6?", "example_ar": "ما ناتج 1/3 + 1/6؟"}}}
+    order = {"currency": "AED", "amount_minor": 55000, "receipt_no": "AP-2026-000001", "invoice_no": "AF-2026-000001",
+             "credits": 1000, "quantity": 1, "valid_until": "2027-12-14", "vat_included": False,
+             "invoice_to": "Al Noor Academy LLC", "tax_no": ""}
     calls = [
         ("parent_login_email", lambda: T.parent_login_email(link)),
         ("admin_login_email", lambda: T.admin_login_email(link)),
@@ -140,6 +143,14 @@ def email_rows() -> List[dict]:
         ("weekly_plan_email", lambda: T.weekly_plan_email(
             [{"name": "4B", "classroom_id": "x", "n_actions": 2, "because_en": "Because …", "because_ar": "لأن …"}], link)),
         ("family_update_email", lambda: T.family_update_email(summary, "eleve01@school.ae", link)),
+        # phase K : enseignant individuel, crédits IA, AI Pass, école
+        ("teacher_link_email", lambda: T.teacher_link_email(link, "482937")),
+        ("ai_pass_receipt_email", lambda: T.ai_pass_receipt_email(order, link)),
+        ("school_pass_invoice_email", lambda: T.school_pass_invoice_email(order, "Al Noor Academy")),
+        ("credits_moved_email (crédits ajoutés)", lambda: T.credits_moved_email(20, 82, "Al Noor Academy")),
+        ("credits_moved_email (crédits déplacés)", lambda: T.credits_moved_email(-30, 58, "Al Noor Academy")),
+        ("colleague_invite_email", lambda: T.colleague_invite_email(link, "Rana")),
+        ("school_joined_email", lambda: T.school_joined_email("Al Noor Academy", "Grade 4 · 4B", link)),
     ]
     rows = []
     for name, fn in calls:
@@ -243,14 +254,63 @@ def misc_rows() -> List[dict]:
     return rows
 
 
+def legal_rows() -> List[dict]:
+    """Textes juridiques (phase K) : la traduction arabe, section par section, en regard de l'anglais.
+    L'original est français (`web/content/legal/fr.ts`) ; l'arabe est à relire AVEC l'original."""
+    base = ROOT / "web" / "content" / "legal"
+
+    def docs(lang: str) -> Dict[str, str]:
+        text = (base / f"{lang}.ts").read_text(encoding="utf-8")
+        return {k: v.strip() for k, v in re.findall(r"^  (\w+): `(.*?)`,?$", text, re.S | re.M)}
+
+    def sections(body: str) -> List[str]:
+        return [x.strip() for x in re.split(r"\n(?=## )", body) if x.strip()]
+
+    en, ar = docs("en"), docs("ar")
+    rows = []
+    for key in ("terms", "sales", "privacy", "notice"):
+        a, b = sections(en.get(key, "")), sections(ar.get(key, ""))
+        if len(a) != len(b):                    # découpage différent : le document entier, en une ligne
+            a, b = [en.get(key, "")], [ar.get(key, "")]
+        for i, (x, y) in enumerate(zip(a, b), 1):
+            rows.append({"catégorie": "Texte juridique", "source": f"web/content/legal/ar.ts:{key}",
+                         "clé / contexte": f"{key} · section {i} sur {len(a)} (traduction de l'original français)",
+                         "anglais": x, "arabe": y, "priorité": P1,
+                         "commentaire": "à relire aussi par un avocat"})
+    return rows
+
+
 def collect() -> List[dict]:
     rows: List[dict] = []
     for fn in (i18n_rows, inline_tsx_rows, template_rows, competency_rows, email_rows, alignment_rows,
-               glossary_rows, generated_rows, misc_rows):
+               glossary_rows, generated_rows, misc_rows, legal_rows):
         rows.extend(fn())
     for i, r in enumerate(rows, 1):
         r["id"] = f"AR-{i:04d}"
     return rows
+
+
+def carry_over(rows: List[dict], previous: Path) -> int:
+    """Reprend de la feuille déjà en place ce que le code ne sait pas recalculer : la priorité 2
+    quand l'historique git complet n'est pas disponible (clone partiel), et le travail du relecteur
+    (verdict, correction, commentaire) tant que le texte arabe n'a pas changé. Rend le nombre de
+    lignes reprises."""
+    if not previous.exists():
+        return 0
+    with previous.open(encoding="utf-8-sig", newline="") as fh:
+        old = {(r.get("source", ""), r.get("clé / contexte", "")): r for r in csv.DictReader(fh)}
+    n = 0
+    for r in rows:
+        o = old.get((r.get("source", ""), r.get("clé / contexte", "")))
+        if o is None or (o.get("arabe") or "") != (r.get("arabe") or ""):
+            continue
+        if o.get("priorité") == P2:
+            r["priorité"] = P2
+        for col in COLUMNS[7:]:
+            if (o.get(col) or "").strip() and not (r.get(col) or "").strip():
+                r[col] = o[col]
+        n += 1
+    return n
 
 
 def write_csv(rows: Iterable[dict], out: Path) -> int:
@@ -270,7 +330,9 @@ def main(argv: Optional[List[str]] = None) -> None:
     p.add_argument("--out", default=str(ROOT.parent / "docs" / "refonte" / "relecture-arabe.csv"))
     args = p.parse_args(argv)
     rows = collect()
+    kept = carry_over(rows, Path(args.out))
     n = write_csv(rows, Path(args.out))
+    print(f"{kept} lignes inchangées reprises de la feuille en place (priorité, verdicts)")
     by_cat: Dict[str, int] = {}
     for r in rows:
         by_cat[r["catégorie"]] = by_cat.get(r["catégorie"], 0) + 1

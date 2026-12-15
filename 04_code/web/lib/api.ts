@@ -2,6 +2,7 @@ import { translate, type DictKey } from "@/lib/i18n";
 // Client API minimal. Le token Bearer est stocké en localStorage (démo MVP).
 // Toutes les requêtes passent par /api/* (proxy Next → FastAPI), donc same-origin.
 
+import type { AIPassCatalog, AIPassOrder, Account, SchoolOffer, SchoolCreditsOverview, SchoolPassCatalog, TeacherCredits, CardRoster, CardSheet, CardStudent, CreditHistory, Credits, Plan, StudentCardData } from "@/lib/types";
 import type { AssistantThread, DocImport, DocImportCaps, DocImportExercise, MySequence, SequenceDetail, SequenceQuestion, SequenceSummary, StudentSequenceRecord } from "@/lib/types";
 import type {
   ArCoverage,
@@ -76,14 +77,103 @@ export function getToken(): string | null {
   return last;
 }
 
-export function setToken(token: string) {
+// K1 : identifiant de la session (pas un secret). Le jeton de renouvellement, lui, vit dans un
+// cookie HttpOnly que ce code ne peut pas lire. Rangé comme le jeton : par onglet, puis dernier connu.
+const SID_KEY = "atlas.sid";
+
+export function getSid(): string | null {
+  if (typeof window === "undefined") return null;
+  const own = window.sessionStorage.getItem(SID_KEY);
+  if (own) return own;
+  // Un onglet neuf reprend le dernier compte : son jeton ET sa session, jamais l'un sans l'autre.
+  if (window.sessionStorage.getItem(TOKEN_KEY)) return null;
+  return window.localStorage.getItem(SID_KEY);
+}
+
+export function setToken(token: string, sid?: string | null) {
   window.sessionStorage.setItem(TOKEN_KEY, token);
   window.localStorage.setItem(TOKEN_KEY, token);
+  if (sid) {
+    window.sessionStorage.setItem(SID_KEY, sid);
+    window.localStorage.setItem(SID_KEY, sid);
+  } else {
+    window.sessionStorage.removeItem(SID_KEY);
+    window.localStorage.removeItem(SID_KEY);
+  }
 }
 
 export function clearToken() {
+  const sid = window.sessionStorage.getItem(SID_KEY);
   window.sessionStorage.removeItem(TOKEN_KEY);
-  window.localStorage.removeItem(TOKEN_KEY);
+  window.sessionStorage.removeItem(SID_KEY);
+  // Ne retire le « dernier compte » que si c'est bien celui de cet onglet (un autre onglet a pu
+  // se connecter avec un autre compte entre-temps).
+  if (!sid || window.localStorage.getItem(SID_KEY) === sid) {
+    window.localStorage.removeItem(TOKEN_KEY);
+    window.localStorage.removeItem(SID_KEY);
+  }
+}
+
+/** K1 : ferme la session côté serveur (le renouvellement devient impossible), puis oublie le jeton. */
+export function endSession(): void {
+  const sid = getSid();
+  clearToken();                                     // tout de suite : l'écran suivant est déjà déconnecté
+  if (!sid) return;
+  // Le cookie de la session suffit à la fermer ; `keepalive` laisse partir l'appel même si la page change.
+  fetch("/api/auth/logout", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ sid }), keepalive: true }).catch(() => undefined);
+}
+
+// Un seul renouvellement à la fois dans l'onglet ; entre onglets, un verrou du navigateur quand il existe.
+let refreshing: Promise<boolean> | null = null;
+
+async function doRefresh(sid: string, stale: string | null): Promise<boolean> {
+  // Un autre onglet de la même session a déjà renouvelé : on reprend son jeton, sans appel.
+  const shared = window.localStorage.getItem(TOKEN_KEY);
+  if (shared && shared !== stale && window.localStorage.getItem(SID_KEY) === sid) {
+    window.sessionStorage.setItem(TOKEN_KEY, shared);
+    return true;
+  }
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const res = await fetch("/api/auth/refresh", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sid }) });
+    if (res.ok) {
+      const body = await res.json();
+      setToken(body.token, body.sid);
+      return true;
+    }
+    if (res.status !== 409) return false;            // 409 : un autre onglet renouvelle au même instant
+    await new Promise((r) => setTimeout(r, 300));
+  }
+  return false;
+}
+
+/** Renouvelle le jeton d'accès de cet onglet. Faux si la session est finie : il faut se reconnecter. */
+export function refreshSession(): Promise<boolean> {
+  const sid = getSid();
+  if (!sid) return Promise.resolve(false);
+  if (!refreshing) {
+    const stale = window.sessionStorage.getItem(TOKEN_KEY);
+    const run = () => doRefresh(sid, stale).catch(() => false);
+    const locks = typeof navigator !== "undefined" ? navigator.locks : undefined;
+    refreshing = (locks ? locks.request(`atlas-refresh-${sid}`, run) : run()).finally(() => { refreshing = null; });
+  }
+  return refreshing;
+}
+
+/** Appel authentifié. Sur un 401 avec le jeton de session, tente UN renouvellement puis rejoue. */
+async function authFetch(path: string, init: RequestInit | undefined, headers: Record<string, string>): Promise<Response> {
+  const explicit = !!headers["Authorization"];
+  const send = () => {
+    const token = getToken();
+    const h = { ...headers };
+    // Un Authorization explicite (ex. jeton d'enrôlement MFA) prime sur le token de session.
+    if (token && !explicit) h["Authorization"] = `Bearer ${token}`;
+    return fetch(`/api${path}`, { ...init, headers: h });
+  };
+  const res = await send();
+  if (res.status !== 401 || explicit || path.startsWith("/auth/") || !getToken()) return res;
+  return (await refreshSession()) ? send() : res;
 }
 
 /** Retours test 2 : les refus et erreurs serveur (messages techniques en français) deviennent une
@@ -99,21 +189,19 @@ function friendlyDetail(status: number, raw: string): string {
 }
 
 export class ApiError extends Error {
-  constructor(public status: number, public detail: string) {
+  /** `reason` : motif machine d'un refus (`detail.reason`), `data` : le détail structuré entier (K3). */
+  constructor(public status: number, public detail: string, public reason: string | null = null,
+    public data: Record<string, unknown> | null = null) {
     super(detail);
   }
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const token = getToken();
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
     ...(init?.headers as Record<string, string>),
   };
-  // Un Authorization explicite (ex. jeton d'enrôlement MFA) prime sur le token de session.
-  if (token && !headers["Authorization"]) headers["Authorization"] = `Bearer ${token}`;
-
-  const res = await fetch(`/api${path}`, { ...init, headers });
+  const res = await authFetch(path, init, headers);
   if (!res.ok) {
     let detail = res.statusText;
     try {
@@ -124,8 +212,12 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     }
     // retours test 3 : un détail non textuel (erreur de validation 422 : identifiant mal formé)
     // affichait « [object Object] »
-    if (typeof detail !== "string") detail = friendlyDetail(404, JSON.stringify(detail));
-    throw new ApiError(res.status, friendlyDetail(res.status, detail));
+    let data: Record<string, unknown> | null = null;
+    if (typeof detail !== "string") {
+      if (detail && typeof detail === "object" && !Array.isArray(detail)) data = detail as Record<string, unknown>;
+      detail = friendlyDetail(404, JSON.stringify(detail));
+    }
+    throw new ApiError(res.status, friendlyDetail(res.status, detail), data && typeof data.reason === "string" ? data.reason : null, data);
   }
   if (res.status === 204) return undefined as T;
   return res.json() as Promise<T>;
@@ -133,8 +225,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 /** Phase I : image d'une question (route authentifiée → URL locale du navigateur). */
 export async function fetchAssetUrlPath(path: string): Promise<string> {
-  const token = getToken();
-  const res = await fetch(`/api${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  const res = await authFetch(path, undefined, {});
   if (!res.ok) throw new ApiError(res.status, res.statusText);
   return URL.createObjectURL(await res.blob());
 }
@@ -181,11 +272,90 @@ export interface Guardian {
 export const api = {
   // Providers SSO activés côté serveur (pour afficher les bons boutons).
   authProviders: () => request<{ providers: string[]; dev_login?: boolean }>("/auth/providers"),
+  // K2 : inscription libre d'un enseignant individuel.
+  signupConfig: () => request<SignupConfig>("/signup/config"),
+  devSignup: (body: { email: string; first_name?: string; lang?: string; accepted_version: string }) =>
+    request<{ token: string; sid?: string; user_id: string }>("/dev/signup", { method: "POST", body: JSON.stringify(body) }),
+  // K3 : lien et code par e-mail (enseignant individuel).
+  emailStart: (body: { email: string; intent: "signup" | "login"; accepted_version?: string; lang?: string }) =>
+    request<{ challenge_id: string; ttl_s: number }>("/auth/email/start", { method: "POST", body: JSON.stringify(body) }),
+  emailPeek: (c: string, t: string) => request<{ email: string }>(`/auth/email/peek?c=${encodeURIComponent(c)}&t=${encodeURIComponent(t)}`),
+  emailConfirm: (body: { challenge_id: string; token?: string; code?: string }) =>
+    request<EmailProof>("/auth/email/confirm", { method: "POST", body: JSON.stringify(body) }),
+  emailFinish: (body: { ticket: string; accepted_version: string; lang?: string }) =>
+    request<{ token: string; sid?: string; created: boolean }>("/auth/email/finish", { method: "POST", body: JSON.stringify(body) }),
+  // K4 : élèves à carte (enseignant individuel) et entrée de l'élève par sa carte.
+  myStudents: () => request<CardRoster>("/me/students"),
+  addStudents: (names: string[], group_name?: string) =>
+    request<CardRoster & { created: number }>("/me/students", { method: "POST", body: JSON.stringify({ names, group_name }) }),
+  studentCards: (studentId?: string) =>
+    request<CardSheet>(`/me/students/cards${studentId ? `?student_id=${studentId}` : ""}`),
+  newStudentCard: (id: string) => request<StudentCardData>(`/me/students/${id}/card`, { method: "POST" }),
+  renameStudent: (id: string, name: string) =>
+    request<CardStudent>(`/me/students/${id}`, { method: "PATCH", body: JSON.stringify({ name }) }),
+  removeStudent: (id: string) => request<{ erased_student: string }>(`/me/students/${id}`, { method: "DELETE" }),
+  exportStudent: (id: string) => request<Record<string, unknown>>(`/me/students/${id}/export`),
+  cardSignIn: (body: { token?: string; login_id?: string; code?: string }) =>
+    request<{ token: string; sid?: string; name: string; group: string | null; grade: number | null }>(
+      "/auth/card", { method: "POST", body: JSON.stringify(body) }),
+  openCheckins: () => request<{ checkins: { id: string; subject: string; kind: string }[] }>("/me/checkins/open"),
+  enterCheckin: (id: string, locale: string) =>
+    request<{ session_id: string; checkin_id: string }>(`/checkins/${id}/enter`, { method: "POST", body: JSON.stringify({ locale }) }),
+  // K11 : rattachement de la classe à l'école devenue cliente.
+  schoolOffer: () => request<SchoolOffer>("/me/school-offer"),
+  schoolOfferLater: () => request<{ seen: boolean }>("/me/school-offer/later", { method: "POST" }),
+  schoolLink: (school_id: string) =>
+    request<{ linked: boolean; school: string; classes: number; students: number }>("/me/school-link", { method: "POST", body: JSON.stringify({ school_id, confirm: true }) }),
+  // K9 : crédits IA d'une école (admin IT et direction).
+  schoolCredits: (schoolId: string) => request<SchoolCreditsOverview>(`/schools/${schoolId}/ai-credits`),
+  schoolCreditsTeachers: (schoolId: string) => request<{ teachers: TeacherCredits[]; per_teacher: number }>(`/schools/${schoolId}/ai-credits/teachers`),
+  schoolCreditsMove: (schoolId: string, body: { from_user: string; to_user: string; credits: number }) =>
+    request<{ credits: number }>(`/schools/${schoolId}/ai-credits/move`, { method: "POST", body: JSON.stringify(body) }),
+  schoolCreditsGive: (schoolId: string, body: { to_user: string; credits: number }) =>
+    request<{ credits: number; pass_left: number }>(`/schools/${schoolId}/ai-credits/give`, { method: "POST", body: JSON.stringify(body) }),
+  schoolPass: (schoolId: string) => request<SchoolPassCatalog>(`/schools/${schoolId}/ai-pass`),
+  schoolPassCheckout: (schoolId: string, body: { quantity: number; method: "card" | "invoice"; invoice_to: string; tax_no?: string; lang: string }) =>
+    request<{ order_id: string; url: string | null; invoice_no: string | null }>(`/schools/${schoolId}/ai-pass/checkout`, { method: "POST", body: JSON.stringify(body) }),
+  schoolPassOrders: (schoolId: string) => request<{ orders: AIPassOrder[] }>(`/schools/${schoolId}/ai-pass/orders`),
+  schoolPassOrder: (schoolId: string, orderId: string, left = false) =>
+    request<AIPassOrder>(`/schools/${schoolId}/ai-pass/orders/${orderId}${left ? "?left=1" : ""}`),
+  passTransfers: () => request<{ orders: AIPassOrder[] }>("/console/ai-pass/transfers"),
+  passTransferReceived: (orderId: string) => request<AIPassOrder>(`/console/ai-pass/orders/${orderId}/received`, { method: "POST" }),
+  // K8 : compte d'un enseignant individuel.
+  account: () => request<Account>("/me/account"),
+  accountLang: (lang: string) => request<Account>("/me/account", { method: "PATCH", body: JSON.stringify({ lang }) }),
+  accountExport: () => request<Record<string, unknown>>("/me/export"),
+  accountDelete: (confirm: string) =>
+    request<{ deleted: boolean; students: number; receipts_kept: number }>("/me/account/delete", { method: "POST", body: JSON.stringify({ confirm }) }),
+  clearStudents: (confirm: string) => request<{ removed: number }>("/me/students/clear", { method: "POST", body: JSON.stringify({ confirm }) }),
+  schoolInterest: (body: { school_name: string; role: string; email: string; note?: string }) =>
+    request<{ sent: boolean }>("/me/school-interest", { method: "POST", body: JSON.stringify(body) }),
+  inviteColleague: (email: string) => request<{ sent: boolean }>("/me/invite", { method: "POST", body: JSON.stringify({ email }) }),
+  // K7 : AI Pass (achat hébergé chez le prestataire ; Atlas ne voit jamais de carte).
+  aiPass: () => request<AIPassCatalog>("/me/ai-pass"),
+  aiPassCheckout: (body: { product: string; country: string; waiver: boolean; lang: string }) =>
+    request<{ order_id: string; url: string }>("/me/ai-pass/checkout", { method: "POST", body: JSON.stringify(body) }),
+  aiPassOrder: (id: string, left = false) => request<AIPassOrder>(`/me/ai-pass/orders/${id}${left ? "?left=1" : ""}`),
+  simulatePayment: (ref: string, outcome: "paid" | "failed" | "canceled" | "pending") =>
+    request<{ status: string }>("/dev/payments/simulate", { method: "POST", body: JSON.stringify({ ref, outcome }) }),
+  // K6 : crédits IA (solde, historique).
+  credits: () => request<Credits>("/me/credits"),
+  creditHistory: (month?: string) => request<CreditHistory>(`/me/credits/history${month ? `?month=${month}` : ""}`),
+  // K5 : première semaine (B5) et matières du groupe (B6).
+  meStart: () => request<{ group: string; students: number; cards_handed: boolean; first_checkin: boolean }>("/me/start"),
+  cardsHanded: () => request<{ group: string; students: number; cards_handed: boolean; first_checkin: boolean }>("/me/start/cards-handed", { method: "POST" }),
+  moreSubjects: () => request<{ subjects: { code: string; name_en: string; name_ar: string; measurable: boolean }[] }>("/me/subjects/options"),
+  addSubjects: (subjects: string[]) =>
+    request<{ classrooms: { id: string; name: string; grade: number; subject: string }[] }>("/me/subjects", { method: "POST", body: JSON.stringify({ subjects }) }),
+  signupOptions: (grade: number) =>
+    request<{ grade: number; subjects: { code: string; name_en: string; name_ar: string; measurable: boolean }[] }>(`/signup/options?grade=${grade}`),
+  meSetup: (body: { country: string | null; grade: number; subjects: string[]; name: string; lang: string }) =>
+    request<{ classrooms: { id: string; name: string; grade: number; subject: string }[] }>("/me/setup", { method: "POST", body: JSON.stringify(body) }),
   // Démo uniquement (simulateur SSO ouvert) : comptes groupés par persona, connexion en un clic.
   devPersonas: () =>
     request<{ personas: { role: string; accounts: { email: string; school: string | null }[] }[] }>("/dev/personas"),
   devLogin: (email: string) =>
-    request<{ token: string; user_id: string }>("/dev/login", { method: "POST", body: JSON.stringify({ email }) }),
+    request<{ token: string; sid?: string; user_id: string }>("/dev/login", { method: "POST", body: JSON.stringify({ email }) }),
 
   // — Console IT admin : rostering —
   adminIntegration: () => request<Integration>("/admin/integration"),
@@ -223,12 +393,12 @@ export const api = {
   // Consommation du lien magique (single-use) : POST déclenché par un clic HUMAIN —
   // le GET du lien email ne consomme rien (anti-préchargement des scanners d'emails).
   parentLoginConfirm: (token: string) =>
-    request<{ token: string }>("/parent/login/confirm", {
+    request<{ token: string; sid?: string }>("/parent/login/confirm", {
       method: "POST",
       body: JSON.stringify({ token }),
     }),
   adminLoginConfirm: (token: string) =>
-    request<{ token: string }>("/admin/login/confirm", {
+    request<{ token: string; sid?: string }>("/admin/login/confirm", {
       method: "POST",
       body: JSON.stringify({ token }),
     }),
@@ -239,7 +409,7 @@ export const api = {
       body: JSON.stringify({ email }),
     }),
   linguistLoginConfirm: (token: string) =>
-    request<{ token: string }>("/linguist/login/confirm", {
+    request<{ token: string; sid?: string }>("/linguist/login/confirm", {
       method: "POST",
       body: JSON.stringify({ token }),
     }),
@@ -341,7 +511,7 @@ export const api = {
   adminStudentErase: (studentId: string) =>
     request<{ erased_student: string }>(`/admin/students/${studentId}/erase`, { method: "POST" }),
   // Refonte D6 — écoles et pilotes (super admin).
-  opsTenants: () => request<{ tenants: TenantRow[]; stages: string[]; criterion_statuses: string[] }>("/ops/tenants"),
+  opsTenants: () => request<{ tenants: TenantRow[]; individuals?: { teachers: number; by_domain: { domain: string; teachers: number }[] }; stages: string[]; criterion_statuses: string[] }>("/ops/tenants"),
   opsTenantPilot: (organizationId: string) => request<TenantPilot>(`/ops/tenants/${organizationId}/pilot`),
   opsTenantPilotPatch: (
     organizationId: string,
@@ -625,6 +795,8 @@ export const api = {
   consoleSchoolPatch: (id: string, body: { name?: string; country?: string | null }) =>
     request<ConsoleSchool>(`/console/schools/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
   consolePerson: (id: string) => request<ConsolePerson>(`/console/people/${id}`),
+  consoleResetSignIn: (id: string) =>
+    request<ConsolePerson>(`/console/people/${id}/reset-sign-in`, { method: "POST" }),
   consoleLock: (id: string, locked: boolean) =>
     request<ConsolePerson>(`/console/people/${id}/lock`, { method: "POST", body: JSON.stringify({ locked }) }),
   consoleGrant: (body: { email: string; role: string; organization_id?: string; school_id?: string; grades?: number[] }) =>
@@ -649,6 +821,7 @@ export const api = {
     request<AIState>("/super/ai", { method: "PUT", body: JSON.stringify(body) }),
   aiCheck: () => request<AIState>("/super/ai/check", { method: "POST" }),
   aiDelete: () => request<AIState>("/super/ai", { method: "DELETE" }),
+  aiUsage: (days = 30) => request<AIUsage>(`/super/ai/usage?days=${days}`),
   importCaps: () => request<ImportCaps>("/super/imports/capabilities"),
   imports: () => request<{ imports: CurriculumImportRow[] }>("/super/imports"),
   importFile: (body: { subject: string; filename: string; content_b64: string }) =>
@@ -731,7 +904,39 @@ export interface ConsolePerson extends ConsolePersonRef {
   deleted: boolean; created_at: string | null; memberships: ConsoleMembership[];
   classes: { id: string; name: string; grade: number | null; school: string | null }[];
   student: { id: string; school: string | null } | null; history: ConsoleHistory[];
+  // K1 : identités de connexion rattachées et sessions ouvertes.
+  identities: { id: string; provider: string; email: string | null; created_at: string | null; last_login_at: string | null }[];
+  active_sessions: number;
 }
+
+export type EmailProof =
+  | { token: string; sid?: string; created: boolean; needs_signup?: undefined }
+  | { needs_signup: true; ticket: string; email: string };
+
+/** Motif machine d'un refus (`detail.reason`) : lu par les écrans du lien par e-mail. */
+export function reasonOf(e: unknown): string | null {
+  return e instanceof ApiError ? e.reason : null;
+}
+
+export interface SignupConfig {
+  open: boolean; terms_version: string; providers: string[]; email_link: boolean; dev: boolean; plan: Plan;
+}
+
+// K0 : mesure des appels à l'IA (super admin). Coûts estimés en dollars, jamais de contenu.
+export type AIUsageBucket = {
+  calls: number; ok: number; failed: number; input_tokens: number; output_tokens: number;
+  cache_read_tokens: number; cache_write_tokens: number; with_attachment: number;
+  cost_usd: number | null; unpriced_calls: number; counted_calls: number; avg_duration_ms: number | null;
+  avg_cost_usd: number | null; avg_input_tokens: number | null; avg_output_tokens: number | null;
+};
+export type AIUsage = {
+  days: number; since: string; first_call_at: string | null; total: AIUsageBucket;
+  by_status: Record<string, number>; teachers: number; priced_models: string[];
+  by_action: (AIUsageBucket & { action: string })[];
+  by_model: (AIUsageBucket & { model: string })[];
+  by_school: (AIUsageBucket & { id: string | null; label: string | null })[];
+  by_user: (AIUsageBucket & { id: string | null; label: string | null })[];
+};
 
 // Clé d'IA saisie par le super admin
 export interface AIState {
@@ -808,7 +1013,7 @@ export interface BankDetail {
 }
 
 // Retours de test · lot E
-export type SupportKind = "add_class" | "seats" | "document" | "contact";
+export type SupportKind = "add_class" | "seats" | "document" | "contact" | "school";
 export interface SupportRequest {
   id: string; kind: SupportKind; message: string; status: "open" | "done"; created_at: string | null;
   created_by: string | null; resolved_at: string | null; resolution_note: string | null; school_id: string | null;

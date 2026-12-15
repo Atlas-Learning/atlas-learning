@@ -1,5 +1,8 @@
 "use client";
 
+import { GroupSubjects } from "@/components/individual/GroupSubjects";
+import { CreditsChip } from "@/components/credits/CreditsChip";
+import { resetCredits } from "@/lib/credits";
 import { Flash } from "@/components/Flash";
 import { gradeLabel } from "@/lib/grade";
 
@@ -12,7 +15,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useLang } from "@/components/LanguageProvider";
 import { useConfirm } from "@/components/ConfirmDialog";
 import { ErrorPanel, Loading, cx, useDismiss } from "@/components/ui";
-import { api, ApiError, clearToken, getToken, type SuperContext } from "@/lib/api";
+import { api, ApiError, clearToken, endSession, getToken, type SuperContext } from "@/lib/api";
 import type { Me } from "@/lib/types";
 import { DictKey, fill, translate } from "@/lib/i18n";
 
@@ -97,6 +100,7 @@ function sideNav(me: Me, schoolName: (id: string) => string | undefined, pathnam
       { href: `/admin/${school.id}`, key: "nav.school" },
       { href: `/admin/${school.id}/classes`, key: "nav.classes" },
       { href: `/admin/${school.id}/report`, key: "nav.report" },
+      { href: `/admin/${school.id}/credits`, key: "nav.credits" },
     ] });
   }
   if (r.has("dept_lead")) {
@@ -130,6 +134,7 @@ function sideNav(me: Me, schoolName: (id: string) => string | undefined, pathnam
       { href: "/it/sign-in", key: "nav.signin" },
       { href: "/it/rosters", key: "nav.rosters" },
       { href: "/it/people", key: "nav.people" },
+      { href: "/it/credits", key: "nav.credits" },
       { href: "/it/notifications", key: "nav.notifications" },
       { href: "/it/data", key: "nav.data" },
     ] });
@@ -235,6 +240,11 @@ export function AppShell({ children, narrow, chrome }: { children: React.ReactNo
       });
   }, [router]);
 
+  useIdleSignOut(!!me?.own_card);
+  useEffect(() => {
+    if (me?.own_card) { try { window.sessionStorage.setItem(CARD_KEY, "1"); } catch { /* stockage indisponible */ } }
+  }, [me]);
+
   if (error) return <CenterMessage>{error}</CenterMessage>;
   if (!me) return <FullLoading />;
 
@@ -260,7 +270,7 @@ export function AppShell({ children, narrow, chrome }: { children: React.ReactNo
       ) : (
         <div className="min-h-screen bg-ground">
           <TopBar me={me} />
-          <main className={cx("mx-auto px-4 pb-12 pt-4 sm:px-8", width)}><Flash />{children}</main>
+          <main className={cx("mx-auto px-4 pb-12 pt-4 sm:px-8", width)}><Flash /><GroupSubjects me={me} />{children}</main>
         </div>
       )}
     </MeCtx.Provider>
@@ -278,22 +288,45 @@ function useDemo() {
 export function useSignOut() {
   const router = useRouter();
   return () => {
-    clearToken();
+    endSession();          // K1 : la session est fermée côté serveur, le jeton oublié aussitôt
+    resetCredits();
     // retours test 4 : la pause est rangée par élève (rien ne passe au suivant sur une tablette
     // partagée) ; on retire seulement l'ancienne clé commune et le bandeau en attente
     try {
       window.localStorage.removeItem("atlas.session.paused");
       window.sessionStorage.removeItem("atlas.flash");
     } catch { /* stockage indisponible */ }
-    router.replace("/login");
+    // K4 : un élève entré par sa carte revient à l'écran des cartes, pas à la connexion des adultes.
+    let card = false;
+    try { card = window.sessionStorage.getItem(CARD_KEY) === "1"; window.sessionStorage.removeItem(CARD_KEY); } catch { /* idem */ }
+    router.replace(card ? "/enter" : "/login");
   };
+}
+
+/** K4 : posé par `/enter` quand un élève entre par sa carte (appareil partagé). */
+export const CARD_KEY = "atlas.card";
+const CARD_IDLE_MS = 60 * 60 * 1000;
+
+/** Appareil partagé : un élève à carte est déconnecté après une heure sans geste. */
+function useIdleSignOut(on: boolean) {
+  const signOut = useSignOut();
+  const ref = useRef(signOut);
+  ref.current = signOut;
+  useEffect(() => {
+    if (!on) return;
+    let timer = window.setTimeout(() => ref.current(), CARD_IDLE_MS);
+    const reset = () => { window.clearTimeout(timer); timer = window.setTimeout(() => ref.current(), CARD_IDLE_MS); };
+    const events = ["pointerdown", "keydown", "touchstart"] as const;
+    events.forEach((e) => window.addEventListener(e, reset, { passive: true }));
+    return () => { window.clearTimeout(timer); events.forEach((e) => window.removeEventListener(e, reset)); };
+  }, [on]);
 }
 
 /** Icône de chaque entrée de navigation (design system, coque latérale). */
 const NAV_ICON: Partial<Record<DictKey, string>> = {
   "nav.week": "calendar", "nav.class": "class", "hw.title": "pencil", "nav.exercises": "copy", "super.open.class": "class",
   "nav.school": "home", "nav.classes": "class", "nav.report": "download", "nav.department": "calendar", "nav.group": "school",
-  "nav.setup": "settings", "nav.signin": "lock", "nav.rosters": "copy", "nav.people": "student", "nav.notifications": "message",
+  "nav.setup": "settings", "nav.signin": "lock", "nav.rosters": "copy", "nav.people": "student", "nav.credits": "skill", "nav.notifications": "message",
   "nav.data": "eye", "nav.review": "filter", "nav.banks": "skill", "nav.questions": "help", "nav.lessons": "report",
   "nav.curricula": "map", "nav.tenants": "school", "nav.linguist": "language", "nav.console": "search", "nav.super": "project",
   "nav.imports": "download", "nav.ai": "settings",
@@ -374,6 +407,8 @@ function TopBar({ me }: { me: Me }) {
         <div className="ms-auto flex items-center gap-2 sm:gap-3">
           {/* Le son n'existe que côté élève, avec sa commande muet toujours visible. */}
           {isStudent && <SoundControl />}
+          {/* K6 : solde de crédits IA (absent pour un compte qui n'en a pas : staff, élève, parent) */}
+          {me.roles.includes("teacher") && <CreditsChip />}
           <LangSwitch className="hidden px-3 sm:block" />
           {/* un seul menu compte pour tout le monde (élève et parent compris) */}
           <AccountMenu me={me} confirmSignOut={isStudent && pathname.startsWith("/student")} />
@@ -422,6 +457,12 @@ function AccountMenu({ me, confirmSignOut = false }: { me: Me; confirmSignOut?: 
           {me.display_name && <p className="truncate px-3 pt-2 text-[15px] font-semibold text-ink">{me.display_name}</p>}
           {me.email && <p className="px-3 py-2 text-[13px] text-ink-muted [overflow-wrap:anywhere]">{me.email}</p>}
           <div className="mx-1 my-1.5 h-px bg-line" />
+          {/* K8 : un enseignant individuel gère lui-même son compte (connexion, export, suppression). */}
+          {me.individual && (
+            <Link href="/account" role="menuitem" onClick={() => setOpen(false)} className={MENU_ITEM}>
+              <Icon name="settings" size={20} /><span className="flex-1 font-medium">{t("acct.title")}</span>
+            </Link>
+          )}
           <button type="button" role="menuitem" onClick={() => { setOpen(false); toggle(); }} className={MENU_ITEM}>
             <Icon name="language" size={20} />
             <span className="flex-1">

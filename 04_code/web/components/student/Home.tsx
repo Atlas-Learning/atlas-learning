@@ -46,6 +46,26 @@ export function StudentHome({ paused, busy, age = "middle", notice, onResume, on
     api.mySequences().then((r) => setSequences(r.sequences)).catch(() => setSequences([]));
   }, []);
 
+  // K4 : pour un élève à carte, le check-in ouvert de sa classe s'affiche seul, sans code de séance.
+  const card = !!me?.own_card;
+  const [openCi, setOpenCi] = useState<{ id: string }[]>([]);
+  const [entering, setEntering] = useState(false);
+  useEffect(() => {
+    if (!card) return;
+    const load = () => api.openCheckins().then((r) => setOpenCi(r.checkins)).catch(() => undefined);
+    load();
+    const id = window.setInterval(load, 8000);
+    return () => window.clearInterval(id);
+  }, [card]);
+  const enterCheckin = async () => {
+    if (!openCi[0] || entering) return;
+    setEntering(true);
+    try {
+      const r = await api.enterCheckin(openCi[0].id, lang);
+      window.location.assign(`/student?session=${r.session_id}`);
+    } catch { setEntering(false); setOpenCi([]); }
+  };
+
   const code = subject ?? traj?.subject;
   const subjectName = (() => {
     const s = traj?.subjects?.find((x) => x.code === code);
@@ -131,7 +151,7 @@ export function StudentHome({ paused, busy, age = "middle", notice, onResume, on
             </section>
           )}
 
-          {nothing && !paused && (
+          {nothing && !paused && !(card && openCi.length > 0) && (
             // Rien à faire (maquette EleveRienAFaire) : l'illustration « à jour », une phrase ; les deux
             // entrées restent dessous.
             <section className="order-3 flex items-center gap-3 rounded-3xl bg-surface px-4 py-3.5">
@@ -147,9 +167,17 @@ export function StudentHome({ paused, busy, age = "middle", notice, onResume, on
           {notice && <p className="order-4 rounded-3xl bg-surface px-5 py-3.5 text-[15px] text-ink" role="status">{notice}</p>}
           {/* retours test 5 : les deux entrées l'une sous l'autre, pour tous les âges et les deux langues */}
           <div className="order-4 flex flex-col gap-3 pb-[5px]">
-            <Link href="/student/join" className={cx(buttonClass(paused ? "secondary" : "primary"), "min-h-[52px] w-full whitespace-nowrap px-3 text-[15px] font-bold", young && "min-h-[68px] text-xl")}>
-              {t("join.cta")}
-            </Link>
+            {card ? (
+              openCi.length > 0 ? (
+                <Button className={cx("min-h-[52px] w-full whitespace-nowrap px-3 text-[15px] font-bold", young && "min-h-[68px] text-xl")} disabled={entering} onClick={enterCheckin}>
+                  {t("enter.checkin.start")}
+                </Button>
+              ) : <p className="rounded-2xl bg-surface px-4 py-3 text-center text-[15px] text-ink-muted" role="status">{t("enter.checkin.none")}</p>
+            ) : (
+              <Link href="/student/join" className={cx(buttonClass(paused ? "secondary" : "primary"), "min-h-[52px] w-full whitespace-nowrap px-3 text-[15px] font-bold", young && "min-h-[68px] text-xl")}>
+                {t("join.cta")}
+              </Link>
+            )}
             <Button variant="secondary" className={cx("min-h-[52px] w-full whitespace-nowrap px-3 text-[15px] font-bold", young && "min-h-[68px] text-xl")} disabled={busy || me?.own_measurable === false} title={me?.own_measurable === false ? t("session.nomeasure") : undefined} onClick={() => onBegin(code)}>
               {busy && !paused ? <Spinner /> : t("stu.practice")}
             </Button>

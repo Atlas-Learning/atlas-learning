@@ -997,3 +997,271 @@ def test_0045_ai_credential_reversible():
         else:
             os.environ["DATABASE_URL"] = old_env
         os.unlink(tmp.name)
+
+
+def test_0053_ai_call_reversible():
+    """K0 : la table de mesure des appels à l'IA se crée, se retire et se recrée."""
+    tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False); tmp.close()
+    url = f"sqlite:///{tmp.name}"
+    old_env = os.environ.get("DATABASE_URL")
+    os.environ["DATABASE_URL"] = url
+    try:
+        cfg = _alembic_cfg()
+        command.upgrade(cfg, "0052_assistant_thread")
+        engine = sa.create_engine(url)
+        command.upgrade(cfg, "0053_ai_call")
+        insp = sa.inspect(engine)
+        assert "ai_call" in insp.get_table_names()
+        assert {"action", "status", "input_tokens", "output_tokens", "served_model"} <= {c["name"] for c in insp.get_columns("ai_call")}
+        command.downgrade(cfg, "0052_assistant_thread")
+        assert "ai_call" not in sa.inspect(engine).get_table_names()
+        command.upgrade(cfg, "head")
+        assert "ai_call" in sa.inspect(engine).get_table_names()
+        engine.dispose()
+    finally:
+        if old_env is None:
+            os.environ.pop("DATABASE_URL", None)
+        else:
+            os.environ["DATABASE_URL"] = old_env
+        os.unlink(tmp.name)
+
+
+def test_0054_identity_session_reversible():
+    """K1 : identités de connexion, sessions et limites de débit se créent, se retirent, se recréent."""
+    tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False); tmp.close()
+    url = f"sqlite:///{tmp.name}"
+    old_env = os.environ.get("DATABASE_URL")
+    os.environ["DATABASE_URL"] = url
+    tables = {"user_identity", "auth_session", "rate_bucket"}
+    try:
+        cfg = _alembic_cfg()
+        command.upgrade(cfg, "0053_ai_call")
+        engine = sa.create_engine(url)
+        command.upgrade(cfg, "0054_identity_session")
+        insp = sa.inspect(engine)
+        assert tables <= set(insp.get_table_names())
+        assert any(u["column_names"] == ["issuer", "subject"] for u in insp.get_unique_constraints("user_identity"))
+        command.downgrade(cfg, "0053_ai_call")
+        assert not tables & set(sa.inspect(engine).get_table_names())
+        command.upgrade(cfg, "head")
+        assert tables <= set(sa.inspect(engine).get_table_names())
+        engine.dispose()
+    finally:
+        if old_env is None:
+            os.environ.pop("DATABASE_URL", None)
+        else:
+            os.environ["DATABASE_URL"] = old_env
+        os.unlink(tmp.name)
+
+
+def test_0055_individual_signup_reversible():
+    """K2 : trace d'acceptation des conditions, prénom et langue du compte."""
+    tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False); tmp.close()
+    url = f"sqlite:///{tmp.name}"
+    old_env = os.environ.get("DATABASE_URL")
+    os.environ["DATABASE_URL"] = url
+    try:
+        cfg = _alembic_cfg()
+        command.upgrade(cfg, "0054_identity_session")
+        engine = sa.create_engine(url)
+        with engine.begin() as c:
+            c.execute(sa.text("INSERT INTO app_user (id, email, is_active, created_at, updated_at) "
+                              "VALUES ('u1', 'a@b.io', 1, '2026-01-01', '2026-01-01')"))
+        command.upgrade(cfg, "0055_individual_signup")
+        insp = sa.inspect(engine)
+        assert "terms_acceptance" in insp.get_table_names()
+        assert {"first_name", "lang"} <= {c["name"] for c in insp.get_columns("app_user")}
+        command.downgrade(cfg, "0054_identity_session")
+        insp = sa.inspect(engine)
+        assert "terms_acceptance" not in insp.get_table_names()
+        assert not {"first_name", "lang"} & {c["name"] for c in insp.get_columns("app_user")}
+        with engine.connect() as c:                         # le compte existant a traversé l'aller-retour
+            assert c.execute(sa.text("SELECT email FROM app_user")).scalar() == "a@b.io"
+        command.upgrade(cfg, "head")
+        engine.dispose()
+    finally:
+        if old_env is None:
+            os.environ.pop("DATABASE_URL", None)
+        else:
+            os.environ["DATABASE_URL"] = old_env
+        os.unlink(tmp.name)
+
+
+def test_0056_email_challenge_reversible():
+    """K3 : la table des liens et codes par e-mail se crée, se retire et se recrée."""
+    tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False); tmp.close()
+    url = f"sqlite:///{tmp.name}"
+    old_env = os.environ.get("DATABASE_URL")
+    os.environ["DATABASE_URL"] = url
+    try:
+        cfg = _alembic_cfg()
+        command.upgrade(cfg, "0055_individual_signup")
+        engine = sa.create_engine(url)
+        command.upgrade(cfg, "0056_email_challenge")
+        assert "email_challenge" in sa.inspect(engine).get_table_names()
+        command.downgrade(cfg, "0055_individual_signup")
+        assert "email_challenge" not in sa.inspect(engine).get_table_names()
+        command.upgrade(cfg, "head")
+        assert "email_challenge" in sa.inspect(engine).get_table_names()
+        engine.dispose()
+    finally:
+        if old_env is None:
+            os.environ.pop("DATABASE_URL", None)
+        else:
+            os.environ["DATABASE_URL"] = old_env
+        os.unlink(tmp.name)
+
+
+def test_0057_student_card_reversible():
+    """K4 : la table des cartes d'élèves se crée, se retire et se recrée."""
+    tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False); tmp.close()
+    url = f"sqlite:///{tmp.name}"
+    old_env = os.environ.get("DATABASE_URL")
+    os.environ["DATABASE_URL"] = url
+    try:
+        cfg = _alembic_cfg()
+        command.upgrade(cfg, "0056_email_challenge")
+        engine = sa.create_engine(url)
+        command.upgrade(cfg, "0057_student_card")
+        assert "student_card" in sa.inspect(engine).get_table_names()
+        command.downgrade(cfg, "0056_email_challenge")
+        assert "student_card" not in sa.inspect(engine).get_table_names()
+        command.upgrade(cfg, "head")
+        assert "student_card" in sa.inspect(engine).get_table_names()
+        engine.dispose()
+    finally:
+        if old_env is None:
+            os.environ.pop("DATABASE_URL", None)
+        else:
+            os.environ["DATABASE_URL"] = old_env
+        os.unlink(tmp.name)
+
+
+def test_0058_cards_handed_reversible():
+    """K5 : la colonne « cartes distribuées » s'ajoute, se retire et se rajoute."""
+    tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False); tmp.close()
+    url = f"sqlite:///{tmp.name}"
+    old_env = os.environ.get("DATABASE_URL")
+    os.environ["DATABASE_URL"] = url
+    try:
+        cfg = _alembic_cfg()
+        command.upgrade(cfg, "0057_student_card")
+        engine = sa.create_engine(url)
+        cols = lambda: {c["name"] for c in sa.inspect(engine).get_columns("school")}  # noqa: E731
+        command.upgrade(cfg, "0058_cards_handed")
+        assert "cards_handed_at" in cols()
+        command.downgrade(cfg, "0057_student_card")
+        assert "cards_handed_at" not in cols()
+        command.upgrade(cfg, "head")
+        assert "cards_handed_at" in cols()
+        engine.dispose()
+    finally:
+        if old_env is None:
+            os.environ.pop("DATABASE_URL", None)
+        else:
+            os.environ["DATABASE_URL"] = old_env
+        os.unlink(tmp.name)
+
+
+def test_0059_credit_entry_reversible():
+    """K6 : le registre des crédits se crée, se retire et se recrée."""
+    tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False); tmp.close()
+    url = f"sqlite:///{tmp.name}"
+    old_env = os.environ.get("DATABASE_URL")
+    os.environ["DATABASE_URL"] = url
+    try:
+        cfg = _alembic_cfg()
+        command.upgrade(cfg, "0058_cards_handed")
+        engine = sa.create_engine(url)
+        command.upgrade(cfg, "0059_credit_entry")
+        assert "credit_entry" in sa.inspect(engine).get_table_names()
+        command.downgrade(cfg, "0058_cards_handed")
+        assert "credit_entry" not in sa.inspect(engine).get_table_names()
+        command.upgrade(cfg, "head")
+        assert "credit_entry" in sa.inspect(engine).get_table_names()
+        engine.dispose()
+    finally:
+        if old_env is None:
+            os.environ.pop("DATABASE_URL", None)
+        else:
+            os.environ["DATABASE_URL"] = old_env
+        os.unlink(tmp.name)
+
+
+def test_0060_ai_pass_order_reversible():
+    """K7 : la table des achats d'AI Pass se crée, se retire et se recrée."""
+    tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False); tmp.close()
+    url = f"sqlite:///{tmp.name}"
+    old_env = os.environ.get("DATABASE_URL")
+    os.environ["DATABASE_URL"] = url
+    try:
+        cfg = _alembic_cfg()
+        command.upgrade(cfg, "0059_credit_entry")
+        engine = sa.create_engine(url)
+        command.upgrade(cfg, "0060_ai_pass_order")
+        assert "ai_pass_order" in sa.inspect(engine).get_table_names()
+        command.downgrade(cfg, "0059_credit_entry")
+        assert "ai_pass_order" not in sa.inspect(engine).get_table_names()
+        command.upgrade(cfg, "head")
+        assert "ai_pass_order" in sa.inspect(engine).get_table_names()
+        engine.dispose()
+    finally:
+        if old_env is None:
+            os.environ.pop("DATABASE_URL", None)
+        else:
+            os.environ["DATABASE_URL"] = old_env
+        os.unlink(tmp.name)
+
+
+def test_0061_school_credits_reversible():
+    """K9 : la cagnotte d'école et la commande d'école s'ajoutent, se retirent et se rajoutent."""
+    tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False); tmp.close()
+    url = f"sqlite:///{tmp.name}"
+    old_env = os.environ.get("DATABASE_URL")
+    os.environ["DATABASE_URL"] = url
+    try:
+        cfg = _alembic_cfg()
+        command.upgrade(cfg, "0060_ai_pass_order")
+        engine = sa.create_engine(url)
+        cols = lambda t: {c["name"]: c for c in sa.inspect(engine).get_columns(t)}  # noqa: E731
+        command.upgrade(cfg, "0061_school_credits")
+        assert cols("credit_entry")["user_id"]["nullable"] is True and "school_id" in cols("credit_entry")
+        assert {"school_id", "quantity", "method", "invoice_to", "tax_no", "invoice_no"} <= set(cols("ai_pass_order"))
+        command.downgrade(cfg, "0060_ai_pass_order")
+        assert cols("credit_entry")["user_id"]["nullable"] is False and "school_id" not in cols("credit_entry")
+        assert "quantity" not in cols("ai_pass_order")
+        command.upgrade(cfg, "head")
+        assert "school_id" in cols("credit_entry")
+        engine.dispose()
+    finally:
+        if old_env is None:
+            os.environ.pop("DATABASE_URL", None)
+        else:
+            os.environ["DATABASE_URL"] = old_env
+        os.unlink(tmp.name)
+
+
+def test_0062_school_offer_seen_reversible():
+    """K11 : la colonne « proposition vue » s'ajoute, se retire et se rajoute."""
+    tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False); tmp.close()
+    url = f"sqlite:///{tmp.name}"
+    old_env = os.environ.get("DATABASE_URL")
+    os.environ["DATABASE_URL"] = url
+    try:
+        cfg = _alembic_cfg()
+        command.upgrade(cfg, "0061_school_credits")
+        engine = sa.create_engine(url)
+        cols = lambda: {c["name"] for c in sa.inspect(engine).get_columns("app_user")}  # noqa: E731
+        command.upgrade(cfg, "0062_school_offer_seen")
+        assert "school_offer_seen_at" in cols()
+        command.downgrade(cfg, "0061_school_credits")
+        assert "school_offer_seen_at" not in cols()
+        command.upgrade(cfg, "head")
+        assert "school_offer_seen_at" in cols()
+        engine.dispose()
+    finally:
+        if old_env is None:
+            os.environ.pop("DATABASE_URL", None)
+        else:
+            os.environ["DATABASE_URL"] = old_env
+        os.unlink(tmp.name)

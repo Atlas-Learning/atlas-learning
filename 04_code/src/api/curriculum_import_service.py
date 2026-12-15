@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session
 
 from src.audit import log_action
 from src.imports import ai as ai_mod
+from src.imports.usage import Usage
 from src.imports.parse import ImportFormatError, counts, normalize, parse_file, validate
 from src.models.base import (
     AnswerFormat, CompetencyStatus, EdgeType, ItemOrigin, ItemStatus, WeightSource, utcnow,
@@ -104,7 +105,7 @@ def create_from_document(s: Session, *, subject: str, filename: str, data: bytes
     if not ai_mod.available(s):
         raise ImportError_("IA non configurée sur ce serveur (ANTHROPIC_API_KEY)")
     block = ai_mod.document_block(filename, data)
-    client = ai_mod.get_client(s)
+    client = ai_mod.get_client(s, Usage(action="curriculum_import", user_id=actor))
     raw = client.extract(subject_code=subject, subject_name=names["name_en"], document=block)
     try:
         payload = normalize(ai_mod.parse_output(raw))

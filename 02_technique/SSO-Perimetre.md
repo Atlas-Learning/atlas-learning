@@ -140,3 +140,27 @@ WONDE_TOKEN=...                   # id école Wonde = TenantIntegration.customer
 Marché K-12 GCC = données de mineurs + souveraineté (UAE fédéral, PDPL saoudienne) + achat
 via DSI. La sécurité est un *gate d'achat*. Le périmètre ci-dessus répond intégralement à la
 revue : OIDC réel et vérifié, MFA chez l'IdP, zéro compte direct, rostering aux standards.
+
+
+## Mise à jour du 2026-12-14 — identités, sessions, limites de débit (phase K, K1)
+
+Ce qui change par rapport aux sections ci-dessus :
+
+- **L'e-mail ne résout plus l'utilisateur.** Le compte se retrouve par l'identité du fournisseur
+  (émetteur + sujet ; Microsoft : locataire + identifiant d'objet), enregistrée à la première
+  connexion (`user_identity`). L'e-mail ne sert qu'à cette première liaison, et seulement si le
+  fournisseur le garantit : Google `email_verified`, Microsoft `xms_edov`. Motif : chez Microsoft,
+  l'attribut e-mail est libre ; un locataire quelconque pouvait annoncer l'adresse d'un compte
+  existant.
+- **Microsoft tous locataires** (`OIDC_MICROSOFT_TENANT=common`) : l'émetteur du jeton est vérifié
+  contre le locataire du même jeton. À faire dans Entra : ajouter le claim facultatif `xms_edov`
+  au jeton d'identité de l'application.
+- **Sessions** : jeton d'accès d'une heure (fragment `#token=…&sid=…`), jeton de renouvellement
+  dans un cookie `HttpOnly` par session, tournant, révocable. Variables : `AUTH_SESSION_DAYS` (30),
+  `AUTH_SESSION_IDLE_DAYS` (14), `AUTH_COOKIE_PATH` (`/api/auth`), `AUTH_COOKIE_SECURE` (déduit de
+  `WEB_BASE_URL`).
+- **Limites de débit** sur les demandes de lien magique et le renouvellement
+  (`RATE_LIMIT_DISABLED=1` pour les couper en test de charge).
+- « Pas de comptes directs » reste vrai pour les écoles : aucune création de compte ici.
+
+Détail : `docs/refonte/04-plan.md`, ticket K1.

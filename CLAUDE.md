@@ -23,7 +23,7 @@ Une refonte est en cours. Sa spec complète est dans `docs/refonte/` : commence 
 1. **Le curriculum n'entre jamais dans `src/engine/`.** Le moteur ne connaît que le graphe de compétences. Les curriculums sont une couche d'affichage (`src/models/curriculum.py`).
 2. **Aucun appel LLM sur des données d'élève, aucun appel LLM au runtime élève.** La génération d'items de maths est déterministe (`src/items/deterministic.py`, version arabe `src/items/arabic_deterministic.py` : un gabarit arabe par forme d'énoncé, proposé puis validé par le linguiste). Le tuteur (`src/restitution/tutor.py`) reste déterministe.
    Seules exceptions, hors runtime et réservées au staff Atlas (`src/imports/ai.py`) : l'import de programmes (F5) envoie à l'IA le document importé, et rien d'autre ; les propositions d'exercices hors maths (F6) lui envoient la compétence visée et les énoncés déjà en banque. L'IA propose, la revue humaine (par une autre personne que l'auteur) puis linguistique valide avant toute mesure (invariant 6). Les maths gardent leurs gabarits déterministes.
-   Chaîne de l'enseignant (phase I, décisions du 2026-12-13, `docs/refonte/12-chaine-enseignant.md`) : côté enseignant, hors runtime élève, si l'admin IT de l'école l'a activée, l'IA lit les documents qu'il dépose (`src/imports/teacher_docs.py`) et l'assistant d'exercices répond à sa demande écrite, dictée ou manuscrite (`src/imports/assistant.py`). L'IA ne reçoit que ce que l'enseignant envoie et la liste des compétences de la matière, jamais de donnée d'élève tirée d'Atlas. Elle ne crée aucune compétence ; les exercices restent dans l'organisation, sans validation humaine, et n'entrent pas dans la mesure (garde-fou : signalement par les données, `src/items/suspect.py`). Les figures demandées passent par les générateurs de `src/items/figure_gen.py`, jamais par un modèle d'images.
+   Chaîne de l'enseignant (phase I, décisions du 2026-12-13, `docs/refonte/12-chaine-enseignant.md`) : côté enseignant, hors runtime élève, si l'admin IT de l'école l'a activée (un enseignant individuel n'a pas d'admin IT : dans son espace personnel, offre Atlas One, elle est activée d'office et bornée par ses crédits ; phase K, `docs/refonte/19-enseignant-individuel-ai-pass.md`), l'IA lit les documents qu'il dépose (`src/imports/teacher_docs.py`) et l'assistant d'exercices répond à sa demande écrite, dictée ou manuscrite (`src/imports/assistant.py`). L'IA ne reçoit que ce que l'enseignant envoie et la liste des compétences de la matière, jamais de donnée d'élève tirée d'Atlas. Elle ne crée aucune compétence ; les exercices restent dans l'organisation, sans validation humaine, et n'entrent pas dans la mesure (garde-fou : signalement par les données, `src/items/suspect.py`). Les figures demandées passent par les générateurs de `src/items/figure_gen.py`, jamais par un modèle d'images.
    Les gabarits vivent dans le code : une faute se corrige dans le générateur, puis `scripts/regenerate_template.py` crée les nouvelles versions (`src/items/templates.py`). Jamais d'édition d'item en base pour contourner le gabarit.
    Banques de matières (décision du 2026-12-13) : les autres matières suivent le même principe que les maths. `src/items/subject_bank.py` produit les questions par du code à partir de `data/subjects/<CODE>.json` (rédigé hors runtime, par l'IA ou l'équipe, aligné sur les programmes du GCC par `scripts/align_bank_gcc.py`). Une faute se corrige dans ce fichier, puis `scripts/seed_subject.py` crée les nouvelles versions. L'évaluateur IA (`src/items/ai_review.py`) relit les questions, côté staff, sans donnée d'élève ; il ne change jamais un statut.
 3. **Mesuré et estimé sont toujours distingués.** Toute réponse d'API qui expose une maîtrise expose aussi `measured` et la confiance. L'UI hachure l'estimé.
@@ -48,6 +48,9 @@ make demo-reset    # base de démo SQLite : six semaines de boucle hebdomadaire 
 make demo-up       # démo neuve + API + front, sélecteur de persona sur /login (docs/refonte/09)
 .venv/bin/python scripts/grant_role.py --help   # attribuer dept_lead / group_admin (docs/refonte/06)
 .venv/bin/python scripts/onboard_staff.py --role content_reviewer --email …   # staff Atlas global
+# Inscription libre des enseignants individuels (phase K) : fermée par défaut, ATLAS_SIGNUP_OPEN=1 pour l'ouvrir (ouverte en démo)
+.venv/bin/python scripts/notify_school_joined.py --domain <domaine> [--dry-run]   # K11 : prévient les enseignants individuels d'une école devenue cliente
+.venv/bin/python scripts/refill_credits.py [--dry-run]   # K6 : cron du 1er, forfait mensuel de crédits IA (ATLAS_CREDITS=0 pour couper les crédits)
 .venv/bin/python scripts/backfill_template_keys.py --dry-run   # Q15 : clés de gabarit sans perte
 .venv/bin/python scripts/regenerate_template.py --key <code|code#rang> [--dry-run]   # A3
 .venv/bin/python scripts/seed_lessons.py [--dry-run]   # B3 : mini-leçons depuis data/lessons/ (contenu humain)
@@ -71,12 +74,13 @@ Le site public `atlaslearning.ae` (importé de l'ancien dépôt `ATLAS-Landing-P
 ```bash
 cd site && npm ci && npm run dev    # http://localhost:3001 (3000 reste au front de l'app)
 make site-check                     # contrôles de contenu + build statique (ce que fait la CI)
-make site-shots                     # régénère les 8 captures produit depuis une démo neuve
+make site-shots                     # régénère les 12 captures produit depuis une démo neuve
 ```
 
 Règles du site, en plus des invariants ci-dessus qui s'y appliquent (10 surtout) :
 
 - Tout texte existe en anglais et en arabe : `t("…", "…")` de `site/src/lib/i18n.tsx`. En arabe, la page entière passe en `dir="rtl"` : utiliser des propriétés logiques (`marginInlineStart`, `insetInlineEnd`…), jamais `left`/`right` pour la mise en page.
+- Textes juridiques : le site garde une copie de `web/content/legal/` (`site/src/content/legal/`). Après tout changement de ces textes : `cd site && npm run sync-legal`, dans la même PR (`npm run check` refuse une copie qui a divergé).
 - Chiffres occidentaux 0-9, aucune promesse d'efficacité chiffrée : `npm run check` (`site/scripts/check-copy.mjs`) les refuse, comme une image référencée absente de `public/`.
 - Les captures produit (`site/public/product/`) viennent de l'app, jamais d'une maquette : `make site-shots` (`scripts/site_shots.sh`, `e2e/site_shots.js`), données de démo signalées comme telles sous les images. Quand un écran montré change dans `web/`, refaire les captures dans la même PR et les relire à l'œil en EN et en AR.
 - CI : `.github/workflows/site.yml` ne tourne que si `site/` change (contrôles en PR, contrôles + publication sur `main`) ; la suite Python ignore les changements limités au site.

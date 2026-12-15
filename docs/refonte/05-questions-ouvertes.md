@@ -59,3 +59,57 @@ Recommandation : niveau de départ et seuil de maîtrise relatifs à la compéte
 priori, `competency.difficulty_prior`, déjà calibrée par classe et trimestre dans les banques), au
 lieu d'une constante. Change la mesure de toutes les classes : à décider, puis recalibrer sur de
 vraies réponses.
+
+### Phase J — connecteur d'assistants (2026-12-14)
+
+| # | Question | Bloque | Proposition par défaut |
+| --- | --- | --- | --- |
+| Q33 | Serveur d'autorisation OAuth : dans l'API, ou Keycloak (déjà dans `deploy/prod`) ? | J1 | À instruire en début de J1 ; revue sécurité obligatoire |
+| Q34 | SDK MCP officiel (Python ≥ 3.10, CI en 3.9) ou point d'entrée écrit à la main dans FastAPI ? | J2 | Écrit à la main : outils seuls, sans état, testable en 3.9 |
+| Q35 | ~~Enseignant en offre gratuite~~ **Tranché le 2026-12-14** : inscription libre d'un enseignant individuel, espace personnel, élèves à carte (phase K, `19-enseignant-individuel-ai-pass.md`). Sans admin IT, l'enseignant active seul le connecteur | — | — |
+| Q36 | Des agrégats tirés de réponses d'élèves partent vers l'assistant de l'enseignant, hébergé hors des Émirats : formulation de l'invariant 2, mention sur la page conformité, PDPL | J4 | Relecture juridique avant J4 ; l'admin IT voit la mention en activant le connecteur |
+| Q37 | Offres gratuites de ChatGPT et comptes scolaires de Gemini : connecteur personnalisé autorisé ? Licence exacte pour Copilot ? | J6 | Vérifier sur de vrais comptes ; le mode sans connecteur (J5) couvre le reste |
+
+### Phase K — enseignant individuel et crédits IA (2026-12-14)
+
+| # | Question | Bloque | Proposition par défaut |
+| --- | --- | --- | --- |
+| Q38 | Textes juridiques reçus le 2026-12-14 (`docs/juridique/`), projet à faire relire par un avocat. Le texte de la case d'attestation de l'enseignant n'y figure pas : proposition tirée de l'article 2 des CGU (« majeur », « dans le cadre de son activité d'enseignement », autorisé à inscrire ses élèves) | K2 | Faire valider la phrase `ind.signup.attest` et les traductions anglaise et arabe |
+| Q39 | Forme du compte d'un élève à carte | K4 | Un `app_user` technique sans e-mail réel, rôle `student`, pour ne pas retoucher le cœur des droits |
+| Q40 | ~~Durées~~ **Tranché le 2026-12-14** : comptes d'élèves jusqu'au 15 août de chaque année (valeur réglable) ; l'enseignant vide ses élèves et garde ses exercices ; déconnexion après 1 h d'inactivité ; lien et code 15 minutes | — | — |
+| Q41 | ~~Seuil et fuseau~~ **Tranché le 2026-12-14** : solde total ≤ 20 % du forfait mensuel ; recharge à l'heure des Émirats | — | — |
+| Q42 | ~~Longueur d'un document, pièce jointe~~ **Tranché le 2026-12-14** : pas de plafond de pages, 3 crédits quelle que soit la longueur ; une demande avec pièce jointe = 3 crédits | — | K0 mesure le coût réel |
+| Q43 | Stripe retenu le 2026-12-14 (société française, AED seulement). Reste : TVA aux Émirats pour un vendeur étranger, mentions des reçus et factures, virements en AED | K7 | Avec un expert-comptable, avant K7 |
+| Q44 | ~~Rattachement à l'école~~ **Tranché le 2026-12-14** : rapprochement des élèves à la main par l'enseignant ; « Later » sans limite ; école reconnue par le domaine de l'e-mail, une adresse personnelle crée un compte individuel | — | — |
+| Q45 | ~~Crédits à la suppression du compte~~ **Tranché le 2026-12-14** : perdus, aucun remboursement ; reçus gardés | — | — |
+| Q46 | Prix définitifs des AI Pass (AED 55 et AED 550 sont des prix de départ) | K7 | À fixer après la mesure K0 |
+| Q47 | ~~Réponse inutilisable~~ **Tranché le 2026-12-14** : seule une réponse vide n'est pas débitée ; une réponse hors sujet l'est | — | — |
+| Q48 | ~~Clé de l'école~~ **Tranché le 2026-12-14** : au minimum Claude et ChatGPT à la livraison de K10 ; Gemini et Copilot (Azure OpenAI) ensuite | — | — |
+| Q49 | ~~Apple et UAE PASS~~ **Tranché le 2026-12-14** : plus tard dans la feuille de route | — | — |
+| Q50 | ~~Nom de l'offre gratuite~~ **Tranché le 2026-12-14** : Atlas One | — | — |
+| Q51 | ~~Écoles déjà clientes~~ **Sans objet** (2026-12-14) : pas encore d'école cliente, les crédits s'appliquent dès le départ | — | — |
+
+### Phase L — page d'accueil du site (2026-12-14)
+
+| # | Question | Bloque | Proposition par défaut |
+| --- | --- | --- | --- |
+| Q52 | ~~Prix du pilote sur le site~~ **Tranché le 2026-12-14** : aucun prix affiché tant qu'il n'est pas fixé | — | — |
+| Q53 | ~~Réservation de démo~~ **Tranché le 2026-12-14** : le Calendly d'Atlas, dans la page `/demo` (remplace le formulaire d'abord retenu) | — | — |
+| Q54 | ~~Essai sans compte~~ **Tranché le 2026-12-14** : visite en images au lancement ; séance de démonstration publique ensuite | — | — |
+| Q55 | ~~Pilote offert à trois enseignants~~ **Tranché le 2026-12-14** : phrase retirée tant que ce n'est pas décidé | — | — |
+
+### Écarts entre les textes juridiques du 2026-12-14 et l'application (K2)
+
+Le texte est repris tel quel. Ces points sont à trancher avec l'avocat : corriger le texte, ou faire évoluer l'application.
+
+| # | Question | Bloque | Proposition par défaut |
+| --- | --- | --- | --- |
+| Q56 | Élèves d'un enseignant individuel : qui est responsable de leurs données, et combien de temps durent leurs comptes | K4 | **Tranché le 2026-12-14** : l'établissement scolaire de l'enseignant reste responsable du traitement, l'enseignant agit pour son compte, Atlas est sous-traitant (modèle des notices de Canva Education, non relues ici : l'hôte n'est pas joignable depuis la session). Ajouté à la notice (§1, §2, §7, §9), aux CGU (§2) et à l'attestation de l'inscription, dans les trois langues. Carte valable jusqu'au 15 août. Reste Q63 |
+| Q57 | « Double authentification pour les personnels » (§8) : l'application la délègue au fournisseur d'identité et ne la garantit pas (lien magique, comptes individuels) | Lancement | Reformuler le texte |
+| Q58 | Sous-traitants (§5) : Microsoft n'y figure pas alors que « Continuer avec Microsoft » est proposé ; Calendly y figure, à juste titre depuis L3 | Lancement, L3 | Ajouter Microsoft |
+| Q59 | Durées (§7) non appliquées par le code : suppression d'un compte individuel après 24 mois d'inactivité avec e-mail d'avertissement ; journal d'audit à 12 mois ; élève qui quitte l'établissement, fin de l'année suivante | K8, exploitation | Tâches planifiées à écrire |
+| Q60 | AI Pass réservé aux acheteurs résidant hors de l'Union européenne (CGV §2) : le pays choisi à l'installation de la classe sert-il de preuve de résidence ? « Autre pays » ne dit rien | K7 | Demander le pays de résidence à l'achat |
+| Q61 | « Atlas est immatriculé auprès de la FTA et facture la TVA de 5 % » (CGV §4) : à n'afficher qu'une fois l'immatriculation faite | K7 | Vérifier avec l'expert-comptable |
+| Q62 | Traductions anglaise et arabe des textes : traductions de courtoisie écrites sans juriste ; la page dit qu'il s'agit d'une traduction de l'original français | Lancement | Relecture par l'avocat et la linguiste ; décider quelle version fait foi |
+| Q63 | L'établissement est désigné responsable des données des élèves d'un enseignant individuel, mais il ne signe rien : l'enseignant l'engage par une case cochée. Atlas n'a pas d'accord de traitement des données (DPA) accepté à l'inscription, alors que le modèle pris en référence en intègre un. La notice dit que les données d'un élève sont effacées quand l'enseignant le retire ou vide son groupe : aucun effacement automatique au 15 août n'existe dans le code (la carte cesse seulement de marcher) | Lancement | Faire écrire un DPA par l'avocat et le faire accepter à l'inscription ; décider d'un effacement automatique après le 15 août (K8) |
+| Q64 | La notice (§2, « Visiteurs et prospects ») cite l'« inscription à la liste d'attente » : il n'y en a pas, l'inscription est ouverte. Elle est maintenant affichée telle quelle sur le site (`/data`, `/legal/privacy`) | Lancement, L5 | Retirer la mention du texte, puis `npm run sync-legal` |

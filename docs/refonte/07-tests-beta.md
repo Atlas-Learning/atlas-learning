@@ -328,3 +328,135 @@ Détail et suites : `19-retours-test-5.md`. Reste à faire par une personne :
 - [ ] Exercice « Two school buses » : relecteur (« From schools » → « Bring into measurement »), linguiste (valider l'arabe), relecteur (« Activate »), puis le voir sortir dans un check-in (V5, démo neuve).
 - [ ] Accueil élève : Dalil au pied de la tuile « Next » chez un jeune élève, en anglais et en arabe.
 - [ ] Saisir la vraie clé IA, puis l'assistant d'exercices et l'import d'une photo (V25).
+
+## Mesure des appels à l'IA (phase K, K0, 2026-12-14)
+
+- **Avec une vraie clé** (la démo n'a que l'IA simulée, sans tokens) : faire quelques demandes à l'assistant, avec et sans page jointe, et lire deux ou trois documents de longueurs différentes ; vérifier sur `/super/ai` que les tokens et le coût par appel apparaissent, et les comparer à la console du fournisseur.
+- Comparer le coût par appel réussi aux estimations du brief (environ 0,09 $ par demande, 0,25 $ par document) : c'est ce qui fixe les prix des crédits (Q46).
+- Relecture de l'arabe du tableau « AI calls » (clés `ai.usage.*`).
+
+## Identités et sessions (phase K, K1, 2026-12-14)
+
+- **Revue sécurité** de `src/rbac/identity.py`, `src/rbac/sessions.py`, `src/rbac/ratelimit.py` et du retour SSO (`oauth_callback`) par une personne, avant d'ouvrir l'inscription.
+- **Avec de vrais fournisseurs** : Google (compte Workspace et compte personnel), Microsoft (compte d'école, compte personnel, locataire tiers). Vérifier la première liaison, la reconnexion, et le refus d'un locataire tiers qui porte l'adresse d'un compte existant.
+- **Entra** : ajouter le claim facultatif `xms_edov` à l'inscription de l'application ; vérifier qu'il arrive dans le jeton. Sans lui, la connexion Microsoft est refusée (`unverified`).
+- **En production (HTTPS)** : le cookie de session porte bien `Secure` ; le renouvellement passe derrière Caddy.
+- **Deux onglets** du même compte laissés ouverts plus d'une heure : aucun n'est déconnecté au réveil.
+- Relecture de l'arabe : `login.sso.*`, `console.linked*`, `console.reset*`, `console.sessions`.
+
+## Inscription d'un enseignant individuel (phase K, K2, 2026-12-14)
+
+- **Avec de vrais fournisseurs** : créer un compte avec Google puis avec Microsoft depuis `/signup` ; vérifier le refus d'un e-mail d'une école cliente et le renvoi vers sa connexion.
+- **Textes juridiques** : relecture par un avocat de l'original français, puis des traductions anglaise et arabe (`/legal/terms`, `/legal/sales`, `/legal/privacy`, `/legal/notice`). Écarts avec l'application : Q56 à Q62 de `05-questions-ouvertes.md`.
+- **Attestation de l'enseignant** : valider la phrase de la seconde case de `/signup`.
+- **Bienvenue** : parcourir les niveaux de la maternelle à la 12e et vérifier les matières proposées pour chacun.
+- **Ouverture** : `ATLAS_SIGNUP_OPEN=1` seulement quand les crédits (K6) sont en place, l'assistant étant activé d'office pour un enseignant individuel.
+- Relecture de l'arabe : clés `ind.*`.
+
+## Lien magique et code (phase K, K3, 2026-12-14)
+
+- **Vraie boîte mail** : demander un lien depuis `/signup` et `/link`, sur Gmail et Outlook ; vérifier l'arrivée hors courrier indésirable, le rendu de l'e-mail en anglais et en arabe, le lien ouvert sur le même appareil, le code tapé sur un autre.
+- **Filtre de messagerie** : sur une boîte d'école avec analyse des liens (Defender, Proofpoint), vérifier que le lien fonctionne encore après le passage du filtre.
+- **Téléphone** : saisie du code au clavier numérique et collage du code depuis l'e-mail, sur iOS et Android.
+- **Revue sécurité** : durée de 15 minutes, 5 essais, limites de débit, et le refus d'un domaine d'école cliente dès la demande (révèle que l'école est cliente).
+- Relecture de l'arabe : clés `ind.link.*`, `ind.check.*`, `ind.open.*`, et l'e-mail de connexion.
+
+## Élèves à carte (phase K, K4, 2026-12-14)
+
+- **Vraie caméra** : scanner une carte imprimée avec une tablette Android, un iPad et un téléphone, depuis `/enter` (« Scan my card ») et depuis l'appareil photo ; vérifier la demande d'accès à la caméra et le repli sur l'identifiant.
+- **Vraie imprimante** : imprimer 23 cartes (3 feuilles A4), en anglais puis en arabe ; vérifier les marges, la découpe, la lisibilité du QR en noir et blanc et après photocopie.
+- **Vrais élèves** : faire entrer une classe de maternelle, une de primaire et une de lycée ; noter où ils butent (saisie de l'identifiant, « Is that you? », « Sign out » à la fin).
+- **Vraie liste** : coller une liste d'école et déposer un CSV exporté d'un tableur (Excel, Google Sheets), en anglais et en arabe ; vérifier les prénoms composés et les doublons.
+- **Appareil partagé** : vérifier la déconnexion après une heure sans geste, et qu'il ne reste rien du précédent élève.
+- **Revue sécurité** : limites d'essais, blocage à 20 codes faux (un tiers peut bloquer une carte), durée de session, code à 6 chiffres.
+- **Juridique** : ajouts à la notice (§1, §2, §7, §9), aux CGU (§2) et à l'attestation, écrits sans juriste ; accord de traitement des données à faire écrire (Q63).
+- Relecture de l'arabe : clés `cards.*` et `enter.*`, textes de la carte et de la feuille imprimée (`web/components/cards/LoginCard.tsx`, `web/app/teacher/students/cards/page.tsx`).
+
+## Première semaine et matières (phase K, K5, 2026-12-14)
+
+- **Parcours complet d'un vrai enseignant** : de l'inscription au premier check-in en classe, sans aide ; noter où il s'arrête entre les trois étapes.
+- **Matières** : ajouter une matière à chaque niveau de la maternelle à la 12e ; vérifier celles qui s'affichent « No questions yet ».
+- **Téléphone** : la liste « Add a subject » sur un petit écran, en anglais et en arabe.
+- Relecture de l'arabe : clés `start.*` et `grp.*`.
+
+## Crédits IA (phase K, K6, 2026-12-14)
+
+- **Vraie clé d'IA** : passer quelques demandes et un document, vérifier que chaque appel réussi débite le bon nombre de crédits, et qu'une panne du fournisseur (clé retirée, réseau coupé) ne débite rien.
+- **Changement de mois** : vérifier le 1er, heure des Émirats, que le forfait revient à 15 sans report, et que `scripts/refill_credits.py` est bien planifié (cron).
+- **Deux onglets** : envoyer deux demandes en même temps avec un seul crédit restant, sur Postgres ; une seule doit passer.
+- **Arrêt en cours d'appel** : redémarrer le serveur pendant une demande ; le crédit reste débité sans réponse (pas de reprise automatique) : décider d'une reprise.
+- **Lecture par de vrais enseignants** : le compteur, le rappel du prix et l'écran « crédits épuisés » se comprennent-ils sans explication ?
+- Relecture de l'arabe : clés `cr.*`.
+
+## AI Pass et paiement (phase K, K7, 2026-12-14)
+
+- **Vrai Stripe, clés de test** : un paiement réussi, un refus (carte refusée), un abandon, un paiement en attente ; vérifier les crédits, le reçu par e-mail et le numéro. Rien de cela n'a été joué avec le vrai prestataire.
+- **Message rejoué** : renvoyer deux fois le même événement depuis le tableau de bord Stripe ; un seul lot de crédits.
+- **Retour avant le message** : couper le webhook, payer, revenir ; la page doit trouver le paiement en interrogeant Stripe.
+- **Page de paiement** : en anglais et en arabe, sur téléphone ; nom du vendeur et montant en AED.
+- **Reçu** : mentions à faire valider par l'expert-comptable ; impression et PDF.
+- **Compréhension** : la case « mise à disposition immédiate, pas de rétractation » est-elle comprise ?
+- Relecture de l'arabe : clés `pass.*`, `rcpt.*`, `cr.out.pass*`, et l'e-mail de reçu.
+- Liste des actions sur les plateformes : `20-a-faire-hors-code.md`.
+
+## Compte et limites (phase K, K8, 2026-12-14)
+
+- **Suppression sur Postgres** : supprimer un compte qui a servi (élèves, check-ins, exercices, achat) sur une copie de la base de production ; vérifier qu'il ne reste rien, sauf le reçu.
+- **Relier Google puis Microsoft** avec de vrais comptes ; vérifier le refus quand l'adresse diffère.
+- **Export** : l'ouvrir avec un enseignant ; est-il lisible, manque-t-il quelque chose qu'il attend ?
+- **Console** : traiter une demande « Atlas pour mon école » de bout en bout, jusqu'à la réponse par e-mail.
+- **Invitation** : arrivée en boîte réelle, hors courrier indésirable ; ton du message à valider.
+- **Juridique** : formulation de la suppression (« without refund », reçus gardés) et du message d'invitation à un tiers.
+- Relecture de l'arabe : clés `acct.*`, `sch.*`, `lim.*`, `cards.year.*`, et l'e-mail d'invitation.
+
+## Crédits d'une école (phase K, K9, 2026-12-14)
+
+- **Avec une vraie école** : l'admin IT et la direction comprennent-ils la cagnotte, le pass et les transferts sans explication ?
+- **Facture et virement** : envoyer une facture, recevoir un virement réel, le constater dans la console ; vérifier le délai et le rapprochement par numéro de facture.
+- **Carte, vrai prestataire** : achat de plusieurs pass, reçu au nom de l'établissement.
+- **Transferts croisés sur Postgres** : deux personnes déplacent des crédits au même moment ; aucun solde négatif.
+- **Fiscal** : mentions de la facture et du reçu d'école, numéro fiscal de l'acheteur, autoliquidation (expert-comptable).
+- Relecture de l'arabe : clés `sc.*`, `nav.credits`, `cr.school*`, `cr.out.school*`, et les deux e-mails.
+
+## Rattachement à l'école et arabe (phase K, K11 et K12, 2026-12-14)
+
+- **Rattachement sur Postgres** : rattacher un espace qui a servi (élèves, check-ins, plans, exercices, achat) sur une copie de la base ; vérifier que tout est arrivé dans l'école et que rien ne reste derrière.
+- **Connexion par l'école après le rattachement** : l'enseignant se reconnecte avec le fournisseur d'identité de l'école et retrouve sa classe.
+- **Vues de la direction** : la classe rattachée apparaît-elle correctement dans les vues de l'école (effectifs, niveaux) ?
+- **Élèves** : décider comment rapprocher les élèves venus des cartes de ceux de l'annuaire (non codé).
+- **Annonce** : lancer `scripts/notify_school_joined.py --domain …` à l'arrivée d'une école ; arrivée de l'e-mail en boîte réelle.
+- **Relecture de l'arabe** : `relecture-arabe.csv`, lignes de priorité 1 ; en premier les textes juridiques, les e-mails et les clés `ind.*`, `cards.*`, `enter.*`, `cr.*`, `pass.*`, `acct.*`, `sch.*`, `sc.*`, `lnk.*`, `card.*`.
+
+
+## Page d'accueil du site (phase L, L1, 2026-12-14)
+
+- [ ] Relire la page en anglais et en arabe sur un vrai téléphone et un vrai ordinateur (vérifiée ici en 1280 px et 390 px, Chromium seulement).
+- [ ] Faire relire l'arabe de la page par la linguiste : les textes hors maquette sont une proposition (offre Atlas One, confidentialité, réponses aux cinq questions).
+- [ ] Vérifier que « Get a free class » arrive bien sur l'inscription de l'app en production (`/signup?lang=`), inscription ouverte (`ATLAS_SIGNUP_OPEN=1`), et les liens « Terms » et « Privacy notice » du pied de page (`/legal/terms`, `/legal/privacy`).
+- [ ] Relire les réponses aux questions avec l'équipe : couverture des matières et des niveaux, déroulé de la mise en place, « 12-minute lesson », « Sign-in and class lists from Google Workspace ».
+- [ ] Décider du délai de réponse annoncé aux écoles et du prix du pilote (Q52) : aucun des deux n'est affiché.
+- [ ] Après publication : vérifier l'aperçu de partage (Open Graph) et les données structurées des questions.
+
+## Parcours enseignant du site (phase L, L2, 2026-12-14)
+
+- [ ] En production, cliquer « Get a free class », « Sign in » et « I am a student » depuis le site, en anglais et en arabe : arrivée sur l'app dans la même langue (rejoué ici sur la démo locale seulement).
+- [ ] N'ouvrir la page qu'une fois l'inscription ouverte (`ATLAS_SIGNUP_OPEN=1`) : fermée, « Get a free class » mène à un écran « inscription fermée ».
+- [ ] Confirmer le prix affiché de l'AI Pass (AED 55, sans mention de taxe) avec l'expert-comptable avant publication.
+
+## Réserver une démo (phase L, L3, 2026-12-14)
+
+- [ ] Avec le vrai lien Calendly : ouvrir `/demo`, presser « See available times », réserver un créneau d'essai, vérifier « Booked. » dans la page et l'invitation reçue (testé ici avec un faux calendrier : Calendly n'est pas joignable depuis l'environnement de développement).
+- [ ] Vérifier le cadre Calendly sur téléphone (hauteur, défilement) et en arabe (Calendly choisit lui-même sa langue).
+- [ ] Vérifier que le bandeau de cookies de Calendly s'affiche bien dans le cadre.
+
+## Visite en images (phase L, L4, 2026-12-15)
+
+- [ ] Lire `/tour` sur un vrai téléphone : les captures d'écrans larges y sont petites, vérifier que « Tap the image to enlarge it » suffit.
+- [ ] Relire les six phrases de la visite avec l'équipe (ce que montre chaque écran) et l'arabe avec la linguiste.
+- [ ] Décider quand construire la vraie séance de démonstration sans compte (reportée).
+
+## Textes juridiques et données collectées sur le site (phase L, L5, 2026-12-15)
+
+- [ ] Faire relire par l'avocat les quatre textes et la page `/data` avant publication : ce sont les textes du projet du 14 décembre, traduits sans juriste.
+- [ ] Relire `/data` et `/legal/…` sur un vrai téléphone : les tableaux défilent de côté.
+- [ ] Après publication, vérifier dans le navigateur (onglet réseau) qu'aucune requête ne part vers un tiers sur l'accueil, `/tour`, `/data` et `/legal/…`.

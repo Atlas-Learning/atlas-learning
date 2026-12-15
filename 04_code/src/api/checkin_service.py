@@ -119,6 +119,20 @@ def join_checkin(s: Session, *, code: str, student: Student, locale: str = "en")
     ci = find_open_by_code(s, code)
     if ci is None:
         raise JoinRefused("code")
+    return join_open(s, ci, student, locale=locale)
+
+
+def open_for_student(s: Session, student: Student) -> List[CheckIn]:
+    """Check-ins ouverts où l'élève est attendu (K4 : affichés sans code à un élève à carte)."""
+    rows = s.execute(select(CheckIn).where(CheckIn.school_id == student.school_id,
+                                           CheckIn.status == CheckInStatus.OPEN)).scalars().all()
+    return sorted((ci for ci in rows if _is_member(s, ci, student)), key=lambda c: (c.opened_at or utcnow()), reverse=True)
+
+
+def join_open(s: Session, ci: CheckIn, student: Student, *, locale: str = "en") -> AssessmentSession:
+    """Entre dans un check-in ouvert déjà identifié (par son code, ou sans code pour un élève à carte)."""
+    if ci.status != CheckInStatus.OPEN:
+        raise JoinRefused("code")
     if student.deleted_at is not None or student.school_id != ci.school_id or not _is_member(s, ci, student):
         raise JoinRefused("membership")
     existing = s.execute(select(AssessmentSession).where(

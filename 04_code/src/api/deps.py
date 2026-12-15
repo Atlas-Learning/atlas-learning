@@ -103,3 +103,10 @@ def require_it_admin_org(ctx: UserContext, s: Session) -> Organization:
     if org is None or org.deleted_at is not None:
         raise HTTPException(status_code=404, detail="organisation introuvable")
     return org
+
+
+def get_email_sender():
+    """Expéditeur d'e-mails, injectable (tests : FakeEmailSender ; production : fournisseur via l'env).
+    Défini ici pour être le MÊME objet dans `app.py` et dans les routeurs (K3)."""
+    from src.notify.email import build_email_sender
+    return build_email_sender()

@@ -143,15 +143,24 @@ def create(s: Session, ctx: UserContext, school: School, *, subject: str, filena
             drafts = td.read_structured(filename, data)
         else:
             from src.imports import ai
+            from src.imports.usage import Usage
             from src.models.subject import SubjectArea as SubjectRow
             row = s.get(SubjectRow, subject)
             name = row.name_en if row else subject
+            from src.api import credits_service
+            hold = credits_service.charge(s, ctx.user_id, "doc_read", label=filename)     # K6 : 3 crédits, pris avant l'appel
             try:
-                text = ai.get_client(s).structured(system=td.AI_SYSTEM, content=td.ai_content(filename, data, name, sk),
+                usage = Usage(action="doc_read", user_id=ctx.user_id, school_id=school.id,
+                              organization_id=school.organization_id)
+                text = ai.get_client(s, usage).structured(system=td.AI_SYSTEM, content=td.ai_content(filename, data, name, sk),
                                                    schema=td.ai_schema())
+                drafts = td.parse_ai(text)
             except ai.ImportAIError as e:
+                credits_service.release(s, hold)             # rien d'exploitable : rien n'est débité
                 raise td.DocImportError(str(e))
-            drafts = td.parse_ai(text)
+            except BaseException:
+                credits_service.release(s, hold)
+                raise
     except td.DocImportError as e:
         raise DocImportServiceError(str(e), 422)
     td.map_competencies(drafts, sk)

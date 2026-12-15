@@ -109,3 +109,12 @@ def ai_delete_ep(ctx: UserContext = Depends(get_context), s: Session = Depends(g
         s.delete(row)
         s.commit()
     return _state(s)
+
+
+@router.get("/super/ai/usage")
+def ai_usage_ep(days: int = 30, ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+    """K0 · Mesure des appels à l'IA : volumes, tokens et coût estimé par action, par modèle, par
+    école et par personne. Usage seulement, jamais un résultat (invariant 4) ; super admin seul."""
+    _super(ctx)
+    from src.imports import usage
+    return usage.summary(s, days=days)

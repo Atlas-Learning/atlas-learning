@@ -76,18 +76,28 @@ def post(s: Session, ctx: UserContext, th: AssistantThread, *, text: str, via: s
     imp = _current_import(s, th)
     drafts = list(imp.draft or []) if imp else []
     from src.imports import ai
+    from src.imports.usage import Usage
     from src.models.subject import SubjectArea
     row = s.get(SubjectArea, th.subject)
     cls = s.get(Classroom, th.classroom_id) if th.classroom_id else None
+    from src.api import credits_service
+    hold = credits_service.charge(s, ctx.user_id, "assistant_request", attachment=attachment is not None,
+                                  label=text[:120] or (attachment[0] if attachment else None))
     try:
         blocks = asst.content(request=text, history=th.messages or [], drafts=drafts,
                               subject_name=row.name_en if row else th.subject, skills=skills, attachment=attachment,
                               handwriting_png=handwriting_png,
                               class_label=f"{cls.name}, grade {cls.grade}" if cls and cls.grade is not None else "")
-        raw = ai.get_client(s).structured(system=asst.system_prompt(), content=blocks, schema=asst.schema())
+        usage = Usage(action="assistant_request", user_id=ctx.user_id, school_id=th.school_id,
+                      organization_id=th.organization_id)
+        raw = ai.get_client(s, usage).structured(system=asst.system_prompt(), content=blocks, schema=asst.schema())
         reply, new = asst.parse(raw)
     except (td.DocImportError, ai.ImportAIError) as e:
+        credits_service.release(s, hold)                    # rien d'exploitable : rien n'est débité
         raise AssistantError(str(e), 422)
+    except BaseException:
+        credits_service.release(s, hold)
+        raise
     td.map_competencies(new, skills)
     td.mark_duplicates(new, dis._existing(s, th.organization_id))
     td.run_checks(new, th.subject)

@@ -38,7 +38,8 @@ def _org(s: Session, organization_id: uuid.UUID) -> Organization:
 @router.get("/ops/tenants")
 def ops_tenants_ep(ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
     _super(ctx)
-    return {"tenants": tenants.tenant_rows(s), "stages": list(tenants.STAGES),
+    return {"tenants": tenants.tenant_rows(s), "individuals": tenants.individuals_summary(s),
+            "stages": list(tenants.STAGES),
             "criterion_statuses": list(tenants.CRITERION_STATUSES)}
 
 

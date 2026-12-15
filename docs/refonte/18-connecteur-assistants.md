@@ -1,0 +1,100 @@
+# 18 — Connecteur d'assistants (phase J) : créer dans le chat, exécuter dans Atlas
+
+Note de décision du 2026-12-14 (« Créer dans le chat, exécuter dans Atlas ») et décisions du fondateur du même jour. Tickets : `04-plan.md`, phase J. Rien n'est codé à cette date.
+
+## Principe
+
+L'enseignant rédige ses exercices avec l'assistant qu'il utilise déjà (Claude, ChatGPT, Gemini, Copilot ou un autre). L'assistant appelle les outils d'Atlas par le protocole MCP. Atlas contrôle les droits, vérifie, enregistre et distribue. **Atlas ne paie aucun appel à un modèle sur ce parcours** : ni clé, ni repli sur l'assistant natif (I6) si le quota de l'enseignant est épuisé.
+
+L'assistant externe n'accède jamais à la base : il ne voit que ce que les outils renvoient.
+
+## Décisions (2026-12-14)
+
+1. **La distribution se confirme par un clic dans Atlas**, jamais dans le chat seul. L'outil de distribution crée une demande en attente et renvoie un lien ; l'enseignant y relit le corrigé et l'arabe, puis confirme. C'est la preuve de la relecture humaine.
+2. **Bilan : aucun groupe de moins de 5 élèves.** En dessous, le chiffre n'est pas renvoyé. Aucun nom, aucune copie, aucun identifiant d'élève.
+3. **Deux interrupteurs** : l'admin IT de l'école autorise le connecteur (désactivé par défaut), puis chaque enseignant l'active pour lui-même s'il le veut. L'un sans l'autre ne suffit pas.
+4. **Tous les fournisseurs dès le départ** : un seul serveur MCP, sans code propre à un fournisseur. Voir « Fournisseurs » pour ce que cela couvre vraiment.
+5. **Les enseignants individuels y ont droit** (phase K, `19-enseignant-individuel-ai-pass.md`) : c'est le parcours qui ne consomme aucun crédit IA. Sans admin IT, l'enseignant active seul. La phase K passe avant la phase J ; le mode sans connecteur (J5) est livré avec K6 comme sortie « utiliser son propre assistant ».
+6. **Les résultats restent hors mesure** : les exercices passent par les exercices d'école et les séquences (I3, I4), donc par `sequence_answer`, jamais par la maîtrise.
+
+## Ce que l'on réutilise
+
+| Besoin | Existant |
+|---|---|
+| Compétences d'une matière, sans élève | `doc_import_service.skills()` |
+| Brouillon, format unique, doublons, rattachement, contrôles, erreurs par exercice | `teacher_docs.normalize / mark_duplicates / map_competencies / run_checks / publishable`, `doc_import_service.create_from_rows` — le dépôt structuré ne passe déjà par aucune IA |
+| Publication en exercices d'école | `doc_import_service.publish` |
+| Assignation à une classe, échéance | `sequence_service.create` |
+| Droits | `can_run_checkin`, `school_items_service.can_author` |
+| Journal | `log_action` |
+
+## Ce qui est à construire
+
+- **Autorisation OAuth** pour un client externe : aujourd'hui Atlas n'a que des jetons de session d'une heure issus du SSO (`src/rbac/auth.py`). Il faut un consentement, des jetons limités aux outils du connecteur, une révocation par l'enseignant et par l'admin IT, l'enregistrement dynamique des clients et les métadonnées de découverte. `[À CLARIFIER]` Q33 : serveur d'autorisation dans l'API, ou Keycloak (`deploy/prod/docker-compose.keycloak.yml`).
+- **Point d'entrée MCP** : transport HTTP « streamable », sans état (l'ancien transport SSE est refusé par Gemini Enterprise). `[À CLARIFIER]` Q34 : SDK officiel (Python ≥ 3.10, la CI est en 3.9) ou point d'entrée écrit à la main dans FastAPI.
+- **Demande de distribution** : table nouvelle (brouillon, classe, échéance, clé d'idempotence, auteur, version du contenu, date), écran de confirmation, reçu.
+- **Bilan agrégé** : nouvelle fonction ; `sequence_service.detail` renvoie des prénoms et ne doit jamais être exposé au connecteur.
+- **Réglages** : `school.assistant_connector_enabled` (admin IT), activation par enseignant, écran « Assistants connectés » avec la liste des connexions et « Déconnecter ».
+- **Mode sans connecteur** (voir plus bas).
+
+## Outils exposés
+
+| Outil | Renvoie | Ne renvoie jamais |
+|---|---|---|
+| `list_classes` | classes de l'enseignant : nom, matière, niveau | élèves, effectifs nominaux |
+| `list_skills` | compétences de la matière de la classe, formats acceptés | — |
+| `submit_draft` | brouillon créé, erreurs exploitables par exercice (champ manquant, option absente, réponse recalculée différente, doublon, non rattaché) | correction générée |
+| `get_draft` / `update_draft` | état du brouillon après correction | — |
+| `request_assignment` | lien de confirmation dans Atlas ; rejouée avec la même clé, renvoie la même demande | — |
+| `get_assignment` | reçu : confirmée ou en attente, auteur, version, date | — |
+| `get_results_summary` | par exercice et pour la classe : effectif, part de réussite, période ; signal « exercice suspect » (I5) | nom, identifiant, réponse d'un élève, groupe de moins de 5 |
+
+Atlas signale les erreurs ; il ne les corrige pas (pas d'appel à un modèle).
+
+## Fournisseurs
+
+Un seul serveur sert tous les clients MCP. Ce qui varie, c'est ce que chaque fournisseur laisse faire à ses utilisateurs — état relevé le 2026-12-14, à revérifier avant chaque annonce commerciale :
+
+| Assistant | Qui ajoute le connecteur | Offre gratuite |
+|---|---|---|
+| Claude | l'utilisateur lui-même | oui, un connecteur personnalisé |
+| Gemini (application) | l'utilisateur, sur le web, en anglais pour l'instant ; selon le compte et le pays | oui d'après l'aide de Google `[À CLARIFIER]` comptes scolaires |
+| Gemini Enterprise / Business | un administrateur | — |
+| ChatGPT | l'utilisateur ou l'administrateur selon l'offre ; les actions d'écriture sont documentées pour Business, Enterprise et Edu | `[À CLARIFIER]` non confirmé pour l'offre gratuite |
+| Microsoft 365 Copilot | un administrateur du tenant, par un agent déclaratif ou Copilot Studio | non : licence Copilot, sources contradictoires sur le détail |
+
+Conséquences :
+
+- **Copilot demande un livrable de plus** : un agent empaqueté que l'admin du tenant installe. Ce n'est pas du code de serveur, mais c'est un paquet à produire, à tester et à maintenir.
+- **Les offres gratuites ne sont pas toutes couvertes par MCP.** Pour tenir la décision 5, il faut le mode sans connecteur.
+- **Ne rien promettre par fournisseur sur le site** tant que le parcours complet n'a pas été joué sur son offre réelle (critères de la note).
+
+## Mode sans connecteur
+
+Pour tout assistant qui ne sait pas appeler un outil, ou dont l'offre l'interdit :
+
+1. Atlas donne une consigne à copier (compétences de la classe, format attendu).
+2. L'enseignant la colle dans son assistant, puis colle la réponse dans Atlas.
+3. Même brouillon, mêmes contrôles, même confirmation.
+4. Pour le bilan : un bouton « Copier le bilan pour mon assistant » donne le même texte agrégé que `get_results_summary`.
+
+C'est le dépôt structuré existant avec un presse-papiers ; il couvre tous les fournisseurs, gratuits compris, sans rien installer.
+
+## Invariants touchés
+
+- **Invariant 2** : à reformuler quand J4 sera livré. Atlas n'appelle toujours aucun modèle, mais des agrégats tirés de réponses d'élèves partent vers l'assistant de l'enseignant. `[À CLARIFIER]` Q36, relecture juridique (PDPL, hébergement hors des Émirats du fournisseur).
+- **Décision 8 de la phase I** (« aucun entraînement sur ce que l'école dépose ») : Atlas ne peut pas la garantir pour l'assistant de l'école ; cela relève du contrat de l'école avec son fournisseur. À écrire sur la page conformité.
+- **Invariant 5** : le bilan suit la même règle que la projection, sans nom ni identifiant.
+- **Invariant 7** : chaque outil a son test d'accès croisé entre écoles.
+- **Invariant 10** : « 0 € d'inférence pour Atlas » est un argument de coût ; aucune promesse de gain.
+
+## Critères de lancement (note, page 2)
+
+| Contrôle | Test |
+|---|---|
+| Aucun appel génératif | Parcours complet sans clé, `src/imports/ai.py` et `src/llm/client.py` bloqués et surveillés : zéro tentative, tâches différées comprises |
+| Validation humaine | Un exercice incomplet renvoie une erreur exploitable ; rien n'est distribué sans le clic dans Atlas |
+| Droits et confidentialité | Classe non autorisée refusée ; bilan sans nom, sans copie, sans groupe de moins de 5 |
+| Distribution fiable | Même demande rejouée deux fois : une seule assignation, reçu avec auteur, version et date |
+
+Hors périmètre : tutorat IA natif, génération autonome de rapports.

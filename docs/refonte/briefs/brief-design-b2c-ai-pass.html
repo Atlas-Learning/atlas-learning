@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Brief design — Enseignants individuels et AI Pass</title>
+<style>
+/*FONTS*/
+@page { size: A4; margin: 22mm 17mm 20mm 17mm; }
+* { box-sizing: border-box; }
+html { font-family: "IBM Plex Sans", "Liberation Sans", Arial, sans-serif; font-size: 9.6pt; line-height: 1.45; color: #1b1a17; }
+body { margin: 0; }
+h1, h2, h3 { font-family: "Rubik", "Liberation Sans", Arial, sans-serif; font-weight: 700; color: #1f3f77; margin: 0; }
+h1 { font-size: 23pt; line-height: 1.15; margin: 2mm 0 4mm; }
+h2 { font-size: 15pt; margin: 0 0 3mm; break-after: avoid; }
+h3 { font-size: 10.5pt; margin: 5mm 0 1.5mm; break-after: avoid; }
+p { margin: 0 0 2.4mm; }
+.eyebrow { font-weight: 700; font-size: 8pt; letter-spacing: .06em; text-transform: uppercase; color: #17665d; margin: 0 0 1.5mm; break-after: avoid; }
+.eyebrow span { color: #1f3f77; margin-inline-end: 2mm; }
+section { margin-top: 8mm; }
+section.page { margin-top: 8mm; }
+h2 + table, h2 + p, h2 + .two { break-before: avoid; }
+.lead { font-size: 10.5pt; }
+.lead b, .key { color: #17665d; font-weight: 700; }
+table { width: 100%; border-collapse: collapse; margin: 2mm 0 3mm; font-size: 8.9pt; }
+thead { display: table-header-group; }
+th { background: #1f3f77; color: #fff; text-align: start; font-weight: 600; padding: 2mm 2.5mm; }
+td { padding: 2mm 2.5mm; vertical-align: top; border-bottom: 1px solid #e0dcd3; }
+tr { break-inside: avoid; }
+tbody tr:nth-child(odd) td { background: #eef2f9; }
+tbody tr:nth-child(even) td { background: #e9f6f4; }
+td.id { font-weight: 700; color: #1f3f77; white-space: nowrap; width: 11mm; }
+td.name { font-weight: 600; width: 34mm; }
+ul { margin: 0 0 2.4mm; padding-inline-start: 4.5mm; }
+li { margin-bottom: 1mm; }
+td ul { margin: 0; padding-inline-start: 3.5mm; }
+td li { margin-bottom: .5mm; }
+.box { border: 1px solid #e0dcd3; border-radius: 4mm; padding: 3.5mm 4mm; background: #fff; break-inside: avoid; margin: 2mm 0 3mm; }
+.box.todo { background: #f5f3ee; }
+.flow { display: flex; gap: 1.5mm; align-items: stretch; margin: 2mm 0 3mm; break-inside: avoid; }
+.step { flex: 1; background: #eef2f9; border-radius: 3mm; padding: 2.5mm; font-size: 8.3pt; }
+.step b { display: block; color: #1f3f77; font-family: "Rubik", sans-serif; font-size: 9pt; margin-bottom: .8mm; }
+.step small { color: #5c5852; font-size: 7.6pt; }
+.arrow { align-self: center; color: #5c5852; font-size: 10pt; }
+.two { display: flex; gap: 6mm; align-items: flex-start; break-inside: avoid; }
+.two > div { flex: 1; }
+.card { width: 62mm; flex: none !important; border: 1px dashed #5c5852; border-radius: 4mm; padding: 3.5mm; background: #fff; }
+.card .top { display: flex; justify-content: space-between; align-items: baseline; font-size: 7.5pt; color: #5c5852; }
+.card .who { font-family: "Rubik", sans-serif; font-weight: 700; font-size: 14pt; color: #1b1a17; margin: 1mm 0 2mm; }
+.card .row { display: flex; gap: 3mm; align-items: center; }
+.qr { width: 23mm; height: 23mm; flex: none; background:
+  conic-gradient(#1b1a17 25%, #fff 0 50%, #1b1a17 0 75%, #fff 0) 0 0 / 4.6mm 4.6mm; border: 1.4mm solid #fff; outline: 1px solid #e0dcd3; }
+.card .lbl { font-size: 7pt; color: #5c5852; text-transform: uppercase; letter-spacing: .05em; }
+.card .val { font-family: "Rubik", sans-serif; font-weight: 700; font-size: 12.5pt; letter-spacing: .06em; margin-bottom: 1.5mm; }
+.cap { font-size: 7.6pt; color: #5c5852; margin-top: 1.5mm; }
+.tag { display: inline-block; font-size: 7.4pt; font-weight: 600; border-radius: 99px; padding: .3mm 2mm; background: #e6e1d7; color: #34322e; white-space: nowrap; }
+.tag.new { background: #cfece7; color: #17665d; }
+.tag.chg { background: #d9e1f0; color: #1f3f77; }
+</style>
+</head>
+<body>
+
+<p class="eyebrow"><span>Brief design</span> Pour l'équipe design produit · 14 décembre 2026</p>
+<h1>Enseignants individuels et AI Pass</h1>
+<p class="lead"><b>Ce qu'on vous demande.</b> Dessiner le parcours complet d'un enseignant qui crée seul un compte gratuit sur Atlas, y installe sa classe, fait travailler ses élèves, puis achète des crédits d'IA quand il en manque.</p>
+
+<p>Jusqu'ici, Atlas se vend aux écoles : c'est l'école qui crée les comptes, et tout le monde se connecte avec le compte de l'école. Nous ouvrons une seconde porte. Depuis la nouvelle page d'accueil du site, un enseignant pourra s'inscrire seul, sans son école. L'objectif est l'adoption par le terrain : quand plusieurs enseignants d'un même établissement utilisent Atlas, l'école devient cliente.</p>
+
+<div class="box">
+<h3 style="margin-top:0">Ce que contient l'offre gratuite</h3>
+<ul>
+<li><span class="key">Un groupe d'élèves</span>, jusqu'à 100 élèves.</li>
+<li><span class="key">Toutes les matières</span> pour ce groupe, de la maternelle à la 12e.</li>
+<li><span class="key">La boucle complète</span> de l'enseignant : check-in, plan de la semaine, groupes et leçons, preuves, devoirs, exercices.</li>
+<li><span class="key">L'assistant IA</span>, avec un nombre limité de crédits.</li>
+<li><span class="key">Les AI Pass</span> : des crédits supplémentaires, achetés en ligne.</li>
+</ul>
+<p style="margin:0">L'offre gratuite ne contient pas les vues d'école (direction, département, groupe scolaire, admin IT).</p>
+</div>
+
+<section>
+<p class="eyebrow"><span>01</span> Le parcours en un coup d'œil</p>
+<div class="flow">
+<div class="step"><b>A · S'inscrire</b>Google, Microsoft ou lien reçu par e-mail<br><small>depuis le site</small></div><div class="arrow">›</div>
+<div class="step"><b>B · Installer sa classe</b>Pays, niveau, matières, liste d'élèves, cartes<br><small>5 minutes</small></div><div class="arrow">›</div>
+<div class="step"><b>C · Les élèves entrent</b>QR code ou identifiant et code<br><small>sans e-mail</small></div><div class="arrow">›</div>
+<div class="step"><b>D · Crédits et AI Pass</b>Solde, crédits épuisés, achat, reçu<br><small>dans l'assistant</small></div><div class="arrow">›</div>
+<div class="step"><b>E · Compte et école</b>Réglages, limites, rattachement à l'école<br><small>plus tard</small></div>
+</div>
+</section>
+
+<section>
+<p class="eyebrow"><span>02</span> Décisions déjà prises</p>
+<table>
+<thead><tr><th style="width:38mm">Sujet</th><th>Décision</th></tr></thead>
+<tbody>
+<tr><td class="name">Connexion de l'enseignant</td><td>Trois moyens au lancement : Google, Microsoft, lien reçu par e-mail. Le même e-mail contient un code à 6 chiffres, pour le cas où le lien s'ouvre sur un autre appareil. Apple viendra ensuite : gardez-lui une place.</td></tr>
+<tr><td class="name">Enseignant d'une école cliente</td><td>Il ne peut pas créer de compte individuel. L'écran le renvoie vers la connexion de son école.</td></tr>
+<tr><td class="name">Comptes des élèves</td><td>Créés par l'enseignant à partir de sa liste. Aucun e-mail d'élève. Chaque élève reçoit une carte : un QR code, et en secours un identifiant et un code à 6 chiffres.</td></tr>
+<tr><td class="name">Ce qu'Atlas garde d'un élève</td><td>Son prénom, plus une initiale quand deux élèves portent le même prénom. Le nom de famille n'est pas conservé.</td></tr>
+<tr><td class="name">Rattachement</td><td>Un élève connecté est déjà dans la classe de son enseignant. Il voit le check-in ouvert sans saisir de code de séance.</td></tr>
+<tr><td class="name">Plafond</td><td>100 élèves, un seul groupe.</td></tr>
+<tr><td class="name">Crédits épuisés</td><td>Le travail en cours n'est jamais perdu. L'enseignant a toujours une sortie gratuite visible à côté de l'achat.</td></tr>
+<tr><td class="name">Paiement</td><td>Sur la page d'un prestataire de paiement. Atlas ne dessine pas le formulaire de carte.</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="page">
+<p class="eyebrow"><span>03</span> Écrans · A · Inscription et connexion</p>
+<h2>L'enseignant arrive du site, souvent sur son téléphone</h2>
+<table>
+<thead><tr><th>N°</th><th>Écran</th><th>Ce qu'il contient</th><th style="width:47mm">États à dessiner</th></tr></thead>
+<tbody>
+<tr><td class="id">A1</td><td class="name">Créer mon compte <span class="tag new">nouveau</span></td><td><ul><li>« Continuer avec Google », « Continuer avec Microsoft », « Recevoir un lien par e-mail ».</li><li>Acceptation des conditions, et attestation que l'enseignant est autorisé à inscrire ses élèves (texte juridique à venir).</li><li>Lien « Mon école utilise déjà Atlas ».</li></ul></td><td><ul><li>E-mail invalide</li><li>E-mail d'une école cliente</li><li>Compte déjà existant</li><li>Refus chez Google ou Microsoft</li></ul></td></tr>
+<tr><td class="id">A2</td><td class="name">Vérifiez votre boîte <span class="tag new">nouveau</span></td><td><ul><li>Adresse à laquelle le lien est parti.</li><li>Six cases pour le code.</li><li>« Renvoyer » après un délai, « Changer d'adresse ».</li></ul></td><td><ul><li>Code faux</li><li>Code expiré</li><li>Trop d'essais</li></ul></td></tr>
+<tr><td class="id">A3</td><td class="name">Ouvrir Atlas <span class="tag new">nouveau</span></td><td>Page ouverte par le lien de l'e-mail. Un seul bouton, « Ouvrir Atlas » : la connexion demande ce clic, le lien seul ne suffit pas.</td><td><ul><li>Lien expiré</li><li>Lien déjà utilisé</li></ul></td></tr>
+<tr><td class="id">A4</td><td class="name">Se connecter <span class="tag chg">à revoir</span></td><td>L'écran de connexion actuel (écran 1) accueille désormais deux publics sur une seule page : les comptes d'école et les comptes individuels.</td><td><ul><li>Compte inconnu : proposer l'inscription</li><li>Session expirée</li></ul></td></tr>
+</tbody>
+</table>
+
+<p class="eyebrow" style="margin-top:7mm"><span>04</span> Écrans · B · Installer sa classe</p>
+<h2>De l'inscription au premier check-in en cinq minutes</h2>
+<table>
+<thead><tr><th>N°</th><th>Écran</th><th>Ce qu'il contient</th><th style="width:47mm">États à dessiner</th></tr></thead>
+<tbody>
+<tr><td class="id">B1</td><td class="name">Bienvenue <span class="tag new">nouveau</span></td><td><ul><li>Pays : il règle les repères de programme affichés.</li><li>Niveau enseigné.</li><li>Matières : une ou plusieurs parmi quatorze.</li><li>Langue de l'interface.</li></ul></td><td><ul><li>Matière sans question disponible (éducation islamique aujourd'hui)</li></ul></td></tr>
+<tr><td class="id">B2</td><td class="name">Mes élèves <span class="tag new">nouveau</span></td><td><ul><li>Nom du groupe.</li><li>Deux entrées : coller une liste (un élève par ligne ou séparés par des virgules), ou déposer un fichier CSV.</li><li>Aperçu avant création : élèves reconnus, doublons, homonymes, compteur sur 100.</li><li>Une phrase claire sur ce qu'Atlas garde : le prénom, pas le nom de famille.</li></ul></td><td><ul><li>Liste vide</li><li>Plus de 100 élèves</li><li>Fichier illisible</li><li>Doublons</li><li>Deux élèves du même prénom</li></ul></td></tr>
+<tr><td class="id">B3</td><td class="name">Cartes de connexion <span class="tag new">nouveau</span></td><td><ul><li>Une carte par élève, en grille.</li><li>« Imprimer » et « Télécharger en PDF ».</li><li>Langue des cartes : anglais ou arabe.</li></ul></td><td><ul><li>Feuille A4 d'impression</li><li>Une seule carte</li></ul></td></tr>
+<tr><td class="id">B4</td><td class="name">Gérer mes élèves <span class="tag chg">à revoir</span></td><td>Dans « Ma classe », onglet des élèves : ajouter, retirer, réafficher une carte, « Nouvelle carte » (l'ancienne ne fonctionne plus), tout réimprimer.</td><td><ul><li>Confirmation avant « Nouvelle carte » et avant de retirer un élève</li><li>Plafond atteint</li></ul></td></tr>
+<tr><td class="id">B5</td><td class="name">Première semaine <span class="tag chg">à revoir</span></td><td>« Cette semaine » sans aucune donnée : trois étapes de démarrage (élèves ajoutés, cartes distribuées, premier check-in lancé).</td><td><ul><li>Chaque étape faite ou à faire</li></ul></td></tr>
+<tr><td class="id">B6</td><td class="name">Changer de matière <span class="tag chg">à revoir</span></td><td>Le même groupe d'élèves suit plusieurs matières. Sélecteur de matière au-dessus de « Cette semaine », et « Ajouter une matière ». La maquette v3 le montrait déjà : il devient réel.</td><td><ul><li>Une seule matière</li><li>Plus de cinq matières</li></ul></td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="page">
+<p class="eyebrow"><span>05</span> Écrans · C · L'élève</p>
+<h2>Entrer sans e-mail, sur un appareil souvent partagé</h2>
+<div class="two">
+<div>
+<p>La carte est l'objet central de ce parcours. Elle doit se lire à sept ans, se découper aux ciseaux et survivre au fond d'un cartable.</p>
+<ul>
+<li>Le <span class="key">QR code</span> est le chemin normal, surtout de la maternelle au Grade 2.</li>
+<li>L'<span class="key">identifiant</span> et le <span class="key">code</span> servent de secours. Ils s'écrivent toujours de gauche à droite, en chiffres occidentaux, y compris sur une carte en arabe.</li>
+<li>Pas de caractères qui se confondent : ni 0 et O, ni 1 et l.</li>
+<li>Aucune couleur de maîtrise sur la carte.</li>
+</ul>
+</div>
+<div class="card">
+<div class="top"><span>Atlas Learning</span><span>Grade 4 · 4B</span></div>
+<div class="who">Amira K.</div>
+<div class="row">
+<div class="qr"></div>
+<div><div class="lbl">Identifiant</div><div class="val">KXTP-23</div><div class="lbl">Code</div><div class="val">482 917</div></div>
+</div>
+<div class="cap">Schéma de principe, pas une maquette.</div>
+</div>
+</div>
+<table>
+<thead><tr><th>N°</th><th>Écran</th><th>Ce qu'il contient</th><th style="width:47mm">États à dessiner</th></tr></thead>
+<tbody>
+<tr><td class="id">C1</td><td class="name">Entrer <span class="tag new">nouveau</span></td><td><ul><li>Deux chemins de même poids : « Scanner ma carte » et « Taper mon identifiant ».</li><li>Saisie en cases, comme le code de check-in actuel.</li></ul></td><td><ul><li>Code faux</li><li>Trop d'essais : « Demande à ton enseignant »</li><li>Carte remplacée</li><li>Caméra refusée</li></ul></td></tr>
+<tr><td class="id">C2</td><td class="name">C'est bien toi ? <span class="tag new">nouveau</span></td><td>Après le scan : « Bonjour Amira », avec « C'est moi » et « Ce n'est pas moi ». Évite qu'un élève travaille sous le nom d'un autre.</td><td>—</td></tr>
+<tr><td class="id">C3</td><td class="name">Accueil de l'élève <span class="tag chg">à revoir</span></td><td>L'accueil actuel (écran 22). Différence : un check-in ouvert par l'enseignant s'affiche tout seul, sans code de séance à taper.</td><td><ul><li>Check-in ouvert</li><li>Rien à faire</li></ul></td></tr>
+<tr><td class="id">C4</td><td class="name">Fin de séance <span class="tag chg">à revoir</span></td><td>Sur un appareil partagé, « Se déconnecter » devient l'action principale de l'écran de fin.</td><td><ul><li>Déconnexion automatique après inactivité</li></ul></td></tr>
+</tbody>
+</table>
+<p>Les trois variantes d'âge de la charte s'appliquent à C1, C2 et C4 : maternelle au Grade 2, Grades 3 à 8, Grades 9 à 12.</p>
+
+<p class="eyebrow" style="margin-top:7mm"><span>06</span> Écrans · D · Crédits et AI Pass</p>
+<h2>Savoir où l'on en est, ne jamais être bloqué</h2>
+<p>L'assistant IA et la lecture de documents par l'IA consomment des crédits. Le reste d'Atlas n'en consomme pas. Les montants, l'unité de crédit et le rythme de recharge arrivent dans un brief dédié : dessinez les écrans avec des valeurs d'exemple.</p>
+<table>
+<thead><tr><th>N°</th><th>Écran</th><th>Ce qu'il contient</th><th style="width:47mm">États à dessiner</th></tr></thead>
+<tbody>
+<tr><td class="id">D1</td><td class="name">Mon solde <span class="tag new">nouveau</span></td><td>Un indicateur discret, toujours au même endroit dans l'espace enseignant, et rappelé dans l'assistant et dans le dépôt de documents. La maquette v3 de l'assistant montrait déjà un compteur.</td><td><ul><li>Solde confortable</li><li>Solde bas</li><li>Solde à zéro</li></ul></td></tr>
+<tr><td class="id">D2</td><td class="name">Avant de dépenser <span class="tag new">nouveau</span></td><td>Avant une action qui consomme, son coût en crédits, dit simplement.</td><td><ul><li>Solde insuffisant pour cette action</li></ul></td></tr>
+<tr><td class="id">D3</td><td class="name">Crédits épuisés <span class="tag new">nouveau</span></td><td>Le brouillon en cours est gardé, et l'écran le dit. Quatre sorties de même visibilité : acheter un AI Pass ; attendre la recharge, avec sa date ; utiliser son propre assistant, sans crédit ; écrire l'exercice à la main.</td><td><ul><li>En pleine conversation avec l'assistant</li><li>Au dépôt d'un document</li></ul></td></tr>
+<tr><td class="id">D4</td><td class="name">Choisir un AI Pass <span class="tag new">nouveau</span></td><td>Les pass proposés : crédits, prix, durée de validité, taxes comprises. Rappel de ce qu'un crédit permet de faire.</td><td><ul><li>Un seul pass</li><li>Plusieurs pass</li></ul></td></tr>
+<tr><td class="id">D5</td><td class="name">Retour du paiement <span class="tag new">nouveau</span></td><td>Après la page du prestataire : crédits ajoutés, nouveau solde, reçu, retour là où l'enseignant s'était arrêté.</td><td><ul><li>Paiement réussi</li><li>Paiement refusé</li><li>Paiement en attente</li><li>Abandon</li></ul></td></tr>
+<tr><td class="id">D6</td><td class="name">Historique <span class="tag new">nouveau</span></td><td>Crédits reçus, utilisés et achetés, par date. Reçus téléchargeables.</td><td><ul><li>Aucun mouvement</li></ul></td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="page">
+<p class="eyebrow"><span>07</span> Écrans · E · Compte et passage à l'école</p>
+<h2>L'enseignant gère son compte, puis son école le rejoint</h2>
+<table>
+<thead><tr><th>N°</th><th>Écran</th><th>Ce qu'il contient</th><th style="width:47mm">États à dessiner</th></tr></thead>
+<tbody>
+<tr><td class="id">E1</td><td class="name">Mon compte <span class="tag new">nouveau</span></td><td><ul><li>E-mail, moyens de connexion reliés, langue.</li><li>Offre en cours, solde de crédits, lien vers l'historique.</li><li>« Exporter mes données ».</li><li>« Supprimer mon compte », en gris foncé : action irréversible.</li><li>Une entrée « Assistants connectés », pour la phase suivante : gardez l'emplacement, sans dessiner l'écran.</li></ul></td><td><ul><li>Confirmation de suppression, avec ce qui est effacé</li></ul></td></tr>
+<tr><td class="id">E2</td><td class="name">Limite de l'offre <span class="tag new">nouveau</span></td><td>Quand l'enseignant veut un 101e élève ou un second groupe : ce que l'offre gratuite permet, et « Parler d'Atlas pour mon école ».</td><td>—</td></tr>
+<tr><td class="id">E3</td><td class="name">Atlas pour mon école <span class="tag new">nouveau</span></td><td>Ce que l'école gagne (vues de direction, annuaire, connexion par l'école), un formulaire de contact court, et « Inviter un collègue ».</td><td><ul><li>Demande envoyée</li></ul></td></tr>
+<tr><td class="id">E4</td><td class="name">Votre école a rejoint Atlas <span class="tag new">nouveau</span></td><td>Proposé le jour où l'école devient cliente : rattacher sa classe à l'école. L'écran dit ce qui change (connexion par l'école, élèves venus de l'annuaire) et ce qui reste (son historique, ses exercices).</td><td><ul><li>Accepté</li><li>Plus tard</li></ul></td></tr>
+</tbody>
+</table>
+
+<h3>E-mails à habiller</h3>
+<p>Sur le gabarit des sept e-mails existants : lien de connexion avec son code, bienvenue, reçu d'un AI Pass, « votre école a rejoint Atlas ».</p>
+</section>
+
+<section>
+<p class="eyebrow"><span>08</span> Règles de design</p>
+<div class="two">
+<div>
+<ul>
+<li><b>Le design system v3 fait foi</b> : charte, composants et table des états existants. Aucun nouveau composant sans raison.</li>
+<li><b>Chaque écran en anglais et en arabe</b>, l'arabe de droite à gauche.</li>
+<li><b>Le téléphone d'abord</b> pour A et B : l'enseignant arrive du site.</li>
+<li><b>Tablette et téléphone</b> pour C, dans les trois variantes d'âge.</li>
+<li><b>Impression A4</b> pour les cartes, lisible en noir et blanc.</li>
+</ul>
+</div>
+<div>
+<ul>
+<li><b>Pas de rouge</b> pour un solde bas ou épuisé : le rouge reste aux erreurs du système. Le teal et l'ambre restent à la maîtrise.</li>
+<li><b>Ne pas écrire « anonyme »</b> : les élèves ont un prénom. Dire « sans e-mail ».</li>
+<li><b>Aucun chiffre d'efficacité</b> dans les textes.</li>
+<li><b>Aucune pression à l'achat</b> : pas de compte à rebours, pas de sortie gratuite cachée.</li>
+<li><b>Dalil</b> une fois par écran adulte, jamais en séance au lycée.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section>
+<p class="eyebrow"><span>09</span> Ce qui n'est pas encore tranché</p>
+<div class="box todo">
+<ul style="margin:0">
+<li><b>Unité, montants et prix des crédits et des AI Pass</b> : brief dédié à venir. Touche D1 à D6.</li>
+<li><b>Prestataire de paiement</b> : en cours de choix. Ne touche que l'habillage de la page de paiement.</li>
+<li><b>Texte de l'attestation</b> de l'enseignant et conditions d'utilisation : en attente du juridique. Touche A1.</li>
+<li><b>Durée de vie des comptes d'élèves</b> : fin d'année scolaire ou archivage de la classe. Touche B4.</li>
+<li><b>Nom de l'offre gratuite.</b></li>
+<li><b>Accès des parents</b> pour un enseignant individuel : hors périmètre de cette première version.</li>
+</ul>
+</div>
+</section>
+
+<section>
+<p class="eyebrow"><span>10</span> Livrables attendus</p>
+<ul>
+<li>Les 24 écrans A1 à E4, avec leurs états, en anglais et en arabe.</li>
+<li>La carte de connexion et sa feuille A4.</li>
+<li>Les quatre e-mails.</li>
+<li>Pour chaque écran « à revoir », ce qui change par rapport à la maquette v3.</li>
+<li>La liste de ce que vous avez dû supposer, pour que nous le tranchions.</li>
+</ul>
+</section>
+
+</body>
+</html>

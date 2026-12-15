@@ -31,8 +31,8 @@ export default function ParentConfirmPage() {
     if (!linkToken || busy) return;
     setBusy(true);
     try {
-      const { token } = await api.parentLoginConfirm(linkToken);
-      setToken(token);
+      const { token, sid } = await api.parentLoginConfirm(linkToken);
+      setToken(token, sid);
       router.replace("/"); // la racine route le parent → /parent/{enfant}
     } catch (e) {
       // `detail` = code machine renvoyé par l'API (used | invalid) → même UI que le GET.

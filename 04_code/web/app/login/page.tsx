@@ -27,7 +27,11 @@ export default function LoginPage() {
   const { t, lang, setLang } = useLang();
   const [providers, setProviders] = useState<string[] | null>(null);
   const [devLogin, setDevLogin] = useState(false);
+  const [signupOpen, setSignupOpen] = useState(false);      // K2 : inscription libre ouverte ou non
+  const [deleted, setDeleted] = useState(false);
   const [error, setError] = useState<"sso" | "link" | null>(null);
+  // K1 : trois refus ont leur phrase (e-mail non garanti, compte déjà lié, compte inconnu).
+  const [ssoReason, setSsoReason] = useState<string | null>(null);
 
   useEffect(() => {
     api
@@ -37,9 +41,11 @@ export default function LoginPage() {
         setDevLogin(!!r.dev_login);
       })
       .catch(() => setProviders([]));
+    api.signupConfig().then((c) => setSignupOpen(c.open)).catch(() => setSignupOpen(false));
     const qs = new URLSearchParams(window.location.search);
-    if (qs.get("sso_error")) setError("sso");
+    if (qs.get("sso_error")) { setError("sso"); setSsoReason(qs.get("sso_error")); }
     if (qs.get("admin_error")) setError("link");
+    if (qs.get("deleted")) setDeleted(true);                   // K8 : retour après la suppression du compte
   }, []);
 
   return (
@@ -67,13 +73,16 @@ export default function LoginPage() {
           </div>
 
           <h1 className="font-display text-[32px] font-bold leading-[38px]">{t("login.title")}</h1>
-          {providers !== null && providers.length > 0 && <p className="text-ink-muted">{t("acc.login.sub")}</p>}
+          {providers !== null && providers.length > 0 && <p className="text-ink-muted">{t(signupOpen ? "ind.login.sub" : "acc.login.sub")}</p>}
 
+          {deleted && <p role="status" className="rounded-2xl border border-line bg-surface px-4 py-3 text-ink">{t("acct.deleted")}</p>}
           {error && (
             <AuthNotice
               action={error === "link" ? <a href="/staff/login" className={QUIET_LINK}>{t("acc.login.newlink")}</a> : undefined}
             >
-              {t(error === "link" ? "login.link.error" : "login.sso.error")}
+              {t(error === "link" ? "login.link.error"
+                : ssoReason === "unverified" || ssoReason === "conflict" || ssoReason === "unknown" ? (`login.sso.${ssoReason}` as DictKey)
+                : "login.sso.error")}
             </AuthNotice>
           )}
 
@@ -96,12 +105,21 @@ export default function LoginPage() {
             </div>
           )}
 
+          {/* K3 : l'enseignant individuel se connecte aussi par un lien reçu par e-mail. */}
+          {signupOpen && (
+            <a href="/link" className={buttonClass("secondary", "w-full !min-h-[52px] !text-ink")}>{t("ind.login.link")}</a>
+          )}
+
           {devLogin && <DemoPersonas />}
 
           <div className="flex flex-col border-t border-line pt-3">
+            {signupOpen && <a href="/signup" className={QUIET_LINK}>{t("ind.login.create")}</a>}
+            {/* K4 : l'élève d'un enseignant individuel entre par sa carte. */}
+            {signupOpen && <a href="/enter" className={QUIET_LINK}>{t("enter.from.login")}</a>}
             <a href="/parent" className={QUIET_LINK}>{t("login.parent")}</a>
             <a href="/staff/login" className={QUIET_LINK}>{t("login.staff")}</a>
           </div>
+          {signupOpen && <p className="text-sm text-ink-muted">{t("ind.login.note")}</p>}
         </div>
       </main>
     </div>
@@ -139,8 +157,8 @@ function DemoPersonas() {
   async function signIn(email: string) {
     setBusy(email);
     try {
-      const { token } = await api.devLogin(email);
-      setToken(token);
+      const { token, sid } = await api.devLogin(email);
+      setToken(token, sid);
       window.location.href = "/";       // la racine route chaque rôle vers son écran principal
     } catch {
       setBusy(null);

@@ -204,3 +204,211 @@ Phase I terminée.
 ## Repères de programme pour les enseignants (2026-12-13)
 
 **Livré.** `src/items/curriculum_marks.py` : pour chaque compétence, la classe et le trimestre où le programme national du pays de l'école la travaille (« UAE curriculum · Grade 4 · Term 1 »), avec une pastille « This term » quand c'est la classe et le trimestre en cours. Sources versionnées : `data/subjects/<CODE>.curriculum.json` (banques) et, nouveau, `data/referentiel_fractions.curriculum.json` (les 32 compétences de fractions, `scripts/align_bank_gcc.py --referential`, mots-clés calés sur les vrais titres des manuels émiriens ; facteurs, PPCM et PGCD restent sans repère, le dataset n'ayant pas d'unité correspondante en G2–G5). Jamais de titre de leçon d'une source tierce ; repères indicatifs, l'infobulle le dit. Affichés dans « Ma classe » (priorités, carte des compétences), le plan de la semaine et la page groupe et leçon. Couche d'affichage seulement (invariant 1). `[À CLARIFIER]` : calendrier scolaire exact par pays et par école (le trimestre en cours suit pour l'instant septembre–décembre, janvier–mars, avril–juillet). `tests/test_curriculum_marks.py`, étape « MARK » du parcours navigateur.
+
+## Phase J — Connecteur d'assistants (décisions du 2026-12-14)
+
+Cadre complet : `18-connecteur-assistants.md`. L'enseignant crée ses exercices dans son propre assistant (Claude, ChatGPT, Gemini, Copilot…), qui appelle les outils d'Atlas par MCP ; Atlas ne paie aucun appel à un modèle. À faire, dans l'ordre.
+
+**J1 · Autorisation et réglages**
+- Objectif : un client externe agit au nom d'un enseignant, avec son consentement, et seulement sur les outils du connecteur.
+- Fichiers : `src/rbac/` (nouveau module OAuth), `src/models/`, migration (`school.assistant_connector_enabled`, connexions et activation par enseignant), `src/api/routers/it.py`, écrans `/it/…` et « Assistants connectés » côté enseignant, `web/lib/i18n-screens/`.
+- Fait quand : sans l'accord de l'admin IT ET de l'enseignant, aucun jeton n'est émis ; l'enseignant et l'admin IT révoquent une connexion, effet immédiat ; un jeton de connecteur est refusé par toutes les routes hors connecteur.
+- Tests : accès croisé entre écoles, révocation, compte désactivé, jeton de connecteur sur une route ordinaire (403). `[À CLARIFIER]` Q33, Q35.
+
+**J2 · Point d'entrée MCP, préparation et relecture**
+- Objectif : `list_classes`, `list_skills`, `submit_draft`, `get_draft`, `update_draft` au-dessus de `doc_import_service`.
+- Fichiers : nouveau `src/api/routers/mcp.py`, `src/api/connector_service.py`, `deploy/prod/Caddyfile`.
+- Fait quand : un exercice incomplet revient avec une erreur par champ ; le brouillon apparaît sur l'écran des dépôts de l'enseignant ; aucune liste d'élèves ne sort.
+- Tests : parcours sans clé d'IA avec `src/imports/ai.py` et `src/llm/client.py` piégés (zéro appel), accès croisé, clés renvoyées vérifiées une à une. `[À CLARIFIER]` Q34.
+
+**J3 · Distribution confirmée dans Atlas**
+- Objectif : `request_assignment` crée une demande en attente et renvoie un lien ; l'écran de confirmation montre le corrigé et l'arabe ; le clic publie les exercices et crée la séquence ; `get_assignment` renvoie le reçu.
+- Fichiers : migration (table de demandes : brouillon, classe, échéance, clé d'idempotence, auteur, version, date), `src/api/connector_service.py`, écran `/teacher/…/confirm`.
+- Fait quand : la même demande rejouée deux fois donne une seule assignation ; rien n'est distribué sans le clic ; une demande expirée ou d'une autre classe est refusée.
+- Tests : idempotence, accès croisé, migration aller-retour, EN et AR.
+
+**J4 · Bilan agrégé**
+- Objectif : `get_results_summary`, effectifs et période, aucun groupe de moins de 5.
+- Fichiers : `src/api/connector_service.py` (nouvelle fonction, jamais `sequence_service.detail`).
+- Fait quand : une séquence à 4 répondants ne renvoie aucun chiffre ; aucune clé de nom, d'identifiant ou de réponse d'élève.
+- Tests : test explicite sur les clés renvoyées, seuil, accès croisé. Reformuler l'invariant 2 de `CLAUDE.md` (Q36).
+
+**J5 · Mode sans connecteur**
+- Objectif : consigne à copier, réponse à coller, « Copier le bilan pour mon assistant » ; même brouillon, mêmes contrôles, même confirmation.
+- Fichiers : `web/app/teacher/imports/**`, `src/api/routers/doc_imports.py`.
+- Fait quand : le parcours complet se joue avec un assistant sans outil, sans rien installer.
+
+**J6 · Fournisseurs**
+- Objectif : parcours complet joué sur Claude, ChatGPT, Gemini et Copilot, sur données fictives ; agent empaqueté pour Microsoft 365 Copilot ; page d'aide par fournisseur, EN et AR.
+- Fait quand : les quatre critères de la note passent pour chaque fournisseur annoncé ; ce qu'un fournisseur ne permet pas est écrit sur la page d'aide. Résultats dans `07-tests-beta.md`.
+
+## Phase K — Enseignant individuel et crédits IA (décisions du 2026-12-14)
+
+**Démarrage** : les phases K, L et J attendent la fin des correctifs de la refonte en cours et une CI verte sur `main` (décision du 2026-12-14). Repartir alors de `main` à jour.
+
+Cadre complet : `19-enseignant-individuel-ai-pass.md`. Maquettes : `maquettes/b2c/`. La phase K passe avant la phase J : le « mode sans connecteur » (J5) sert de sortie gratuite quand les crédits sont épuisés, le connecteur MCP vient ensuite. À faire, dans l'ordre.
+
+**K0 · Mesurer les appels à l'IA** — **Livré** (2026-12-14).
+- Table `ai_call` (migration `0053_ai_call`) : une ligne par appel, avec l'action, la personne, l'école, l'organisation, le modèle demandé et le modèle servi, les tokens (entrée, sortie, cache), la durée, le statut (`ok`, `empty`, `refused`, `truncated`, `error`) et le nombre de pièces jointes. **Aucun contenu** : ni demande, ni document, ni réponse.
+- Compteur au point unique : `ai.get_client(s, Usage(...))` renvoie toujours un client enveloppé (`src/imports/usage.py`, `MeteredClient`). Cinq actions : `assistant_request` et `doc_read` (enseignant), `curriculum_import`, `propose_questions`, `bank_review` (staff Atlas, mesuré, jamais débité). Un dépôt structuré (CSV, JSON) ne laisse aucune ligne : il ne passe par aucune IA.
+- La ligne est écrite dans sa propre transaction : un appel réussi dont la suite échoue, ou un appel en échec, reste compté. La mesure ne fait jamais échouer l'appel.
+- Lecture : `GET /super/ai/usage?days=` (super admin seul) et tableau « AI calls » sur `/super/ai` : appels, échecs, tokens moyens, coût par appel réussi et coût total, par action, par modèle et par école. Usage seulement (invariant 4).
+- Coût **estimé** à la lecture depuis un barème par modèle (`usage.PRICES`, tarifs publics relevés le 2026-11-03, surchargeables par `ATLAS_AI_PRICES`) ; un modèle sans tarif ou un appel sans tokens (IA simulée) affiche un tiret, jamais zéro. La facture du fournisseur fait foi.
+- Rien n'est débité : c'est K6. Le statut `empty` prépare la règle « réponse vide non débitée ».
+- Tests : `tests/test_ai_usage.py` (ligne par appel, aucun contenu, échecs par motif, survie à l'annulation de la requête, accès réservé, coût), `test_0053_ai_call_reversible`, étape « K0 » du parcours navigateur.
+- `[À CLARIFIER]` les chiffres réels n'existent qu'avec une vraie clé : la démo utilise l'IA simulée, sans tokens. Le sous-titre de `/super/ai` (« Used only by the Atlas team ») date d'avant la phase I : à réécrire avec K2.
+
+**K1 · Identités et sessions** — **Livré** (2026-12-14).
+- **Identités** (`user_identity`, migration `0054_identity_session`) : un compte se retrouve par l'identifiant que le fournisseur donne à la personne (émetteur + sujet ; pour Microsoft, locataire + identifiant d'objet), plus par son e-mail. Une première connexion ne rattache l'identité à un compte existant que si le fournisseur **garantit** l'e-mail (`oidc.trusted_email`) : Google avec `email_verified`, Microsoft avec le claim facultatif `xms_edov`, jamais `preferred_username`. Un compte déjà lié à une personne d'un émetteur ne s'ouvre pas à une autre (adresse réattribuée). Motifs de refus : `unverified`, `conflict`, `unknown`, `identity` ; chaque refus est journalisé (`auth.sso_refused`), sans dire si un compte existe. `src/rbac/identity.py`.
+- **Microsoft tous locataires** : l'émetteur d'un jeton doit être exactement celui du locataire (`tid`) du même jeton signé (`oidc.validate_id_token`).
+- **Sessions** (`auth_session`) : jeton d'accès inchangé (une heure) ; jeton de renouvellement aléatoire dans un cookie `HttpOnly` par session (`atlas_rt_<sid>`, chemin `/api/auth`), dont la base ne garde que l'empreinte. Il tourne à chaque renouvellement ; un ancien jeton rejoué révoque la session, sauf dans les dix secondes qui suivent la rotation (deux onglets), où l'on répond « réessayez ». Durée 30 jours, inactivité 14 jours (`AUTH_SESSION_DAYS`, `AUTH_SESSION_IDLE_DAYS`). `POST /auth/refresh`, `/auth/logout`, `/auth/logout-all` (`src/rbac/sessions.py`, `src/api/routers/auth_session.py`). Toutes les connexions ouvrent une session : SSO, liens magiques, onboarding, simulateur de démo.
+- **Front** : le client renouvelle seul sur un 401 et rejoue l'appel ; la déconnexion ferme la session côté serveur ; deux comptes côte à côte dans deux onglets restent possibles.
+- **Limites de débit** (`rate_bucket`, `src/rbac/ratelimit.py`) : demandes de lien magique, 5 par heure et par adresse e-mail, 60 par heure et par adresse IP ; renouvellement, 30 par minute et par session. Réponse 429 avec `Retry-After`. Jamais d'e-mail en clair dans une clé.
+- **Console** : la fiche personne montre les identités liées et les sessions ouvertes ; « Reset sign-in » détache les identités et ferme les sessions (compte recréé chez le fournisseur) ; verrouiller un compte ferme ses sessions.
+- Tests : `tests/test_identity_sessions.py` (usurpation par e-mail refusée depuis un locataire Microsoft quelconque, émetteur multi-locataires, liaison, conflit, rotation, rejeu, expiration, déconnexion, limites), `test_0054_identity_session_reversible`, étape « K1 » du parcours navigateur.
+- Limite connue : un jeton d'accès déjà émis reste valable jusqu'à une heure après la révocation de sa session (un compte désactivé, lui, est refusé à chaque requête).
+- `[À CLARIFIER]` Microsoft sans `xms_edov` : la connexion est refusée tant que K3 n'apporte pas la preuve par e-mail (lien magique). Le claim est à demander dans l'inscription de l'application Entra ; Microsoft le documente mais son statut est incertain.
+- `[À CLARIFIER]` Revue sécurité humaine à faire avant d'ouvrir l'inscription (K2).
+
+**K2 · Inscription et espace personnel** (écrans A1, A4, B1) — **Livré** (2026-12-14).
+- **Espace personnel** : à l'inscription, une organisation `org_type = "individual"` (offre Atlas One), une école et le rôle d'enseignant (`src/onboarding/individual.py`). L'assistant y est activé d'office (pas d'admin IT), borné par les crédits de K6. Invariant 2 de `CLAUDE.md` reformulé.
+- **Inscription** : `/oauth/{google|microsoft}/start?intent=signup&accept=<version>&lang=` ; l'intention, la version des conditions et la langue voyagent dans le `state` signé. Au retour, si le fournisseur garantit l'e-mail (règles de K1) et qu'aucun compte n'existe, l'espace est créé et l'identité rattachée. Un compte existant est simplement connecté. Une simple connexion sans compte renvoie vers « Créer mon compte ». **Fermée par défaut** : `ATLAS_SIGNUP_OPEN=1` (ouverte en démo).
+- **École cliente** : un e-mail dont le domaine est celui d'une organisation cliente ne crée pas de compte individuel ; l'écran renvoie vers la connexion de l'école. Une adresse personnelle crée un compte.
+- **Conditions tracées** : table `terms_acceptance` (migration `0055_individual_signup`), une ligne par document (conditions, confidentialité, attestation de l'enseignant) avec sa version (`TERMS_VERSION = "2026-12-14"`).
+- **Textes juridiques** : original français reçu le 2026-12-14 (`docs/juridique/`, `web/content/legal/fr.ts`), traductions anglaise et arabe de courtoisie, pages publiques `/legal/terms`, `/legal/sales`, `/legal/privacy`, `/legal/notice` (`?lang=fr` pour l'original).
+- **Bienvenue (B1)** : pays, niveau, matières, langue. Seules les matières qui ont des compétences au niveau choisi sont proposées (`GET /signup/options`) ; une matière sans question en mesure le dit. `POST /me/setup` crée une classe par matière au-dessus du même groupe.
+- **Offre** : `src/licensing/plans.py` (Atlas One : un groupe, 100 élèves, 15 crédits par mois, AI Pass acheté par l'enseignant ; École : 100 crédits par enseignant, AI Pass acheté par l'admin). `GET /me` expose `plan`, `individual`, `needs_setup`, `first_name`, `lang`.
+- **Équipe Atlas** : les espaces individuels ne sont plus dans « Écoles et pilotes » ni dans la liste par défaut de la console ; un panneau compte les enseignants individuels et les domaines d'école qui en ont plusieurs (signal commercial, hors messageries publiques).
+- **Écrans** : `/signup` (A1), `/login` (A4 : sous-titre, « Create a free teacher account », note), `/welcome` (B1). Textes dans `web/lib/i18n-screens/individual.ts`.
+- Tests : `tests/test_individual_signup.py` (création, conditions, école cliente, compte existant, e-mail non garanti, inscription fermée, installation, accès croisé entre deux espaces individuels et avec une école, vue de l'équipe Atlas), `test_0055_individual_signup_reversible`, étape « K2 » du parcours navigateur.
+- Reste pour K3 : le lien par e-mail de A1 et de A4 (« Send me a link », « Get a link by e-mail »). Pour K4 : « I am a student: scan my card », et l'étape 2 (« Next: my students » mène pour l'instant à l'onglet des élèves de la classe). Les logos de Google et de Microsoft de la maquette ne sont pas dans le kit : boutons en texte, comme l'écran de connexion actuel `[À CLARIFIER]`.
+- `[À CLARIFIER]` écarts entre les textes juridiques et l'application : Q56 à Q62.
+
+**K3 · Lien magique et code** (écrans A2, A3, e-mail) — **Livré** (2026-12-14).
+- Objectif : lien à usage unique et code à 6 chiffres dans le même e-mail, page de confirmation à un clic.
+- Livré : `src/rbac/email_link.py` (preuve valable 15 minutes, une seule fois, 5 essais de code au plus, consommation atomique), `src/api/routers/email_link.py` (`POST /auth/email/start`, `GET /auth/email/peek`, `POST /auth/email/confirm`, `POST /auth/email/finish`), table `email_challenge` (migration `0056_email_challenge`, seuls les condensés du lien et du code sont gardés), e-mail `teacher_link_email` (EN et AR). Écrans : `/link` (A4, demander un lien), `/link/check` (A2, code, renvoi après 45 s), `/link/open` (A3, un bouton : rien n'est consommé à l'ouverture, donc un filtre de messagerie ne brûle pas le lien), `/signup` (envoi d'un lien, et retour « adresse confirmée » quand l'adresse prouvée n'a pas encore de compte).
+- Limites de débit : 5 demandes par heure et par adresse, 60 par heure et par IP.
+- Une adresse prouvée par e-mail ouvre un compte individuel ; un compte d'école ne s'ouvre jamais par ce lien (refus `other_account`, renvoi vers la connexion de l'école).
+- Écart avec « réponse constante » : une adresse d'un domaine d'école cliente est refusée dès la demande, avec renvoi vers la connexion de l'école (comme K2). La demande révèle donc qu'un domaine est client d'Atlas, pas qu'une personne a un compte. `[À CLARIFIER]` à accepter ou non à la revue sécurité.
+- Reste : l'e-mail de bienvenue des maquettes (non envoyé) ; le claim Microsoft `xms_edov` n'est plus bloquant, le lien sert de preuve de rechange.
+- Tests : `tests/test_email_link.py` (rejeu du lien et du code, expiration, trop d'essais, ouverture sans consommation, école cliente, inscription fermée, compte d'école, limite de débit), `tests/test_migrations.py::test_0056_email_challenge_reversible`, étape `K3` de `e2e/beta_pass.js`.
+
+**K4 · Élèves à carte** (écrans B2, B3, B4, C1 à C4) — **Livré** (2026-12-14).
+- Objectif : liste collée ou CSV, comptes d'élèves, cartes et feuille A4, connexion par QR ou par identifiant et code, check-in affiché sans code de séance.
+- Livré, serveur : `src/onboarding/student_cards.py`, `src/api/routers/student_cards.py`, table `student_card` (migration `0057_student_card`). Un compte technique par élève (sans e-mail réel, rôle `student`), inscrit dans toutes les matières du groupe. Deux secrets par carte (jeton du QR, code à 6 chiffres) : empreintes en base, copie chiffrée pour le réaffichage. Identifiant `KXTP-23` sans 0, O, 1, I, L. Routes : `GET/POST /me/students`, `GET /me/students/cards`, `POST /me/students/{id}/card`, `PATCH`, `DELETE`, `GET …/export`, `POST /auth/card`, `GET /me/checkins/open`, `POST /checkins/{id}/enter`.
+- Livré, écrans : `/teacher/students/add` (B2 : liste ou CSV, aperçu, initiale pour deux prénoms identiques, doublons écartés), `/teacher/students/cards` (B3 : cartes en anglais ou en arabe, feuilles A4 de dix cartes en noir et blanc), `/teacher/students` (B4 : état de chaque carte, « Show card », « New card », prénom à corriger, export, retrait), `/enter` (C1 et C2 : scanner ou taper, « Is that you? »), accueil de l'élève (check-in ouvert sans code) et fin de séance (« Sign out » en premier). La bienvenue (B1) mène maintenant à B2 puis B3.
+- Nom de famille : retiré dans le navigateur (`web/lib/roster.ts`) ; le serveur refuse en plus tout ce qui dépasse un mot et une initiale.
+- Essais : 8 par identifiant et par quart d'heure, 300 par adresse et par heure ; 20 codes faux depuis la dernière entrée réussie bloquent la carte jusqu'à « New card ». Session d'élève : 12 heures au plus, fermée après une heure d'inactivité.
+- Fin d'année : la carte cesse de marcher le 15 août (`ATLAS_STUDENT_CARD_END`). « New card » la prolonge jusqu'au 15 août suivant.
+- Responsable des données : l'établissement de l'enseignant (décision du 2026-12-14, Q56) ; notice, CGU et attestation mises à jour dans les trois langues.
+- Écarts avec les maquettes : « Download PDF » passe par l'impression du navigateur ; C1 avant connexion prend la variante d'âge du dernier élève entré sur l'appareil (le niveau n'est pas connu avant) ; pastille « Signed in » en bleu marine, pas en teal (invariant 9) ; `[À CLARIFIER]` le kit n'a ni icône « QR » ni icône « clavier » (icônes voisines en attendant).
+- Reste : vider le groupe en fin d'année et effacement automatique après le 15 août (K8, Q63) ; un prénom composé avec une espace (« Abdul Rahman ») doit s'écrire d'un seul mot ou avec un trait d'union ; la matière ajoutée plus tard inscrit les élèves par `enroll_everywhere` (à appeler en K5).
+- Tests : `tests/test_student_cards.py` (création, nom de famille refusé, doublons et plafond, QR et code, essais en série, carte bloquée, nouvelle carte, fin d'année, prénom corrigé, export, effacement, check-in sans code, accès croisé entre deux espaces et avec une école cliente), `tests/test_migrations.py::test_0057_student_card_reversible`, étape `K4` de `e2e/beta_pass.js`.
+
+**K5 · Première semaine et matières** (écrans B5, B6) — **Livré** (2026-12-14).
+- Objectif : trois étapes de démarrage ; sélecteur de matière et « Ajouter une matière » sur le même groupe.
+- Livré, serveur : `src/onboarding/individual.py` (`start_state`, `mark_cards_handed`, `more_subjects`, `add_subjects`), routes `GET /me/start`, `POST /me/start/cards-handed`, `GET /me/subjects/options`, `POST /me/subjects` (`src/api/routers/signup.py`), colonne `school.cards_handed_at` (migration `0058_cards_handed`).
+- Livré, écrans : `web/components/individual/FirstSteps.tsx` (B5, sur « This week » tant qu'aucun check-in n'a été lancé dans le groupe) et `web/components/individual/GroupSubjects.tsx` (B6 : une pastille par matière du groupe, « Add a subject », sur la semaine et sur la classe).
+- Règles : « cartes distribuées » est déclaratif, et vaut aussi dès qu'un élève est entré par sa carte ; une matière ajoutée crée une classe de plus au-dessus des mêmes élèves, inscrits aussitôt ; le plafond compte les élèves, pas les classes ; seules les matières du niveau non encore suivies sont proposées ; une matière sans question en mesure le dit.
+- Écarts avec les maquettes : « Done » en bleu marine, pas en teal (invariant 9) ; le compteur de crédits de la barre arrive en K6 ; retirer une matière du groupe n'est pas dessiné ni codé `[À CLARIFIER]`.
+- Tests : `tests/test_student_cards.py` (étapes, entrée d'un élève, ajout d'une matière, accès croisé), `tests/test_migrations.py::test_0058_cards_handed_reversible`, étape `K5` de `e2e/beta_pass.js`.
+
+**K6 · Registre de crédits** (écrans D1, D2, D3, D6) — **Livré** (2026-12-14).
+- Objectif : registre en ajout seul, recharge du 1er, débit idempotent au résultat, contrôle avant l'action, seuil de 20 %, historique.
+- Livré, serveur : table `credit_entry` (`src/models/credits.py`, migration `0059_credit_entry`), `src/api/credits_service.py`, routes `GET /me/credits` et `GET /me/credits/history` (`src/api/routers/credits.py`), tâche `scripts/refill_credits.py`. Branché sur l'assistant (`assistant_service.post`) et sur le dépôt de documents lus par l'IA (`doc_import_service.create`). Solde insuffisant : réponse 402 avec le manque chiffré, avant tout appel à l'IA.
+- Prix : 1 crédit par demande à l'assistant, 3 avec une pièce jointe, 3 par document lu par l'IA. Un fichier CSV ou JSON, lu sans IA, est gratuit.
+- Forfait : 15 par mois pour un enseignant individuel, 100 pour un enseignant d'école ; écrit à la première lecture du mois (et par la tâche du 1er), valable jusqu'au 1er suivant à minuit, heure des Émirats ; aucun report. Consommé avant les crédits achetés ; parmi ceux-ci, le lot qui expire le plus tôt d'abord ; un lot expiré ne compte plus.
+- Débit : les crédits sont pris au départ de l'appel, sous verrou, dans leur propre transaction ; si l'appel ne donne rien (erreur, refus, réponse vide), ils sont rendus et la demande apparaît à 0 dans l'historique. Écart avec « débit au résultat » : c'est ce qui empêche deux appels simultanés de dépenser le même crédit ; le résultat net est le même. `[À CLARIFIER]` un arrêt du serveur en cours d'appel laisse le crédit débité, sans reprise automatique.
+- Qui est compté : les comptes qui enseignent. Le staff Atlas est mesuré (K0), jamais débité. `ATLAS_CREDITS=0` coupe les crédits (installation sans offre).
+- Livré, écrans : compteur dans la barre et détail au clic (`web/components/credits/CreditsChip.tsx`), prix sur le bouton et rappel sous l'action dans l'assistant et au dépôt, avertissement à 20 % du forfait, écran « crédits épuisés » (`OutOfCredits.tsx` : la demande ou le fichier restent en place), historique `/teacher/credits`.
+- Écarts avec les maquettes : trois sorties au lieu de quatre sur « crédits épuisés », la sortie « Get an AI Pass » et « Get more credits » attendent K7 ; nombres de l'historique en encre, pas en teal (invariant 9) ; libellé de l'offre « Atlas One » sur la ligne du forfait ; l'icône du compteur est celle des compétences, le kit n'ayant pas d'étincelle `[À CLARIFIER]`.
+- Tests : `tests/test_credits.py` (forfait, prix, appel sans résultat à 0, solde à zéro, deux appels sur le même crédit, pas de report, recharge à l'heure des Émirats, ordre des lots, expiration à 12 mois, staff jamais débité, accès croisé, tâche de recharge), `tests/test_migrations.py::test_0059_credit_entry_reversible`, étape `K6` de `e2e/beta_pass.js`.
+
+**K7 · AI Pass et paiement** (écrans D4, D5, e-mail de reçu) — **Livré** (2026-12-14), avec un prestataire simulé : aucun vrai paiement n'a été joué.
+- Objectif : paiement hébergé, confirmation vérifiée et idempotente, quatre retours, reçus numérotés.
+- Livré, serveur : `src/payments/provider.py` (une seule porte : Stripe Checkout par son API HTTP, signature des messages vérifiée, refus au-delà de cinq minutes ; prestataire simulé pour la démo et les tests, fermé en production et dès que de vraies clés sont posées), `src/api/ai_pass_service.py`, `src/api/routers/ai_pass.py` (`GET /me/ai-pass`, `POST /me/ai-pass/checkout`, `GET /me/ai-pass/orders/{id}`, `POST /payments/stripe/webhook`, `POST /dev/payments/simulate`), table `ai_pass_order` (migration `0060_ai_pass_order`), e-mail `ai_pass_receipt_email`.
+- Pass : « Teacher AI Pass », 100 crédits, AED 55, valable 12 mois, consommé après le forfait. Acheté par l'enseignant individuel pour lui ; un enseignant d'école et le staff n'achètent pas (pass d'école : K9).
+- Confirmation : la commande ne passe à « payée » qu'une fois, sous verrou ; les crédits portent une clé unique par commande ; un message rejoué ou tardif ne change rien ; un reçu numéroté `AP-<année>-<rang>` et un seul e-mail. Si l'acheteur revient avant le message du prestataire, Atlas redemande l'état du paiement.
+- Quatre retours (`/teacher/credits/pass/return`) : payé, refusé, en attente (la page se met à jour seule), abandon. La demande en cours dans l'assistant est gardée pendant l'aller-retour.
+- Règles tirées des CGV : pays de résidence déclaré à l'achat, Émirats seulement par défaut (`ATLAS_PASS_COUNTRIES`), Union européenne toujours fermée ; case « mise à disposition immédiate, pas de rétractation » obligatoire et datée sur la commande ; « TVA incluse » seulement si `ATLAS_VAT_REGISTERED=1` (Q61). Aucune donnée de carte chez Atlas.
+- Écrans : `/teacher/credits/pass` (D4), retour (D5), reçu imprimable `/teacher/credits/receipt/<commande>`, page de paiement simulée `/pay/simulated` ; « Get more credits » dans le compteur, « Get an AI Pass » parmi les quatre sorties de « crédits épuisés », lien « Receipt » dans l'historique.
+- Écarts avec les maquettes : pas de mention de TVA tant qu'Atlas n'est pas immatriculé ; pays et case d'accord ajoutés à D4 ; « Download the receipt » ouvre un reçu à imprimer ou à enregistrer en PDF.
+- Reste hors code : `20-a-faire-hors-code.md` (compte et clés Stripe, webhook, TVA, mentions du reçu).
+- Tests : `tests/test_ai_pass.py` (lot unique malgré trois confirmations, numéros de reçu qui se suivent, ordre de consommation, trois autres retours, accord et pays, signatures fausses, vieilles ou sur un corps modifié, appel à Stripe sans donnée de carte, qui achète, accès croisé), `tests/test_migrations.py::test_0060_ai_pass_order_reversible`, étape `K7` de `e2e/beta_pass.js`.
+
+**K8 · Compte et limites** (écrans E1, E2, E3) — **Livré** (2026-12-14).
+- Objectif : moyens de connexion reliés, export, suppression du compte, limites de l'offre, demande « Atlas pour mon école », invitation d'un collègue.
+- Livré, serveur : `src/onboarding/account.py`, `src/api/routers/account.py` (`GET/PATCH /me/account`, `GET /me/export`, `POST /me/students/clear`, `POST /me/account/delete`, `POST /me/school-interest`, `POST /me/invite`), e-mail `colleague_invite_email`, nature `school` des demandes de support. Aucune migration.
+- Suppression du compte : mot `DELETE` exigé ; efface le compte, ses moyens de connexion et ses sessions, l'espace (classes, élèves et leurs comptes, cartes, réponses, plans, exercices, documents, conversations) et les crédits restants, sans remboursement. Les achats payés restent, détachés du compte (reçus). La trace d'audit ne garde ni e-mail ni identifiant. La même adresse peut se réinscrire.
+- Nouvelle année : « Remove all students » (mot `DELETE`) efface les élèves et leurs résultats ; les classes, les matières, les exercices et les crédits restent. Répond au « reste » de K4.
+- Export : compte, textes acceptés, groupe, élèves (mesuré et confiance à côté de chaque mesure), exercices, mouvements de crédits, achats. Aucun secret de carte.
+- Relier un moyen de connexion : « Link Google / Microsoft » passe par la connexion du fournisseur avec la même adresse (règle de liaison de K1) ; pas de second chemin.
+- Atlas pour mon école : la demande arrive dans les demandes de support de la console. Invitation d'un collègue : un e-mail avec le lien d'inscription, 5 par jour, l'adresse n'est pas gardée.
+- Écrans : `/account` (E1, lien « My account » dans le menu du compte), `/account/school` (E3), limite de l'offre dans « Add your students » (E2), « Start a new school year » dans « Students ».
+- Écarts avec les maquettes : E2 est un encart dans la page, pas une fenêtre ; « un second groupe » n'a pas d'écran, l'app n'offrant aucun moyen d'en créer un ; « We answer within two working days » retiré (délai non décidé) `[À CLARIFIER]` ; « Connected assistants » reste « Coming later » (phase J).
+- Reste : suppression automatique d'un compte après 24 mois d'inactivité et effacement automatique des élèves après le 15 août (Q59, Q63) : non codés.
+- Tests : `tests/test_account.py` (aperçu, export sans secret, nouvelle année, suppression complète avec reçu gardé et autre espace intact, demande pour l'école, invitation, accès fermé aux autres comptes), étape `K8` de `e2e/beta_pass.js`.
+
+**K9 · Crédits dans une école cliente** (écrans 64 à 72, `maquettes/b2c/credits-ecole/`) — **Livré** (2026-12-14), paiement par carte avec le prestataire simulé.
+- Objectif : cagnotte, part de 100 par enseignant, transferts, suivi par enseignant, AI Pass école par quantité, facture, journal d'audit.
+- Livré, serveur : `src/api/school_credits_service.py`, `src/api/routers/school_credits.py` (`GET /schools/{id}/ai-credits`, `…/teachers`, `POST …/move`, `POST …/give`, `GET /schools/{id}/ai-pass`, `POST …/checkout`, `GET …/orders[/{id}]`, console : `GET /console/ai-pass/transfers`, `POST /console/ai-pass/orders/{id}/received`), migration `0061_school_credits` (une ligne du registre peut appartenir à une école ; commande d'école : quantité, mode de paiement, destinataire, numéro fiscal, numéro de facture), e-mails `school_pass_invoice_email` et `credits_moved_email`.
+- Cagnotte du mois : 100 par enseignant, attribués sans action de l'école. Pass d'école : 1 000 crédits, AED 550, jusqu'à 50 par commande ; les crédits vont à l'école, qui les donne aux enseignants. Chez l'enseignant, ils gardent leur fin de validité et passent après le forfait.
+- Transferts (IT ou direction) : d'un enseignant à un autre, ou du pass vers un enseignant ; jamais plus que ce qui reste ; journal d'audit ; les enseignants concernés reçoivent un e-mail et le voient dans leur historique.
+- Paiement : par carte (crédits à la confirmation du prestataire) ou sur facture et virement (facture numérotée `AF-<année>-<rang>` envoyée par e-mail ; les crédits arrivent quand l'équipe Atlas constate le virement dans la console, écran « AI settings »). Reçu au nom de l'établissement.
+- Suivi par enseignant : attribué, utilisé, restant, dernière utilisation, sous 20 %. Usage seulement (invariant 4) : cette vue ne lit que le registre des crédits.
+- Écrans : `/it/credits` (admin IT, choix de l'école) et `/admin/<école>/credits` (direction), même composant `web/components/school/SchoolCredits.tsx` ; retour du paiement et reçu `/school-credits/…`. Côté enseignant d'école : « From your school » dans le compteur et l'historique, « parlez à la direction ou à l'IT » à la place de l'achat.
+- Écarts avec les maquettes : enseignants désignés par leur e-mail (l'app n'a pas leur nom) ; pas de ligne de TVA calculée (Q43, Q61) ; l'écran « School AI key » relève de K10, mis de côté.
+- `[À CLARIFIER]` coordonnées bancaires de la facture (`ATLAS_BANK_DETAILS`) ; un enseignant de deux écoles a un seul forfait de 100 et apparaît dans les deux cagnottes.
+- Tests : `tests/test_school_credits.py` (cagnotte, usage seulement, transfert et ses refus, pass par carte, pass sur facture, commandes refusées, qui a accès, espace individuel sans cagnotte), `tests/test_migrations.py::test_0061_school_credits_reversible`, étape `K9` de `e2e/beta_pass.js`.
+
+**K10 · Clé d'IA par école** (Q31) — **Mis de côté** par le fondateur le 2026-12-14 : non codé, à ressortir quand il demandera ce qui reste dans la feuille de route.
+- Objectif : clé chiffrée, testée avant enregistrement, bascule hors crédits. Claude et ChatGPT au minimum (un client par fournisseur, mêmes tests de lecture de documents et de sortie structurée) ; Gemini et Copilot ensuite.
+
+**K11 · Rattachement à l'école** (écran E4, e-mail) — **Livré** (2026-12-14).
+- Objectif : proposer, jamais imposer ; l'école personnelle change d'organisation ; les crédits achetés restent à l'enseignant.
+- Livré, serveur : `src/onboarding/school_link.py` (`offer`, `later`, `link`, `notify`), routes `GET /me/school-offer`, `POST /me/school-offer/later`, `POST /me/school-link` (`src/api/routers/account.py`), champ `school_offer` de `GET /me`, colonne `app_user.school_offer_seen_at` (migration `0062_school_offer_seen`), e-mail `school_joined_email`, script `scripts/notify_school_joined.py --domain …`.
+- Qui se voit proposer : un enseignant individuel dont l'adresse a le domaine d'une organisation cliente (Q44). S'il y a plusieurs écoles dans l'organisation, il choisit la sienne.
+- « Later » : rien ne change, sans date limite ; la proposition ne s'affiche plus à l'arrivée et reste dans « My account ».
+- « Link my class » (confirmation exigée, ne se défait pas) : les classes et tout leur historique (check-ins, plans, preuves, réponses, mesures), les exercices, les documents et les conversations passent à l'école choisie ; l'enseignant devient un enseignant de l'école (forfait de 100) ; ses crédits achetés restent les siens ; les cartes cessent de marcher et les comptes sans e-mail des élèves sont fermés ; les élèves restent dans la classe sous leur prénom ; l'espace personnel, vide, est supprimé.
+- Écart avec le cadrage : plutôt que de faire changer d'organisation l'école personnelle (ce qui ajouterait une « école » au nom de l'enseignant dans les vues de la direction), son contenu est déplacé dans la vraie école.
+- `[À CLARIFIER]` Reste : rapprocher les élèves venus des cartes de ceux de l'annuaire de l'école (décision : à la main, par l'enseignant). Cela demande de fusionner deux dossiers de mesure ; non codé. Les sièges de la licence de l'école ne sont pas vérifiés au rattachement.
+- Tests : `tests/test_school_link.py` (proposition, « Later », historique entier déplacé, cartes fermées, crédits gardés, refus hors de son organisation, annonce une seule fois), `tests/test_migrations.py::test_0062_school_offer_seen_reversible`, étape `K11` de `e2e/beta_pass.js`.
+
+**K12 · Arabe** — **Livré** (2026-12-14), relecture de la linguiste à faire.
+- Objectif : tous les écrans de la phase K en arabe, relecture du linguiste (`relecture-arabe.csv`).
+- Livré : chaque écran et chaque e-mail de la phase K existe en arabe et a été regardé de droite à gauche (étapes `K2` à `K11` de `e2e/beta_pass.js`). Accord des nombres pour « crédit » et « carte » (`AR_NOUNS` de `web/lib/i18n.ts` : « 3 أرصدة », « 15 رصيدًا », « 100 رصيد »). Textes de la carte de connexion et de la feuille imprimée sortis du code (`card.*`).
+- Feuille de relecture régénérée : `docs/refonte/relecture-arabe.csv`, 2 877 lignes, dont les e-mails de la phase K et la traduction arabe des textes juridiques, section par section. `scripts/export_arabic_review.py` reprend désormais de la feuille en place la priorité et le travail du relecteur tant que le texte arabe n'a pas changé.
+- Reste : la relecture elle-même (linguiste), et celle des textes juridiques par un avocat (Q62).
+
+## Phase L — Refonte de la page d'accueil du site (2026-12-14)
+
+Maquettes : `maquettes/site/` (page 12 du canevas, « Site public » : `Landing`, `LandingAr`, `LandingMobile`, `LandingDemo`, `LandingListe`, source du canevas). Le site (`04_code/site/`) est indépendant de l'app : la phase L peut avancer en parallèle de la phase K, mais **la page ne sort qu'une fois la phase K livrée**, AI Pass compris. Règles : `CLAUDE.md`, « Site vitrine » ; `make site-check` vert, EN et AR, ordinateur et téléphone.
+
+Les maquettes datent d'avant les décisions du 14 décembre : elles annoncent « Teacher accounts open soon » et une liste d'attente. Décision : à la sortie, l'inscription est ouverte et l'offre s'appelle Atlas One.
+
+**L1 · Nouvelle page d'accueil** — **Livré** (2026-12-14)
+- Objectif : deux publics dès le haut de page (« I lead a school » : démo ; « I am a teacher » : classe gratuite), puis la boucle en trois temps, la direction, le pilote, l'essai, les enseignants, la confidentialité, l'équipe, les questions.
+- Fichiers : `site/src/app/page.tsx`, `site/src/components/**` (sections à réécrire), `site/src/lib/config.ts`, `site/src/app/layout.tsx` (SEO, JSON-LD).
+- Fait quand : chaque texte en anglais et en arabe ; barre « For schools · How it works · For teachers · Privacy » ; aucun chiffre d'efficacité (`npm run check`).
+- `[À CLARIFIER]` Q52 : prix du pilote (« AED [PILOT PRICE] » dans les questions).
+- Livré : page réécrite sur la charte v3 (Rubik, palette de l'app, boutons à tranche, Dalil), 12 captures refaites depuis l'app (deux nouvelles : preuve, vue de la direction). Écarts voulus avec la maquette : inscription ouverte sous le nom Atlas One (pas de liste d'attente) ; pas de « Join a check-in » dans la barre ; bloc « Take a check-in » reporté à L4 ; « Book a school demo » ouvre un e-mail jusqu'à L3 ; aucun prix de pilote ; « We answer within two working days » retiré (délai non décidé) ; l'image d'accroche est une capture de l'app, pas l'illustration composée (ses chiffres n'existent pas) ; « la liste des données est publique » remplacé par ce que la notice dit, la page publique venant avec L5 ; ajout de « aucune donnée d'élève n'est envoyée à l'IA ».
+
+**L2 · Parcours enseignant** — **Livré** (2026-12-14)
+- Objectif : « Get a free class » mène à l'inscription de l'app (`/signup?lang=`), avec le nom Atlas One, 15 crédits par mois et l'AI Pass. La liste d'attente (`LandingListe`) n'est construite que si le site doit sortir avant l'app.
+- Fait quand : les textes « open soon », « early access » ont disparu ; le lien « Sign in » et « I am a student » pointent vers l'app.
+- Livré : trois entrées vers l'inscription (`/signup?lang=`), « Sign in » vers `/login`, « I am a student » vers `/enter` (carte), qui gagne un lien « No card? Sign in with my school account » ; la langue choisie sur le site est gardée dans l'app ; la section enseignants annonce l'AI Pass (100 crédits, AED 55, 12 mois, vendu aux Émirats pour l'instant). La liste d'attente n'est pas construite.
+
+**L3 · Réserver une démo** — **Livré** (2026-12-14)
+- Objectif : page `LandingDemo` : créneaux, nom, e-mail, école, rôle, confirmation.
+- Q53 tranché le 2026-12-14 : le Calendly d'Atlas.
+- Livré : page `/demo` (texte de la maquette, EN et AR), calendrier Calendly dans un cadre chargé à la demande, confirmation « Booked. » dans la page, repli sur l'e-mail tant que le lien n'est pas réglé ; tous les boutons « Book a school demo » y mènent. Nom, e-mail, école et rôle sont demandés par Calendly, pas par le site : aucune donnée de prospect ne passe par Atlas à cette étape. Lien branché ; l'événement dure 30 minutes et le site annonce 20, marge voulue (décision du 2026-12-14).
+
+**L4 · Essayer un check-in sans compte** — **Livré** en visite en images (2026-12-15)
+- Objectif : « Try a check-in » (deux minutes, sans compte), puis le plan qu'obtient un enseignant et un exemple de preuve.
+- Demande une brique côté app : une séance de démonstration publique, sans compte, sur des données fictives, qui n'écrit rien dans la mesure. Q54 tranché le 2026-12-14 : visite en images au lancement, la vraie séance ensuite.
+- Livré : page `/tour` (« One week of Atlas, in six screens ») avec six captures de l'app et leur phrase, en anglais et en arabe ; bloc « See it before you talk to us » sur l'accueil (« Take the tour », « See a sample proof » vers `/tour#proof`). Le titre de la maquette (« Take a check-in as a student would ») n'est pas repris : on ne passe pas un check-in. Reste à faire plus tard : la séance de démonstration publique dans l'app.
+
+**L5 · Confidentialité, mentions et captures** — **Livré** (2026-12-15)
+- Objectif : page publique de la liste des données collectées (« The list is public, on one page »), conditions d'utilisation et notice de confidentialité (textes du juridique, Q38), captures produit refaites depuis l'app (`make site-shots`) avec les nouveaux écrans, relues en EN et en AR.
+- Fait quand : aucune image de maquette sur le site ; données de démo signalées sous les images.
+- Livré : `/data` (liste publique des données, tirée mot pour mot de la notice), `/legal/terms|sales|privacy|notice` (copie contrôlée des textes de l'app, original français d'un clic), pied de page et section « Privacy » reliés, polices servies par le site (plus aucun appel à Google Fonts). Captures : faites en L1 (12, depuis l'app). Les textes restent un projet à faire relire par l'avocat (Q62) ; Q64 : la notice cite une « liste d'attente » qui n'existe pas.

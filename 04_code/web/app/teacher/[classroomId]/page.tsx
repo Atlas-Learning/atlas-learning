@@ -410,6 +410,7 @@ function ClassBar({ n }: { n: Counts }) {
 
 function Students({ students, classroomId, highlight, lead }: { students: StudentRow[]; classroomId: string; highlight: Map<string, number[]>; lead?: PlanAction }) {
   const { t, lang } = useLang();
+  const me = useMe();
   const [q, setQ] = useState("");
   const sorted = [...students].sort((a, b) => a.display_name.localeCompare(b.display_name, lang));
   const shown = sorted.filter((s) => s.display_name.toLowerCase().includes(q.trim().toLowerCase()));
@@ -421,6 +422,14 @@ function Students({ students, classroomId, highlight, lead }: { students: Studen
         <input id="find-student" value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off"
           className="min-h-[48px] w-full rounded-2xl border border-line bg-surface pe-4 ps-11 text-ink focus:border-action" />
       </div>
+      {/* K4 : dans un espace individuel, l'enseignant gère lui-même ses élèves et leurs cartes. */}
+      {me?.individual && (
+        <p className="mb-4">
+          <Link href={students.length === 0 ? "/teacher/students/add" : "/teacher/students"} className="inline-flex min-h-[44px] items-center gap-1.5 font-semibold text-action hover:underline">
+            {t(students.length === 0 ? "cards.add.cta" : "cards.manage")}<Icon name="chevron-right" size={14} />
+          </Link>
+        </p>
+      )}
       {shown.length === 0 ? (
         <p className="text-ink-muted">{t("tl.students.none")}</p>
       ) : (

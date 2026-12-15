@@ -59,9 +59,11 @@ def instruction(comp: Competency, items: List[Item]) -> str:
             "Return one review per question, with the same key.")
 
 
-def review_items(s: Session, items: List[Item], *, client=None) -> Dict[str, int]:
+def review_items(s: Session, items: List[Item], *, client=None, actor=None) -> Dict[str, int]:
     """Évalue les questions (par compétence, par lots de 20) ; écrit `provenance.ai_review`."""
-    client = client or ai.get_client(s)
+    from src.imports.usage import Usage, metered
+    usage = Usage(action="bank_review", user_id=actor)
+    client = metered(client, s, usage) if client is not None else ai.get_client(s, usage)   # K0 : chaque lot compté
     model = getattr(client, "model", None)
     by_comp: Dict = {}
     for it in items:

@@ -2,6 +2,7 @@
 // (CLAUDE.md, « Site vitrine ») qu'un build Next ne voit pas :
 //  1. chiffres occidentaux 0-9 partout, jamais de chiffres arabes orientaux (relecture-arabe.md) ;
 //  2. chaque image référencée existe dans public/, en version EN et AR quand elle suit la langue ;
+//  4. les textes juridiques du site sont la copie exacte de ceux de l'app ;
 //  3. aucune promesse d'efficacité chiffrée (invariant 10 : la validation est encore synthétique).
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -54,6 +55,18 @@ for (const p of sources) {
   const text = readFileSync(p, "utf8");
   for (const m of text.matchAll(CLAIM)) {
     errors.push(`${where(p, text, m.index)} promesse chiffrée « ${m[0]} » : interdite tant que la validation est synthétique`);
+  }
+}
+
+// 4. textes juridiques : la copie du site est identique à celle de l'app (npm run sync-legal)
+const LEGAL_APP = join(ROOT, "..", "web", "content", "legal");
+const LEGAL_SITE = join(SRC, "content", "legal");
+if (existsSync(LEGAL_APP)) {
+  for (const f of readdirSync(LEGAL_APP)) {
+    const copy = join(LEGAL_SITE, f);
+    if (!existsSync(copy) || readFileSync(copy, "utf8") !== readFileSync(join(LEGAL_APP, f), "utf8")) {
+      errors.push(`src/content/legal/${f} diffère de web/content/legal/${f} : lancer npm run sync-legal`);
+    }
   }
 }
 

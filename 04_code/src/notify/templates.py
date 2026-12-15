@@ -61,6 +61,31 @@ def parent_login_email(link: str) -> Tuple[str, str, str]:
     return subject, html, text
 
 
+def teacher_link_email(link: str, code: str) -> Tuple[str, str, str]:
+    """(subject, html, text) — K3 : lien de connexion de l'enseignant individuel, avec son code à
+    6 chiffres pour un autre appareil. Le lien mène à une page qui attend un clic."""
+    shown = f"{code[:3]} {code[3:]}"
+    box = (f'<p style="margin:16px 0 0;font-size:13px;color:{_MUTED}">%s</p>'
+           f'<p dir="ltr" style="margin:6px 0 0;font-family:{_TITLE_FONT};font-size:30px;line-height:36px;'
+           f'font-weight:700;letter-spacing:4px;color:{_INK}">{shown}</p>')
+    subject = "Your Atlas sign-in link / رابط دخولك إلى أطلس"
+    html = _layout(
+        _block("Sign in to Atlas",
+               '<p style="margin:0">Here is the link you asked for. No password is needed.</p>'
+               + box % "On another device? Type this code",
+               ("Open Atlas", link),
+               "The link and the code work once, for 15 minutes. If you did not ask for them, ignore this message."),
+        _block("تسجيل الدخول إلى أطلس",
+               '<p style="margin:0">هذا هو الرابط الذي طلبته. لا حاجة إلى كلمة مرور.</p>'
+               + box % "على جهاز آخر؟ اكتب هذا الرمز",
+               ("افتح أطلس", link),
+               "يعمل الرابط والرمز مرة واحدة، لمدة 15 دقيقة. إذا لم تطلبهما، تجاهل هذه الرسالة.", rtl=True),
+    )
+    text = (f"Sign in to Atlas: {link}\nOn another device, type this code: {shown}\n"
+            "The link and the code work once, for 15 minutes. If you did not ask for them, ignore this message.")
+    return subject, html, text
+
+
 def teacher_digest_email(class_name: str, digest: dict, link: Optional[str] = None) -> Tuple[str, str, str]:
     """(subject, html, text) — digest HEBDOMADAIRE enseignant (Mouvement 01).
 
@@ -228,3 +253,131 @@ def family_update_email(summary: dict, child_label: str, link: str) -> Tuple[str
         lines.append(f"Working on now: {root.get('label_en', '')}")
     lines.append(link)
     return subject, html, "\n".join(lines)
+
+
+def ai_pass_receipt_email(order: dict, link: str) -> Tuple[str, str, str]:
+    """(subject, html, text) — K7 : reçu d'un AI Pass. Montant, numéro, fin de validité. Aucune
+    donnée de carte (Atlas n'en a pas)."""
+    amount = f"{order['currency']} {order['amount_minor'] / 100:.2f}"
+    no, credits, until = order["receipt_no"], order["credits"], order["valid_until"]
+    vat_en = " VAT included." if order.get("vat_included") else ""
+    vat_ar = " شاملة ضريبة القيمة المضافة." if order.get("vat_included") else ""
+    subject = f"Your Atlas receipt {no} / إيصالك من أطلس {no}"
+    html = _layout(
+        _block(f"{credits} AI credits added",
+               f'<p style="margin:0">Teacher AI Pass · {credits} AI credits · <span dir="ltr">{amount}</span>.{vat_en}</p>'
+               f'<p style="margin:10px 0 0">Receipt <span dir="ltr">{no}</span>. Your credits are valid until '
+               f'<span dir="ltr">{until}</span> and are used after your free credits of the month.</p>',
+               ("Open the receipt", link),
+               "One payment, no subscription: nothing renews by itself. AI Pass credits are not refundable."),
+        _block(f"أُضيفت {credits} أرصدة ذكاء اصطناعي",
+               f'<p style="margin:0">AI Pass للمعلّم · {credits} رصيد · <span dir="ltr">{amount}</span>.{vat_ar}</p>'
+               f'<p style="margin:10px 0 0">الإيصال <span dir="ltr">{no}</span>. أرصدتك صالحة حتى '
+               f'<span dir="ltr">{until}</span> وتُستخدم بعد أرصدتك المجانية للشهر.</p>',
+               ("افتح الإيصال", link),
+               "دفعة واحدة، بلا اشتراك: لا شيء يتجدّد تلقائيًا. أرصدة AI Pass غير قابلة للاسترداد.", rtl=True),
+    )
+    text = (f"{credits} AI credits added. Teacher AI Pass, {amount}.{vat_en} Receipt {no}. "
+            f"Valid until {until}. Open the receipt: {link}\n"
+            "One payment, no subscription. AI Pass credits are not refundable.")
+    return subject, html, text
+
+
+def colleague_invite_email(link: str, from_name: str) -> Tuple[str, str, str]:
+    """(subject, html, text) — K8 : un enseignant invite un collègue à créer son compte gratuit.
+    Un seul message, sans relance ; l'adresse invitée n'est pas gardée par Atlas."""
+    who_en = f"{from_name} uses" if from_name else "A colleague uses"
+    who_ar = f"{from_name} يستخدم" if from_name else "زميل لك يستخدم"
+    subject = "A colleague invites you to Atlas / زميل يدعوك إلى أطلس"
+    html = _layout(
+        _block("A free class on Atlas",
+               f'<p style="margin:0">{who_en} Atlas Learning to see what each student has mastered, skill by skill, '
+               "and thought you might like it. One class of up to 100 students, every subject, free.</p>",
+               ("Create my free account", link),
+               "You received this once, because a colleague typed your address. Atlas does not keep it and will not write again."),
+        _block("صف مجاني على أطلس",
+               f'<p style="margin:0">{who_ar} أطلس للتعلّم لمعرفة ما أتقنه كل طالب، مهارةً بمهارة، '
+               "ورأى أنه قد يفيدك. صف واحد حتى 100 طالب، كل المواد، مجانًا.</p>",
+               ("أنشئ حسابي المجاني", link),
+               "وصلتك هذه الرسالة مرة واحدة، لأن زميلًا كتب عنوانك. أطلس لا يحتفظ به ولن يراسلك مجددًا.", rtl=True),
+    )
+    text = (f"{who_en} Atlas Learning and thought you might like it: one class of up to 100 students, every subject, "
+            f"free. Create your account: {link}\nYou received this once; Atlas does not keep your address.")
+    return subject, html, text
+
+
+def school_pass_invoice_email(order: dict, school_name: str) -> Tuple[str, str, str]:
+    """(subject, html, text) — K9 : facture d'un AI Pass d'école payé par virement. Les crédits
+    arrivent quand le virement est reçu. `ATLAS_BANK_DETAILS` : coordonnées bancaires à afficher."""
+    import os
+    from html import escape
+    amount = f"{order['currency']} {order['amount_minor'] / 100:.2f}"
+    no, credits, qty = order["invoice_no"], order["credits"], order["quantity"]
+    # textes saisis par l'école : jamais interprétés comme du HTML
+    order = dict(order, invoice_to=escape(order.get("invoice_to") or ""), tax_no=escape(order.get("tax_no") or ""))
+    school_name = escape(school_name or "")
+    bank = escape(os.environ.get("ATLAS_BANK_DETAILS", "").strip())
+    bank_html = (f'<p style="margin:10px 0 0" dir="ltr">{bank}</p>' if bank
+                 else '<p style="margin:10px 0 0">Reply to this message to receive our bank details.</p>')
+    tax = f" · TRN {order['tax_no']}" if order.get("tax_no") else ""
+    subject = f"Atlas invoice {no} / فاتورة أطلس {no}"
+    html = _layout(
+        _block(f"Invoice {no}",
+               f'<p style="margin:0">{order["invoice_to"]}{tax}</p>'
+               f'<p style="margin:10px 0 0">School AI Pass × {qty} · {credits} AI credits for {school_name} · '
+               f'<span dir="ltr">{amount}</span></p>' + bank_html,
+               None,
+               "Quote the invoice number with your transfer. The credits are added to your school as soon as the transfer is received, valid 12 months from that day."),
+        _block(f"الفاتورة {no}",
+               f'<p style="margin:0">{order["invoice_to"]}{tax}</p>'
+               f'<p style="margin:10px 0 0">AI Pass للمدرسة × {qty} · {credits} رصيد لـ {school_name} · '
+               f'<span dir="ltr">{amount}</span></p>',
+               None,
+               "اذكر رقم الفاتورة مع التحويل. تُضاف الأرصدة إلى مدرستك فور استلام التحويل، وتبقى صالحة 12 شهرًا من ذلك اليوم.", rtl=True),
+    )
+    text = (f"Invoice {no}. {order['invoice_to']}{tax}. School AI Pass x {qty}, {credits} AI credits for {school_name}, {amount}. "
+            + (f"Bank details: {bank}. " if bank else "Reply to this message to receive our bank details. ")
+            + "Quote the invoice number with your transfer. Credits are added when the transfer is received.")
+    return subject, html, text
+
+
+def credits_moved_email(delta: int, left: int, school_name: str) -> Tuple[str, str, str]:
+    """(subject, html, text) — K9 : l'école a ajouté ou retiré des crédits IA à un enseignant."""
+    from html import escape
+    school_name = escape(school_name or "")
+    n = abs(delta)
+    if delta > 0:
+        en, ar = f"Your school added {n} AI credits", f"أضافت مدرستك {n} رصيدًا"
+    else:
+        en, ar = f"Your school moved {n} of your AI credits", f"نقلت مدرستك {n} من أرصدتك"
+    subject = f"{en} / {ar}"
+    html = _layout(
+        _block(en, f'<p style="margin:0">{school_name} changed your AI credits. You now have {left}.</p>', None,
+               "Your IT team or your school leadership decides how credits are shared. Your history is in Atlas, under AI credits."),
+        _block(ar, f'<p style="margin:0">غيّرت {school_name} أرصدتك. لديك الآن {left}.</p>', None,
+               "فريق تقنية المعلومات أو إدارة مدرستك يقرّر توزيع الأرصدة. سجلّك في أطلس، ضمن أرصدة الذكاء الاصطناعي.", rtl=True),
+    )
+    return subject, html, f"{en}. {school_name} changed your AI credits. You now have {left}."
+
+
+def school_joined_email(school_name: str, group: str, link: str) -> Tuple[str, str, str]:
+    """(subject, html, text) — K11 : l'école de l'enseignant individuel a rejoint Atlas. Il peut
+    rattacher sa classe ; rien ne change tant qu'il n'a pas choisi."""
+    from html import escape
+    school_name, group = escape(school_name or ""), escape(group or "")
+    subject = f"{school_name} has joined Atlas / انضمّت {school_name} إلى أطلس"
+    html = _layout(
+        _block("Link your class to your school",
+               f'<p style="margin:0">{school_name} now uses Atlas. You can link {group} to it: your history and '
+               'exercises come with you.</p><p style="margin:10px 0 0">Nothing changes until you choose.</p>',
+               ("See what changes", link),
+               f"You receive this because your account uses an e-mail of {school_name}."),
+        _block("اربط صفّك بمدرستك",
+               f'<p style="margin:0">{school_name} تستخدم أطلس الآن. يمكنك ربط {group} بها: سجلّك وتمارينك ينتقلان معك.</p>'
+               '<p style="margin:10px 0 0">لا شيء يتغيّر حتى تختار.</p>',
+               ("اطّلع على ما يتغيّر", link),
+               f"تصلك هذه الرسالة لأن حسابك يستخدم بريدًا إلكترونيًا لـ {school_name}.", rtl=True),
+    )
+    text = (f"{school_name} now uses Atlas. You can link {group} to it: your history and exercises come with you. "
+            f"Nothing changes until you choose. See what changes: {link}")
+    return subject, html, text

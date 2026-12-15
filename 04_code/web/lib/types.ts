@@ -16,6 +16,22 @@ export interface Me {
   // Niveau de la classe principale de l'élève (variante d'écran par âge) ; null sinon.
   own_grade?: number | null;
   own_measurable?: boolean;
+  /** K4 : élève à carte d'un enseignant individuel, et le nom de son groupe. */
+  own_card?: boolean;
+  own_group?: string | null;
+  // K2 : offre et ses limites, espace personnel d'un enseignant individuel, installation à faire.
+  plan?: Plan | null;
+  individual?: boolean;
+  needs_setup?: boolean;
+  first_name?: string | null;
+  lang?: "en" | "ar" | null;
+  /** K11 : l'école de cet enseignant individuel a rejoint Atlas ; `seen` après « Later ». */
+  school_offer?: { organization: string; seen: boolean } | null;
+}
+
+export interface Plan {
+  code: "atlas_one" | "school"; name: string; max_groups: number | null; max_students: number | null;
+  ai_credits_month: number; ai_pass_buyer: "teacher" | "school_admin";
 }
 
 // Refonte phase B — plan de la semaine, check-ins, preuves, leçons (écrans E1–E6, S1–S3).
@@ -1115,3 +1131,78 @@ export interface AssistantMessage { role: "teacher" | "assistant"; text: string;
   attachment?: string | null; handwriting?: boolean; n_exercises?: number }
 export interface AssistantThread { id: string; school_id: string; subject: string; classroom_id: string | null;
   messages: AssistantMessage[]; n_turns: number; max_turns: number; updated_at: string | null; draft: DocImport | null }
+
+/** K4 · Élèves à carte d'un enseignant individuel. */
+export type CardState = "not_yet" | "signed_in" | "blocked" | "expired";
+export interface CardStudent { id: string; name: string; login_id: string; state: CardState }
+export interface CardRoster {
+  group: { name: string; grade: number | null; classroom_id: string };
+  cap: number; count: number; students: CardStudent[];
+}
+/** La carte en clair : `code` et `qr_url` sont vides si la carte est à refaire. */
+export interface StudentCardData extends CardStudent { code: string | null; qr_url: string | null }
+export interface CardSheet { group: { name: string; grade: number | null }; expires_on: string; cards: StudentCardData[] }
+
+/** K6 · Crédits IA. `applies: false` : ce compte n'est pas soumis aux crédits (les autres champs manquent). */
+export interface Credits {
+  applies: boolean;
+  total: number;
+  monthly: { left: number; of: number; renews_on: string };
+  pass: { left: number; next_expiry: string | null };
+  low: boolean;
+  prices: { assistant: number; assistant_file: number; document: number };
+  pass_available: boolean;
+  /** K9 : enseignant d'une école : ses crédits en plus viennent de l'école, il n'achète pas. */
+  school?: boolean;
+}
+export interface CreditLine {
+  at: string; kind: "grant" | "purchase" | "use" | "transfer_in" | "transfer_out"; action: "assistant_request" | "doc_read" | null;
+  label: string | null; credits: number; failed?: boolean;
+  /** K7 : commande d'un AI Pass, pour ouvrir son reçu. */
+  order_id?: string | null;
+}
+export interface CreditHistory {
+  applies: boolean; month: string; months: string[]; entries: CreditLine[]; used: number; requests: number; documents: number;
+}
+
+/** K7 · AI Pass. Montants en centièmes de dirham. */
+export interface AIPassCatalog {
+  eligible: boolean; open: boolean; provider: string | null; countries: string[]; country: string | null; vat_included: boolean;
+  products: { code: string; credits: number; amount_minor: number; currency: string; months: number }[];
+}
+export interface AIPassOrder {
+  id: string; status: "pending" | "paid" | "failed" | "canceled"; product: string; credits: number; amount_minor: number;
+  currency: string; vat_included: boolean; receipt_no: string | null; buyer_email: string; country: string;
+  created_at: string; paid_at: string | null; valid_until: string | null;
+  /** K9 : commande d'école. */
+  quantity?: number; method?: "card" | "invoice"; invoice_no?: string | null; invoice_to?: string | null;
+  tax_no?: string | null; school_id?: string | null; school?: string;
+}
+
+/** K8 · Compte d'un enseignant individuel. */
+export interface Account {
+  email: string; first_name: string | null; lang: "en" | "ar" | null;
+  providers: { key: "google" | "microsoft"; linked: boolean }[];
+  group: string | null; subjects: number; students: number;
+  plan: { name: string; max_groups: number | null; max_students: number | null; ai_credits_month: number };
+}
+
+/** K9 · Crédits IA d'une école : usage seulement, jamais un résultat d'élèves. */
+export interface SchoolCreditsOverview {
+  applies: boolean; school: string; teachers: number; per_teacher: number;
+  month: { total: number; left: number; used: number; renews_on: string };
+  pass: { left: number; next_expiry: string | null;
+    lots: { bought_on: string; by: string | null; credits: number; left: number; valid_until: string; order_id: string | null }[] };
+  low_teachers: number;
+}
+export interface TeacherCredits { user_id: string; email: string; given: number; used: number; left: number; last_use: string | null; low: boolean }
+export interface SchoolPassCatalog {
+  open: boolean; card: boolean; provider: string | null; vat_included: boolean; max_quantity: number; invoice_to: string;
+  product: { code: string; credits: number; amount_minor: number; currency: string; months: number };
+}
+
+/** K11 · « Votre école a rejoint Atlas ». */
+export interface SchoolOffer {
+  available: boolean; organization?: string; schools?: { id: string; name: string }[]; group?: string | null;
+  students?: number; seen?: boolean;
+}

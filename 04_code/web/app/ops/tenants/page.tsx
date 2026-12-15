@@ -5,7 +5,7 @@ import { AppShell } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
 import { Button, ErrorPanel, Loading, PageHeader, StatusPill, cx, type StatusTone } from "@/components/ui";
 import { Icon } from "@/components/ds/Icon";
-import { Fact, Field, INPUT, INPUT_SM, Inline, Panel, TD, TH } from "@/components/atlas/kit";
+import { Fact, Field, INPUT, INPUT_SM, Inline, Panel, Row, Rows, TD, TH } from "@/components/atlas/kit";
 import { api } from "@/lib/api";
 import { fill, type DictKey } from "@/lib/i18n";
 import type { CriterionStatus, PilotCriterion, TenantPilot, TenantRow } from "@/lib/types";
@@ -43,12 +43,14 @@ function TenantsView() {
   const [rows, setRows] = useState<TenantRow[] | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [ind, setInd] = useState<{ teachers: number; by_domain: { domain: string; teachers: number }[] } | null>(null);
 
   const load = () =>
     api
       .opsTenants()
       .then((r) => {
         setRows(r.tenants);
+        setInd(r.individuals ?? null);
         setSelected((cur) => cur ?? r.tenants.find((x) => x.stage === "pilot")?.organization_id ?? r.tenants[0]?.organization_id ?? null);
       })
       .catch((e) => setError(e.message));
@@ -129,6 +131,26 @@ function TenantsView() {
           </table>
         </div>
       </Panel>
+
+      {/* K2 : les enseignants individuels (Atlas One) ne sont pas des écoles en pilote. Plusieurs
+          inscrits d'un même domaine d'école : un signal pour l'équipe commerciale. */}
+      {ind && ind.teachers > 0 && (
+        <Panel title={t("ind.ops.title")} sub={fill(t("ind.ops.count"), { n: ind.teachers })}>
+          {ind.by_domain.length === 0 ? <p className="text-ink-muted">{t("ind.ops.none")}</p> : (
+            <>
+              <p className="pb-1 text-sm font-semibold text-ink-muted">{t("ind.ops.domains")}</p>
+              <Rows>
+                {ind.by_domain.map((d) => (
+                  <Row key={d.domain}>
+                    <bdi dir="ltr" className="min-w-0 flex-1 truncate font-semibold text-ink">{d.domain}</bdi>
+                    <span className="text-ink-muted">{fill(t("ind.ops.domain.n"), { n: d.teachers })}</span>
+                  </Row>
+                ))}
+              </Rows>
+            </>
+          )}
+        </Panel>
+      )}
 
       {selected ? <PilotPanel key={selected} organizationId={selected} onSaved={load} /> : (
         <Panel><p className="py-8 text-center text-ink-muted">{t("tenants.pick")}</p></Panel>

@@ -5,6 +5,7 @@ import { TEACHER_TOOLS } from "./teacher-tools";
 import { ACCESS } from "./access";
 import { SCHOOL } from "./school";
 import { ATLAS } from "./atlas";
+import { INDIVIDUAL } from "./individual";
 
 export const SCREENS = {
   ...STUDENT,
@@ -13,4 +14,5 @@ export const SCREENS = {
   ...ACCESS,
   ...SCHOOL,
   ...ATLAS,
+  ...INDIVIDUAL,
 } as const;

@@ -1,6 +1,6 @@
 # 22 — Feuille de route à jour (2026-12-15)
 
-État de `main` après la fusion des phases J, K et L (PR #10 et #11). Sources : `04-plan.md`, `23-mise-en-production.md`, `24-plan-arabe.md`, `05-questions-ouvertes.md`, `07-tests-beta.md`, `20-a-faire-hors-code.md`, `21-essai-fournisseurs.md`. Ce document résume ; le détail reste dans ces fichiers.
+État de `main` après la fusion des phases J, K et L (PR #10 et #11). Sources : `04-plan.md`, `23-mise-en-production.md`, `24-plan-arabe.md`, `25-sso-ecoles.md`, `05-questions-ouvertes.md`, `07-tests-beta.md`, `20-a-faire-hors-code.md`, `21-essai-fournisseurs.md`. Ce document résume ; le détail reste dans ces fichiers.
 
 ## 0. Ce qui est fait
 
@@ -22,7 +22,7 @@ La phase L a été publiée avant la mise en ligne de l'app et avant la relectur
 
 Décisions du fondateur du 2026-12-15 : on avance pas à pas, sans dépense juridique ni certification tant qu'il n'y a pas de vente.
 
-**Mise en production** — feuille de route dédiée : `23-mise-en-production.md` (Oracle aux Émirats, secrets dans OCI Vault, `app.atlaslearning.ae`, connexion Google et Microsoft, e-mails, sauvegardes, Stripe, ouverture).
+**Mise en production** — feuille de route dédiée : `23-mise-en-production.md`. Décisions du 2026-12-15 : tout sur Oracle aux Émirats, **site public compris** (il quitte Netlify) ; secrets dans OCI Vault ; **Keycloak gardé** comme courtier du SSO des écoles ; envoi des e-mails par **OCI Email Delivery** ; boîte `contact@` sur **Zoho Mail Lite** (proposition, environ 12 $ par an).
 
 **Juridique : textes standards pour l'instant**
 - On s'aligne sur ce que publient des acteurs comparables (EdTech vendues aux écoles du Golfe) : CGU, CGV, notice, accord de traitement des données (DPA) type. L'avocat interviendra à l'arrivée des premières ventes.
@@ -39,7 +39,7 @@ Décisions du fondateur du 2026-12-15 : on avance pas à pas, sans dépense juri
 
 **Contenu**
 - Arabe : plan dédié `24-plan-arabe.md` (correction à la source depuis l'espace linguiste, glossaire qui s'impose, propositions de l'IA avec un RAG, interface et e-mails dans le même outil).
-- Éducation islamique : masquée au lancement, remise en place après la revue d'une personne qualifiée (orientation du 2026-12-15, à confirmer).
+- Éducation islamique : masquée au lancement, remise en place après la revue d'une personne qualifiée (décision du 2026-12-15).
 - Évaluateur IA sur les banques, avec la vraie clé.
 
 ## 3. Développement encore ouvert
@@ -47,13 +47,15 @@ Décisions du fondateur du 2026-12-15 : on avance pas à pas, sans dépense juri
 **Petits, liés au lancement**
 1. **Durées de conservation appliquées par le code** (Q59) : suppression d'un compte individuel après 24 mois d'inactivité avec e-mail d'avertissement, journal d'audit à 12 mois, élève qui quitte l'établissement. Tâches planifiées à écrire, à caler sur le texte validé par l'avocat.
 2. **Pays de résidence à l'achat d'un AI Pass** (Q60) : le demander, au lieu de déduire la résidence du pays de la classe.
-3. **Masquer l'éducation islamique** pour les écoles, les enseignants et les élèves (orientation du 2026-12-15, à confirmer).
+3. **Masquer l'éducation islamique** pour les écoles, les enseignants et les élèves (décision du 2026-12-15).
 4. **Configuration de production à jour** et script de lecture des secrets (P2 et P4 de `23-mise-en-production.md`).
 
 **Utiles pour un pilote**
 5. **Créer une classe** depuis l'école quand elle tient son annuaire à la main (aujourd'hui : demande à Atlas).
 6. **Correspondance Year ↔ Grade** pour les écoles britanniques (Q6 : Year N = Grade N−1).
 7. **Relance d'un devoir** envoyée aux parents (aujourd'hui visible seulement dans l'app).
+
+**SSO des écoles** (`25-sso-ecoles.md`, phase M) : SAML et fournisseur d'identité propre à chaque école via Keycloak, plusieurs domaines et fournisseurs par organisation, preuve de propriété du domaine, orientation par l'e-mail, mise en place par l'IT de l'école. Aujourd'hui, seuls Google, Microsoft, UAE PASS et UN fournisseur OIDC global sont acceptés.
 
 **Chantier arabe** (`24-plan-arabe.md`, A1 à A6)
 
@@ -77,8 +79,7 @@ Décisions du fondateur du 2026-12-15 : on avance pas à pas, sans dépense juri
 - **Connecteur** : approbation dans Atlas activée par défaut pour une école cliente ? Bilan agrégé coupé par défaut ?
 - **Site** : prix du pilote et délai de réponse aux écoles (aucun n'est affiché).
 - **Q9** : prochains programmes à importer.
-- **Mise en production** (`23-mise-en-production.md`) : région OCI (Abou Dhabi recommandée), Keycloak à ne pas déployer (D1, recommandé), envoi des e-mails par OCI Email Delivery ou Postmark (D2), messagerie de `contact@` (D3).
-- **Éducation islamique** : confirmer qu'elle est masquée au lancement.
+- **Mise en production** : région OCI (Abou Dhabi recommandée) ; confirmer Zoho Mail Lite pour `contact@`.
 - **Sécurité** : confirmer la grille de revue (ISO 27001 et 27701, PDPL, FERPA et COPPA en complément).
 
 ## 5. Vérifications humaines

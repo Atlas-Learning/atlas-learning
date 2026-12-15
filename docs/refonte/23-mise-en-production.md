@@ -7,12 +7,13 @@ Les cases `[À CLARIFIER]` sont des points à vérifier sur la documentation ou 
 ## Vue d'ensemble
 
 ```
-atlaslearning.ae (site, Netlify)          app.atlaslearning.ae (OCI, région EAU)
-                                           Caddy :443 ──► frontend (Next.js)
-                                                     └─► /api ──► backend (FastAPI) ──► Postgres
-                                           OCI Vault (secrets)   OCI Object Storage (sauvegardes)
-                                           OCI Email Delivery ou Postmark (e-mails)
-Connexion : Google, Microsoft, lien par e-mail (+ SSO de l'école)       Paiement : Stripe
+Tout sur Oracle Cloud, région EAU (décision du 2026-12-15) :
+Caddy :443 ─┬─► atlaslearning.ae, www   → site public (fichiers statiques)
+            ├─► app.atlaslearning.ae    → frontend (Next.js), /api → backend (FastAPI) → Postgres
+            └─► auth.atlaslearning.ae   → Keycloak (courtier SSO des écoles) → Postgres Keycloak
+OCI Vault (secrets)   OCI Object Storage (sauvegardes)   OCI Email Delivery (envoi des e-mails)
+Connexion : Google, Microsoft, UAE PASS, lien par e-mail, SSO des écoles via Keycloak   Paiement : Stripe
+Messagerie contact@ / support@ : Zoho Mail (seul service hors Oracle, Oracle n'en propose pas)
 ```
 
 | Étape | Contenu | Qui | Durée indicative |
@@ -20,6 +21,7 @@ Connexion : Google, Microsoft, lien par e-mail (+ SSO de l'école)       Paiemen
 | P1 | Compte OCI, région, réseau, VM | Toi, puis Claude pour Terraform | 1 demi-journée |
 | P2 | Secrets dans OCI Vault | Claude (script) + toi (valeurs) | 1 demi-journée |
 | P3 | Domaine et DNS | Toi | 1 heure + propagation |
+| P3b | Site public de Netlify vers Oracle | Claude | 1 jour |
 | P4 | Configuration de prod à jour (variables des phases J et K) | Claude | 1 jour |
 | P5 | Premier déploiement, migrations, base vide | Claude + toi | 1 demi-journée |
 | P6 | Connexion Google | Toi (console), Claude (essai) | 1 demi-journée |
@@ -58,7 +60,8 @@ Connexion : Google, Microsoft, lien par e-mail (+ SSO de l'école)       Paiemen
 | `APP_DB_PASSWORD` | base Postgres | généré |
 | `OIDC_GOOGLE_CLIENT_ID`, `OIDC_GOOGLE_CLIENT_SECRET` | connexion Google | P6 |
 | `OIDC_MICROSOFT_CLIENT_ID`, `OIDC_MICROSOFT_CLIENT_SECRET` | connexion Microsoft | P7 |
-| `SMTP_USERNAME`, `SMTP_PASSWORD` ou `POSTMARK_TOKEN` | e-mails | P8 |
+| `SMTP_USERNAME`, `SMTP_PASSWORD` | e-mails (OCI Email Delivery) | P8 |
+| `KEYCLOAK_ADMIN_PASSWORD`, secrets clients du royaume `schools` | Keycloak | P4, `25-sso-ecoles.md` |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | paiement | P10 |
 | `ANTHROPIC_API_KEY` (facultatif) | aujourd'hui saisie dans `/super/ai`, chiffrée en base | — |
 
@@ -74,11 +77,22 @@ Connexion : Google, Microsoft, lien par e-mail (+ SSO de l'école)       Paiemen
 
 À faire :
 1. Identifier où est géré le DNS de `atlaslearning.ae` aujourd'hui (registraire `.ae` ou Netlify DNS).
-2. Ajouter un enregistrement `A` : `app.atlaslearning.ae → <IP publique de la VM>`. Le site `atlaslearning.ae` reste sur Netlify.
-3. `auth.atlaslearning.ae` seulement si on garde Keycloak (voir P4, décision D1).
+2. Ajouter des enregistrements `A` vers l'IP publique de la VM : `app.atlaslearning.ae`, `auth.atlaslearning.ae` (Keycloak). Le site `atlaslearning.ae` et `www` basculent à l'étape P3b.
 4. Enregistrement `CAA` autorisant `letsencrypt.org` (Caddy obtient le certificat tout seul).
 
 **Fini quand** : `dig app.atlaslearning.ae` renvoie l'IP de la VM ; https://app.atlaslearning.ae affiche un certificat valide ; SSL Labs donne au moins A.
+
+## P3b · Site public : de Netlify vers Oracle
+
+Décision du 2026-12-15 : tout au même endroit, sur Oracle. Le site est un export statique (`site/out/`) : Caddy le sert depuis la VM, sans nouveau service.
+
+À faire :
+1. Caddy : `atlaslearning.ae` et `www.atlaslearning.ae` servent `/srv/site` (fichiers statiques), `www` redirigé vers le domaine nu ; en-têtes de cache longs pour `/_next/static`, courts pour les pages ; page 404 du site.
+2. Publication : `.github/workflows/site.yml` ne pousse plus vers Netlify mais vers la VM. Proposition : la CI construit `site/out/`, l'envoie dans un bucket OCI Object Storage (région EAU), puis la VM le récupère et bascule le dossier d'un coup (aucune page à moitié publiée). Secrets Netlify retirés de GitHub.
+3. Bascule DNS de `atlaslearning.ae` et `www` vers la VM quand la copie sur Oracle est vérifiée ; garder Netlify une semaine en secours, puis le fermer.
+4. `site/README.md` et `CLAUDE.md` (section « Site vitrine ») mis à jour.
+
+**Fini quand** : `atlaslearning.ae` est servi par la VM avec un certificat valide, en anglais et en arabe, sur ordinateur et téléphone ; une fusion dans `main` qui touche `site/` le republie en moins de 5 minutes ; Lighthouse ≥ 90 en performance et accessibilité sur la page d'accueil.
 
 ## P4 · Configuration de prod à jour
 
@@ -88,7 +102,7 @@ Connexion : Google, Microsoft, lien par e-mail (+ SSO de l'école)       Paiemen
 1. Ajouter au service `backend` : `OIDC_GOOGLE_*`, `OIDC_MICROSOFT_*`, `OIDC_MICROSOFT_TENANT`, `SMTP_*`, `STRIPE_*`, `ATLAS_SIGNUP_OPEN`, `ATLAS_PASS_COUNTRIES`, `ATLAS_VAT_REGISTERED`, `ATLAS_BANK_DETAILS`, `CONNECTOR_PUBLIC_URL`, `CONNECTOR_ALLOWED_ORIGINS`, `RETENTION_DAYS`.
 2. Règle Caddy `/.well-known/oauth-*` du connecteur (déjà décrite en J1) et en-têtes de sécurité (HSTS, `X-Content-Type-Options`, politique de contenu pour le front).
 3. Retirer `GROQ_API_KEY` si plus utilisée.
-4. **Décision D1 — Keycloak** : il servait à se connecter sans Google Workspace pendant la bêta. Avec Google, Microsoft, le lien par e-mail et le SSO des écoles, il n'est plus nécessaire. Recommandation : ne pas le déployer (une base et un service de moins sur une VM de 12 Go) ; les comptes de l'équipe Atlas passent par Google ou Microsoft avec double authentification imposée sur ces comptes.
+4. **Keycloak gardé** (décision du 2026-12-15) : beaucoup d'écoles et de groupes l'utilisent. Il devient le courtier qui accepte le SSO des écoles en SAML et en OIDC, avec plusieurs domaines et fournisseurs par organisation (`25-sso-ecoles.md`). Prendre la dernière version 26.x ; surveiller la mémoire de la VM (Keycloak, son Postgres et l'app sur 12 Go).
 5. `make test` vert et un essai `docker compose up` complet en local avec un `.env` de démonstration.
 
 **Fini quand** : toutes les variables lues par le code (`grep os.environ src/`) qui ont un sens en production sont soit dans le compose, soit listées comme volontairement absentes dans `README-DEPLOY.md`.
@@ -136,19 +150,20 @@ Connexion : Google, Microsoft, lien par e-mail (+ SSO de l'école)       Paiemen
 
 **Ce que c'est** : les e-mails envoyés par l'app (lien de connexion, code, reçu AI Pass, plan de la semaine, message famille, invitation d'un collègue) et la boîte de contact.
 
-**Deux décisions :**
-- **D2 — Envoi** : OCI Email Delivery dans la région EAU (contenu des e-mails aux Émirats, même fournisseur, envoi par SMTP déjà pris en charge par le code) ou Postmark (meilleure délivrabilité réputée, serveurs hors des Émirats, pris en charge par le code). Recommandation : **OCI Email Delivery**, à condition que le service soit ouvert dans la région choisie `[À CLARIFIER]`, sinon Postmark.
-- **D3 — Boîte de réception** : `contact@` et `support@atlaslearning.ae` ont besoin d'une messagerie (Google Workspace, Microsoft 365 ou Zoho Mail). Recommandation : la même suite que tes comptes d'équipe, pour la double authentification et un seul fournisseur.
+**Décisions du 2026-12-15 :**
+- **Envoi : OCI Email Delivery**, dans la région EAU choisie (le service est ouvert dans les deux régions des Émirats, Abou Dhabi et Dubaï, d'après la documentation d'Oracle). Envoi par SMTP, port 587, TLS : déjà pris en charge par le code (`SMTP_*`). L'expéditeur approuvé et la liste de suppression sont propres à la région : tout se règle dans la même région que la VM.
+- **Boîte de réception : Zoho Mail Lite** (proposition, le moins cher qui soit solide). Oracle ne propose pas de messagerie. Prix public : 1 $ par utilisateur et par mois (5 Go), facturé à l'année, soit environ 12 $ par an pour une boîte ; domaine personnalisé, IMAP, application mobile, double authentification. **Une seule boîte** suffit : `contact@`, `support@` et `dmarc@` en alias gratuits. Elle remplace la redirection gratuite actuelle, qui ne permet pas de répondre depuis `contact@` et casse souvent SPF et DMARC sur les e-mails redirigés. Choisir le centre de données le plus proche à l'ouverture du compte (un centre aux Émirats n'est pas confirmé) `[À CLARIFIER]`. Plus tard, si l'équipe grandit : Microsoft 365 Business Basic, qui donne aussi un locataire Entra utile pour la vérification d'éditeur Microsoft (P7) et l'essai Copilot (J6).
 
 À faire :
 1. Sous-domaine d'envoi dédié : `mail.atlaslearning.ae` (protège la réputation du domaine principal). Expéditeur `Atlas Learning <no-reply@mail.atlaslearning.ae>`, réponse vers `support@atlaslearning.ae`.
 2. DNS :
-   - **SPF** : `v=spf1 include:<fournisseur> -all` sur le domaine d'envoi.
+   - **SPF** : sur `mail.atlaslearning.ae`, l'inclusion donnée par OCI Email Delivery ; sur `atlaslearning.ae`, celle de Zoho (`-all` à la fin dans les deux cas).
    - **DKIM** : clé générée par le fournisseur, enregistrement `CNAME` ou `TXT`.
    - **DMARC** : `_dmarc.atlaslearning.ae` en `p=none; rua=mailto:dmarc@atlaslearning.ae` pendant deux semaines, puis `p=quarantine`, puis `p=reject` quand les rapports sont propres.
-   - **MX** de la boîte de réception (D3).
-3. Variables : `SMTP_HOST`, `SMTP_PORT=587`, `SMTP_USERNAME`, `SMTP_PASSWORD` (ou `POSTMARK_TOKEN`), `EMAIL_FROM`.
-4. Envoyer un exemplaire de chaque e-mail de l'app vers mail-tester.com, une boîte Gmail, une Outlook et une adresse Microsoft 365 d'école de test, en anglais et en arabe.
+   - **MX** de Zoho sur `atlaslearning.ae`, et suppression de la redirection gratuite actuelle.
+3. OCI : créer l'expéditeur approuvé `no-reply@mail.atlaslearning.ae`, activer DKIM pour `mail.atlaslearning.ae`, générer les identifiants SMTP d'un utilisateur technique limité à l'envoi.
+4. Variables : `SMTP_HOST` (point d'accès SMTP de la région, affiché dans la console), `SMTP_PORT=587`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `EMAIL_FROM`.
+5. Envoyer un exemplaire de chaque e-mail de l'app vers mail-tester.com, une boîte Gmail, une Outlook et une adresse Microsoft 365 d'école de test, en anglais et en arabe.
 
 **Objectifs mesurables :**
 - SPF, DKIM et DMARC « pass » sur 100 % des e-mails reçus en test (en-têtes `Authentication-Results`).

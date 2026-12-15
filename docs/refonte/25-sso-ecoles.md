@@ -1,0 +1,90 @@
+# 25 — SSO des écoles : ce qui est couvert, ce qui manque (2026-12-15)
+
+Demande du fondateur, le 2026-12-15 : s'assurer qu'Atlas accepte tous les protocoles de connexion (SAML, OIDC, OpenID), un ou plusieurs fournisseurs d'identité, un ou plusieurs domaines par organisation, et tout ce qui peut freiner la mise en place du SSO d'une école. Décision du même jour : **Keycloak est gardé**, parce que beaucoup d'écoles et de groupes scolaires l'utilisent.
+
+## 1. Ce que fait le code aujourd'hui (vérifié dans `src/rbac/oidc.py`, `src/rbac/identity.py`, `src/models/org.py`)
+
+| Besoin | État | Détail |
+|---|---|---|
+| OpenID Connect (OIDC) | ✅ | Flux « code d'autorisation », jeton d'identité vérifié par signature (RS256, ES256), `iss`, `aud`, `exp`, `nonce` |
+| Google (comptes perso et Workspace) | ✅ | Fournisseur prédéfini |
+| Microsoft (tout locataire Entra et comptes perso) | ✅ | `OIDC_MICROSOFT_TENANT=common` |
+| UAE PASS | ✅ | Fournisseur prédéfini (staging et production) |
+| Un fournisseur OIDC quelconque (Keycloak, Okta, ADFS en OIDC…) | ⚠️ **un seul** | Le fournisseur « generic » est lu dans les variables d'environnement : **un seul pour toute la plateforme**, ajouté par un redéploiement |
+| Lien par e-mail et code à 6 chiffres | ✅ | Enseignants individuels (K3) |
+| Identité liée par émetteur + sujet, e-mail seulement s'il est garanti | ✅ | Protège contre la prise de compte par un locataire Microsoft quelconque (K1) |
+| Annuaires (rosters) | ✅ | Google Workspace, OneRoster, Wonde, CSV |
+| **SAML 2.0** | ❌ | Aucun code SAML |
+| **Fournisseur d'identité propre à chaque école** | ❌ | Pas de configuration par organisation ; l'école ne peut pas brancher son Keycloak, son ADFS ou son Okta sans intervention d'Atlas et redéploiement |
+| **Plusieurs fournisseurs dans une même organisation** (ex. : enseignants sur Entra, élèves sur Google) | ❌ | Pas de lien fournisseur ↔ organisation |
+| **Plusieurs domaines par organisation** (groupe scolaire, `school.ae` + `school.edu.ae`) | ❌ | `organization.domain` : un seul domaine, unique |
+| **Orientation par l'e-mail** (« tapez votre e-mail, on vous envoie vers votre école ») | ❌ | L'utilisateur doit savoir sur quel bouton cliquer |
+| **Preuve de propriété d'un domaine** (enregistrement DNS) | ❌ | Le domaine est saisi par le super admin, sans vérification |
+| Connexion lancée depuis le portail de l'école (SAML « IdP-initiated », tuile dans le portail) | ❌ | — |
+| Création automatique de compte à la première connexion (« JIT ») | Volontairement non | Les comptes viennent de l'annuaire ou d'une invitation ; à rendre réglable par école |
+| SCIM (création et suppression de comptes poussées par l'IdP) | ❌ | Les annuaires (OneRoster, Wonde, Google) couvrent le besoin aujourd'hui |
+| Déconnexion globale (« single logout ») | ❌ | La session Atlas expire seule |
+| LDAP / Active Directory sur site | ❌ | Seulement via un IdP qui le fédère |
+| Clever, ClassLink (écoles de programme américain) | ⚠️ | Possibles en OIDC, mais seulement comme fournisseur « generic » unique |
+
+**Conclusion** : Atlas couvre bien les grands fournisseurs grand public et éducation (Google, Microsoft, UAE PASS), mais pas encore le cas d'une école ou d'un groupe qui arrive avec **son propre** fournisseur d'identité, en SAML ou en OIDC, avec plusieurs domaines. C'est précisément le cas des groupes scolaires sous Keycloak, ADFS, Okta ou Azure AD B2C.
+
+## 2. Architecture proposée : Keycloak comme courtier d'identité
+
+On ne réécrit pas SAML dans l'app. Le Keycloak d'Atlas (déjà dans `deploy/prod`, version 26) devient le **courtier** entre Atlas et les fournisseurs des écoles :
+
+```
+École A (Keycloak, OIDC) ─┐
+École B (ADFS, SAML) ─────┼──► Keycloak d'Atlas (royaume « schools ») ──► Atlas (un seul fournisseur OIDC)
+Groupe C (Okta, SAML) ────┤        Organisations = écoles, domaines, fournisseurs liés
+École D (LDAP sur site) ──┘
+Google, Microsoft, UAE PASS, lien par e-mail : inchangés, en direct dans Atlas
+```
+
+- Keycloak accepte en amont : **OIDC, SAML 2.0, LDAP / Active Directory, Kerberos**. Atlas ne voit que de l'OIDC, déjà en place et vérifié.
+- **Organisations de Keycloak 26** : chaque école ou groupe y est une organisation, avec un ou plusieurs domaines et un ou plusieurs fournisseurs liés. Sur la page de connexion, l'utilisateur tape son e-mail et Keycloak l'envoie vers le fournisseur de son domaine.
+- Point à vérifier : dans Keycloak 26.0 à 26.7, un fournisseur lié ne peut être rattaché qu'à un seul domaine de l'organisation ; un article tiers dit que 26.8 range le choix du fournisseur par domaine. **Prendre la dernière version 26.x et vérifier ce point dans sa documentation** `[À CLARIFIER]`. À défaut, le module libre « home IdP discovery » oriente par domaine.
+
+Côté Atlas, l'organisation de l'utilisateur vient de l'attribut « organisation » que Keycloak met dans le jeton, rapproché de l'organisation Atlas ; jamais du seul e-mail.
+
+## 3. Tickets (phase M, proposée)
+
+**M1 · Plusieurs domaines par organisation** (2 jours)
+- Table `organization_domain` (domaine, organisation, vérifié le, méthode), migration aller-retour ; `organization.domain` reste lu le temps de la transition.
+- Rattachement des enseignants individuels (K11), console super admin, `client_org_for` : tous les domaines.
+- Preuve de propriété : enregistrement `TXT` `_atlas-verify.<domaine>` affiché dans la console ; un domaine non vérifié ne déclenche ni rattachement ni orientation.
+- Fini quand : un groupe avec deux domaines voit ses enseignants des deux domaines rattachés ; un domaine non prouvé n'a aucun effet. Test d'accès croisé.
+
+**M2 · Keycloak courtier en production** (3 jours)
+- Royaume `schools` provisionné par fichier (export de configuration versionné, sans secret), thème Atlas EN/AR sur la page de connexion et de choix par e-mail.
+- Atlas le déclare comme un fournisseur à part (`OIDC_SCHOOLS_*`, à côté de Google, Microsoft, UAE PASS), plutôt que le « generic » unique.
+- Mappage de l'attribut organisation vers l'organisation Atlas ; refus si l'organisation n'existe pas chez Atlas.
+- Fini quand : une école de test en SAML (Keycloak de test jouant l'IdP SAML) et une en OIDC se connectent, chacune dans sa propre organisation, sans redéploiement.
+
+**M3 · Mise en place du SSO par l'IT de l'école** (4 jours)
+- Écran IT « Connexion » : choisir le protocole (SAML ou OIDC), coller l'URL des métadonnées SAML ou de découverte OIDC (ou téléverser le fichier XML), choisir les domaines prouvés, essayer la connexion avant d'activer.
+- Atlas affiche ce que l'IT doit saisir chez lui : URL de retour (ACS), identifiant d'entité, certificat, attributs attendus (e-mail, prénom, identifiant stable).
+- Atlas crée le fournisseur dans Keycloak par son API d'administration (compte de service limité au royaume `schools`).
+- Fini quand : un IT de test branche un IdP SAML seul, sans l'équipe Atlas, en moins de 30 minutes ; le bouton « Activer » reste grisé tant que l'essai n'a pas réussi.
+
+**M4 · Orientation par l'e-mail sur la page de connexion d'Atlas** (1 jour)
+- Champ « Votre e-mail d'école » : domaine connu et prouvé → fournisseur de l'école ; sinon, Google, Microsoft, UAE PASS et lien par e-mail comme aujourd'hui.
+- Garde-fou : jamais d'orientation automatique pour un domaine public (gmail.com, outlook.com…).
+
+**M5 · Réglages par organisation** (2 jours)
+- Création de compte à la première connexion : oui ou non (aujourd'hui toujours non) ; rôle par défaut si oui (enseignant seulement, jamais admin).
+- Fournisseurs autorisés pour l'organisation (ex. : obliger le SSO de l'école, interdire le lien par e-mail pour ses comptes).
+- Connexion lancée depuis le portail de l'école (SAML IdP-initiated) si l'IT l'active.
+
+**M6 · Plus tard, sur demande d'une école**
+- SCIM 2.0, déconnexion globale, Clever et ClassLink comme fournisseurs prédéfinis.
+
+Ordre proposé : M1 → M2 → M4 → M3 → M5. M1 et M2 suffisent pour accueillir un groupe sous Keycloak ou SAML, avec l'équipe Atlas qui fait la configuration ; M3 rend l'école autonome.
+
+## 4. Essais à faire avant d'annoncer le SSO à une école
+
+- [ ] Keycloak d'une école (OIDC) et ADFS ou un IdP SAML de test, via le courtier.
+- [ ] Microsoft Entra d'un locataire d'école avec consentement administrateur.
+- [ ] Google Workspace for Education avec applications tierces restreintes par l'administrateur.
+- [ ] Un groupe à deux domaines et deux fournisseurs (enseignants sur Entra, élèves sur Google).
+- [ ] Un utilisateur dont l'adresse change d'un domaine à l'autre : le compte suit l'identité, pas l'e-mail.

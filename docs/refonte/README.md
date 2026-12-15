@@ -24,6 +24,7 @@ Ce dossier contient tout ce qu'il faut pour implémenter la refonte avec Claude 
 | `22-feuille-de-route.md` | Feuille de route à jour au 2026-12-15 : ce qui est fait, ce qui bloque le lancement, le développement restant, les décisions et les vérifications humaines |
 | `23-mise-en-production.md` | Mise en production pas à pas : Oracle Cloud aux Émirats, secrets dans OCI Vault, domaine, connexion Google et Microsoft, e-mails, sauvegardes, Stripe, revue de sécurité, avec un critère de fin par étape |
 | `24-plan-arabe.md` | Plan qualité de l'arabe : correction à la source depuis l'espace linguiste, glossaire, propositions de l'IA avec un RAG, interface et e-mails |
+| `25-sso-ecoles.md` | SSO des écoles : ce qui est couvert (Google, Microsoft, UAE PASS, un OIDC), ce qui manque (SAML, fournisseur par école, plusieurs domaines), architecture avec Keycloak comme courtier, tickets de la phase M |
 | `../juridique/` | Textes juridiques (CGU, CGV, confidentialité, mentions) : original français, version du 2026-12-14 |
 | `briefs/` | Briefs envoyés à l'équipe design (source HTML et PDF) |
 | `relecture-arabe.csv` / `.md` | Feuille de relecture de tout le texte arabe visible, pour un locuteur natif |

@@ -75,4 +75,4 @@ A1 → A2 → A3 → A4, puis A5 et A6. A2 et A3 sont la base : sans correction 
 
 ## Éducation islamique
 
-Orientation du 2026-12-15 (à confirmer) : la matière est **masquée** au lancement (ni proposée aux écoles, ni visible des enseignants et des élèves), et remise en place après la revue d'une personne qualifiée. Les corrections de A2 à A4 ne s'y appliquent qu'après cette revue.
+Décision du 2026-12-15 : la matière est **masquée** au lancement (ni proposée aux écoles, ni visible des enseignants et des élèves), et remise en place après la revue d'une personne qualifiée. Les corrections de A2 à A4 ne s'y appliquent qu'après cette revue.

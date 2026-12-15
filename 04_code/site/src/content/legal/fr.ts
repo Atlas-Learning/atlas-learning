@@ -125,7 +125,7 @@ Pour le reste, les CGU s'appliquent, notamment sur la responsabilité, la propri
 | Enseignants et personnels | Nom, e-mail professionnel, rôle, classes, contenus créés, usage des crédits d'IA | Faire fonctionner le Service, gérer les accès et les crédits |
 | Parents | E-mail, lien avec l'élève | Envoyer le message mensuel et le lien d'accès |
 | Tous | Journaux de connexion et d'actions, données techniques | Sécurité, journal d'audit, support |
-| Visiteurs et prospects | Nom, e-mail, école, rôle, créneau de démo, inscription à la liste d'attente | Répondre aux demandes, organiser les démos |
+| Visiteurs et prospects | Nom, e-mail, école, rôle, créneau de démo | Répondre aux demandes, organiser les démos |
 | Clients payants | Coordonnées de facturation, historique d'achat | Facturation, obligations comptables |
 
 Nous ne demandons aucune donnée sensible sur les élèves. Les données de carte bancaire sont traitées par le prestataire de paiement, pas par Atlas.
@@ -157,7 +157,7 @@ Atlas étant établi en France, le Règlement général sur la protection des do
 | Élève d'un enseignant individuel | Carte de connexion valable jusqu'au 15 août qui clôt l'année scolaire. Données effacées dès que l'enseignant retire l'élève ou vide son groupe pour la nouvelle année, et au plus tard avec le compte de l'enseignant |
 | Compte d'enseignant individuel | Durée du compte ; suppression après 24 mois d'inactivité, précédée d'un e-mail d'avertissement |
 | Journal d'audit | 12 mois |
-| Prospects et liste d'attente | 3 ans après le dernier contact |
+| Prospects | 3 ans après le dernier contact |
 | Factures et pièces comptables | 10 ans |
 | Cookies de mesure d'audience | 13 mois au plus |
 

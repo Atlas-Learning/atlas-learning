@@ -123,7 +123,7 @@ For everything else, the terms of use apply, in particular on liability, intelle
 | Teachers and staff | Name, work e-mail, role, classes, content created, use of AI credits | Run the Service, manage access and credits |
 | Parents | E-mail, link with the student | Send the monthly message and the access link |
 | Everyone | Sign-in and action logs, technical data | Security, audit log, support |
-| Visitors and prospects | Name, e-mail, school, role, demo slot, sign-up to the waiting list | Answer requests, organise demos |
+| Visitors and prospects | Name, e-mail, school, role, demo slot | Answer requests, organise demos |
 | Paying customers | Billing details, purchase history | Invoicing, accounting obligations |
 
 We ask for no sensitive data about students. Bank card data is processed by the payment provider, not by Atlas.
@@ -155,7 +155,7 @@ As Atlas is established in France, the General Data Protection Regulation applie
 | Student of an individual teacher | Sign-in card valid until 15 August, the end of the school year. Data erased as soon as the teacher removes the student or empties the group for the new year, and at the latest with the teacher's account |
 | Individual teacher's account | For the life of the account; deleted after 24 months of inactivity, after a warning e-mail |
 | Audit log | 12 months |
-| Prospects and waiting list | 3 years after the last contact |
+| Prospects | 3 years after the last contact |
 | Invoices and accounting records | 10 years |
 | Audience-measurement cookies | 13 months at most |
 

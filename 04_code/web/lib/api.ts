@@ -5,7 +5,7 @@ import { translate, type DictKey } from "@/lib/i18n";
 import type { AIPassCatalog, AIPassOrder, Account, SchoolOffer, SchoolCreditsOverview, SchoolPassCatalog, TeacherCredits, CardRoster, CardSheet, CardStudent, CreditHistory, Credits, Plan, StudentCardData } from "@/lib/types";
 import type { AssistantThread, DocImport, DocImportCaps, DocImportExercise, MySequence, SequenceDetail, SequenceQuestion, SequenceSummary, StudentSequenceRecord } from "@/lib/types";
 import type { ConnectorAssignment, ConnectorAssignmentDetail, ConnectorRequest, ConnectorState, SchoolConnector } from "@/lib/types";
-import type { OrgDomain, OrgDomainList } from "@/lib/types";
+import type { OrgDomain, OrgDomainList, SchoolSsoConnection, SchoolSsoInput, SchoolSsoState } from "@/lib/types";
 import type {
   ArCoverage,
   ArItem,
@@ -819,6 +819,13 @@ export const api = {
   // Phase M (M1) : domaines d'une organisation. `base` : "/admin/domains" (IT) ou
   // `/console/organizations/<id>/domains` (super admin).
   orgDomains: (base: string) => request<OrgDomainList>(base),
+  // Phase M (M3) : SSO propre à l'école. `base` : "/admin/school-sso" (IT) ou `/console/organizations/<id>/school-sso`
+  schoolSsoState: (base: string) => request<SchoolSsoState>(base),
+  schoolSsoSave: (base: string, body: SchoolSsoInput) => request<SchoolSsoConnection>(base, { method: "POST", body: JSON.stringify(body) }),
+  schoolSsoTest: (base: string, id: string) => request<{ url: string; domain: string }>(`${base}/${id}/test`, { method: "POST" }),
+  schoolSsoActivate: (base: string, id: string, on: boolean) =>
+    request<SchoolSsoConnection>(`${base}/${id}/${on ? "activate" : "deactivate"}`, { method: "POST" }),
+  schoolSsoRemove: (base: string, id: string) => request<SchoolSsoState>(`${base}/${id}`, { method: "DELETE" }),
   orgDomainAdd: (base: string, body: { domain: string; trusted?: boolean }) =>
     request<OrgDomain>(base, { method: "POST", body: JSON.stringify(body) }),
   orgDomainVerify: (base: string, id: string) => request<OrgDomain>(`${base}/${id}/verify`, { method: "POST" }),

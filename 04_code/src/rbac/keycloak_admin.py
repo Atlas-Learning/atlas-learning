@@ -103,6 +103,39 @@ class KeycloakAdmin:
         r = self._req("POST", "/identity-provider/import-config", json={"providerId": "saml", "fromUrl": metadata_url})
         return r.json()
 
+    def import_saml_xml(self, xml: str) -> dict:
+        """Métadonnées SAML collées ou téléversées par l'IT (fichier XML)."""
+        r = self._http.post(self._url("/identity-provider/import-config"), headers=self._auth(),
+                            files={"file": ("metadata.xml", xml.encode("utf-8"), "text/xml")},
+                            data={"providerId": "saml"})
+        if r.status_code >= 400:
+            raise KeycloakError(f"métadonnées SAML refusées ({r.status_code}) {r.text[:200]}")
+        return r.json()
+
+    def oidc_endpoints(self, discovery_url: str) -> dict:
+        """Points d'accès d'un fournisseur OIDC, lus dans son document de découverte."""
+        try:
+            d = self._http.get(discovery_url).json()
+            return {"issuer": d["issuer"], "authorizationUrl": d["authorization_endpoint"],
+                    "tokenUrl": d["token_endpoint"], "jwksUrl": d["jwks_uri"],
+                    "userInfoUrl": d.get("userinfo_endpoint", ""), "logoutUrl": d.get("end_session_endpoint", "")}
+        except (httpx.HTTPError, KeyError, ValueError) as e:
+            raise KeycloakError(f"découverte OIDC illisible : {e}")
+
+    def unroute_domain(self, alias: str, domain: str, idp_alias: str) -> None:
+        """Retire l'orientation automatique de ce domaine vers ce fournisseur (le lien reste)."""
+        org = self.find_org(alias)
+        if org is None:
+            return
+        doms = org.get("domains", [])
+        changed = False
+        for d in doms:
+            if d.get("name") == domain and d.get("identityProviderAlias") == idp_alias:
+                d["identityProviderAlias"], d["autoRedirect"] = None, False
+                changed = True
+        if changed:
+            self._req("PUT", f"/organizations/{org['id']}", json={**org, "domains": doms})
+
     def ensure_idp(self, alias: str, provider_id: str, display_name: str, config: dict) -> None:
         """Crée ou remplace un fournisseur (`oidc` ou `saml`). L'e-mail est cru seulement parce que
         l'IdP est celui de l'école pour ses propres domaines (et Atlas revérifie le domaine)."""

@@ -53,13 +53,26 @@ export function Bullets({ items, color = C.body, check }: { items: string[]; col
   );
 }
 
+// Dimensions des captures publiées (`e2e/site_shots.js` : largeur et cadrage de chaque écran).
+const SHOT_SIZE: Record<string, [number, number]> = {
+  "teacher-week": [2000, 1250], "school-overview": [2000, 1250], parent: [780, 1688],
+};
+
 /** Capture produit prise sur l'app (`make site-shots`), dans la langue de la page, avec sa mention. */
-export function Shot({ src, alt, eager }: { src: string; alt: string; eager?: boolean }) {
+/** `zoom` : la capture ouvre l'image entière (utile sur téléphone, où un écran large est petit). */
+export function Shot({ src, alt, eager, zoom }: { src: string; alt: string; eager?: boolean; zoom?: boolean }) {
   const { t } = useLang();
+  // Taille connue d'avance : la place est réservée avant le chargement, la page ne saute pas.
+  const [w, h] = SHOT_SIZE[src.replace(/^.*\/|-(en|ar)\.webp$/g, "")] ?? [1200, 900];
+  const img = <img src={src} alt={alt} width={w} height={h} loading={eager ? "eager" : "lazy"} decoding="async" />;
   return (
     <figure style={{ margin: 0 }}>
-      <div className="shot"><img src={src} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" /></div>
-      <figcaption className="shot-note">{t("Demonstration data.", "بيانات تجريبية.")}</figcaption>
+      {zoom
+        ? <a className="shot" href={src} target="_blank" rel="noopener" style={{ display: "block" }} title={t("Open the full image", "فتح الصورة كاملة")}>{img}</a>
+        : <div className="shot">{img}</div>}
+      <figcaption className="shot-note">
+        {t("Demonstration data.", "بيانات تجريبية.")}{zoom && t(" Tap the image to enlarge it.", " اضغط على الصورة لتكبيرها.")}
+      </figcaption>
     </figure>
   );
 }

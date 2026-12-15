@@ -30,6 +30,14 @@ export function LangProvider({ children }: { children: ReactNode }) {
     setLangState(l);
     try { window.localStorage.setItem(STORAGE_KEY, l); } catch {}
   };
+  // La page arrive en anglais puis passe dans la langue gardée : le texte change de hauteur, donc
+  // une ancre de l'adresse (`/tour#proof`) est rejointe une seconde fois après ce passage.
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (!id) return;
+    const again = window.requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView());
+    return () => window.cancelAnimationFrame(again);
+  }, [lang]);
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";

@@ -59,6 +59,14 @@ Calendly d'Atlas, affichés dans un cadre :
   et elle affiche « Booked. » dans la langue du visiteur ;
 - le contenu du cadre (langue, questions posées, fuseau) se règle dans Calendly, pas ici.
 
+## Visite en images (`/tour`)
+
+`src/app/tour/page.tsx` : six écrans de l'app (élève, enseignant, direction, famille), chacun avec
+une phrase, dans la langue de la page. Elle tient lieu de l'essai sans compte de la maquette, qui
+demanderait une séance publique dans l'app. Elle réutilise les captures de `public/product/` : un
+écran qui change dans `web/` se refait avec `make site-shots`, et son texte se relit ici.
+« See a sample proof » arrive sur `/tour#proof`.
+
 La langue choisie suit le visiteur d'une page à l'autre (`src/lib/i18n.tsx` : `?lang=`, puis le
 dernier choix gardé dans le navigateur).
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { C, CONTACT, DEMO_URL, DISPLAY, APP_URL, appSignupUrl } from "@/lib/config";
+import { C, CONTACT, DEMO_URL, DISPLAY, TOUR_URL, APP_URL, appSignupUrl } from "@/lib/config";
 import { useLang } from "@/lib/i18n";
 import { Bullets, Dalil, Eyebrow, H2, Shot, Step } from "./ui";
 
@@ -176,6 +176,29 @@ export function Pilot() {
           <div className="cta-row" style={{ marginTop: 28 }}>
             <a className="btn btn-primary btn-block-sm" href={DEMO_URL}>{cta.demo}</a>
             <span style={{ color: C.skyDeep, fontSize: 15 }}>{t("Pilots only for now.", "تجارب فقط في الوقت الحالي.")}</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** « See it before you talk to us » : la visite en images (L4), sans compte. */
+export function TourTeaser() {
+  const { t } = useLang();
+  return (
+    <section className="section" style={{ paddingTop: 0 }}>
+      <div className="wrap">
+        <div className="card" style={{ background: C.surface, border: `1px solid ${C.line}` }}>
+          <Eyebrow>{t("See it before you talk to us", "شاهده قبل أن تتحدث إلينا")}</Eyebrow>
+          <H2 style={{ marginBottom: 10 }}>{t("One week of Atlas, in six screens", "أسبوع من أطلس، في ست شاشات")}</H2>
+          <p style={{ color: C.body, maxWidth: 680 }}>
+            {t("Two minutes, no account. A student’s check-in, then the plan a teacher gets and the proof a school gets.",
+              "دقيقتان، بلا حساب. فحص الطالب، ثم الخطة التي يحصل عليها المعلّم والدليل الذي تحصل عليه المدرسة.")}
+          </p>
+          <div className="cta-row" style={{ marginTop: 22 }}>
+            <a className="btn btn-primary btn-block-sm" href={TOUR_URL}>{t("Take the tour", "ابدأ الجولة")}</a>
+            <a className="btn btn-secondary btn-block-sm" href={`${TOUR_URL}#proof`}>{t("See a sample proof", "شاهد نموذج دليل")}</a>
           </div>
         </div>
       </div>

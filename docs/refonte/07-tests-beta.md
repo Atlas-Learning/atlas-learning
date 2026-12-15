@@ -448,3 +448,9 @@ Détail et suites : `19-retours-test-5.md`. Reste à faire par une personne :
 - [ ] Avec le vrai lien Calendly : ouvrir `/demo`, presser « See available times », réserver un créneau d'essai, vérifier « Booked. » dans la page et l'invitation reçue (testé ici avec un faux calendrier : Calendly n'est pas joignable depuis l'environnement de développement).
 - [ ] Vérifier le cadre Calendly sur téléphone (hauteur, défilement) et en arabe (Calendly choisit lui-même sa langue).
 - [ ] Vérifier que le bandeau de cookies de Calendly s'affiche bien dans le cadre.
+
+## Visite en images (phase L, L4, 2026-12-15)
+
+- [ ] Lire `/tour` sur un vrai téléphone : les captures d'écrans larges y sont petites, vérifier que « Tap the image to enlarge it » suffit.
+- [ ] Relire les six phrases de la visite avec l'équipe (ce que montre chaque écran) et l'arabe avec la linguiste.
+- [ ] Décider quand construire la vraie séance de démonstration sans compte (reportée).

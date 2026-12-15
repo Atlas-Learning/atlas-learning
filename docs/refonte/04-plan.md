@@ -401,11 +401,12 @@ Les maquettes datent d'avant les décisions du 14 décembre : elles annoncent «
 **L3 · Réserver une démo** — **Livré** (2026-12-14)
 - Objectif : page `LandingDemo` : créneaux, nom, e-mail, école, rôle, confirmation.
 - Q53 tranché le 2026-12-14 : le Calendly d'Atlas.
-- Livré : page `/demo` (texte de la maquette, EN et AR), calendrier Calendly dans un cadre chargé à la demande, confirmation « Booked. » dans la page, repli sur l'e-mail tant que le lien n'est pas réglé ; tous les boutons « Book a school demo » y mènent. Nom, e-mail, école et rôle sont demandés par Calendly, pas par le site : aucune donnée de prospect ne passe par Atlas à cette étape. Lien branché ; `[À CLARIFIER]` l'événement dure 30 minutes, le site annonce 20.
+- Livré : page `/demo` (texte de la maquette, EN et AR), calendrier Calendly dans un cadre chargé à la demande, confirmation « Booked. » dans la page, repli sur l'e-mail tant que le lien n'est pas réglé ; tous les boutons « Book a school demo » y mènent. Nom, e-mail, école et rôle sont demandés par Calendly, pas par le site : aucune donnée de prospect ne passe par Atlas à cette étape. Lien branché ; l'événement dure 30 minutes et le site annonce 20, marge voulue (décision du 2026-12-14).
 
-**L4 · Essayer un check-in sans compte**
+**L4 · Essayer un check-in sans compte** — **Livré** en visite en images (2026-12-15)
 - Objectif : « Try a check-in » (deux minutes, sans compte), puis le plan qu'obtient un enseignant et un exemple de preuve.
-- Demande une brique côté app : une séance de démonstration publique, sans compte, sur des données fictives, qui n'écrit rien dans la mesure. `[À CLARIFIER]` Q54 : à construire, ou remplacé par une visite en images.
+- Demande une brique côté app : une séance de démonstration publique, sans compte, sur des données fictives, qui n'écrit rien dans la mesure. Q54 tranché le 2026-12-14 : visite en images au lancement, la vraie séance ensuite.
+- Livré : page `/tour` (« One week of Atlas, in six screens ») avec six captures de l'app et leur phrase, en anglais et en arabe ; bloc « See it before you talk to us » sur l'accueil (« Take the tour », « See a sample proof » vers `/tour#proof`). Le titre de la maquette (« Take a check-in as a student would ») n'est pas repris : on ne passe pas un check-in. Reste à faire plus tard : la séance de démonstration publique dans l'app.
 
 **L5 · Confidentialité, mentions et captures**
 - Objectif : page publique de la liste des données collectées (« The list is public, on one page »), conditions d'utilisation et notice de confidentialité (textes du juridique, Q38), captures produit refaites depuis l'app (`make site-shots`) avec les nouveaux écrans, relues en EN et en AR.

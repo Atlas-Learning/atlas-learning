@@ -84,7 +84,7 @@ Regroupées par ticket dans `07-tests-beta.md` : revue sécurité de la connexio
 ### Calendly (démo d'école, L3)
 
 - [x] Lien de l'événement fourni le 2026-12-14 et branché (`site/src/lib/config.ts`). Pour en changer sans toucher au code : variable du dépôt GitHub `NEXT_PUBLIC_CALENDLY_URL` (même endroit pour `NEXT_PUBLIC_APP_URL` ; pas dans Netlify, le build se fait dans GitHub Actions).
-- [ ] L'événement branché dure 30 minutes alors que le site annonce 20 : créer un événement de 20 minutes (et donner son lien) ou faire changer le texte.
+- [x] L'événement dure 30 minutes et le site annonce 20 : marge voulue (décision du 2026-12-14).
 - [ ] Régler l'événement : fuseau des Émirats, réservation au plus tard la veille, visioconférence.
 - [ ] Ajouter deux questions à l'événement : « School » et « Your role » (la page annonce qu'elles sont posées).
 - [ ] Autoriser l'affichage dans un cadre sur `atlaslearning.ae` si Calendly le demande, et relire son texte de confirmation.

@@ -33,7 +33,22 @@ set_var() {  # KEY VALUE — met à jour ou ajoute KEY=VALUE dans .env
     printf '%s=%s\n' "$key" "$val" >> .env
   fi
 }
-get_var() { grep -E "^$1=" .env | tail -n1 | cut -d= -f2- || true; }
+get_var() {  # en mode Vault, le fichier de secrets (en mémoire) passe avant .env
+  if [ -n "${SECRETS_FILE:-}" ] && grep -qE "^$1=" "$SECRETS_FILE"; then
+    grep -E "^$1=" "$SECRETS_FILE" | tail -n1 | cut -d= -f2-
+  else
+    grep -E "^$1=" .env | tail -n1 | cut -d= -f2- || true
+  fi
+}
+
+# --- Mode Vault (P2) : secrets lus dans OCI Vault, écrits en mémoire, jamais dans .env -------
+SECRETS_FILE=""
+KC_IMPORT_DIR="./keycloak/import"
+if [ -n "${OCI_VAULT_ID:-}" ] || [ -f /etc/atlas/vault.conf ]; then
+  echo "[deploy] mode Vault : lecture des secrets dans OCI Vault…"
+  SECRETS_FILE="$(./fetch_secrets.sh)"
+  KC_IMPORT_DIR="${ATLAS_RUN_DIR:-/run/atlas}/keycloak-import"   # royaumes rendus avec leurs secrets : en mémoire
+fi
 
 ensure_secret() {  # remplace si vide ou encore en placeholder __REMPLACER…
   local key="$1" cur; cur="$(get_var "$key")"
@@ -47,7 +62,8 @@ ensure_secret() {  # remplace si vide ou encore en placeholder __REMPLACER…
 [ -n "${AUTH_DOMAIN:-}" ] && set_var AUTH_DOMAIN "$AUTH_DOMAIN"
 [ -n "${SITE_DOMAIN:-}" ] && set_var SITE_DOMAIN "$SITE_DOMAIN"
 
-echo "[deploy] génération/contrôle des secrets…"
+if [ -z "$SECRETS_FILE" ]; then
+echo "[deploy] génération/contrôle des secrets (sans Vault : instance d'essai seulement)…"
 ensure_secret AUTH_SECRET
 ensure_secret APP_DB_PASSWORD
 ensure_secret KC_DB_PASSWORD
@@ -65,7 +81,12 @@ ensure_secret KC_ADMIN_CLIENT_SECRET
 # publié dans le repo, permettait la course au premier login). temporary:true +
 # UPDATE_PASSWORD dans le realm : Keycloak force son remplacement au 1er login.
 [ "$DEMO_REALM" = "1" ] && ensure_secret DEMO_ACCOUNTS_PASSWORD
-
+else
+  DEMO_REALM="${ATLAS_DEMO_REALM:-$(get_var ATLAS_DEMO_REALM)}"
+  if [ "$DEMO_REALM" = "1" ]; then
+    echo "[deploy] ✗ ATLAS_DEMO_REALM=1 refusé en mode Vault (production)." >&2; exit 1
+  fi
+fi
 # --- 2. garde-fou domaines ------------------------------------------
 APP_D="$(get_var APP_DOMAIN)"; AUTH_D="$(get_var AUTH_DOMAIN)"
 if [[ "$APP_D" == *atlas.example ]] || [[ "$AUTH_D" == *atlas.example ]]; then
@@ -76,7 +97,9 @@ fi
 
 # --- 3. realm runtime (secrets + domaine injectés, jamais versionnés) --
 echo "[deploy] génération du realm Keycloak runtime…"
-mkdir -p keycloak/import
+umask 077
+mkdir -p "$KC_IMPORT_DIR"
+umask 022
 if [ "$DEMO_REALM" = "1" ]; then
   # Instance de démonstration SEULEMENT : royaume « atlas » et ses comptes démo (TOTP obligatoire).
   OIDC_SECRET="$(get_var OIDC_GENERIC_CLIENT_SECRET)"
@@ -84,31 +107,34 @@ if [ "$DEMO_REALM" = "1" ]; then
   sed -e "s|CHANGE_ME_atlas_kc_client_secret|${OIDC_SECRET}|" \
       -e "s|CHANGE_ME_demo_password|${DEMO_PASSWORD}|g" \
       -e "s|CHANGE_ME_app_domain|${APP_D}|g" \
-    keycloak/atlas-realm.template.json > keycloak/import/atlas-realm.json
+    keycloak/atlas-realm.template.json > "$KC_IMPORT_DIR"/atlas-realm.json
   set_var OIDC_GENERIC_CLIENT_ID atlas-web
   set_var OIDC_GENERIC_ISSUER "https://${AUTH_D}/realms/atlas"
-  echo "[deploy]   → keycloak/import/atlas-realm.json (démonstration)"
+  echo "[deploy]   → $KC_IMPORT_DIR/atlas-realm.json (démonstration)"
 else
   # Production : aucun royaume de démonstration, aucun compte démo.
-  rm -f keycloak/import/atlas-realm.json
+  rm -f "$KC_IMPORT_DIR"/atlas-realm.json
   set_var OIDC_GENERIC_CLIENT_ID ""
   set_var OIDC_GENERIC_CLIENT_SECRET ""
   set_var OIDC_GENERIC_ISSUER ""
 fi
 mkdir -p site          # P3b : export statique du site public, déposé par la CI
 # Phase M (M2) : royaume « schools » (organisations, courtier SAML / OIDC des écoles)
-python3 - "$(get_var OIDC_SCHOOLS_CLIENT_SECRET)" "$(get_var KC_ADMIN_CLIENT_SECRET)" "https://${APP_D}" <<'PY'
+python3 - "$(get_var OIDC_SCHOOLS_CLIENT_SECRET)" "$(get_var KC_ADMIN_CLIENT_SECRET)" "https://${APP_D}" "$KC_IMPORT_DIR" <<'PY'
 import sys
 tpl = open("keycloak/schools-realm.template.json").read()
 out = (tpl.replace("${ATLAS_SCHOOLS_CLIENT_SECRET}", sys.argv[1]).replace("${ATLAS_KC_ADMIN_SECRET}", sys.argv[2])
           .replace("${APP_URL}", sys.argv[3]))
-open("keycloak/import/schools-realm.json", "w").write(out)
+import os
+open(os.path.join(sys.argv[4], "schools-realm.json"), "w").write(out)
 PY
-echo "[deploy]   → keycloak/import/schools-realm.json"
+echo "[deploy]   → $KC_IMPORT_DIR/schools-realm.json"
 
 # --- 4. build + up ---------------------------------------------------
 echo "[deploy] docker compose up -d --build…"
-docker compose -f docker-compose.yml up -d --build
+ENV_ARGS=(--env-file .env)
+[ -n "$SECRETS_FILE" ] && ENV_ARGS+=(--env-file "$SECRETS_FILE")
+KC_IMPORT_DIR="$KC_IMPORT_DIR" docker compose "${ENV_ARGS[@]}" -f docker-compose.yml up -d --build
 
 echo ""
 echo "[deploy] ✓ stack lancée. Suivi des migrations + provision :"

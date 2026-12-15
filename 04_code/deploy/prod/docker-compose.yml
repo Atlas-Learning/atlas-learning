@@ -68,7 +68,7 @@ services:
       # Realm runtime (secret OIDC injecté par deploy.sh) — JAMAIS versionné.
       # Généré dans ./keycloak/import/ par deploy.sh : schools-realm.json (toujours) et, pour une
       # instance de démonstration seulement (ATLAS_DEMO_REALM=1), atlas-realm.json
-      - ./keycloak/import:/opt/keycloak/data/import:ro
+      - ${KC_IMPORT_DIR:-./keycloak/import}:/opt/keycloak/data/import:ro
       # Thème de connexion Atlas, anglais et arabe (sens de lecture inversé)
       - ./keycloak/themes/atlas:/opt/keycloak/themes/atlas:ro
     depends_on:

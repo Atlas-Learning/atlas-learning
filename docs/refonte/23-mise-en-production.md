@@ -66,7 +66,7 @@ Messagerie contact@ / support@ : Zoho Mail (seul service hors Oracle, Oracle n'e
 | `ANTHROPIC_API_KEY` (facultatif) | aujourd'hui saisie dans `/super/ai`, chiffrée en base | — |
 
 3. Donner à la VM le droit de lire ces secrets (groupe dynamique « instance principal » et une politique limitée à ce Vault), sans clé d'API stockée sur la machine.
-4. Script `deploy/prod/fetch_secrets.sh` (à écrire) : au déploiement, lit les secrets et écrit un `.env` en mémoire (`/run/atlas/.env`, effacé au redémarrage), jamais sur le disque.
+4. **Fait (2026-12-15)** : `deploy/prod/init_vault_secrets.sh` (à lancer une fois depuis OCI Cloud Shell : crée les sept secrets générés, sans jamais en remplacer un) et `deploy/prod/fetch_secrets.sh` (sur la VM, par « instance principal » : lit les secrets par leur nom et écrit `/run/atlas/secrets.env`, en mémoire, lisible par root seulement). `deploy.sh` passe en mode Vault dès que `OCI_VAULT_ID` ou `/etc/atlas/vault.conf` existe : rien n'est généré dans `.env`, les royaumes Keycloak sont rendus dans `/run/atlas/keycloak-import`, le royaume de démonstration est refusé. Essayé avec un faux `oci` et un faux `docker` (`tests/test_deploy_scripts.py`). Limite à savoir : Docker garde les variables des conteneurs dans sa propre configuration sur le disque ; le chiffrement du disque par la clé du Vault (point 1) couvre ce cas.
 5. Copie hors ligne de `AUTH_SECRET` et `ATLAS_SECRETS_KEY` dans ton gestionnaire de mots de passe : c'est la seule chose irrécupérable si le Vault était supprimé.
 
 **Fini quand** : aucun secret n'apparaît dans un fichier sur le disque de la VM (`grep -r` sur `/opt/atlas` ne trouve rien), ni dans le dépôt ; un redémarrage de la VM relance l'app sans intervention ; la rotation d'un secret se fait en changeant sa valeur dans le Vault puis en relançant `deploy.sh`.
@@ -95,6 +95,8 @@ Décision du 2026-12-15 : tout au même endroit, sur Oracle. Le site est un expo
 **Fini quand** : `atlaslearning.ae` est servi par la VM avec un certificat valide, en anglais et en arabe, sur ordinateur et téléphone ; une fusion dans `main` qui touche `site/` le republie en moins de 5 minutes ; Lighthouse ≥ 90 en performance et accessibilité sur la page d'accueil.
 
 ## P4 · Configuration de prod à jour
+
+**Fait (2026-12-15)** : compose avec toutes les variables lues par le code et `.env.prod.example` à jour (domaines `atlaslearning.ae`), royaume de démonstration seulement sur demande (`ATLAS_DEMO_REALM=1`), clé Fernet générée, site public servi par Caddy avec `www` redirigé (règles essayées sur le vrai export, `Caddyfile` validé par Caddy), `Permissions-Policy`, route `/health` qui teste la base, `verify_deploy.sh` à jour (santé, royaume `schools`, CSP, site, `www`, SCIM), premier super admin par `scripts/onboard_staff.py --role super_admin`, README de déploiement réécrit. Pas d'essai `docker compose up` complet : pas de Docker dans l'environnement de développement ; il se fera sur la VM (P5).
 
 **Ce que c'est** : `deploy/prod/docker-compose.yml` date d'avant les phases J et K. Il ne transmet pas encore à l'app les réglages de connexion Google et Microsoft, de Stripe, d'inscription, du connecteur ni des e-mails SMTP.
 

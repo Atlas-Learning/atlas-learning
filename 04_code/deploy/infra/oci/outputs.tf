@@ -1,21 +1,25 @@
 output "public_ip" {
-  value       = oci_core_instance.atlas.public_ip
-  description = "IP publique de la VM. Pointe app_domain et auth_domain dessus (DNS A), ou utilise <IP>.nip.io."
+  value       = oci_core_public_ip.atlas.ip_address
+  description = "IP publique réservée : cible des enregistrements DNS A (app., auth., puis le site)."
 }
 
 output "ssh" {
-  value       = "ssh ubuntu@${oci_core_instance.atlas.public_ip}"
-  description = "Connexion SSH (clé fournie via ssh_public_key_path)."
+  value = "ssh ubuntu@${oci_core_public_ip.atlas.ip_address}"
 }
 
-output "next_steps" {
-  value = <<-EOT
-    1. DNS : crée 2 enregistrements A → ${oci_core_instance.atlas.public_ip}
-         ${var.app_domain}
-         ${var.auth_domain}
-       (ou démarre en ${oci_core_instance.atlas.public_ip}.nip.io sans acheter de domaine)
-    2. Si repo_url était vide : scp le dossier 04_code/ sur la VM, puis :
-         cd 04_code/deploy/prod && APP_DOMAIN=${var.app_domain} AUTH_DOMAIN=${var.auth_domain} ./deploy.sh
-    3. Caddy émet le TLS automatiquement au 1er accès HTTPS.
-  EOT
+output "compartment_id" {
+  value = local.compartment
+}
+
+output "vault_id" {
+  value = oci_kms_vault.atlas.id
+}
+
+output "master_key_id" {
+  value = oci_kms_key.master.id
+}
+
+output "init_secrets_command" {
+  description = "À coller dans Cloud Shell, depuis 04_code/deploy/prod (P2)."
+  value       = "OCI_VAULT_ID=${oci_kms_vault.atlas.id} OCI_COMPARTMENT_ID=${local.compartment} OCI_KEY_ID=${oci_kms_key.master.id} ./init_vault_secrets.sh"
 }

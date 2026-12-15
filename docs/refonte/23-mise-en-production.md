@@ -33,7 +33,7 @@ Messagerie contact@ / support@ : Zoho Mail (seul service hors Oracle, Oracle n'e
 
 ## P1 · Compte, région, réseau, VM
 
-> **État au 2026-12-15** : compte Oracle Cloud ouvert par le fondateur, région d'origine Abou Dhabi (`me-abudhabi-1`). Reste à confirmer ce qui existe déjà (VCN, VM, IP publique réservée) avant P2 et P3.
+> **État au 2026-12-15** : compte Oracle Cloud ouvert (tenancy « atlaslearning », offre gratuite), région d'origine Abou Dhabi (`me-abudhabi-1`). Existant : deux réseaux vides nommés « atlas-vcn » (doublon, à supprimer), aucune VM, aucune IP réservée. **Terraform réécrit** (`deploy/infra/oci/`, mode d'emploi dans son `README.md`) : compartiment `atlas-prod`, réseau, Vault + clé HSM, VM A1 Ubuntu 24.04 au disque chiffré par cette clé, IP publique réservée, groupe dynamique et politique de lecture du Vault ; cloud-init ouvre 80/443 dans le pare-feu d'Ubuntu (fermé par défaut sur les images Oracle), installe Docker et la CLI OCI, SSH par clé seulement. Appliqué par OCI Resource Manager, sans clé d'API. `terraform validate` passe ; l'apply réel reste à faire dans la console.
 
 **Ce que c'est** : la machine qui fait tourner l'app, aux Émirats pour que les données d'élèves y restent.
 
@@ -74,6 +74,8 @@ Messagerie contact@ / support@ : Zoho Mail (seul service hors Oracle, Oracle n'e
 **Fini quand** : aucun secret n'apparaît dans un fichier sur le disque de la VM (`grep -r` sur `/opt/atlas` ne trouve rien), ni dans le dépôt ; un redémarrage de la VM relance l'app sans intervention ; la rotation d'un secret se fait en changeant sa valeur dans le Vault puis en relançant `deploy.sh`.
 
 ## P3 · Domaine et DNS
+
+> **État au 2026-12-15** : le DNS de `atlaslearning.ae` est chez **IONOS** (serveurs `ns1094.ui-dns.com`, `ns1111.ui-dns.de`, `ns1083.ui-dns.org`, `ns1083.ui-dns.biz`) ; le domaine nu pointe vers `75.2.60.5` (Netlify). Le DNS d'Oracle n'est pas disponible en offre gratuite : on reste chez IONOS. À ajouter après l'apply : `A app` et `A auth` vers l'IP réservée, `CAA 0 issue "letsencrypt.org"` sur le domaine nu ; `@` et `www` ne bougent qu'en P3b.
 
 **Ce que c'est** : faire pointer `app.atlaslearning.ae` vers la VM, sans toucher au site public.
 

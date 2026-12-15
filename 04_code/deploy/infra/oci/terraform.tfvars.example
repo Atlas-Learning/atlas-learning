@@ -1,26 +1,17 @@
-# Copier en terraform.tfvars (gitignoré) et renseigner.
-# Les 4 premières valeurs viennent de : OCI Console → Profil → User settings → API Keys
-# (« Add API Key » génère la clé privée + affiche un bloc de config avec ces OCIDs).
+# Seulement pour un apply EN LOCAL. Avec Resource Manager (recommandé), ces valeurs se saisissent
+# dans le formulaire de la pile, et les quatre premières ne servent pas.
+# Copier en terraform.tfvars (ignoré par git).
 
 tenancy_ocid     = "ocid1.tenancy.oc1..xxxxx"
 user_ocid        = "ocid1.user.oc1..xxxxx"
-fingerprint      = "aa:bb:cc:dd:..."          # empreinte de la clé API
-private_key_path = "~/.oci/atlas_api_key.pem" # clé privée API téléchargée
-compartment_ocid = "ocid1.tenancy.oc1..xxxxx" # = tenancy_ocid pour le compartment racine
+fingerprint      = "aa:bb:cc:dd:..."
+private_key_path = "~/.oci/atlas_api_key.pem"
 
-region = "me-abudhabi-1"                       # home region = UAE Central (Abu Dhabi). ⚠ DOIT être ta home region (Always Free)
+region = "me-abudhabi-1"
 
 ssh_public_key_path = "~/.ssh/id_ed25519.pub"
-ssh_ingress_cidr    = "0.0.0.0/0"             # mets "TON.IP.PUB.LIC/32" pour durcir le SSH
-
-# CMK OCI Vault pour chiffrer le boot volume à la création (données mineurs, RUNBOOK-BETA §1).
-# Créer la clé AVANT l'apply : Console → Identity & Security → Vault → Master Encryption Key.
-# Vide = clé Oracle par défaut (chiffré, mais Oracle détient la clé).
-boot_kms_key_ocid = ""                        # "ocid1.key.oc1.me-abudhabi-1.xxxxx"
+ssh_ingress_cidr    = "TON.IP.PUB.LIC/32"
 
 app_domain  = "app.atlaslearning.ae"
 auth_domain = "auth.atlaslearning.ae"
-
-# Optionnel : si renseigné, cloud-init clone et déploie tout seul.
-# Laisse vide pour copier le bundle en scp et lancer deploy.sh à la main.
-repo_url = ""
+site_domain = "atlaslearning.ae"

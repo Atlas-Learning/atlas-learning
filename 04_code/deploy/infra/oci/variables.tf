@@ -1,25 +1,33 @@
-# --- Authentification API OCI (cf. terraform.tfvars.example) ---------
+# --- Authentification --------------------------------------------------------
+# Resource Manager : laisser user_ocid, fingerprint et private_key_path vides ; tenancy_ocid et
+# region sont remplis par le service. En local : voir terraform.tfvars.example.
 variable "tenancy_ocid" { type = string }
-variable "user_ocid" { type = string }
-variable "fingerprint" { type = string }
+variable "user_ocid" {
+  type    = string
+  default = null
+}
+variable "fingerprint" {
+  type    = string
+  default = null
+}
 variable "private_key_path" {
-  type        = string
-  description = "Chemin local vers la clé privée API OCI (PEM)."
+  type    = string
+  default = null
 }
-variable "compartment_ocid" {
-  type        = string
-  description = "Compartment cible. Peut être égal au tenancy_ocid (racine)."
-}
-
 variable "region" {
   type        = string
-  description = "Région UAE : me-abudhabi-1 (UAE Central) ou me-dubai-1 (UAE East). DOIT être ta home region pour l'Always Free."
-  default     = "me-abudhabi-1" # home region choisie à l'inscription : UAE Central (Abu Dhabi)
+  description = "Région d'origine du compte (l'offre gratuite n'existe que là) : me-abudhabi-1."
+  default     = "me-abudhabi-1"
+}
+variable "parent_compartment_ocid" {
+  type        = string
+  description = "Compartiment parent du compartiment atlas-prod. Vide = racine du compte."
+  default     = ""
 }
 
-# --- Instance Always Free -------------------------------------------
-# ⚠ Depuis ~15 juin 2026, le plafond Always Free A1 est 2 OCPU / 12 Go TOTAL
-# (avant : 4/24). On dimensionne pile au plafond pour rester à 0 €.
+# --- VM ----------------------------------------------------------------------
+# Plafond de l'offre gratuite A1 relevé dans ce dépôt : 2 OCPU / 12 Go au total (à revérifier
+# sur la page « Always Free Resources » d'Oracle au moment de l'apply).
 variable "instance_ocpus" {
   type    = number
   default = 2
@@ -28,38 +36,45 @@ variable "instance_memory_gbs" {
   type    = number
   default = 12
 }
-
+variable "boot_volume_gbs" {
+  type        = number
+  description = "Disque de démarrage (l'offre gratuite couvre 200 Go de stockage en bloc au total)."
+  default     = 100
+}
+variable "availability_domain_index" {
+  type        = number
+  description = "0 par défaut. Si Oracle répond « Out of host capacity », réessayer plus tard (une seule zone en EAU)."
+  default     = 0
+}
+variable "ssh_public_key" {
+  type        = string
+  description = "Contenu de ta clé publique SSH (ssh-ed25519 AAAA…). Prioritaire sur ssh_public_key_path."
+  default     = ""
+}
 variable "ssh_public_key_path" {
   type        = string
-  description = "Clé publique SSH déposée sur la VM (ex: ~/.ssh/id_ed25519.pub)."
-}
-
-# --- Chiffrement at-rest (données mineurs — cf. RUNBOOK-BETA §1) ------
-# OCID d'une Customer-Managed Key (OCI Vault) pour chiffrer le boot volume
-# À LA CRÉATION (préférable au rétrofit console qui re-chiffre). Vide = clé
-# gérée par Oracle (chiffré par défaut, mais Oracle détient la clé).
-variable "boot_kms_key_ocid" {
-  type        = string
-  description = "OCID de la CMK OCI Vault pour le boot volume. Vide = clé Oracle par défaut."
-  default     = ""
+  description = "En local seulement : chemin de la clé publique SSH."
+  default     = "~/.ssh/id_ed25519.pub"
 }
 variable "ssh_ingress_cidr" {
   type        = string
-  description = "CIDR autorisé pour SSH (22). Mets ton IP/32 pour durcir."
-  default     = "0.0.0.0/0"
+  description = "Seule adresse autorisée en SSH, au format x.x.x.x/32 (ton adresse publique)."
+  validation {
+    condition     = can(cidrhost(var.ssh_ingress_cidr, 0)) && var.ssh_ingress_cidr != "0.0.0.0/0"
+    error_message = "Donne ton adresse publique en /32 : le SSH ouvert à tout internet est refusé."
+  }
 }
 
-# --- Application -----------------------------------------------------
+# --- Domaines ----------------------------------------------------------------
 variable "app_domain" {
-  type        = string
-  description = "Sous-domaine front+API (ex: app.tondomaine.com). Pour démarrer sans domaine : <IP>.nip.io après 1er apply."
+  type    = string
+  default = "app.atlaslearning.ae"
 }
 variable "auth_domain" {
-  type        = string
-  description = "Sous-domaine Keycloak (ex: auth.tondomaine.com)."
+  type    = string
+  default = "auth.atlaslearning.ae"
 }
-variable "repo_url" {
-  type        = string
-  description = "URL git du repo (contenant 04_code/). Vide = cloud-init prépare Docker seulement, tu copies le bundle en scp puis lances deploy.sh."
-  default     = ""
+variable "site_domain" {
+  type    = string
+  default = "atlaslearning.ae"
 }

@@ -46,16 +46,10 @@ Deux choses ne peuvent venir que de toi :
 
 ## 1bis. Chemin automatisé (Terraform — recommandé)
 
-Provisionne VM + réseau + déploiement en une fois depuis `deploy/infra/oci/` :
-
-```bash
-cd deploy/infra/oci
-cp terraform.tfvars.example terraform.tfvars   # renseigner OCIDs + clé API + domaines
-terraform init && terraform apply
-```
-La clé API OCI se génère dans : **Console OCI → Profil → User settings → API Keys → Add API Key**
-(elle fournit tenancy/user OCID + fingerprint + la clé privée). `terraform output` donne l'IP publique
-et les étapes DNS. Si `repo_url` est renseigné, cloud-init clone et lance `deploy.sh` tout seul.
+`deploy/infra/oci/` crée le compartiment `atlas-prod`, le réseau, le Vault et sa clé HSM, la VM
+(disque chiffré par cette clé), l'IP publique réservée et les droits de lecture du Vault par la VM.
+Mode d'emploi pas à pas, par OCI Resource Manager (sans clé d'API) : `deploy/infra/oci/README.md`.
+Le code n'est pas cloné par la VM (dépôt privé) : il arrive à l'étape P5.
 
 ## 2. DNS
 

@@ -1,38 +1,60 @@
 #cloud-config
-# Atlas — bootstrap VM Ubuntu : Docker + (option) clone du repo + deploy.sh.
+# Atlas — préparation de la VM de production (Ubuntu 24.04, Ampere). Ne déploie pas l'app :
+# le code arrive ensuite (voir README.md, « Premier déploiement »), puis `sudo ./deploy.sh`.
 package_update: true
-package_upgrade: false
+package_upgrade: true
 
 packages:
   - ca-certificates
   - curl
   - git
+  - rsync
+  - jq
+  - pipx
+  - iptables-persistent
+  - unattended-upgrades
 
 write_files:
-  - path: /etc/atlas.env
+  # Identifiants NON secrets : fetch_secrets.sh et deploy.sh passent en mode Vault en les voyant.
+  - path: /etc/atlas/vault.conf
+    permissions: "0644"
+    content: |
+      OCI_VAULT_ID=${vault_id}
+      OCI_COMPARTMENT_ID=${compartment_id}
+  - path: /etc/atlas/domains.env
     permissions: "0644"
     content: |
       APP_DOMAIN=${app_domain}
       AUTH_DOMAIN=${auth_domain}
-      REPO_URL=${repo_url}
+      SITE_DOMAIN=${site_domain}
+  # Mises à jour de sécurité automatiques, sans redémarrage surprise.
+  - path: /etc/apt/apt.conf.d/52atlas-unattended
+    permissions: "0644"
+    content: |
+      Unattended-Upgrade::Automatic-Reboot "false";
+  # SSH : clé seulement.
+  - path: /etc/ssh/sshd_config.d/60-atlas.conf
+    permissions: "0644"
+    content: |
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+      PermitRootLogin no
 
 runcmd:
-  # Docker Engine + compose plugin
+  # Les images Ubuntu d'Oracle bloquent tout sauf le 22 dans iptables : ouvrir 80 et 443,
+  # AVANT Docker, puis enregistrer (Docker ajoute ensuite ses propres règles à chaud).
+  - iptables -I INPUT -p tcp -m state --state NEW --dport 443 -j ACCEPT
+  - iptables -I INPUT -p tcp -m state --state NEW --dport 80 -j ACCEPT
+  - netfilter-persistent save
+  # Mémoire d'appoint (Keycloak, Postgres, API et front sur 12 Go).
+  - fallocate -l 4G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+  - echo '/swapfile none swap sw 0 0' >> /etc/fstab
+  # Docker Engine et le plugin compose.
   - curl -fsSL https://get.docker.com | sh
   - usermod -aG docker ubuntu
-  # Récupère le bundle si un repo est fourni, sinon laisse la place pour un scp.
-  - |
-    set -e
-    . /etc/atlas.env
-    if [ -n "$REPO_URL" ]; then
-      cd /home/ubuntu
-      git clone "$REPO_URL" repo || true
-      # Cherche le dossier deploy/prod (compatible repo racine ou sous-dossier 04_code/)
-      D=$(find /home/ubuntu/repo -type d -path '*deploy/prod' | head -n1)
-      if [ -n "$D" ]; then
-        chown -R ubuntu:ubuntu /home/ubuntu/repo
-        sudo -u ubuntu env APP_DOMAIN="$APP_DOMAIN" AUTH_DOMAIN="$AUTH_DOMAIN" bash -lc "cd '$D' && ./deploy.sh"
-      fi
-    fi
-  - echo "[atlas] cloud-init terminé. Si pas de repo_url : scp le bundle puis lance deploy.sh." > /home/ubuntu/ATLAS-READY.txt
+  # CLI OCI, pour lire le Vault par « instance principal » (fetch_secrets.sh).
+  - PIPX_HOME=/opt/pipx PIPX_BIN_DIR=/usr/local/bin pipx install oci-cli
+  - mkdir -p /opt/atlas && chown ubuntu:ubuntu /opt/atlas
+  - systemctl restart ssh
+  - echo "[atlas] VM prête. Copier 04_code/ dans /opt/atlas puis lancer deploy.sh (README.md)." > /home/ubuntu/ATLAS-READY.txt
   - chown ubuntu:ubuntu /home/ubuntu/ATLAS-READY.txt

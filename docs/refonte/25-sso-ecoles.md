@@ -75,7 +75,9 @@ Spécification d'origine de M4 (1 jour)
 - Champ « Votre e-mail d'école » : domaine connu et prouvé → fournisseur de l'école ; sinon, Google, Microsoft, UAE PASS et lien par e-mail comme aujourd'hui.
 - Garde-fou : jamais d'orientation automatique pour un domaine public (gmail.com, outlook.com…).
 
-**M5 · Réglages par organisation** (2 jours)
+**M5 · Réglages par organisation** (3 jours)
+- Cas visé (précision du fondateur, 2026-12-15) : une école qui gère toutes ses identités par Google Education ou par Microsoft Entra ID.
+- Rattachement à l'annuaire, plus sûr que le domaine de l'e-mail : l'organisation enregistre son locataire Entra (`tid` du jeton Microsoft) ou son domaine Workspace (`hd` du jeton Google) ; un compte de ses domaines n'entre comme membre que si le jeton vient de CET annuaire.
 - Création de compte à la première connexion : oui ou non (aujourd'hui toujours non) ; rôle par défaut si oui (enseignant seulement, jamais admin).
 - Fournisseurs autorisés pour l'organisation (ex. : obliger le SSO de l'école, interdire le lien par e-mail pour ses comptes).
 - Connexion lancée depuis le portail de l'école (SAML IdP-initiated) si l'IT l'active.

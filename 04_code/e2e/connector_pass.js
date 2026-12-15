@@ -42,7 +42,7 @@ const settle = async (p) => { await p.waitForLoadState("networkidle"); await p.w
     const { ctx, p } = await page(b, it, lang);
     await p.goto(`${BASE}/it`); await settle(p);
     await p.locator('a[href="/it/assistants"]').first().click(); await p.waitForURL(/\/it\/assistants/); await settle(p);
-    const sw = p.locator('[role="switch"]');
+    const sw = p.locator('[role="switch"]').first();
     if (lang === "en") {
       check("en admin IT : interrupteur coupé par défaut", (await sw.getAttribute("aria-checked")) === "false");
       await sw.click(); await settle(p);
@@ -97,7 +97,7 @@ const settle = async (p) => { await p.waitForLoadState("networkidle"); await p.w
     };
     const tool = async (name, args) => (await mcp("tools/call", { name, arguments: args || {} })).body.result;
     const init = await mcp("initialize", { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "demo", version: "1" } });
-    check("MCP : initialisation et cinq outils", init.status === 200 && init.body.result.serverInfo.name === "atlas-learning" && (await mcp("tools/list")).body.result.tools.length === 5);
+    check("MCP : initialisation et huit outils", init.status === 200 && init.body.result.serverInfo.name === "atlas-learning" && (await mcp("tools/list")).body.result.tools.length === 8);
     const classes = (await tool("list_classes")).structuredContent.classes;
     const math = classes.find((c) => c.subject === "MATH") || classes[0];
     check("MCP : classes de l'enseignant, sans élève", classes.length > 0 && Object.keys(classes[0]).sort().join() === "class_id,grade,name,subject,subject_name");
@@ -119,6 +119,47 @@ const settle = async (p) => { await p.waitForLoadState("networkidle"); await p.w
       check(`${lang} dépôts : le brouillon est dans la liste`, (await p.locator("main").innerText()).includes("Demo assistant draft"));
       await ctx.close();
     }
+    // 3 ter. J3 : distribuer depuis la conversation, sans repasser par Atlas
+    const k = Date.now() % 100000;                        // énoncés neufs à chaque passage (sinon : doublons écartés)
+    const fresh = (n) => [1, 2, 3].map((i) => ({ question: `What is ${k + n * 10 + i} + ${i}?`, answer: String(k + n * 10 + 2 * i), answer_format: "NUMERIC", competency_code: skills[0].code }));
+    const due = new Date(Date.now() + 4 * 86400000).toISOString().slice(0, 10);
+    await fetch(`${API}/me/connector/approval`, { method: "PUT", headers: H(prof), body: JSON.stringify({ enabled: false }) });
+    const d1 = (await tool("submit_draft", { class_id: math.class_id, title: `Sums ${k}`, exercises: fresh(1) })).structuredContent;
+    const a1 = (await tool("assign_draft", { draft_id: d1.draft_id, class_id: math.class_id, due_on: due })).structuredContent;
+    check("J3 : distribution directe depuis la conversation", a1.status === "assigned" && a1.exercises === 3 && /\/assessments\//.test(a1.atlas_url), JSON.stringify(a1));
+    const again = (await tool("assign_draft", { draft_id: d1.draft_id, class_id: math.class_id, due_on: due })).structuredContent;
+    check("J3 : rejouée, la même assignation", again.assignment_id === a1.assignment_id);
+    {
+      const { ctx, p } = await page(b, prof, "en");
+      await p.goto(a1.atlas_url); await settle(p);
+      check("J3 : l'enseignant retrouve l'évaluation dans Atlas", (await p.locator("main").innerText()).includes(`Sums ${k}`));
+      await p.goto(`${BASE}/teacher/connector`); await settle(p);
+      check("J3 : listée sous « Assigned by my assistant »", /Assigned by my assistant/.test(await p.locator("main").innerText()) && (await p.locator("main").innerText()).includes(`Sums ${k}`));
+      // l'enseignant préfère approuver dans Atlas
+      await p.getByRole("switch", { name: "Ask for my approval in Atlas first" }).click(); await settle(p);
+      check("J3 : réglage « approuver d'abord » activé", (await p.getByRole("switch", { name: "Ask for my approval in Atlas first" }).getAttribute("aria-checked")) === "true");
+      await p.screenshot({ path: `${out}/teacher-j3-en.png`, fullPage: true });
+      await ctx.close();
+    }
+    const d2 = (await tool("submit_draft", { class_id: math.class_id, title: `Sums ${k} bis`, exercises: fresh(2) })).structuredContent;
+    const a2 = (await tool("assign_draft", { draft_id: d2.draft_id, class_id: math.class_id })).structuredContent;
+    check("J3 : avec approbation, la demande attend", a2.status === "pending" && /\/connect\/assignments\//.test(a2.atlas_url));
+    for (const lang of ["ar", "en"]) {
+      const { ctx, p } = await page(b, prof, lang);
+      await p.goto(a2.atlas_url); await settle(p);
+      const txt = await p.locator("main").innerText();
+      check(`${lang} approbation : exercices et réponses affichés`, new RegExp(`Sums\\s${k}\\sbis`).test(txt) && txt.includes(String(k + 22)) && /Answer|الإجابة/.test(txt));
+      await p.screenshot({ path: `${out}/approve-${lang}.png`, fullPage: true });
+      if (lang === "en") {
+        await p.getByRole("button", { name: "Assign to the class" }).click(); await settle(p);
+        check("en approbation : distribuée après le clic", /Assigned to/.test(await p.locator("main").innerText()));
+        check("J3 : le reçu de l'assistant passe à « assigned »", (await tool("get_assignment", { assignment_id: a2.assignment_id })).structuredContent.status === "assigned");
+      }
+      await ctx.close();
+    }
+    const c1 = (await tool("cancel_assignment", { assignment_id: a1.assignment_id })).structuredContent;
+    check("J3 : annulation depuis l'assistant", c1.status === "cancelled");
+    await fetch(`${API}/me/connector/approval`, { method: "PUT", headers: H(prof), body: JSON.stringify({ enabled: false }) });
   }
   // 4. non connecté : on passe par la connexion puis on revient à la demande
   {
@@ -149,7 +190,7 @@ const settle = async (p) => { await p.waitForLoadState("networkidle"); await p.w
     }
     await ctx.close();
   }
-  // 6. menu du compte et téléphone
+  // 6. menu du compte et téléphone (avec une connexion ouverte, pour que le tableau soit rempli)
   {
     const { ctx, p } = await page(b, prof, "en", [390, 844]);
     await p.goto(`${BASE}/teacher/connector`); await settle(p);
@@ -175,9 +216,9 @@ const settle = async (p) => { await p.waitForLoadState("networkidle"); await p.w
     await p.goto(`${BASE}/it/assistants`); await settle(p);
     check("admin IT : voit la connexion de l'enseignant", /prof@demo\.atlas/.test(await p.locator("main").innerText()) && /Demo Assistant/.test(await p.locator("main").innerText()));
     await p.screenshot({ path: `${out}/it-list-en.png`, fullPage: true });
-    await p.locator('[role="switch"]').click(); await p.waitForTimeout(500);
+    await p.locator('[role="switch"]').first().click(); await p.waitForTimeout(500);
     await p.getByRole("dialog").getByRole("button", { name: "Stop", exact: true }).click(); await settle(p);
-    check("admin IT : connecteur coupé, liste vide", (await p.locator('[role="switch"]').getAttribute("aria-checked")) === "false" && /No teacher has connected/.test(await p.locator("main").innerText()));
+    check("admin IT : connecteur coupé, liste vide", (await p.locator('[role="switch"]').first().getAttribute("aria-checked")) === "false" && /No teacher has connected/.test(await p.locator("main").innerText()));
     check("jeton refusé aussitôt après la coupure par l'admin IT", (await who(t2.access_token)).status === 401);
     await ctx.close();
   }

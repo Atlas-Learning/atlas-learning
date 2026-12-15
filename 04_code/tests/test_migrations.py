@@ -1294,3 +1294,32 @@ def test_0063_assistant_connector_reversible():
         else:
             os.environ["DATABASE_URL"] = old_env
         os.unlink(tmp.name)
+
+
+def test_0064_connector_assignment_reversible():
+    """J3 : réglages d'approbation et table des distributions s'ajoutent, se retirent et se rajoutent."""
+    tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False); tmp.close()
+    url = f"sqlite:///{tmp.name}"
+    old_env = os.environ.get("DATABASE_URL")
+    os.environ["DATABASE_URL"] = url
+    try:
+        cfg = _alembic_cfg()
+        command.upgrade(cfg, "0063_assistant_connector")
+        engine = sa.create_engine(url)
+        def cols():
+            insp = sa.inspect(engine)
+            return ({c["name"] for c in insp.get_columns("app_user")} | {c["name"] for c in insp.get_columns("school")}
+                    | set(insp.get_table_names()))
+        command.upgrade(cfg, "0064_connector_assignment")
+        assert {"connector_approval", "connector_requires_approval", "connector_assignment"} <= cols()
+        command.downgrade(cfg, "0063_assistant_connector")
+        assert not ({"connector_approval", "connector_requires_approval", "connector_assignment"} & cols())
+        command.upgrade(cfg, "head")
+        assert {"connector_approval", "connector_requires_approval", "connector_assignment"} <= cols()
+        engine.dispose()
+    finally:
+        if old_env is None:
+            os.environ.pop("DATABASE_URL", None)
+        else:
+            os.environ["DATABASE_URL"] = old_env
+        os.unlink(tmp.name)

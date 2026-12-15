@@ -1212,7 +1212,19 @@ export interface ConnectorConnection { id: string; client: string; scope: string
 export interface ConnectorState {
   teacher: boolean; individual: boolean; school_allowed: boolean; self_enabled: boolean; usable: boolean;
   schools: { id: string; name: string; allowed: boolean }[]; server_url: string; scopes: string[];
+  /** J3 : l'enseignant approuve dans Atlas avant toute distribution ; `approval_forced` : son école l'impose. */
+  approval: boolean; approval_forced: boolean;
   connections: ConnectorConnection[];
+  assignments: ConnectorAssignment[];
 }
-export interface ConnectorRequest extends Omit<ConnectorState, "connections"> { client: string; host: string; local: boolean; scope: string[] }
-export interface SchoolConnector { enabled: boolean; server_url: string; connections: ConnectorConnection[] }
+export type ConnectorAssignmentStatus = "assigned" | "pending" | "declined" | "cancelled" | "closed";
+export interface ConnectorAssignment {
+  id: string; status: ConnectorAssignmentStatus; title: string; classroom_id: string; class_name: string; due_on: string | null;
+  exercises: number; assistant: string; created_at: string; sequence_id: string | null;
+}
+export interface ConnectorAssignmentDetail extends ConnectorAssignment {
+  note: string | null; changed: boolean;
+  exercises_detail: { question: string; question_ar: string; answer: string; answer_format: string; options: string[]; competency_code: string }[];
+}
+export interface ConnectorRequest extends Omit<ConnectorState, "connections" | "assignments"> { client: string; host: string; local: boolean; scope: string[] }
+export interface SchoolConnector { enabled: boolean; requires_approval: boolean; server_url: string; connections: ConnectorConnection[] }

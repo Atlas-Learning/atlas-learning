@@ -150,6 +150,7 @@ def email_rows() -> List[dict]:
         ("credits_moved_email (crédits ajoutés)", lambda: T.credits_moved_email(20, 82, "Al Noor Academy")),
         ("credits_moved_email (crédits déplacés)", lambda: T.credits_moved_email(-30, 58, "Al Noor Academy")),
         ("colleague_invite_email", lambda: T.colleague_invite_email(link, "Rana")),
+        ("assistant_assigned_email", lambda: T.assistant_assigned_email("Fractions, week 3", "4B", 5, "2027-01-14", "Claude", link)),
         ("school_joined_email", lambda: T.school_joined_email("Al Noor Academy", "Grade 4 · 4B", link)),
     ]
     rows = []

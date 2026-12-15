@@ -9,7 +9,7 @@ main (Q34 : le SDK officiel demande Python 3.10, la CI est en 3.9) :
 - l'en-tête `Origin`, s'il est présent, doit être celui de l'app (`403` sinon) ;
 - l'en-tête `MCP-Protocol-Version`, s'il est présent, doit être une version connue (`400` sinon).
 
-Méthodes : `initialize`, `ping`, `tools/list`, `tools/call`. Rien d'autre (ni ressources, ni
+Méthodes : `initialize`, `ping`, `tools/list`, `tools/call` (préparer un brouillon, J2 ; le distribuer, J3). Rien d'autre (ni ressources, ni
 prompts, ni échantillonnage : Atlas ne demande jamais à l'assistant de générer pour lui).
 
 Chaque requête porte un jeton du connecteur, revérifié à chaque fois (`deps.get_connector`).
@@ -26,8 +26,9 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse, Response
 from sqlalchemy.orm import Session
 
+from src.api import connector_assign as assign
 from src.api import connector_service as svc
-from src.api.deps import get_connector, get_db
+from src.api.deps import get_connector, get_db, get_email_sender
 from src.rbac import connector as cx
 from src.rbac import ratelimit
 
@@ -37,10 +38,16 @@ VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26")
 LATEST = VERSIONS[0]
 SERVER = {"name": "atlas-learning", "title": "Atlas Learning", "version": "1.0.0"}
 INSTRUCTIONS = (
-    "Atlas Learning lets a teacher prepare exercises with you and run them in Atlas. "
-    "1) list_classes, 2) list_skills for the chosen class, 3) write the exercises with the teacher and send them with "
-    "submit_draft, 4) fix what Atlas reports with update_draft. Atlas checks the exercises and never corrects them itself. "
-    "Nothing reaches students from here: the teacher reviews the draft in Atlas (review_url) and confirms there. "
+    "Atlas Learning lets a teacher prepare exercises with you and give them to a class, without leaving this conversation. "
+    "Flow: 1) list_classes; if the teacher has several classes, ask which one (the subject comes from the class). "
+    "2) list_skills for that class, and attach each exercise to one of these skill codes. "
+    "3) Write the exercises with the teacher, then submit_draft. Atlas checks them and never corrects them itself: "
+    "fix every error it reports with update_draft, with the teacher. "
+    "4) Before assigning, show the teacher every exercise WITH its correct answer, ask for the due date if they want one, "
+    "and wait for their explicit yes. The teacher is responsible for what is assigned; make it easy for them to check. "
+    "5) assign_draft gives the exercises to the class straight away, unless the teacher or their school asked to approve in "
+    "Atlas first: then give the teacher the atlas_url. Tell the teacher what was assigned; cancel_assignment undoes it. "
+    "Only exercises with no error are assigned. Be accurate: double-check each answer yourself before sending. "
     "No student name, list or answer is available through these tools; do not ask the teacher to paste any."
 )
 
@@ -83,6 +90,29 @@ TOOLS = [
          "exercises": {"type": "array", "items": _EXERCISE, "minItems": 1, "maxItems": 60}},
          "required": ["class_id", "title", "exercises"], "additionalProperties": False},
      "annotations": dict(_WRITE, idempotentHint=False)},
+    {"name": "assign_draft", "title": "Assign a draft to a class",
+     "description": "Gives the ready exercises of a draft to a class of the teacher. They are assigned straight away, unless "
+                    "the teacher or their school asked to approve in Atlas first (status pending, with a link for the teacher). "
+                    "Call it only after the teacher has seen the exercises with their answers and said yes. Calling it again "
+                    "for the same draft and class returns the same assignment: it never assigns twice.",
+     "inputSchema": {"type": "object", "properties": {
+         "draft_id": _STR, "class_id": {"type": "string", "description": "A class_id from list_classes, in the draft's subject."},
+         "due_on": {"type": "string", "description": "Optional due date, YYYY-MM-DD, today or later."},
+         "title": {"type": "string", "description": "Optional title students will see. Defaults to the draft's title."},
+         "note": {"type": "string", "description": "Optional short note from the teacher to the students."},
+         "request_id": {"type": "string", "description": "Optional: your own id for this request, to make a retry safe."}},
+         "required": ["draft_id", "class_id"], "additionalProperties": False},
+     "annotations": dict(_WRITE, idempotentHint=True)},
+    {"name": "get_assignment", "title": "Read an assignment's receipt",
+     "description": "Status of an assignment (assigned, pending, declined, cancelled, closed), its class, due date, number of "
+                    "exercises and content version. No student data.",
+     "inputSchema": {"type": "object", "properties": {"assignment_id": _STR}, "required": ["assignment_id"],
+                     "additionalProperties": False}, "annotations": _READ},
+    {"name": "cancel_assignment", "title": "Cancel an assignment",
+     "description": "Withdraws an assignment from the class, or drops a pending request. Students no longer see it.",
+     "inputSchema": {"type": "object", "properties": {"assignment_id": _STR}, "required": ["assignment_id"],
+                     "additionalProperties": False},
+     "annotations": {"readOnlyHint": False, "destructiveHint": True, "idempotentHint": True, "openWorldHint": False}},
     {"name": "get_draft", "title": "Read a draft",
      "description": "The current state of a draft sent with submit_draft: each exercise, its errors and warnings.",
      "inputSchema": {"type": "object", "properties": {"draft_id": _STR}, "required": ["draft_id"], "additionalProperties": False},
@@ -101,12 +131,16 @@ TOOLS = [
      "annotations": dict(_WRITE, idempotentHint=True)},
 ]
 
-_CALLS: Dict[str, Callable[[Session, cx.Connected, dict], dict]] = {
-    "list_classes": lambda s, c, a: svc.list_classes(s, c),
-    "list_skills": lambda s, c, a: svc.list_skills(s, c, a.get("class_id"), bool(a.get("all_grades"))),
-    "submit_draft": lambda s, c, a: svc.submit_draft(s, c, a.get("class_id"), a.get("title"), a.get("exercises")),
-    "get_draft": lambda s, c, a: svc.get_draft(s, c, a.get("draft_id")),
-    "update_draft": lambda s, c, a: svc.update_draft(s, c, a.get("draft_id"), a.get("changes")),
+_CALLS: Dict[str, Callable[[Session, cx.Connected, dict, Any], dict]] = {
+    "list_classes": lambda s, c, a, m: svc.list_classes(s, c),
+    "list_skills": lambda s, c, a, m: svc.list_skills(s, c, a.get("class_id"), bool(a.get("all_grades"))),
+    "submit_draft": lambda s, c, a, m: svc.submit_draft(s, c, a.get("class_id"), a.get("title"), a.get("exercises")),
+    "get_draft": lambda s, c, a, m: svc.get_draft(s, c, a.get("draft_id")),
+    "update_draft": lambda s, c, a, m: svc.update_draft(s, c, a.get("draft_id"), a.get("changes")),
+    "assign_draft": lambda s, c, a, m: assign.assign_draft(s, c, a.get("draft_id"), a.get("class_id"), a.get("due_on"), a.get("title"),
+                                                           a.get("note"), a.get("request_id"), sender=m),
+    "get_assignment": lambda s, c, a, m: assign.get_assignment(s, c, a.get("assignment_id")),
+    "cancel_assignment": lambda s, c, a, m: assign.cancel_assignment(s, c, a.get("assignment_id")),
 }
 
 
@@ -139,7 +173,8 @@ def _guard(request: Request) -> Optional[Response]:
 
 
 @router.post("/mcp")
-async def mcp_post(request: Request, c: cx.Connected = Depends(get_connector), s: Session = Depends(get_db)):
+async def mcp_post(request: Request, c: cx.Connected = Depends(get_connector), s: Session = Depends(get_db),
+                   sender=Depends(get_email_sender)):
     refused = _guard(request)
     if refused is not None:
         return refused
@@ -177,7 +212,7 @@ async def mcp_post(request: Request, c: cx.Connected = Depends(get_connector), s
                 "WWW-Authenticate": f'Bearer error="insufficient_scope", scope="{svc.SCOPE}", '
                                     f'resource_metadata="{base}/.well-known/oauth-protected-resource"'})
         try:
-            data = call(s, c, args or {})
+            data = call(s, c, args or {}, sender)
         except svc.ToolError as e:
             s.rollback()
             return _result(rid, {"content": [{"type": "text", "text": str(e)}], "isError": True})

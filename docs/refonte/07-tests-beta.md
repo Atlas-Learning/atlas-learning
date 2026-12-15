@@ -476,3 +476,11 @@ Détail et suites : `19-retours-test-5.md`. Reste à faire par une personne :
 - [ ] Vérifier que l'assistant ne demande pas à l'enseignant de coller une liste d'élèves (les instructions du serveur le lui interdisent, mais c'est lui qui les suit).
 - [ ] Relire le bandeau « Your assistant sent this draft… » en anglais et en arabe ; la pastille « Skill suggested by AI » désigne ici l'assistant de l'enseignant, pas Atlas : à confirmer.
 - [ ] Tester une matière à nombreuses compétences (plus de 200) : taille de la réponse de `list_skills` avec `all_grades`.
+
+## Connecteur d'assistants : distribution (phase J, J3, 2026-12-15)
+
+- [ ] Avec un vrai assistant : « distribue-le à ma classe pour jeudi ». Noter s'il demande la classe et l'échéance, s'il montre bien les exercices avec leurs réponses avant d'envoyer, et s'il attend un oui.
+- [ ] Vérifier l'e-mail « Assigned to … » dans une vraie boîte (anglais et arabe) et son lien d'annulation.
+- [ ] Côté élève : l'évaluation distribuée par l'assistant apparaît et se passe comme une autre.
+- [ ] Écran d'approbation (`/connect/assignments/…`) sur téléphone, en arabe, avec un exercice à choix multiples et un énoncé arabe.
+- [ ] Deux demandes identiques envoyées en même temps, sur Postgres : une seule assignation.

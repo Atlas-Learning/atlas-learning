@@ -223,11 +223,13 @@ Cadre complet : `18-connecteur-assistants.md`. L'enseignant crée ses exercices 
 - Tests : parcours sans clé d'IA avec `src/imports/ai.py` et `src/llm/client.py` piégés (zéro appel), accès croisé, clés renvoyées vérifiées une à une. `[À CLARIFIER]` Q34.
 - Livré : `POST /mcp` (`src/api/routers/mcp.py`), transport « Streamable HTTP » sans état, écrit à la main (Q34) : `initialize`, `ping`, `tools/list`, `tools/call` ; cinq outils dans `src/api/connector_service.py`, au-dessus de la chaîne du dépôt structuré. Un brouillon d'assistant est un dépôt de méthode `connector` : il apparaît dans « Your imports » avec un bandeau qui dit qu'Atlas ne l'a ni écrit ni corrigé. Erreurs par champ (`question`, `answer`, `options`, `competency_code`) et avertissements (doublon, compétence devinée, arabe absent). `deploy/prod/Caddyfile` : rien de plus que la règle de J1, `/api/mcp` passe déjà par `/api/*`. Écarts : `list_skills` renvoie par défaut le niveau de la classe et ses deux voisins (`all_grades` pour tout) ; l'assistant ne lit que les brouillons qu'un assistant a déposés, pas les autres dépôts de l'enseignant.
 
-**J3 · Distribution confirmée dans Atlas**
-- Objectif : `request_assignment` crée une demande en attente et renvoie un lien ; l'écran de confirmation montre le corrigé et l'arabe ; le clic publie les exercices et crée la séquence ; `get_assignment` renvoie le reçu.
-- Fichiers : migration (table de demandes : brouillon, classe, échéance, clé d'idempotence, auteur, version, date), `src/api/connector_service.py`, écran `/teacher/…/confirm`.
-- Fait quand : la même demande rejouée deux fois donne une seule assignation ; rien n'est distribué sans le clic ; une demande expirée ou d'une autre classe est refusée.
-- Tests : idempotence, accès croisé, migration aller-retour, EN et AR.
+**J3 · Distribution depuis la conversation** — **Livré** (2026-12-15)
+- Décision du 2026-12-15 (révise la décision 1 du cadrage) : le moins de friction possible. La distribution part de la conversation avec l'assistant, sans retour dans Atlas ; l'enseignant est responsable de ce qu'il distribue. L'approbation dans Atlas devient un réglage (enseignant) ou une règle d'école (admin IT).
+- Objectif : `assign_draft` donne les exercices prêts d'un brouillon à une classe et renvoie le reçu ; `get_assignment` le relit ; `cancel_assignment` annule.
+- Fichiers : migration 0064 (`connector_assignment`, `app_user.connector_approval`, `school.connector_requires_approval`), `src/api/connector_assign.py`, `src/api/routers/mcp.py`, `src/api/routers/connector.py`, e-mail `assistant_assigned_email`, écrans `/teacher/connector` (réglage, liste), `/connect/assignments/[id]` (approbation), `/it/assistants`.
+- Fait quand : la même demande rejouée donne une seule assignation ; seuls les exercices sans erreur partent ; l'enseignant est prévenu par e-mail et peut annuler ; avec l'approbation demandée, rien ne part sans son clic ; une classe ou un brouillon d'un autre est refusé.
+- Tests : `tests/test_connector_assign.py` (idempotence, erreurs, annulation, approbation enseignant et école, accès croisé, zéro appel à l'IA), migration aller-retour, parcours navigateur EN et AR.
+- Écart avec la note de décision d'origine : « rien n'est distribué sans le clic dans Atlas » n'est plus vrai par défaut. À faire valider par l'avocat.
 
 **J4 · Bilan agrégé**
 - Objectif : `get_results_summary`, effectifs et période, aucun groupe de moins de 5.

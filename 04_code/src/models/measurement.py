@@ -44,6 +44,8 @@ class School(Base):
     ai_import_enabled: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     # J1 : l'admin IT autorise le connecteur d'assistants (premier des deux accords). Désactivé par défaut.
     assistant_connector_enabled: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    # J3 : l'école impose l'approbation dans Atlas avant toute distribution demandée par un assistant.
+    connector_requires_approval: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
 
 
 class Student(Base):

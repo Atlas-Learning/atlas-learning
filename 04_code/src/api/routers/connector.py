@@ -26,7 +26,9 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
-from src.api.deps import get_connector, get_context, get_db, get_live_school
+from src.api import connector_assign as assign
+from src.api.deps import get_connector, get_context, get_db, get_email_sender, get_live_school
+from src.models.measurement import School
 from src.models.connector import ConnectorGrant
 from src.models.org import AppUser
 from src.rbac import connector as cx
@@ -142,7 +144,11 @@ def _state(s: Session, ctx: UserContext) -> dict:
             "self_enabled": el.self_enabled, "usable": el.usable,
             "schools": [{"id": str(i), "name": n, "allowed": ok} for i, n, ok in el.schools],
             "server_url": cx.resource_url(), "scopes": list(cx.SCOPES),
-            "connections": cx.connections(s, user.id) if el.teacher else []}
+            # J3 : distribution directe par défaut ; l'enseignant ou son école peuvent demander d'approuver dans Atlas
+            "approval": bool(user.connector_approval),
+            "approval_forced": any(bool(s.get(School, i).connector_requires_approval) for i, _n, ok in el.schools if ok),
+            "connections": cx.connections(s, user.id) if el.teacher else [],
+            "assignments": assign.mine(s, user.id) if el.teacher else []}
 
 
 @router.get("/me/connector")
@@ -185,7 +191,7 @@ def consent_view(handle: str, ctx: UserContext = Depends(get_context), s: Sessio
         raise HTTPException(status_code=404, detail={"reason": "expired"})
     host = cx.redirect_host(req.redirect_uri)
     return {"client": client.name, "host": host, "local": host in ("localhost", "127.0.0.1", "::1"),
-            "scope": req.scope.split(), **{k: v for k, v in _state(s, ctx).items() if k != "connections"}}
+            "scope": req.scope.split(), **{k: v for k, v in _state(s, ctx).items() if k not in ("connections", "assignments")}}
 
 
 class DecideIn(BaseModel):
@@ -203,6 +209,49 @@ def consent_decide(handle: str, body: DecideIn, ctx: UserContext = Depends(get_c
                             detail={"reason": "expired" if e.status == 404 else "not_enabled" if e.status == 403 else e.error})
 
 
+@router.put("/me/connector/approval")
+def set_my_approval(body: EnableIn, ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+    """« J'approuve dans Atlas avant toute distribution » : coupé par défaut."""
+    user = _me(s, ctx)
+    if not cx.eligibility(s, user, ctx).teacher:
+        raise HTTPException(status_code=403, detail={"reason": "not_teacher"})
+    user.connector_approval = bool(body.enabled)
+    s.commit()
+    return _state(s, ctx)
+
+
+@router.get("/me/connector/assignments/{assignment_id}")
+def my_assignment(assignment_id: uuid.UUID, ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+    """Une distribution demandée par mon assistant : les exercices tels qu'ils partiront."""
+    out = assign.detail(s, ctx.user_id, assignment_id)
+    if out is None:
+        raise HTTPException(status_code=404, detail="distribution introuvable")
+    return out
+
+
+@router.post("/me/connector/assignments/{assignment_id}")
+def decide_assignment(assignment_id: uuid.UUID, body: DecideIn, ctx: UserContext = Depends(get_context),
+                      s: Session = Depends(get_db), sender=Depends(get_email_sender)):
+    """Approuver ou refuser une distribution en attente (quand l'approbation dans Atlas est demandée)."""
+    try:
+        out = assign.decide(s, _me(s, ctx), assignment_id, body.approve, sender=sender)
+    except assign.ToolError:
+        s.rollback()
+        raise HTTPException(status_code=409, detail={"reason": "not_assignable"})
+    if out is None:
+        raise HTTPException(status_code=404, detail="distribution introuvable")
+    return out
+
+
+@router.delete("/me/connector/assignments/{assignment_id}")
+def cancel_my_assignment(assignment_id: uuid.UUID, ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+    a = assign._mine(s, ctx.user_id, assignment_id)
+    if a is None:
+        raise HTTPException(status_code=404, detail="distribution introuvable")
+    assign.cancel(s, a, ctx.user_id)
+    return assign._row(s, a)
+
+
 # ---------- admin IT et direction ----------
 
 def _school(s: Session, ctx: UserContext, school_id: uuid.UUID):
@@ -213,8 +262,8 @@ def _school(s: Session, ctx: UserContext, school_id: uuid.UUID):
 
 
 def _school_state(s: Session, sch) -> dict:
-    return {"enabled": bool(sch.assistant_connector_enabled), "server_url": cx.resource_url(),
-            "connections": cx.school_connections(s, sch)}
+    return {"enabled": bool(sch.assistant_connector_enabled), "requires_approval": bool(sch.connector_requires_approval),
+            "server_url": cx.resource_url(), "connections": cx.school_connections(s, sch)}
 
 
 @router.get("/schools/{school_id}/connector")
@@ -222,11 +271,24 @@ def school_connector(school_id: uuid.UUID, ctx: UserContext = Depends(get_contex
     return _school_state(s, _school(s, ctx, school_id))
 
 
+class SchoolIn(BaseModel):
+    enabled: Optional[bool] = None
+    requires_approval: Optional[bool] = None
+
+
 @router.put("/schools/{school_id}/connector")
-def set_school_connector(school_id: uuid.UUID, body: EnableIn, ctx: UserContext = Depends(get_context),
+def set_school_connector(school_id: uuid.UUID, body: SchoolIn, ctx: UserContext = Depends(get_context),
                          s: Session = Depends(get_db)):
     sch = _school(s, ctx, school_id)
-    cx.set_school(s, sch, body.enabled, ctx.user_id)
+    if body.enabled is not None:
+        cx.set_school(s, sch, body.enabled, ctx.user_id)
+    if body.requires_approval is not None and bool(sch.connector_requires_approval) != body.requires_approval:
+        # J3 : l'école impose à ses enseignants d'approuver dans Atlas avant toute distribution
+        sch.connector_requires_approval = body.requires_approval
+        from src.audit import log_action
+        log_action(s, action="connector.school_approval_on" if body.requires_approval else "connector.school_approval_off",
+                   school_id=sch.id, user_id=ctx.user_id)
+        s.commit()
     return _school_state(s, sch)
 
 

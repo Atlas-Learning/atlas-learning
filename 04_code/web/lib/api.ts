@@ -4,7 +4,7 @@ import { translate, type DictKey } from "@/lib/i18n";
 
 import type { AIPassCatalog, AIPassOrder, Account, SchoolOffer, SchoolCreditsOverview, SchoolPassCatalog, TeacherCredits, CardRoster, CardSheet, CardStudent, CreditHistory, Credits, Plan, StudentCardData } from "@/lib/types";
 import type { AssistantThread, DocImport, DocImportCaps, DocImportExercise, MySequence, SequenceDetail, SequenceQuestion, SequenceSummary, StudentSequenceRecord } from "@/lib/types";
-import type { ConnectorRequest, ConnectorState, SchoolConnector } from "@/lib/types";
+import type { ConnectorAssignment, ConnectorAssignmentDetail, ConnectorRequest, ConnectorState, SchoolConnector } from "@/lib/types";
 import type {
   ArCoverage,
   ArItem,
@@ -315,6 +315,13 @@ export const api = {
   connectorRequest: (handle: string) => request<ConnectorRequest>(`/me/connector/requests/${encodeURIComponent(handle)}`),
   decideConnectorRequest: (handle: string, approve: boolean) =>
     request<{ redirect: string }>(`/me/connector/requests/${encodeURIComponent(handle)}`, { method: "POST", body: JSON.stringify({ approve }) }),
+  setConnectorApproval: (enabled: boolean) => request<ConnectorState>("/me/connector/approval", { method: "PUT", body: JSON.stringify({ enabled }) }),
+  connectorAssignment: (id: string) => request<ConnectorAssignmentDetail>(`/me/connector/assignments/${id}`),
+  decideConnectorAssignment: (id: string, approve: boolean) =>
+    request<ConnectorAssignment>(`/me/connector/assignments/${id}`, { method: "POST", body: JSON.stringify({ approve }) }),
+  cancelConnectorAssignment: (id: string) => request<ConnectorAssignment>(`/me/connector/assignments/${id}`, { method: "DELETE" }),
+  setSchoolConnectorApproval: (schoolId: string, requires_approval: boolean) =>
+    request<SchoolConnector>(`/schools/${schoolId}/connector`, { method: "PUT", body: JSON.stringify({ requires_approval }) }),
   schoolConnector: (schoolId: string) => request<SchoolConnector>(`/schools/${schoolId}/connector`),
   setSchoolConnector: (schoolId: string, enabled: boolean) =>
     request<SchoolConnector>(`/schools/${schoolId}/connector`, { method: "PUT", body: JSON.stringify({ enabled }) }),

@@ -14,10 +14,10 @@ Aucun jeton ni code n'est stocké : seulement leur empreinte (SHA-256).
 from __future__ import annotations
 
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from typing import Optional
 
-from sqlalchemy import JSON, DateTime, ForeignKey, String, Text
+from sqlalchemy import JSON, Date, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .base import Base, utcnow, uuid_pk
@@ -74,3 +74,33 @@ class ConnectorGrant(Base):
     refresh_hash: Mapped[Optional[str]] = mapped_column(String(64), unique=True, default=None)
     prev_refresh_hash: Mapped[Optional[str]] = mapped_column(String(64), index=True, default=None)
     refresh_expires_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), default=None)
+
+
+class ConnectorAssignment(Base):
+    """Distribution demandée par un assistant (J3) : un brouillon donné à une classe.
+
+    Par défaut elle part tout de suite (`assigned`) ; si l'enseignant ou son école demande une
+    approbation dans Atlas, elle attend (`pending`). Rejouée avec la même clé, la demande rend la
+    même ligne : une seule assignation. La ligne est aussi le reçu : qui, quoi, quand, par quel
+    assistant, quelle version du contenu."""
+    __tablename__ = "connector_assignment"
+    __table_args__ = (UniqueConstraint("user_id", "key", name="uq_connector_assignment_user_key"),)
+    id: Mapped[uuid.UUID] = uuid_pk()
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("app_user.id", ondelete="CASCADE"), index=True)
+    grant_id: Mapped[Optional[uuid.UUID]] = mapped_column(ForeignKey("connector_grant.id", ondelete="SET NULL"), default=None)
+    client_name: Mapped[str] = mapped_column(String(80))
+    school_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("school.id", ondelete="CASCADE"), index=True)
+    classroom_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("classroom.id", ondelete="CASCADE"))
+    import_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("doc_import.id", ondelete="CASCADE"), index=True)
+    key: Mapped[str] = mapped_column(String(120))                 # clé d'idempotence, par enseignant
+    title: Mapped[str] = mapped_column(String(120))
+    due_on: Mapped[Optional[date]] = mapped_column(Date, default=None)
+    note: Mapped[Optional[str]] = mapped_column(String(280), default=None)
+    status: Mapped[str] = mapped_column(String(16))               # assigned | pending | declined | cancelled
+    mode: Mapped[str] = mapped_column(String(16))                 # direct | approval : la règle en vigueur à la demande
+    content_hash: Mapped[str] = mapped_column(String(64))         # version du contenu distribué (ou à approuver)
+    n_items: Mapped[int] = mapped_column(Integer, default=0)
+    item_ids: Mapped[Optional[list]] = mapped_column(JSON, default=None)
+    sequence_id: Mapped[Optional[uuid.UUID]] = mapped_column(ForeignKey("teacher_sequence.id", ondelete="SET NULL"), default=None)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    decided_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), default=None)

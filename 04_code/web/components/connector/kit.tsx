@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useLang } from "@/components/LanguageProvider";
-import { Button } from "@/components/ui";
+import { Button, cx } from "@/components/ui";
 import { Dialog, TD, TH } from "@/components/atlas/kit";
 import { Icon } from "@/components/ds/Icon";
 import { fill, type DictKey } from "@/lib/i18n";
@@ -28,9 +28,13 @@ export function Abilities({ scope }: { scope: string[] }) {
     </div>
   );
   return (
-    <div className="flex flex-col gap-4 sm:flex-row sm:gap-6">
-      <List title="cn.can.title" keys={can} icon="check" />
-      <List title="cn.cannot.title" keys={cannot} icon="close" />
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-4 sm:flex-row sm:gap-6">
+        <List title="cn.can.title" keys={can} icon="check" />
+        <List title="cn.cannot.title" keys={cannot} icon="close" />
+      </div>
+      {/* J3 : la distribution part de la conversation ; la responsabilité de la relecture est dite ici */}
+      {scope.includes("exercises") && <p className="rounded-2xl border border-line bg-ground px-4 py-3 text-ink">{t("cn.responsible")}</p>}
     </div>
   );
 }
@@ -70,9 +74,9 @@ export function Connections({ rows, withTeacher, empty, onDisconnect }: {
   return (
     <>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[520px]">
+        <table className="w-full">
           <thead><tr className="border-b border-line">
-            {cols.map((k) => <th key={k} scope="col" className={TH}>{t(k)}</th>)}
+            {cols.map((k) => <th key={k} scope="col" className={cx(TH, k === "cn.col.used" && "max-sm:hidden")}>{t(k)}</th>)}
             <th scope="col" className={TH}><span className="sr-only">{t("cn.disconnect")}</span></th>
           </tr></thead>
           <tbody>
@@ -81,7 +85,7 @@ export function Connections({ rows, withTeacher, empty, onDisconnect }: {
                 {withTeacher && <td className={TD}><span dir="ltr" className="[overflow-wrap:anywhere]">{c.teacher}</span></td>}
                 <td className={TD}><span className="font-semibold" dir="auto" title={t("cn.declared")}>{c.client}</span></td>
                 <td className={TD}>{day(c.created_at)}</td>
-                <td className={TD}>{c.last_used_at ? day(c.last_used_at) : <span className="text-ink-muted">{t("cn.never")}</span>}</td>
+                <td className={cx(TD, "max-sm:hidden")}>{c.last_used_at ? day(c.last_used_at) : <span className="text-ink-muted">{t("cn.never")}</span>}</td>
                 <td className={`${TD} text-end`}><Button variant="danger-text" onClick={() => { setError(null); setTarget(c); }}>{t("cn.disconnect")}</Button></td>
               </tr>
             ))}

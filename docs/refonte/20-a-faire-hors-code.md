@@ -96,3 +96,5 @@ Regroupées par ticket dans `07-tests-beta.md` : revue sécurité de la connexio
 - [ ] Serveur : `CONNECTOR_PUBLIC_URL` seulement si l'API n'est pas servie sous `<app>/api` ; recharger Caddy (nouvelle règle `/.well-known/oauth-*`).
 - [ ] Revue sécurité du serveur d'autorisation (J1) par une personne extérieure au développement.
 - [ ] Juridique : mention à l'admin IT quand il autorise le connecteur, et page conformité (« l'assistant relève du contrat de l'école avec son fournisseur »).
+- [ ] Juridique : depuis le 2026-12-15, un assistant distribue des exercices à une classe sans clic dans Atlas (par défaut). Faire valider la répartition des responsabilités (l'enseignant est responsable de ce qu'il distribue), le texte de l'écran d'accord et de l'e-mail, et la mention dans les conditions d'utilisation (§5 dit que « l'enseignant relit et décide avant toute publication »).
+- [ ] Décider si une école cliente doit avoir l'approbation dans Atlas activée par défaut (aujourd'hui : désactivée, l'admin IT peut l'imposer).

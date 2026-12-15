@@ -115,6 +115,8 @@ Décision du 2026-12-15 : tout au même endroit, sur Oracle. Le site est un expo
 
 ## P5 · Premier déploiement
 
+> **État au 2026-12-15** : premier déploiement fait sur `atlas-prod` (mode Vault). `https://app.atlaslearning.ae/api/health` répond `ok` (schéma `0075`), le royaume `schools` de Keycloak répond sur `auth.atlaslearning.ae`, certificats Let's Encrypt obtenus par Caddy. Corrigé en route : image du front sur Debian (SWC ARM), polices servies par l'app (next/font/google cassé au build), dossier d'import de Keycloak lisible par son uid, commentaires de fin de ligne ignorés dans `.env`. Restent : compte super admin, contrôle complet `verify_deploy.sh` depuis l'extérieur.
+
 À faire :
 1. `deploy.sh` : construction des images, migrations Alembic jusqu'à la dernière révision, démarrage.
 2. Base **vide** : `PROVISION_ON_BOOT=0`, aucune donnée de démo. Créer ton compte super admin (`scripts/onboard_staff.py`) et charger les référentiels et banques de matières (`scripts/seed_subject.py`, une matière à la fois). L'éducation islamique reste masquée (voir `22-feuille-de-route.md`).

@@ -121,7 +121,17 @@ Spécification d'origine de M7 (1 jour)
 - Déconnexion lancée par l'IdP (OIDC « back-channel logout », SAML « single logout » via Keycloak) : la session Atlas de l'utilisateur est fermée.
 - Déconnexion lancée dans Atlas : elle ferme aussi la session Keycloak de l'utilisateur.
 
-**M8 · Clever et ClassLink** (1 jour)
+**M8 · Clever et ClassLink** — **Livré le 2026-12-15.** Ce qui est en place :
+- deux fournisseurs prédéfinis, à côté de Google et Microsoft (`src/rbac/oidc.py`), activés par `OIDC_CLEVER_CLIENT_ID|SECRET` et `OIDC_CLASSLINK_CLIENT_ID|SECRET`, avec un bouton chacun sur la page de connexion ;
+- **Clever** : OIDC conforme (découverte `https://clever.com/.well-known/openid-configuration`, id_token signé), claims `district` et `user_type`. Il faut que Clever active l'OIDC sur l'application Atlas (demande au support Clever) ;
+- **ClassLink** : OAuth2, identité par `https://nodeapi.classlink.com/v2/my/info` (champs `TenantId`, `UserId`, `SourcedId`, `Email`, `FirstName`, `Role`), ramenés aux noms OIDC ; le sujet porte le tenant (`TenantId:UserId`). `[À CLARIFIER]` noms de champs, portées (`profile oneroster` par défaut) et valeurs de `Role` à confirmer avec un compte développeur ClassLink ; tout est réglable par variable d'environnement ;
+- **rattachement à l'école** (réglages M5, migration 0072) : district Clever et tenant ClassLink. Ni l'un ni l'autre ne garantit l'e-mail : un compte n'entre que si son district (ou tenant) est celui que l'école propriétaire du domaine a rattaché ; un autre district est refusé (`school_directory`) ;
+- **rapprochement OneRoster** : dans un tenant ClassLink rattaché, le `SourcedId` désigne le compte que la synchronisation OneRoster a créé (`app_user.external_ref`), même sans e-mail (élèves) ; jamais d'un autre tenant ;
+- **création à la première connexion** : le signal « personnel » vient de `user_type` (Clever : teacher, staff, school_admin, district_admin) et de `Role` (ClassLink : Teacher, Staff, administrateurs) ;
+- **lien de portail** : Clever avec `district_id` (saute le choix du district), ClassLink ;
+- tests : `tests/test_edu_providers.py` (6). Pas d'essai réel possible sans comptes Clever et ClassLink : voir `07-tests-beta.md`.
+
+Spécification d'origine de M8 (1 jour)
 - Fournisseurs prédéfinis (OIDC), comme Google et Microsoft, pour les écoles de programme américain ; rapprochement avec leurs annuaires OneRoster déjà pris en charge.
 
 **M9 · LDAP et Active Directory sur site** (1 jour)

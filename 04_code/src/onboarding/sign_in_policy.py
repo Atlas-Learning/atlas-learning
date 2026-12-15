@@ -29,12 +29,17 @@ from src.models.sign_in_policy import DEFAULT_AFFILIATIONS, DEFAULT_ENTRA_ROLES,
 from src.onboarding import domains as dom
 
 # Moyens de connexion qu'une école peut autoriser ou interdire pour ses comptes.
-PROVIDERS = ("schools", "google", "microsoft", "uaepass", "email_link")
+PROVIDERS = ("schools", "google", "microsoft", "clever", "classlink", "uaepass", "email_link")
+# M8 : rôles de l'éducation qui comptent comme « personnel » (Clever `user_type`, ClassLink `Role`).
+# `[À CLARIFIER]` liste ClassLink à confirmer avec un compte développeur.
+CLEVER_STAFF = {"teacher", "staff", "school_admin", "district_admin"}
+CLASSLINK_STAFF = {"teacher", "staff", "tenant administrator", "school administrator", "administrator"}
+_EDU_ID = re.compile(r"^[A-Za-z0-9_.:-]{1,64}$")
 _GUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 
 
 class PolicyError(ValueError):
-    """`reason` : tenant | google_domain | providers | lockout | jit_domains | jit_school | jit_signal"""
+    """`reason` : tenant | google_domain | edu_id | providers | lockout | jit_domains | jit_school | jit_signal"""
 
     def __init__(self, reason: str):
         super().__init__(reason)
@@ -62,6 +67,8 @@ def payload(s: Session, org: Organization, web_base: str) -> dict:
     return {
         "entra_tenant_ids": list(p.entra_tenant_ids or []) if p else [],
         "google_domains": list(p.google_domains or []) if p else [],
+        "clever_district_ids": list(p.clever_district_ids or []) if p else [],
+        "classlink_tenant_ids": list(p.classlink_tenant_ids or []) if p else [],
         "allowed_providers": (list(p.allowed_providers) if p and p.allowed_providers is not None else None),
         "jit_enabled": bool(p and p.jit_enabled),
         "jit_domains": list(p.jit_domains or []) if p else [],
@@ -96,6 +103,18 @@ def save(s: Session, org: Organization, body: dict, *, by: Optional[uuid.UUID] =
             raise PolicyError("google_domain")
         if d not in gdoms:
             gdoms.append(d)
+    edu = {}
+    for field in ("clever_district_ids", "classlink_tenant_ids"):
+        vals = []
+        for v in body.get(field) or []:
+            v = str(v).strip()
+            if not v:
+                continue
+            if not _EDU_ID.match(v) or len(vals) >= 10:
+                raise PolicyError("edu_id")
+            if v not in vals:
+                vals.append(v)
+        edu[field] = vals
     allowed = body.get("allowed_providers")
     if allowed is not None:
         allowed = [p for p in PROVIDERS if p in set(allowed)]
@@ -125,6 +144,7 @@ def save(s: Session, org: Organization, body: dict, *, by: Optional[uuid.UUID] =
         p = OrganizationSignInPolicy(organization_id=org.id)
         s.add(p)
     p.entra_tenant_ids, p.google_domains, p.allowed_providers = tenants, gdoms, allowed
+    p.clever_district_ids, p.classlink_tenant_ids = edu["clever_district_ids"], edu["classlink_tenant_ids"]
     p.jit_enabled, p.jit_domains = jit, sorted(set(jit_domains))
     p.jit_school_id = uuid.UUID(str(jit_school)) if jit_school else None
     p.jit_entra_roles, p.jit_affiliations, p.jit_staff_only_domains = roles, affiliations, staff_only
@@ -157,35 +177,52 @@ def for_email(s: Session, email: Optional[str]) -> Tuple[Optional[Organization],
     return (org, get(s, org) if org is not None else None)
 
 
+def _directory_of(provider_key: str, claims: dict) -> Optional[str]:
+    """Identifiant de l'annuaire d'où vient le jeton : locataire Entra, district Clever, tenant
+    ClassLink, domaine Google Workspace."""
+    if provider_key == "microsoft":
+        return str(claims.get("tid") or "").lower() or None
+    if provider_key == "clever":
+        return str(claims.get("district") or "") or None
+    if provider_key == "classlink":
+        return str(claims.get("tenant_id") or claims.get("TenantId") or "") or None
+    if provider_key == "google":
+        return dom.clean(claims.get("hd") or "") or None
+    return None
+
+
+def _bound(p: OrganizationSignInPolicy, provider_key: str) -> List[str]:
+    return list({"microsoft": p.entra_tenant_ids, "clever": p.clever_district_ids,
+                 "classlink": p.classlink_tenant_ids, "google": p.google_domains}.get(provider_key) or [])
+
+
 def tenant_email(s: Session, provider_key: str, claims: dict) -> Optional[str]:
-    """Microsoft sans `xms_edov` : l'e-mail est digne de foi si le jeton vient du locataire Entra que
-    l'école propriétaire de ce domaine (prouvé chez Atlas) a rattaché."""
-    if provider_key != "microsoft":
+    """E-mail garanti par l'annuaire rattaché de l'école propriétaire de ce domaine (prouvé chez
+    Atlas) : Microsoft sans `xms_edov`, Clever et ClassLink (qui n'envoient pas de vérification)."""
+    if provider_key not in ("microsoft", "clever", "classlink"):
         return None
-    tid = str(claims.get("tid") or "").lower()
-    for key in ("email", "preferred_username"):
+    got = _directory_of(provider_key, claims)
+    keys = ("email", "preferred_username") if provider_key == "microsoft" else ("email",)
+    for key in keys:
         v = claims.get(key)
         if isinstance(v, str) and "@" in v:
             email = v.strip().lower()
             _org, p = for_email(s, email)
-            if p is not None and tid and tid in (p.entra_tenant_ids or []):
+            if p is not None and got and got in _bound(p, provider_key):
                 return email
     return None
 
 
 def directory_reason(s: Session, provider_key: str, claims: dict, email: Optional[str]) -> Optional[str]:
     """« directory » si l'école de ce domaine a rattaché son annuaire et que le jeton vient d'ailleurs."""
-    if provider_key not in ("microsoft", "google") or not email:
+    if provider_key not in ("microsoft", "google", "clever", "classlink") or not email:
         return None
     _org, p = for_email(s, email)
     if p is None:
         return None
-    if provider_key == "microsoft" and p.entra_tenant_ids:
-        if str(claims.get("tid") or "").lower() not in p.entra_tenant_ids:
-            return "directory"
-    if provider_key == "google" and p.google_domains:
-        if dom.clean(claims.get("hd") or "") not in p.google_domains:
-            return "directory"
+    bound = _bound(p, provider_key)
+    if bound and _directory_of(provider_key, claims) not in bound:
+        return "directory"
     return None
 
 
@@ -248,6 +285,10 @@ def staff_signal(provider_key: str, claims: dict, p: OrganizationSignInPolicy, e
     affiliations = {a.lower() for a in (p.jit_affiliations if p.jit_affiliations is not None else DEFAULT_AFFILIATIONS)}
     if provider_key == "microsoft":
         return bool(roles & set(_values(claims.get("roles"))))
+    if provider_key == "clever":
+        return bool(CLEVER_STAFF & set(_values(claims.get("user_type"))))
+    if provider_key == "classlink":
+        return bool(CLASSLINK_STAFF & set(_values(claims.get("role") or claims.get("Role"))))
     if provider_key in ("schools", "generic"):
         got = set()
         for c in ("affiliation", "affiliation_oid", "affiliation_scoped", "affiliation_scoped_oid", "roles"):
@@ -299,6 +340,10 @@ def portal_target(s: Session, org: Organization) -> Optional[Tuple[str, dict]]:
         return "microsoft", {"domain_hint": doms[0]} if doms else {}
     if p.google_domains and ok("google"):
         return "google", {"hd": p.google_domains[0]}
+    if p.clever_district_ids and ok("clever"):
+        return "clever", {"district_id": p.clever_district_ids[0]}      # saute le choix du district
+    if p.classlink_tenant_ids and ok("classlink"):
+        return "classlink", {}
     return None
 
 
@@ -331,3 +376,24 @@ def set_jit_active(s: Session, org: Organization, user_id: uuid.UUID, active: bo
         from src.rbac import sessions as auth_sessions
         auth_sessions.revoke_all(s, u.id, reason="deactivated")
     return u
+
+
+def roster_match(s: Session, provider_key: str, claims: dict) -> Optional[AppUser]:
+    """M8 : rapprochement avec l'annuaire OneRoster déjà synchronisé. ClassLink transmet le
+    `SourcedId` OneRoster de la personne ; dans un tenant ClassLink rattaché à l'école, il désigne
+    le compte que la synchronisation a créé (`app_user.external_ref`), même sans e-mail (élèves).
+    Le compte doit appartenir à cette école."""
+    if provider_key != "classlink":
+        return None
+    sid, got = claims.get("sourced_id") or claims.get("SourcedId"), _directory_of(provider_key, claims)
+    if not sid or not got:
+        return None
+    from src.rbac.school_sso import user_in_org
+    for p in s.execute(select(OrganizationSignInPolicy)).scalars():
+        if got not in (p.classlink_tenant_ids or []):
+            continue
+        org = s.get(Organization, p.organization_id)
+        for u in s.execute(select(AppUser).where(AppUser.external_ref == str(sid), AppUser.deleted_at.is_(None))).scalars():
+            if org is not None and u.is_active and user_in_org(s, u.id, org):
+                return u
+    return None

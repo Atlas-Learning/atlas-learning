@@ -1281,6 +1281,8 @@ export interface SchoolSsoInput {
 export interface SignInPolicyInput {
   entra_tenant_ids: string[];
   google_domains: string[];
+  clever_district_ids: string[];
+  classlink_tenant_ids: string[];
   allowed_providers: string[] | null;
   jit_enabled: boolean;
   jit_domains: string[];

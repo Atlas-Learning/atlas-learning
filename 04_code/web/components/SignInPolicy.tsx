@@ -12,7 +12,7 @@ import type { JitAccount, SignInPolicy as Policy } from "@/lib/types";
 
 const PROVIDER_KEY: Record<string, DictKey> = {
   schools: "sip.p.schools", google: "sip.p.google", microsoft: "sip.p.microsoft",
-  uaepass: "sip.p.uaepass", email_link: "sip.p.email_link",
+  clever: "sip.p.clever", classlink: "sip.p.classlink", uaepass: "sip.p.uaepass", email_link: "sip.p.email_link",
 };
 
 /** Phase M (M5) : réglages de connexion de l'organisation — annuaire rattaché (Entra, Google
@@ -23,6 +23,8 @@ export function SignInPolicy({ base }: { base: string }) {
   const [p, setP] = useState<Policy | null>(null);
   const [tenants, setTenants] = useState("");
   const [roles, setRoles] = useState("");
+  const [clever, setClever] = useState("");
+  const [classlink, setClasslink] = useState("");
   const [affiliations, setAffiliations] = useState("");
   const [accounts, setAccounts] = useState<JitAccount[]>([]);
   const [busy, setBusy] = useState(false);
@@ -31,6 +33,7 @@ export function SignInPolicy({ base }: { base: string }) {
 
   const fillText = (x: Policy) => {
     setTenants(x.entra_tenant_ids.join(", ")); setRoles(x.jit_entra_roles.join(", ")); setAffiliations(x.jit_affiliations.join(", "));
+    setClever(x.clever_district_ids.join(", ")); setClasslink(x.classlink_tenant_ids.join(", "));
   };
   const load = useCallback(() => {
     api.jitAccounts(base).then((r) => setAccounts(r.accounts)).catch(() => setAccounts([]));
@@ -53,6 +56,7 @@ export function SignInPolicy({ base }: { base: string }) {
     try {
       const x = await api.signInPolicySave(base, {
         entra_tenant_ids: list(tenants), google_domains: p.google_domains,
+        clever_district_ids: list(clever), classlink_tenant_ids: list(classlink),
         allowed_providers: p.allowed_providers, jit_enabled: p.jit_enabled, jit_domains: p.jit_domains,
         jit_school_id: p.jit_school_id, jit_entra_roles: list(roles), jit_affiliations: list(affiliations),
         jit_staff_only_domains: p.jit_staff_only_domains.filter((d) => p.jit_domains.includes(d)), portal_link: p.portal_link,
@@ -96,6 +100,18 @@ export function SignInPolicy({ base }: { base: string }) {
           )}
           <p className="text-sm text-ink-muted">{t("sip.google.hint")}</p>
         </fieldset>
+        {/* M8 : écoles de programme américain */}
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="flex flex-col gap-1.5 font-semibold text-ink">
+            <span>{t("sip.clever")}</span>
+            <input value={clever} onChange={(e) => { setClever(e.target.value); setNotice(null); }} className={INPUT} data-ltr autoComplete="off" />
+          </label>
+          <label className="flex flex-col gap-1.5 font-semibold text-ink">
+            <span>{t("sip.classlink")}</span>
+            <input value={classlink} onChange={(e) => { setClasslink(e.target.value); setNotice(null); }} className={INPUT} data-ltr autoComplete="off" />
+          </label>
+        </div>
+        <p className="text-sm text-ink-muted">{t("sip.edu.hint")}</p>
       </section>
 
       <section className={box} aria-labelledby="sip-allowed">

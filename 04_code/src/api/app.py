@@ -391,7 +391,8 @@ def oauth_callback(provider_key: str, code: Optional[str] = None, state: Optiona
     # Phase M (M5) : réglages de connexion de l'école du domaine (src/onboarding/sign_in_policy.py)
     from src.onboarding import sign_in_policy
     policy_email = oidc.trusted_email(p, claims) or sign_in_policy.tenant_email(s, provider_key, claims)
-    dir_reason = sign_in_policy.directory_reason(s, provider_key, claims, policy_email)
+    # le refus peut s'appuyer sur l'e-mail annoncé même non garanti : il ne fait que fermer
+    dir_reason = sign_in_policy.directory_reason(s, provider_key, claims, policy_email or oidc.extract_email(claims))
     if dir_reason:
         log_action(s, action="auth.sso_refused", details={"provider": provider_key, "reason": f"school_{dir_reason}"})
         s.commit()
@@ -415,6 +416,13 @@ def oauth_callback(provider_key: str, code: Optional[str] = None, state: Optiona
             s.commit()
             return RedirectResponse(f"{web}/login?sso_error=school_member", status_code=302)
     res = identity_mod.resolve(s, p, claims, email=policy_email)
+    if res.user is None and res.reason in ("unknown", "unverified"):
+        # M8 : ClassLink — le SourcedId OneRoster désigne le compte créé par la synchronisation de
+        # l'annuaire de l'école (tenant rattaché), même sans e-mail (élèves)
+        rostered = sign_in_policy.roster_match(s, provider_key, claims)
+        if rostered is not None:
+            res = identity_mod.resolve(s, p, claims, email=rostered.email)
+            policy_email = policy_email or rostered.email
     created = False
     jit = False
     if res.user is None and res.reason == "unknown" and policy_email and not signup:

@@ -31,6 +31,9 @@ class OrganizationSignInPolicy(Base):
                                                        primary_key=True)
     entra_tenant_ids: Mapped[List[str]] = mapped_column(JSON, default=list)    # `tid` acceptés (GUID)
     google_domains: Mapped[List[str]] = mapped_column(JSON, default=list)      # `hd` acceptés
+    # M8 : districts Clever (claim `district`) et tenants ClassLink (`TenantId`) de l'école
+    clever_district_ids: Mapped[Optional[List[str]]] = mapped_column(JSON, default=None)
+    classlink_tenant_ids: Mapped[Optional[List[str]]] = mapped_column(JSON, default=None)
     allowed_providers: Mapped[Optional[List[str]]] = mapped_column(JSON, default=None)  # None : tous
     jit_enabled: Mapped[bool] = mapped_column(Boolean, default=False)
     jit_domains: Mapped[List[str]] = mapped_column(JSON, default=list)

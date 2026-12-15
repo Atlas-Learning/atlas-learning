@@ -29,6 +29,7 @@ router = APIRouter()
 _MESSAGES = {
     "tenant": "identifiant de locataire Entra invalide (GUID attendu)",
     "google_domain": "un domaine Google Workspace doit être un domaine prouvé de l'organisation",
+    "edu_id": "identifiant de district Clever ou de tenant ClassLink invalide",
     "providers": "moyens de connexion inconnus ou liste vide",
     "lockout": "il doit rester au moins un moyen de connexion utilisable sur ce serveur",
     "jit_domains": "création à la première connexion : choisissez des domaines prouvés",
@@ -41,6 +42,8 @@ _MESSAGES = {
 class PolicyIn(BaseModel):
     entra_tenant_ids: List[str] = []
     google_domains: List[str] = []
+    clever_district_ids: List[str] = []
+    classlink_tenant_ids: List[str] = []
     allowed_providers: Optional[List[str]] = None
     jit_enabled: bool = False
     jit_domains: List[str] = []

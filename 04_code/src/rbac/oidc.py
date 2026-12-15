@@ -72,6 +72,23 @@ def _uaepass_discovery(issuer: str) -> dict:
     }
 
 
+# Phase M (M8) : fournisseurs de l'éducation pour les écoles de programme américain.
+# Clever : OIDC conforme (découverte, id_token signé ; claims `district`, `user_type`).
+# ClassLink : OAuth2, identité par l'endpoint « my/info » (champs TenantId, UserId, SourcedId,
+# Email, Role…). `[À CLARIFIER]` noms de champs et portées à confirmer avec un compte
+# développeur ClassLink ; tout est surchargeable par variable d'environnement.
+_CLASSLINK_BASE = "https://launchpad.classlink.com"
+
+
+def _classlink_discovery() -> dict:
+    return {
+        "issuer": os.environ.get("OIDC_CLASSLINK_ISSUER", _CLASSLINK_BASE).rstrip("/"),
+        "authorization_endpoint": os.environ.get("OIDC_CLASSLINK_AUTH_URL", f"{_CLASSLINK_BASE}/oauth2/v2/auth"),
+        "token_endpoint": os.environ.get("OIDC_CLASSLINK_TOKEN_URL", f"{_CLASSLINK_BASE}/oauth2/v2/token"),
+        "userinfo_endpoint": os.environ.get("OIDC_CLASSLINK_USERINFO_URL", "https://nodeapi.classlink.com/v2/my/info"),
+    }
+
+
 def _issuer_for(key: str) -> Optional[str]:
     """Issuer preset pour les providers connus (override possible par env)."""
     override = os.environ.get(f"OIDC_{key.upper()}_ISSUER")
@@ -84,6 +101,10 @@ def _issuer_for(key: str) -> Optional[str]:
         return f"https://login.microsoftonline.com/{tenant}/v2.0"
     if key == "uaepass":
         return _uaepass_issuer()
+    if key == "clever":
+        return "https://clever.com"
+    if key == "classlink":
+        return _CLASSLINK_BASE
     return None
 
 
@@ -104,12 +125,17 @@ def get_provider(key: str) -> Optional[Provider]:
         return Provider(key, issuer, cid, csec, scopes=_UAEPASS_SCOPE,
                         identity_source="userinfo", acr_values=_UAEPASS_ACR,
                         static_discovery=_uaepass_discovery(issuer))
+    if key == "clever":
+        return Provider(key, issuer, cid, csec, scopes=os.environ.get("OIDC_CLEVER_SCOPES", "openid email profile"))
+    if key == "classlink":
+        return Provider(key, issuer, cid, csec, scopes=os.environ.get("OIDC_CLASSLINK_SCOPES", "profile oneroster"),
+                        identity_source="userinfo", static_discovery=_classlink_discovery())
     return Provider(key, issuer, cid, csec)
 
 
 def enabled_providers() -> list[str]:
     """Clés des providers activés (pour piloter les boutons SSO du front)."""
-    return [k for k in ("google", "microsoft", "uaepass", "schools", "generic")
+    return [k for k in ("google", "microsoft", "uaepass", "clever", "classlink", "schools", "generic")
             if get_provider(k) is not None]
 
 
@@ -325,10 +351,28 @@ def resolve_identity(provider: Provider, tokens: dict, *,
         if not access:
             raise IdTokenError("access_token manquant (flux userinfo)")
         try:
-            return fetch_userinfo(provider, access)
+            info = fetch_userinfo(provider, access)
         except Exception as exc:
             raise IdTokenError(f"userinfo rejeté : {type(exc).__name__}")
+        return normalize_classlink(info) if provider.key == "classlink" else info
     return validate_id_token(provider, tokens["id_token"], nonce=nonce)
+
+
+def normalize_classlink(info: dict) -> dict:
+    """M8 : champs ClassLink (TenantId, UserId, SourcedId, Email, FirstName, LastName, Role) vers les
+    noms des claims OIDC, sans rien perdre. Le sujet porte le tenant : un UserId n'est sûr qu'à
+    l'intérieur d'un tenant. Aucun `email_verified` : l'e-mail n'est garanti que par le rattachement
+    du tenant à une école (src/onboarding/sign_in_policy.py)."""
+    out = dict(info)
+    tenant, uid = info.get("TenantId"), info.get("UserId")
+    if tenant is not None and uid is not None:
+        out["sub"] = f"{tenant}:{uid}"
+    out["tenant_id"] = str(tenant) if tenant is not None else None
+    for src, dst in (("Email", "email"), ("FirstName", "given_name"), ("LastName", "family_name"),
+                     ("SourcedId", "sourced_id"), ("Role", "role")):
+        if info.get(src) is not None and dst not in out:
+            out[dst] = info[src]
+    return out
 
 
 def extract_email(userinfo: dict) -> Optional[str]:
@@ -404,4 +448,6 @@ def extract_first_name(userinfo: dict) -> Optional[str]:
     if isinstance(given, str) and given.strip():
         return first_name_of(given)
     name = userinfo.get("name")
+    if isinstance(name, dict):              # Clever : {"first": …, "last": …}
+        name = name.get("first")
     return first_name_of(name) if isinstance(name, str) else None

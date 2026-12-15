@@ -436,4 +436,6 @@ Cadre complet : `25-sso-ecoles.md`. Keycloak est gardé (décision du 2026-12-15
 
 **M7 · Déconnexion globale** (**Livré** le 2026-12-15 : back-channel logout du courtier vers Atlas, fermeture de la session du courtier à la déconnexion d'Atlas, jetons d'accès antérieurs refusés ; migration 0070, `src/api/routers/sso_logout.py`. Détail : `25-sso-ecoles.md`.)
 
-Restent, tous obligatoires, dans cet ordre : M8 (Clever, ClassLink), M9 (LDAP par Keycloak), M6 (SCIM). Détail : `25-sso-ecoles.md`.
+**M8 · Clever et ClassLink** (**Livré** le 2026-12-15 : fournisseurs prédéfinis, district et tenant rattachés à l'école, rapprochement OneRoster par le SourcedId de ClassLink ; migration 0072. Détail et `[À CLARIFIER]` : `25-sso-ecoles.md`.)
+
+Restent, tous obligatoires, dans cet ordre : M9 (LDAP par Keycloak), M6 (SCIM). Détail : `25-sso-ecoles.md`.

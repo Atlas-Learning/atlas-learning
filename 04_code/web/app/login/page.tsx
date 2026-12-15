@@ -15,6 +15,8 @@ const PROVIDER_LABEL: Record<string, string> = {
   google: "Google",
   microsoft: "Microsoft",
   uaepass: "UAE PASS",
+  clever: "Clever",
+  classlink: "ClassLink",
   generic: "Atlas",
 };
 

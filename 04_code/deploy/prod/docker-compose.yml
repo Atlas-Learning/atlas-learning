@@ -1,6 +1,6 @@
 # =====================================================================
 # Atlas Learning — stack PRODUCTION auto-suffisante (1 VM).
-# Entrée TLS Caddy → frontend Next.js + backend FastAPI ; auth = Keycloak (TOTP) ;
+# Entrée TLS Caddy → site public, frontend Next.js + backend FastAPI, Keycloak (SSO des écoles) ;
 # 2 Postgres (app = données pédagogiques GCC ; kc = Keycloak).
 #
 #   cp .env.prod.example .env   (puis renseigner secrets/domaines)
@@ -66,8 +66,11 @@ services:
       JAVA_OPTS_KC_HEAP: "-Xms256m -Xmx768m"
     volumes:
       # Realm runtime (secret OIDC injecté par deploy.sh) — JAMAIS versionné.
-      # Généré dans ./keycloak/import/ depuis ./keycloak/atlas-realm.template.json
+      # Généré dans ./keycloak/import/ par deploy.sh : schools-realm.json (toujours) et, pour une
+      # instance de démonstration seulement (ATLAS_DEMO_REALM=1), atlas-realm.json
       - ./keycloak/import:/opt/keycloak/data/import:ro
+      # Thème de connexion Atlas, anglais et arabe (sens de lecture inversé)
+      - ./keycloak/themes/atlas:/opt/keycloak/themes/atlas:ro
     depends_on:
       kc-db:
         condition: service_healthy
@@ -85,25 +88,69 @@ services:
       DATABASE_URL: postgresql+psycopg://${APP_DB_USER:-atlas}:${APP_DB_PASSWORD}@app-db:5432/atlas
       WEB_BASE_URL: https://${APP_DOMAIN}
       OIDC_REDIRECT_BASE: https://${APP_DOMAIN}
-      # Auth = Keycloak via OIDC générique (TOTP côté IdP).
-      OIDC_GENERIC_CLIENT_ID: ${OIDC_GENERIC_CLIENT_ID:-atlas-web}
-      OIDC_GENERIC_CLIENT_SECRET: ${OIDC_GENERIC_CLIENT_SECRET:?set in .env}
-      OIDC_GENERIC_ISSUER: https://${AUTH_DOMAIN}/realms/atlas
-      # Phase M (M2) : SSO des écoles par le courtier (royaume « schools »)
+      # --- Connexion (vide = bouton absent) ---------------------------------------------
+      # P6 Google, P7 Microsoft (« common » : comptes d'école et comptes personnels des
+      # enseignants individuels), M8 Clever et ClassLink, UAE PASS plus tard (Q49).
+      OIDC_GOOGLE_CLIENT_ID: ${OIDC_GOOGLE_CLIENT_ID:-}
+      OIDC_GOOGLE_CLIENT_SECRET: ${OIDC_GOOGLE_CLIENT_SECRET:-}
+      OIDC_MICROSOFT_CLIENT_ID: ${OIDC_MICROSOFT_CLIENT_ID:-}
+      OIDC_MICROSOFT_CLIENT_SECRET: ${OIDC_MICROSOFT_CLIENT_SECRET:-}
+      OIDC_MICROSOFT_TENANT: ${OIDC_MICROSOFT_TENANT:-common}
+      OIDC_CLEVER_CLIENT_ID: ${OIDC_CLEVER_CLIENT_ID:-}
+      OIDC_CLEVER_CLIENT_SECRET: ${OIDC_CLEVER_CLIENT_SECRET:-}
+      OIDC_CLASSLINK_CLIENT_ID: ${OIDC_CLASSLINK_CLIENT_ID:-}
+      OIDC_CLASSLINK_CLIENT_SECRET: ${OIDC_CLASSLINK_CLIENT_SECRET:-}
+      OIDC_UAEPASS_CLIENT_ID: ${OIDC_UAEPASS_CLIENT_ID:-}
+      OIDC_UAEPASS_CLIENT_SECRET: ${OIDC_UAEPASS_CLIENT_SECRET:-}
+      OIDC_UAEPASS_ENV: ${OIDC_UAEPASS_ENV:-production}
+      # Royaume « atlas » (instance de démonstration seulement, ATLAS_DEMO_REALM=1) : vide en prod.
+      OIDC_GENERIC_CLIENT_ID: ${OIDC_GENERIC_CLIENT_ID:-}
+      OIDC_GENERIC_CLIENT_SECRET: ${OIDC_GENERIC_CLIENT_SECRET:-}
+      OIDC_GENERIC_ISSUER: ${OIDC_GENERIC_ISSUER:-}
+      # Phase M : SSO des écoles par le courtier (royaume « schools ») et son administration
       OIDC_SCHOOLS_CLIENT_ID: atlas-schools
       OIDC_SCHOOLS_CLIENT_SECRET: ${OIDC_SCHOOLS_CLIENT_SECRET:?set in .env}
       OIDC_SCHOOLS_ISSUER: https://${AUTH_DOMAIN}/realms/schools
       KC_ADMIN_BASE_URL: https://${AUTH_DOMAIN}
+      KC_PUBLIC_URL: https://${AUTH_DOMAIN}
       KC_SCHOOLS_REALM: schools
       KC_ADMIN_CLIENT_ID: atlas-admin
       KC_ADMIN_CLIENT_SECRET: ${KC_ADMIN_CLIENT_SECRET:?set in .env}
-      GROQ_API_KEY: ${GROQ_API_KEY:-}
-      # F5/F6 : import de programmes et propositions d'exercices par l'IA (vide = désactivé).
+      # M9 : adresses de sortie de la VM, affichées aux écoles sur annuaire LDAP (port 636)
+      ATLAS_EGRESS_IPS: ${ATLAS_EGRESS_IPS:-}
+      # K2 : inscription libre des enseignants individuels — fermée tant que P11 n'est pas passé
+      ATLAS_SIGNUP_OPEN: ${ATLAS_SIGNUP_OPEN:-0}
+      # --- E-mails (P8) : OCI Email Delivery en SMTP ; Postmark seulement en secours ---------
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      EMAIL_FROM: ${EMAIL_FROM:-no-reply@mail.atlaslearning.ae}
+      POSTMARK_TOKEN: ${POSTMARK_TOKEN:-}
+      # --- Paiement et crédits IA (P10, phase K) -------------------------------------------
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      ATLAS_PASS_COUNTRIES: ${ATLAS_PASS_COUNTRIES:-AE}
+      ATLAS_VAT_REGISTERED: ${ATLAS_VAT_REGISTERED:-0}
+      ATLAS_BANK_DETAILS: ${ATLAS_BANK_DETAILS:-}
+      ATLAS_CREDITS: ${ATLAS_CREDITS:-1}
+      ATLAS_AI_PRICES: ${ATLAS_AI_PRICES:-}
+      # --- IA (hors runtime élève) : import de programmes, propositions, traduction proposée ---
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       ATLAS_IMPORT_MODEL: ${ATLAS_IMPORT_MODEL:-claude-opus-5-5}
-      ATLAS_SECRETS_KEY: ${ATLAS_SECRETS_KEY:-}
-      POSTMARK_TOKEN: ${POSTMARK_TOKEN:-}
-      EMAIL_FROM: ${EMAIL_FROM:-no-reply@${APP_DOMAIN}}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      # Chiffrement des clés saisies dans l'interface (clé IA) : obligatoire en prod
+      ATLAS_SECRETS_KEY: ${ATLAS_SECRETS_KEY:?set in .env}
+      # --- Connecteur d'assistants (phase J) -------------------------------------------------
+      CONNECTOR_PUBLIC_URL: https://${APP_DOMAIN}/api
+      CONNECTOR_ALLOWED_ORIGINS: ${CONNECTOR_ALLOWED_ORIGINS:-}
+      # --- Annuaires (phase D), réglés école par école ; vides par défaut ---------------------
+      GOOGLE_SA_KEY_JSON: ${GOOGLE_SA_KEY_JSON:-}
+      ROSTER_GUARDIANS: ${ROSTER_GUARDIANS:-0}
+      # --- Divers ---------------------------------------------------------------------------
+      RETENTION_DAYS: ${RETENTION_DAYS:-}
+      SCHOOL_ITEM_MIN_RESPONSES: ${SCHOOL_ITEM_MIN_RESPONSES:-30}
+      AUTH_COOKIE_SECURE: "1"
       # 0 par défaut : ne JAMAIS semer la démo en prod sans opt-in explicite (.env).
       PROVISION_ON_BOOT: ${PROVISION_ON_BOOT:-0}
     depends_on:
@@ -128,11 +175,14 @@ services:
     environment:
       APP_DOMAIN: ${APP_DOMAIN:?set in .env}
       AUTH_DOMAIN: ${AUTH_DOMAIN:?set in .env}
+      SITE_DOMAIN: ${SITE_DOMAIN:?set in .env}
     ports:
       - "80:80"
       - "443:443"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # P3b : site public (export statique de site/, déposé par la CI)
+      - ./site:/srv/site:ro
       - caddy_data:/data
       - caddy_config:/config
     depends_on:

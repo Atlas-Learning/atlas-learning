@@ -36,23 +36,29 @@ echo "  API_BASE=$API_BASE"
 echo "  AUTH_BASE=$AUTH_BASE"
 echo
 
-# 1) Backend vivant : /auth/providers est public, sans DB ni effet de bord.
-echo "[1] Backend (/auth/providers)"
+# 1) Backend ET base vivants : /health interroge la base (503 sinon), sans effet de bord.
+echo "[1] Backend et base (/health)"
+if body="$(curl -fsS --max-time 15 "$API_BASE/health" 2>/dev/null)" \
+   && printf '%s' "$body" | grep -q '"db": *"ok"'; then
+  pass "backend et base répondent ($(printf '%s' "$body" | grep -o '"schema": *"[^"]*"'))"
+else
+  bad "backend ou base injoignable sur $API_BASE/health"
+fi
 if body="$(curl -fsS --max-time 15 "$API_BASE/auth/providers" 2>/dev/null)" \
    && printf '%s' "$body" | grep -q '"providers"'; then
-  pass "backend répond, JSON providers OK"
+  pass "fournisseurs de connexion : $(printf '%s' "$body" | grep -o '"providers": *\[[^]]*\]')"
 else
   bad "backend injoignable ou réponse inattendue sur $API_BASE/auth/providers"
 fi
 
-# 2) Issuer OIDC Keycloak (realm atlas) : la découverte .well-known doit exposer un issuer.
-echo "[2] Keycloak (issuer OIDC realm atlas)"
-wk="$AUTH_BASE/realms/atlas/.well-known/openid-configuration"
+# 2) Issuer OIDC Keycloak (royaume « schools », courtier du SSO des écoles).
+echo "[2] Keycloak (royaume schools)"
+wk="$AUTH_BASE/realms/schools/.well-known/openid-configuration"
 if disc="$(curl -fsS --max-time 15 "$wk" 2>/dev/null)" \
    && printf '%s' "$disc" | grep -q '"issuer"'; then
   pass "découverte OIDC OK ($wk)"
 else
-  bad "pas de découverte OIDC sur $wk (Keycloak pas prêt ? realm 'atlas' importé ?)"
+  bad "pas de découverte OIDC sur $wk (Keycloak pas prêt ? royaume 'schools' importé ?)"
 fi
 
 # 3) HSTS actif sur le front (en-tête posé par Caddy — durcissement revue 2026-07).
@@ -62,6 +68,32 @@ if curl -fsSI --max-time 15 "$APP_BASE/" 2>/dev/null \
   pass "Strict-Transport-Security présent"
 else
   bad "HSTS absent sur $APP_BASE/ (Caddy security_headers non appliqués ?)"
+fi
+
+# 3b) Politique de contenu et permissions sur l'app
+if curl -fsSI --max-time 15 "$APP_BASE/" 2>/dev/null | grep -iq '^content-security-policy:'; then
+  pass "Content-Security-Policy présente"
+else
+  bad "CSP absente sur $APP_BASE/"
+fi
+
+# 3c) Site public (P3b) et redirection www (SITE_BASE dérivé : app.<d> → <d>)
+SITE_BASE="${SITE_BASE:-$(printf '%s' "$APP_BASE" | sed -E 's#//app\.#//#')}"
+echo "[3c] Site public ($SITE_BASE)"
+if curl -fsS --max-time 15 "$SITE_BASE/" -o /dev/null 2>/dev/null; then
+  pass "site public répond"
+else
+  bad "site public injoignable sur $SITE_BASE/"
+fi
+www="$(printf '%s' "$SITE_BASE" | sed -E 's#//#//www.#')"
+wcode="$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "$www/" 2>/dev/null)"
+case "${wcode:-000}" in 30[0-9]) pass "www redirige ($wcode)";; *) bad "www.$SITE_BASE ne redirige pas ($wcode)";; esac
+
+# 3d) SCIM (M6) : document de découverte public
+if curl -fsS --max-time 15 "$API_BASE/scim/v2/ServiceProviderConfig" 2>/dev/null | grep -q '"patch"'; then
+  pass "SCIM : découverte OK"
+else
+  bad "SCIM : $API_BASE/scim/v2/ServiceProviderConfig injoignable"
 fi
 
 # 4) Redirection HTTP→HTTPS (Caddy). Non bloquant : on avertit seulement.
@@ -76,7 +108,7 @@ esac
 
 echo
 if [ "$fail" -eq 0 ]; then
-  echo -e "\033[32mSmoke OK.\033[0m Poursuivre par le login TOTP par rôle (RUNBOOK-BETA §7)."
+  echo -e "\033[32mSmoke OK.\033[0m Poursuivre par les connexions réelles (P6, P7) et les e-mails (P8)."
   exit 0
 else
   echo -e "\033[31mSmoke ÉCHOUÉ.\033[0m Voir les ✗ ci-dessus (logs : docker compose logs -f)."

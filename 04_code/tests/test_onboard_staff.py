@@ -80,3 +80,15 @@ def test_reviewer_signs_in_with_minted_link():
         appmod.app.dependency_overrides.clear()
         engine.dispose()
         os.unlink(tmp.name)
+
+
+def test_first_super_admin_of_an_empty_production():
+    """P5 : base vide, le premier compte est le super admin, connecté par lien (flux « admin »)."""
+    engine = _engine()
+    with Session(bind=engine) as s:
+        r = onboard_staff(s, "Founder@AtlasLearning.ae", Role.SUPER_ADMIN)
+        assert r["created"] and "/api/admin/login?token=" in r["link"]
+        tok = parse_qs(urlparse(r["link"]).query)["token"][0]
+        assert parse_single_use_token(tok, purpose="admin_login")[0] == str(r["user_id"])
+        m = s.execute(select(Membership)).scalar_one()
+        assert m.role == Role.SUPER_ADMIN and m.school_id is None and m.organization_id is None

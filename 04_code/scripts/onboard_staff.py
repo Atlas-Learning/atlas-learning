@@ -1,11 +1,13 @@
-"""Onboarde un membre du STAFF Atlas global : `content_reviewer` (relecteur de la banque) ou
-`linguist` (validation de l'arabe). Compte + rôle global + lien magique single-use.
+"""Onboarde un membre du STAFF Atlas global : `super_admin` (premier compte de la prod, console),
+`content_reviewer` (relecteur de la banque) ou `linguist` (validation de l'arabe). Compte + rôle
+global + lien magique single-use. Lancé sur le serveur seulement (accès shell = accès admin).
 
 Même contrat que onboard_linguist.py (conservé pour compatibilité) : idempotent, audité, lien
 minté à remettre à la main (utile avant le SMTP). Le relecteur se connecte par le flux
 « admin » (/admin/request-link → /admin/login), le linguiste par /linguist/login.
 
 Usage :
+  python scripts/onboard_staff.py --role super_admin --email nassim@atlaslearning.ae
   python scripts/onboard_staff.py --role content_reviewer --email relecteur@atlaslearning.ae
   python scripts/onboard_staff.py --role linguist --email linguiste@atlaslearning.ae --no-link
 """
@@ -26,6 +28,7 @@ from src.models.org import AppUser, Membership
 from src.rbac.auth import make_single_use_token
 
 STAFF_ROLES = {
+    Role.SUPER_ADMIN: ("admin_login", "/api/admin/login"),
     Role.CONTENT_REVIEWER: ("admin_login", "/api/admin/login"),
     Role.LINGUIST: ("linguist_login", "/api/linguist/login"),
 }

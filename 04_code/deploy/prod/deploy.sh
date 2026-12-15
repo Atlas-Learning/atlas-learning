@@ -16,6 +16,8 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 gen() { python3 -c 'import secrets; print(secrets.token_urlsafe(48))'; }
+# clé Fernet (32 octets en base64 URL) : chiffrement des clés saisies dans l'interface
+genfernet() { python3 -c 'import base64, os; print(base64.urlsafe_b64encode(os.urandom(32)).decode())'; }
 
 # --- 1. .env ---------------------------------------------------------
 if [ ! -f .env ]; then
@@ -43,13 +45,18 @@ ensure_secret() {  # remplace si vide ou encore en placeholder __REMPLACER…
 # Domaines fournis via env → on les écrit dans .env.
 [ -n "${APP_DOMAIN:-}" ]  && set_var APP_DOMAIN  "$APP_DOMAIN"
 [ -n "${AUTH_DOMAIN:-}" ] && set_var AUTH_DOMAIN "$AUTH_DOMAIN"
+[ -n "${SITE_DOMAIN:-}" ] && set_var SITE_DOMAIN "$SITE_DOMAIN"
 
 echo "[deploy] génération/contrôle des secrets…"
 ensure_secret AUTH_SECRET
 ensure_secret APP_DB_PASSWORD
 ensure_secret KC_DB_PASSWORD
 ensure_secret KC_ADMIN_PASSWORD
-ensure_secret OIDC_GENERIC_CLIENT_SECRET
+if [ -z "$(get_var ATLAS_SECRETS_KEY)" ] || [[ "$(get_var ATLAS_SECRETS_KEY)" == __REMPLACER* ]]; then
+  set_var ATLAS_SECRETS_KEY "$(genfernet)"; echo "[deploy]   secret généré : ATLAS_SECRETS_KEY"
+fi
+DEMO_REALM="${ATLAS_DEMO_REALM:-$(get_var ATLAS_DEMO_REALM)}"
+[ "$DEMO_REALM" = "1" ] && ensure_secret OIDC_GENERIC_CLIENT_SECRET
 # Phase M (M2) : courtier des SSO d'écoles (royaume « schools ») et compte de service d'Atlas
 ensure_secret OIDC_SCHOOLS_CLIENT_SECRET
 ensure_secret KC_ADMIN_CLIENT_SECRET
@@ -57,7 +64,7 @@ ensure_secret KC_ADMIN_CLIENT_SECRET
 # versionné — revue adversariale 2026-07-07 : l'ancien mdp statique du template,
 # publié dans le repo, permettait la course au premier login). temporary:true +
 # UPDATE_PASSWORD dans le realm : Keycloak force son remplacement au 1er login.
-ensure_secret DEMO_ACCOUNTS_PASSWORD
+[ "$DEMO_REALM" = "1" ] && ensure_secret DEMO_ACCOUNTS_PASSWORD
 
 # --- 2. garde-fou domaines ------------------------------------------
 APP_D="$(get_var APP_DOMAIN)"; AUTH_D="$(get_var AUTH_DOMAIN)"
@@ -70,16 +77,25 @@ fi
 # --- 3. realm runtime (secrets + domaine injectés, jamais versionnés) --
 echo "[deploy] génération du realm Keycloak runtime…"
 mkdir -p keycloak/import
-OIDC_SECRET="$(get_var OIDC_GENERIC_CLIENT_SECRET)"
-DEMO_PASSWORD="$(get_var DEMO_ACCOUNTS_PASSWORD)"
-# redirectUris/webOrigins explicites (plus de wildcard) : dérivés d'APP_DOMAIN,
-# même mécanisme de substitution que le secret client. Le mot de passe démo est
-# injecté au même endroit : AUCUN credential en clair dans un fichier versionné.
-sed -e "s|CHANGE_ME_atlas_kc_client_secret|${OIDC_SECRET}|" \
-    -e "s|CHANGE_ME_demo_password|${DEMO_PASSWORD}|g" \
-    -e "s|CHANGE_ME_app_domain|${APP_D}|g" \
-  keycloak/atlas-realm.template.json > keycloak/import/atlas-realm.json
-echo "[deploy]   → keycloak/import/atlas-realm.json (secret + mdp démo + redirectUris synchronisés)"
+if [ "$DEMO_REALM" = "1" ]; then
+  # Instance de démonstration SEULEMENT : royaume « atlas » et ses comptes démo (TOTP obligatoire).
+  OIDC_SECRET="$(get_var OIDC_GENERIC_CLIENT_SECRET)"
+  DEMO_PASSWORD="$(get_var DEMO_ACCOUNTS_PASSWORD)"
+  sed -e "s|CHANGE_ME_atlas_kc_client_secret|${OIDC_SECRET}|" \
+      -e "s|CHANGE_ME_demo_password|${DEMO_PASSWORD}|g" \
+      -e "s|CHANGE_ME_app_domain|${APP_D}|g" \
+    keycloak/atlas-realm.template.json > keycloak/import/atlas-realm.json
+  set_var OIDC_GENERIC_CLIENT_ID atlas-web
+  set_var OIDC_GENERIC_ISSUER "https://${AUTH_D}/realms/atlas"
+  echo "[deploy]   → keycloak/import/atlas-realm.json (démonstration)"
+else
+  # Production : aucun royaume de démonstration, aucun compte démo.
+  rm -f keycloak/import/atlas-realm.json
+  set_var OIDC_GENERIC_CLIENT_ID ""
+  set_var OIDC_GENERIC_CLIENT_SECRET ""
+  set_var OIDC_GENERIC_ISSUER ""
+fi
+mkdir -p site          # P3b : export statique du site public, déposé par la CI
 # Phase M (M2) : royaume « schools » (organisations, courtier SAML / OIDC des écoles)
 python3 - "$(get_var OIDC_SCHOOLS_CLIENT_SECRET)" "$(get_var KC_ADMIN_CLIENT_SECRET)" "https://${APP_D}" <<'PY'
 import sys
@@ -98,7 +114,7 @@ echo ""
 echo "[deploy] ✓ stack lancée. Suivi des migrations + provision :"
 echo "         docker compose logs -f backend"
 echo "[deploy]   App : https://${APP_D}   ·   Auth : https://${AUTH_D}/admin"
-echo "[deploy]   Comptes démo : admin@/prof@/parent@demo.atlas"
-echo "[deploy]     mdp initial = DEMO_ACCOUNTS_PASSWORD dans .env (généré, jamais versionné)"
-echo "[deploy]     au 1er login : changement de mdp FORCÉ (temporary) + enrôlement TOTP obligatoire"
+if [ "$DEMO_REALM" = "1" ]; then
+  echo "[deploy]   Comptes démo : admin@/prof@/parent@demo.atlas (mdp initial = DEMO_ACCOUNTS_PASSWORD, changé au 1er login)"
+fi
 echo "[deploy]   Données démo côté app : PROVISION_ON_BOOT=0 par défaut → mettre 1 dans .env pour les semer (cf. README §3)"

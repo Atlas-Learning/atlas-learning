@@ -214,6 +214,23 @@ def _oidc_redirect_uri(provider_key: str) -> str:
     return f"{base}/api/oauth/{provider_key}/callback"
 
 
+@app.get("/health")
+def health(s: Session = Depends(get_db)):
+    """Santé (P9) : l'API répond ET la base aussi. Public, sans donnée : surveillance OCI toutes les
+    minutes, `verify_deploy.sh`. 503 si la base ne répond pas. `schema` : révision Alembic en place."""
+    from sqlalchemy import text
+    try:
+        s.execute(text("SELECT 1"))
+        try:
+            rev = s.execute(text("SELECT version_num FROM alembic_version")).scalar()
+        except Exception:
+            s.rollback()
+            rev = None
+    except Exception:
+        return JSONResponse({"status": "degraded", "db": "down"}, status_code=503, headers={"Cache-Control": "no-store"})
+    return JSONResponse({"status": "ok", "db": "ok", "schema": rev}, headers={"Cache-Control": "no-store"})
+
+
 @app.get("/auth/providers")
 def auth_providers():
     """Providers SSO activés — pilote l'affichage des boutons côté front. `dev_login` : le

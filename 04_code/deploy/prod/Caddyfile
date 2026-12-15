@@ -1,5 +1,5 @@
 # Caddy — reverse proxy + TLS automatique (Let's Encrypt) pour la stack Atlas.
-# Domaines fournis par l'environnement (.env) : APP_DOMAIN (app), AUTH_DOMAIN (Keycloak).
+# Domaines fournis par l'environnement (.env) : SITE_DOMAIN (site public), APP_DOMAIN (app), AUTH_DOMAIN (Keycloak).
 #
 # App : front Next.js à la racine, backend FastAPI sous /api/* (préfixe retiré → même origine).
 # Auth : Keycloak sur son propre sous-domaine (issuer cohérent navigateur ⇄ backend).
@@ -14,6 +14,8 @@
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
 		X-Content-Type-Options "nosniff"
 		Referrer-Policy "strict-origin-when-cross-origin"
+		# Ni caméra ni position ; micro seulement pour la dictée de l'enseignant (même origine).
+		Permissions-Policy "camera=(), geolocation=(), microphone=(self), payment=()"
 		# Caddy ne divulgue pas sa version.
 		-Server
 	}
@@ -59,4 +61,26 @@
 	# Pas de CSP/X-Frame-Options ici : Keycloak pose ses propres en-têtes
 	# (frame-ancestors 'self', etc.) — les doubler bloquerait la console admin.
 	reverse_proxy keycloak:8080
+}
+
+# P3b : site public (export statique de site/), sur le domaine racine ; www y renvoie.
+{$SITE_DOMAIN} {
+	encode gzip zstd
+	import security_headers
+	header {
+		X-Frame-Options "DENY"
+		# Site entièrement statique, polices et images servies par lui-même.
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://{$APP_DOMAIN}"
+	}
+	root * /srv/site
+	try_files {path} {path}.html {path}/index.html
+	file_server
+	handle_errors {
+		rewrite * /404.html
+		file_server
+	}
+}
+
+www.{$SITE_DOMAIN} {
+	redir https://{$SITE_DOMAIN}{uri} permanent
 }

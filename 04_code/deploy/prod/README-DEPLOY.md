@@ -1,14 +1,17 @@
-# Déploiement prod Atlas — 1 VM (OCI UAE), Docker, auth TOTP (Keycloak)
+# Déploiement prod Atlas — 1 VM (OCI Abou Dhabi), Docker
 
-Stack auto-suffisante : **Caddy** (TLS auto) → **frontend** Next.js + **backend** FastAPI,
-**Keycloak** (login + TOTP via Authy/Google Authenticator), **2 Postgres** (app GCC + Keycloak).
-Auth = OIDC générique sur Keycloak (prouvé : id_token `aud=atlas-web` accepté par le backend).
-Pas besoin de Google Workspace : le tenant + les comptes sont provisionnés au boot.
+Stack auto-suffisante : **Caddy** (TLS auto) → **site public** (statique), **frontend** Next.js +
+**backend** FastAPI, **Keycloak** (courtier du SSO des écoles : SAML, OIDC, LDAP), **2 Postgres**
+(app + Keycloak). Feuille de route complète : `docs/refonte/23-mise-en-production.md`.
+
+Connexion : Google, Microsoft, lien par e-mail (équipe Atlas, parents), SSO propre à chaque école
+par Keycloak (phase M), Clever et ClassLink si activés. Aucun compte de démonstration en production.
 
 ```
 Caddy :443
+ ├─ SITE_DOMAIN (+ www → redirection)  → /srv/site (export statique de site/)
  ├─ APP_DOMAIN        → frontend:3000   (+ /api/* → backend:8000, préfixe retiré)
- └─ AUTH_DOMAIN       → keycloak:8080   (issuer OIDC)
+ └─ AUTH_DOMAIN       → keycloak:8080   (royaume « schools »)
 app-db (Postgres, données pédagogiques)   kc-db (Postgres Keycloak)
 ```
 
@@ -88,30 +91,38 @@ on ne sème jamais la démo. Pour une instance de **démonstration** uniquement,
 `PROVISION_ON_BOOT=1` dans `.env` (crée tenant démo + 4 mouvements, idempotent) puis remettre `0`
 avant d'accueillir de vraies données élèves.
 
-> Secrets gérés par `deploy.sh` : `AUTH_SECRET` (HMAC sessions), `APP_DB_PASSWORD`/`KC_DB_PASSWORD`,
-> `KC_ADMIN_PASSWORD` (console `https://AUTH_DOMAIN/admin`), `OIDC_GENERIC_CLIENT_SECRET`,
-> `DEMO_ACCOUNTS_PASSWORD` (mdp initial des 3 comptes démo, cf. §6). Tu peux les
-> éditer à la main dans `.env` si tu préfères les fournir toi-même.
+> Secrets générés par `deploy.sh` s'ils manquent : `AUTH_SECRET` (HMAC sessions),
+> `APP_DB_PASSWORD`/`KC_DB_PASSWORD`, `KC_ADMIN_PASSWORD` (console `https://AUTH_DOMAIN/admin`),
+> `OIDC_SCHOOLS_CLIENT_SECRET` et `KC_ADMIN_CLIENT_SECRET` (royaume « schools »), `ATLAS_SECRETS_KEY`
+> (clé Fernet). En production, ces valeurs viennent d'OCI Vault (P2) : `deploy.sh` ne fait que
+> compléter ce qui manque. Le royaume « atlas » et ses comptes démo ne sont créés que si
+> `ATLAS_DEMO_REALM=1` (instance de démonstration).
 
-## 6. Comptes & TOTP (Authy / Google Authenticator)
+### Variables : ce que le compose transmet, et ce qui est volontairement absent
 
-Le realm crée 3 comptes : `admin@demo.atlas` (admin pédago) · `prof@demo.atlas` (enseignant) ·
-`parent@demo.atlas` (parent). Leur mot de passe initial est **généré par `deploy.sh`**
-(`DEMO_ACCOUNTS_PASSWORD` dans `.env` — jamais versionné, plus de mot de passe public dans le
-repo) et il est **réellement temporaire** : Keycloak force son **remplacement au 1er login**
-(`UPDATE_PASSWORD`), puis l'**enrôlement TOTP** (`CONFIGURE_TOTP`).
+Toutes les variables lues par le code qui ont un sens en production sont dans `docker-compose.yml`
+(service `backend`) et documentées dans `.env.prod.example`. Volontairement absentes :
 
-1. Récupère le mot de passe : `grep DEMO_ACCOUNTS_PASSWORD .env` (sur la VM).
-2. Ouvre `https://APP_DOMAIN` → bouton **« Continuer avec Atlas »** → page Keycloak.
-3. Saisis l'email + le mot de passe → Keycloak **impose un nouveau mot de passe**, puis demande
-   de **scanner le QR** avec Authy/Google Authenticator → code à 6 chiffres → session Atlas
-   ouverte, redirigée par rôle.
+| Variable | Pourquoi |
+|---|---|
+| `OIDC_DEV_LOGIN` | simulateur de connexion de la démo, refusé en prod par le code |
+| `RATE_LIMIT_DISABLED`, `ATLAS_FAKE_AI`, `EMAIL_OUTBOX_DIR` | essais et démo locale seulement |
+| `ONEROSTER_*`, `WONDE_*`, `GOOGLE_SA_KEY_FILE` | réglés école par école (console IT ou scripts d'annuaire), pas pour toute l'app |
+| `DEFAULT_SEATS`, `ATLAS_STUDENT_CARD_END`, `OIDC_*_ISSUER` (hors écoles), `OIDC_CLASSLINK_*_URL`, `OIDC_CLEVER_SCOPES` | valeurs par défaut du code correctes ; à ajouter seulement pour les changer |
+| `OIDC_UAEPASS_ISSUER` | `OIDC_UAEPASS_ENV` suffit (production ou staging) |
 
-Pour ajouter d'autres utilisateurs : console Keycloak (`https://AUTH_DOMAIN/admin`, realm *atlas*) —
-crée l'user **et** l'email correspondant doit exister côté app (provision ou liaison staff).
-**TOTP realm-level** : `CONFIGURE_TOTP` est une *required action* par défaut du realm
-(`defaultAction: true`) — TOUT nouvel utilisateur (dont les vrais comptes du pilote créés via la
-console) devra enrôler un TOTP à son 1er login, pas seulement les 3 comptes démo.
+## 6. Premier compte et accès
+
+Base **vide** en production (`PROVISION_ON_BOOT=0`, `ATLAS_DEMO_REALM=0`).
+
+1. Ton compte super admin : `docker compose exec backend python scripts/onboard_staff.py --role super_admin --email nassim@atlaslearning.ae` ;
+   le script affiche un lien de connexion à usage unique (24 h), utilisable avant même les e-mails ;
+   ensuite, connexion par lien envoyé par e-mail depuis `https://APP_DOMAIN/staff/login`.
+2. Référentiels et banques : `scripts/seed_subject.py`, une matière à la fois (l'éducation islamique reste masquée).
+3. Les écoles : créées depuis la console (`/console`) ; leur IT prouve ses domaines, branche son SSO
+   (IT > Sign-in) ou son annuaire (IT > Rosters, SCIM).
+4. Console Keycloak (`https://AUTH_DOMAIN/admin`, compte `KC_ADMIN_USER`) : réservée à l'équipe Atlas,
+   jamais nécessaire pour une école (tout passe par l'écran IT d'Atlas).
 
 ## 7. Vérification
 

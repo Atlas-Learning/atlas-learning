@@ -30,3 +30,4 @@ from . import identity  # noqa: F401
 from . import credits  # noqa: F401
 from . import payments  # noqa: F401
 from . import connector  # noqa: F401
+from . import sso  # noqa: F401

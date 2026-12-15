@@ -5,8 +5,9 @@
 //   - schools     : le courtier d'Atlas (deploy/prod/keycloak/schools-realm.template.json) ;
 //   - school-oidc : joue le fournisseur OIDC d'une école (domaine oidc-school.test) ;
 //   - school-saml : joue le fournisseur SAML 2.0 d'une autre école (domaine saml-school.test).
-// Branche les deux écoles par scripts/kc_school_sso.py, puis se connecte à Atlas comme un enseignant
-// de chaque école, et vérifie qu'un enseignant d'une école ne peut pas entrer par l'autre.
+// M3 : l'école OIDC est branchée par son admin IT dans l'écran IT > Sign-in (enregistrer, essayer
+// avec son propre compte, activer) ; l'école SAML par l'outil de l'équipe Atlas
+// (scripts/kc_school_sso.py --activate-without-test). Puis un enseignant de chaque école entre.
 //
 // Prérequis : Keycloak (KC_URL, défaut http://localhost:8180, admin maître KC_MASTER_USER/PASSWORD),
 // API Atlas (8000) et front (3000) lancés avec OIDC_SCHOOLS_* et KC_ADMIN_* (voir README de la phase).
@@ -61,6 +62,8 @@ from src.onboarding import domains as dom
 from sqlalchemy import select
 with SessionLocal(bind=make_engine()) as s:
     out = {}
+    from src.models.sso import OrganizationSSO
+    from src.models.identity import UserIdentity
     for name, d, email in (("OIDC School Group", "oidc-school.test", "teacher1@oidc-school.test"),
                            ("SAML Academy", "saml-school.test", "teacher2@saml-school.test")):
         org = s.execute(select(Organization).where(Organization.name == name)).scalars().first()
@@ -74,11 +77,21 @@ with SessionLocal(bind=make_engine()) as s:
             u = AppUser(email=email); s.add(u); s.flush()
             s.add(Membership(user_id=u.id, role=Role.TEACHER, school_id=sch.id))
         out[d] = str(org.id)
+        users = [u]
+        if d == "oidc-school.test":          # l'admin IT de l'école OIDC, qui branche le SSO lui-même
+            it = s.execute(select(AppUser).where(AppUser.email == "it@oidc-school.test")).scalars().first()
+            if it is None:
+                it = AppUser(email="it@oidc-school.test"); s.add(it); s.flush()
+                s.add(Membership(user_id=it.id, role=Role.IT_ADMIN, organization_id=org.id))
+            users.append(it)
+        # passage précédent : connexions d'école oubliées (les royaumes de test sont recréés)
+        for c in s.execute(select(OrganizationSSO).where(OrganizationSSO.organization_id == org.id)).scalars():
+            s.delete(c)
         # les royaumes de test sont recréés à chaque passage (nouvel identifiant Keycloak) :
         # on oublie le rattachement précédent, sinon Atlas refuse à raison (« conflict », K1)
-        from src.models.identity import UserIdentity
-        for ui in s.execute(select(UserIdentity).where(UserIdentity.user_id == u.id)).scalars():
-            s.delete(ui)
+        for x in users:
+            for ui in s.execute(select(UserIdentity).where(UserIdentity.user_id == x.id)).scalars():
+                s.delete(ui)
     s.commit()
     print(json.dumps(out))
 `));
@@ -88,7 +101,9 @@ with SessionLocal(bind=make_engine()) as s:
     clients: [{ clientId: "atlas-broker", secret: SECRETS.broker, publicClient: false, standardFlowEnabled: true,
                 redirectUris: [brokerEp(aliasOf(ids["oidc-school.test"], "oidc"))] }],
     users: [{ username: "teacher1", email: "teacher1@oidc-school.test", emailVerified: true, enabled: true, firstName: "Rana", lastName: "Oidc",
-              credentials: [{ type: "password", value: "pw-oidc", temporary: false }] }] });
+              credentials: [{ type: "password", value: "pw-oidc", temporary: false }] },
+            { username: "itadmin", email: "it@oidc-school.test", emailVerified: true, enabled: true, firstName: "Sami", lastName: "It",
+              credentials: [{ type: "password", value: "pw-it", temporary: false }] }] });
   // 3) royaume de l'école SAML : le courtier y est un fournisseur de service (SP)
   const spEntity = `${KC}/realms/schools`;
   await kc(tok, "POST", "/realms", { realm: "school-saml", enabled: true, sslRequired: "none",
@@ -103,26 +118,16 @@ with SessionLocal(bind=make_engine()) as s:
                               "attribute.nameformat": "Basic" } })) }],
     users: [{ username: "teacher2", email: "teacher2@saml-school.test", emailVerified: true, enabled: true, firstName: "Omar", lastName: "Saml",
               credentials: [{ type: "password", value: "pw-saml", temporary: false }] }] });
-  // 4) branchement par l'outil d'Atlas (compte de service atlas-admin du royaume schools)
-  const env = { ...process.env, KC_ADMIN_BASE_URL: KC, KC_ADMIN_CLIENT_SECRET: SECRETS.admin, SCHOOL_IDP_SECRET: SECRETS.broker };
+  // 4) école SAML : outil de l'équipe Atlas (même service que l'écran IT), activée sans essai
+  const env = { ...process.env, KC_ADMIN_BASE_URL: KC, KC_ADMIN_CLIENT_SECRET: SECRETS.admin };
   const run = (args) => execFileSync(path.join(ROOT, ".venv/bin/python"), ["scripts/kc_school_sso.py", ...args], { cwd: ROOT, env, encoding: "utf8" });
-  record("OIDC : école branchée par kc_school_sso.py", /fournisseur OIDC .* lié/.test(run(["--org", ids["oidc-school.test"],
-    "--oidc", `${KC}/realms/school-oidc/.well-known/openid-configuration`, "--client-id", "atlas-broker", "--client-secret-env", "SCHOOL_IDP_SECRET"])));
-  record("SAML : école branchée par kc_school_sso.py", /fournisseur SAML .* lié/.test(run(["--org", ids["saml-school.test"],
-    "--saml", `${KC}/realms/school-saml/protocol/saml/descriptor`])));
-  // rejouable
-  record("branchement rejouable (idempotent)", /organisation Keycloak/.test(run(["--org", ids["oidc-school.test"]])));
+  record("SAML : école branchée par kc_school_sso.py", /fournisseur SAML .* orientation : saml-school.test/.test(run(["--org", ids["saml-school.test"],
+    "--saml", `${KC}/realms/school-saml/protocol/saml/descriptor`, "--activate-without-test"])));
+  record("outil rejouable (organisation seule)", /organisation Keycloak/.test(run(["--org", ids["oidc-school.test"]])));
 
-  // 5) connexions réelles
   const browser = await chromium.launch();
-  async function signIn(email, user, pass) {
-    const ctx = await browser.newContext();
-    const page = await ctx.newPage();
-    // la vraie page de connexion d'Atlas : « Your school e-mail » puis « Continue »
-    await page.goto(`${APP}/login`, { waitUntil: "networkidle" });
-    await page.fill("#school-email", email);
-    await page.getByRole("button", { name: "Continue" }).click();
-    await page.waitForURL((u) => !u.toString().startsWith(`${APP}/login`), { timeout: 15000 }).catch(() => {});
+  // pages de Keycloak : identifiant, mot de passe, revue du profil à la première connexion
+  async function driveKeycloak(page, email, user, pass) {
     for (let i = 0; i < 8; i++) {
       await page.waitForLoadState("networkidle").catch(() => {});
       const u = page.url();
@@ -139,6 +144,57 @@ with SessionLocal(bind=make_engine()) as s:
       if (await submit.count()) { await submit.first().click(); continue; }
       await page.waitForTimeout(800);
     }
+  }
+  const shot = (page, name) => page.screenshot({ path: path.join(process.env.OUT || "/tmp", name) });
+
+  // 5) école OIDC : l'admin IT branche le SSO de son école dans IT > Sign-in
+  {
+    const ctx = await browser.newContext();
+    const page = await ctx.newPage();
+    await page.goto(`${APP}/login`, { waitUntil: "networkidle" });
+    // session de l'IT (simulateur de connexion de la démo), puis l'écran IT
+    await page.evaluate(async (api) => {
+      const r = await fetch(api + "/dev/login", { method: "POST", headers: { "Content-Type": "application/json" },
+                                                 body: JSON.stringify({ email: "it@oidc-school.test" }) });
+      const j = await r.json();
+      for (const st of [localStorage, sessionStorage]) { st.setItem("atlas.token", j.token); st.setItem("atlas.sid", j.sid); }
+    }, `${APP}/api`);
+    await page.goto(`${APP}/it/sign-in`, { waitUntil: "networkidle" });
+    await page.getByLabel(/OpenID Connect/).check();
+    await page.getByLabel("Discovery URL (.well-known/openid-configuration)").fill(`${KC}/realms/school-oidc/.well-known/openid-configuration`);
+    await page.getByLabel("Client ID").fill("atlas-broker");
+    await page.getByLabel("Client secret").fill(SECRETS.broker);
+    await page.getByRole("button", { name: "Save the connection" }).click();
+    await page.getByText("Saved. Now test it with your own account.").waitFor({ timeout: 15000 });
+    const activateBtn = page.getByRole("button", { name: "Activate" });
+    record("IT : connexion enregistrée, activation impossible avant l'essai", await activateBtn.isDisabled());
+    await shot(page, "kc-it-saved.png");
+    // l'essai s'ouvre dans un nouvel onglet : l'IT se connecte avec son propre compte de l'école
+    const [popup] = await Promise.all([ctx.waitForEvent("page"), page.getByRole("button", { name: "Test with my account" }).click()]);
+    await popup.waitForLoadState("domcontentloaded");
+    await driveKeycloak(popup, "it@oidc-school.test", "itadmin", "pw-it");
+    await popup.waitForURL((u) => u.toString().startsWith(APP) && !u.toString().includes("/api/oauth/"), { timeout: 15000 }).catch(() => {});
+    record("IT : l'essai revient sur Atlas sans erreur", !popup.url().includes("sso_error"), popup.url().slice(0, 120));
+    await popup.close();
+    const passed = await page.getByText("Test passed. You can now activate school sign-in.").waitFor({ timeout: 20000 }).then(() => true, () => false);
+    record("IT : l'écran voit l'essai réussi", passed);
+    await activateBtn.click();
+    const active = await page.getByText("School sign-in is active", { exact: false }).waitFor({ timeout: 15000 }).then(() => true, () => false);
+    record("IT : SSO de l'école activé", active);
+    await shot(page, "kc-it-active.png");
+    await ctx.close();
+  }
+
+  // 6) connexions réelles des enseignants
+  async function signIn(email, user, pass) {
+    const ctx = await browser.newContext();
+    const page = await ctx.newPage();
+    // la vraie page de connexion d'Atlas : « Your school e-mail » puis « Continue »
+    await page.goto(`${APP}/login`, { waitUntil: "networkidle" });
+    await page.fill("#school-email", email);
+    await page.getByRole("button", { name: "Continue" }).click();
+    await page.waitForURL((u) => !u.toString().startsWith(`${APP}/login`), { timeout: 15000 }).catch(() => {});
+    await driveKeycloak(page, email, user, pass);
     // le front échange la session puis part vers l'accueil du rôle
     await page.waitForURL((u) => u.toString().startsWith(APP) && !u.toString().includes("/login"), { timeout: 15000 }).catch(() => {});
     const url = page.url();

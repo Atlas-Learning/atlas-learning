@@ -132,7 +132,7 @@ def discovery(provider: Provider) -> dict:
 
 def authorize_url(provider: Provider, redirect_uri: str, state: str,
                   *, scopes: Optional[str] = None, nonce: Optional[str] = None,
-                  login_hint: Optional[str] = None) -> str:
+                  login_hint: Optional[str] = None, extra: Optional[dict] = None) -> str:
     d = discovery(provider)
     params = {
         "response_type": "code",
@@ -151,6 +151,9 @@ def authorize_url(provider: Provider, redirect_uri: str, state: str,
     # Phase M (M4) : e-mail déjà saisi chez Atlas → le courtier oriente directement vers l'IdP de l'école
     if login_hint:
         params["login_hint"] = login_hint
+    # Phase M (M3) : paramètres propres au courtier (kc_idp_hint pour l'essai d'une connexion d'école)
+    if extra:
+        params.update({k: v for k, v in extra.items() if v})
     # access_type=offline + prompt=consent : nécessaire pour obtenir le consentement complet
     # (et un refresh token) sur les scopes admin demandés à l'onboarding.
     if scopes:

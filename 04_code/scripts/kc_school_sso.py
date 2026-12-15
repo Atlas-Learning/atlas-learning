@@ -1,20 +1,23 @@
 #!/usr/bin/env python3
-"""Brancher le SSO d'une école sur le courtier Keycloak (phase M, M2 — `docs/refonte/25-sso-ecoles.md`).
+"""Brancher le SSO d'une école sur le courtier Keycloak, côté équipe Atlas (phase M — `docs/refonte/25-sso-ecoles.md`).
 
-Synchronise l'organisation Atlas dans le royaume `schools` (alias = identifiant Atlas, domaines
-PROUVÉS chez Atlas), puis, si demandé, crée le fournisseur d'identité de l'école et le lie à
-l'organisation avec l'orientation par domaine d'e-mail.
+Le chemin normal est l'écran de l'admin IT de l'école (IT > Sign-in, M3) : déclarer le fournisseur,
+l'essayer avec son propre compte, puis l'activer. Cet outil sert à l'équipe Atlas (accompagnement,
+reprise) et passe par le MÊME service (`src/onboarding/school_sso_setup.py`) : la connexion apparaît
+dans l'écran de l'IT, au statut « à essayer ».
 
-  # organisation et domaines seulement
+  # organisation et domaines prouvés seulement
   scripts/kc_school_sso.py --org <id>
   # école en OIDC (Keycloak, Entra, Okta, ADFS en OIDC…)
   scripts/kc_school_sso.py --org <id> --oidc https://idp.school.ae/.well-known/openid-configuration \\
       --client-id atlas --client-secret-env SCHOOL_IDP_SECRET
   # école en SAML 2.0 (ADFS, Shibboleth, Okta, Google Workspace SAML…)
   scripts/kc_school_sso.py --org <id> --saml https://idp.school.ae/metadata.xml
+  # activer sans essai par l'IT (à éviter ; l'école l'a demandé par écrit) : --activate-without-test
 
 Variables : KC_ADMIN_BASE_URL, KC_ADMIN_CLIENT_SECRET (et KC_SCHOOLS_REALM, KC_ADMIN_CLIENT_ID).
-Le secret du client OIDC de l'école est lu dans une variable d'environnement, jamais en argument.
+Le secret du client OIDC de l'école est lu dans une variable d'environnement, jamais en argument,
+et part directement dans Keycloak : Atlas ne le garde pas.
 """
 from __future__ import annotations
 
@@ -26,13 +29,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from src.audit import log_action  # noqa: E402
 from src.models.org import Organization  # noqa: E402
 from src.onboarding import domains as dom  # noqa: E402
+from src.onboarding import school_sso_setup as setup  # noqa: E402
 from src.rbac.keycloak_admin import KeycloakAdmin, KeycloakError  # noqa: E402
-
-
-def idp_alias(org_id: uuid.UUID, kind: str) -> str:
-    return f"school-{str(org_id)[:8]}-{kind}"
 
 
 def main(argv=None) -> int:
@@ -44,6 +45,8 @@ def main(argv=None) -> int:
     ap.add_argument("--client-id", help="OIDC : identifiant du client créé chez l'école pour Atlas")
     ap.add_argument("--client-secret-env", help="OIDC : variable d'environnement qui porte le secret")
     ap.add_argument("--domain", help="domaine orienté vers ce fournisseur (défaut : le principal)")
+    ap.add_argument("--activate-without-test", action="store_true",
+                    help="oriente le domaine tout de suite, sans essai par l'IT de l'école (journalisé)")
     a = ap.parse_args(argv)
 
     kc = KeycloakAdmin.from_env()
@@ -67,45 +70,36 @@ def main(argv=None) -> int:
             return 2
         kc_org = kc.ensure_org(str(org.id), org.name, doms)
         print(f"organisation Keycloak : {kc_org['id']} ({', '.join(doms)})")
-        if a.oidc:
-            if not a.client_id or not a.client_secret_env or not os.environ.get(a.client_secret_env):
-                print("OIDC : --client-id et --client-secret-env (variable remplie) sont requis", file=sys.stderr)
-                return 2
-            alias = idp_alias(org.id, "oidc")
-            kc.ensure_idp(alias, "oidc", org.name, {
-                "issuer": "", "useDiscovery": "true", "metadataDescriptorUrl": a.oidc,
-                **_oidc_endpoints(a.oidc),
-                "clientId": a.client_id, "clientSecret": os.environ[a.client_secret_env],
-                "clientAuthMethod": "client_secret_post", "defaultScope": "openid email profile",
-                "pkceEnabled": "true", "pkceMethod": "S256", "validateSignature": "true", "useJwksUrl": "true",
-            })
-            kc.link_idp(kc_org, alias, domain)
-            print(f"fournisseur OIDC {alias} lié, orientation : {domain}")
-        if a.saml:
-            alias = idp_alias(org.id, "saml")
-            cfg = kc.import_saml_metadata(a.saml)
-            cfg.update({"nameIDPolicyFormat": "urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress",
-                        "principalType": "SUBJECT", "postBindingResponse": "true", "postBindingAuthnRequest": "true",
-                        "wantAssertionsSigned": "true", "metadataDescriptorUrl": a.saml})
-            kc.ensure_idp(alias, "saml", org.name, cfg)
-            kc.ensure_saml_attribute_mappers(alias)
-            kc.link_idp(kc_org, alias, domain)
-            print(f"fournisseur SAML {alias} lié, orientation : {domain}")
+        if not (a.oidc or a.saml):
+            return 0
+        if a.oidc and (not a.client_id or not a.client_secret_env or not os.environ.get(a.client_secret_env)):
+            print("OIDC : --client-id et --client-secret-env (variable remplie) sont requis", file=sys.stderr)
+            return 2
+        protocol = "oidc" if a.oidc else "saml"
+        row = setup.save(s, org, protocol=protocol, domain=domain, source_url=a.oidc or a.saml,
+                         client_id=a.client_id if a.oidc else None,
+                         client_secret=os.environ.get(a.client_secret_env or "") if a.oidc else None)
+        log_action(s, action="sso.setup_save", resource_type="organization", resource_id=org.id,
+                   details={"protocol": protocol, "domain": domain, "via": "script"})
+        if a.activate_without_test:
+            setup.activate(s, org, row, without_test=True)
+            log_action(s, action="sso.setup_activate", resource_type="organization", resource_id=org.id,
+                       details={"protocol": protocol, "domain": domain, "via": "script", "untested": True})
+            print(f"fournisseur {protocol.upper()} {row.idp_alias} lié, orientation : {domain} (sans essai)")
+        else:
+            print(f"fournisseur {protocol.upper()} {row.idp_alias} lié, à essayer puis activer par l'IT (IT > Sign-in)")
+        s.commit()
         return 0
+    except setup.SetupError as e:
+        s.rollback()
+        print(f"refusé : {e.reason} {e.detail}".rstrip(), file=sys.stderr)
+        return 1
     except KeycloakError as e:
         print(f"Keycloak : {e}", file=sys.stderr)
         return 1
     finally:
         s.close()
         kc.close()
-
-
-def _oidc_endpoints(discovery_url: str) -> dict:
-    import httpx
-    d = httpx.get(discovery_url, timeout=10).json()
-    return {"issuer": d["issuer"], "authorizationUrl": d["authorization_endpoint"], "tokenUrl": d["token_endpoint"],
-            "jwksUrl": d["jwks_uri"], "userInfoUrl": d.get("userinfo_endpoint", ""),
-            "logoutUrl": d.get("end_session_endpoint", "")}
 
 
 if __name__ == "__main__":

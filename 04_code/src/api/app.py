@@ -77,6 +77,7 @@ from src.models.org import (
     TenantIntegration,
 )
 from src.models.session import AssessmentSession
+from src.models.sso import OrganizationSSO
 from src.rbac.auth import make_single_use_token, make_token, parse_token
 from src.rbac.single_use import (
     TokenAlreadyUsedError,
@@ -270,15 +271,18 @@ def auth_school_sso(email: str, request: Request, s: Session = Depends(get_db)):
     (domaine PROUVÉ, M1) ? Réponse réduite à un booléen, limitée par adresse IP : ni nom d'école ni
     identifiant ne sortent. Sinon la page propose les autres moyens de connexion."""
     ratelimit.enforce(s, [ratelimit.Rule("school_sso:ip", ratelimit.client_ip(request), 60, 3600)])
+    from src.onboarding import school_sso_setup
     from src.onboarding.domains import org_for_email
-    ok = oidc.get_provider(school_sso.PROVIDER) is not None and org_for_email(s, email) is not None
+    org = org_for_email(s, email) if oidc.get_provider(school_sso.PROVIDER) is not None else None
+    # M3 : le SSO n'est proposé qu'une fois la connexion de l'école essayée puis ACTIVÉE par son IT
+    ok = org is not None and school_sso_setup.is_active(s, org, domain=email.rsplit("@", 1)[-1].strip().lower())
     s.commit()
     return {"sso": ok}
 
 
 @app.get("/oauth/{provider_key}/start")
 def oauth_start(provider_key: str, intent: str = "login", accept: Optional[str] = None, lang: Optional[str] = None,
-                login_hint: Optional[str] = None):
+                login_hint: Optional[str] = None, test: Optional[str] = None, s: Session = Depends(get_db)):
     """Démarre le flux OIDC : redirige vers l'IdP avec un `state` signé (anti-CSRF).
 
     K2 : `intent=signup` (écran « Créer mon compte ») porte la version des conditions acceptées
@@ -298,12 +302,29 @@ def oauth_start(provider_key: str, intent: str = "login", accept: Optional[str] 
     marker = f"{provider_key}|{nonce}"
     if signup:
         marker += f"|signup|{accept}|{lang if lang in individual.LANGS else ''}"
+    # Phase M (M3) : essai d'une connexion d'école par son IT. Adresse signée (15 min) produite par
+    # /admin/school-sso/{id}/test ; elle force le fournisseur de l'école (kc_idp_hint), même avant
+    # l'activation, et le state porte la connexion et le compte qui l'essaie.
+    idp_hint = None
+    if test is not None:
+        if provider_key != school_sso.PROVIDER or signup:
+            raise HTTPException(status_code=400, detail="essai invalide")
+        try:
+            sso_id, tester = parse_token(test, purpose="sso_test").split("|")
+            row = s.get(OrganizationSSO, uuid.UUID(sso_id))
+        except ValueError:
+            raise HTTPException(status_code=400, detail="essai invalide ou expiré")
+        if row is None:
+            raise HTTPException(status_code=404, detail="connexion introuvable")
+        idp_hint = row.idp_alias
+        marker += f"|ssotest|{row.id}|{tester}"
     state = make_token(marker, purpose="oidc_state", ttl_s=600)
     # Phase M (M4) : l'e-mail saisi sur la page de connexion part vers le courtier des écoles,
     # qui oriente directement vers le fournisseur de l'école de ce domaine.
     hint = (login_hint or "").strip()[:254] if provider_key == "schools" else ""
     url = oidc.authorize_url(p, _oidc_redirect_uri(provider_key), state, nonce=nonce,
-                             login_hint=hint if "@" in hint else None)
+                             login_hint=hint if "@" in hint else None,
+                             extra={"kc_idp_hint": idp_hint} if idp_hint else None)
     return RedirectResponse(url, status_code=302)
 
 
@@ -330,6 +351,9 @@ def oauth_callback(provider_key: str, code: Optional[str] = None, state: Optiona
     parts = marker.split("|")
     nonce = parts[1]
     signup = len(parts) == 5 and parts[2] == "signup"       # K2 : intention d'inscription, signée dans le state
+    sso_test = None                                          # M3 : essai d'une connexion d'école par son IT
+    if len(parts) == 5 and parts[2] == "ssotest" and provider_key == school_sso.PROVIDER:
+        sso_test = (s.get(OrganizationSSO, uuid.UUID(parts[3])), uuid.UUID(parts[4]))
     if not code:
         raise HTTPException(status_code=400, detail="code manquant")
 
@@ -342,6 +366,7 @@ def oauth_callback(provider_key: str, code: Optional[str] = None, state: Optiona
     except oidc.IdTokenError as e:
         # raison journalisée (signature, émetteur, audience, expiration, nonce), jamais le jeton
         log_action(s, action="auth.sso_refused", details={"provider": provider_key, "reason": "token", "why": str(e)[:200]})
+        _sso_test_result(s, sso_test, error="token")
         s.commit()
         return RedirectResponse(f"{web}/login?sso_error=token", status_code=302)
     except Exception:
@@ -356,6 +381,7 @@ def oauth_callback(provider_key: str, code: Optional[str] = None, state: Optiona
         chk = school_sso.check(s, claims, oidc.trusted_email(p, claims))
         if not chk.ok:
             log_action(s, action="auth.sso_refused", details={"provider": provider_key, "reason": f"school_{chk.reason}"})
+            _sso_test_result(s, sso_test, error=f"school_{chk.reason}")
             s.commit()
             return RedirectResponse(f"{web}/login?sso_error=school_{chk.reason}", status_code=302)
         school_org = chk.organization
@@ -365,6 +391,7 @@ def oauth_callback(provider_key: str, code: Optional[str] = None, state: Optiona
         if existing is not None and not school_sso.user_in_org(s, existing.id, school_org):
             log_action(s, action="auth.sso_refused", user_id=existing.id,
                        details={"provider": provider_key, "reason": "school_member"})
+            _sso_test_result(s, sso_test, error="school_member")
             s.commit()
             return RedirectResponse(f"{web}/login?sso_error=school_member", status_code=302)
     res = identity_mod.resolve(s, p, claims)
@@ -396,6 +423,7 @@ def oauth_callback(provider_key: str, code: Optional[str] = None, state: Optiona
         issuer, _subject = oidc.identity_of(p, claims)
         log_action(s, action="auth.sso_refused", details={"provider": provider_key, "reason": res.reason,
                                                           "issuer": issuer})
+        _sso_test_result(s, sso_test, error=res.reason)
         s.commit()
         return RedirectResponse(f"{web}/login?sso_error={res.reason}", status_code=302)
     user = res.user
@@ -403,8 +431,17 @@ def oauth_callback(provider_key: str, code: Optional[str] = None, state: Optiona
         s.rollback()
         log_action(s, action="auth.sso_refused", user_id=user.id,
                    details={"provider": provider_key, "reason": "school_member"})
+        _sso_test_result(s, sso_test, error="school_member")
         s.commit()
         return RedirectResponse(f"{web}/login?sso_error=school_member", status_code=302)
+
+    # M3 : l'essai ne compte que pour le compte qui l'a lancé, dans l'organisation de la connexion
+    if sso_test is not None:
+        row, tester = sso_test
+        if row is not None and (user.id != tester or school_org is None or school_org.id != row.organization_id):
+            _sso_test_result(s, sso_test, error="other_account")
+        else:
+            _sso_test_result(s, sso_test, user_id=user.id, email=oidc.trusted_email(p, claims))
 
     # Refonte G0 (Q26) : l'IdP fait foi pour le prénom d'un élève ; le roster l'a déjà posé
     # en général, la connexion le complète ou le corrige.
@@ -421,6 +458,19 @@ def oauth_callback(provider_key: str, code: Optional[str] = None, state: Optiona
     opened = auth_sessions.open_session(s, user.id, f"oidc:{provider_key}")
     s.commit()
     return _session_redirect(opened)
+
+
+def _sso_test_result(s: Session, sso_test, *, user_id=None, email: Optional[str] = None,
+                     error: Optional[str] = None) -> None:
+    """M3 : consigne le résultat de l'essai d'une connexion d'école (ne commit pas)."""
+    if sso_test is None or sso_test[0] is None:
+        return
+    from src.onboarding import school_sso_setup
+    row, tester = sso_test
+    school_sso_setup.record_test(s, row, user_id=user_id or tester, email=email, error=error)
+    log_action(s, action="sso.setup_test_result", user_id=tester,
+               details={"sso_id": str(row.id), "ok": error is None and row.last_error is None,
+                        "error": error or row.last_error})
 
 
 # ---------- onboarding self-service (création de tenant par l'IT admin) ----------
@@ -2994,6 +3044,7 @@ from src.api.routers import account as _r_account  # noqa: E402
 from src.api.routers import school_credits as _r_school_credits  # noqa: E402
 from src.api.routers import connector as _r_connector  # noqa: E402
 from src.api.routers import mcp as _r_mcp  # noqa: E402
+from src.api.routers import school_sso as _r_school_sso  # noqa: E402
 from src.api import credits_service as _credits_service  # noqa: E402
 
 app.include_router(_r_department.router)
@@ -3026,6 +3077,7 @@ app.include_router(_r_school_credits.router)
 app.include_router(_r_connector.router)
 app.include_router(_r_mcp.router)
 app.include_router(_r_domains.router)
+app.include_router(_r_school_sso.router)
 
 
 @app.exception_handler(_credits_service.Insufficient)

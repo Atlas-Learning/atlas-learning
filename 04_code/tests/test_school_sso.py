@@ -10,6 +10,7 @@ from sqlalchemy import select
 
 from src.models.audit import AuditLog
 from src.models.org import AppUser, Organization
+from src.models.sso import OrganizationSSO
 from src.onboarding import domains as dom
 from src.rbac import oidc
 from tests.phase_d_fixtures import auth, build, teardown
@@ -171,6 +172,11 @@ def test_school_sso_lookup_only_answers_yes_or_no(broker):
     client, ids, s = build()
     try:
         _prove(s, ids["org_a"], "lookup-a.ae")
+        # M3 : un domaine prouvé ne suffit pas, il faut une connexion de l'école essayée puis activée
+        assert client.get("/auth/school-sso?email=t@lookup-a.ae").json() == {"sso": False}
+        s.add(OrganizationSSO(organization_id=ids["org_a"], protocol="saml", idp_alias="school-lookup-a",
+                              domain="lookup-a.ae", status="active"))
+        s.commit()
         assert client.get("/auth/school-sso?email=t@lookup-a.ae").json() == {"sso": True}
         assert client.get("/auth/school-sso?email=t@gmail.com").json() == {"sso": False}
         assert client.get("/auth/school-sso?email=t@unknown-school.ae").json() == {"sso": False}

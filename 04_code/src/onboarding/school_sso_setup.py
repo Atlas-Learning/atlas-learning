@@ -75,8 +75,9 @@ def connections(s: Session, org: Organization) -> List[OrganizationSSO]:
                           .order_by(OrganizationSSO.created_at)).scalars())
 
 
-def is_active(s: Session, org: Organization) -> bool:
-    return any(c.status == "active" for c in connections(s, org))
+def is_active(s: Session, org: Organization, *, domain: Optional[str] = None) -> bool:
+    """Une connexion de l'école est-elle active (pour ce domaine, si donné) ?"""
+    return any(c.status == "active" and (domain is None or c.domain == domain) for c in connections(s, org))
 
 
 def payload(c: OrganizationSSO) -> dict:
@@ -166,8 +167,10 @@ def record_test(s: Session, row: OrganizationSSO, *, user_id: uuid.UUID, email: 
         row.last_error = (error or "domain")[:200]
 
 
-def activate(s: Session, org: Organization, row: OrganizationSSO) -> None:
-    if row.status not in ("tested", "active") or row.tested_at is None:
+def activate(s: Session, org: Organization, row: OrganizationSSO, *, without_test: bool = False) -> None:
+    """Oriente le domaine vers le fournisseur de l'école. Exige un essai réussi, sauf pour l'outil de
+    l'équipe Atlas (`without_test`, journalisé par l'appelant). Ne commit pas."""
+    if not without_test and (row.status not in ("tested", "active") or row.tested_at is None):
         raise SetupError("not_tested")
     _route(org, row, enable=True)
     row.status, row.activated_at = "active", row.activated_at or utcnow()

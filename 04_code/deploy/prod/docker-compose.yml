@@ -175,12 +175,13 @@ services:
     environment:
       APP_DOMAIN: ${APP_DOMAIN:?set in .env}
       AUTH_DOMAIN: ${AUTH_DOMAIN:?set in .env}
-      SITE_DOMAIN: ${SITE_DOMAIN:?set in .env}
+      SITE_DOMAIN: ${SITE_DOMAIN:-}
     ports:
       - "80:80"
       - "443:443"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./caddy-sites:/etc/caddy/sites:ro
       # P3b : site public (export statique de site/, déposé par la CI)
       - ./site:/srv/site:ro
       - caddy_data:/data

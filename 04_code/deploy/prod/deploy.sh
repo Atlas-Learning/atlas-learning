@@ -119,6 +119,8 @@ else
   set_var OIDC_GENERIC_ISSUER ""
 fi
 mkdir -p site          # P3b : export statique du site public, déposé par la CI
+mkdir -p caddy-sites   # blocs Caddy du site public, seulement si SITE_DOMAIN est renseigné
+if [ -n "$(get_var SITE_DOMAIN)" ]; then cp site.caddy caddy-sites/site.caddy; else rm -f caddy-sites/site.caddy; fi
 # Phase M (M2) : royaume « schools » (organisations, courtier SAML / OIDC des écoles)
 python3 - "$(get_var OIDC_SCHOOLS_CLIENT_SECRET)" "$(get_var KC_ADMIN_CLIENT_SECRET)" "https://${APP_D}" "$KC_IMPORT_DIR" <<'PY'
 import sys

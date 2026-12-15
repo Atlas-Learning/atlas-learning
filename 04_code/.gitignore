@@ -8,6 +8,8 @@ deploy/SECRETS.local.txt
 # Prod runtime (secrets injectés / dumps) — JAMAIS versionnés
 deploy/prod/keycloak/import/
 deploy/prod/backups/
+deploy/prod/caddy-sites/
+deploy/prod/site/
 
 # Terraform (état + secrets API) — JAMAIS versionnés
 deploy/infra/**/.terraform/

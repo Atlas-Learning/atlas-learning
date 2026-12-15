@@ -432,4 +432,6 @@ Cadre complet : `25-sso-ecoles.md`. Keycloak est gardé (décision du 2026-12-15
 
 **M4 · Orientation par l'e-mail sur la page de connexion** (**Livré** le 2026-12-15 : « Your school e-mail », `/auth/school-sso` limité par IP et vrai seulement pour une connexion d'école active, `login_hint` vers le courtier, page `/waiting` pour un compte sans classe.)
 
-Restent, tous obligatoires, dans cet ordre : M5 (Google Workspace et Entra par école, `hd`/`tid`), M7 (déconnexion globale), M8 (Clever, ClassLink), M9 (LDAP par Keycloak), M6 (SCIM). Détail : `25-sso-ecoles.md`.
+**M5 · Réglages de connexion par organisation** (**Livré** le 2026-12-15 : annuaire rattaché Entra/Google, moyens de connexion autorisés, création de compte enseignant à la première connexion, lien de portail ; migration 0069, `src/onboarding/sign_in_policy.py`, carte « Sign-in rules for your school ». Détail et `[À CLARIFIER]` : `25-sso-ecoles.md`.)
+
+Restent, tous obligatoires, dans cet ordre : M7 (déconnexion globale), M8 (Clever, ClassLink), M9 (LDAP par Keycloak), M6 (SCIM). Détail : `25-sso-ecoles.md`.

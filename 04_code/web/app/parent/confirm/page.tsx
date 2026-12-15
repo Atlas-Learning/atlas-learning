@@ -35,6 +35,8 @@ export default function ParentConfirmPage() {
       setToken(token, sid);
       router.replace("/"); // la racine route le parent → /parent/{enfant}
     } catch (e) {
+      // M5 : l'école interdit le lien par e-mail à ses comptes → message de la page de connexion
+      if (e instanceof ApiError && e.detail === "school_provider") { router.replace("/login?sso_error=school_provider"); return; }
       // `detail` = code machine renvoyé par l'API (used | invalid) → même UI que le GET.
       const code = e instanceof ApiError && e.detail === "invalid" ? "invalid" : "used";
       router.replace(`/parent?error=${code}`);

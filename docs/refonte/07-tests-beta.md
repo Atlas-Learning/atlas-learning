@@ -516,6 +516,11 @@ Essai automatique : `node e2e/kc_broker.js` (Keycloak local ; l'école OIDC bran
 
 - [ ] Un vrai IT d'école branche son fournisseur SAML (ADFS ou Entra ID en SAML) seul, depuis IT > Sign-in, sans l'aide de l'équipe Atlas : chronométrer (objectif : moins de 30 minutes) et noter où il hésite.
 - [ ] Un vrai fournisseur OIDC d'école (Keycloak ou Okta), branché de la même façon ; le secret du client n'apparaît plus nulle part dans Atlas après l'enregistrement.
+- [ ] M5 avec un vrai locataire Entra : renseigner son Tenant ID, se connecter par Microsoft avec un compte de l'école (entre), puis avec un compte d'un autre locataire portant une adresse du domaine (refusé, message clair en EN et AR).
+- [ ] M5 avec un vrai Google Workspace : cocher le domaine, se connecter par Google (entre), refus d'un compte Google hors Workspace.
+- [ ] M5 : « Only these methods » sans Google, puis connexion par Google d'un enseignant de l'école (refusée avec le message « Your school asks you to sign in another way ») ; un parent à l'adresse personnelle n'est pas touché.
+- [ ] M5 : création à la première connexion activée pour le domaine du personnel ; un nouvel enseignant arrive sur « Your account is ready », avec un compte enseignant dans la bonne école.
+- [ ] M5 : lien de portail posé dans Entra My Apps ou dans une application personnalisée Google, ouvert depuis le portail.
 - [ ] L'essai « Test with my account » refusé (mauvais compte, domaine d'un autre fournisseur) : la raison affichée est-elle compréhensible pour un IT ? (EN et AR)
 - [ ] Page de connexion de Keycloak (identité d'abord, puis redirection) : thème Atlas en anglais et en arabe `[À CLARIFIER]` (aujourd'hui le thème par défaut de Keycloak).
 - [ ] Un enseignant sans classe arrive sur « Your account is ready » (EN et AR), puis sur sa semaine après la synchronisation de l'annuaire.

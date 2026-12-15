@@ -182,7 +182,17 @@ with SessionLocal(bind=make_engine()) as s:
     const active = await page.getByText("School sign-in is active", { exact: false }).waitFor({ timeout: 15000 }).then(() => true, () => false);
     record("IT : SSO de l'école activé", active);
     await shot(page, "kc-it-active.png");
+    // M5 : l'IT active le lien de portail dans « Sign-in rules for your school »
+    await page.getByRole("switch", { name: "Offer a portal link" }).click();
+    await page.getByRole("button", { name: "Save the sign-in rules" }).click();
+    await page.getByText("Sign-in rules saved.", { exact: false }).waitFor({ timeout: 15000 });
+    await shot(page, "kc-it-rules.png");
     await ctx.close();
+    // le lien de portail mène droit au fournisseur de l'école, sans passer par la page d'Atlas
+    const c2 = await browser.newContext(); const p2 = await c2.newPage();
+    await p2.goto(`${APP}/api/sso/portal/${ids["oidc-school.test"]}`, { waitUntil: "domcontentloaded" });
+    record("M5 : le lien de portail ouvre la connexion de l'école", p2.url().includes("/realms/school-oidc/"), p2.url().slice(0, 100));
+    await c2.close();
   }
 
   // 6) connexions réelles des enseignants

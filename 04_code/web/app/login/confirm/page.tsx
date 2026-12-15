@@ -32,6 +32,8 @@ export default function AdminConfirmPage() {
       setToken(token, sid);
       router.replace("/"); // la racine route selon le rôle (SUPER_ADMIN → console)
     } catch (e) {
+      // M5 : l'école interdit le lien par e-mail à ses comptes → message de la page de connexion
+      if (e instanceof ApiError && e.detail === "school_provider") { router.replace("/login?sso_error=school_provider"); return; }
       // `detail` = code machine (used | invalid | forbidden) → mêmes codes que le GET.
       const code =
         e instanceof ApiError && (e.detail === "invalid" || e.detail === "forbidden")

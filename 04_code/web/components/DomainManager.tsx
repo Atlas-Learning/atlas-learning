@@ -111,7 +111,7 @@ export function DomainManager({ base, canTrust = false }: { base: string; canTru
 }
 
 /** Valeur DNS à copier : passe à la ligne dans une colonne étroite (console), de gauche à droite. */
-function Copyable({ value }: { value: string }) {
+export function Copyable({ value }: { value: string }) {
   const { t } = useLang();
   const [copied, setCopied] = useState(false);
   return (

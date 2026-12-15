@@ -48,7 +48,9 @@ def _live(s: Session, user_id) -> Optional[AppUser]:
     return u if u is not None and u.is_active and u.deleted_at is None else None
 
 
-def resolve(s: Session, provider: oidc.Provider, claims: dict) -> Resolution:
+def resolve(s: Session, provider: oidc.Provider, claims: dict, email: Optional[str] = None) -> Resolution:
+    """`email` : e-mail garanti autrement que par le jeton lui-même (phase M, M5 : locataire Entra
+    rattaché par l'école propriétaire du domaine). Sinon, règle du fournisseur (`trusted_email`)."""
     issuer, subject = oidc.identity_of(provider, claims)
     if not subject:
         return Resolution(None, "identity")
@@ -61,7 +63,7 @@ def resolve(s: Session, provider: oidc.Provider, claims: dict) -> Resolution:
         ident.last_login_at = utcnow()
         return Resolution(user, OK)
 
-    email = oidc.trusted_email(provider, claims)
+    email = email or oidc.trusted_email(provider, claims)
     if not email:
         # Même réponse qu'il existe ou non un compte à cet e-mail : rien à apprendre pour un tiers.
         return Resolution(None, "unverified")

@@ -282,7 +282,8 @@ def auth_school_sso(email: str, request: Request, s: Session = Depends(get_db)):
 
 @app.get("/oauth/{provider_key}/start")
 def oauth_start(provider_key: str, intent: str = "login", accept: Optional[str] = None, lang: Optional[str] = None,
-                login_hint: Optional[str] = None, test: Optional[str] = None, s: Session = Depends(get_db)):
+                login_hint: Optional[str] = None, test: Optional[str] = None, org: Optional[str] = None,
+                s: Session = Depends(get_db)):
     """Démarre le flux OIDC : redirige vers l'IdP avec un `state` signé (anti-CSRF).
 
     K2 : `intent=signup` (écran « Créer mon compte ») porte la version des conditions acceptées
@@ -318,13 +319,24 @@ def oauth_start(provider_key: str, intent: str = "login", accept: Optional[str] 
             raise HTTPException(status_code=404, detail="connexion introuvable")
         idp_hint = row.idp_alias
         marker += f"|ssotest|{row.id}|{tester}"
+    # Phase M (M5) : lien de portail de l'école — même fournisseur et mêmes indices que ses réglages
+    extra = {"kc_idp_hint": idp_hint} if idp_hint else {}
+    if org is not None and test is None and not signup:
+        from src.onboarding import sign_in_policy
+        try:
+            o = s.get(Organization, uuid.UUID(org))
+        except ValueError:
+            o = None
+        target = sign_in_policy.portal_target(s, o) if o is not None and o.deleted_at is None else None
+        if target is None or target[0] != provider_key:
+            raise HTTPException(status_code=404, detail="lien de portail indisponible")
+        extra.update(target[1])
     state = make_token(marker, purpose="oidc_state", ttl_s=600)
     # Phase M (M4) : l'e-mail saisi sur la page de connexion part vers le courtier des écoles,
     # qui oriente directement vers le fournisseur de l'école de ce domaine.
     hint = (login_hint or "").strip()[:254] if provider_key == "schools" else ""
     url = oidc.authorize_url(p, _oidc_redirect_uri(provider_key), state, nonce=nonce,
-                             login_hint=hint if "@" in hint else None,
-                             extra={"kc_idp_hint": idp_hint} if idp_hint else None)
+                             login_hint=hint if "@" in hint else None, extra=extra or None)
     return RedirectResponse(url, status_code=302)
 
 
@@ -376,6 +388,14 @@ def oauth_callback(provider_key: str, code: Optional[str] = None, state: Optiona
     #    GARANTIT l'e-mail (src/rbac/identity.py). Aucun compte n'est créé ici.
     # Phase M (M2) : courtier des écoles — e-mail garanti, organisation annoncée, domaine prouvé
     #    chez Atlas pour CETTE organisation (src/rbac/school_sso.py). Sinon, refus avant tout compte.
+    # Phase M (M5) : réglages de connexion de l'école du domaine (src/onboarding/sign_in_policy.py)
+    from src.onboarding import sign_in_policy
+    policy_email = oidc.trusted_email(p, claims) or sign_in_policy.tenant_email(s, provider_key, claims)
+    dir_reason = sign_in_policy.directory_reason(s, provider_key, claims, policy_email)
+    if dir_reason:
+        log_action(s, action="auth.sso_refused", details={"provider": provider_key, "reason": f"school_{dir_reason}"})
+        s.commit()
+        return RedirectResponse(f"{web}/login?sso_error=school_{dir_reason}", status_code=302)
     school_org = None
     if provider_key == school_sso.PROVIDER:
         chk = school_sso.check(s, claims, oidc.trusted_email(p, claims))
@@ -394,13 +414,21 @@ def oauth_callback(provider_key: str, code: Optional[str] = None, state: Optiona
             _sso_test_result(s, sso_test, error="school_member")
             s.commit()
             return RedirectResponse(f"{web}/login?sso_error=school_member", status_code=302)
-    res = identity_mod.resolve(s, p, claims)
+    res = identity_mod.resolve(s, p, claims, email=policy_email)
     created = False
+    jit = False
+    if res.user is None and res.reason == "unknown" and policy_email and not signup:
+        # M5 : l'école a choisi de créer les comptes enseignants à la première connexion
+        with s.begin_nested():
+            jit_user = sign_in_policy.jit_create(s, provider_key, policy_email, oidc.extract_first_name(claims))
+        if jit_user is not None:
+            res = identity_mod.resolve(s, p, claims, email=policy_email)
+            jit = res.user is not None
     if res.user is None and res.reason == "unknown":
         # K2 : e-mail garanti par le fournisseur, aucun compte. Inscription demandée → on crée
         # l'espace personnel. Simple connexion → on propose l'inscription, sauf si le domaine est
         # celui d'une école cliente (l'enseignant doit être ajouté par son école).
-        email = oidc.trusted_email(p, claims)
+        email = policy_email          # M5 : e-mail garanti aussi par le locataire Entra rattaché
         school_org = individual.client_org_for(s, email) if email else None
         if signup and email:
             try:
@@ -427,6 +455,22 @@ def oauth_callback(provider_key: str, code: Optional[str] = None, state: Optiona
         s.commit()
         return RedirectResponse(f"{web}/login?sso_error={res.reason}", status_code=302)
     user = res.user
+    if not sign_in_policy.provider_allowed(s, user, provider_key):
+        s.rollback()
+        log_action(s, action="auth.sso_refused", user_id=user.id,
+                   details={"provider": provider_key, "reason": "school_provider"})
+        _sso_test_result(s, sso_test, error="school_provider")
+        s.commit()
+        return RedirectResponse(f"{web}/login?sso_error=school_provider", status_code=302)
+    # M5 : un compte déjà rattaché sans e-mail dans le jeton passe aussi le contrôle d'annuaire
+    if not policy_email:
+        dir_reason = sign_in_policy.directory_reason(s, provider_key, claims, user.email)
+        if dir_reason:
+            s.rollback()
+            log_action(s, action="auth.sso_refused", user_id=user.id,
+                       details={"provider": provider_key, "reason": f"school_{dir_reason}"})
+            s.commit()
+            return RedirectResponse(f"{web}/login?sso_error=school_{dir_reason}", status_code=302)
     if school_org is not None and not school_sso.user_in_org(s, user.id, school_org):
         s.rollback()
         log_action(s, action="auth.sso_refused", user_id=user.id,
@@ -454,10 +498,19 @@ def oauth_callback(provider_key: str, code: Optional[str] = None, state: Optiona
 
     # MFA porté par l'IdP côté SSO : on ouvre directement la session applicative.
     log_action(s, action="auth.sso_login", user_id=user.id,
-               details={"provider": provider_key, "identity_bound": res.bound, "signup": created})
+               details={"provider": provider_key, "identity_bound": res.bound, "signup": created, "jit": jit})
     opened = auth_sessions.open_session(s, user.id, f"oidc:{provider_key}")
     s.commit()
     return _session_redirect(opened)
+
+
+def _email_link_allowed(s: Session, user: AppUser) -> None:
+    """M5 : l'école peut interdire le lien par e-mail aux comptes de ses domaines."""
+    from src.onboarding import sign_in_policy
+    if not sign_in_policy.provider_allowed(s, user, "email_link"):
+        log_action(s, action="auth.sso_refused", user_id=user.id, details={"provider": "email_link", "reason": "school_provider"})
+        s.commit()
+        raise HTTPException(status_code=403, detail="school_provider")
 
 
 def _sso_test_result(s: Session, sso_test, *, user_id=None, email: Optional[str] = None,
@@ -928,6 +981,7 @@ def parent_login_confirm(body: MagicLinkConfirmIn, s: Session = Depends(get_db))
     user = s.get(AppUser, uuid.UUID(uid))
     if user is None or not user.is_active or user.deleted_at is not None:
         raise HTTPException(status_code=401, detail="invalid")
+    _email_link_allowed(s, user)
     log_action(s, action="parent.login", user_id=user.id)
     opened = auth_sessions.open_session(s, user.id, "magic_link")
     s.commit()
@@ -1029,6 +1083,7 @@ def admin_login_confirm(body: MagicLinkConfirmIn, s: Session = Depends(get_db)):
     role = _magic_link_role(build_user_context(s, user.id))
     if role is None:
         raise HTTPException(status_code=403, detail="forbidden")
+    _email_link_allowed(s, user)
     log_action(s, action="admin.login", user_id=user.id, details={"role": role.value})
     opened = auth_sessions.open_session(s, user.id, "magic_link")
     s.commit()
@@ -3045,6 +3100,7 @@ from src.api.routers import school_credits as _r_school_credits  # noqa: E402
 from src.api.routers import connector as _r_connector  # noqa: E402
 from src.api.routers import mcp as _r_mcp  # noqa: E402
 from src.api.routers import school_sso as _r_school_sso  # noqa: E402
+from src.api.routers import sign_in_policy as _r_sign_in_policy  # noqa: E402
 from src.api import credits_service as _credits_service  # noqa: E402
 
 app.include_router(_r_department.router)
@@ -3078,6 +3134,7 @@ app.include_router(_r_connector.router)
 app.include_router(_r_mcp.router)
 app.include_router(_r_domains.router)
 app.include_router(_r_school_sso.router)
+app.include_router(_r_sign_in_policy.router)
 
 
 @app.exception_handler(_credits_service.Insufficient)

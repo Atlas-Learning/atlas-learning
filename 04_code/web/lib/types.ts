@@ -1276,3 +1276,19 @@ export interface SchoolSsoInput {
   client_id?: string | null;
   client_secret?: string | null;
 }
+
+// Phase M (M5) : réglages de connexion d'une organisation
+export interface SignInPolicyInput {
+  entra_tenant_ids: string[];
+  google_domains: string[];
+  allowed_providers: string[] | null;
+  jit_enabled: boolean;
+  jit_domains: string[];
+  jit_school_id: string | null;
+  portal_link: boolean;
+}
+
+export interface SignInPolicy extends SignInPolicyInput {
+  portal_url: string;
+  options: { domains: string[]; schools: { id: string; name: string }[]; providers: string[]; usable: string[] };
+}

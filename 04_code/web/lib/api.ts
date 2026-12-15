@@ -5,7 +5,7 @@ import { translate, type DictKey } from "@/lib/i18n";
 import type { AIPassCatalog, AIPassOrder, Account, SchoolOffer, SchoolCreditsOverview, SchoolPassCatalog, TeacherCredits, CardRoster, CardSheet, CardStudent, CreditHistory, Credits, Plan, StudentCardData } from "@/lib/types";
 import type { AssistantThread, DocImport, DocImportCaps, DocImportExercise, MySequence, SequenceDetail, SequenceQuestion, SequenceSummary, StudentSequenceRecord } from "@/lib/types";
 import type { ConnectorAssignment, ConnectorAssignmentDetail, ConnectorRequest, ConnectorState, SchoolConnector } from "@/lib/types";
-import type { OrgDomain, OrgDomainList, SchoolSsoConnection, SchoolSsoInput, SchoolSsoState } from "@/lib/types";
+import type { OrgDomain, OrgDomainList, SchoolSsoConnection, SchoolSsoInput, SchoolSsoState, SignInPolicy, SignInPolicyInput } from "@/lib/types";
 import type {
   ArCoverage,
   ArItem,
@@ -826,6 +826,9 @@ export const api = {
   schoolSsoActivate: (base: string, id: string, on: boolean) =>
     request<SchoolSsoConnection>(`${base}/${id}/${on ? "activate" : "deactivate"}`, { method: "POST" }),
   schoolSsoRemove: (base: string, id: string) => request<SchoolSsoState>(`${base}/${id}`, { method: "DELETE" }),
+  // Phase M (M5) : réglages de connexion de l'organisation
+  signInPolicy: (base: string) => request<SignInPolicy>(base),
+  signInPolicySave: (base: string, body: SignInPolicyInput) => request<SignInPolicy>(base, { method: "PUT", body: JSON.stringify(body) }),
   orgDomainAdd: (base: string, body: { domain: string; trusted?: boolean }) =>
     request<OrgDomain>(base, { method: "POST", body: JSON.stringify(body) }),
   orgDomainVerify: (base: string, id: string) => request<OrgDomain>(`${base}/${id}/verify`, { method: "POST" }),

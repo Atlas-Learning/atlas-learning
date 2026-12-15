@@ -10,7 +10,7 @@ import uuid
 from datetime import datetime
 from typing import Optional
 
-from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, String, UniqueConstraint, false
+from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, String, UniqueConstraint, false, true
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .base import Base, ResponseLanguage, TimestampMixin, native_enum, utcnow, uuid_pk
@@ -42,6 +42,12 @@ class School(Base):
     # Refonte G5 (Q24) : import assisté par IA des documents de l'école, désactivé par défaut ;
     # réglé par l'admin IT. Propositions seulement, toujours revues ; jamais de donnée d'élève.
     ai_import_enabled: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    # J1 : l'admin IT autorise le connecteur d'assistants (premier des deux accords). Désactivé par défaut.
+    assistant_connector_enabled: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    # J3 : l'école impose l'approbation dans Atlas avant toute distribution demandée par un assistant.
+    connector_requires_approval: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    # J4 : l'école laisse les assistants lire un bilan agrégé (totaux, jamais un élève). Autorisé par défaut.
+    connector_results: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
 
 
 class Student(Base):

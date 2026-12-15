@@ -90,3 +90,15 @@ Regroupées par ticket dans `07-tests-beta.md` : revue sécurité de la connexio
 - [ ] Autoriser l'affichage dans un cadre sur `atlaslearning.ae` si Calendly le demande, et relire son texte de confirmation.
 - [ ] Juridique : Calendly est déjà dans la liste des sous-traitants de la notice ; vérifier l'accord de traitement des données avec lui.
 - [ ] Juridique : les textes sont maintenant publics sur le site (`/legal/…`, `/data`) dès la fusion dans `main`. Relecture de l'avocat avant cette fusion ; retirer la « liste d'attente » de la notice (Q64).
+
+## Connecteur d'assistants (phase J)
+
+- [ ] Serveur : `CONNECTOR_PUBLIC_URL` seulement si l'API n'est pas servie sous `<app>/api` ; recharger Caddy (nouvelle règle `/.well-known/oauth-*`).
+- [ ] Revue sécurité du serveur d'autorisation (J1) par une personne extérieure au développement.
+- [ ] Juridique : mention à l'admin IT quand il autorise le connecteur, et page conformité (« l'assistant relève du contrat de l'école avec son fournisseur »).
+- [ ] Juridique : depuis le 2026-12-15, un assistant distribue des exercices à une classe sans clic dans Atlas (par défaut). Faire valider la répartition des responsabilités (l'enseignant est responsable de ce qu'il distribue), le texte de l'écran d'accord et de l'e-mail, et la mention dans les conditions d'utilisation (§5 dit que « l'enseignant relit et décide avant toute publication »).
+- [ ] Décider si une école cliente doit avoir l'approbation dans Atlas activée par défaut (aujourd'hui : désactivée, l'admin IT peut l'imposer).
+- [ ] Juridique (Q36) : le bilan agrégé pour les assistants est autorisé par défaut dans chaque école. Décider avec l'avocat s'il doit être coupé par défaut pour les écoles clientes, et ajouter la mention dans la notice de confidentialité (§4 dit que l'IA ne reçoit « jamais de donnée d'élève » : à préciser pour les totaux).
+- [ ] Essai réel du connecteur (J6) : déployer l'app sur une adresse publique en https, créer un compte par assistant dans l'offre visée, dérouler `docs/refonte/21-essai-fournisseurs.md`.
+- [ ] Microsoft : un tenant d'essai avec licence Copilot, et un compte sur le portail développeur pour enregistrer le client OAuth (`deploy/copilot-agent/README.md`).
+- [ ] Ne rien annoncer par fournisseur sur le site tant que sa colonne de la grille n'est pas remplie.

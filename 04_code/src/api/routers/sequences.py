@@ -111,6 +111,21 @@ def sequence_detail_ep(sequence_id: uuid.UUID, ctx: UserContext = Depends(get_co
     return dict(svc.detail(s, seq), can_manage=can_run_checkin(ctx, cls.id))
 
 
+@router.get("/sequences/{sequence_id}/assistant-summary")
+def sequence_assistant_summary_ep(sequence_id: uuid.UUID, ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+    """J5 : « Copier le bilan pour mon assistant ». Le même texte agrégé que l'outil du connecteur :
+    totaux, aucun nom, aucun chiffre sous 5 répondants. Réservé à l'enseignant de la classe ; coupé si
+    l'école a coupé le bilan pour les assistants."""
+    from src.api import connector_results
+    from src.models.measurement import School
+    seq = _seq(s, sequence_id)
+    _teacher_of(ctx, seq)
+    school = s.get(School, seq.school_id)
+    if school is None or not school.connector_results:
+        raise HTTPException(status_code=403, detail={"reason": "school_off"})
+    return {"text": connector_results.summary_text(s, seq)}
+
+
 @router.post("/sequences/{sequence_id}/close")
 def sequence_close_ep(sequence_id: uuid.UUID, ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
     seq = _seq(s, sequence_id)

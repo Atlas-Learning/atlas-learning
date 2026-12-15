@@ -360,6 +360,32 @@ def credits_moved_email(delta: int, left: int, school_name: str) -> Tuple[str, s
     return subject, html, f"{en}. {school_name} changed your AI credits. You now have {left}."
 
 
+def assistant_assigned_email(title: str, class_name: str, n: int, due_on: Optional[str], client: str, link: str) -> Tuple[str, str, str]:
+    """(subject, html, text) — J3 : l'assistant de l'enseignant vient de distribuer des exercices à une
+    classe. L'enseignant voit ce qui est parti et peut l'annuler d'un clic."""
+    from html import escape
+    title, class_name, client = escape(title or ""), escape(class_name or ""), escape(client or "")
+    en = f"Assigned to {class_name}: {title}"
+    ar = f"أُسند إلى {class_name}: {title}"
+    due_en = f" Due on {due_on}." if due_on else ""
+    due_ar = f" الموعد النهائي: {due_on}." if due_on else ""
+    one = n == 1
+    body_en = (f'<p style="margin:0">{client} assigned {n} {"exercise" if one else "exercises"} to {class_name} for you.{due_en}</p>')
+    count_ar = "تمرينًا واحدًا" if one else "تمرينين" if n == 2 else f"{n} تمارين" if n <= 10 else f"{n} تمرينًا"
+    body_ar = f'<p style="margin:0">أسند {client} {count_ar} إلى {class_name} باسمك.{due_ar}</p>'
+    html = _layout(
+        _block(en, body_en, ("See it or cancel it", link),
+               "You are responsible for what you assign: check the questions and the answers. "
+               "To approve in Atlas before anything is assigned, change the setting under Connected assistants."),
+        _block(ar, body_ar, ("عرضه أو إلغاؤه", link),
+               "أنت مسؤول عمّا تُسنده: راجع الأسئلة والإجابات. "
+               "للموافقة داخل أطلس قبل أي إسناد، غيّر الإعداد ضمن المساعدون المتصلون.", rtl=True),
+    )
+    text = (f"{client} assigned {n} {'exercise' if one else 'exercises'} to {class_name} for you: {title}.{due_en} "
+            f"See it or cancel it: {link}")
+    return f"{en} / {ar}", html, text
+
+
 def school_joined_email(school_name: str, group: str, link: str) -> Tuple[str, str, str]:
     """(subject, html, text) — K11 : l'école de l'enseignant individuel a rejoint Atlas. Il peut
     rattacher sa classe ; rien ne change tant qu'il n'a pas choisi."""

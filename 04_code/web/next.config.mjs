@@ -8,7 +8,11 @@ const nextConfig = {
   // Proxy /api/* → FastAPI en DEV. En PROD c'est Caddy qui route /api/* vers le backend
   // AVANT que Next ne voie la requête — ce rewrite ne sert donc qu'en local (`npm run dev`).
   async rewrites() {
-    return [{ source: "/api/:path*", destination: `${API}/:path*` }];
+    return [
+      { source: "/api/:path*", destination: `${API}/:path*` },
+      // J1 : découverte OAuth du connecteur d'assistants, cherchée à la racine du domaine.
+      { source: "/.well-known/:path*", destination: `${API}/.well-known/:path*` },
+    ];
   },
 };
 

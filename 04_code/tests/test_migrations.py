@@ -1265,3 +1265,87 @@ def test_0062_school_offer_seen_reversible():
         else:
             os.environ["DATABASE_URL"] = old_env
         os.unlink(tmp.name)
+
+
+def test_0063_assistant_connector_reversible():
+    """J1 : réglages et tables du connecteur s'ajoutent, se retirent et se rajoutent."""
+    tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False); tmp.close()
+    url = f"sqlite:///{tmp.name}"
+    old_env = os.environ.get("DATABASE_URL")
+    os.environ["DATABASE_URL"] = url
+    try:
+        cfg = _alembic_cfg()
+        command.upgrade(cfg, "0062_school_offer_seen")
+        engine = sa.create_engine(url)
+        def cols():
+            insp = sa.inspect(engine)
+            return ({c["name"] for c in insp.get_columns("app_user")} | {c["name"] for c in insp.get_columns("school")}
+                    | set(insp.get_table_names()))
+        command.upgrade(cfg, "0063_assistant_connector")
+        assert {"connector_enabled_at", "assistant_connector_enabled", "oauth_client", "oauth_request", "connector_grant"} <= cols()
+        command.downgrade(cfg, "0062_school_offer_seen")
+        assert not ({"connector_enabled_at", "assistant_connector_enabled", "oauth_client", "oauth_request", "connector_grant"} & cols())
+        command.upgrade(cfg, "head")
+        assert {"connector_enabled_at", "assistant_connector_enabled", "oauth_client", "oauth_request", "connector_grant"} <= cols()
+        engine.dispose()
+    finally:
+        if old_env is None:
+            os.environ.pop("DATABASE_URL", None)
+        else:
+            os.environ["DATABASE_URL"] = old_env
+        os.unlink(tmp.name)
+
+
+def test_0064_connector_assignment_reversible():
+    """J3 : réglages d'approbation et table des distributions s'ajoutent, se retirent et se rajoutent."""
+    tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False); tmp.close()
+    url = f"sqlite:///{tmp.name}"
+    old_env = os.environ.get("DATABASE_URL")
+    os.environ["DATABASE_URL"] = url
+    try:
+        cfg = _alembic_cfg()
+        command.upgrade(cfg, "0063_assistant_connector")
+        engine = sa.create_engine(url)
+        def cols():
+            insp = sa.inspect(engine)
+            return ({c["name"] for c in insp.get_columns("app_user")} | {c["name"] for c in insp.get_columns("school")}
+                    | set(insp.get_table_names()))
+        command.upgrade(cfg, "0064_connector_assignment")
+        assert {"connector_approval", "connector_requires_approval", "connector_assignment"} <= cols()
+        command.downgrade(cfg, "0063_assistant_connector")
+        assert not ({"connector_approval", "connector_requires_approval", "connector_assignment"} & cols())
+        command.upgrade(cfg, "head")
+        assert {"connector_approval", "connector_requires_approval", "connector_assignment"} <= cols()
+        engine.dispose()
+    finally:
+        if old_env is None:
+            os.environ.pop("DATABASE_URL", None)
+        else:
+            os.environ["DATABASE_URL"] = old_env
+        os.unlink(tmp.name)
+
+
+def test_0065_connector_results_reversible():
+    """J4 : la colonne « bilan pour les assistants » s'ajoute, se retire et se rajoute."""
+    tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False); tmp.close()
+    url = f"sqlite:///{tmp.name}"
+    old_env = os.environ.get("DATABASE_URL")
+    os.environ["DATABASE_URL"] = url
+    try:
+        cfg = _alembic_cfg()
+        command.upgrade(cfg, "0064_connector_assignment")
+        engine = sa.create_engine(url)
+        cols = lambda: {c["name"] for c in sa.inspect(engine).get_columns("school")}  # noqa: E731
+        command.upgrade(cfg, "0065_connector_results")
+        assert "connector_results" in cols()
+        command.downgrade(cfg, "0064_connector_assignment")
+        assert "connector_results" not in cols()
+        command.upgrade(cfg, "head")
+        assert "connector_results" in cols()
+        engine.dispose()
+    finally:
+        if old_env is None:
+            os.environ.pop("DATABASE_URL", None)
+        else:
+            os.environ["DATABASE_URL"] = old_env
+        os.unlink(tmp.name)

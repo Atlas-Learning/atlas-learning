@@ -16,6 +16,7 @@ from src.db import active, make_engine
 from src.models.measurement import School, Student
 from src.models.base import Role
 from src.models.org import AppUser, Classroom, Organization, StudentClassroom
+from src.rbac import connector as _cx
 from src.rbac.auth import parse_token
 from src.rbac.authz import UserContext, build_user_context, can_access_student
 
@@ -34,8 +35,13 @@ def get_context(authorization: str = Header(None), s: Session = Depends(get_db))
     """Résout le UserContext depuis le jeton Bearer (RBAC vérifié côté serveur)."""
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(status_code=401, detail="jeton manquant")
+    token = authorization[len("Bearer "):]
+    # J1 : un jeton du connecteur d'assistants ne vaut QUE pour les routes du connecteur
+    # (`get_connector`). Ici, il est refusé d'emblée, quels que soient les droits de l'enseignant.
+    if token.startswith((_cx.ACCESS_PREFIX, _cx.REFRESH_PREFIX)):
+        raise HTTPException(status_code=403, detail="jeton de connecteur : outils du connecteur seulement")
     try:
-        user_id = parse_token(authorization[len("Bearer "):])
+        user_id = parse_token(token)
     except ValueError:
         raise HTTPException(status_code=401, detail="jeton invalide")
     # Le jeton de session (TTL 1 h) peut survivre à l'offboarding : on re-vérifie l'état
@@ -48,6 +54,22 @@ def get_context(authorization: str = Header(None), s: Session = Depends(get_db))
     if user is None or user.deleted_at is not None or not user.is_active:
         raise HTTPException(status_code=401, detail="compte inactif ou supprimé")
     return build_user_context(s, user.id)
+
+
+def get_connector(authorization: str = Header(None), s: Session = Depends(get_db)) -> "_cx.Connected":
+    """Appelant des routes du connecteur d'assistants (J1) : un jeton du connecteur, et rien d'autre.
+
+    Un jeton de session y est refusé comme tout autre jeton inconnu. Le refus porte l'adresse où
+    s'autoriser (RFC 9728) : c'est ainsi qu'un assistant découvre le serveur d'autorisation."""
+    token = authorization[len("Bearer "):] if authorization and authorization.startswith("Bearer ") else None
+    try:
+        return _cx.authenticate(s, token)
+    except _cx.ConnectorDenied as e:
+        challenge = (f'Bearer resource_metadata="{_cx.public_base()}/.well-known/oauth-protected-resource", '
+                     f'scope="{_cx.DEFAULT_SCOPE}"')
+        if e.reason != "missing":
+            challenge += ', error="invalid_token"'
+        raise HTTPException(status_code=401, detail={"reason": e.reason}, headers={"WWW-Authenticate": challenge})
 
 
 def get_live_classroom(s: Session, classroom_id: uuid.UUID) -> Classroom:

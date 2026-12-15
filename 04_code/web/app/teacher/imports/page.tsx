@@ -8,7 +8,8 @@ import { AppShell, lastClassSubject, useMe } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
 import { BackLink } from "@/components/BackLink";
 import { Button, KitArtImage, PageHeader, StatusPill, buttonClass, cx, type StatusTone } from "@/components/ui";
-import { Banner, Field, FormError, ListRow, Panel, PanelTitle, Select, dropZoneClass } from "@/components/teacher-tools/kit";
+import Link from "next/link";
+import { Banner, Field, FormError, ListRow, Panel, PanelTitle, Select, dropZoneClass, inputClass, textareaClass } from "@/components/teacher-tools/kit";
 import { Icon } from "@/components/ds/Icon";
 import { api, ApiError } from "@/lib/api";
 import { fill, type DictKey } from "@/lib/i18n";
@@ -21,6 +22,67 @@ export default function ImportsPage() {
     <AppShell>
       <Imports />
     </AppShell>
+  );
+}
+
+/**
+ * J5 · Mode sans connecteur : une consigne à copier dans n'importe quel assistant, sa réponse à
+ * coller ici. Même brouillon et mêmes contrôles qu'un fichier déposé ; aucune IA côté Atlas.
+ */
+function PasteFromAssistant({ schoolId, subject }: { schoolId: string; subject: string }) {
+  const { t } = useLang();
+  const router = useRouter();
+  const [copied, setCopied] = useState(false);
+  const [text, setText] = useState("");
+  const [title, setTitle] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<DictKey | null>(null);
+  const copy = async () => {
+    setError(null);
+    try {
+      const { brief } = await api.assistantBrief(schoolId, subject);
+      await navigator.clipboard.writeText(brief);
+      setCopied(true);
+    } catch { setCopied(false); setError("cn.error"); }
+  };
+  const check = async () => {
+    if (!text.trim()) { setError("cn.paste.err.empty"); return; }
+    setBusy(true); setError(null);
+    try {
+      const imp = await api.docImportPaste({ school_id: schoolId, subject, title, text });
+      router.push(`/teacher/imports/${imp.id}`);
+    } catch (e) {
+      const reason = e instanceof ApiError ? e.reason : null;
+      setError(reason && ["not_json", "empty", "too_many", "no_skills", "too_long"].includes(reason) ? (`cn.paste.err.${reason}` as DictKey) : "cn.error");
+      setBusy(false);
+    }
+  };
+  return (
+    <Panel className="mt-5">
+      <PanelTitle sub={t("cn.paste.sub")}>{t("cn.paste.title")}</PanelTitle>
+      <ol className="mt-3 flex list-decimal flex-col gap-4 ps-6 text-ink">
+        <li>
+          <p>{t("cn.paste.1")}</p>
+          <Button variant="secondary" className="mt-2" onClick={copy}>{t(copied ? "cn.paste.copied" : "cn.paste.copy")}</Button>
+          <span role="status" className="sr-only">{copied ? t("cn.paste.copied") : ""}</span>
+        </li>
+        <li>
+          <p>{t("cn.paste.2")}</p>
+          <div className="mt-2 flex flex-col gap-3">
+            <Field label={t("cn.paste.label")} htmlFor="paste-text">
+              <textarea id="paste-text" dir="auto" rows={6} value={text} onChange={(e) => setText(e.target.value)}
+                className={cx(textareaClass, "font-mono text-sm")} />
+            </Field>
+            <Field label={t("cn.paste.name")} htmlFor="paste-title" className="max-w-md">
+              <input id="paste-title" dir="auto" value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} className={inputClass} />
+            </Field>
+            {error && <FormError>{t(error)}</FormError>}
+            <div><Button onClick={check} disabled={busy}>{t("cn.paste.check")}</Button></div>
+          </div>
+        </li>
+      </ol>
+      <p className="mt-4"><Link href="/teacher/connector" className="font-semibold text-action hover:underline">{t("cn.paste.connect")}</Link></p>
+    </Panel>
   );
 }
 
@@ -147,6 +209,8 @@ function Imports() {
           ? <p className="mt-3 text-sm text-ink-muted">{t("import.ai.on")}</p>
           : <Banner tone="neutral" className="mt-3">{t(`import.ai.off.${caps.ai_reason ?? "no_key"}` as DictKey)}</Banner>
       )}
+
+      {schoolId && <PasteFromAssistant schoolId={schoolId} subject={subject} />}
 
       <Panel className={cx("mt-5", history && history.length > 0 && "!pb-1.5")}>
         <PanelTitle>{t("import.history")}</PanelTitle>

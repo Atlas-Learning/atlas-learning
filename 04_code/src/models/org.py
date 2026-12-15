@@ -11,7 +11,7 @@ import uuid
 from datetime import date, datetime
 from typing import Optional
 
-from sqlalchemy import Text, JSON, Boolean, Date, DateTime, ForeignKey, Integer, String
+from sqlalchemy import Text, JSON, Boolean, Date, DateTime, ForeignKey, Integer, String, false
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .base import Base, Role, TimestampMixin, native_enum, utcnow, uuid_pk
@@ -80,6 +80,10 @@ class AppUser(Base, TimestampMixin):
     lang: Mapped[Optional[str]] = mapped_column(String(2), default=None)
     # K11 : l'enseignant individuel a vu la proposition « votre école a rejoint Atlas » (« Later »).
     school_offer_seen_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), default=None)
+    # J1 : l'enseignant a activé le connecteur d'assistants pour lui-même (second des deux accords).
+    connector_enabled_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), default=None)
+    # J3 : l'enseignant veut approuver dans Atlas avant toute distribution demandée par son assistant.
+    connector_approval: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
 
 
 class Membership(Base):

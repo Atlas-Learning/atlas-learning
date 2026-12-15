@@ -4,6 +4,7 @@ import { translate, type DictKey } from "@/lib/i18n";
 
 import type { AIPassCatalog, AIPassOrder, Account, SchoolOffer, SchoolCreditsOverview, SchoolPassCatalog, TeacherCredits, CardRoster, CardSheet, CardStudent, CreditHistory, Credits, Plan, StudentCardData } from "@/lib/types";
 import type { AssistantThread, DocImport, DocImportCaps, DocImportExercise, MySequence, SequenceDetail, SequenceQuestion, SequenceSummary, StudentSequenceRecord } from "@/lib/types";
+import type { ConnectorAssignment, ConnectorAssignmentDetail, ConnectorRequest, ConnectorState, SchoolConnector } from "@/lib/types";
 import type {
   ArCoverage,
   ArItem,
@@ -307,6 +308,27 @@ export const api = {
   schoolLink: (school_id: string) =>
     request<{ linked: boolean; school: string; classes: number; students: number }>("/me/school-link", { method: "POST", body: JSON.stringify({ school_id, confirm: true }) }),
   // K9 : crédits IA d'une école (admin IT et direction).
+  // J1 · connecteur d'assistants
+  connector: () => request<ConnectorState>("/me/connector"),
+  setConnector: (enabled: boolean) => request<ConnectorState>("/me/connector", { method: "PUT", body: JSON.stringify({ enabled }) }),
+  disconnectAssistant: (id: string) => request<ConnectorState>(`/me/connector/connections/${id}`, { method: "DELETE" }),
+  connectorRequest: (handle: string) => request<ConnectorRequest>(`/me/connector/requests/${encodeURIComponent(handle)}`),
+  decideConnectorRequest: (handle: string, approve: boolean) =>
+    request<{ redirect: string }>(`/me/connector/requests/${encodeURIComponent(handle)}`, { method: "POST", body: JSON.stringify({ approve }) }),
+  setConnectorApproval: (enabled: boolean) => request<ConnectorState>("/me/connector/approval", { method: "PUT", body: JSON.stringify({ enabled }) }),
+  connectorAssignment: (id: string) => request<ConnectorAssignmentDetail>(`/me/connector/assignments/${id}`),
+  decideConnectorAssignment: (id: string, approve: boolean) =>
+    request<ConnectorAssignment>(`/me/connector/assignments/${id}`, { method: "POST", body: JSON.stringify({ approve }) }),
+  cancelConnectorAssignment: (id: string) => request<ConnectorAssignment>(`/me/connector/assignments/${id}`, { method: "DELETE" }),
+  setSchoolConnectorApproval: (schoolId: string, requires_approval: boolean) =>
+    request<SchoolConnector>(`/schools/${schoolId}/connector`, { method: "PUT", body: JSON.stringify({ requires_approval }) }),
+  setSchoolConnectorResults: (schoolId: string, results: boolean) =>
+    request<SchoolConnector>(`/schools/${schoolId}/connector`, { method: "PUT", body: JSON.stringify({ results }) }),
+  schoolConnector: (schoolId: string) => request<SchoolConnector>(`/schools/${schoolId}/connector`),
+  setSchoolConnector: (schoolId: string, enabled: boolean) =>
+    request<SchoolConnector>(`/schools/${schoolId}/connector`, { method: "PUT", body: JSON.stringify({ enabled }) }),
+  disconnectTeacherAssistant: (schoolId: string, id: string) =>
+    request<SchoolConnector>(`/schools/${schoolId}/connector/connections/${id}`, { method: "DELETE" }),
   schoolCredits: (schoolId: string) => request<SchoolCreditsOverview>(`/schools/${schoolId}/ai-credits`),
   schoolCreditsTeachers: (schoolId: string) => request<{ teachers: TeacherCredits[]; per_teacher: number }>(`/schools/${schoolId}/ai-credits/teachers`),
   schoolCreditsMove: (schoolId: string, body: { from_user: string; to_user: string; credits: number }) =>
@@ -568,6 +590,12 @@ export const api = {
     request<AssistantThread>(`/assistant/threads/${id}/messages`, { method: "POST", body: JSON.stringify(body) }),
   // Phase I, I3 : chaîne de dépôt
   docImportCaps: (schoolId: string) => request<DocImportCaps>(`/doc-imports/capabilities?school_id=${schoolId}`),
+  // J5 · mode sans connecteur : la consigne à copier, la réponse à coller, le bilan à copier
+  assistantBrief: (schoolId: string, subject: string) =>
+    request<{ brief: string; subject: string }>(`/doc-imports/assistant-brief?school_id=${schoolId}&subject=${encodeURIComponent(subject)}`),
+  docImportPaste: (body: { school_id: string; subject: string; title: string; text: string }) =>
+    request<DocImport>("/doc-imports/paste", { method: "POST", body: JSON.stringify(body) }),
+  sequenceAssistantSummary: (id: string) => request<{ text: string }>(`/sequences/${id}/assistant-summary`),
   docImportCreate: (body: { school_id: string; subject: string; filename: string; data_base64: string }) =>
     request<DocImport>("/doc-imports", { method: "POST", body: JSON.stringify(body) }),
   docImports: () => request<{ imports: DocImport[] }>("/doc-imports"),

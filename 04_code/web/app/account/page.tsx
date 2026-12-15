@@ -17,7 +17,7 @@ import type { Account, SchoolOffer } from "@/lib/types";
  * crédits, export de ses données, suppression du compte. Réservé à l'enseignant individuel : dans
  * une école, ces réglages appartiennent à l'admin IT.
  * « Link Microsoft » passe par la connexion Microsoft avec la même adresse : c'est elle qui relie
- * le compte (K1). « Connected assistants » : à venir (phase J).
+ * le compte (K1). « Connected assistants » mène à l'écran du connecteur (J1).
  */
 export default function AccountPage() {
   return <AppShell><AccountView /></AppShell>;
@@ -131,7 +131,9 @@ function AccountView() {
             </>
           ) : "—"}
         </Row>
-        <Row label={t("acct.assistants")}><span className="text-ink-muted">{t("acct.assistants.later")}</span></Row>
+        <Row label={t("acct.assistants")} action={<Link href="/teacher/connector" className={LINK}>{t("acct.assistants.open")}</Link>}>
+          <span className="text-ink-muted">{t("acct.assistants.body")}</span>
+        </Row>
       </Card>
 
       <Card title={t("acct.data")}>

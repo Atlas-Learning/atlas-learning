@@ -66,6 +66,45 @@ def doc_import_create_ep(body: DocImportIn, ctx: UserContext = Depends(get_conte
     return svc.payload(imp)
 
 
+# --- J5 : mode sans connecteur. Une consigne à copier dans son assistant, sa réponse à coller ici. ---
+
+@router.get("/doc-imports/assistant-brief")
+def doc_import_brief_ep(school_id: uuid.UUID, subject: str = "MATH", ctx: UserContext = Depends(get_context),
+                        s: Session = Depends(get_db)):
+    """La consigne : format attendu et compétences de la matière. Aucune donnée d'élève."""
+    from src.api import connector_service as cs
+    from src.models.org import Classroom
+    sch = _school_for_author(s, ctx, school_id)
+    subject = (subject or "MATH").upper()
+    grades = sorted({g for g in s.execute(select(Classroom.grade).where(
+        Classroom.id.in_(ctx.classroom_ids or [uuid.uuid4()]), Classroom.school_id == sch.id, Classroom.subject == subject)).scalars()
+        if g is not None})
+    return {"brief": cs.brief(s, subject, grades), "subject": subject}
+
+
+class PasteIn(BaseModel):
+    school_id: uuid.UUID
+    subject: str = "MATH"
+    title: str = ""
+    text: str
+
+
+@router.post("/doc-imports/paste", status_code=201)
+def doc_import_paste_ep(body: PasteIn, ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+    """La réponse de l'assistant, collée : même brouillon et mêmes contrôles qu'un fichier déposé.
+    Aucun appel à un modèle."""
+    from src.api import connector_service as cs
+    sch = _school_for_author(s, ctx, body.school_id)
+    if len(body.text) > 400_000:
+        raise HTTPException(status_code=413, detail={"reason": "too_long"})
+    try:
+        imp = cs.paste_draft(s, ctx, sch, (body.subject or "MATH").upper(), body.title, body.text)
+    except cs.ToolError as e:
+        s.rollback()
+        raise HTTPException(status_code=422, detail={"reason": str(e)})
+    return svc.payload(imp)
+
+
 @router.get("/doc-imports")
 def doc_import_list_ep(ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
     q = select(DocImport).order_by(DocImport.created_at.desc()).limit(50)

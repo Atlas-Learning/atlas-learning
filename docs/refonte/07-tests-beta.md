@@ -460,3 +460,46 @@ Détail et suites : `19-retours-test-5.md`. Reste à faire par une personne :
 - [ ] Faire relire par l'avocat les quatre textes et la page `/data` avant publication : ce sont les textes du projet du 14 décembre, traduits sans juriste.
 - [ ] Relire `/data` et `/legal/…` sur un vrai téléphone : les tableaux défilent de côté.
 - [ ] Après publication, vérifier dans le navigateur (onglet réseau) qu'aucune requête ne part vers un tiers sur l'accueil, `/tour`, `/data` et `/legal/…`.
+
+## Connecteur d'assistants : autorisation (phase J, J1, 2026-12-15)
+
+- [ ] Revue sécurité humaine de `src/rbac/connector.py`, `src/api/routers/connector.py` et `deps.get_connector` avant toute ouverture : c'est du code d'autorisation écrit et relu par une seule main.
+- [ ] Ajouter le connecteur dans un vrai assistant (Claude d'abord) avec l'adresse de production : découverte, écran d'accord, retour. Rien n'a été essayé avec un vrai client ; le parcours navigateur (`e2e/connector_pass.js`) joue le rôle de l'assistant.
+- [ ] Vérifier en production que `https://<app>/.well-known/oauth-authorization-server/api` et `https://<app>/.well-known/oauth-protected-resource/api/mcp` répondent (règle Caddy ajoutée, non essayée).
+- [ ] Rejouer les tests du connecteur sur Postgres (jetons en concurrence : deux renouvellements simultanés).
+- [ ] Relire les textes de l'écran d'accord avec l'avocat (ce que l'assistant peut et ne peut pas faire, phrase sur les conditions du fournisseur) et l'arabe avec la linguiste.
+- [ ] Écran d'accord après une connexion par lien magique ouvert dans un autre onglet : le retour à la demande ne se fait pas ; l'enseignant doit relancer depuis son assistant.
+
+## Connecteur d'assistants : outils (phase J, J2, 2026-12-15)
+
+- [ ] Avec un vrai assistant : « prépare cinq exercices sur … pour ma classe … » jusqu'au brouillon dans Atlas ; noter si l'assistant comprend les erreurs renvoyées et se corrige seul.
+- [ ] Vérifier que l'assistant ne demande pas à l'enseignant de coller une liste d'élèves (les instructions du serveur le lui interdisent, mais c'est lui qui les suit).
+- [ ] Relire le bandeau « Your assistant sent this draft… » en anglais et en arabe ; la pastille « Skill suggested by AI » désigne ici l'assistant de l'enseignant, pas Atlas : à confirmer.
+- [ ] Tester une matière à nombreuses compétences (plus de 200) : taille de la réponse de `list_skills` avec `all_grades`.
+
+## Connecteur d'assistants : distribution (phase J, J3, 2026-12-15)
+
+- [ ] Avec un vrai assistant : « distribue-le à ma classe pour jeudi ». Noter s'il demande la classe et l'échéance, s'il montre bien les exercices avec leurs réponses avant d'envoyer, et s'il attend un oui.
+- [ ] Vérifier l'e-mail « Assigned to … » dans une vraie boîte (anglais et arabe) et son lien d'annulation.
+- [ ] Côté élève : l'évaluation distribuée par l'assistant apparaît et se passe comme une autre.
+- [ ] Écran d'approbation (`/connect/assignments/…`) sur téléphone, en arabe, avec un exercice à choix multiples et un énoncé arabe.
+- [ ] Deux demandes identiques envoyées en même temps, sur Postgres : une seule assignation.
+
+## Connecteur d'assistants : bilan agrégé (phase J, J4, 2026-12-15)
+
+- [ ] Avis juridique (Q36) sur l'envoi de totaux tirés de réponses d'élèves vers l'assistant de l'enseignant, hébergé hors des Émirats, et sur le réglage autorisé par défaut.
+- [ ] Avec un vrai assistant : « comment ma classe a-t-elle réussi ? ». Vérifier qu'il dit clairement quand il n'y a pas assez de réponses, et qu'il n'invente pas de chiffres.
+- [ ] Relire le texte du réglage « Assistants can read class totals » en anglais et en arabe.
+
+## Mode sans connecteur (phase J, J5, 2026-12-15)
+
+- [ ] Jouer le parcours avec de vrais assistants sans connecteur (ChatGPT gratuit, Gemini, Copilot) : coller la consigne, demander cinq exercices, coller la réponse. Noter ceux qui n'obéissent pas au format (texte autour, clés renommées) et ajuster la consigne.
+- [ ] Coller le bilan d'une évaluation dans un assistant et vérifier qu'il ne prétend pas connaître les élèves.
+- [ ] « Copy the brief » et « Copy the summary » sur téléphone et sur Safari (le presse-papiers y est plus strict).
+- [ ] Relire la consigne (en anglais seulement : elle est lue par l'assistant) et les textes du bloc en arabe.
+
+## Fournisseurs (phase J, J6, préparé le 2026-12-15)
+
+- [ ] Dérouler `docs/refonte/21-essai-fournisseurs.md` sur Claude, puis ChatGPT, Gemini et Copilot, et remplir la grille.
+- [ ] Corriger la page d'aide `/help/assistants` d'après ce que montrent vraiment les menus de chaque assistant ; faire relire l'arabe.
+- [ ] Valider le paquet Copilot sur un tenant d'essai (`deploy/copilot-agent/README.md`, « À vérifier »).

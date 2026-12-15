@@ -209,38 +209,45 @@ Phase I terminée.
 
 Cadre complet : `18-connecteur-assistants.md`. L'enseignant crée ses exercices dans son propre assistant (Claude, ChatGPT, Gemini, Copilot…), qui appelle les outils d'Atlas par MCP ; Atlas ne paie aucun appel à un modèle. À faire, dans l'ordre.
 
-**J1 · Autorisation et réglages**
+**J1 · Autorisation et réglages** — **Livré** (2026-12-15)
 - Objectif : un client externe agit au nom d'un enseignant, avec son consentement, et seulement sur les outils du connecteur.
 - Fichiers : `src/rbac/` (nouveau module OAuth), `src/models/`, migration (`school.assistant_connector_enabled`, connexions et activation par enseignant), `src/api/routers/it.py`, écrans `/it/…` et « Assistants connectés » côté enseignant, `web/lib/i18n-screens/`.
 - Fait quand : sans l'accord de l'admin IT ET de l'enseignant, aucun jeton n'est émis ; l'enseignant et l'admin IT révoquent une connexion, effet immédiat ; un jeton de connecteur est refusé par toutes les routes hors connecteur.
 - Tests : accès croisé entre écoles, révocation, compte désactivé, jeton de connecteur sur une route ordinaire (403). `[À CLARIFIER]` Q33, Q35.
+- Livré : serveur d'autorisation dans l'API (`src/rbac/connector.py`, `src/api/routers/connector.py`, migration 0063) : découverte (RFC 9728 et 8414), enregistrement dynamique des clients, code d'autorisation avec PKCE S256, jetons opaques liés au serveur MCP, renouvellement tournant, révocation. Deux accords vérifiés à l'émission et à chaque usage ; un enseignant individuel décide seul. Écrans : `/connect/authorize` (accord), `/teacher/connector` (« Connected assistants »), `/it/assistants`. Route de contrôle `GET /connector/whoami` ; les outils arrivent en J2. Écarts : les droits sont découpés en `exercises` et `results` (le bilan de J4 demandera un accord distinct) ; les documents de métadonnées de client (recommandés par la spécification du 2025-11-25) ne sont pas pris en charge, l'enregistrement dynamique oui ; pas de CORS ouvert sur les routes OAuth (client purement navigateur non couvert). À revoir en J6 sur les vraies offres. Revue sécurité humaine à faire avant toute ouverture.
 
-**J2 · Point d'entrée MCP, préparation et relecture**
+**J2 · Point d'entrée MCP, préparation et relecture** — **Livré** (2026-12-15)
 - Objectif : `list_classes`, `list_skills`, `submit_draft`, `get_draft`, `update_draft` au-dessus de `doc_import_service`.
 - Fichiers : nouveau `src/api/routers/mcp.py`, `src/api/connector_service.py`, `deploy/prod/Caddyfile`.
 - Fait quand : un exercice incomplet revient avec une erreur par champ ; le brouillon apparaît sur l'écran des dépôts de l'enseignant ; aucune liste d'élèves ne sort.
 - Tests : parcours sans clé d'IA avec `src/imports/ai.py` et `src/llm/client.py` piégés (zéro appel), accès croisé, clés renvoyées vérifiées une à une. `[À CLARIFIER]` Q34.
+- Livré : `POST /mcp` (`src/api/routers/mcp.py`), transport « Streamable HTTP » sans état, écrit à la main (Q34) : `initialize`, `ping`, `tools/list`, `tools/call` ; cinq outils dans `src/api/connector_service.py`, au-dessus de la chaîne du dépôt structuré. Un brouillon d'assistant est un dépôt de méthode `connector` : il apparaît dans « Your imports » avec un bandeau qui dit qu'Atlas ne l'a ni écrit ni corrigé. Erreurs par champ (`question`, `answer`, `options`, `competency_code`) et avertissements (doublon, compétence devinée, arabe absent). `deploy/prod/Caddyfile` : rien de plus que la règle de J1, `/api/mcp` passe déjà par `/api/*`. Écarts : `list_skills` renvoie par défaut le niveau de la classe et ses deux voisins (`all_grades` pour tout) ; l'assistant ne lit que les brouillons qu'un assistant a déposés, pas les autres dépôts de l'enseignant.
 
-**J3 · Distribution confirmée dans Atlas**
-- Objectif : `request_assignment` crée une demande en attente et renvoie un lien ; l'écran de confirmation montre le corrigé et l'arabe ; le clic publie les exercices et crée la séquence ; `get_assignment` renvoie le reçu.
-- Fichiers : migration (table de demandes : brouillon, classe, échéance, clé d'idempotence, auteur, version, date), `src/api/connector_service.py`, écran `/teacher/…/confirm`.
-- Fait quand : la même demande rejouée deux fois donne une seule assignation ; rien n'est distribué sans le clic ; une demande expirée ou d'une autre classe est refusée.
-- Tests : idempotence, accès croisé, migration aller-retour, EN et AR.
+**J3 · Distribution depuis la conversation** — **Livré** (2026-12-15)
+- Décision du 2026-12-15 (révise la décision 1 du cadrage) : le moins de friction possible. La distribution part de la conversation avec l'assistant, sans retour dans Atlas ; l'enseignant est responsable de ce qu'il distribue. L'approbation dans Atlas devient un réglage (enseignant) ou une règle d'école (admin IT).
+- Objectif : `assign_draft` donne les exercices prêts d'un brouillon à une classe et renvoie le reçu ; `get_assignment` le relit ; `cancel_assignment` annule.
+- Fichiers : migration 0064 (`connector_assignment`, `app_user.connector_approval`, `school.connector_requires_approval`), `src/api/connector_assign.py`, `src/api/routers/mcp.py`, `src/api/routers/connector.py`, e-mail `assistant_assigned_email`, écrans `/teacher/connector` (réglage, liste), `/connect/assignments/[id]` (approbation), `/it/assistants`.
+- Fait quand : la même demande rejouée donne une seule assignation ; seuls les exercices sans erreur partent ; l'enseignant est prévenu par e-mail et peut annuler ; avec l'approbation demandée, rien ne part sans son clic ; une classe ou un brouillon d'un autre est refusé.
+- Tests : `tests/test_connector_assign.py` (idempotence, erreurs, annulation, approbation enseignant et école, accès croisé, zéro appel à l'IA), migration aller-retour, parcours navigateur EN et AR.
+- Écart avec la note de décision d'origine : « rien n'est distribué sans le clic dans Atlas » n'est plus vrai par défaut. À faire valider par l'avocat.
 
-**J4 · Bilan agrégé**
+**J4 · Bilan agrégé** — **Livré** (2026-12-15)
 - Objectif : `get_results_summary`, effectifs et période, aucun groupe de moins de 5.
 - Fichiers : `src/api/connector_service.py` (nouvelle fonction, jamais `sequence_service.detail`).
 - Fait quand : une séquence à 4 répondants ne renvoie aucun chiffre ; aucune clé de nom, d'identifiant ou de réponse d'élève.
 - Tests : test explicite sur les clés renvoyées, seuil, accès croisé. Reformuler l'invariant 2 de `CLAUDE.md` (Q36).
+- Livré : `src/api/connector_results.py` : `get_results_summary` (répondants, part de bonnes réponses globale et par exercice, période, exercice peut-être fautif) et `list_assignments` (retrouver une distribution dans une nouvelle conversation). Sous 5 répondants : aucun chiffre, pas même le nombre exact ; un exercice à moins de 5 réponses n'a pas de chiffre. Ni l'effectif de la classe ni le nombre d'élèves ayant terminé ne sortent (leur différence avec les répondants désignerait un petit groupe). Migration 0065 : `school.connector_results`, autorisé par défaut, que l'admin IT peut couper (`/it/assistants`). Invariant 2 de `CLAUDE.md` reformulé. Écart : un seul accord couvre désormais préparer, distribuer et lire le bilan (droits `exercises results` par défaut, décision « le moins de friction possible » du 2026-12-15) ; un client peut toujours ne demander que `exercises`. Seules les distributions faites par un assistant sont lisibles. `[À CLARIFIER]` Q36 : l'avis juridique n'est pas rendu.
 
-**J5 · Mode sans connecteur**
+**J5 · Mode sans connecteur** — **Livré** (2026-12-15)
 - Objectif : consigne à copier, réponse à coller, « Copier le bilan pour mon assistant » ; même brouillon, mêmes contrôles, même confirmation.
 - Fichiers : `web/app/teacher/imports/**`, `src/api/routers/doc_imports.py`.
 - Fait quand : le parcours complet se joue avec un assistant sans outil, sans rien installer.
+- Livré : sur « Your imports », un bloc « With your own AI assistant » : « Copy the brief » (`GET /doc-imports/assistant-brief` : format attendu et compétences de la matière, niveaux de l'enseignant et leurs voisins), puis la réponse de l'assistant collée (`POST /doc-imports/paste` : tableau JSON, seul, dans un bloc de code ou entouré de phrases) qui donne un dépôt de méthode `pasted`, avec les mêmes contrôles et le même écran de relecture. Sur une évaluation, « Copy the summary for my assistant » (`GET /sequences/{id}/assistant-summary`) : le même bilan agrégé que l'outil du connecteur, en texte, seuil de 5, coupé si l'école a coupé le bilan. La distribution se fait dans Atlas, comme pour un fichier déposé. La sortie « utiliser son propre assistant » de l'écran « crédits épuisés » (K6) reste la copie de la demande. Tests : `tests/test_connector_paste.py`.
 
-**J6 · Fournisseurs**
+**J6 · Fournisseurs** — **Préparé** (2026-12-15), essai réel à faire
 - Objectif : parcours complet joué sur Claude, ChatGPT, Gemini et Copilot, sur données fictives ; agent empaqueté pour Microsoft 365 Copilot ; page d'aide par fournisseur, EN et AR.
 - Fait quand : les quatre critères de la note passent pour chaque fournisseur annoncé ; ce qu'un fournisseur ne permet pas est écrit sur la page d'aide. Résultats dans `07-tests-beta.md`.
+- Préparé sans accès aux fournisseurs : page d'aide publique `/help/assistants` (une marche à suivre par assistant, EN et AR, d'après leur documentation du 2026-12-15) ; paquet de l'agent Microsoft 365 Copilot (`deploy/copilot-agent/`, `scripts/build_copilot_agent.py`, `scripts/register_oauth_client.py`) ; scénario d'essai et grille de résultats (`docs/refonte/21-essai-fournisseurs.md`). Reste à faire, avec l'app sur une adresse publique et un compte par fournisseur : jouer le scénario, remplir la grille, corriger ce que l'essai révèle, et seulement alors annoncer un fournisseur.
 
 ## Phase K — Enseignant individuel et crédits IA (décisions du 2026-12-14)
 

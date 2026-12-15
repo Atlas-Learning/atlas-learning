@@ -38,7 +38,7 @@ def _login(client, monkeypatch, claims, *, hint=None):
     q = parse_qs(urlparse(r.headers["location"]).query)
     assert "organization" in q["scope"][0].split()
     nonce = q["nonce"][0]
-    monkeypatch.setattr(oidc, "exchange_code", lambda p, code, ru: {"id_token": "x"})
+    monkeypatch.setattr(oidc, "exchange_code", lambda p, code, ru, **kw: {"id_token": "x"})
     monkeypatch.setattr(oidc, "resolve_identity", lambda p, tokens, nonce=None: {"iss": ISSUER, "nonce": nonce, **claims})
     return client.get(f"/oauth/schools/callback?code=c&state={q['state'][0]}", follow_redirects=False), q
 
@@ -166,6 +166,13 @@ def test_schools_realm_template_is_complete():
     assert "kc-admin-api" in c["atlas-admin"]["defaultClientScopes"] and c["atlas-admin"]["fullScopeAllowed"] is False
     roles = d["clientScopeMappings"]["realm-management"][0]["roles"]
     assert "manage-identity-providers" in roles and "realm-admin" not in roles
+    # étape 2 de la mise en production : PKCE exigé du client d'Atlas, page de connexion aux couleurs d'Atlas
+    assert c["atlas-schools"]["attributes"]["pkce.code.challenge.method"] == "S256"
+    assert d["loginTheme"] == "atlas" and d["supportedLocales"] == ["en", "ar"]
+    theme = Path(__file__).resolve().parents[1] / "deploy/prod/keycloak/themes/atlas/login"
+    for f in ("theme.properties", "resources/css/atlas.css", "messages/messages_en.properties",
+              "messages/messages_ar.properties", "resources/img/atlas-mark.svg"):
+        assert (theme / f).exists(), f
 
 
 def test_school_sso_lookup_only_answers_yes_or_no(broker):

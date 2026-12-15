@@ -112,7 +112,7 @@ def _run_buyer_path(engine):
         "userinfo_endpoint": "https://openidconnect.googleapis.com/v1/userinfo",
         "jwks_uri": "https://www.googleapis.com/oauth2/v3/certs",
     }
-    oidc.exchange_code = lambda p, code, ru: {"access_token": "at", "id_token": "idt"}
+    oidc.exchange_code = lambda p, code, ru, **kw: {"access_token": "at", "id_token": "idt"}
     # identité prouvée par le ID token validé (claims signés iss/aud/exp/nonce)
     oidc.validate_id_token = lambda p, tok, nonce=None: {"email": "it@demo.edu",
                                                          "email_verified": True, "hd": "demo.edu"}

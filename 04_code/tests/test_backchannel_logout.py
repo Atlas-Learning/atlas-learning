@@ -44,7 +44,7 @@ def _sign_in(client, monkeypatch, s, ids, sid="kc-sid-1"):
     r = client.get("/oauth/schools/start", follow_redirects=False)
     q = parse_qs(urlparse(r.headers["location"]).query)
     nonce = q["nonce"][0]
-    monkeypatch.setattr(oidc, "exchange_code", lambda p, code, ru: {"id_token": "x"})
+    monkeypatch.setattr(oidc, "exchange_code", lambda p, code, ru, **kw: {"id_token": "x"})
     monkeypatch.setattr(oidc, "resolve_identity", lambda p, t, nonce=None: {
         "iss": ISSUER, "sub": "kc-user-1", "sid": sid, "email": u.email, "email_verified": True,
         "organization": [str(ids["org_a"])], "nonce": nonce})

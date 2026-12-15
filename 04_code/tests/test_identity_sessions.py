@@ -112,7 +112,7 @@ def sign_in(client, monkeypatch, provider, claims):
     assert r.status_code == 302, r.text
     state = parse_qs(urlparse(r.headers["location"]).query)["state"][0]
     nonce = parse_token(state, purpose="oidc_state").split("|", 1)[1]
-    monkeypatch.setattr(oidc, "exchange_code", lambda p, code, ru: {"id_token": _token(provider, nonce, claims)})
+    monkeypatch.setattr(oidc, "exchange_code", lambda p, code, ru, **kw: {"id_token": _token(provider, nonce, claims)})
     return client.get(f"/oauth/{provider}/callback?code=abc&state={state}", follow_redirects=False)
 
 

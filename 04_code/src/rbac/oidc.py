@@ -13,6 +13,7 @@ Un provider sans client_id/secret est simplement « non configuré » → 404 c�
 """
 from __future__ import annotations
 
+import base64
 import os
 import re
 from dataclasses import dataclass
@@ -41,6 +42,9 @@ class Provider:
     identity_source: str = "id_token"
     acr_values: Optional[str] = None          # niveau d'assurance (UAE PASS : SOP)
     static_discovery: Optional[dict] = None    # endpoints fixes (IdP sans .well-known)
+    # PKCE S256 (RFC 7636) : défaut pour les IdP conformes ; coupé pour ceux qui ne le prennent
+    # pas en charge de façon documentée (UAE PASS, Clever, ClassLink).
+    pkce: bool = True
 
 
 # UAE PASS : SSO national (public + privé EAU). N'expose pas de .well-known/JWKS standard →
@@ -124,12 +128,13 @@ def get_provider(key: str) -> Optional[Provider]:
         # UAE PASS : identité via userinfo (pas de id_token signé), endpoints fixes, acr SOP.
         return Provider(key, issuer, cid, csec, scopes=_UAEPASS_SCOPE,
                         identity_source="userinfo", acr_values=_UAEPASS_ACR,
-                        static_discovery=_uaepass_discovery(issuer))
+                        static_discovery=_uaepass_discovery(issuer), pkce=False)
     if key == "clever":
-        return Provider(key, issuer, cid, csec, scopes=os.environ.get("OIDC_CLEVER_SCOPES", "openid email profile"))
+        return Provider(key, issuer, cid, csec, scopes=os.environ.get("OIDC_CLEVER_SCOPES", "openid email profile"),
+                        pkce=False)
     if key == "classlink":
         return Provider(key, issuer, cid, csec, scopes=os.environ.get("OIDC_CLASSLINK_SCOPES", "profile oneroster"),
-                        identity_source="userinfo", static_discovery=_classlink_discovery())
+                        identity_source="userinfo", static_discovery=_classlink_discovery(), pkce=False)
     return Provider(key, issuer, cid, csec)
 
 
@@ -171,6 +176,10 @@ def authorize_url(provider: Provider, redirect_uri: str, state: str,
     # dans validate_id_token. On le passe systématiquement quand on en a un.
     if nonce:
         params["nonce"] = nonce
+        # PKCE S256 : le code n'est échangeable qu'avec le vérificateur que seul Atlas recalcule
+        if provider.pkce:
+            params["code_challenge"] = pkce_challenge(pkce_verifier(nonce))
+            params["code_challenge_method"] = "S256"
     # acr_values : niveau d'assurance exigé (UAE PASS : SOP). Posé par le provider.
     if provider.acr_values:
         params["acr_values"] = provider.acr_values
@@ -188,17 +197,36 @@ def authorize_url(provider: Provider, redirect_uri: str, state: str,
     return f"{d['authorization_endpoint']}?{urlencode(params)}"
 
 
-def exchange_code(provider: Provider, code: str, redirect_uri: str) -> dict:
+def pkce_verifier(nonce: str) -> str:
+    """Vérificateur PKCE dérivé du `nonce` (déjà signé dans le `state`) et de la clé du serveur :
+    rien à garder entre le départ et le retour, et personne d'autre ne peut le recalculer.
+    43 caractères base64url, dans la plage de la RFC 7636 (43 à 128)."""
+    import hashlib
+    import hmac
+    from src.rbac.auth import _secret
+    digest = hmac.new(_secret(), b"pkce:" + nonce.encode(), hashlib.sha256).digest()
+    return base64.urlsafe_b64encode(digest).rstrip(b"=").decode()
+
+
+def pkce_challenge(verifier: str) -> str:
+    import hashlib
+    return base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
+
+
+def exchange_code(provider: Provider, code: str, redirect_uri: str, code_verifier: Optional[str] = None) -> dict:
     d = discovery(provider)
+    data = {
+        "grant_type": "authorization_code",
+        "code": code,
+        "redirect_uri": redirect_uri,
+        "client_id": provider.client_id,
+        "client_secret": provider.client_secret,
+    }
+    if code_verifier:
+        data["code_verifier"] = code_verifier
     r = httpx.post(
         d["token_endpoint"],
-        data={
-            "grant_type": "authorization_code",
-            "code": code,
-            "redirect_uri": redirect_uri,
-            "client_id": provider.client_id,
-            "client_secret": provider.client_secret,
-        },
+        data=data,
         headers={"Accept": "application/json"},
         timeout=_HTTP_TIMEOUT,
     )

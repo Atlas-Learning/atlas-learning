@@ -9,6 +9,7 @@
   "duplicateEmailsAllowed": false,
   "resetPasswordAllowed": false,
   "bruteForceProtected": true,
+  "loginTheme": "atlas",
   "internationalizationEnabled": true,
   "supportedLocales": [
     "en",
@@ -36,7 +37,8 @@
       "attributes": {
         "post.logout.redirect.uris": "${APP_URL}/*",
         "backchannel.logout.url": "${APP_URL}/api/oauth/schools/backchannel-logout",
-        "backchannel.logout.session.required": "true"
+        "backchannel.logout.session.required": "true",
+        "pkce.code.challenge.method": "S256"
       },
       "protocolMappers": [
         {

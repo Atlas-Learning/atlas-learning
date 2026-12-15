@@ -129,7 +129,7 @@ def _state(client):
 def test_onboarding_admin_creates_tenant():
     _enable_google()
     try:
-        oidc.exchange_code = lambda p, code, ru: {"access_token": "at", "id_token": "idt"}
+        oidc.exchange_code = lambda p, code, ru, **kw: {"access_token": "at", "id_token": "idt"}
         oidc.validate_id_token = lambda p, tok, nonce=None: {"email": "admin@school.edu",
                                                              "email_verified": True, "hd": "school.edu"}
         gdir.get_user_self = lambda at: {"isAdmin": True, "customerId": "C9", "primaryEmail": "admin@school.edu"}
@@ -148,7 +148,7 @@ def test_onboarding_admin_creates_tenant():
 def test_onboarding_rejects_non_admin():
     _enable_google()
     try:
-        oidc.exchange_code = lambda p, code, ru: {"access_token": "at", "id_token": "idt"}
+        oidc.exchange_code = lambda p, code, ru, **kw: {"access_token": "at", "id_token": "idt"}
         oidc.validate_id_token = lambda p, tok, nonce=None: {"email": "student@school.edu",
                                                              "email_verified": True, "hd": "school.edu"}
         gdir.get_user_self = lambda at: {"isAdmin": False}
@@ -165,7 +165,7 @@ def test_onboarding_rejects_non_admin():
 def test_onboarding_rejects_personal_account():
     _enable_google()
     try:
-        oidc.exchange_code = lambda p, code, ru: {"access_token": "at", "id_token": "idt"}
+        oidc.exchange_code = lambda p, code, ru, **kw: {"access_token": "at", "id_token": "idt"}
         oidc.validate_id_token = lambda p, tok, nonce=None: {"email": "someone@gmail.com",
                                                              "email_verified": True}  # pas de hd
         gdir.get_user_self = lambda at: {"isAdmin": True}

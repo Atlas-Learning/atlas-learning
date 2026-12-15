@@ -390,7 +390,8 @@ def oauth_callback(provider_key: str, code: Optional[str] = None, state: Optiona
     #    - id_token (Entra/Google/IdP conformes) : validation crypto stricte (JWKS + nonce) ;
     #    - userinfo (UAE PASS) : identité via userinfo over TLS (pas de id_token signé).
     try:
-        tokens = oidc.exchange_code(p, code, _oidc_redirect_uri(provider_key))
+        tokens = oidc.exchange_code(p, code, _oidc_redirect_uri(provider_key),
+                                    code_verifier=oidc.pkce_verifier(nonce) if p.pkce else None)
         claims = oidc.resolve_identity(p, tokens, nonce=nonce)
     except oidc.IdTokenError as e:
         # raison journalisée (signature, émetteur, audience, expiration, nonce), jamais le jeton

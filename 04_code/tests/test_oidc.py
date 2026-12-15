@@ -203,7 +203,7 @@ def test_callback_known_user_opens_session():
     state = _start_and_get_state(client)
     nonce = _nonce_of(state)
     # exchange_code renvoie un id_token signé portant LE nonce du state → chaîne réelle.
-    oidc.exchange_code = lambda p, code, ru: {"id_token": _id_token(nonce=nonce),
+    oidc.exchange_code = lambda p, code, ru, **kw: {"id_token": _id_token(nonce=nonce),
                                               "access_token": "at-1"}
     r = client.get(f"/oauth/generic/callback?code=abc&state={state}", follow_redirects=False)
     assert r.status_code == 302, r.text
@@ -218,7 +218,7 @@ def test_callback_rejects_tampered_id_token():
     client = _client(with_user_email=SSO_EMAIL)
     state = _start_and_get_state(client)
     # id_token signé par une clé pirate → validation échoue → sso_error=token.
-    oidc.exchange_code = lambda p, code, ru: {"id_token": _id_token(key=_ROGUE),
+    oidc.exchange_code = lambda p, code, ru, **kw: {"id_token": _id_token(key=_ROGUE),
                                               "access_token": "at-1"}
     r = client.get(f"/oauth/generic/callback?code=abc&state={state}", follow_redirects=False)
     assert r.status_code == 302
@@ -231,7 +231,7 @@ def test_callback_rejects_replayed_nonce():
     _enable_generic()
     client = _client(with_user_email=SSO_EMAIL)
     state = _start_and_get_state(client)
-    oidc.exchange_code = lambda p, code, ru: {"id_token": _id_token(nonce="vieux-nonce"),
+    oidc.exchange_code = lambda p, code, ru, **kw: {"id_token": _id_token(nonce="vieux-nonce"),
                                               "access_token": "at-1"}
     r = client.get(f"/oauth/generic/callback?code=abc&state={state}", follow_redirects=False)
     assert r.status_code == 302
@@ -244,7 +244,7 @@ def test_callback_unknown_user_is_refused():
     client = _client(with_user_email=SSO_EMAIL)
     state = _start_and_get_state(client)
     nonce = _nonce_of(state)
-    oidc.exchange_code = lambda p, code, ru: {"id_token": _id_token(nonce=nonce,
+    oidc.exchange_code = lambda p, code, ru, **kw: {"id_token": _id_token(nonce=nonce,
                                                                     email="inconnu@x.io"),
                                               "access_token": "at-1"}
     r = client.get(f"/oauth/generic/callback?code=abc&state={state}", follow_redirects=False)
@@ -304,7 +304,7 @@ def test_uaepass_callback_opens_session():
     assert r.headers["location"].startswith("https://stg-id.uaepass.ae/idshub/authorize")
     state = parse_qs(urlparse(r.headers["location"]).query)["state"][0]
     # callback : UAE PASS ne renvoie pas de id_token signé → identité via userinfo
-    oidc.exchange_code = lambda prov, code, ru: {"access_token": "at-uae"}
+    oidc.exchange_code = lambda prov, code, ru, **kw: {"access_token": "at-uae"}
     oidc.fetch_userinfo = lambda prov, at: {"email": SSO_EMAIL, "sub": "uae-1"}
     cb = client.get(f"/oauth/uaepass/callback?code=abc&state={state}", follow_redirects=False)
     assert cb.status_code == 302, cb.text
@@ -327,3 +327,37 @@ if __name__ == "__main__":
         print(f"  PASS {fn.__name__}")
         passed += 1
     print(f"\n{passed}/{len(fns)} tests OK")
+
+
+# la vraie fonction, gardée au chargement : d'autres tests de ce fichier la remplacent sans la restaurer
+_REAL_EXCHANGE_CODE = oidc.exchange_code
+
+
+def test_pkce_is_derived_and_sent_for_conformant_providers(monkeypatch):
+    """PKCE S256 sans état serveur : le défi part avec l'autorisation, le vérificateur avec l'échange
+    du code ; coupé pour les fournisseurs qui ne le prennent pas en charge."""
+    import base64 as b64
+    import hashlib
+    v = oidc.pkce_verifier("n-1")
+    assert 43 <= len(v) <= 128 and v == oidc.pkce_verifier("n-1") and v != oidc.pkce_verifier("n-2")
+    expected = b64.urlsafe_b64encode(hashlib.sha256(v.encode()).digest()).rstrip(b"=").decode()
+    assert oidc.pkce_challenge(v) == expected
+    p = oidc.Provider("x", "https://idp.test", "cid", "sec")
+    monkeypatch.setattr(oidc, "discovery", lambda prov: {"authorization_endpoint": "https://idp.test/auth"})
+    from urllib.parse import parse_qs, urlparse
+    q = parse_qs(urlparse(oidc.authorize_url(p, "https://app/cb", "st", nonce="n-1")).query)
+    assert q["code_challenge"] == [expected] and q["code_challenge_method"] == ["S256"]
+    off = oidc.Provider("y", "https://idp.test", "cid", "sec", pkce=False)
+    assert "code_challenge" not in oidc.authorize_url(off, "https://app/cb", "st", nonce="n-1")
+    sent = {}
+
+    class R:
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {"id_token": "t"}
+    monkeypatch.setattr(oidc.httpx, "post", lambda url, data=None, **k: sent.update(data) or R())
+    monkeypatch.setattr(oidc, "discovery", lambda prov: {"token_endpoint": "https://idp.test/token"})
+    _REAL_EXCHANGE_CODE(p, "c", "https://app/cb", code_verifier=v)
+    assert sent["code_verifier"] == v

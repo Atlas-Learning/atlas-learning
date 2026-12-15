@@ -151,7 +151,7 @@ def test_saml_setup_test_then_activate(kc, monkeypatch):
         q = parse_qs(urlparse(r.headers["location"]).query)
         assert q["kc_idp_hint"] == [f"school-{str(ids['org_a'])[:8]}-saml"] and q["login_hint"] == [it.email]
         # retour du courtier : l'IT entre, l'essai est validé
-        monkeypatch.setattr(oidc, "exchange_code", lambda p, code, ru: {"id_token": "x"})
+        monkeypatch.setattr(oidc, "exchange_code", lambda p, code, ru, **kw: {"id_token": "x"})
         monkeypatch.setattr(oidc, "resolve_identity", lambda p, tok, nonce=None: {
             "iss": ISSUER, "sub": "kc-it", "email": it.email, "email_verified": True,
             "organization": [str(ids["org_a"])], "nonce": nonce})
@@ -206,7 +206,7 @@ def test_a_test_by_another_account_or_domain_does_not_count(kc, monkeypatch):
         teacher = s.get(AppUser, ids["t4a"])
         teacher.email = "teacher@sso-a.ae"
         s.commit()
-        monkeypatch.setattr(oidc, "exchange_code", lambda p, code, ru: {"id_token": "x"})
+        monkeypatch.setattr(oidc, "exchange_code", lambda p, code, ru, **kw: {"id_token": "x"})
         monkeypatch.setattr(oidc, "resolve_identity", lambda p, tok, nonce=None: {
             "iss": ISSUER, "sub": "kc-t", "email": "teacher@sso-a.ae", "email_verified": True,
             "organization": [str(ids["org_a"])], "nonce": nonce})
@@ -293,7 +293,7 @@ def test_ldap_directory_setup_test_and_activate(kc, monkeypatch):
         r = client.get(t["url"].replace("/api", "", 1), follow_redirects=False)
         q = parse_qs(urlparse(r.headers["location"]).query)
         assert "kc_idp_hint" not in q and q["login_hint"] == [it.email]
-        monkeypatch.setattr(oidc, "exchange_code", lambda p, code, ru: {"id_token": "x"})
+        monkeypatch.setattr(oidc, "exchange_code", lambda p, code, ru, **kw: {"id_token": "x"})
         monkeypatch.setattr(oidc, "resolve_identity", lambda p, tok, nonce=None: {
             "iss": ISSUER, "sub": "kc-ldap-it", "email": it.email, "email_verified": True,
             "atlas_org": [str(ids["org_a"])], "nonce": nonce})          # attribut posé par la fédération

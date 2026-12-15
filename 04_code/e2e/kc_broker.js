@@ -410,6 +410,27 @@ with SessionLocal(bind=make_engine()) as s:
     await ctx.close();
   }
 
+  // PKCE exigé par le royaume : une demande d'autorisation sans défi est refusée par Keycloak
+  {
+    const u = `${KC}/realms/schools/protocol/openid-connect/auth?client_id=atlas-schools&response_type=code&scope=openid` +
+              `&redirect_uri=${encodeURIComponent(APP + "/api/oauth/schools/callback")}&state=x&nonce=y`;
+    const r = await fetch(u, { redirect: "manual" });
+    const loc = r.headers.get("location") || "";
+    record("PKCE exigé : sans défi, Keycloak refuse", loc.includes("error=invalid_request") && loc.includes("code_challenge"),
+           decodeURIComponent(loc).slice(0, 120));
+  }
+  // page de connexion aux couleurs d'Atlas, en anglais et en arabe (sens de lecture inversé)
+  for (const lang of ["en", "ar"]) {
+    const ctx = await browser.newContext({ locale: lang, viewport: { width: 1280, height: 900 } });
+    const page = await ctx.newPage();
+    await page.goto(`${APP}/api/oauth/schools/start?login_hint=teacher3@ldap-school.test`, { waitUntil: "networkidle" });
+    const dir = await page.locator("html").getAttribute("dir");
+    const css = await page.evaluate(() => [...document.styleSheets].some((x) => (x.href || "").includes("/atlas/css/atlas.css")));
+    record(`Thème Atlas sur la page de connexion (${lang})`, css && dir === (lang === "ar" ? "rtl" : "ltr"), `dir=${dir}`);
+    await page.screenshot({ path: path.join(process.env.OUT || "/tmp", `kc-theme-${lang}.png`) });
+    await ctx.close();
+  }
+
   // un domaine sans SSO d'école : message sur la page, aucun détour par Keycloak
   {
     const ctx = await browser.newContext(); const page = await ctx.newPage();

@@ -58,13 +58,13 @@ def clever(client, monkeypatch, sub, **claims):
     now = int(time.time())
     body = {"iss": CLEVER, "aud": "clever-client", "iat": now, "exp": now + 300, "nonce": nonce, "sub": sub, **claims}
     tok = jwt.encode(body, _KEY, algorithm="RS256")
-    monkeypatch.setattr(oidc, "exchange_code", lambda p, code, ru: {"id_token": tok, "access_token": "a"})
+    monkeypatch.setattr(oidc, "exchange_code", lambda p, code, ru, **kw: {"id_token": tok, "access_token": "a"})
     return client.get(f"/oauth/clever/callback?code=c&state={state}", follow_redirects=False)
 
 
 def classlink(client, monkeypatch, info):
     state, _nonce, _ = _start(client, "classlink")
-    monkeypatch.setattr(oidc, "exchange_code", lambda p, code, ru: {"access_token": "a"})
+    monkeypatch.setattr(oidc, "exchange_code", lambda p, code, ru, **kw: {"access_token": "a"})
     monkeypatch.setattr(oidc, "fetch_userinfo", lambda p, access: dict(info))
     return client.get(f"/oauth/classlink/callback?code=c&state={state}", follow_redirects=False)
 

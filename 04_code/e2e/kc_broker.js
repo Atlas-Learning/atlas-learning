@@ -23,7 +23,9 @@ const API = process.env.API_URL || "http://localhost:8000";
 const MASTER = { user: process.env.KC_MASTER_USER || "admin", pass: process.env.KC_MASTER_PASSWORD };
 const SECRETS = { schools: process.env.ATLAS_SCHOOLS_CLIENT_SECRET, admin: process.env.ATLAS_KC_ADMIN_SECRET, broker: "broker-secret-local" };
 const ROOT = path.join(__dirname, "..");
-const RUN = Date.now().toString(36);          // comptes créés à la première connexion : neufs à chaque passage
+const RUN = Date.now().toString(36);
+// nom de l'attribut SAML du prénom envoyé par l'école de test (ADFS : nom long)
+const GIVEN_ATTR = process.env.E2E_SAML_GIVEN_ATTR || "givenName";          // comptes créés à la première connexion : neufs à chaque passage
 const results = [];
 const record = (name, ok, info = "") => { results.push({ name, ok, info }); console.log(`${ok ? "✓" : "✗"} ${name}${info ? " — " + info : ""}`); };
 
@@ -67,7 +69,10 @@ from sqlalchemy import select
 with SessionLocal(bind=make_engine()) as s:
     out = {}
     from src.models.sso import OrganizationSSO
-    from src.models.identity import UserIdentity
+    from src.models.identity import RateBucket, UserIdentity
+    # passages répétés : les limites par adresse IP (vérification de l'e-mail d'école) repartent de zéro
+    for rb in s.execute(select(RateBucket)).scalars():
+        s.delete(rb)
     for name, d, email in (("OIDC School Group", "oidc-school.test", "teacher1@oidc-school.test"),
                            ("SAML Academy", "saml-school.test", "teacher2@saml-school.test")):
         org = s.execute(select(Organization).where(Organization.name == name)).scalars().first()
@@ -129,7 +134,7 @@ with SessionLocal(bind=make_engine()) as s:
                               "saml_assertion_consumer_url_post": brokerEp(aliasOf(ids["saml-school.test"], "saml")) },
                 protocolMappers: ["email", "firstName", "lastName"].map((p) => (
                   { name: p, protocol: "saml", protocolMapper: "saml-user-property-mapper",
-                    config: { "user.attribute": p, "attribute.name": { email: "mail", firstName: "givenName", lastName: "sn" }[p],
+                    config: { "user.attribute": p, "attribute.name": { email: "mail", firstName: GIVEN_ATTR, lastName: "sn" }[p],
                               "attribute.nameformat": "Basic" } })).concat([
                   { name: "affiliation", protocol: "saml", protocolMapper: "saml-user-attribute-mapper",
                     config: { "user.attribute": "affiliation", "attribute.name": "eduPersonAffiliation", "attribute.nameformat": "Basic",
@@ -209,7 +214,7 @@ with SessionLocal(bind=make_engine()) as s:
     await page.getByLabel("Client secret").fill(SECRETS.broker);
     await page.getByRole("button", { name: "Save the connection" }).click();
     await page.getByText("Saved. Now test it with your own account.").waitFor({ timeout: 15000 });
-    const activateBtn = page.getByRole("button", { name: "Activate" });
+    const activateBtn = page.getByRole("button", { name: "Activate", exact: true });
     record("IT : connexion enregistrée, activation impossible avant l'essai", await activateBtn.isDisabled());
     await shot(page, "kc-it-saved.png");
     // l'essai s'ouvre dans un nouvel onglet : l'IT se connecte avec son propre compte de l'école
@@ -337,6 +342,10 @@ with SessionLocal(bind=make_engine()) as s:
     });
     await new Promise((r) => setTimeout(r, 800));
     const ids1 = (await kcJson(`/realms/schools/users/${u.id}/sessions`)).map((x) => x.id);
+    // prénom et nom importés de l'école : toujours là après une deuxième connexion (mappeurs FORCE)
+    const u2 = await kcUser("teacher2@saml-school.test");
+    record("Prénom et nom gardés après une deuxième connexion SAML", u2.firstName === "Omar" && u2.lastName === "Saml",
+           `${u2.firstName} ${u2.lastName}`);
     record("M7 : déconnexion d'Atlas → session du courtier fermée", st === 200 && ids0.includes(mine) && !ids1.includes(mine),
            `sid ${String(mine).slice(0, 8)} : avant ${ids0.length}, après ${ids1.length}`);
     await ctx.close();

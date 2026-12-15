@@ -55,7 +55,9 @@ Côté Atlas, l'organisation de l'utilisateur vient de l'attribut « organisatio
 - Preuve de propriété : enregistrement `TXT` `_atlas-verify.<domaine>` affiché dans la console ; un domaine non vérifié ne déclenche ni rattachement ni orientation.
 - Fini quand : un groupe avec deux domaines voit ses enseignants des deux domaines rattachés ; un domaine non prouvé n'a aucun effet. Test d'accès croisé.
 
-**M2 · Keycloak courtier en production** (3 jours)
+**M2 · Keycloak courtier en production** — **Livré le 2026-12-15.** Fournisseur `schools` dans Atlas (`src/rbac/oidc.py`), garde-fou au retour du courtier (`src/rbac/school_sso.py` : e-mail garanti, organisation annoncée, domaine prouvé par CETTE organisation, compte membre de l'organisation, vérifié avant tout rattachement d'identité), royaume versionné `deploy/prod/keycloak/schools-realm.template.json` (rendu par `deploy.sh`), client d'administration `src/rbac/keycloak_admin.py`, outil `scripts/kc_school_sso.py` (OIDC ou SAML 2.0, correspondances d'attributs SAML usuelles). Essai réel : `e2e/kc_broker.js` contre Keycloak 26.8.2 — une école en OIDC, une en SAML, refus d'un domaine sans SSO (7 contrôles). Appris en route : Keycloak 26.8 minimum (orientation réglée sur le domaine de l'organisation : `identityProviderAlias` + `autoRedirect`) ; le compte de service doit porter la portée `kc-admin-api` ; Atlas recharge les clés de signature d'un IdP sur une clé inconnue (rotation : sans cela, toutes les connexions échouaient jusqu'au redémarrage) ; un compte sans classe arrive sur `/waiting` au lieu d'être renvoyé sans un mot sur la page de connexion. `[À CLARIFIER]` PKCE n'est pas encore envoyé par Atlas (client confidentiel, protégé par son secret) : à ajouter.
+
+Spécification d'origine de M2 (3 jours)
 - Royaume `schools` provisionné par fichier (export de configuration versionné, sans secret), thème Atlas EN/AR sur la page de connexion et de choix par e-mail.
 - Atlas le déclare comme un fournisseur à part (`OIDC_SCHOOLS_*`, à côté de Google, Microsoft, UAE PASS), plutôt que le « generic » unique.
 - Mappage de l'attribut organisation vers l'organisation Atlas ; refus si l'organisation n'existe pas chez Atlas.
@@ -67,7 +69,9 @@ Côté Atlas, l'organisation de l'utilisateur vient de l'attribut « organisatio
 - Atlas crée le fournisseur dans Keycloak par son API d'administration (compte de service limité au royaume `schools`).
 - Fini quand : un IT de test branche un IdP SAML seul, sans l'équipe Atlas, en moins de 30 minutes ; le bouton « Activer » reste grisé tant que l'essai n'a pas réussi.
 
-**M4 · Orientation par l'e-mail sur la page de connexion d'Atlas** (1 jour)
+**M4 · Orientation par l'e-mail sur la page de connexion d'Atlas** — **Livré le 2026-12-15** : champ « Your school e-mail », vérification `/auth/school-sso` (oui ou non, limitée par adresse IP), `login_hint` vers le courtier qui oriente selon le domaine ; un domaine sans SSO reste sur Atlas avec une explication. `[À CLARIFIER]` Atlas ne sait pas encore si le SSO d'une organisation est réellement branché dans Keycloak (M3 l'enregistrera) : un domaine prouvé sans fournisseur mène à la page Keycloak.
+
+Spécification d'origine de M4 (1 jour)
 - Champ « Votre e-mail d'école » : domaine connu et prouvé → fournisseur de l'école ; sinon, Google, Microsoft, UAE PASS et lien par e-mail comme aujourd'hui.
 - Garde-fou : jamais d'orientation automatique pour un domaine public (gmail.com, outlook.com…).
 

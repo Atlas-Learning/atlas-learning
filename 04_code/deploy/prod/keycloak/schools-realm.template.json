@@ -1,0 +1,100 @@
+{
+  "realm": "schools",
+  "displayName": "Atlas Learning",
+  "enabled": true,
+  "sslRequired": "external",
+  "organizationsEnabled": true,
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": false,
+  "bruteForceProtected": true,
+  "internationalizationEnabled": true,
+  "supportedLocales": [
+    "en",
+    "ar"
+  ],
+  "defaultLocale": "en",
+  "clients": [
+    {
+      "clientId": "atlas-schools",
+      "name": "Atlas Learning (school sign-in)",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "${ATLAS_SCHOOLS_CLIENT_SECRET}",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "${APP_URL}/api/oauth/schools/callback"
+      ],
+      "webOrigins": [
+        "${APP_URL}"
+      ],
+      "attributes": {
+        "post.logout.redirect.uris": "${APP_URL}/*",
+        "backchannel.logout.url": "${APP_URL}/api/oauth/schools/backchannel-logout",
+        "backchannel.logout.session.required": "true"
+      },
+      "defaultClientScopes": [
+        "openid",
+        "profile",
+        "email",
+        "organization"
+      ],
+      "optionalClientScopes": []
+    },
+    {
+      "clientId": "atlas-admin",
+      "name": "Atlas Learning (provisioning of school organisations)",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "${ATLAS_KC_ADMIN_SECRET}",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "fullScopeAllowed": false,
+      "defaultClientScopes": [
+        "basic",
+        "roles",
+        "kc-admin-api"
+      ],
+      "optionalClientScopes": []
+    }
+  ],
+  "users": [
+    {
+      "username": "service-account-atlas-admin",
+      "enabled": true,
+      "serviceAccountClientId": "atlas-admin",
+      "clientRoles": {
+        "realm-management": [
+          "manage-realm",
+          "manage-identity-providers",
+          "view-realm",
+          "view-identity-providers",
+          "manage-users",
+          "view-users"
+        ]
+      }
+    }
+  ],
+  "clientScopeMappings": {
+    "realm-management": [
+      {
+        "client": "atlas-admin",
+        "roles": [
+          "manage-realm",
+          "manage-identity-providers",
+          "view-realm",
+          "view-identity-providers",
+          "manage-users",
+          "view-users"
+        ]
+      }
+    ]
+  }
+}

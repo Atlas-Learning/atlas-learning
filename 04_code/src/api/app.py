@@ -94,6 +94,7 @@ from src.restitution.proof import proof_surfaces
 from src.onboarding import individual
 from src.rbac import oidc
 from src.rbac import identity as identity_mod, ratelimit, sessions as auth_sessions
+from src.rbac import school_sso
 from src.rostering import google as gdir
 from src.rostering import oneroster, oneroster_csv, wonde
 from src.rostering.sync import sync_directory
@@ -263,8 +264,21 @@ def dev_personas(s: Session = Depends(get_db)):
                          for r in _PERSONA_ORDER if r in out]}
 
 
+@app.get("/auth/school-sso")
+def auth_school_sso(email: str, request: Request, s: Session = Depends(get_db)):
+    """Phase M (M4) : avant d'envoyer vers le courtier, le domaine relève-t-il d'une école cliente
+    (domaine PROUVÉ, M1) ? Réponse réduite à un booléen, limitée par adresse IP : ni nom d'école ni
+    identifiant ne sortent. Sinon la page propose les autres moyens de connexion."""
+    ratelimit.enforce(s, [ratelimit.Rule("school_sso:ip", ratelimit.client_ip(request), 60, 3600)])
+    from src.onboarding.domains import org_for_email
+    ok = oidc.get_provider(school_sso.PROVIDER) is not None and org_for_email(s, email) is not None
+    s.commit()
+    return {"sso": ok}
+
+
 @app.get("/oauth/{provider_key}/start")
-def oauth_start(provider_key: str, intent: str = "login", accept: Optional[str] = None, lang: Optional[str] = None):
+def oauth_start(provider_key: str, intent: str = "login", accept: Optional[str] = None, lang: Optional[str] = None,
+                login_hint: Optional[str] = None):
     """Démarre le flux OIDC : redirige vers l'IdP avec un `state` signé (anti-CSRF).
 
     K2 : `intent=signup` (écran « Créer mon compte ») porte la version des conditions acceptées
@@ -285,7 +299,11 @@ def oauth_start(provider_key: str, intent: str = "login", accept: Optional[str] 
     if signup:
         marker += f"|signup|{accept}|{lang if lang in individual.LANGS else ''}"
     state = make_token(marker, purpose="oidc_state", ttl_s=600)
-    url = oidc.authorize_url(p, _oidc_redirect_uri(provider_key), state, nonce=nonce)
+    # Phase M (M4) : l'e-mail saisi sur la page de connexion part vers le courtier des écoles,
+    # qui oriente directement vers le fournisseur de l'école de ce domaine.
+    hint = (login_hint or "").strip()[:254] if provider_key == "schools" else ""
+    url = oidc.authorize_url(p, _oidc_redirect_uri(provider_key), state, nonce=nonce,
+                             login_hint=hint if "@" in hint else None)
     return RedirectResponse(url, status_code=302)
 
 
@@ -321,13 +339,34 @@ def oauth_callback(provider_key: str, code: Optional[str] = None, state: Optiona
     try:
         tokens = oidc.exchange_code(p, code, _oidc_redirect_uri(provider_key))
         claims = oidc.resolve_identity(p, tokens, nonce=nonce)
-    except oidc.IdTokenError:
+    except oidc.IdTokenError as e:
+        # raison journalisée (signature, émetteur, audience, expiration, nonce), jamais le jeton
+        log_action(s, action="auth.sso_refused", details={"provider": provider_key, "reason": "token", "why": str(e)[:200]})
+        s.commit()
         return RedirectResponse(f"{web}/login?sso_error=token", status_code=302)
     except Exception:
         return RedirectResponse(f"{web}/login?sso_error=exchange", status_code=302)
     # 3) K1 : le compte se retrouve par l'identité (émetteur + sujet), plus par l'e-mail. Une
     #    première connexion ne rattache l'identité à un compte existant que si le fournisseur
     #    GARANTIT l'e-mail (src/rbac/identity.py). Aucun compte n'est créé ici.
+    # Phase M (M2) : courtier des écoles — e-mail garanti, organisation annoncée, domaine prouvé
+    #    chez Atlas pour CETTE organisation (src/rbac/school_sso.py). Sinon, refus avant tout compte.
+    school_org = None
+    if provider_key == school_sso.PROVIDER:
+        chk = school_sso.check(s, claims, oidc.trusted_email(p, claims))
+        if not chk.ok:
+            log_action(s, action="auth.sso_refused", details={"provider": provider_key, "reason": f"school_{chk.reason}"})
+            s.commit()
+            return RedirectResponse(f"{web}/login?sso_error=school_{chk.reason}", status_code=302)
+        school_org = chk.organization
+        # compte existant d'une AUTRE organisation : refus avant tout rattachement d'identité
+        email = oidc.trusted_email(p, claims)
+        existing = s.execute(select(AppUser).where(AppUser.email == email, AppUser.deleted_at.is_(None))).scalar_one_or_none()
+        if existing is not None and not school_sso.user_in_org(s, existing.id, school_org):
+            log_action(s, action="auth.sso_refused", user_id=existing.id,
+                       details={"provider": provider_key, "reason": "school_member"})
+            s.commit()
+            return RedirectResponse(f"{web}/login?sso_error=school_member", status_code=302)
     res = identity_mod.resolve(s, p, claims)
     created = False
     if res.user is None and res.reason == "unknown":
@@ -360,6 +399,12 @@ def oauth_callback(provider_key: str, code: Optional[str] = None, state: Optiona
         s.commit()
         return RedirectResponse(f"{web}/login?sso_error={res.reason}", status_code=302)
     user = res.user
+    if school_org is not None and not school_sso.user_in_org(s, user.id, school_org):
+        s.rollback()
+        log_action(s, action="auth.sso_refused", user_id=user.id,
+                   details={"provider": provider_key, "reason": "school_member"})
+        s.commit()
+        return RedirectResponse(f"{web}/login?sso_error=school_member", status_code=302)
 
     # Refonte G0 (Q26) : l'IdP fait foi pour le prénom d'un élève ; le roster l'a déjà posé
     # en général, la connexion le complète ou le corrige.

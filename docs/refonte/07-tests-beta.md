@@ -509,3 +509,12 @@ Détail et suites : `19-retours-test-5.md`. Reste à faire par une personne :
 - [ ] Sur un vrai domaine : ajouter le domaine depuis « Sign-in » (IT), créer l'enregistrement TXT chez le registraire, « Check the record » le passe à « Verified » (délai de propagation à noter).
 - [ ] Un enseignant individuel dont l'e-mail est sur un domaine secondaire prouvé voit la proposition de rattachement à l'école (K11).
 - [ ] Console super admin : « Verified outside Atlas » ; retrait du domaine principal (le suivant devient principal).
+
+## SSO des écoles par le courtier Keycloak (phase M, M2 et M4, 2026-12-15)
+
+Essai automatique : `node e2e/kc_broker.js` (Keycloak local, une école OIDC, une école SAML). Reste à faire par une personne :
+
+- [ ] Un vrai fournisseur d'école en SAML (ADFS ou Entra ID en SAML) et un en OIDC (Keycloak ou Okta d'une école), branchés par `scripts/kc_school_sso.py`.
+- [ ] Page de connexion de Keycloak (identité d'abord, puis redirection) : thème Atlas en anglais et en arabe `[À CLARIFIER]` (aujourd'hui le thème par défaut de Keycloak).
+- [ ] Un enseignant sans classe arrive sur « Your account is ready » (EN et AR), puis sur sa semaine après la synchronisation de l'annuaire.
+- [ ] « Your school e-mail » avec une adresse Gmail : explication sur la page, aucun détour.

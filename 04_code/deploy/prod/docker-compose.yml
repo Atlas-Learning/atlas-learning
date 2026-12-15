@@ -46,7 +46,8 @@ services:
     cpus: 0.5
 
   keycloak:
-    image: quay.io/keycloak/keycloak:26.0
+    # Phase M (M2) : 26.8 au moins (orientation par domaine d'organisation, portée kc-admin-api)
+    image: quay.io/keycloak/keycloak:26.8.2
     restart: unless-stopped
     command: ["start", "--import-realm"]
     environment:
@@ -88,6 +89,14 @@ services:
       OIDC_GENERIC_CLIENT_ID: ${OIDC_GENERIC_CLIENT_ID:-atlas-web}
       OIDC_GENERIC_CLIENT_SECRET: ${OIDC_GENERIC_CLIENT_SECRET:?set in .env}
       OIDC_GENERIC_ISSUER: https://${AUTH_DOMAIN}/realms/atlas
+      # Phase M (M2) : SSO des écoles par le courtier (royaume « schools »)
+      OIDC_SCHOOLS_CLIENT_ID: atlas-schools
+      OIDC_SCHOOLS_CLIENT_SECRET: ${OIDC_SCHOOLS_CLIENT_SECRET:?set in .env}
+      OIDC_SCHOOLS_ISSUER: https://${AUTH_DOMAIN}/realms/schools
+      KC_ADMIN_BASE_URL: https://${AUTH_DOMAIN}
+      KC_SCHOOLS_REALM: schools
+      KC_ADMIN_CLIENT_ID: atlas-admin
+      KC_ADMIN_CLIENT_SECRET: ${KC_ADMIN_CLIENT_SECRET:?set in .env}
       GROQ_API_KEY: ${GROQ_API_KEY:-}
       # F5/F6 : import de programmes et propositions d'exercices par l'IA (vide = désactivé).
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}

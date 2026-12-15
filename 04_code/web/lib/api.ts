@@ -450,6 +450,8 @@ export const api = {
     request<unknown>(`/students/${studentId}/guardians/${userId}`, { method: "DELETE" }),
 
   me: () => request<Me>("/me"),
+  // Phase M (M4) : le domaine relève-t-il d'une école avec SSO ? (oui ou non, rien d'autre)
+  schoolSso: (email: string) => request<{ sso: boolean }>(`/auth/school-sso?email=${encodeURIComponent(email)}`),
 
   // Rôles attribués hors roster (refonte A1) — admin IT de l'organisation ou super admin.
   adminRoles: (organizationId: string) =>

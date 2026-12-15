@@ -95,6 +95,10 @@ def get_provider(key: str) -> Optional[Provider]:
     issuer = _issuer_for(key)
     if not cid or not csec or not issuer:
         return None
+    if key == "schools":
+        # Phase M (M2) : Keycloak d'Atlas, courtier des SSO d'écoles (SAML, OIDC, LDAP en amont).
+        # La portée `organization` ajoute l'organisation Keycloak (= organisation Atlas) au jeton.
+        return Provider(key, issuer, cid, csec, scopes="openid email profile organization")
     if key == "uaepass":
         # UAE PASS : identité via userinfo (pas de id_token signé), endpoints fixes, acr SOP.
         return Provider(key, issuer, cid, csec, scopes=_UAEPASS_SCOPE,
@@ -105,7 +109,7 @@ def get_provider(key: str) -> Optional[Provider]:
 
 def enabled_providers() -> list[str]:
     """Clés des providers activés (pour piloter les boutons SSO du front)."""
-    return [k for k in ("google", "microsoft", "uaepass", "generic")
+    return [k for k in ("google", "microsoft", "uaepass", "schools", "generic")
             if get_provider(k) is not None]
 
 
@@ -127,7 +131,8 @@ def discovery(provider: Provider) -> dict:
 
 
 def authorize_url(provider: Provider, redirect_uri: str, state: str,
-                  *, scopes: Optional[str] = None, nonce: Optional[str] = None) -> str:
+                  *, scopes: Optional[str] = None, nonce: Optional[str] = None,
+                  login_hint: Optional[str] = None) -> str:
     d = discovery(provider)
     params = {
         "response_type": "code",
@@ -143,6 +148,9 @@ def authorize_url(provider: Provider, redirect_uri: str, state: str,
     # acr_values : niveau d'assurance exigé (UAE PASS : SOP). Posé par le provider.
     if provider.acr_values:
         params["acr_values"] = provider.acr_values
+    # Phase M (M4) : e-mail déjà saisi chez Atlas → le courtier oriente directement vers l'IdP de l'école
+    if login_hint:
+        params["login_hint"] = login_hint
     # access_type=offline + prompt=consent : nécessaire pour obtenir le consentement complet
     # (et un refresh token) sur les scopes admin demandés à l'onboarding.
     if scopes:
@@ -203,11 +211,20 @@ def _signing_key(provider: Provider, id_token: str):
     """
     from jwt import PyJWKClient
 
+    from jwt import PyJWKClientError
+
     uri = _jwks_uri(provider)
     client = _jwk_clients.get(uri)
     if client is None:
         client = _jwk_clients.setdefault(uri, PyJWKClient(uri))
-    return client.get_signing_key_from_jwt(id_token).key
+    try:
+        return client.get_signing_key_from_jwt(id_token).key
+    except PyJWKClientError:
+        # Phase M (M2) : rotation des clés chez l'IdP (Keycloak, Google, Microsoft) — le jeu de
+        # clés en cache ne connaît pas encore la nouvelle `kid`. On le recharge UNE fois.
+        client = PyJWKClient(uri)
+        _jwk_clients[uri] = client
+        return client.get_signing_key_from_jwt(id_token).key
 
 
 class IdTokenError(ValueError):
@@ -318,6 +335,11 @@ def trusted_email(provider: Provider, claims: dict) -> Optional[str]:
         return email if _true(claims.get("xms_edov")) else None
     if provider.key == "uaepass":
         return email
+    if provider.key == "schools":
+        # Le courtier ne garantit l'e-mail que si l'IdP de l'école le garantit (« trust email »
+        # réglé par organisation) ; Atlas exige EN PLUS que le domaine soit prouvé chez lui
+        # (src/rbac/school_sso.py), au callback.
+        return email if _true(claims.get("email_verified")) else None
     return None
 
 

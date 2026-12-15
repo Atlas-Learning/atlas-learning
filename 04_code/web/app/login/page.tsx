@@ -82,6 +82,8 @@ export default function LoginPage() {
             >
               {t(error === "link" ? "login.link.error"
                 : ssoReason === "unverified" || ssoReason === "conflict" || ssoReason === "unknown" ? (`login.sso.${ssoReason}` as DictKey)
+                // Phase M (M2) : refus du courtier des écoles, chacun avec sa raison
+                : ssoReason && ssoReason.startsWith("school_") ? (`login.sso.${ssoReason}` as DictKey)
                 : "login.sso.error")}
             </AuthNotice>
           )}
@@ -96,7 +98,9 @@ export default function LoginPage() {
             devLogin ? null : <EmptyState art="noResults" title={t("login.noprovider")} />
           ) : (
             <div className="flex flex-col gap-4 pb-1">
-              {providers.map((key) => (
+              {/* Phase M (M2, M4) : SSO de l'école par le courtier — l'e-mail oriente vers le fournisseur de l'école */}
+              {providers.includes("schools") && <SchoolSignIn />}
+              {providers.filter((key) => key !== "schools").map((key) => (
                 // Navigation pleine page : /start redirige vers l'IdP (Keycloak → TOTP).
                 <a key={key} href={`/api/oauth/${key}/start`} className={buttonClass("secondary", "w-full !min-h-[52px] !text-ink")}>
                   {t("login.sso.with")} {PROVIDER_LABEL[key] ?? key}
@@ -226,5 +230,34 @@ function AccountLabel({ a }: { a: { email: string; school: string | null } }) {
       <span data-ltr>{a.email}</span>
       {a.school ? ` · ${a.school}` : ""}
     </span>
+  );
+}
+
+function SchoolSignIn() {
+  const { t } = useLang();
+  const [email, setEmail] = useState("");
+  const [none, setNone] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const ok = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim());
+  return (
+    <form className="flex flex-col gap-2" onSubmit={async (e) => {
+      e.preventDefault();
+      if (!ok) return;
+      setBusy(true); setNone(false);
+      // un domaine sans SSO d'école (gmail.com, école non cliente) : on le dit ici, sans détour par Keycloak
+      const r = await api.schoolSso(email.trim()).catch(() => ({ sso: false }));
+      if (r.sso) { window.location.href = `/api/oauth/schools/start?login_hint=${encodeURIComponent(email.trim())}`; return; }
+      setBusy(false); setNone(true);
+    }}>
+      <label htmlFor="school-email" className="font-semibold text-ink">{t("login.school.label")}</label>
+      <div className="flex flex-wrap gap-3">
+        <input id="school-email" type="email" autoComplete="email" inputMode="email" value={email} onChange={(e) => { setEmail(e.target.value); setNone(false); }}
+          placeholder="name@school.ae" dir="ltr"
+          className="min-h-[52px] min-w-0 flex-[1_1_220px] rounded-2xl border border-hatch bg-surface px-4 text-base text-ink outline-none focus:border-action" />
+        <button type="submit" disabled={!ok || busy} className={buttonClass("primary", "!min-h-[52px]")}>{t("login.school.go")}</button>
+      </div>
+      {none ? <p role="status" className="rounded-2xl bg-progress-tint px-4 py-3 text-[15px] text-ink">{t("login.school.none")}</p>
+        : <p className="text-sm text-ink-muted">{t("login.school.note")}</p>}
+    </form>
   );
 }

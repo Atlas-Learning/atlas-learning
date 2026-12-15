@@ -1,0 +1,168 @@
+"""Administration du Keycloak courtier (phase M, M2 et M3 — `docs/refonte/25-sso-ecoles.md`).
+
+Atlas tient Keycloak à jour pour chaque organisation cliente : une « organisation » Keycloak dont
+l'alias est l'identifiant de l'organisation Atlas, ses domaines PROUVÉS chez Atlas (M1), et les
+fournisseurs d'identité de l'école (OIDC ou SAML 2.0) liés à cette organisation, avec l'orientation
+par domaine d'e-mail.
+
+Accès : compte de service `atlas-admin` du royaume `schools` (identifiants client), limité à ce
+royaume. Variables : `KC_ADMIN_BASE_URL` (ex. https://auth.atlaslearning.ae), `KC_SCHOOLS_REALM`
+(défaut `schools`), `KC_ADMIN_CLIENT_ID` (défaut `atlas-admin`), `KC_ADMIN_CLIENT_SECRET`.
+Aucun appel ne transporte de donnée d'élève : des noms d'organisation, des domaines, des réglages.
+"""
+from __future__ import annotations
+
+import os
+import time
+from typing import Dict, List, Optional
+
+import httpx
+
+_TIMEOUT = 15.0
+
+
+class KeycloakError(RuntimeError):
+    pass
+
+
+class KeycloakAdmin:
+    def __init__(self, base_url: str, realm: str, client_id: str, client_secret: str,
+                 transport: Optional[httpx.BaseTransport] = None):
+        self.base = base_url.rstrip("/")
+        self.realm = realm
+        self.client_id = client_id
+        self.client_secret = client_secret
+        self._http = httpx.Client(timeout=_TIMEOUT, transport=transport)
+        self._token: Optional[str] = None
+        self._token_exp = 0.0
+
+    # ---------- accès ----------
+
+    @classmethod
+    def from_env(cls) -> Optional["KeycloakAdmin"]:
+        base = os.environ.get("KC_ADMIN_BASE_URL")
+        secret = os.environ.get("KC_ADMIN_CLIENT_SECRET")
+        if not base or not secret:
+            return None
+        return cls(base, os.environ.get("KC_SCHOOLS_REALM", "schools"),
+                   os.environ.get("KC_ADMIN_CLIENT_ID", "atlas-admin"), secret)
+
+    def _auth(self) -> Dict[str, str]:
+        if not self._token or time.time() > self._token_exp - 30:
+            r = self._http.post(f"{self.base}/realms/{self.realm}/protocol/openid-connect/token",
+                                data={"grant_type": "client_credentials", "client_id": self.client_id,
+                                      "client_secret": self.client_secret})
+            if r.status_code != 200:
+                raise KeycloakError(f"jeton d'administration refusé ({r.status_code})")
+            j = r.json()
+            self._token, self._token_exp = j["access_token"], time.time() + float(j.get("expires_in", 60))
+        return {"Authorization": f"Bearer {self._token}"}
+
+    def _url(self, path: str) -> str:
+        return f"{self.base}/admin/realms/{self.realm}{path}"
+
+    def _req(self, method: str, path: str, **kw) -> httpx.Response:
+        headers = {**self._auth(), **kw.pop("headers", {})}
+        r = self._http.request(method, self._url(path), headers=headers, **kw)
+        if r.status_code >= 400:
+            raise KeycloakError(f"{method} {path} → {r.status_code} {r.text[:200]}")
+        return r
+
+    # ---------- organisations ----------
+
+    def find_org(self, alias: str) -> Optional[dict]:
+        # `search` porte sur le nom et les domaines, pas sur l'alias : on parcourt la liste par pages.
+        first = 0
+        while True:
+            page = self._req("GET", "/organizations", params={"first": first, "max": 200, "briefRepresentation": "false"}).json()
+            hit = next((o for o in page if o.get("alias") == alias), None)
+            if hit is not None or len(page) < 200:
+                return hit
+            first += 200
+
+    def ensure_org(self, alias: str, name: str, domains: List[str]) -> dict:
+        """Crée ou met à jour l'organisation (nom, domaines prouvés). Idempotent."""
+        existing = self.find_org(alias)
+        # garder l'orientation déjà réglée sur un domaine (fournisseur, redirection automatique)
+        kept = {d["name"]: d for d in (existing or {}).get("domains", [])}
+        body = {"name": name[:255], "alias": alias, "enabled": True,
+                "domains": [{**kept.get(d, {}), "name": d, "verified": True} for d in sorted(set(domains))]}
+        if existing is None:
+            self._req("POST", "/organizations", json=body)
+            existing = self.find_org(alias)
+            if existing is None:
+                raise KeycloakError("organisation introuvable après création")
+            return existing
+        self._req("PUT", f"/organizations/{existing['id']}", json={**existing, **body, "id": existing["id"]})
+        return self.find_org(alias) or existing
+
+    # ---------- fournisseurs d'identité des écoles ----------
+
+    def import_saml_metadata(self, metadata_url: str) -> dict:
+        """Lit les métadonnées SAML de l'école (URL), renvoie la configuration Keycloak."""
+        r = self._req("POST", "/identity-provider/import-config", json={"providerId": "saml", "fromUrl": metadata_url})
+        return r.json()
+
+    def ensure_idp(self, alias: str, provider_id: str, display_name: str, config: dict) -> None:
+        """Crée ou remplace un fournisseur (`oidc` ou `saml`). L'e-mail est cru seulement parce que
+        l'IdP est celui de l'école pour ses propres domaines (et Atlas revérifie le domaine)."""
+        body = {"alias": alias, "providerId": provider_id, "displayName": display_name, "enabled": True,
+                "trustEmail": True, "storeToken": False, "linkOnly": False, "hideOnLogin": True,
+                "firstBrokerLoginFlowAlias": "first broker login", "config": {"syncMode": "FORCE", **config}}
+        r = self._http.get(self._url(f"/identity-provider/instances/{alias}"), headers=self._auth())
+        if r.status_code == 200:
+            self._req("PUT", f"/identity-provider/instances/{alias}", json=body)
+        else:
+            self._req("POST", "/identity-provider/instances", json=body)
+
+    def link_idp(self, org: dict, idp_alias: str, domain: Optional[str]) -> None:
+        """Lie le fournisseur à l'organisation ; `domain` : orientation automatique pour ce domaine."""
+        linked = self._req("GET", f"/organizations/{org['id']}/identity-providers").json()
+        if not any(i.get("alias") == idp_alias for i in linked):
+            self._req("POST", f"/organizations/{org['id']}/identity-providers", content=idp_alias.encode(),
+                      headers={"Content-Type": "application/json"})
+        if domain:
+            # Keycloak 26.8 : l'orientation se règle sur le domaine de l'organisation
+            cur = self.find_org(org["alias"]) or org
+            doms = cur.get("domains", [])
+            if not any(d.get("name") == domain for d in doms):
+                doms.append({"name": domain, "verified": True})
+            for d in doms:
+                if d.get("name") == domain:
+                    d["identityProviderAlias"], d["autoRedirect"] = idp_alias, True
+            self._req("PUT", f"/organizations/{cur['id']}", json={**cur, "domains": doms})
+
+    # Noms d'attributs SAML courants (LDAP, ADFS / Entra, eduPerson) → profil Keycloak.
+    SAML_ATTRS = {
+        "firstName": ["givenName", "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/givenname",
+                      "urn:oid:2.5.4.42", "firstName"],
+        "lastName": ["sn", "surname", "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/surname",
+                     "urn:oid:2.5.4.4", "lastName"],
+        "email": ["email", "mail", "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress",
+                  "urn:oid:0.9.2342.19200300.100.1.3"],
+    }
+
+    def ensure_saml_attribute_mappers(self, idp_alias: str) -> int:
+        """Importe prénom, nom et e-mail depuis les noms d'attributs SAML les plus répandus : sans
+        eux, la première connexion demanderait à l'enseignant de retaper son nom. Idempotent."""
+        have = {m["name"] for m in self._req("GET", f"/identity-provider/instances/{idp_alias}/mappers").json()}
+        n = 0
+        for user_attr, names in self.SAML_ATTRS.items():
+            for attr in names:
+                name = f"{user_attr} <- {attr}"[:255]
+                if name in have:
+                    continue
+                self._req("POST", f"/identity-provider/instances/{idp_alias}/mappers", json={
+                    "name": name, "identityProviderAlias": idp_alias, "identityProviderMapper": "saml-user-attribute-idp-mapper",
+                    "config": {"syncMode": "FORCE", "attribute.name": attr, "user.attribute": user_attr,
+                               "attribute.name.format": "ATTRIBUTE_FORMAT_BASIC" if ":" not in attr else "ATTRIBUTE_FORMAT_URI"}})
+                n += 1
+        return n
+
+    def remove_idp(self, idp_alias: str) -> None:
+        r = self._http.delete(self._url(f"/identity-provider/instances/{idp_alias}"), headers=self._auth())
+        if r.status_code not in (204, 404):
+            raise KeycloakError(f"suppression du fournisseur → {r.status_code}")
+
+    def close(self) -> None:
+        self._http.close()

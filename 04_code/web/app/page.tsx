@@ -25,7 +25,8 @@ function landingFor(me: Me): string {
   if (r.has("linguist")) return "/linguist"; // staff Atlas global (relecture AR)
   if (r.has("student") && me.own_student_id) return "/student";
   if (r.has("parent") && me.child_student_ids[0]) return `/parent/${me.child_student_ids[0]}`;
-  return "/login";
+  // Phase M (M2) : connecté, mais rien n'est encore rattaché au compte (enseignant sans classe…)
+  return "/waiting";
 }
 
 export default function Home() {

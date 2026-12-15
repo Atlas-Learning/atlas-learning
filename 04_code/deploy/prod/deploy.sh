@@ -50,6 +50,9 @@ ensure_secret APP_DB_PASSWORD
 ensure_secret KC_DB_PASSWORD
 ensure_secret KC_ADMIN_PASSWORD
 ensure_secret OIDC_GENERIC_CLIENT_SECRET
+# Phase M (M2) : courtier des SSO d'écoles (royaume « schools ») et compte de service d'Atlas
+ensure_secret OIDC_SCHOOLS_CLIENT_SECRET
+ensure_secret KC_ADMIN_CLIENT_SECRET
 # Mot de passe INITIAL des comptes démo Keycloak : généré par instance (jamais
 # versionné — revue adversariale 2026-07-07 : l'ancien mdp statique du template,
 # publié dans le repo, permettait la course au premier login). temporary:true +
@@ -77,6 +80,15 @@ sed -e "s|CHANGE_ME_atlas_kc_client_secret|${OIDC_SECRET}|" \
     -e "s|CHANGE_ME_app_domain|${APP_D}|g" \
   keycloak/atlas-realm.template.json > keycloak/import/atlas-realm.json
 echo "[deploy]   → keycloak/import/atlas-realm.json (secret + mdp démo + redirectUris synchronisés)"
+# Phase M (M2) : royaume « schools » (organisations, courtier SAML / OIDC des écoles)
+python3 - "$(get_var OIDC_SCHOOLS_CLIENT_SECRET)" "$(get_var KC_ADMIN_CLIENT_SECRET)" "https://${APP_D}" <<'PY'
+import sys
+tpl = open("keycloak/schools-realm.template.json").read()
+out = (tpl.replace("${ATLAS_SCHOOLS_CLIENT_SECRET}", sys.argv[1]).replace("${ATLAS_KC_ADMIN_SECRET}", sys.argv[2])
+          .replace("${APP_URL}", sys.argv[3]))
+open("keycloak/import/schools-realm.json", "w").write(out)
+PY
+echo "[deploy]   → keycloak/import/schools-realm.json"
 
 # --- 4. build + up ---------------------------------------------------
 echo "[deploy] docker compose up -d --build…"

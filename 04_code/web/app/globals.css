@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 :root {
-  /* Design system : les familles de tokens.css pointent sur les polices chargées par next/font. */
+  /* Design system : les familles de tokens.css pointent sur les polices de app/fonts.css (public/fonts). */
   --font-sans: var(--font-plex-sans), system-ui, sans-serif;
   --font-arabic: var(--font-plex-ar), var(--font-plex-sans), sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, monospace;

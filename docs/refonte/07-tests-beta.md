@@ -503,3 +503,9 @@ Détail et suites : `19-retours-test-5.md`. Reste à faire par une personne :
 - [ ] Dérouler `docs/refonte/21-essai-fournisseurs.md` sur Claude, puis ChatGPT, Gemini et Copilot, et remplir la grille.
 - [ ] Corriger la page d'aide `/help/assistants` d'après ce que montrent vraiment les menus de chaque assistant ; faire relire l'arabe.
 - [ ] Valider le paquet Copilot sur un tenant d'essai (`deploy/copilot-agent/README.md`, « À vérifier »).
+
+## Domaines d'une organisation (phase M, M1, 2026-12-15)
+
+- [ ] Sur un vrai domaine : ajouter le domaine depuis « Sign-in » (IT), créer l'enregistrement TXT chez le registraire, « Check the record » le passe à « Verified » (délai de propagation à noter).
+- [ ] Un enseignant individuel dont l'e-mail est sur un domaine secondaire prouvé voit la proposition de rattachement à l'école (K11).
+- [ ] Console super admin : « Verified outside Atlas » ; retrait du domaine principal (le suivant devient principal).

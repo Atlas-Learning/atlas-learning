@@ -34,10 +34,12 @@ set_var() {  # KEY VALUE — met à jour ou ajoute KEY=VALUE dans .env
   fi
 }
 get_var() {  # en mode Vault, le fichier de secrets (en mémoire) passe avant .env
+  # Valeur seule : un commentaire en fin de ligne (« KEY=   # note ») n'en fait pas partie,
+  # comme pour docker compose (sinon SITE_DOMAIN vide passait pour renseigné, 2026-12-15).
   if [ -n "${SECRETS_FILE:-}" ] && grep -qE "^$1=" "$SECRETS_FILE"; then
     grep -E "^$1=" "$SECRETS_FILE" | tail -n1 | cut -d= -f2-
   else
-    grep -E "^$1=" .env | tail -n1 | cut -d= -f2- || true
+    { grep -E "^$1=" .env || true; } | tail -n1 | cut -d= -f2- | sed -E 's/(^|[[:space:]]+)#.*$//; s/[[:space:]]+$//'
   fi
 }
 
@@ -131,6 +133,15 @@ import os
 open(os.path.join(sys.argv[4], "schools-realm.json"), "w").write(out)
 PY
 echo "[deploy]   → $KC_IMPORT_DIR/schools-realm.json"
+# Keycloak tourne sous l'uid 1000 dans son image : il doit pouvoir lire le dossier d'import, et
+# lui seul. Sans ça, « directory not found » au démarrage (premier déploiement, 2026-12-15).
+# En mode Vault, /run/atlas passe en 711 : traversable, non listable ; secrets.env reste en 600 root.
+if [ "$(id -u)" = 0 ]; then
+  chown -R 1000:1000 "$KC_IMPORT_DIR"
+  chmod 700 "$KC_IMPORT_DIR"
+  chmod 600 "$KC_IMPORT_DIR"/*.json
+  [ -n "$SECRETS_FILE" ] && chmod 711 "$(dirname "$KC_IMPORT_DIR")"
+fi
 
 # --- 4. build + up ---------------------------------------------------
 echo "[deploy] docker compose up -d --build…"

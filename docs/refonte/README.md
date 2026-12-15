@@ -21,6 +21,7 @@ Ce dossier contient tout ce qu'il faut pour implémenter la refonte avec Claude 
 | `18-connecteur-assistants.md` | Phase J : créer des exercices depuis son propre assistant (MCP), décisions du 2026-12-14, fournisseurs, critères de lancement |
 | `19-enseignant-individuel-ai-pass.md` | Phase K : enseignant individuel (inscription libre, élèves à carte), crédits IA et AI Pass, décisions du 2026-12-14 |
 | `20-a-faire-hors-code.md` | Ce que la phase K attend de l'extérieur : comptes, clés, réglages sur les plateformes (Stripe, Google, Microsoft, e-mail), avis de l'avocat et de l'expert-comptable |
+| `22-feuille-de-route.md` | Feuille de route à jour au 2026-12-15 : ce qui est fait, ce qui bloque le lancement, le développement restant, les décisions et les vérifications humaines |
 | `../juridique/` | Textes juridiques (CGU, CGV, confidentialité, mentions) : original français, version du 2026-12-14 |
 | `briefs/` | Briefs envoyés à l'équipe design (source HTML et PDF) |
 | `relecture-arabe.csv` / `.md` | Feuille de relecture de tout le texte arabe visible, pour un locuteur natif |

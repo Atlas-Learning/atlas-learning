@@ -22,6 +22,10 @@ terraform {
       source  = "oracle/oci"
       version = ">= 5.0"
     }
+    time = {
+      source  = "hashicorp/time"
+      version = ">= 0.9"
+    }
   }
 }
 
@@ -142,7 +146,15 @@ resource "oci_kms_vault" "atlas" {
   vault_type     = "DEFAULT"
 }
 
+# L'adresse de gestion d'un Vault neuf met une à deux minutes à exister dans le DNS d'Oracle :
+# sans cette attente, la création de la clé échoue (« no such host », premier apply du 2026-12-15).
+resource "time_sleep" "vault_dns" {
+  depends_on      = [oci_kms_vault.atlas]
+  create_duration = "120s"
+}
+
 resource "oci_kms_key" "master" {
+  depends_on          = [time_sleep.vault_dns]
   compartment_id      = local.compartment
   display_name        = "${local.name}-master"
   management_endpoint = oci_kms_vault.atlas.management_endpoint

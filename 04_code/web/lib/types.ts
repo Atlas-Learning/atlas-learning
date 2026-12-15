@@ -1227,4 +1227,4 @@ export interface ConnectorAssignmentDetail extends ConnectorAssignment {
   exercises_detail: { question: string; question_ar: string; answer: string; answer_format: string; options: string[]; competency_code: string }[];
 }
 export interface ConnectorRequest extends Omit<ConnectorState, "connections" | "assignments"> { client: string; host: string; local: boolean; scope: string[] }
-export interface SchoolConnector { enabled: boolean; requires_approval: boolean; server_url: string; connections: ConnectorConnection[] }
+export interface SchoolConnector { enabled: boolean; requires_approval: boolean; results: boolean; server_url: string; connections: ConnectorConnection[] }

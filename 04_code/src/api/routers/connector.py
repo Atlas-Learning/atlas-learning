@@ -263,6 +263,7 @@ def _school(s: Session, ctx: UserContext, school_id: uuid.UUID):
 
 def _school_state(s: Session, sch) -> dict:
     return {"enabled": bool(sch.assistant_connector_enabled), "requires_approval": bool(sch.connector_requires_approval),
+            "results": bool(sch.connector_results),
             "server_url": cx.resource_url(), "connections": cx.school_connections(s, sch)}
 
 
@@ -274,6 +275,7 @@ def school_connector(school_id: uuid.UUID, ctx: UserContext = Depends(get_contex
 class SchoolIn(BaseModel):
     enabled: Optional[bool] = None
     requires_approval: Optional[bool] = None
+    results: Optional[bool] = None
 
 
 @router.put("/schools/{school_id}/connector")
@@ -287,6 +289,13 @@ def set_school_connector(school_id: uuid.UUID, body: SchoolIn, ctx: UserContext 
         sch.connector_requires_approval = body.requires_approval
         from src.audit import log_action
         log_action(s, action="connector.school_approval_on" if body.requires_approval else "connector.school_approval_off",
+                   school_id=sch.id, user_id=ctx.user_id)
+        s.commit()
+    if body.results is not None and bool(sch.connector_results) != body.results:
+        # J4 : l'école coupe ou rétablit le bilan agrégé lu par les assistants
+        sch.connector_results = body.results
+        from src.audit import log_action
+        log_action(s, action="connector.school_results_on" if body.results else "connector.school_results_off",
                    school_id=sch.id, user_id=ctx.user_id)
         s.commit()
     return _school_state(s, sch)

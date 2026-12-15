@@ -27,6 +27,7 @@ from fastapi.responses import JSONResponse, Response
 from sqlalchemy.orm import Session
 
 from src.api import connector_assign as assign
+from src.api import connector_results as results
 from src.api import connector_service as svc
 from src.api.deps import get_connector, get_db, get_email_sender
 from src.rbac import connector as cx
@@ -48,6 +49,8 @@ INSTRUCTIONS = (
     "5) assign_draft gives the exercises to the class straight away, unless the teacher or their school asked to approve in "
     "Atlas first: then give the teacher the atlas_url. Tell the teacher what was assigned; cancel_assignment undoes it. "
     "Only exercises with no error are assigned. Be accurate: double-check each answer yourself before sending. "
+    "6) Later, list_assignments and get_results_summary give class totals for an assignment (never a student, no figure "
+    "for fewer than 5 students): use them to suggest what to re-teach, and say plainly when there is not enough data. "
     "No student name, list or answer is available through these tools; do not ask the teacher to paste any."
 )
 
@@ -113,6 +116,16 @@ TOOLS = [
      "inputSchema": {"type": "object", "properties": {"assignment_id": _STR}, "required": ["assignment_id"],
                      "additionalProperties": False},
      "annotations": {"readOnlyHint": False, "destructiveHint": True, "idempotentHint": True, "openWorldHint": False}},
+    {"name": "list_assignments", "title": "List what was assigned",
+     "description": "The assignments made through an assistant for this teacher, most recent first: title, class, status, "
+                    "due date. Use it to find an assignment in a new conversation. No results, no student data.",
+     "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False}, "annotations": _READ},
+    {"name": "get_results_summary", "title": "Read a class summary of an assignment",
+     "description": "Totals for one assignment: how many students answered, the share of correct answers overall and per "
+                    "exercise, the period, and whether an exercise may itself be faulty. Never a student's name, id or answer; "
+                    "no figure for a group of fewer than 5. These exercises do not count in mastery.",
+     "inputSchema": {"type": "object", "properties": {"assignment_id": _STR}, "required": ["assignment_id"],
+                     "additionalProperties": False}, "annotations": _READ},
     {"name": "get_draft", "title": "Read a draft",
      "description": "The current state of a draft sent with submit_draft: each exercise, its errors and warnings.",
      "inputSchema": {"type": "object", "properties": {"draft_id": _STR}, "required": ["draft_id"], "additionalProperties": False},
@@ -141,7 +154,11 @@ _CALLS: Dict[str, Callable[[Session, cx.Connected, dict, Any], dict]] = {
                                                            a.get("note"), a.get("request_id"), sender=m),
     "get_assignment": lambda s, c, a, m: assign.get_assignment(s, c, a.get("assignment_id")),
     "cancel_assignment": lambda s, c, a, m: assign.cancel_assignment(s, c, a.get("assignment_id")),
+    "list_assignments": lambda s, c, a, m: results.list_assignments(s, c),
+    "get_results_summary": lambda s, c, a, m: results.results_summary(s, c, a.get("assignment_id")),
 }
+# Droit demandé par outil : le bilan est un accord à part (`results`), tout le reste relève de `exercises`.
+_TOOL_SCOPE = {"get_results_summary": results.SCOPE}
 
 
 def _rpc_error(rid: Any, code: int, message: str, status: int = 200) -> JSONResponse:
@@ -206,10 +223,11 @@ async def mcp_post(request: Request, c: cx.Connected = Depends(get_connector), s
             return _rpc_error(rid, -32602, f"Unknown tool: {name}")
         if args is not None and not isinstance(args, dict):
             return _rpc_error(rid, -32602, "arguments must be an object")
-        if not c.has(svc.SCOPE):
+        need = _TOOL_SCOPE.get(name, svc.SCOPE)
+        if not c.has(need):
             base = cx.public_base()
             return JSONResponse({"error": "insufficient_scope"}, status_code=403, headers={
-                "WWW-Authenticate": f'Bearer error="insufficient_scope", scope="{svc.SCOPE}", '
+                "WWW-Authenticate": f'Bearer error="insufficient_scope", scope="{need}", '
                                     f'resource_metadata="{base}/.well-known/oauth-protected-resource"'})
         try:
             data = call(s, c, args or {}, sender)

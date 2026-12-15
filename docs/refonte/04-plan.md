@@ -231,11 +231,12 @@ Cadre complet : `18-connecteur-assistants.md`. L'enseignant crée ses exercices 
 - Tests : `tests/test_connector_assign.py` (idempotence, erreurs, annulation, approbation enseignant et école, accès croisé, zéro appel à l'IA), migration aller-retour, parcours navigateur EN et AR.
 - Écart avec la note de décision d'origine : « rien n'est distribué sans le clic dans Atlas » n'est plus vrai par défaut. À faire valider par l'avocat.
 
-**J4 · Bilan agrégé**
+**J4 · Bilan agrégé** — **Livré** (2026-12-15)
 - Objectif : `get_results_summary`, effectifs et période, aucun groupe de moins de 5.
 - Fichiers : `src/api/connector_service.py` (nouvelle fonction, jamais `sequence_service.detail`).
 - Fait quand : une séquence à 4 répondants ne renvoie aucun chiffre ; aucune clé de nom, d'identifiant ou de réponse d'élève.
 - Tests : test explicite sur les clés renvoyées, seuil, accès croisé. Reformuler l'invariant 2 de `CLAUDE.md` (Q36).
+- Livré : `src/api/connector_results.py` : `get_results_summary` (répondants, part de bonnes réponses globale et par exercice, période, exercice peut-être fautif) et `list_assignments` (retrouver une distribution dans une nouvelle conversation). Sous 5 répondants : aucun chiffre, pas même le nombre exact ; un exercice à moins de 5 réponses n'a pas de chiffre. Ni l'effectif de la classe ni le nombre d'élèves ayant terminé ne sortent (leur différence avec les répondants désignerait un petit groupe). Migration 0065 : `school.connector_results`, autorisé par défaut, que l'admin IT peut couper (`/it/assistants`). Invariant 2 de `CLAUDE.md` reformulé. Écart : un seul accord couvre désormais préparer, distribuer et lire le bilan (droits `exercises results` par défaut, décision « le moins de friction possible » du 2026-12-15) ; un client peut toujours ne demander que `exercises`. Seules les distributions faites par un assistant sont lisibles. `[À CLARIFIER]` Q36 : l'avis juridique n'est pas rendu.
 
 **J5 · Mode sans connecteur**
 - Objectif : consigne à copier, réponse à coller, « Copier le bilan pour mon assistant » ; même brouillon, mêmes contrôles, même confirmation.

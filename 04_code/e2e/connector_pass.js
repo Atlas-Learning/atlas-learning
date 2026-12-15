@@ -97,7 +97,7 @@ const settle = async (p) => { await p.waitForLoadState("networkidle"); await p.w
     };
     const tool = async (name, args) => (await mcp("tools/call", { name, arguments: args || {} })).body.result;
     const init = await mcp("initialize", { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "demo", version: "1" } });
-    check("MCP : initialisation et huit outils", init.status === 200 && init.body.result.serverInfo.name === "atlas-learning" && (await mcp("tools/list")).body.result.tools.length === 8);
+    check("MCP : initialisation et dix outils", init.status === 200 && init.body.result.serverInfo.name === "atlas-learning" && (await mcp("tools/list")).body.result.tools.length === 10);
     const classes = (await tool("list_classes")).structuredContent.classes;
     const math = classes.find((c) => c.subject === "MATH") || classes[0];
     check("MCP : classes de l'enseignant, sans élève", classes.length > 0 && Object.keys(classes[0]).sort().join() === "class_id,grade,name,subject,subject_name");
@@ -155,6 +155,52 @@ const settle = async (p) => { await p.waitForLoadState("networkidle"); await p.w
         check("en approbation : distribuée après le clic", /Assigned to/.test(await p.locator("main").innerText()));
         check("J3 : le reçu de l'assistant passe à « assigned »", (await tool("get_assignment", { assignment_id: a2.assignment_id })).structuredContent.status === "assigned");
       }
+      await ctx.close();
+    }
+    // 3 quater. J4 : bilan agrégé. D'abord personne n'a répondu, puis quatre élèves, puis six.
+    const seqId = (await tool("get_assignment", { assignment_id: a2.assignment_id })).structuredContent.atlas_url.split("/assessments/")[1];
+    const sum = async () => (await tool("get_results_summary", { assignment_id: a2.assignment_id })).structuredContent;
+    const play = async (n, wrongFor) => {              // l'élève n répond à tout ; faux à la dernière question si wrongFor
+      const st = await login(`eleve${String(n).padStart(2, "0")}@demo.atlas`);
+      for (let i = 0; i < 6; i++) {
+        const q = await j(await fetch(`${API}/sequences/${seqId}/next`, { headers: H(st) }));
+        if (!q || q.done || !q.item_id) break;
+        const right = /What is (\d+) \+ (\d+)/.exec(q.content.stem);
+        const val = right ? Number(right[1]) + Number(right[2]) : 0;
+        await fetch(`${API}/sequences/${seqId}/answers`, { method: "POST", headers: H(st), body: JSON.stringify({ item_id: q.item_id, answer: String(wrongFor && q.position === 3 ? val + 1 : val) }) });
+      }
+    };
+    let s0 = await sum();
+    check("J4 : personne n'a répondu, aucun chiffre", s0.available === false && s0.reason === "fewer_than_5" && s0.exercises === undefined);
+    for (const n of [1, 2, 3, 4]) await play(n, n <= 2);
+    s0 = await sum();
+    check("J4 : quatre répondants, toujours aucun chiffre", s0.available === false && s0.percent_correct === undefined && s0.students_who_answered === undefined);
+    for (const n of [5, 6]) await play(n, false);
+    s0 = await sum();
+    check("J4 : six répondants, totaux par exercice", s0.available === true && s0.students_who_answered === 6 && s0.exercises.length === 3 && s0.exercises[0].percent_correct === 100 && s0.exercises[2].percent_correct === 67 && s0.percent_correct === 89, JSON.stringify(s0));
+    const flat = JSON.stringify(s0);
+    check("J4 : aucun nom, identifiant ni réponse d'élève", !/eleve|student_id|display_name|selected|@/.test(flat) && Object.keys(s0.exercises[0]).sort().join() === "answers,may_be_faulty,percent_correct,position,question");
+    const listed = (await tool("list_assignments")).structuredContent.assignments;
+    check("J4 : l'assistant retrouve ses distributions", listed.some((x) => x.assignment_id === a2.assignment_id) && listed.length >= 2);
+    // l'admin IT coupe le bilan pour l'école
+    {
+      const { ctx, p } = await page(b, it, "en");
+      await p.goto(`${BASE}/it/assistants`); await settle(p);
+      const sw = p.getByRole("switch", { name: "Assistants can read class totals" });
+      check("J4 admin IT : bilan autorisé par défaut", (await sw.getAttribute("aria-checked")) === "true");
+      await sw.click(); await settle(p);
+      await p.screenshot({ path: `${out}/it-results-off-en.png`, fullPage: true });
+      const off = (await mcp("tools/call", { name: "get_results_summary", arguments: { assignment_id: a2.assignment_id } })).body.result;
+      check("J4 : bilan coupé par l'école, plus aucun chiffre", off.isError === true && /turned class summaries off/.test(off.content[0].text));
+      await sw.click(); await settle(p);
+      check("J4 admin IT : bilan rétabli", (await sw.getAttribute("aria-checked")) === "true" && (await sum()).available === true);
+      await ctx.close();
+    }
+    {
+      const { ctx, p } = await page(b, it, "ar");
+      await p.goto(`${BASE}/it/assistants`); await settle(p);
+      check("ar admin IT : trois réglages", (await p.locator('[role="switch"]').count()) === 3);
+      await p.screenshot({ path: `${out}/it-settings-ar.png`, fullPage: true });
       await ctx.close();
     }
     const c1 = (await tool("cancel_assignment", { assignment_id: a1.assignment_id })).structuredContent;

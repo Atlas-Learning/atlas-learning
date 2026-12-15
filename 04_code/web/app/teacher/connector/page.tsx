@@ -98,7 +98,7 @@ function View() {
         )}
       </Card>
       <Card title={t("cn.rules")}>
-        <Abilities scope={st.scopes.filter((x) => x === "exercises")} />
+        <Abilities scope={st.scopes} />
         <p className="pt-4 text-sm text-ink-muted">{t("cn.terms")}</p>
       </Card>
       {st.usable && (

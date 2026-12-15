@@ -147,3 +147,15 @@ Parcours : l'enseignant demande un exercice (ou donne un document à son assista
 | Approbation dans Atlas, sur demande | réglage de l'enseignant (`/teacher/connector`) ou de l'admin IT (`/it/assistants`) : la demande attend sur `/connect/assignments/<id>`, où l'enseignant voit les exercices et leurs réponses |
 
 Ce que cela change : Atlas ne peut plus prouver qu'un humain a relu avant une distribution directe ; il sait seulement que l'assistant a appelé l'outil. Les consignes données à l'assistant lui demandent de montrer chaque exercice avec sa réponse et d'attendre un oui explicite, mais c'est l'assistant qui les applique. L'écran d'accord et l'e-mail disent à l'enseignant qu'il est responsable de ce qui est distribué. À faire valider par l'avocat (`20-a-faire-hors-code.md`).
+
+## Bilan agrégé (J4, livré le 2026-12-15)
+
+`get_results_summary` rend, pour une distribution faite par un assistant : le nombre d'élèves qui ont répondu, la part de bonnes réponses (globale et par exercice), la période, et pour chaque exercice un éventuel signal « peut-être fautif » (le motif seul). `list_assignments` permet de retrouver une distribution dans une nouvelle conversation.
+
+- **Seuil de 5** : sous 5 répondants, aucun chiffre ne sort, pas même le nombre exact ; un exercice à moins de 5 réponses n'a pas de chiffre.
+- **Pas de recoupement** : ni l'effectif de la classe, ni le nombre d'élèves ayant terminé ne sortent ; leur différence avec les répondants désignerait un petit groupe.
+- **Aucun élève** : ni nom, ni identifiant, ni réponse donnée. La fonction ne passe pas par `sequence_service.detail`.
+- **Réglage d'école** : `school.connector_results`, autorisé par défaut ; l'admin IT le coupe sur `/it/assistants`, et plus aucun chiffre ne sort pour l'école.
+- **Droit** : `results`. Depuis le 2026-12-15, il est accordé avec `exercises` par défaut : un seul écran d'accord pour tout.
+
+Limite connue : avec exactement 5 répondants et 0 % ou 100 % de réussite, le total dit la réponse de chacun des cinq. C'est la limite ordinaire d'un seuil d'effectif ; le relever est une décision produit.

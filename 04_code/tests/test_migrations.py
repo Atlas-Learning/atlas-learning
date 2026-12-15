@@ -1323,3 +1323,29 @@ def test_0064_connector_assignment_reversible():
         else:
             os.environ["DATABASE_URL"] = old_env
         os.unlink(tmp.name)
+
+
+def test_0065_connector_results_reversible():
+    """J4 : la colonne « bilan pour les assistants » s'ajoute, se retire et se rajoute."""
+    tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False); tmp.close()
+    url = f"sqlite:///{tmp.name}"
+    old_env = os.environ.get("DATABASE_URL")
+    os.environ["DATABASE_URL"] = url
+    try:
+        cfg = _alembic_cfg()
+        command.upgrade(cfg, "0064_connector_assignment")
+        engine = sa.create_engine(url)
+        cols = lambda: {c["name"] for c in sa.inspect(engine).get_columns("school")}  # noqa: E731
+        command.upgrade(cfg, "0065_connector_results")
+        assert "connector_results" in cols()
+        command.downgrade(cfg, "0064_connector_assignment")
+        assert "connector_results" not in cols()
+        command.upgrade(cfg, "head")
+        assert "connector_results" in cols()
+        engine.dispose()
+    finally:
+        if old_env is None:
+            os.environ.pop("DATABASE_URL", None)
+        else:
+            os.environ["DATABASE_URL"] = old_env
+        os.unlink(tmp.name)

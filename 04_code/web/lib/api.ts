@@ -322,6 +322,8 @@ export const api = {
   cancelConnectorAssignment: (id: string) => request<ConnectorAssignment>(`/me/connector/assignments/${id}`, { method: "DELETE" }),
   setSchoolConnectorApproval: (schoolId: string, requires_approval: boolean) =>
     request<SchoolConnector>(`/schools/${schoolId}/connector`, { method: "PUT", body: JSON.stringify({ requires_approval }) }),
+  setSchoolConnectorResults: (schoolId: string, results: boolean) =>
+    request<SchoolConnector>(`/schools/${schoolId}/connector`, { method: "PUT", body: JSON.stringify({ results }) }),
   schoolConnector: (schoolId: string) => request<SchoolConnector>(`/schools/${schoolId}/connector`),
   setSchoolConnector: (schoolId: string, enabled: boolean) =>
     request<SchoolConnector>(`/schools/${schoolId}/connector`, { method: "PUT", body: JSON.stringify({ enabled }) }),

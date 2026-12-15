@@ -51,7 +51,7 @@ from src.rbac.authz import UserContext, build_user_context
 ACCESS_PREFIX = "atc_"        # jeton d'accès du connecteur : reconnu et refusé par les routes ordinaires
 REFRESH_PREFIX = "atr_"
 SCOPES = ("exercises", "results")   # préparer et distribuer des exercices ; lire un bilan agrégé (J4)
-DEFAULT_SCOPE = "exercises"
+DEFAULT_SCOPE = "exercises results"   # un seul accord pour tout (décision du 2026-12-15 : le moins de friction possible)
 ACCESS_TTL_S = 3600
 REFRESH_TTL_S = 30 * 86400
 REQUEST_TTL_S = 600           # temps laissé à l'enseignant pour se connecter et répondre

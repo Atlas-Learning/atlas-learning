@@ -484,3 +484,9 @@ Détail et suites : `19-retours-test-5.md`. Reste à faire par une personne :
 - [ ] Côté élève : l'évaluation distribuée par l'assistant apparaît et se passe comme une autre.
 - [ ] Écran d'approbation (`/connect/assignments/…`) sur téléphone, en arabe, avec un exercice à choix multiples et un énoncé arabe.
 - [ ] Deux demandes identiques envoyées en même temps, sur Postgres : une seule assignation.
+
+## Connecteur d'assistants : bilan agrégé (phase J, J4, 2026-12-15)
+
+- [ ] Avis juridique (Q36) sur l'envoi de totaux tirés de réponses d'élèves vers l'assistant de l'enseignant, hébergé hors des Émirats, et sur le réglage autorisé par défaut.
+- [ ] Avec un vrai assistant : « comment ma classe a-t-elle réussi ? ». Vérifier qu'il dit clairement quand il n'y a pas assez de réponses, et qu'il n'invente pas de chiffres.
+- [ ] Relire le texte du réglage « Assistants can read class totals » en anglais et en arabe.

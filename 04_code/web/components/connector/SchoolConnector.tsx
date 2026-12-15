@@ -52,6 +52,15 @@ export function SchoolConnector({ schoolId, eyebrow }: { schoolId: string; eyebr
             <p className="text-ink-muted">{t(st.requires_approval ? "cn.it.approval.on" : "cn.it.approval.off")}</p>
           </div>
         </div>
+        {/* J4 : bilan agrégé lu par les assistants (totaux, jamais un élève) : autorisé par défaut, l'école peut le couper */}
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line pt-4">
+          <Toggle checked={st.results} disabled={busy || !st.enabled} label={t("cn.it.results")}
+            onChange={async (next) => { setBusy(true); setNote(null); try { setSt(await api.setSchoolConnectorResults(schoolId, next)); } catch { setNote(t("cn.error")); } finally { setBusy(false); } }} />
+          <div className="min-w-0 flex-1 basis-[260px]">
+            <p className="font-semibold text-ink">{t("cn.it.results")}</p>
+            <p className="text-ink-muted">{t(st.results ? "cn.it.results.on" : "cn.it.results.off")}</p>
+          </div>
+        </div>
         <p className="mt-4 border-t border-line pt-4 text-ink">{t("cn.it.notice")}</p>
       </section>
       <section className="rounded-3xl border border-line bg-surface px-6 pb-3 pt-5">

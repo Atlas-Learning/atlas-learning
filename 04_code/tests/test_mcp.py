@@ -101,9 +101,9 @@ def test_transport_sans_etat(world):
         assert r.status_code == 202 and r.content == b""
     tools = rpc(client, tok, "tools/list").json()["result"]["tools"]
     assert [x["name"] for x in tools] == ["list_classes", "list_skills", "submit_draft", "assign_draft", "get_assignment",
-                                          "cancel_assignment", "get_draft", "update_draft"]
+                                          "cancel_assignment", "list_assignments", "get_results_summary", "get_draft", "update_draft"]
     assert all(x["inputSchema"]["type"] == "object" and x["description"] and x["title"] for x in tools)
-    assert [x["annotations"]["readOnlyHint"] for x in tools] == [True, True, False, False, True, False, True, False]
+    assert [x["annotations"]["readOnlyHint"] for x in tools] == [True, True, False, False, True, False, True, True, True, False]
     # pas de flux, pas de session
     for m in (client.get, client.delete):
         r = m("/mcp", headers=bearer(tok))

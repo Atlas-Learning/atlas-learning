@@ -165,10 +165,10 @@ def test_accord_retire_entre_le_code_et_l_echange(world):
 def test_les_deux_accords_donnent_un_jeton_borne(world):
     client, ids, s = world
     cid, t = connect(client, ids)
-    assert t["token_type"] == "Bearer" and t["expires_in"] == 3600 and t["scope"] == "exercises"
+    assert t["token_type"] == "Bearer" and t["expires_in"] == 3600 and t["scope"] == "exercises results"
     assert t["access_token"].startswith("atc_") and t["refresh_token"].startswith("atr_")
     w = whoami(client, t["access_token"])
-    assert w.status_code == 200 and w.json() == {"client": "Test Assistant", "scope": ["exercises"], "resource": cx.resource_url()}
+    assert w.status_code == 200 and w.json() == {"client": "Test Assistant", "scope": ["exercises", "results"], "resource": cx.resource_url()}
     # rien en clair en base
     g = s.execute(select(ConnectorGrant)).scalar_one()
     assert t["access_token"] not in (g.access_hash, g.refresh_hash) and len(g.access_hash) == 64

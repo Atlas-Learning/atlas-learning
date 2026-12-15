@@ -23,6 +23,7 @@ const API = process.env.API_URL || "http://localhost:8000";
 const MASTER = { user: process.env.KC_MASTER_USER || "admin", pass: process.env.KC_MASTER_PASSWORD };
 const SECRETS = { schools: process.env.ATLAS_SCHOOLS_CLIENT_SECRET, admin: process.env.ATLAS_KC_ADMIN_SECRET, broker: "broker-secret-local" };
 const ROOT = path.join(__dirname, "..");
+const RUN = Date.now().toString(36);          // comptes créés à la première connexion : neufs à chaque passage
 const results = [];
 const record = (name, ok, info = "") => { results.push({ name, ok, info }); console.log(`${ok ? "✓" : "✗"} ${name}${info ? " — " + info : ""}`); };
 
@@ -32,9 +33,12 @@ async function masterToken() {
   if (!r.ok) throw new Error(`jeton maître : ${r.status}`);
   return (await r.json()).access_token;
 }
+let freshTok = null;
 async function kc(tok, method, p, body) {
-  const r = await fetch(`${KC}/admin${p}`, { method, headers: { authorization: `Bearer ${tok}`, "content-type": "application/json" },
+  const send = (t) => fetch(`${KC}/admin${p}`, { method, headers: { authorization: `Bearer ${t}`, "content-type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body) });
+  let r = await send(freshTok || tok);
+  if (r.status === 401) { freshTok = await masterToken(); r = await send(freshTok); }   // jeton maître expiré (60 s)
   if (r.status >= 400 && r.status !== 409) throw new Error(`${method} ${p} → ${r.status} ${(await r.text()).slice(0, 200)}`);
   return r;
 }
@@ -91,6 +95,10 @@ with SessionLocal(bind=make_engine()) as s:
         pol = s.get(OrganizationSignInPolicy, org.id)
         if pol is not None:
             s.delete(pol)
+            s.flush()
+        if d == "saml-school.test":
+            s.add(OrganizationSignInPolicy(organization_id=org.id, entra_tenant_ids=[], google_domains=[],
+                                           jit_enabled=True, jit_domains=[d], jit_school_id=sch.id))
         # les royaumes de test sont recréés à chaque passage (nouvel identifiant Keycloak) :
         # on oublie le rattachement précédent, sinon Atlas refuse à raison (« conflict », K1)
         from src.models.identity import AuthSession
@@ -122,9 +130,25 @@ with SessionLocal(bind=make_engine()) as s:
                 protocolMappers: ["email", "firstName", "lastName"].map((p) => (
                   { name: p, protocol: "saml", protocolMapper: "saml-user-property-mapper",
                     config: { "user.attribute": p, "attribute.name": { email: "mail", firstName: "givenName", lastName: "sn" }[p],
-                              "attribute.nameformat": "Basic" } })) }],
+                              "attribute.nameformat": "Basic" } })).concat([
+                  { name: "affiliation", protocol: "saml", protocolMapper: "saml-user-attribute-mapper",
+                    config: { "user.attribute": "affiliation", "attribute.name": "eduPersonAffiliation", "attribute.nameformat": "Basic",
+                              "aggregate.attrs": "true" } }]) }],
     users: [{ username: "teacher2", email: "teacher2@saml-school.test", emailVerified: true, enabled: true, firstName: "Omar", lastName: "Saml",
               credentials: [{ type: "password", value: "pw-saml", temporary: false }] }] });
+  // l'école SAML envoie eduPersonAffiliation : attribut libre dans SON annuaire (pas dans le courtier)
+  const prof = await (await kc(tok, "GET", "/realms/school-saml/users/profile")).json();
+  prof.unmanagedAttributePolicy = "ENABLED";
+  // nom de famille facultatif chez l'école : sans « sn », le courtier affiche sa revue du profil
+  for (const a of prof.attributes || []) if (a.name === "lastName") delete a.required;
+  await kc(tok, "PUT", "/realms/school-saml/users/profile", prof);
+  const jitUsers = { staff: ["staff", "Lina", "Staff"], student: ["student", "Ali", "Pupil"], student2: ["student", "Sara", undefined],
+                     student3: ["student", "Omar", undefined] };
+  for (const [k, [aff, first, last]] of Object.entries(jitUsers)) {
+    await kc(tok, "POST", "/realms/school-saml/users", { username: `${k}-${RUN}`, email: `${k}-${RUN}@saml-school.test`,
+      emailVerified: true, enabled: true, firstName: first, ...(last ? { lastName: last } : {}), attributes: { affiliation: [aff] },
+      credentials: [{ type: "password", value: "pw-jit", temporary: false }] });
+  }
   // 4) école SAML : outil de l'équipe Atlas (même service que l'écran IT), activée sans essai
   const env = { ...process.env, KC_ADMIN_BASE_URL: KC, KC_ADMIN_CLIENT_SECRET: SECRETS.admin };
   const run = (args) => execFileSync(path.join(ROOT, ".venv/bin/python"), ["scripts/kc_school_sso.py", ...args], { cwd: ROOT, env, encoding: "utf8" });
@@ -134,19 +158,31 @@ with SessionLocal(bind=make_engine()) as s:
 
   const browser = await chromium.launch();
   // pages de Keycloak : identifiant, mot de passe, revue du profil à la première connexion
-  async function driveKeycloak(page, email, user, pass) {
+  async function driveKeycloak(page, email, user, pass, inject = null) {
     for (let i = 0; i < 8; i++) {
       await page.waitForLoadState("networkidle").catch(() => {});
       const u = page.url();
       if (u.startsWith(APP) && !u.includes("/api/oauth/")) break;
-      if (await page.locator("#username").count() && await page.locator("#password").count()) {
+      const review = (await page.locator("#firstName, #lastName").count()) > 0;   // revue du profil (a aussi #username)
+      if (!review && await page.locator("#username").count() && await page.locator("#password").count()) {
         await page.fill("#username", user); await page.fill("#password", pass);
         await page.click("#kc-login, [type=submit]"); continue;
       }
-      if (await page.locator("#username").count()) {          // identité d'abord (organisations)
+      if (!review && await page.locator("#username").count()) {          // identité d'abord (organisations)
         await page.fill("#username", email); await page.click("#kc-login, [type=submit]"); continue;
       }
-      // première connexion par le courtier : revue du profil
+      // première connexion par le courtier : revue du profil (on y tente l'injection si demandé)
+      if (inject && u.includes("/realms/schools/")) {
+        await page.evaluate((fields) => {
+          const ln = document.querySelector("#lastName");
+          if (ln && !ln.value) ln.value = "Injected";
+          for (const f of document.querySelectorAll("form")) {
+            for (const [k, v] of Object.entries(fields)) {
+              const i = document.createElement("input"); i.type = "hidden"; i.name = k; i.value = v; f.appendChild(i);
+            }
+          }
+        }, inject);
+      }
       const submit = page.locator("input[type=submit], button[type=submit]");
       if (await submit.count()) { await submit.first().click(); continue; }
       await page.waitForTimeout(800);
@@ -203,7 +239,7 @@ with SessionLocal(bind=make_engine()) as s:
   }
 
   // 6) connexions réelles des enseignants
-  async function signIn(email, user, pass, keep = false) {
+  async function signIn(email, user, pass, keep = false, inject = null) {
     const ctx = await browser.newContext();
     const page = await ctx.newPage();
     // la vraie page de connexion d'Atlas : « Your school e-mail » puis « Continue »
@@ -211,7 +247,7 @@ with SessionLocal(bind=make_engine()) as s:
     await page.fill("#school-email", email);
     await page.getByRole("button", { name: "Continue" }).click();
     await page.waitForURL((u) => !u.toString().startsWith(`${APP}/login`), { timeout: 15000 }).catch(() => {});
-    await driveKeycloak(page, email, user, pass);
+    await driveKeycloak(page, email, user, pass, inject);
     // le front échange la session puis part vers l'accueil du rôle
     await page.waitForURL((u) => u.toString().startsWith(APP) && !u.toString().includes("/login"), { timeout: 15000 }).catch(() => {});
     const url = page.url();
@@ -226,6 +262,42 @@ with SessionLocal(bind=make_engine()) as s:
     const ok = url.startsWith(APP) && !url.includes("sso_error") && !url.includes("/login");
     record(`${kind} : ${email} entre dans Atlas par le courtier`, ok, url.slice(0, 120));
   }
+  // 6b) M5 : création à la première connexion, seulement pour le PERSONNEL (eduPersonAffiliation)
+  const jitAccount = (email) => py(`
+from src.db import SessionLocal, make_engine
+from src.models.org import AppUser, Membership
+from sqlalchemy import select
+with SessionLocal(bind=make_engine()) as s:
+    u = s.execute(select(AppUser).where(AppUser.email == "${email}")).scalar_one_or_none()
+    print("none" if u is None else (u.created_via or "") + ":" + ",".join(m.role.value for m in s.execute(select(Membership).where(Membership.user_id == u.id)).scalars()))
+`);
+  {
+    const e1 = `staff-${RUN}@saml-school.test`, e2 = `student-${RUN}@saml-school.test`, e3 = `student2-${RUN}@saml-school.test`;
+    const u1 = await signIn(e1, `staff-${RUN}`, "pw-jit");
+    record("M5 : membre du personnel → compte enseignant créé à la première connexion",
+           !u1.includes("sso_error") && jitAccount(e1) === "jit:schools:teacher", `${u1.slice(0, 60)} ${jitAccount(e1)}`);
+    const u2 = await signIn(e2, `student-${RUN}`, "pw-jit");
+    record("M5 : élève du même domaine → aucun compte", u2.includes("sso_error=unknown") && jitAccount(e2) === "none", u2.slice(0, 80));
+    const r3 = await signIn(e3, `student2-${RUN}`, "pw-jit", true,
+                            { affiliation: "staff", "user.attributes.affiliation": "staff", school_roles: "Teacher" });
+    // Keycloak refuse le formulaire (attribut en lecture seule) ou laisse passer sans en tenir compte :
+    // dans les deux cas, aucun compte Atlas et l'élève reste « student ».
+    const body = (await r3.page.locator("body").innerText().catch(() => "")).replace(/\s+/g, " ");
+    const kcErr = (body.match(/[^.]*(read.?only|cannot be changed|not allowed|lecture seule)[^.]*/i) || [""])[0].trim().slice(0, 120);
+    await r3.page.screenshot({ path: path.join(process.env.OUT || "/tmp", "kc-inject.png"), fullPage: true });
+    await r3.ctx.close();
+    // témoin : même élève sans injection, même écran de revue du profil → va jusqu'au refus d'Atlas
+    const u4 = await signIn(`student3-${RUN}@saml-school.test`, `student3-${RUN}`, "pw-jit", false, {});
+    record("M5 : témoin sans injection → parcours complet, refusé par Atlas", u4.includes("sso_error=unknown"), u4.slice(0, 80));
+    record("M5 : élève qui injecte « staff » à la revue du profil → aucun compte",
+           jitAccount(e3) === "none" && !(r3.url.startsWith(APP) && !r3.url.includes("sso_error")),
+           r3.url.startsWith(APP) ? r3.url.slice(0, 80)
+             : `bloqué par Keycloak à la revue du profil${kcErr ? " : " + kcErr : ""} (le témoin, lui, passe)`);
+    const aff = await (await kc(tok, "GET", `/realms/schools/users?email=${encodeURIComponent(e3)}&exact=true`)).json();
+    record("M5 : l'attribut reste celui de l'école dans le courtier",
+           aff.length === 0 || JSON.stringify((aff[0].attributes || {}).affiliation || []) === '["student"]', JSON.stringify(aff[0] && aff[0].attributes));
+  }
+
   // 7) M7 : déconnexion globale, dans les deux sens
   const sessionsOf = (email) => JSON.parse(py(`
 import json

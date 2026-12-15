@@ -33,6 +33,8 @@ _MESSAGES = {
     "lockout": "il doit rester au moins un moyen de connexion utilisable sur ce serveur",
     "jit_domains": "création à la première connexion : choisissez des domaines prouvés",
     "jit_school": "création à la première connexion : choisissez une école de l'organisation",
+    "jit_signal": "rôles ou affiliations : au plus 10 libellés de 64 caractères",
+    "not_found": "compte introuvable dans cette organisation",
 }
 
 
@@ -43,7 +45,14 @@ class PolicyIn(BaseModel):
     jit_enabled: bool = False
     jit_domains: List[str] = []
     jit_school_id: Optional[str] = None
+    jit_entra_roles: Optional[List[str]] = None
+    jit_affiliations: Optional[List[str]] = None
+    jit_staff_only_domains: List[str] = []
     portal_link: bool = False
+
+
+class ActiveIn(BaseModel):
+    active: bool
 
 
 def _web() -> str:
@@ -59,9 +68,44 @@ def _save(s: Session, org: Organization, body: PolicyIn, ctx: UserContext) -> di
     log_action(s, action="sso.policy_save", user_id=ctx.user_id, resource_type="organization", resource_id=org.id,
                details={"tenants": len(p.entra_tenant_ids or []), "google_domains": list(p.google_domains or []),
                         "allowed": p.allowed_providers, "jit": p.jit_enabled, "jit_domains": list(p.jit_domains or []),
+                        "jit_entra_roles": list(p.jit_entra_roles or []), "jit_affiliations": list(p.jit_affiliations or []),
+                        "jit_staff_only_domains": list(p.jit_staff_only_domains or []),
                         "portal_link": p.portal_link})
     s.commit()
     return policy.payload(s, org, _web())
+
+
+def _set_active(s: Session, org: Organization, user_id: uuid.UUID, active: bool, ctx: UserContext) -> dict:
+    try:
+        policy.set_jit_active(s, org, user_id, active)
+    except policy.PolicyError as e:
+        raise HTTPException(status_code=404, detail=_MESSAGES.get(e.reason, e.reason))
+    log_action(s, action="sso.jit_account_active", user_id=ctx.user_id, resource_type="app_user", resource_id=user_id,
+               details={"active": active, "organization_id": str(org.id)})
+    s.commit()
+    return {"accounts": policy.jit_accounts(s, org)}
+
+
+@router.get("/admin/sign-in-policy/jit-accounts")
+def it_jit_accounts_ep(ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+    return {"accounts": policy.jit_accounts(s, require_it_admin_org(ctx, s))}
+
+
+@router.post("/admin/sign-in-policy/jit-accounts/{user_id}/active")
+def it_jit_active_ep(user_id: uuid.UUID, body: ActiveIn, ctx: UserContext = Depends(get_context),
+                     s: Session = Depends(get_db)):
+    return _set_active(s, require_it_admin_org(ctx, s), user_id, body.active, ctx)
+
+
+@router.get("/console/organizations/{org_id}/sign-in-policy/jit-accounts")
+def console_jit_accounts_ep(org_id: uuid.UUID, ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+    return {"accounts": policy.jit_accounts(s, _super_org(ctx, s, org_id))}
+
+
+@router.post("/console/organizations/{org_id}/sign-in-policy/jit-accounts/{user_id}/active")
+def console_jit_active_ep(org_id: uuid.UUID, user_id: uuid.UUID, body: ActiveIn,
+                          ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
+    return _set_active(s, _super_org(ctx, s, org_id), user_id, body.active, ctx)
 
 
 @router.get("/admin/sign-in-policy")

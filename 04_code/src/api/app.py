@@ -420,7 +420,8 @@ def oauth_callback(provider_key: str, code: Optional[str] = None, state: Optiona
     if res.user is None and res.reason == "unknown" and policy_email and not signup:
         # M5 : l'école a choisi de créer les comptes enseignants à la première connexion
         with s.begin_nested():
-            jit_user = sign_in_policy.jit_create(s, provider_key, policy_email, oidc.extract_first_name(claims))
+            jit_user = sign_in_policy.jit_create(s, provider_key, policy_email, oidc.extract_first_name(claims),
+                                                 claims=claims)
         if jit_user is not None:
             res = identity_mod.resolve(s, p, claims, email=policy_email)
             jit = res.user is not None

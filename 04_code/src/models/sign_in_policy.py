@@ -21,6 +21,10 @@ from sqlalchemy.orm import Mapped, mapped_column
 from .base import Base, utcnow
 
 
+DEFAULT_ENTRA_ROLES = ("Teacher",)
+DEFAULT_AFFILIATIONS = ("staff", "faculty", "employee")
+
+
 class OrganizationSignInPolicy(Base):
     __tablename__ = "organization_sign_in_policy"
     organization_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("organization.id", ondelete="CASCADE"),
@@ -30,6 +34,13 @@ class OrganizationSignInPolicy(Base):
     allowed_providers: Mapped[Optional[List[str]]] = mapped_column(JSON, default=None)  # None : tous
     jit_enabled: Mapped[bool] = mapped_column(Boolean, default=False)
     jit_domains: Mapped[List[str]] = mapped_column(JSON, default=list)
+    # Signal « personnel » exigé pour créer un compte (élèves et personnel sur le même domaine) :
+    # rôles d'application Entra (claim `roles`), valeurs d'eduPersonAffiliation (SAML, par le
+    # courtier : claim `affiliation`), et domaines réservés au personnel où le domaine suffit.
+    # None : valeurs par défaut (DEFAULT_ENTRA_ROLES, DEFAULT_AFFILIATIONS)
+    jit_entra_roles: Mapped[Optional[List[str]]] = mapped_column(JSON, default=None)
+    jit_affiliations: Mapped[Optional[List[str]]] = mapped_column(JSON, default=None)
+    jit_staff_only_domains: Mapped[Optional[List[str]]] = mapped_column(JSON, default=None)
     jit_school_id: Mapped[Optional[uuid.UUID]] = mapped_column(ForeignKey("school.id", ondelete="SET NULL"), default=None)
     portal_link: Mapped[bool] = mapped_column(Boolean, default=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

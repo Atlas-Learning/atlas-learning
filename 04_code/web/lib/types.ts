@@ -1285,7 +1285,19 @@ export interface SignInPolicyInput {
   jit_enabled: boolean;
   jit_domains: string[];
   jit_school_id: string | null;
+  jit_entra_roles: string[];
+  jit_affiliations: string[];
+  jit_staff_only_domains: string[];
   portal_link: boolean;
+}
+
+export interface JitAccount {
+  id: string;
+  email: string;
+  first_name: string | null;
+  active: boolean;
+  via: string;
+  school_id: string;
 }
 
 export interface SignInPolicy extends SignInPolicyInput {

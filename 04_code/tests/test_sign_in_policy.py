@@ -93,16 +93,20 @@ def test_jit_creates_a_teacher_only_when_the_school_chose_it(world, monkeypatch)
         p = s.get(OrganizationSignInPolicy, org_id)
         p.jit_enabled, p.jit_domains, p.jit_school_id = True, [DOMAIN], school_id
         s.commit()
-    uid, *_ = opened(sign_in(client, monkeypatch, "microsoft", microsoft("oid-new", new, given_name="Huda")))
+    # sans rôle d'application « personnel » dans le jeton : pas de compte (élève sur le même domaine)
+    refused(sign_in(client, monkeypatch, "microsoft", microsoft("oid-new", new)), "unknown")
+    refused(sign_in(client, monkeypatch, "microsoft", microsoft("oid-new", new, roles=["Student"])), "unknown")
+    uid, *_ = opened(sign_in(client, monkeypatch, "microsoft", microsoft("oid-new", new, given_name="Huda",
+                                                                        roles=["Teacher"])))
     with Session(bind=engine) as s:
         u = s.get(AppUser, uid)
         ms = list(s.execute(select(Membership).where(Membership.user_id == uid)).scalars())
         assert u.email == new and [(m.role, m.school_id) for m in ms] == [(Role.TEACHER, school_id)]
         login = [a for a in s.execute(select(AuditLog).where(AuditLog.action == "auth.sso_login")).scalars()][-1]
-        assert login.details["jit"] is True
+        assert login.details["jit"] is True and u.created_via == "jit:microsoft"
     # un autre locataire ne crée rien
     refused(sign_in(client, monkeypatch, "microsoft", microsoft("oid-rogue", f"x@{DOMAIN}", tid=ROGUE_TENANT,
-                                                                xms_edov=True)), "school_directory")
+                                                                xms_edov=True, roles=["Teacher"])), "school_directory")
     with Session(bind=engine) as s:
         assert s.execute(select(AppUser).where(AppUser.email == f"x@{DOMAIN}")).scalar_one_or_none() is None
 
@@ -135,7 +139,9 @@ def test_it_settings_validation_and_isolation():
         bad = [{"entra_tenant_ids": ["not-a-guid"]}, {"google_domains": ["gmail.com"]},
                {"allowed_providers": []}, {"allowed_providers": ["schools"]},          # aucun SSO d'école actif
                {"jit_enabled": True, "jit_domains": ["policy-a.ae"]},                  # école manquante
-               {"jit_enabled": True, "jit_domains": ["other.ae"], "jit_school_id": str(ids["a1"])}]
+               {"jit_enabled": True, "jit_domains": ["other.ae"], "jit_school_id": str(ids["a1"])},
+               {"jit_staff_only_domains": ["policy-a.ae"]},                            # hors des domaines choisis
+               {"jit_entra_roles": ["x" * 65]}]
         for body in bad:
             assert client.put("/admin/sign-in-policy", json=body, headers=h).status_code == 400, body
         ok = client.put("/admin/sign-in-policy", headers=h, json={
@@ -162,5 +168,62 @@ def test_it_settings_validation_and_isolation():
         # une école d'une autre organisation n'est pas acceptée pour la création de comptes
         assert client.put("/admin/sign-in-policy", headers=auth(it_b.id), json={
             "jit_enabled": True, "jit_domains": [], "jit_school_id": str(ids["a1"])}).status_code == 400
+    finally:
+        teardown()
+
+
+def test_staff_signal_rules():
+    """Le signal « personnel » : rôles Entra, affiliations relayées par le courtier (dont la forme
+    « staff@école »), domaine réservé au personnel ; Google seul n'en porte pas."""
+    p = OrganizationSignInPolicy(jit_entra_roles=["Teacher"], jit_affiliations=["staff", "faculty"],
+                                 jit_staff_only_domains=["staff.school.ae"])
+    e = "a@school.ae"
+    assert policy.staff_signal("microsoft", {"roles": ["Teacher"]}, p, e)
+    assert policy.staff_signal("microsoft", {"roles": ["teacher"]}, p, e)           # casse indifférente
+    assert not policy.staff_signal("microsoft", {"roles": ["Student"]}, p, e)
+    assert not policy.staff_signal("microsoft", {"affiliation": ["staff"]}, p, e)   # pas un claim Microsoft
+    assert policy.staff_signal("schools", {"affiliation": ["student", "staff"]}, p, e)
+    assert policy.staff_signal("schools", {"affiliation_scoped": ["faculty@school.ae"]}, p, e)
+    assert policy.staff_signal("schools", {"roles": ["Teacher"]}, p, e)
+    assert not policy.staff_signal("schools", {"affiliation": ["student", "member"]}, p, e)
+    assert not policy.staff_signal("google", {"hd": "school.ae"}, p, e)
+    assert policy.staff_signal("google", {}, p, "b@staff.school.ae")                 # domaine réservé
+
+
+def test_jit_accounts_listed_and_deactivated_by_it():
+    client, ids, s = build()
+    try:
+        org = s.get(Organization, ids["org_a"])
+        dom.add(s, org, "jit-a.ae", trusted="super_admin")
+        s.add(OrganizationSignInPolicy(organization_id=org.id, jit_enabled=True, jit_domains=["jit-a.ae"],
+                                       jit_school_id=ids["a1"], jit_staff_only_domains=["jit-a.ae"]))
+        s.commit()
+        u = policy.jit_create(s, "google", "new@jit-a.ae", "Mona")
+        s.commit()
+        assert u is not None and u.created_via == "jit:google"
+        h = auth(ids["it"])
+        acc = client.get("/admin/sign-in-policy/jit-accounts", headers=h).json()["accounts"]
+        assert [a["email"] for a in acc] == ["new@jit-a.ae"] and acc[0]["active"]
+        r = client.post(f"/admin/sign-in-policy/jit-accounts/{u.id}/active", json={"active": False}, headers=h).json()
+        assert r["accounts"][0]["active"] is False
+        assert client.get("/me", headers=auth(u.id)).status_code == 401
+        # un compte d'une autre origine (roster) n'est pas touché par cette route
+        assert client.post(f"/admin/sign-in-policy/jit-accounts/{ids['t4a']}/active", json={"active": False},
+                           headers=h).status_code == 404
+        # IT d'une autre organisation : ne voit pas, ne touche pas
+        it_b = AppUser(email="it@b2.example")
+        s.add(it_b)
+        s.flush()
+        s.add(Membership(user_id=it_b.id, role=Role.IT_ADMIN, organization_id=ids["org_b"]))
+        s.commit()
+        assert client.get("/admin/sign-in-policy/jit-accounts", headers=auth(it_b.id)).json()["accounts"] == []
+        assert client.post(f"/admin/sign-in-policy/jit-accounts/{u.id}/active", json={"active": True},
+                           headers=auth(it_b.id)).status_code == 404
+        for who in ("t4a", "ped", "parent"):
+            assert client.get("/admin/sign-in-policy/jit-accounts", headers=auth(ids[who])).status_code == 403
+        # le super admin, par la console
+        r = client.post(f"/console/organizations/{ids['org_a']}/sign-in-policy/jit-accounts/{u.id}/active",
+                        json={"active": True}, headers=auth(ids["sup"]))
+        assert r.status_code == 200 and r.json()["accounts"][0]["active"] is True
     finally:
         teardown()

@@ -119,12 +119,15 @@ def save(s: Session, org: Organization, *, protocol: str, domain: str, source_ur
                 cfg["metadataDescriptorUrl"] = source_url
             kc.ensure_idp(alias, "saml", org.name, cfg)
             kc.ensure_saml_attribute_mappers(alias)
+            kc.ensure_staff_mappers(alias, "saml")
         else:
             kc.ensure_idp(alias, "oidc", org.name, {
                 "useDiscovery": "true", "metadataDescriptorUrl": source_url, **kc.oidc_endpoints(source_url),
                 "clientId": client_id, "clientSecret": client_secret, "clientAuthMethod": "client_secret_post",
                 "defaultScope": "openid email profile", "pkceEnabled": "true", "pkceMethod": "S256",
                 "validateSignature": "true", "useJwksUrl": "true"})
+            kc.ensure_staff_mappers(alias, "oidc")
+        kc.ensure_locked_attributes()             # le signal « personnel » n'est pas modifiable par l'utilisateur
         kc.link_idp(kc_org, alias, None)          # lié à l'organisation, mais pas encore orienté
     except KeycloakError as e:
         raise SetupError("keycloak", str(e)[:300])

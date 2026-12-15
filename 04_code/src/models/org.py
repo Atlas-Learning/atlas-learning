@@ -80,6 +80,8 @@ class AppUser(Base, TimestampMixin):
     # Phase M (M7) : jetons d'accès émis avant cette date refusés (déconnexion par le fournisseur) ;
     # les autres appareils renouvellent simplement leur jeton, leur session reste ouverte.
     tokens_not_before: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), default=None)
+    # Phase M (M5) : « jit:<fournisseur> » quand le compte a été créé à sa première connexion
+    created_via: Mapped[Optional[str]] = mapped_column(String(24), default=None)
     lang: Mapped[Optional[str]] = mapped_column(String(2), default=None)
     # K11 : l'enseignant individuel a vu la proposition « votre école a rejoint Atlas » (« Later »).
     school_offer_seen_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), default=None)

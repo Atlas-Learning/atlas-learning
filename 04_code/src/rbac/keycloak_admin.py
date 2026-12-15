@@ -192,6 +192,61 @@ class KeycloakAdmin:
                 n += 1
         return n
 
+    # Signal « personnel » de l'annuaire de l'école (M5) : UN attribut Keycloak par nom d'attribut
+    # source. Avec la synchronisation FORCE, deux mappeurs vers le même attribut s'effaceraient
+    # (une source absente vide l'attribut). Atlas lit l'union des claims.
+    STAFF_SAML = {
+        "affiliation": "eduPersonAffiliation",
+        "affiliation_oid": "urn:oid:1.3.6.1.4.1.5923.1.1.1.1",
+        "affiliation_scoped": "eduPersonScopedAffiliation",
+        "affiliation_scoped_oid": "urn:oid:1.3.6.1.4.1.5923.1.1.1.9",
+        "school_roles": "http://schemas.microsoft.com/ws/2008/06/identity/claims/role",
+    }
+    STAFF_OIDC = {"affiliation": "eduperson_affiliation", "school_roles": "roles"}
+    # Attributs que l'utilisateur ne peut ni voir ni modifier (écran « revoir mon profil », console
+    # du compte) : seuls les mappeurs du fournisseur de l'école et les administrateurs les écrivent.
+    LOCKED_ATTRS = ("affiliation", "affiliation_oid", "affiliation_scoped", "affiliation_scoped_oid", "school_roles")
+
+    def ensure_staff_mappers(self, idp_alias: str, protocol: str) -> int:
+        """Importe le signal « personnel » de l'école (eduPersonAffiliation, rôles). Idempotent."""
+        have = {m["name"] for m in self._req("GET", f"/identity-provider/instances/{idp_alias}/mappers").json()}
+        n = 0
+        for user_attr, src in (self.STAFF_SAML if protocol == "saml" else self.STAFF_OIDC).items():
+            name = f"{user_attr} <- {src}"[:255]
+            if name in have:
+                continue
+            if protocol == "saml":
+                cfg = {"syncMode": "FORCE", "attribute.name": src, "user.attribute": user_attr,
+                       "attribute.name.format": "ATTRIBUTE_FORMAT_URI" if ":" in src else "ATTRIBUTE_FORMAT_BASIC"}
+                kind = "saml-user-attribute-idp-mapper"
+            else:
+                cfg = {"syncMode": "FORCE", "claim": src, "user.attribute": user_attr}
+                kind = "oidc-user-attribute-idp-mapper"
+            self._req("POST", f"/identity-provider/instances/{idp_alias}/mappers", json={
+                "name": name, "identityProviderAlias": idp_alias, "identityProviderMapper": kind, "config": cfg})
+            n += 1
+        return n
+
+    def ensure_locked_attributes(self) -> int:
+        """Déclare les attributs du signal « personnel » dans le profil utilisateur du royaume, en
+        lecture et écriture réservées aux administrateurs. Idempotent."""
+        cfg = self._req("GET", "/users/profile").json()
+        attrs = cfg.setdefault("attributes", [])
+        by_name = {a.get("name"): a for a in attrs}
+        changed = 0
+        locked = {"view": ["admin"], "edit": ["admin"]}
+        for n in self.LOCKED_ATTRS:
+            a = by_name.get(n)
+            if a is None:
+                attrs.append({"name": n, "displayName": n, "permissions": locked, "multivalued": True})
+                changed += 1
+            elif a.get("permissions") != locked:
+                a["permissions"] = locked
+                changed += 1
+        if changed:
+            self._req("PUT", "/users/profile", json=cfg)
+        return changed
+
     def remove_idp(self, idp_alias: str) -> None:
         r = self._http.delete(self._url(f"/identity-provider/instances/{idp_alias}"), headers=self._auth())
         if r.status_code not in (204, 404):

@@ -48,6 +48,14 @@ class FakeKC:
     def ensure_saml_attribute_mappers(self, alias):
         return 0
 
+    def ensure_staff_mappers(self, alias, protocol):
+        self.staff = getattr(self, "staff", set()) | {(alias, protocol)}
+        return 1
+
+    def ensure_locked_attributes(self):
+        self.locked = True
+        return 0
+
     def link_idp(self, org, alias, domain):
         if domain:
             self.routes[domain] = alias

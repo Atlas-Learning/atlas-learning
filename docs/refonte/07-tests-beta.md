@@ -520,6 +520,8 @@ Essai automatique : `node e2e/kc_broker.js` (Keycloak local ; l'école OIDC bran
 - [ ] M5 avec un vrai Google Workspace : cocher le domaine, se connecter par Google (entre), refus d'un compte Google hors Workspace.
 - [ ] M5 : « Only these methods » sans Google, puis connexion par Google d'un enseignant de l'école (refusée avec le message « Your school asks you to sign in another way ») ; un parent à l'adresse personnelle n'est pas touché.
 - [ ] M5 : création à la première connexion activée pour le domaine du personnel ; un nouvel enseignant arrive sur « Your account is ready », avec un compte enseignant dans la bonne école.
+- [ ] M5 avec un vrai Entra : rôle d'application « Teacher » créé sur l'application Atlas et attribué au groupe du personnel ; un enseignant sans compte entre (compte créé), un élève du même domaine est refusé.
+- [ ] M5 avec un vrai fournisseur SAML (ADFS, Shibboleth) qui envoie eduPersonAffiliation : mêmes essais ; puis « Deactivate » dans la liste des comptes créés à la première connexion (EN et AR).
 - [ ] M5 : lien de portail posé dans Entra My Apps ou dans une application personnalisée Google, ouvert depuis le portail.
 - [ ] M7 avec un vrai fournisseur d'école : se déconnecter chez l'école (ou l'IT ferme la session) ; dans Atlas, l'onglet ouvert revient à la connexion à la requête suivante (EN et AR).
 - [ ] M7 : « Sign out » dans Atlas, puis « Continue » avec l'e-mail de l'école : le courtier redemande la connexion à l'école (ou l'école la reprend sans mot de passe si sa propre session est encore ouverte, comportement attendu).

@@ -13,7 +13,7 @@ import uuid
 from datetime import datetime
 from typing import Optional
 
-from sqlalchemy import DateTime, ForeignKey, String
+from sqlalchemy import JSON, DateTime, ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .base import Base, utcnow, uuid_pk
@@ -35,5 +35,8 @@ class OrganizationSSO(Base):
     tested_by: Mapped[Optional[uuid.UUID]] = mapped_column(ForeignKey("app_user.id", ondelete="SET NULL"), default=None)
     activated_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), default=None)
     last_error: Mapped[Optional[str]] = mapped_column(String(200), default=None)   # dernier essai refusé (raison)
+    # M9 (annuaire LDAP) : réglages non secrets (base des comptes, type d'annuaire, filtre…). Pour un
+    # annuaire, `source_url` est l'adresse du serveur et `client_id` le compte de lecture (DN).
+    settings: Mapped[Optional[dict]] = mapped_column(JSON, default=None)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     created_by: Mapped[Optional[uuid.UUID]] = mapped_column(ForeignKey("app_user.id", ondelete="SET NULL"), default=None)

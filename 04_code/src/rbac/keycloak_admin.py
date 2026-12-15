@@ -205,7 +205,25 @@ class KeycloakAdmin:
     STAFF_OIDC = {"affiliation": "eduperson_affiliation", "school_roles": "roles"}
     # Attributs que l'utilisateur ne peut ni voir ni modifier (écran « revoir mon profil », console
     # du compte) : seuls les mappeurs du fournisseur de l'école et les administrateurs les écrivent.
-    LOCKED_ATTRS = ("affiliation", "affiliation_oid", "affiliation_scoped", "affiliation_scoped_oid", "school_roles")
+    LOCKED_ATTRS = ("affiliation", "affiliation_oid", "affiliation_scoped", "affiliation_scoped_oid", "school_roles",
+                    "atlas_org")
+
+    def ensure_username_mapper(self, idp_alias: str, protocol: str) -> bool:
+        """Identifiant Keycloak des comptes venus de ce fournisseur : préfixé par l'alias de l'école.
+        Le royaume du courtier est partagé : sans préfixe, deux écoles qui ont chacune un « jdoe »
+        (ou un « itadmin ») se heurteraient à la première connexion. Idempotent."""
+        name = "username (préfixé par l'école)"
+        have = {m["name"] for m in self._req("GET", f"/identity-provider/instances/{idp_alias}/mappers").json()}
+        if name in have:
+            return False
+        if protocol == "saml":
+            kind, template = "saml-username-idp-mapper", "${ALIAS}.${NAMEID}"
+        else:
+            kind, template = "oidc-username-idp-mapper", "${ALIAS}.${CLAIM.sub}"
+        self._req("POST", f"/identity-provider/instances/{idp_alias}/mappers", json={
+            "name": name, "identityProviderAlias": idp_alias, "identityProviderMapper": kind,
+            "config": {"syncMode": "IMPORT", "template": template, "target": "LOCAL"}})
+        return True
 
     def ensure_staff_mappers(self, idp_alias: str, protocol: str) -> int:
         """Importe le signal « personnel » de l'école (eduPersonAffiliation, rôles). Idempotent."""
@@ -246,6 +264,82 @@ class KeycloakAdmin:
         if changed:
             self._req("PUT", "/users/profile", json=cfg)
         return changed
+
+    # ---------- annuaire LDAP / Active Directory de l'école (M9) ----------
+
+    _STORAGE = "org.keycloak.storage.UserStorageProvider"
+    _LDAP_MAPPER = "org.keycloak.storage.ldap.mappers.LDAPStorageMapper"
+
+    def realm_id(self) -> str:
+        return self._req("GET", "").json()["id"]
+
+    def test_ldap(self, url: str, bind_dn: str, bind_password: str, start_tls: bool = False) -> None:
+        """Connexion puis authentification du compte de lecture, par Keycloak lui-même (c'est lui qui
+        interrogera l'annuaire). Lève KeycloakError avec la raison."""
+        for action in ("testConnection", "testAuthentication"):
+            self._req("POST", "/testLDAPConnection", json={
+                "action": action, "connectionUrl": url, "authType": "simple", "bindDn": bind_dn,
+                "bindCredential": bind_password, "useTruststoreSpi": "always", "connectionTimeout": "8000",
+                "startTls": "true" if start_tls else "false"})
+
+    def find_component(self, name: str, ctype: str = _STORAGE) -> Optional[dict]:
+        rows = self._req("GET", "/components", params={"type": ctype, "name": name}).json()
+        return next((c for c in rows if c.get("name") == name), None)
+
+    def ensure_ldap(self, name: str, org_alias: str, cfg: dict) -> str:
+        """Crée ou met à jour la fédération LDAP de l'école, en LECTURE SEULE, puis ses mappeurs :
+        attribut `atlas_org` fixé à l'organisation (verrouillé, lu par Atlas) et, si l'annuaire en a
+        un, le signal « personnel » (`affiliation`). Renvoie l'identifiant du composant."""
+        config = {k: [str(v)] for k, v in cfg.items() if v not in (None, "") and not k.startswith("_")}
+        config.update({"editMode": ["READ_ONLY"], "enabled": ["true"], "importEnabled": ["true"],
+                       "syncRegistrations": ["false"], "trustEmail": ["true"], "authType": ["simple"],
+                       "useTruststoreSpi": ["always"], "pagination": ["true"], "cachePolicy": ["DEFAULT"]})
+        body = {"name": name, "providerId": "ldap", "providerType": self._STORAGE, "parentId": self.realm_id(),
+                "config": config}
+        have = self.find_component(name)
+        if have is None:
+            r = self._req("POST", "/components", json=body)
+            cid = r.headers.get("Location", "").rstrip("/").split("/")[-1] or self.find_component(name)["id"]
+        else:
+            cid = have["id"]
+            self._req("PUT", f"/components/{cid}", json={**body, "id": cid})
+        self._ensure_ldap_mapper(cid, "atlas_org (organisation Atlas)", "hardcoded-attribute-mapper",
+                                 {"user.model.attribute": ["atlas_org"], "attribute.value": [org_alias]})
+        aff = cfg.get("_affiliation_attr")
+        if aff:
+            self._ensure_ldap_mapper(cid, "affiliation (signal personnel)", "user-attribute-ldap-mapper",
+                                     {"ldap.attribute": [aff], "user.model.attribute": ["affiliation"],
+                                      "read.only": ["true"], "always.read.value.from.ldap": ["true"],
+                                      "is.mandatory.in.ldap": ["false"], "is.binary.attribute": ["false"]})
+        return cid
+
+    def _ensure_ldap_mapper(self, parent: str, name: str, provider: str, config: dict) -> None:
+        rows = self._req("GET", "/components", params={"parent": parent, "type": self._LDAP_MAPPER}).json()
+        have = next((m for m in rows if m.get("name") == name), None)
+        body = {"name": name, "providerId": provider, "providerType": self._LDAP_MAPPER, "parentId": parent,
+                "config": config}
+        if have is None:
+            self._req("POST", "/components", json=body)
+        else:
+            self._req("PUT", f"/components/{have['id']}", json={**body, "id": have["id"]})
+
+    def set_component_enabled(self, name: str, enabled: bool) -> None:
+        have = self.find_component(name)
+        if have is None:
+            raise KeycloakError("annuaire absent du courtier")
+        have.setdefault("config", {})["enabled"] = ["true" if enabled else "false"]
+        self._req("PUT", f"/components/{have['id']}", json=have)
+
+    def sync_ldap(self, component_id: str) -> dict:
+        """Synchronisation complète (import des comptes de l'annuaire). Renvoie le bilan de Keycloak."""
+        return self._req("POST", f"/user-storage/{component_id}/sync", params={"action": "triggerFullSync"}).json()
+
+    def remove_component(self, name: str) -> None:
+        have = self.find_component(name)
+        if have is not None:
+            r = self._http.delete(self._url(f"/components/{have['id']}"), headers=self._auth())
+            if r.status_code not in (204, 404):
+                raise KeycloakError(f"suppression de l'annuaire → {r.status_code}")
 
     def remove_idp(self, idp_alias: str) -> None:
         r = self._http.delete(self._url(f"/identity-provider/instances/{idp_alias}"), headers=self._auth())

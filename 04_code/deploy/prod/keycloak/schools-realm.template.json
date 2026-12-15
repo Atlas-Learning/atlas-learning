@@ -40,6 +40,21 @@
       },
       "protocolMappers": [
         {
+          "name": "atlas_org (annuaire LDAP de l'école)",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {
+            "user.attribute": "atlas_org",
+            "claim.name": "atlas_org",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "false",
+            "userinfo.token.claim": "false",
+            "introspection.token.claim": "false"
+          }
+        },
+        {
           "name": "affiliation (signal personnel)",
           "protocol": "openid-connect",
           "protocolMapper": "oidc-usermodel-attribute-mapper",

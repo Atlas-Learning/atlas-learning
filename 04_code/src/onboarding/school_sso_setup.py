@@ -12,6 +12,7 @@ le compte qui l'a lancé et pour un e-mail de ce domaine ; aucun secret n'est ga
 from __future__ import annotations
 
 import os
+import re
 import uuid
 from typing import List, Optional
 
@@ -23,7 +24,16 @@ from src.models.org import Organization
 from src.models.sso import OrganizationSSO
 from src.onboarding import domains as dom
 
-PROTOCOLS = ("saml", "oidc")
+PROTOCOLS = ("saml", "oidc", "ldap")
+# M9 : réglages par type d'annuaire (Active Directory ou annuaire LDAP standard)
+LDAP_VENDORS = {
+    # identifiant de connexion = adresse complète (UPN ou mail) : unique entre écoles, là où
+    # sAMAccountName ou uid (« jdoe ») se heurteraient dans le royaume partagé du courtier
+    "ad": {"vendor": "ad", "usernameLDAPAttribute": "userPrincipalName", "rdnLDAPAttribute": "cn",
+           "uuidLDAPAttribute": "objectGUID", "userObjectClasses": "person, organizationalPerson, user"},
+    "other": {"vendor": "other", "usernameLDAPAttribute": "mail", "rdnLDAPAttribute": "uid",
+              "uuidLDAPAttribute": "entryUUID", "userObjectClasses": "inetOrgPerson, organizationalPerson"},
+}
 
 
 class SetupError(ValueError):
@@ -61,6 +71,12 @@ def sp_values(org: Organization, protocol: str) -> dict:
         raise SetupError("unavailable")
     alias = alias_for(org, protocol)
     endpoint = f"{base}/realms/{realm()}/broker/{alias}/endpoint"
+    if protocol == "ldap":
+        # l'école ouvre le port LDAPS de son annuaire aux seules adresses de sortie d'Atlas
+        ips = [x.strip() for x in os.environ.get("ATLAS_EGRESS_IPS", "").split(",") if x.strip()]
+        return {"protocol": "ldap", "egress_ips": ips, "port": 636,
+                "account": "read-only service account (no write rights)",
+                "attributes": ["mail", "givenName", "sn", "objectGUID / entryUUID"]}
     if protocol == "saml":
         return {"protocol": "saml", "entity_id": f"{base}/realms/{realm()}", "acs_url": endpoint,
                 "sp_metadata_url": f"{endpoint}/descriptor",
@@ -85,18 +101,22 @@ def payload(c: OrganizationSSO) -> dict:
             "source_url": c.source_url, "client_id": c.client_id,
             "tested_at": c.tested_at.isoformat() if c.tested_at else None,
             "activated_at": c.activated_at.isoformat() if c.activated_at else None,
-            "last_error": c.last_error}
+            "last_error": c.last_error,
+            "settings": dict(c.settings or {}) if c.protocol == "ldap" else None}
 
 
 def save(s: Session, org: Organization, *, protocol: str, domain: str, source_url: Optional[str] = None,
          metadata_xml: Optional[str] = None, client_id: Optional[str] = None, client_secret: Optional[str] = None,
-         by: Optional[uuid.UUID] = None) -> OrganizationSSO:
+         ldap: Optional[dict] = None, by: Optional[uuid.UUID] = None) -> OrganizationSSO:
     """Crée ou remplace le fournisseur de l'école pour ce protocole, sans orientation. Ne commit pas."""
     if protocol not in PROTOCOLS:
         raise SetupError("protocol")
     d = dom.clean(domain)
     if d not in dom.verified_domains(s, org):
         raise SetupError("domain")
+    if protocol == "ldap":
+        return _save_ldap(s, org, d, url=source_url, bind_dn=client_id, bind_password=client_secret,
+                          opts=ldap or {}, by=by)
     if protocol == "saml" and not (source_url or metadata_xml):
         raise SetupError("source")
     if protocol == "oidc" and not (source_url and client_id and client_secret):
@@ -118,6 +138,7 @@ def save(s: Session, org: Organization, *, protocol: str, domain: str, source_ur
             if source_url:
                 cfg["metadataDescriptorUrl"] = source_url
             kc.ensure_idp(alias, "saml", org.name, cfg)
+            kc.ensure_username_mapper(alias, "saml")
             kc.ensure_saml_attribute_mappers(alias)
             kc.ensure_staff_mappers(alias, "saml")
         else:
@@ -126,6 +147,7 @@ def save(s: Session, org: Organization, *, protocol: str, domain: str, source_ur
                 "clientId": client_id, "clientSecret": client_secret, "clientAuthMethod": "client_secret_post",
                 "defaultScope": "openid email profile", "pkceEnabled": "true", "pkceMethod": "S256",
                 "validateSignature": "true", "useJwksUrl": "true"})
+            kc.ensure_username_mapper(alias, "oidc")
             kc.ensure_staff_mappers(alias, "oidc")
         kc.ensure_locked_attributes()             # le signal « personnel » n'est pas modifiable par l'utilisateur
         kc.link_idp(kc_org, alias, None)          # lié à l'organisation, mais pas encore orienté
@@ -148,9 +170,75 @@ def save(s: Session, org: Organization, *, protocol: str, domain: str, source_ur
     return row
 
 
-def _local_ok(url: str) -> bool:
-    """Essais locaux seulement (Keycloak de test en http://localhost)."""
-    return os.environ.get("ATLAS_ENV", "dev") != "prod" and url.startswith(("http://localhost", "http://127.0.0.1"))
+_DN = re.compile(r"^[^\x00-\x1f]{3,512}$")
+_ATTR = re.compile(r"^[A-Za-z][A-Za-z0-9-]{0,63}$")
+
+
+def _save_ldap(s: Session, org: Organization, domain: str, *, url: Optional[str], bind_dn: Optional[str],
+               bind_password: Optional[str], opts: dict, by: Optional[uuid.UUID]) -> OrganizationSSO:
+    """M9 : annuaire LDAP ou Active Directory de l'école, fédéré par Keycloak en LECTURE SEULE.
+
+    LDAPS exigé (ou LDAP + StartTLS) ; LDAP en clair seulement pour un essai local hors production.
+    Keycloak teste la connexion et le compte de lecture AVANT toute création. Le mot de passe du
+    compte de lecture part directement dans Keycloak : Atlas ne le garde pas."""
+    url = (url or "").strip()
+    start_tls = bool(opts.get("start_tls"))
+    low = url.lower()
+    if not (low.startswith("ldaps://") or (low.startswith("ldap://") and (start_tls or _local_ok(url, "ldap")))):
+        raise SetupError("source", "ldaps")
+    users_dn = str(opts.get("users_dn") or "").strip()
+    if not (bind_dn and bind_password and users_dn and _DN.match(bind_dn) and _DN.match(users_dn)):
+        raise SetupError("ldap_fields")
+    vendor = opts.get("vendor") or "ad"
+    if vendor not in LDAP_VENDORS:
+        raise SetupError("ldap_fields")
+    flt = str(opts.get("user_filter") or "").strip()
+    if flt and not (flt.startswith("(") and flt.endswith(")") and len(flt) <= 1024):
+        raise SetupError("ldap_fields", "filter")
+    aff = str(opts.get("affiliation_attr") or "").strip()
+    if aff and not _ATTR.match(aff):
+        raise SetupError("ldap_fields", "attribute")
+    kc = _admin()
+    if kc is None:
+        raise SetupError("unavailable")
+    name = alias_for(org, "ldap")
+    from src.rbac.keycloak_admin import KeycloakError
+    imported = None
+    try:
+        try:
+            kc.test_ldap(url, bind_dn, bind_password, start_tls)
+        except KeycloakError as e:
+            raise SetupError("ldap_connect", str(e)[:300])
+        kc.ensure_org(str(org.id), org.name, dom.verified_domains(s, org))
+        cid = kc.ensure_ldap(name, str(org.id), {
+            **LDAP_VENDORS[vendor], "connectionUrl": url, "bindDn": bind_dn, "bindCredential": bind_password,
+            "usersDn": users_dn, "searchScope": "2", "startTls": "true" if start_tls else "false",
+            "customUserSearchFilter": flt, "_affiliation_attr": aff})
+        kc.ensure_locked_attributes()
+        try:
+            res = kc.sync_ldap(cid)
+            imported = int(res.get("added", 0)) + int(res.get("updated", 0))
+        except (KeycloakError, ValueError, TypeError):
+            imported = None                       # la synchronisation se refera à la connexion
+    except KeycloakError as e:
+        raise SetupError("keycloak", str(e)[:300])
+    finally:
+        kc.close()
+    row = s.execute(select(OrganizationSSO).where(OrganizationSSO.idp_alias == name)).scalar_one_or_none()
+    if row is None:
+        row = OrganizationSSO(organization_id=org.id, protocol="ldap", idp_alias=name, created_by=by)
+        s.add(row)
+    row.domain, row.source_url, row.client_id = domain, url, bind_dn
+    row.settings = {"users_dn": users_dn, "vendor": vendor, "user_filter": flt or None,
+                    "affiliation_attr": aff or None, "start_tls": start_tls, "imported": imported}
+    row.status, row.tested_at, row.tested_by, row.activated_at, row.last_error = "draft", None, None, None, None
+    s.flush()
+    return row
+
+
+def _local_ok(url: str, scheme: str = "http") -> bool:
+    """Essais locaux seulement (Keycloak ou annuaire de test sur localhost)."""
+    return os.environ.get("ATLAS_ENV", "dev") != "prod" and url.startswith((f"{scheme}://localhost", f"{scheme}://127.0.0.1"))
 
 
 def get(s: Session, org: Organization, sso_id: uuid.UUID) -> OrganizationSSO:
@@ -192,8 +280,11 @@ def remove(s: Session, org: Organization, row: OrganizationSSO) -> None:
         raise SetupError("unavailable")
     from src.rbac.keycloak_admin import KeycloakError
     try:
-        kc.unroute_domain(str(org.id), row.domain, row.idp_alias)
-        kc.remove_idp(row.idp_alias)
+        if row.protocol == "ldap":
+            kc.remove_component(row.idp_alias)       # M9 : fédération retirée, comptes importés compris
+        else:
+            kc.unroute_domain(str(org.id), row.domain, row.idp_alias)
+            kc.remove_idp(row.idp_alias)
     except KeycloakError as e:
         raise SetupError("keycloak", str(e)[:300])
     finally:
@@ -207,6 +298,10 @@ def _route(org: Organization, row: OrganizationSSO, *, enable: bool) -> None:
         raise SetupError("unavailable")
     from src.rbac.keycloak_admin import KeycloakError
     try:
+        if row.protocol == "ldap":
+            # M9 : pas d'orientation pour un annuaire ; désactiver coupe les connexions par l'annuaire
+            kc.set_component_enabled(row.idp_alias, enable)
+            return
         if enable:
             kc_org = kc.find_org(str(org.id))
             if kc_org is None:

@@ -74,7 +74,8 @@ with SessionLocal(bind=make_engine()) as s:
     for rb in s.execute(select(RateBucket)).scalars():
         s.delete(rb)
     for name, d, email in (("OIDC School Group", "oidc-school.test", "teacher1@oidc-school.test"),
-                           ("SAML Academy", "saml-school.test", "teacher2@saml-school.test")):
+                           ("SAML Academy", "saml-school.test", "teacher2@saml-school.test"),
+                           ("LDAP Academy", "ldap-school.test", "teacher3@ldap-school.test")):
         org = s.execute(select(Organization).where(Organization.name == name)).scalars().first()
         if org is None:
             org = Organization(name=name); s.add(org); s.flush()
@@ -87,10 +88,10 @@ with SessionLocal(bind=make_engine()) as s:
             s.add(Membership(user_id=u.id, role=Role.TEACHER, school_id=sch.id))
         out[d] = str(org.id)
         users = [u]
-        if d == "oidc-school.test":          # l'admin IT de l'école OIDC, qui branche le SSO lui-même
-            it = s.execute(select(AppUser).where(AppUser.email == "it@oidc-school.test")).scalars().first()
+        if d in ("oidc-school.test", "ldap-school.test"):   # l'admin IT, qui branche le SSO lui-même
+            it = s.execute(select(AppUser).where(AppUser.email == f"it@{d}")).scalars().first()
             if it is None:
-                it = AppUser(email="it@oidc-school.test"); s.add(it); s.flush()
+                it = AppUser(email=f"it@{d}"); s.add(it); s.flush()
                 s.add(Membership(user_id=it.id, role=Role.IT_ADMIN, organization_id=org.id))
             users.append(it)
         # passage précédent : connexions d'école oubliées (les royaumes de test sont recréés)
@@ -101,7 +102,7 @@ with SessionLocal(bind=make_engine()) as s:
         if pol is not None:
             s.delete(pol)
             s.flush()
-        if d == "saml-school.test":
+        if d in ("saml-school.test", "ldap-school.test"):
             s.add(OrganizationSignInPolicy(organization_id=org.id, entra_tenant_ids=[], google_domains=[],
                                            jit_enabled=True, jit_domains=[d], jit_school_id=sch.id))
         # les royaumes de test sont recréés à chaque passage (nouvel identifiant Keycloak) :
@@ -173,6 +174,10 @@ with SessionLocal(bind=make_engine()) as s:
         await page.fill("#username", user); await page.fill("#password", pass);
         await page.click("#kc-login, [type=submit]"); continue;
       }
+      if (!review && !(await page.locator("#username").count()) && await page.locator("#password").count()) {
+        // identité déjà saisie (organisations, annuaire LDAP) : le mot de passe seulement
+        await page.fill("#password", pass); await page.click("#kc-login, [type=submit]"); continue;
+      }
       if (!review && await page.locator("#username").count()) {          // identité d'abord (organisations)
         await page.fill("#username", email); await page.click("#kc-login, [type=submit]"); continue;
       }
@@ -222,7 +227,7 @@ with SessionLocal(bind=make_engine()) as s:
     await popup.waitForLoadState("domcontentloaded");
     await driveKeycloak(popup, "it@oidc-school.test", "itadmin", "pw-it");
     await popup.waitForURL((u) => u.toString().startsWith(APP) && !u.toString().includes("/api/oauth/"), { timeout: 15000 }).catch(() => {});
-    record("IT : l'essai revient sur Atlas sans erreur", !popup.url().includes("sso_error"), popup.url().slice(0, 120));
+    record("IT : l'essai revient sur Atlas sans erreur", popup.url().startsWith(APP) && !popup.url().includes("sso_error"), popup.url().slice(0, 120));
     await popup.close();
     const passed = await page.getByText("Test passed. You can now activate school sign-in.").waitFor({ timeout: 20000 }).then(() => true, () => false);
     record("IT : l'écran voit l'essai réussi", passed);
@@ -241,6 +246,50 @@ with SessionLocal(bind=make_engine()) as s:
     await p2.goto(`${APP}/api/sso/portal/${ids["oidc-school.test"]}`, { waitUntil: "domcontentloaded" });
     record("M5 : le lien de portail ouvre la connexion de l'école", p2.url().includes("/realms/school-oidc/"), p2.url().slice(0, 100));
     await c2.close();
+  }
+
+  // 5b) M9 : école sur annuaire LDAP (sans fournisseur en ligne), branchée par son IT dans l'écran
+  const LDAP_URL = process.env.LDAP_URL || "ldap://localhost:1389";
+  {
+    const ctx = await browser.newContext();
+    const page = await ctx.newPage();
+    await page.goto(`${APP}/login`, { waitUntil: "networkidle" });
+    await page.evaluate(async (api) => {
+      const r = await fetch(api + "/dev/login", { method: "POST", headers: { "Content-Type": "application/json" },
+                                                 body: JSON.stringify({ email: "it@ldap-school.test" }) });
+      const j = await r.json();
+      for (const st of [localStorage, sessionStorage]) { st.setItem("atlas.token", j.token); st.setItem("atlas.sid", j.sid); }
+    }, `${APP}/api`);
+    await page.goto(`${APP}/it/sign-in`, { waitUntil: "networkidle" });
+    await page.getByLabel(/LDAP or Active Directory/).check();
+    await page.getByLabel("Directory server address").fill(LDAP_URL);
+    await page.getByLabel("Directory type").selectOption("other");
+    await page.getByLabel("Read-only account (DN)").fill("cn=admin,dc=ldap-school,dc=test");
+    await page.getByLabel("Password of that account").fill("wrong-password");
+    await page.getByRole("button", { name: "Save the connection" }).click();
+    const refusedBind = await page.getByText("could not reach the directory", { exact: false }).or(page.getByRole("alert")).first()
+      .waitFor({ timeout: 15000 }).then(() => true, () => false);
+    record("M9 : mauvais mot de passe du compte de lecture → refusé, rien de créé", refusedBind);
+    await page.getByLabel("Password of that account").fill("ldap-admin-local");
+    await page.getByLabel("Where the accounts are (base DN)").fill("ou=people,dc=ldap-school,dc=test");
+    await page.getByLabel("Attribute that says staff or student (optional)").fill("employeeType");
+    await page.getByRole("button", { name: "Save the connection" }).click();
+    const saved = await page.getByText("accounts read from your directory", { exact: false }).waitFor({ timeout: 30000 }).then(() => true, () => false);
+    record("M9 : annuaire branché, comptes lus par le courtier", saved);
+    await shot(page, "kc-ldap-saved.png");
+    const ldapRow = page.locator("li", { hasText: "LDAP / Active Directory" });
+    const [popup] = await Promise.all([ctx.waitForEvent("page"), ldapRow.getByRole("button", { name: "Test with my account" }).click()]);
+    await popup.waitForLoadState("domcontentloaded");
+    await driveKeycloak(popup, "it@ldap-school.test", "itadmin", "pw-ldap-it");
+    await popup.waitForURL((u) => u.toString().startsWith(APP) && !u.toString().includes("/api/oauth/"), { timeout: 15000 }).catch(() => {});
+    record("M9 : l'essai de l'IT (mot de passe de l'annuaire) revient sur Atlas", popup.url().startsWith(APP) && !popup.url().includes("sso_error"), popup.url().slice(0, 100));
+    await popup.close();
+    const passed = await page.getByText("Test passed.", { exact: false }).waitFor({ timeout: 20000 }).then(() => true, () => false);
+    await ldapRow.getByRole("button", { name: "Activate", exact: true }).click().catch(() => {});
+    const active = await ldapRow.getByText("Active", { exact: true }).waitFor({ timeout: 15000 }).then(() => true, () => false);
+    record("M9 : essai réussi puis annuaire activé", passed && active);
+    await shot(page, "kc-ldap-active.png");
+    await ctx.close();
   }
 
   // 6) connexions réelles des enseignants
@@ -262,7 +311,8 @@ with SessionLocal(bind=make_engine()) as s:
     return url;
   }
   for (const [email, user, pass, kind] of [["teacher1@oidc-school.test", "teacher1", "pw-oidc", "OIDC"],
-                                           ["teacher2@saml-school.test", "teacher2", "pw-saml", "SAML"]]) {
+                                           ["teacher2@saml-school.test", "teacher2", "pw-saml", "SAML"],
+                                           ["teacher3@ldap-school.test", "teacher3", "pw-ldap", "LDAP"]]) {
     const url = await signIn(email, user, pass);
     const ok = url.startsWith(APP) && !url.includes("sso_error") && !url.includes("/login");
     record(`${kind} : ${email} entre dans Atlas par le courtier`, ok, url.slice(0, 120));
@@ -301,6 +351,15 @@ with SessionLocal(bind=make_engine()) as s:
     const aff = await (await kc(tok, "GET", `/realms/schools/users?email=${encodeURIComponent(e3)}&exact=true`)).json();
     record("M5 : l'attribut reste celui de l'école dans le courtier",
            aff.length === 0 || JSON.stringify((aff[0].attributes || {}).affiliation || []) === '["student"]', JSON.stringify(aff[0] && aff[0].attributes));
+  }
+
+  // 6c) M9 : création à la première connexion par l'annuaire (employeeType = staff), élève refusé
+  {
+    const u1 = await signIn("newstaff@ldap-school.test", "newstaff", "pw-ldap");
+    record("M9 : personnel de l'annuaire → compte enseignant créé", jitAccount("newstaff@ldap-school.test") === "jit:schools:teacher",
+           `${u1.slice(0, 60)} ${jitAccount("newstaff@ldap-school.test")}`);
+    const u2 = await signIn("pupil@ldap-school.test", "pupil", "pw-ldap");
+    record("M9 : élève de l'annuaire → aucun compte", u2.includes("sso_error=unknown") && jitAccount("pupil@ldap-school.test") === "none", u2.slice(0, 80));
   }
 
   // 7) M7 : déconnexion globale, dans les deux sens

@@ -527,6 +527,7 @@ Essai automatique : `node e2e/kc_broker.js` (Keycloak local ; l'école OIDC bran
 - [ ] M7 : « Sign out » dans Atlas, puis « Continue » avec l'e-mail de l'école : le courtier redemande la connexion à l'école (ou l'école la reprend sans mot de passe si sa propre session est encore ouverte, comportement attendu).
 - [ ] M8 avec un vrai compte développeur Clever (OIDC activé par le support Clever) : un enseignant du district rattaché entre ; un compte d'un autre district est refusé ; création à la première connexion d'un `user_type` teacher.
 - [ ] M8 avec un vrai compte développeur ClassLink : vérifier les champs de « my/info » (`TenantId`, `UserId`, `SourcedId`, `Email`, `Role`) et les portées ; un élève sans e-mail retrouvé par son SourcedId OneRoster ; tuile Atlas dans le LaunchPad.
+- [ ] M9 avec un vrai Active Directory d'école (LDAPS, port 636 ouvert à l'adresse de sortie d'Atlas) : compte de lecture, base OU=Staff ; essai de l'IT avec son mot de passe Windows, activation, connexion d'un enseignant ; un compte hors de la base ou du filtre n'entre pas.
 - [ ] L'essai « Test with my account » refusé (mauvais compte, domaine d'un autre fournisseur) : la raison affichée est-elle compréhensible pour un IT ? (EN et AR)
 - [ ] Page de connexion de Keycloak (identité d'abord, puis redirection) : thème Atlas en anglais et en arabe `[À CLARIFIER]` (aujourd'hui le thème par défaut de Keycloak).
 - [ ] Un enseignant sans classe arrive sur « Your account is ready » (EN et AR), puis sur sa semaine après la synchronisation de l'annuaire.

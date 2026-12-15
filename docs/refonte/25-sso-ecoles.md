@@ -134,7 +134,17 @@ Spécification d'origine de M7 (1 jour)
 Spécification d'origine de M8 (1 jour)
 - Fournisseurs prédéfinis (OIDC), comme Google et Microsoft, pour les écoles de programme américain ; rapprochement avec leurs annuaires OneRoster déjà pris en charge.
 
-**M9 · LDAP et Active Directory sur site** (1 jour)
+**M9 · LDAP et Active Directory sur site** — **Livré le 2026-12-15.** Ce qui est en place :
+- troisième choix dans IT > Sign-in : « LDAP or Active Directory on your premises ». L'IT donne l'adresse du serveur (LDAPS exigé, ou LDAP + StartTLS ; LDAP en clair seulement pour un essai local hors production), le type d'annuaire (Active Directory ou autre LDAP), un compte de lecture et son mot de passe, la base des comptes, et au besoin un filtre LDAP (« seulement ces personnes ») et l'attribut qui dit personnel ou élève (`employeeType`…) ;
+- Keycloak crée une fédération en LECTURE SEULE (`src/rbac/keycloak_admin.py`, `ensure_ldap`), après avoir testé la connexion et le compte de lecture ; un mauvais mot de passe est refusé et rien n'est créé. Le mot de passe part directement dans Keycloak (jamais dans Atlas) ; les réglages non secrets sont dans `organization_sso.settings` (migration 0073) ;
+- rattachement à l'école : un mappeur fixe de la fédération pose `atlas_org` (l'organisation Atlas) sur chaque compte de l'annuaire ; cet attribut est verrouillé dans Keycloak et lu par Atlas comme l'organisation annoncée (`src/rbac/school_sso.py`). Un annuaire d'une école ne peut donc pas faire entrer un compte du domaine d'une autre (test) ;
+- même parcours que les autres connexions : essai par l'IT avec son mot de passe habituel, puis « Activate » ; désactiver coupe la fédération (plus aucune connexion par l'annuaire), retirer la supprime ;
+- identifiants sans collision dans le royaume partagé du courtier (trouvé par l'essai réel : l'IT « itadmin » d'une école OIDC bloquait l'« itadmin » de l'annuaire LDAP d'une autre école) : les comptes d'un annuaire prennent leur adresse complète (`userPrincipalName` pour Active Directory, `mail` sinon), et ceux d'un fournisseur d'école sont préfixés par l'alias de l'école (`${ALIAS}.${NAMEID}` en SAML, `${ALIAS}.${CLAIM.sub}` en OIDC) ;
+- création à la première connexion : l'attribut choisi (`employeeType = staff`) devient le signal « personnel » (`affiliation`), lu dans l'annuaire à chaque connexion ;
+- vérifié avec un vrai Keycloak 26.8.2 et un vrai annuaire LDAP (`e2e/kc_broker.js`, 27 contrôles) : mauvais mot de passe refusé, comptes lus, essai de l'IT, activation, connexion d'un enseignant avec son mot de passe d'annuaire, compte enseignant créé pour le personnel, élève refusé ; `tests/test_school_sso_setup.py`.
+- `[À CLARIFIER]` l'annuaire de l'école doit être joignable depuis Keycloak : port 636 ouvert aux seules adresses de sortie d'Atlas (`ATLAS_EGRESS_IPS`, affichées à l'IT), ou un tunnel ; à définir dans `23-mise-en-production.md` (adresse de sortie fixe sur Oracle). Certificat LDAPS signé par une autorité publique, sinon son certificat à ajouter au magasin de Keycloak (`useTruststoreSpi=always`).
+
+Spécification d'origine de M9 (1 jour)
 - Par la fédération d'utilisateurs de Keycloak (lecture seule), pour une école sans IdP en ligne ; configuration guidée dans l'écran IT de M3.
 
 Décision du 2026-12-15 : **tout ce qui figure dans le tableau du §1 comme non couvert doit l'être**. Aucun ticket de M1 à M9 n'est optionnel.

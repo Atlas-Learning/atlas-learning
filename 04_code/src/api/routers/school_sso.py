@@ -37,6 +37,8 @@ _MESSAGES = {
     "not_found": "connexion introuvable",
     "not_tested": "essayez d'abord la connexion avec votre compte",
     "keycloak": "le courtier a refusé la configuration",
+    "ldap_fields": "annuaire : adresse, compte de lecture, mot de passe et base des comptes requis",
+    "ldap_connect": "le courtier n'a pas pu joindre l'annuaire ou s'y authentifier",
 }
 
 
@@ -47,6 +49,7 @@ class SetupIn(BaseModel):
     metadata_xml: Optional[str] = None
     client_id: Optional[str] = None
     client_secret: Optional[str] = None
+    ldap: Optional[dict] = None              # M9 : users_dn, vendor (ad|other), user_filter, affiliation_attr, start_tls
 
 
 def _raise(e: setup.SetupError):
@@ -69,7 +72,7 @@ def _save(s: Session, org: Organization, body: SetupIn, ctx: UserContext) -> dic
     try:
         row = setup.save(s, org, protocol=body.protocol, domain=body.domain, source_url=body.source_url,
                          metadata_xml=body.metadata_xml, client_id=body.client_id, client_secret=body.client_secret,
-                         by=ctx.user_id)
+                         ldap=body.ldap, by=ctx.user_id)
     except setup.SetupError as e:
         s.rollback()
         _raise(e)

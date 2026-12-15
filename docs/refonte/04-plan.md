@@ -438,4 +438,6 @@ Cadre complet : `25-sso-ecoles.md`. Keycloak est gardé (décision du 2026-12-15
 
 **M8 · Clever et ClassLink** (**Livré** le 2026-12-15 : fournisseurs prédéfinis, district et tenant rattachés à l'école, rapprochement OneRoster par le SourcedId de ClassLink ; migration 0072. Détail et `[À CLARIFIER]` : `25-sso-ecoles.md`.)
 
-Restent, tous obligatoires, dans cet ordre : M9 (LDAP par Keycloak), M6 (SCIM). Détail : `25-sso-ecoles.md`.
+**M9 · LDAP et Active Directory sur site** (**Livré** le 2026-12-15 : fédération LDAP en lecture seule par Keycloak, réglée par l'IT, testée avant création ; organisation posée par la fédération ; identifiants sans collision entre écoles ; migration 0073. Détail : `25-sso-ecoles.md`.)
+
+Reste, obligatoire : M6 (SCIM). Détail : `25-sso-ecoles.md`.

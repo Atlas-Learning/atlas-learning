@@ -60,6 +60,10 @@ def check(s: Session, claims: dict, email: Optional[str]) -> Check:
     if not email:
         return Check(False, "unverified")
     aliases = claimed_org_aliases(claims)
+    # Phase M (M9) : compte de l'annuaire LDAP d'une école — attribut `atlas_org` posé par la
+    # fédération de CETTE école (mappeur fixe, verrouillé : l'utilisateur ne peut pas le changer)
+    org_attr = claims.get("atlas_org")
+    aliases += [str(x) for x in (org_attr if isinstance(org_attr, list) else [org_attr]) if x]
     if not aliases:
         return Check(False, "no_org")
     owner = dom.org_for_email(s, email)                 # domaine PROUVÉ (M1), domaines publics exclus

@@ -1249,7 +1249,7 @@ export interface OrgDomainList {
 // Phase M (M3) : SSO propre à l'école, branché sur le courtier Keycloak
 export interface SchoolSsoConnection {
   id: string;
-  protocol: "saml" | "oidc";
+  protocol: "saml" | "oidc" | "ldap";
   domain: string;
   status: "draft" | "tested" | "active";
   source_url: string | null;
@@ -1257,6 +1257,8 @@ export interface SchoolSsoConnection {
   tested_at: string | null;
   activated_at: string | null;
   last_error: string | null;
+  settings?: { users_dn: string; vendor: "ad" | "other"; user_filter: string | null; affiliation_attr: string | null;
+               start_tls: boolean; imported: number | null } | null;
 }
 export interface SchoolSsoState {
   organization_id: string;
@@ -1264,12 +1266,14 @@ export interface SchoolSsoState {
   sp: {
     saml: { entity_id: string; acs_url: string; sp_metadata_url: string; name_id_format: string; attributes: string[] };
     oidc: { redirect_uri: string; scopes: string; claims: string[] };
+    ldap: { egress_ips: string[]; port: number; account: string; attributes: string[] };
   } | null;
   domains: string[];
   connections: SchoolSsoConnection[];
 }
 export interface SchoolSsoInput {
-  protocol: "saml" | "oidc";
+  protocol: "saml" | "oidc" | "ldap";
+  ldap?: { users_dn: string; vendor: "ad" | "other"; user_filter?: string | null; affiliation_attr?: string | null; start_tls?: boolean };
   domain: string;
   source_url?: string | null;
   metadata_xml?: string | null;

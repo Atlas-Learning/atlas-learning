@@ -48,9 +48,34 @@ class FakeKC:
     def ensure_saml_attribute_mappers(self, alias):
         return 0
 
+    def ensure_username_mapper(self, alias, protocol):
+        self.usernames = getattr(self, "usernames", set()) | {(alias, protocol)}
+        return True
+
     def ensure_staff_mappers(self, alias, protocol):
         self.staff = getattr(self, "staff", set()) | {(alias, protocol)}
         return 1
+
+    # M9 : fédération LDAP
+    def test_ldap(self, url, bind_dn, pw, start_tls=False):
+        if pw != "good":
+            from src.rbac.keycloak_admin import KeycloakError
+            raise KeycloakError("POST /testLDAPConnection → 400 invalid credentials")
+        self.ldap_tested = (url, bind_dn)
+
+    def ensure_ldap(self, name, org_alias, cfg):
+        self.ldaps = getattr(self, "ldaps", {})
+        self.ldaps[name] = {"org": org_alias, "cfg": cfg, "enabled": True}
+        return "cid-" + name
+
+    def sync_ldap(self, cid):
+        return {"added": 3, "updated": 0}
+
+    def set_component_enabled(self, name, enabled):
+        self.ldaps[name]["enabled"] = enabled
+
+    def remove_component(self, name):
+        self.ldaps.pop(name, None)
 
     def ensure_locked_attributes(self):
         self.locked = True
@@ -225,5 +250,76 @@ def test_without_keycloak_the_card_says_so(monkeypatch):
         monkeypatch.setattr(setup, "_admin", lambda: None)
         st = client.get("/admin/school-sso", headers=auth(ids["it"])).json()
         assert st["available"] is False
+    finally:
+        teardown()
+
+
+# ---------- M9 : annuaire LDAP / Active Directory de l'école ----------
+
+def _ldap_body(**over):
+    body = {"protocol": "ldap", "domain": "sso-a.ae", "source_url": "ldaps://dc1.sso-a.ae:636",
+            "client_id": "CN=atlas-read,OU=Service,DC=sso-a,DC=ae", "client_secret": "good",
+            "ldap": {"users_dn": "OU=Staff,DC=sso-a,DC=ae", "vendor": "ad", "affiliation_attr": "employeeType"}}
+    for k, v in over.items():
+        if k in ("users_dn", "vendor", "user_filter", "affiliation_attr", "start_tls"):
+            body["ldap"] = {**body["ldap"], k: v}
+        else:
+            body[k] = v
+    return body
+
+
+def test_ldap_directory_setup_test_and_activate(kc, monkeypatch):
+    client, ids, s = build()
+    try:
+        it = _it_with_domain(s, ids, "sso-a.ae")
+        h = auth(ids["it"])
+        # LDAP en clair refusé (hors essai local), StartTLS accepté ; champs requis ; type d'annuaire connu
+        assert client.post("/admin/school-sso", json=_ldap_body(source_url="ldap://dc1.sso-a.ae"), headers=h).status_code == 400
+        assert client.post("/admin/school-sso", json=_ldap_body(users_dn=""), headers=h).status_code == 400
+        assert client.post("/admin/school-sso", json=_ldap_body(vendor="novell"), headers=h).status_code == 400
+        assert client.post("/admin/school-sso", json=_ldap_body(user_filter="memberOf=x"), headers=h).status_code == 400
+        # le courtier ne peut pas s'authentifier : rien n'est créé
+        r = client.post("/admin/school-sso", json=_ldap_body(client_secret="bad"), headers=h)
+        assert r.status_code == 400 and "authentifier" in r.json()["detail"] and not getattr(kc, "ldaps", {})
+        c = client.post("/admin/school-sso", json=_ldap_body(source_url="ldap://dc1.sso-a.ae", start_tls=True),
+                        headers=h).json()
+        assert c["protocol"] == "ldap" and c["status"] == "draft" and c["settings"]["vendor"] == "ad"
+        assert c["settings"]["imported"] == 3 and "good" not in repr(c)
+        name = f"school-{str(ids['org_a'])[:8]}-ldap"
+        assert kc.ldaps[name]["org"] == str(ids["org_a"]) and kc.ldaps[name]["cfg"]["usernameLDAPAttribute"] == "userPrincipalName"
+        assert kc.ldaps[name]["cfg"]["_affiliation_attr"] == "employeeType" and kc.locked
+        # l'essai : pas d'IdP à forcer pour un annuaire, l'e-mail de l'IT seulement
+        t = client.post(f"/admin/school-sso/{c['id']}/test", headers=h).json()
+        r = client.get(t["url"].replace("/api", "", 1), follow_redirects=False)
+        q = parse_qs(urlparse(r.headers["location"]).query)
+        assert "kc_idp_hint" not in q and q["login_hint"] == [it.email]
+        monkeypatch.setattr(oidc, "exchange_code", lambda p, code, ru: {"id_token": "x"})
+        monkeypatch.setattr(oidc, "resolve_identity", lambda p, tok, nonce=None: {
+            "iss": ISSUER, "sub": "kc-ldap-it", "email": it.email, "email_verified": True,
+            "atlas_org": [str(ids["org_a"])], "nonce": nonce})          # attribut posé par la fédération
+        cb = client.get(f"/oauth/schools/callback?code=c&state={q['state'][0]}", follow_redirects=False)
+        assert "sso_error" not in cb.headers["location"], cb.headers["location"]
+        a = client.post(f"/admin/school-sso/{c['id']}/activate", headers=h).json()
+        assert a["status"] == "active" and kc.ldaps[name]["enabled"] is True and kc.routes == {}
+        client.post(f"/admin/school-sso/{c['id']}/deactivate", headers=h)
+        assert kc.ldaps[name]["enabled"] is False                       # connexions par l'annuaire coupées
+        assert client.delete(f"/admin/school-sso/{c['id']}", headers=h).status_code == 200 and name not in kc.ldaps
+        logs = " ".join(repr(x.details) for x in s.execute(select(AuditLog)).scalars())
+        assert "good" not in logs
+    finally:
+        teardown()
+
+
+def test_atlas_org_from_another_school_directory_is_refused(kc, monkeypatch):
+    """Un annuaire d'une autre école pose SON organisation : un e-mail du domaine de l'école A qui
+    arrive avec `atlas_org` = B est refusé."""
+    from src.rbac import school_sso
+    client, ids, s = build()
+    try:
+        _it_with_domain(s, ids, "sso-a.ae")
+        chk = school_sso.check(s, {"atlas_org": [str(ids["org_b"])]}, "x@sso-a.ae")
+        assert not chk.ok and chk.reason == "org"
+        ok = school_sso.check(s, {"atlas_org": str(ids["org_a"])}, "x@sso-a.ae")
+        assert ok.ok and ok.organization.id == ids["org_a"]
     finally:
         teardown()

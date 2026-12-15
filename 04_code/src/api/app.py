@@ -317,7 +317,7 @@ def oauth_start(provider_key: str, intent: str = "login", accept: Optional[str] 
             raise HTTPException(status_code=400, detail="essai invalide ou expiré")
         if row is None:
             raise HTTPException(status_code=404, detail="connexion introuvable")
-        idp_hint = row.idp_alias
+        idp_hint = row.idp_alias if row.protocol != "ldap" else None   # M9 : un annuaire n'a pas d'IdP
         marker += f"|ssotest|{row.id}|{tester}"
     # Phase M (M5) : lien de portail de l'école — même fournisseur et mêmes indices que ses réglages
     extra = {"kc_idp_hint": idp_hint} if idp_hint else {}

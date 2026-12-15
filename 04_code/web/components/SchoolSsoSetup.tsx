@@ -18,7 +18,13 @@ export function SchoolSsoSetup({ base, canTest = true }: { base: string; canTest
   const { t } = useLang();
   const confirm = useConfirm();
   const [st, setSt] = useState<SchoolSsoState | null>(null);
-  const [protocol, setProtocol] = useState<"saml" | "oidc">("saml");
+  const [protocol, setProtocol] = useState<"saml" | "oidc" | "ldap">("saml");
+  // M9 : annuaire LDAP / Active Directory de l'école
+  const [usersDn, setUsersDn] = useState("");
+  const [vendor, setVendor] = useState<"ad" | "other">("ad");
+  const [filter, setFilter] = useState("");
+  const [affAttr, setAffAttr] = useState("");
+  const [startTls, setStartTls] = useState(false);
   const [domain, setDomain] = useState("");
   const [sourceUrl, setSourceUrl] = useState("");
   const [xml, setXml] = useState("");
@@ -44,7 +50,11 @@ export function SchoolSsoSetup({ base, canTest = true }: { base: string; canTest
     try {
       await api.schoolSsoSave(base, protocol === "saml"
         ? { protocol, domain, source_url: sourceUrl.trim() || null, metadata_xml: xml.trim() || null }
-        : { protocol, domain, source_url: sourceUrl.trim(), client_id: clientId.trim(), client_secret: secret });
+        : protocol === "ldap"
+          ? { protocol, domain, source_url: sourceUrl.trim(), client_id: clientId.trim(), client_secret: secret,
+              ldap: { users_dn: usersDn.trim(), vendor, user_filter: filter.trim() || null,
+                      affiliation_attr: affAttr.trim() || null, start_tls: startTls } }
+          : { protocol, domain, source_url: sourceUrl.trim(), client_id: clientId.trim(), client_secret: secret });
       setSecret(""); setXml("");
       setNotice(t("sso.saved"));
       await load();
@@ -95,7 +105,7 @@ export function SchoolSsoSetup({ base, canTest = true }: { base: string; canTest
           {st.connections.map((c) => (
             <li key={c.id} className="flex flex-col gap-2 py-3">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                <span className="font-semibold text-ink">{c.protocol === "saml" ? "SAML 2.0" : "OpenID Connect"}</span>
+                <span className="font-semibold text-ink">{c.protocol === "saml" ? "SAML 2.0" : c.protocol === "ldap" ? t("sso.ldap.short") : "OpenID Connect"}</span>
                 <span className="text-ink-muted" data-ltr>{c.domain}</span>
                 <StatusPill tone={TONE[c.status]}>{t(`sso.status.${c.status}` as DictKey)}</StatusPill>
                 <span className="ms-auto flex flex-wrap gap-2">
@@ -109,6 +119,9 @@ export function SchoolSsoSetup({ base, canTest = true }: { base: string; canTest
                 </span>
               </div>
               {c.status === "draft" && <p className="text-sm text-ink-muted">{t("sso.activate.hint")}</p>}
+              {c.protocol === "ldap" && c.settings?.imported != null && (
+                <p className="text-sm text-ink-muted">{fill(t("sso.ldap.imported"), { n: String(c.settings.imported) })}</p>
+              )}
               {c.last_error && <p className="text-sm text-ink">{fill(t("sso.test.failed"), { r: c.last_error })}</p>}
             </li>
           ))}
@@ -118,10 +131,10 @@ export function SchoolSsoSetup({ base, canTest = true }: { base: string; canTest
       <form onSubmit={save} className="flex flex-col gap-4 rounded-2xl bg-ground p-4">
         <fieldset className="flex flex-wrap gap-x-5 gap-y-2">
           <legend className="mb-2 font-semibold text-ink">{t("sso.protocol")}</legend>
-          {(["saml", "oidc"] as const).map((p) => (
+          {(["saml", "oidc", "ldap"] as const).map((p) => (
             <label key={p} className="flex min-h-[44px] items-center gap-2 text-ink">
               <input type="radio" name="sso-protocol" checked={protocol === p} onChange={() => setProtocol(p)} />
-              {p === "saml" ? t("sso.saml") : t("sso.oidc")}
+              {p === "saml" ? t("sso.saml") : p === "oidc" ? t("sso.oidc") : t("sso.ldap")}
             </label>
           ))}
         </fieldset>
@@ -133,7 +146,7 @@ export function SchoolSsoSetup({ base, canTest = true }: { base: string; canTest
         </label>
 
         <div className="rounded-2xl bg-surface p-4 text-sm text-ink">
-          <p className="mb-2 font-semibold">{t("sso.give")}</p>
+          <p className="mb-2 font-semibold">{t(protocol === "ldap" ? "sso.give.ldap" : "sso.give")}</p>
           <dl className="grid gap-x-3 gap-y-1.5 sm:grid-cols-[auto_1fr]">
             {protocol === "saml" ? <>
               <dt className="font-semibold">{t("sso.sp.entity")}</dt><dd className="min-w-0 break-all"><code data-ltr>{sp.saml.entity_id}</code></dd>
@@ -141,6 +154,13 @@ export function SchoolSsoSetup({ base, canTest = true }: { base: string; canTest
               <dt className="font-semibold">{t("sso.sp.metadata")}</dt><dd className="min-w-0 break-all"><code data-ltr>{sp.saml.sp_metadata_url}</code></dd>
               <dt className="font-semibold">{t("sso.sp.nameid")}</dt><dd className="min-w-0 break-all"><code data-ltr>{sp.saml.name_id_format}</code></dd>
               <dt className="font-semibold">{t("sso.sp.attrs")}</dt><dd><span data-ltr>{sp.saml.attributes.join(", ")}</span></dd>
+            </> : protocol === "ldap" ? <>
+              <dt className="font-semibold">{t("sso.ldap.ips")}</dt>
+              <dd className="min-w-0 break-all">{sp.ldap.egress_ips.length
+                ? <code data-ltr>{sp.ldap.egress_ips.join(", ")}</code> : t("sso.ldap.ips.ask")}</dd>
+              <dt className="font-semibold">{t("sso.ldap.port")}</dt><dd><code data-ltr>{sp.ldap.port}</code> (LDAPS)</dd>
+              <dt className="font-semibold">{t("sso.ldap.account")}</dt><dd>{t("sso.ldap.account.v")}</dd>
+              <dt className="font-semibold">{t("sso.sp.attrs")}</dt><dd><span data-ltr>{sp.ldap.attributes.join(", ")}</span></dd>
             </> : <>
               <dt className="font-semibold">{t("sso.sp.redirect")}</dt><dd className="min-w-0 break-all"><code data-ltr>{sp.oidc.redirect_uri}</code></dd>
               <dt className="font-semibold">{t("sso.sp.scopes")}</dt><dd><code data-ltr>{sp.oidc.scopes}</code></dd>
@@ -157,6 +177,39 @@ export function SchoolSsoSetup({ base, canTest = true }: { base: string; canTest
             <span>{t("sso.saml.xml")}</span>
             <textarea value={xml} onChange={(e) => setXml(e.target.value)} rows={4} className={TEXTAREA} data-ltr />
           </label>
+        </> : protocol === "ldap" ? <>
+          <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
+            <label className="flex flex-col gap-1.5 font-semibold text-ink">
+              <span>{t("sso.ldap.url")}</span>
+              <input value={sourceUrl} onChange={(e) => setSourceUrl(e.target.value)} placeholder="ldaps://dc1.school.ae:636" className={INPUT} data-ltr />
+            </label>
+            <label className="flex flex-col gap-1.5 font-semibold text-ink">
+              <span>{t("sso.ldap.vendor")}</span>
+              <select value={vendor} onChange={(e) => setVendor(e.target.value as "ad" | "other")} className={INPUT}>
+                <option value="ad">Active Directory</option>
+                <option value="other">{t("sso.ldap.vendor.other")}</option>
+              </select>
+            </label>
+          </div>
+          <label className="inline-flex min-h-[44px] items-center gap-2 text-ink">
+            <input type="checkbox" checked={startTls} onChange={(e) => setStartTls(e.target.checked)} />
+            {t("sso.ldap.starttls")}
+          </label>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="flex flex-col gap-1.5 font-semibold text-ink"><span>{t("sso.ldap.binddn")}</span>
+              <input value={clientId} onChange={(e) => setClientId(e.target.value)} placeholder="CN=atlas-read,OU=Service,DC=school,DC=ae" className={INPUT} data-ltr autoComplete="off" /></label>
+            <label className="flex flex-col gap-1.5 font-semibold text-ink"><span>{t("sso.ldap.password")}</span>
+              <input type="password" value={secret} onChange={(e) => setSecret(e.target.value)} className={INPUT} data-ltr autoComplete="new-password" /></label>
+          </div>
+          <label className="flex flex-col gap-1.5 font-semibold text-ink"><span>{t("sso.ldap.usersdn")}</span>
+            <input value={usersDn} onChange={(e) => setUsersDn(e.target.value)} placeholder="OU=Staff,DC=school,DC=ae" className={INPUT} data-ltr /></label>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="flex flex-col gap-1.5 font-semibold text-ink"><span>{t("sso.ldap.filter")}</span>
+              <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="(memberOf=CN=Atlas,OU=Groups,DC=school,DC=ae)" className={INPUT} data-ltr /></label>
+            <label className="flex flex-col gap-1.5 font-semibold text-ink"><span>{t("sso.ldap.aff")}</span>
+              <input value={affAttr} onChange={(e) => setAffAttr(e.target.value)} placeholder="employeeType" className={INPUT} data-ltr /></label>
+          </div>
+          <p className="text-sm text-ink-muted">{t("sso.ldap.hint")}</p>
         </> : <>
           <label className="flex flex-col gap-1.5 font-semibold text-ink">
             <span>{t("sso.oidc.url")}</span>

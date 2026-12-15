@@ -440,4 +440,6 @@ Cadre complet : `25-sso-ecoles.md`. Keycloak est gardé (décision du 2026-12-15
 
 **M9 · LDAP et Active Directory sur site** (**Livré** le 2026-12-15 : fédération LDAP en lecture seule par Keycloak, réglée par l'IT, testée avant création ; organisation posée par la fédération ; identifiants sans collision entre écoles ; migration 0073. Détail : `25-sso-ecoles.md`.)
 
-Reste, obligatoire : M6 (SCIM). Détail : `25-sso-ecoles.md`.
+**M6 · SCIM 2.0** (**Livré** le 2026-12-15 : comptes du personnel poussés par l'annuaire de l'école, jeton par école, rôle enseignant seulement par un signal « personnel », jamais de suppression, désactivations en masse retenues ; migration 0074. Détail : `25-sso-ecoles.md`.)
+
+La phase M est terminée côté développement ; restent les essais avec de vrais annuaires et fournisseurs d'écoles (`07-tests-beta.md`).

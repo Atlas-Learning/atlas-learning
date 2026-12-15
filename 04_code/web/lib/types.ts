@@ -1310,3 +1310,15 @@ export interface SignInPolicy extends SignInPolicyInput {
   portal_url: string;
   options: { domains: string[]; schools: { id: string; name: string }[]; providers: string[]; usable: string[] };
 }
+
+// Phase M (M6) : SCIM 2.0
+export interface ScimState {
+  endpoint: string;
+  tokens: { id: string; name: string; prefix: string; created_at: string; last_used_at: string | null; revoked: boolean }[];
+  pending: { user_id: string; email: string; requested_at: string; reason: string }[];
+  school_id: string | null;
+  staff_groups: string[];
+  groups: string[];
+  schools: { id: string; name: string }[];
+  pushed: number;
+}

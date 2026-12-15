@@ -102,7 +102,17 @@ Spécification d'origine de M5 (3 jours)
 - Fournisseurs autorisés pour l'organisation (ex. : obliger le SSO de l'école, interdire le lien par e-mail pour ses comptes).
 - Connexion lancée depuis le portail de l'école (SAML IdP-initiated) si l'IT l'active.
 
-**M6 · SCIM 2.0** (3 jours)
+**M6 · SCIM 2.0** — **Livré le 2026-12-15.** Ce qui est en place :
+- `/api/scim/v2` (`src/api/routers/scim.py`, `src/onboarding/scim.py`, migration 0074) : `ServiceProviderConfig`, `ResourceTypes`, `Schemas`, `Users` et `Groups` (liste avec filtre `attribut eq "valeur"` et pages, création, lecture, PUT, PATCH, DELETE), réponses et erreurs au format SCIM (`application/scim+json`, `scimType`). Les formes d'Entra ID (`"op": "Replace"`, `"value": "False"` en chaîne, filtre `userName eq`) et d'Okta (PATCH sans chemin) sont prises en charge ;
+- jeton propre à l'école, créé et révoqué par son IT (carte « Accounts pushed by your directory (SCIM) » dans IT > Rosters, EN/AR) ; seule son empreinte est gardée, il n'est montré qu'une fois ; un jeton de session ne sert à rien ici, et un jeton d'école ne voit que son organisation ;
+- `userName` = e-mail d'un domaine prouvé de l'école ; un compte d'une autre organisation n'est jamais repris (409) ; un compte déjà créé par l'annuaire OneRoster dans l'école est simplement rattaché ;
+- rôle : enseignant seulement, dans l'école choisie par l'IT, si l'annuaire dit « personnel » (groupe désigné par l'IT, ou `userType` Teacher/Staff/Faculty/Employee) ; retiré quand ce signal disparaît, mais seulement s'il avait été donné par SCIM ; jamais un rôle d'administration ; les élèves restent fournis par l'annuaire OneRoster ou Google Classroom ;
+- jamais de suppression : `active=false` et `DELETE` désactivent le compte et ferment ses sessions, les données restent jusqu'à la purge prévue ;
+- garde-fou : au-delà de 10 désactivations dans l'heure ET de 20 % des comptes poussés, les suivantes sont retenues ; l'IT les confirme ou les écarte (même principe que `pending_deactivations` de l'annuaire) ;
+- tests : `tests/test_scim.py` (6, dont l'isolation entre écoles) ; essai à la main sur l'API qui tourne, par le proxy du front : compte poussé, groupe « Teachers », rôle enseignant donné.
+- `[À CLARIFIER]` les outils de validation d'Entra (SCIM Validator) et d'Okta (tests Runscope) sont des services extérieurs : à passer une fois Atlas en ligne (`07-tests-beta.md`).
+
+Spécification d'origine de M6 (3 jours)
 - Point d'entrée SCIM (`/scim/v2/Users`, `/Groups`) par organisation, jeton propre à l'école, créé et révoqué par son IT. Création, mise à jour et désactivation de comptes poussées par l'IdP (Entra, Okta, Keycloak, Google via un connecteur).
 - Mêmes garde-fous que les annuaires : aucune suppression de données d'élève sans la purge prévue, désactivations en masse retenues pour confirmation (comme `pending_deactivations`).
 - Fini quand : l'outil de validation SCIM d'Entra et celui d'Okta passent ; accès croisé entre écoles refusé.

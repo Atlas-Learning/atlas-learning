@@ -5,7 +5,7 @@ import { translate, type DictKey } from "@/lib/i18n";
 import type { AIPassCatalog, AIPassOrder, Account, SchoolOffer, SchoolCreditsOverview, SchoolPassCatalog, TeacherCredits, CardRoster, CardSheet, CardStudent, CreditHistory, Credits, Plan, StudentCardData } from "@/lib/types";
 import type { AssistantThread, DocImport, DocImportCaps, DocImportExercise, MySequence, SequenceDetail, SequenceQuestion, SequenceSummary, StudentSequenceRecord } from "@/lib/types";
 import type { ConnectorAssignment, ConnectorAssignmentDetail, ConnectorRequest, ConnectorState, SchoolConnector } from "@/lib/types";
-import type { OrgDomain, OrgDomainList, SchoolSsoConnection, SchoolSsoInput, SchoolSsoState, SignInPolicy, SignInPolicyInput, JitAccount } from "@/lib/types";
+import type { OrgDomain, OrgDomainList, SchoolSsoConnection, SchoolSsoInput, SchoolSsoState, SignInPolicy, SignInPolicyInput, JitAccount, ScimState } from "@/lib/types";
 import type {
   ArCoverage,
   ArItem,
@@ -829,6 +829,13 @@ export const api = {
   // Phase M (M5) : réglages de connexion de l'organisation
   signInPolicy: (base: string) => request<SignInPolicy>(base),
   signInPolicySave: (base: string, body: SignInPolicyInput) => request<SignInPolicy>(base, { method: "PUT", body: JSON.stringify(body) }),
+  // Phase M (M6) : SCIM
+  scimState: (base: string) => request<ScimState>(base),
+  scimToken: (base: string, name: string) => request<ScimState & { new_token: string }>(`${base}/tokens`, { method: "POST", body: JSON.stringify({ name }) }),
+  scimRevoke: (base: string, id: string) => request<ScimState>(`${base}/tokens/${id}`, { method: "DELETE" }),
+  scimSettings: (base: string, body: { school_id: string | null; staff_groups: string[] }) =>
+    request<ScimState>(`${base}/settings`, { method: "PUT", body: JSON.stringify(body) }),
+  scimPending: (base: string, action: "confirm" | "discard") => request<ScimState>(`${base}/pending/${action}`, { method: "POST" }),
   jitAccounts: (base: string) => request<{ accounts: JitAccount[] }>(`${base}/jit-accounts`),
   jitAccountActive: (base: string, id: string, active: boolean) =>
     request<{ accounts: JitAccount[] }>(`${base}/jit-accounts/${id}/active`, { method: "POST", body: JSON.stringify({ active }) }),

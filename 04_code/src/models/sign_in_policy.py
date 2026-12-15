@@ -46,5 +46,9 @@ class OrganizationSignInPolicy(Base):
     jit_staff_only_domains: Mapped[Optional[List[str]]] = mapped_column(JSON, default=None)
     jit_school_id: Mapped[Optional[uuid.UUID]] = mapped_column(ForeignKey("school.id", ondelete="SET NULL"), default=None)
     portal_link: Mapped[bool] = mapped_column(Boolean, default=False)
+    # M6 (SCIM) : école des comptes poussés par l'annuaire, et groupes de l'annuaire qui valent
+    # « personnel » (rôle enseignant). `userType` teacher/staff/faculty/employee vaut aussi.
+    scim_school_id: Mapped[Optional[uuid.UUID]] = mapped_column(ForeignKey("school.id", ondelete="SET NULL"), default=None)
+    scim_staff_groups: Mapped[Optional[List[str]]] = mapped_column(JSON, default=None)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     updated_by: Mapped[Optional[uuid.UUID]] = mapped_column(ForeignKey("app_user.id", ondelete="SET NULL"), default=None)

@@ -7,6 +7,7 @@ import { AppShell, useMe } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
 import { ErrorPanel, Loading, PageHeader, StatusPill, type StatusTone } from "@/components/ui";
 import { ItCard, RosterBody, SyncButton, stepStates, useItData, type StepDisplay } from "@/components/ItConsole";
+import { ScimSetup } from "@/components/ScimSetup";
 import { ActionError, DataTable, FIELD, Note, RowTh, Section, Td, Th } from "@/components/school/kit";
 import { api } from "@/lib/api";
 import type { DictKey } from "@/lib/i18n";
@@ -77,6 +78,9 @@ function RostersView() {
         <ItCard title={t("it1.roster.title")} state={roster}>
           <RosterBody d={d} busy={it.busy} onSync={it.sync} failed={it.error === "action"} syncInHeader />
         </ItCard>
+
+        {/* Phase M (M6) : comptes du personnel poussés par l'annuaire de l'école (SCIM 2.0) */}
+        <ItCard title={t("scim.card")}><ScimSetup /></ItCard>
 
         <Section title={t("it.runs")}>
           {d.runs.length === 0 ? (

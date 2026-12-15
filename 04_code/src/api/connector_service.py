@@ -15,6 +15,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import uuid
 from typing import Dict, List, Optional
 
@@ -112,7 +113,8 @@ def _raw(ex: dict) -> dict:
     """Un exercice tel que l'assistant l'envoie → clés du dépôt structuré. Rien d'autre n'est lu."""
     if not isinstance(ex, dict):
         raise ToolError("Each exercise must be an object with question, answer, answer_format.")
-    return {"stem_en": ex.get("question"), "stem_ar": ex.get("question_ar"), "options": ex.get("options"),
+    return {"stem_en": ex.get("question") or ex.get("stem_en") or ex.get("stem"),
+            "stem_ar": ex.get("question_ar") or ex.get("stem_ar"), "options": ex.get("options"),
             "options_ar": ex.get("options_ar"), "answer": ex.get("answer"), "answer_format": ex.get("answer_format"),
             "competency_code": ex.get("competency_code")}
 
@@ -215,6 +217,86 @@ def submit_draft(s: Session, c: Connected, class_id, title, exercises) -> dict:
                resource_id=imp.id, details={"client": c.client.name, "subject": cls.subject, **td.summary(drafts)})
     s.commit()
     return view(imp)
+
+
+# ---------- mode sans connecteur (J5) : une consigne à copier, une réponse à coller ----------
+
+PASTED = "pasted"                         # `doc_import.method` d'un brouillon collé depuis un assistant
+
+
+def brief(s: Session, subject: str, grades: List[int]) -> str:
+    """Consigne à coller dans n'importe quel assistant : le format attendu et les compétences de la
+    matière (niveaux de l'enseignant et leurs voisins). Aucune donnée d'élève, aucun nom d'école."""
+    rows = dis.skills(s, subject)
+    if grades:
+        near = [r for r in rows if r[2] is not None and any(abs(r[2] - g) <= 1 for g in grades)]
+        rows = near or rows
+    skills = "\n".join(f"- {code} — {label} (grade {grade})" for code, label, grade in rows)
+    return (
+        "You are helping a teacher write exercises for Atlas Learning.\n"
+        f"Subject: {_subject_name(s, subject)}." + (f" Grade: {', '.join(str(g) for g in sorted(set(grades)))}." if grades else "") + "\n\n"
+        "First ask me what the exercises should be about and how many I want, unless I have already told you. "
+        "If I give you a document, write the exercises from it.\n\n"
+        "Then answer with ONLY a JSON array, in a code block, and nothing else. Each exercise is an object:\n"
+        '{"question": "…", "answer": "…", "answer_format": "MCQ" | "NUMERIC" | "SHORT", '
+        '"options": ["…", "…"], "competency_code": "…", "question_ar": "…", "options_ar": ["…"]}\n\n'
+        "Rules:\n"
+        "- question: in English, complete and unambiguous.\n"
+        "- answer: the correct answer. For MCQ it must be exactly one of the options. Check it twice.\n"
+        "- options: MCQ only, 2 to 6, exactly one correct. Leave it out for NUMERIC and SHORT.\n"
+        "- competency_code: one of the codes below, copied exactly. Do not invent a code.\n"
+        "- question_ar, options_ar: optional Arabic wording, same order as options.\n"
+        f"- At most {td.MAX_EXERCISES} exercises. No student names, no personal data.\n\n"
+        "Skills (code — label):\n" + skills + "\n"
+    )
+
+
+def parse_pasted(text: str) -> List[dict]:
+    """Extrait la liste d'exercices de la réponse d'un assistant : un tableau JSON, seul, dans un bloc
+    de code ou entouré de phrases. Rien n'est interprété au-delà du JSON."""
+    raw = (text or "").strip()
+    if not raw:
+        raise ToolError("empty")
+    candidates = [m.group(1) for m in re.finditer(r"```(?:json)?\s*(.*?)```", raw, re.S)] + [raw]
+    for chunk in candidates:
+        for open_, close in (("[", "]"), ("{", "}")):
+            i, j = chunk.find(open_), chunk.rfind(close)
+            if i < 0 or j <= i:
+                continue
+            try:
+                data = json.loads(chunk[i:j + 1])
+            except ValueError:
+                continue
+            if isinstance(data, dict):
+                data = data.get("exercises")
+            if isinstance(data, list) and data and all(isinstance(x, dict) for x in data):
+                return data
+    raise ToolError("not_json")
+
+
+def paste_draft(s: Session, ctx, school: School, subject: str, title, text: str) -> DocImport:
+    """Brouillon à partir de la réponse collée : mêmes contrôles que le dépôt d'un assistant connecté."""
+    exercises = parse_pasted(text)
+    if len(exercises) > td.MAX_EXERCISES:
+        raise ToolError("too_many")
+    skills = dis.skills(s, subject)
+    if not skills:
+        raise ToolError("no_skills")
+    drafts = [td.normalize(_raw(ex), i) for i, ex in enumerate(exercises)]
+    td.map_competencies(drafts, skills)
+    td.mark_duplicates(drafts, dis._existing(s, school.organization_id))
+    td.run_checks(drafts, subject)
+    body = json.dumps(exercises, ensure_ascii=False, sort_keys=True, default=str).encode("utf-8")
+    name = " ".join(str(title or "").split())[:160] or "Exercises from my assistant"
+    imp = DocImport(organization_id=school.organization_id, school_id=school.id, uploaded_by=ctx.user_id, subject=subject,
+                    filename=name, mime="application/json", sha256=hashlib.sha256(body).hexdigest(), size=len(body),
+                    method=PASTED, status="ready", draft=drafts)
+    s.add(imp)
+    s.flush()
+    log_action(s, action="doc_import.pasted", school_id=school.id, user_id=ctx.user_id, resource_type="doc_import",
+               resource_id=imp.id, details={"subject": subject, **td.summary(drafts)})
+    s.commit()
+    return imp
 
 
 def _draft(s: Session, c: Connected, draft_id) -> DocImport:

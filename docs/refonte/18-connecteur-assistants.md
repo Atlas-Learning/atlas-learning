@@ -159,3 +159,14 @@ Ce que cela change : Atlas ne peut plus prouver qu'un humain a relu avant une di
 - **Droit** : `results`. Depuis le 2026-12-15, il est accordé avec `exercises` par défaut : un seul écran d'accord pour tout.
 
 Limite connue : avec exactement 5 répondants et 0 % ou 100 % de réussite, le total dit la réponse de chacun des cinq. C'est la limite ordinaire d'un seuil d'effectif ; le relever est une décision produit.
+
+## Mode sans connecteur (J5, livré le 2026-12-15)
+
+Pour un assistant qui ne sait pas se connecter, ou dont l'offre l'interdit : rien à installer, aucun réglage d'école requis.
+
+1. **Copier la consigne** (« Your imports » → « With your own AI assistant ») : le format attendu et les compétences de la matière. Ni élève, ni nom d'école.
+2. **Coller la réponse** de l'assistant : Atlas en extrait le tableau d'exercices (seul, dans un bloc de code, ou entouré de phrases) et crée un dépôt de méthode `pasted`. Mêmes contrôles, même écran de relecture qu'un brouillon venu du connecteur.
+3. **Publier et distribuer dans Atlas**, comme pour un fichier déposé.
+4. **Copier le bilan** : sur une évaluation, « Copy the summary for my assistant » donne le même texte agrégé que `get_results_summary` (seuil de 5, aucun élève). Coupé si l'école a coupé le bilan pour les assistants.
+
+Aucun appel à un modèle côté Atlas, aucun crédit IA consommé.

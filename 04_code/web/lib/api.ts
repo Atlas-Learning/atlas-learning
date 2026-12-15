@@ -590,6 +590,12 @@ export const api = {
     request<AssistantThread>(`/assistant/threads/${id}/messages`, { method: "POST", body: JSON.stringify(body) }),
   // Phase I, I3 : chaîne de dépôt
   docImportCaps: (schoolId: string) => request<DocImportCaps>(`/doc-imports/capabilities?school_id=${schoolId}`),
+  // J5 · mode sans connecteur : la consigne à copier, la réponse à coller, le bilan à copier
+  assistantBrief: (schoolId: string, subject: string) =>
+    request<{ brief: string; subject: string }>(`/doc-imports/assistant-brief?school_id=${schoolId}&subject=${encodeURIComponent(subject)}`),
+  docImportPaste: (body: { school_id: string; subject: string; title: string; text: string }) =>
+    request<DocImport>("/doc-imports/paste", { method: "POST", body: JSON.stringify(body) }),
+  sequenceAssistantSummary: (id: string) => request<{ text: string }>(`/sequences/${id}/assistant-summary`),
   docImportCreate: (body: { school_id: string; subject: string; filename: string; data_base64: string }) =>
     request<DocImport>("/doc-imports", { method: "POST", body: JSON.stringify(body) }),
   docImports: () => request<{ imports: DocImport[] }>("/doc-imports"),

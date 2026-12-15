@@ -12,7 +12,7 @@ import { SuspectNote } from "@/components/SuspectNote";
 import { Button, ErrorPanel, Loading, PageHeader, StatusPill, type StatusTone } from "@/components/ui";
 import { HeaderActions, Panel, PanelTitle } from "@/components/teacher-tools/kit";
 import { Icon } from "@/components/ds/Icon";
-import { api } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 import { fill, type DictKey } from "@/lib/i18n";
 import type { SequenceDetail } from "@/lib/types";
@@ -36,6 +36,7 @@ function Detail() {
   const { classroomId, sequenceId } = useParams<{ classroomId: string; sequenceId: string }>();
   const [d, setD] = useState<SequenceDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [sumNote, setSumNote] = useState<DictKey | null>(null);
   const load = () => api.sequence(sequenceId).then(setD).catch((e) => setError(e.message));
   useEffect(() => { load(); }, [sequenceId]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -67,6 +68,21 @@ function Detail() {
           </HeaderActions>
         ) : undefined}
       />
+
+      {/* J5 : le bilan agrégé à coller dans son assistant (mêmes totaux que l'outil du connecteur) */}
+      {d.can_manage && (
+        <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1">
+          <Button variant="secondary" onClick={async () => {
+            setSumNote(null);
+            try {
+              const { text } = await api.sequenceAssistantSummary(sequenceId);
+              await navigator.clipboard.writeText(text);
+              setSumNote("cn.sum.copied");
+            } catch (e) { setSumNote(e instanceof ApiError && e.reason === "school_off" ? "cn.sum.off" : "cn.error"); }
+          }}>{t("cn.sum.copy")}</Button>
+          <p role="status" className="text-sm text-ink-muted">{t(sumNote ?? "cn.sum.note")}</p>
+        </div>
+      )}
 
       <Panel className="!px-0 !pb-2 !pt-1">
         <div className="overflow-x-auto px-5 sm:px-6">

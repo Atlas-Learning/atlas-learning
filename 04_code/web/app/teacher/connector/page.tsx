@@ -121,6 +121,7 @@ function View() {
               <li>{t("cn.how.3")}</li>
             </ol>
             <p className="pt-3 text-sm text-ink-muted">{t("cn.how.note")}</p>
+            <p className="pt-2"><Link href="/teacher/imports" className={LINK}>{t("cn.paste.fromconnector")}</Link></p>
           </Card>
           <Card title={t("cn.list.title")}>
             <Connections rows={st.connections} empty={t("cn.list.none")}

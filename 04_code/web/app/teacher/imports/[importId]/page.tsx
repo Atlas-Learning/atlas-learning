@@ -123,7 +123,7 @@ function Review() {
         title={<>{t("import.review.title").split("{f}")[0]}<bdi dir="auto">{imp.filename}</bdi>{t("import.review.title").split("{f}")[1] ?? ""}</>}
         subtitle={open ? t("import.review.subtitle") : t("import.closed")} />
       {/* J2 : brouillon déposé par l'assistant de l'enseignant ; c'est ici que l'humain relit. */}
-      {imp.method === "connector" && open && <Banner tone="navy" className="mb-5">{t("cn.import.from")}</Banner>}
+      {(imp.method === "connector" || imp.method === "pasted") && open && <Banner tone="navy" className="mb-5">{t("cn.import.from")}</Banner>}
       {/* retours test 3 (U28) : combien de variantes Atlas a pu faire, et pourquoi */}
       {imp.method === "variants" && !!imp.requested && imp.requested > s.total && (
         <Banner tone="navy" className="mb-5">{fill(t("variants.fewer"), { n: String(s.total), m: String(imp.requested) })}</Banner>

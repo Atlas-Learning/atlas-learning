@@ -490,3 +490,10 @@ Détail et suites : `19-retours-test-5.md`. Reste à faire par une personne :
 - [ ] Avis juridique (Q36) sur l'envoi de totaux tirés de réponses d'élèves vers l'assistant de l'enseignant, hébergé hors des Émirats, et sur le réglage autorisé par défaut.
 - [ ] Avec un vrai assistant : « comment ma classe a-t-elle réussi ? ». Vérifier qu'il dit clairement quand il n'y a pas assez de réponses, et qu'il n'invente pas de chiffres.
 - [ ] Relire le texte du réglage « Assistants can read class totals » en anglais et en arabe.
+
+## Mode sans connecteur (phase J, J5, 2026-12-15)
+
+- [ ] Jouer le parcours avec de vrais assistants sans connecteur (ChatGPT gratuit, Gemini, Copilot) : coller la consigne, demander cinq exercices, coller la réponse. Noter ceux qui n'obéissent pas au format (texte autour, clés renommées) et ajuster la consigne.
+- [ ] Coller le bilan d'une évaluation dans un assistant et vérifier qu'il ne prétend pas connaître les élèves.
+- [ ] « Copy the brief » et « Copy the summary » sur téléphone et sur Safari (le presse-papiers y est plus strict).
+- [ ] Relire la consigne (en anglais seulement : elle est lue par l'assistant) et les textes du bloc en arabe.

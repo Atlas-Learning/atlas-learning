@@ -58,20 +58,9 @@ def list_assignments(s: Session, c: Connected) -> dict:
     return {"assignments": out}
 
 
-def results_summary(s: Session, c: Connected, assignment_id) -> dict:
-    a = assign._mine(s, c.user.id, assignment_id, c.school_ids)
-    if a is None:
-        raise ToolError("Unknown assignment_id. Use list_assignments to find it.")
-    school = s.get(School, a.school_id)
-    if school is None or not school.connector_results:
-        raise ToolError("This school has turned class summaries off for assistants. The teacher can read the results in Atlas.")
-    seq = s.get(TeacherSequence, a.sequence_id) if a.sequence_id else None
-    cls = s.get(Classroom, a.classroom_id)
-    base = {"assignment_id": str(a.id), "title": a.title, "class_name": cls.name if cls else None,
-            "status": assign._status(s, a), "counts_in_mastery": False, "minimum_group": MIN_GROUP}
-    if seq is None:
-        return dict(base, available=False, reason="not_assigned",
-                    message="These exercises were not assigned, so there is nothing to summarise.")
+def sequence_totals(s: Session, seq: TeacherSequence) -> dict:
+    """Totaux d'une séquence, seuil d'effectif appliqué. Cœur commun à l'outil de l'assistant (J4) et
+    au bilan que l'enseignant copie lui-même (J5)."""
     who = sequence_service.assigned_ids(s, seq)
     answers = [x for x in s.execute(select(SequenceAnswer).where(SequenceAnswer.sequence_id == seq.id)).scalars()
                if x.student_id in who]
@@ -80,7 +69,7 @@ def results_summary(s: Session, c: Connected, assignment_id) -> dict:
               "due_on": seq.due_on.isoformat() if seq.due_on else None}
     if respondents < MIN_GROUP:
         # En dessous du seuil, rien de chiffré : ni le nombre exact, ni une part, ni un exercice.
-        return dict(base, available=False, reason="fewer_than_5", period=period,
+        return dict(available=False, reason="fewer_than_5", period=period,
                     message=f"Fewer than {MIN_GROUP} students have answered so far. No figure is given for a group that small.")
     period["last_answer_on"] = max(as_utc(x.answered_at) for x in answers).date().isoformat()
     items: Dict[str, Optional[Item]] = {i: s.get(Item, uuid.UUID(i)) for i in seq.item_ids}
@@ -100,9 +89,46 @@ def results_summary(s: Session, c: Connected, assignment_id) -> dict:
             # l'exercice lui-même est peut-être faux. Le motif seul, sans la réponse choisie.
             "may_be_faulty": flag.get("reason") if flag else None,
         })
-    return dict(base, available=True, period=period, students_who_answered=respondents,
+    return dict(available=True, period=period, students_who_answered=respondents,
                 percent_correct=round(100 * sum(1 for x in answers if x.is_correct) / len(answers)),
                 exercises=exercises,
                 message=("Totals only. An exercise with fewer than 5 answers has no figure. may_be_faulty means the exercise "
                          "itself may be wrong (almost_nobody, one_option_wins, best_miss_more): suggest the teacher check it. "
                          "These exercises do not count in students' mastery."))
+
+
+def summary_text(s: Session, seq: TeacherSequence) -> str:
+    """Le même bilan, en texte à coller dans un assistant (J5). Mêmes règles : totaux, seuil de 5."""
+    cls = s.get(Classroom, seq.classroom_id)
+    t = sequence_totals(s, seq)
+    head = [f"Class results for \"{seq.title}\" (class {cls.name if cls else '?'}).",
+            f"Assigned on {t['period']['assigned_on']}" + (f", due on {t['period']['due_on']}" if t["period"].get("due_on") else "") + "."]
+    if not t["available"]:
+        return "\n".join(head + [t["message"]])
+    lines = head + [f"{t['students_who_answered']} students answered. {t['percent_correct']}% of all answers are correct.", "",
+                    "Per exercise:"]
+    for e in t["exercises"]:
+        figure = (f"{e['percent_correct']}% correct ({e['answers']} answers)" if e["answers"] is not None
+                  else "fewer than 5 answers, no figure")
+        flag = f" — this exercise may itself be faulty ({e['may_be_faulty']})" if e["may_be_faulty"] else ""
+        lines.append(f"{e['position']}. {e['question']} — {figure}{flag}")
+    lines += ["", "Totals only: no student is named and no group of fewer than 5 is counted. These exercises do not count in "
+                  "students' mastery. Suggest what I should re-teach, and say so plainly if the data is too thin."]
+    return "\n".join(lines)
+
+
+def results_summary(s: Session, c: Connected, assignment_id) -> dict:
+    a = assign._mine(s, c.user.id, assignment_id, c.school_ids)
+    if a is None:
+        raise ToolError("Unknown assignment_id. Use list_assignments to find it.")
+    school = s.get(School, a.school_id)
+    if school is None or not school.connector_results:
+        raise ToolError("This school has turned class summaries off for assistants. The teacher can read the results in Atlas.")
+    seq = s.get(TeacherSequence, a.sequence_id) if a.sequence_id else None
+    cls = s.get(Classroom, a.classroom_id)
+    base = {"assignment_id": str(a.id), "title": a.title, "class_name": cls.name if cls else None,
+            "status": assign._status(s, a), "counts_in_mastery": False, "minimum_group": MIN_GROUP}
+    if seq is None:
+        return dict(base, available=False, reason="not_assigned",
+                    message="These exercises were not assigned, so there is nothing to summarise.")
+    return dict(base, **sequence_totals(s, seq))

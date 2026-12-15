@@ -57,6 +57,7 @@ const settle = async (p) => { await p.waitForLoadState("networkidle"); await p.w
   const challenge = crypto.createHash("sha256").update(verifier).digest("base64url");
   const authUrl = `${API}/oauth/authorize?` + new URLSearchParams({ response_type: "code", client_id: cid, redirect_uri: CB, code_challenge: challenge, code_challenge_method: "S256", state: "s1", resource: `${API}/mcp` });
   let tokens = null;
+  let summarySeq = null;                                  // évaluation à six répondants, relue en J5
   for (const lang of ["ar", "en"]) {
     const { ctx, p } = await page(b, prof, lang, [420, 900]);
     await p.goto(authUrl); await p.waitForURL(/\/connect\/authorize\?request=/); await settle(p);
@@ -159,6 +160,7 @@ const settle = async (p) => { await p.waitForLoadState("networkidle"); await p.w
     }
     // 3 quater. J4 : bilan agrégé. D'abord personne n'a répondu, puis quatre élèves, puis six.
     const seqId = (await tool("get_assignment", { assignment_id: a2.assignment_id })).structuredContent.atlas_url.split("/assessments/")[1];
+    summarySeq = { id: seqId, classId: math.class_id };
     const sum = async () => (await tool("get_results_summary", { assignment_id: a2.assignment_id })).structuredContent;
     const play = async (n, wrongFor) => {              // l'élève n répond à tout ; faux à la dernière question si wrongFor
       const st = await login(`eleve${String(n).padStart(2, "0")}@demo.atlas`);
@@ -266,6 +268,38 @@ const settle = async (p) => { await p.waitForLoadState("networkidle"); await p.w
     await p.getByRole("dialog").getByRole("button", { name: "Stop", exact: true }).click(); await settle(p);
     check("admin IT : connecteur coupé, liste vide", (await p.locator('[role="switch"]').first().getAttribute("aria-checked")) === "false" && /No teacher has connected/.test(await p.locator("main").innerText()));
     check("jeton refusé aussitôt après la coupure par l'admin IT", (await who(t2.access_token)).status === 401);
+    await ctx.close();
+  }
+  // 8. J5 : mode sans connecteur. Copier la consigne, coller la réponse, copier le bilan.
+  for (const lang of ["en", "ar"]) {
+    const { ctx, p } = await page(b, prof, lang);
+    await ctx.grantPermissions(["clipboard-read", "clipboard-write"], { origin: BASE });
+    await p.goto(`${BASE}/teacher/imports`); await settle(p);
+    await p.getByRole("button", { name: lang === "en" ? "Copy the brief" : "نسخ التعليمات" }).click(); await p.waitForTimeout(800);
+    const brief = await p.evaluate(() => navigator.clipboard.readText());
+    check(`${lang} J5 : consigne copiée, avec le format et les compétences`, /ONLY a JSON array/.test(brief) && /Skills \(code — label\):\n- /.test(brief));
+    const n = (Date.now() % 100000) + (lang === "ar" ? 7 : 0);
+    const reply = "Here you go:\n```json\n" + JSON.stringify([
+      { question: `What is ${n} + 5?`, answer: String(n + 5), answer_format: "NUMERIC", competency_code: (/\n- (\S+) — /.exec(brief) || [])[1] },
+      { question: `What is ${n} + 6?`, answer: String(n + 9), answer_format: "NUMERIC" }]) + "\n```";
+    await p.locator("#paste-text").fill(reply);
+    await p.locator("#paste-title").fill(`Pasted ${n}`);
+    await p.screenshot({ path: `${out}/paste-${lang}.png`, fullPage: true });
+    await p.getByRole("button", { name: lang === "en" ? "Check these exercises" : "تحقّق من هذه التمارين" }).click();
+    await p.waitForURL(/\/teacher\/imports\/[0-9a-f-]{36}/); await settle(p);
+    const txt = await p.locator("main").innerText();
+    check(`${lang} J5 : réponse collée, brouillon contrôlé`, txt.includes(String(n)) && /Your assistant sent this draft|أرسل مساعدك هذه المسودة/.test(txt) && /Atlas computes a different answer|يحسب أطلس/.test(txt), txt.slice(0, 300));
+    await p.goto(`${BASE}/teacher/imports`); await settle(p);
+    await p.locator("#paste-text").fill("Sorry, I cannot do that.");
+    await p.getByRole("button", { name: lang === "en" ? "Check these exercises" : "تحقّق من هذه التمارين" }).click(); await p.waitForTimeout(1200);
+    check(`${lang} J5 : texte sans exercices, message clair`, /could not find the exercises|لم يجد أطلس التمارين/.test(await p.locator("main").innerText()));
+    if (summarySeq) {
+      await p.goto(`${BASE}/teacher/${summarySeq.classId}/assessments/${summarySeq.id}`); await settle(p);
+      await p.getByRole("button", { name: lang === "en" ? "Copy the summary for my assistant" : "نسخ الملخص لمساعدي" }).click(); await p.waitForTimeout(800);
+      const sumText = await p.evaluate(() => navigator.clipboard.readText());
+      check(`${lang} J5 : bilan copié, totaux seulement`, /6 students answered/.test(sumText) && /Per exercise:/.test(sumText) && !/eleve|@/.test(sumText), sumText.slice(0, 200));
+      await p.screenshot({ path: `${out}/summary-${lang}.png` });
+    }
     await ctx.close();
   }
   await b.close();

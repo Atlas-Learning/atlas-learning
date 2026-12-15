@@ -1,9 +1,10 @@
 "use client";
 
 import { AppShell } from "@/components/AppShell";
+import { DomainManager } from "@/components/DomainManager";
 import { useLang } from "@/components/LanguageProvider";
 import { ErrorPanel, Loading, PageHeader } from "@/components/ui";
-import { DomainsBody, ItCard, ParentsBody, SsoBody, stepStates, useItData } from "@/components/ItConsole";
+import { ItCard, ParentsBody, SsoBody, stepStates, useItData } from "@/components/ItConsole";
 
 // I1 · Connexion — maquette v3 « ITConnexion » (écran 38) : SSO, domaines autorisés, accès parents.
 export default function ITSignInPage() {
@@ -26,7 +27,7 @@ function SignInView() {
       <PageHeader eyebrow={[d.integration?.organization.name, t("it.area")].filter(Boolean).join(" · ")} title={t("it5.signin")} />
       <div className="flex flex-col gap-5">
         <ItCard title={t("it5.sso.title")} state={st.sso}><SsoBody sso={d.sso} /></ItCard>
-        <ItCard title={t("it1.domains.title")} state={st.domains}><DomainsBody warnings={d.warnings} /></ItCard>
+        <ItCard title={t("it1.domains.title")} state={st.domains}><DomainManager base="/admin/domains" /></ItCard>
         <ItCard title={t("it1.parents.title")} state={st.parents}>
           <ParentsBody done={st.parents === "done"} busy={it.busy} onInvite={it.inviteParents} />
         </ItCard>

@@ -3,7 +3,8 @@
 import { AppShell } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
 import { ErrorPanel, Loading, PageHeader } from "@/components/ui";
-import { DomainsBody, ParentsBody, RosterBody, SsoBody, StepPill, stepStates, useItData, type StepDisplay } from "@/components/ItConsole";
+import { ParentsBody, RosterBody, SsoBody, StepPill, stepStates, useItData, type StepDisplay } from "@/components/ItConsole";
+import { DomainManager } from "@/components/DomainManager";
 import { fill } from "@/lib/i18n";
 
 // I1 · Mise en place — maquettes v3 « ITMiseEnPlace » et « ITMiseEnPlaceErreur » (écran 37). Les quatre étapes sur une
@@ -38,7 +39,7 @@ function SetupView() {
       <ol className="rounded-3xl border border-line bg-surface">
         <Step n={1} state={st.sso} title={t("it5.sso.title")}><SsoBody sso={d.sso} /></Step>
         <Step n={2} state={roster} title={t("it1.roster.title")}><RosterBody d={d} busy={it.busy} onSync={it.sync} failed={it.error === "action"} /></Step>
-        <Step n={3} state={st.domains} title={t("it1.domains.title")}><DomainsBody warnings={d.warnings} /></Step>
+        <Step n={3} state={st.domains} title={t("it1.domains.title")}><DomainManager base="/admin/domains" /></Step>
         <Step n={4} state={st.parents} title={t("it1.parents.title")}>
           <ParentsBody done={st.parents === "done"} busy={it.busy} onInvite={it.inviteParents} />
         </Step>

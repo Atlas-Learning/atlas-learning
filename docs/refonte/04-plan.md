@@ -420,8 +420,8 @@ Les maquettes datent d'avant les décisions du 14 décembre : elles annoncent «
 - Fait quand : aucune image de maquette sur le site ; données de démo signalées sous les images.
 - Livré : `/data` (liste publique des données, tirée mot pour mot de la notice), `/legal/terms|sales|privacy|notice` (copie contrôlée des textes de l'app, original français d'un clic), pied de page et section « Privacy » reliés, polices servies par le site (plus aucun appel à Google Fonts). Captures : faites en L1 (12, depuis l'app). Les textes restent un projet à faire relire par l'avocat (Q62) ; Q64 : la notice cite une « liste d'attente » qui n'existe pas.
 
-## Phase M — SSO des écoles (proposée le 2026-12-15)
+## Phase M — SSO des écoles (décidée le 2026-12-15)
 
 Cadre complet : `25-sso-ecoles.md`. Keycloak est gardé (décision du 2026-12-15) et devient le courtier qui accepte le SSO propre à chaque école, en SAML 2.0 comme en OIDC, avec plusieurs domaines et fournisseurs par organisation. Aujourd'hui, Atlas n'accepte que Google, Microsoft, UAE PASS et un seul fournisseur OIDC global.
 
-**M1 · Plusieurs domaines par organisation, prouvés par DNS** — **M2 · Keycloak courtier en production** — **M3 · Mise en place du SSO par l'IT de l'école** — **M4 · Orientation par l'e-mail** — **M5 · Réglages par organisation** (création de compte à la première connexion, fournisseurs autorisés, connexion depuis le portail de l'école) — **M6 · Plus tard** (SCIM, déconnexion globale, Clever, ClassLink). Ordre : M1, M2, M4, M3, M5.
+**M1 · Plusieurs domaines par organisation, prouvés par DNS** — **M2 · Keycloak courtier en production** — **M3 · Mise en place du SSO par l'IT de l'école** — **M4 · Orientation par l'e-mail** — **M5 · Réglages par organisation** (création de compte à la première connexion, fournisseurs autorisés, connexion depuis le portail de l'école) — **M6 · SCIM 2.0** — **M7 · Déconnexion globale** — **M8 · Clever et ClassLink** — **M9 · LDAP et Active Directory** (par Keycloak). Décision du 2026-12-15 : tout est obligatoire. Ordre : M1, M2, M4, M3, M5, M7, M8, M9, M6.

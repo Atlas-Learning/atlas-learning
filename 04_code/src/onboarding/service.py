@@ -34,7 +34,8 @@ def onboard_tenant(s: Session, *, email: str, domain: str,
                    seats: Optional[int] = None,
                    default_school: bool = True) -> OnboardResult:
     email = email.lower()
-    org = s.execute(
+    from src.onboarding import domains as dom
+    org = dom.org_for_domain(s, domain) or s.execute(
         select(Organization).where(Organization.domain == domain,
                                    Organization.deleted_at.is_(None))
     ).scalar_one_or_none()
@@ -44,6 +45,8 @@ def onboard_tenant(s: Session, *, email: str, domain: str,
         org = Organization(name=org_name or domain, domain=domain, external_ref=customer_id,
                            seats=seats)
         s.add(org); s.flush()
+        # Phase M (M1) : l'administrateur Workspace s'est authentifié → domaine prouvé
+        dom.add(s, org, domain, trusted="google_admin")
         s.add(TenantIntegration(organization_id=org.id, provider="google",
                                 status="pending", admin_email=email,
                                 customer_id=customer_id))

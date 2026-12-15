@@ -72,8 +72,11 @@ def search(s: Session, q: str, limit: int = 10) -> dict:
         people = s.execute(people_q.where(_id_like(AppUser.id, hexp))).scalars().all() if kind == "U" else []
     elif q:
         like = f"%{q.lower()}%"
+        from src.models.org import OrganizationDomain
+        dom_org = select(OrganizationDomain.organization_id).where(func.lower(OrganizationDomain.domain).like(like))
         orgs = s.execute(orgs_q.where(or_(func.lower(Organization.name).like(like),
-                                          func.lower(Organization.domain).like(like)))
+                                          func.lower(Organization.domain).like(like),
+                                          Organization.id.in_(dom_org)))
                          .order_by(Organization.name).limit(limit)).scalars().all()
         schools = s.execute(schools_q.where(func.lower(School.name).like(like))
                             .order_by(School.name).limit(limit)).scalars().all()
@@ -157,6 +160,7 @@ def organization_payload(s: Session, org: Organization) -> dict:
         "id": str(org.id), "short_id": short_id("O", org.id), "name": org.name,
         "org_type": org.org_type, "structure": "single" if n_schools <= 1 else "multi",
         "domain": org.domain, "sso_providers": enabled_providers(),
+        "domains": [_dom_payload(r, org.domain) for r in _dom_list(s, org)],
         "seats": usage["seats"], "seats_used": usage["used"], "over_capacity": usage["over"],
         "stage": org.stage, "plan_label": org.plan_label,
         "pilot_start": org.pilot_start.isoformat() if org.pilot_start else None,
@@ -222,6 +226,17 @@ def person_payload(s: Session, u: AppUser) -> dict:
     }
 
 
+def _dom_list(s: Session, org: Organization):
+    from src.onboarding.domains import ensure_primary, list_for
+    ensure_primary(s, org)
+    return list_for(s, org)
+
+
+def _dom_payload(row, primary):
+    from src.onboarding.domains import payload
+    return payload(row, primary)
+
+
 # --- actions ------------------------------------------------------------------------------
 
 def create_organization(s: Session, *, name: str, org_type: Optional[str], domain: Optional[str],
@@ -232,10 +247,19 @@ def create_organization(s: Session, *, name: str, org_type: Optional[str], domai
     if org_type is not None and org_type not in ORG_TYPES:
         raise ConsoleError("type inconnu")
     domain = _clean_domain(domain)
-    if domain and s.execute(select(Organization.id).where(Organization.domain == domain)).first():
+    from src.onboarding import domains as dom
+    if domain and (s.execute(select(Organization.id).where(Organization.domain == domain)).first()
+                   or dom.org_for_domain(s, domain) is not None):
         raise ConsoleError("domaine déjà détenu par une autre organisation")
-    org = Organization(name=name, org_type=org_type, domain=domain)
+    org = Organization(name=name, org_type=org_type)
     s.add(org); s.flush()
+    if domain:
+        # Phase M (M1) : le domaine saisi par le super admin est prouvé d'emblée
+        try:
+            dom.add(s, org, domain, by=actor, trusted="super_admin")
+        except dom.DomainError as e:
+            raise ConsoleError({"invalid": "domaine invalide", "public": "domaine public refusé",
+                                "taken": "domaine déjà détenu par une autre organisation"}.get(e.reason, e.reason))
     log_action(s, action="console.org_create", user_id=actor, resource_type="organization", resource_id=org.id,
                details={"name": name, "org_type": org_type, "domain": domain})
     add_schools(s, org, school_names or ([name] if org_type == "single_school" else []), actor=actor)
@@ -289,8 +313,18 @@ def update_organization(s: Session, org: Organization, data: dict, *, actor: uui
             # peut couper la connexion de ses utilisateurs → confirmation explicite.
             if org.domain and not confirm_sensitive:
                 raise ConsoleError("sensitive")
-            if new and s.execute(select(Organization.id).where(Organization.domain == new, Organization.id != org.id)).first():
+            from src.onboarding import domains as dom
+            other = dom.org_for_domain(s, new) if new else None
+            if new and (s.execute(select(Organization.id).where(Organization.domain == new, Organization.id != org.id)).first()
+                        or (other is not None and other.id != org.id)):
                 raise ConsoleError("domaine déjà détenu par une autre organisation")
+            if new:
+                # Phase M (M1) : le domaine principal fait aussi partie des domaines prouvés
+                try:
+                    dom.add(s, org, new, by=actor, trusted="super_admin")
+                except dom.DomainError as e:
+                    raise ConsoleError({"invalid": "domaine invalide (ex. ecole.ae)", "public": "domaine public refusé",
+                                        "taken": "domaine déjà détenu par une autre organisation"}.get(e.reason, e.reason))
             changes["domain"] = new
     for k, v in changes.items():
         setattr(org, k, v)

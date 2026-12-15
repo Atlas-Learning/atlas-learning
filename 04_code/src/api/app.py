@@ -2924,6 +2924,7 @@ from src.api.routers import school as _r_school  # noqa: E402
 from src.api.routers import group as _r_group  # noqa: E402
 from src.api.routers import family as _r_family  # noqa: E402
 from src.api.routers import it as _r_it  # noqa: E402
+from src.api.routers import domains as _r_domains  # noqa: E402
 from src.api.routers import tenants as _r_tenants  # noqa: E402
 from src.api.routers import school_items as _r_school_items  # noqa: E402
 from src.api.routers import super_admin as _r_super  # noqa: E402
@@ -2979,6 +2980,7 @@ app.include_router(_r_account.router)
 app.include_router(_r_school_credits.router)
 app.include_router(_r_connector.router)
 app.include_router(_r_mcp.router)
+app.include_router(_r_domains.router)
 
 
 @app.exception_handler(_credits_service.Insufficient)

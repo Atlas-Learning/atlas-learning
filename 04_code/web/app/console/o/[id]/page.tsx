@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { DomainManager } from "@/components/DomainManager";
 import { AppShell } from "@/components/AppShell";
 import { useLang } from "@/components/LanguageProvider";
 import { Button, ErrorPanel, Loading, PageHeader, StatusPill } from "@/components/ui";
@@ -64,7 +65,8 @@ function OrgView({ id }: { id: string }) {
           <SeatsForm org={org} onSaved={setOrg} />
         </Card>
         <Card title={t("console.signin")}>
-          <DomainForm org={org} onSaved={setOrg} />
+          {/* Phase M (M1) : plusieurs domaines, prouvés par DNS ou déclarés par le super admin */}
+          <DomainManager base={`/console/organizations/${org.id}/domains`} canTrust />
           <p className="mt-3 border-t border-line pt-3 text-ink-muted">
             {org.sso_providers.length > 0 ? fill(t("console.sso"), { p: org.sso_providers.join(", ") }) : t("it5.sso.none")}
           </p>
@@ -132,35 +134,6 @@ function SeatsForm({ org, onSaved }: { org: ConsoleOrg; onSaved: (o: ConsoleOrg)
       {saved && <Inline tone="ok">{t("mail.saved")}</Inline>}
       {error && <Inline tone="error">{error}</Inline>}
     </form>
-  );
-}
-
-/** Domaine de connexion. Si l'organisation en a déjà un, le serveur répond « sensitive » : le
- * dialogue danger (etats.md, ligne 58) demande la confirmation, puis renvoie la même requête avec
- * `confirm_sensitive`. La garde reste côté serveur. */
-function DomainForm({ org, onSaved }: { org: ConsoleOrg; onSaved: (o: ConsoleOrg) => void }) {
-  const { t } = useLang();
-  const [domain, setDomain] = useState(org.domain ?? "");
-  const { busy, error, saved, save, setError } = useSave(org.id, onSaved);
-  const sensitive = error === "sensitive";
-  return (
-    <>
-    <form onSubmit={(e) => { e.preventDefault(); save({ domain: domain || null, confirm_sensitive: false }); }}>
-      <label htmlFor="domain" className="block font-semibold text-ink">{t("console.org.domain")}</label>
-      <div className="mt-1.5 flex flex-wrap gap-3">
-        <input id="domain" value={domain} onChange={(e) => { setDomain(e.target.value); setError(null); }} placeholder="ecole.ae" className={`${INPUT} !w-auto min-w-[12rem] flex-1`} data-ltr />
-        <Button type="submit" variant="secondary" disabled={busy || domain === (org.domain ?? "")}>{t("it5.save")}</Button>
-      </div>
-      <p className="mt-2 text-sm text-ink-muted">{t("it5.domains.body")}</p>
-      {saved && <p className="mt-2"><Inline tone="ok">{t("mail.saved")}</Inline></p>}
-      {error && !sensitive && <p className="mt-2"><Inline tone="error">{error}</Inline></p>}
-    </form>
-    {sensitive && (
-      <Dialog danger title={t("console.sensitive.title")} body={t("console.sensitive.body")}
-        onClose={() => setError(null)} confirmLabel={t("atl.console.domain.change")} busy={busy}
-        onConfirm={() => save({ domain: domain || null, confirm_sensitive: true })} />
-    )}
-    </>
   );
 }
 

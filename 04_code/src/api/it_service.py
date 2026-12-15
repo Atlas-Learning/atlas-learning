@@ -97,12 +97,14 @@ def roster_warnings(s: Session, org: Organization) -> dict:
                              "classes": [{"classroom_id": str(c.id), "name": c.name, "school_id": str(c.school_id)}
                                          for c in no_grade[:20]]})
     # 3. enseignants dont l'e-mail sort du domaine autorisé de l'organisation
-    if org.domain:
+    from src.onboarding.domains import verified_domains
+    doms = [d.lower() for d in verified_domains(s, org)]
+    if doms:
         scope = [Membership.organization_id == org.id] + ([Membership.school_id.in_(sids)] if sids else [])
         teacher_ids = set(s.execute(select(Membership.user_id).where(
             Membership.role == Role.TEACHER, or_(*scope))).scalars())
         outside = [u for u in (s.get(AppUser, uid) for uid in teacher_ids)
-                   if u is not None and u.deleted_at is None and _domain_of(u.email) != org.domain.lower()]
+                   if u is not None and u.deleted_at is None and _domain_of(u.email) not in doms]
         if outside:
             warnings.append({"kind": "teachers_outside_domain", "count": len(outside), "action": "check_domains"})
     # 4. dernière synchronisation
@@ -121,7 +123,7 @@ def roster_warnings(s: Session, org: Organization) -> dict:
         warnings.append({"kind": "sync_errors", "count": 1, "action": "retry_sync", "summary": integ.last_error})
     blocking = {"sync_blocked", "sync_errors"}
     return {"warnings": warnings, "blocking": any(w["kind"] in blocking for w in warnings),
-            "allowed_domains": [org.domain] if org.domain else [],
+            "allowed_domains": doms,
             "last_run": None if last is None else {
                 "status": last.status, "started_at": ensure_utc(last.started_at).isoformat() if last.started_at else None,
                 "created": last.created_count, "updated": last.updated_count, "errors": last.error_count}}

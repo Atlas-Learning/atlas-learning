@@ -21,7 +21,7 @@ Demande du fondateur, le 2026-12-15 : s'assurer qu'Atlas accepte tous les protoc
 | **Orientation par l'e-mail** (« tapez votre e-mail, on vous envoie vers votre école ») | ❌ | L'utilisateur doit savoir sur quel bouton cliquer |
 | **Preuve de propriété d'un domaine** (enregistrement DNS) | ❌ | Le domaine est saisi par le super admin, sans vérification |
 | Connexion lancée depuis le portail de l'école (SAML « IdP-initiated », tuile dans le portail) | ❌ | — |
-| Création automatique de compte à la première connexion (« JIT ») | Volontairement non | Les comptes viennent de l'annuaire ou d'une invitation ; à rendre réglable par école |
+| Création automatique de compte à la première connexion (« JIT ») | ❌ | Les comptes viennent de l'annuaire ou d'une invitation ; à rendre réglable par école (M5) |
 | SCIM (création et suppression de comptes poussées par l'IdP) | ❌ | Les annuaires (OneRoster, Wonde, Google) couvrent le besoin aujourd'hui |
 | Déconnexion globale (« single logout ») | ❌ | La session Atlas expire seule |
 | LDAP / Active Directory sur site | ❌ | Seulement via un IdP qui le fédère |
@@ -76,10 +76,24 @@ Côté Atlas, l'organisation de l'utilisateur vient de l'attribut « organisatio
 - Fournisseurs autorisés pour l'organisation (ex. : obliger le SSO de l'école, interdire le lien par e-mail pour ses comptes).
 - Connexion lancée depuis le portail de l'école (SAML IdP-initiated) si l'IT l'active.
 
-**M6 · Plus tard, sur demande d'une école**
-- SCIM 2.0, déconnexion globale, Clever et ClassLink comme fournisseurs prédéfinis.
+**M6 · SCIM 2.0** (3 jours)
+- Point d'entrée SCIM (`/scim/v2/Users`, `/Groups`) par organisation, jeton propre à l'école, créé et révoqué par son IT. Création, mise à jour et désactivation de comptes poussées par l'IdP (Entra, Okta, Keycloak, Google via un connecteur).
+- Mêmes garde-fous que les annuaires : aucune suppression de données d'élève sans la purge prévue, désactivations en masse retenues pour confirmation (comme `pending_deactivations`).
+- Fini quand : l'outil de validation SCIM d'Entra et celui d'Okta passent ; accès croisé entre écoles refusé.
 
-Ordre proposé : M1 → M2 → M4 → M3 → M5. M1 et M2 suffisent pour accueillir un groupe sous Keycloak ou SAML, avec l'équipe Atlas qui fait la configuration ; M3 rend l'école autonome.
+**M7 · Déconnexion globale** (1 jour)
+- Déconnexion lancée par l'IdP (OIDC « back-channel logout », SAML « single logout » via Keycloak) : la session Atlas de l'utilisateur est fermée.
+- Déconnexion lancée dans Atlas : elle ferme aussi la session Keycloak de l'utilisateur.
+
+**M8 · Clever et ClassLink** (1 jour)
+- Fournisseurs prédéfinis (OIDC), comme Google et Microsoft, pour les écoles de programme américain ; rapprochement avec leurs annuaires OneRoster déjà pris en charge.
+
+**M9 · LDAP et Active Directory sur site** (1 jour)
+- Par la fédération d'utilisateurs de Keycloak (lecture seule), pour une école sans IdP en ligne ; configuration guidée dans l'écran IT de M3.
+
+Décision du 2026-12-15 : **tout ce qui figure dans le tableau du §1 comme non couvert doit l'être**. Aucun ticket de M1 à M9 n'est optionnel.
+
+Ordre proposé : M1 → M2 → M4 → M3 → M5 → M7 → M8 → M9 → M6. M1 et M2 suffisent pour accueillir un groupe sous Keycloak ou SAML, avec l'équipe Atlas qui fait la configuration ; M3 rend l'école autonome.
 
 ## 4. Essais à faire avant d'annoncer le SSO à une école
 

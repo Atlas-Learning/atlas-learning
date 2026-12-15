@@ -137,9 +137,13 @@ def notify(s: Session, org: Organization, sender, web_base: str) -> int:
     rejoint Atlas. Rejouable : un enseignant déjà prévenu ne l'est pas deux fois. Valide (commit)."""
     from src.models.audit import AuditLog
     from src.notify.templates import school_joined_email
-    if not org.domain or ind.is_individual(org):
+    from src.onboarding.domains import verified_domains
+    doms = verified_domains(s, org)
+    if not doms or ind.is_individual(org):
         return 0
-    users = s.execute(select(AppUser).where(AppUser.email.like(f"%@{org.domain}"), AppUser.deleted_at.is_(None))).scalars().all()
+    from sqlalchemy import or_
+    users = s.execute(select(AppUser).where(or_(*[AppUser.email.like(f"%@{d}") for d in doms]),
+                                            AppUser.deleted_at.is_(None))).scalars().all()
     n = 0
     for u in users:
         o = offer(s, u)

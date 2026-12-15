@@ -1228,3 +1228,20 @@ export interface ConnectorAssignmentDetail extends ConnectorAssignment {
 }
 export interface ConnectorRequest extends Omit<ConnectorState, "connections" | "assignments"> { client: string; host: string; local: boolean; scope: string[] }
 export interface SchoolConnector { enabled: boolean; requires_approval: boolean; results: boolean; server_url: string; connections: ConnectorConnection[] }
+
+// Phase M (M1) : domaines d'e-mail d'une organisation, prouvés par DNS
+export interface OrgDomain {
+  id: string;
+  domain: string;
+  verified: boolean;
+  verified_at: string | null;
+  method: "dns" | "super_admin" | "google_admin" | "legacy" | null;
+  primary: boolean;
+  txt_name: string;
+  txt_value: string;
+}
+export interface OrgDomainList {
+  organization_id: string;
+  primary: string | null;
+  domains: OrgDomain[];
+}

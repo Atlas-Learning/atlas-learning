@@ -57,11 +57,9 @@ def signup_open() -> bool:
 
 def client_org_for(s: Session, email: str) -> Optional[Organization]:
     """Organisation cliente qui détient le domaine de cet e-mail, ou None."""
-    domain = email.rsplit("@", 1)[-1].strip().lower()
-    if not domain:
-        return None
-    org = s.execute(select(Organization).where(Organization.domain == domain,
-                                               Organization.deleted_at.is_(None))).scalar_one_or_none()
+    # Phase M (M1) : tous les domaines PROUVÉS de l'organisation, pas seulement le principal
+    from src.onboarding.domains import org_for_email
+    org = org_for_email(s, email)
     return org if org is not None and not is_individual(org) else None
 
 

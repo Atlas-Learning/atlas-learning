@@ -55,7 +55,7 @@ Décisions du fondateur du 2026-12-15 : on avance pas à pas, sans dépense juri
 6. **Correspondance Year ↔ Grade** pour les écoles britanniques (Q6 : Year N = Grade N−1).
 7. **Relance d'un devoir** envoyée aux parents (aujourd'hui visible seulement dans l'app).
 
-**SSO des écoles** (`25-sso-ecoles.md`, phase M) : SAML et fournisseur d'identité propre à chaque école via Keycloak, plusieurs domaines et fournisseurs par organisation, preuve de propriété du domaine, orientation par l'e-mail, mise en place par l'IT de l'école. Aujourd'hui, seuls Google, Microsoft, UAE PASS et UN fournisseur OIDC global sont acceptés.
+**SSO des écoles** (`25-sso-ecoles.md`, phase M) : SAML et fournisseur d'identité propre à chaque école via Keycloak, plusieurs domaines et fournisseurs par organisation, preuve de propriété du domaine, orientation par l'e-mail, mise en place par l'IT de l'école, SCIM, déconnexion globale, Clever, ClassLink, LDAP. Tout est obligatoire (décision du 2026-12-15). Aujourd'hui, seuls Google, Microsoft, UAE PASS et UN fournisseur OIDC global sont acceptés.
 
 **Chantier arabe** (`24-plan-arabe.md`, A1 à A6)
 

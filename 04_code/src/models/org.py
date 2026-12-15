@@ -196,3 +196,24 @@ class RosterRun(Base):
     summary: Mapped[Optional[str]] = mapped_column(String, default=None)
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     finished_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), default=None)
+
+
+class OrganizationDomain(Base):
+    """Phase M, M1 : domaines d'e-mail d'une organisation (un groupe scolaire peut en avoir plusieurs).
+
+    Un domaine n'a d'effet (rattachement des enseignants individuels, orientation vers le SSO de
+    l'école, inscription refusée « votre école est cliente ») qu'une fois PROUVÉ : enregistrement DNS
+    TXT `_atlas-verify.<domaine>` = `atlas-verify=<jeton>`, ou ajout par le super admin Atlas, ou
+    vérification d'administrateur Google Workspace à l'embarquement. Un domaine appartient à une
+    seule organisation. `organization.domain` reste le domaine principal (compatibilité).
+    """
+    __tablename__ = "organization_domain"
+    id: Mapped[uuid.UUID] = uuid_pk()
+    organization_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("organization.id", ondelete="CASCADE"), index=True)
+    domain: Mapped[str] = mapped_column(String(253), unique=True)
+    verification_token: Mapped[str] = mapped_column(String(64))
+    verified_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), default=None)
+    # dns | super_admin | google_admin | legacy (repris de organization.domain)
+    method: Mapped[Optional[str]] = mapped_column(String(16), default=None)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    created_by: Mapped[Optional[uuid.UUID]] = mapped_column(ForeignKey("app_user.id", ondelete="SET NULL"), default=None)

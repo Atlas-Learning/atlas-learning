@@ -30,9 +30,11 @@ from typing import Dict, List
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-PIVOT_PATH = (
-    Path(__file__).resolve().parents[2] / "03_referentiel" / "crosswalk_fractions_draft.json"
-)
+# Source de vérité : 03_referentiel/ (hors de 04_code/). Copie dans data/ pour l'image de production,
+# qui n'embarque que 04_code/ ; tests/test_crosswalk_copy.py vérifie qu'elle reste identique.
+_PIVOT_SOURCE = Path(__file__).resolve().parents[2] / "03_referentiel" / "crosswalk_fractions_draft.json"
+_PIVOT_COPY = Path(__file__).resolve().parents[1] / "data" / "crosswalk_fractions_draft.json"
+PIVOT_PATH = _PIVOT_SOURCE if _PIVOT_SOURCE.exists() else _PIVOT_COPY
 REFERENTIEL_PATH = Path(__file__).resolve().parents[1] / "data" / "referentiel_fractions.json"
 
 # clés du registre pivot -> clés des entrées de mapping

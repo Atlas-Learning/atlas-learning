@@ -1061,7 +1061,7 @@ export interface DocImport {
   school_id: string;
   subject: string;
   filename: string;
-  method: "structured" | "ai" | "variants";
+  method: "structured" | "ai" | "variants" | "connector";
   status: "ready" | "failed" | "published" | "discarded";
   error: string | null;
   n_published: number;

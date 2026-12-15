@@ -118,3 +118,13 @@ Le serveur d'autorisation vit dans l'API (Q33). Il suit la spécification d'auto
 Les deux accords (admin IT de l'école, enseignant) sont vérifiés à l'émission d'un jeton et à chaque requête. Un enseignant individuel (Atlas One) n'a pas d'admin IT : il décide seul. Un enseignant de plusieurs écoles n'utilise le connecteur que pour les classes des écoles qui l'ont autorisé.
 
 Non couvert, à revoir en J6 : documents de métadonnées de client (`client_id` en adresse `https`), client fonctionnant entièrement dans un navigateur (CORS).
+
+## Point d'entrée MCP (J2, livré le 2026-12-15)
+
+`POST <app>/api/mcp`, transport « Streamable HTTP » de la spécification du 2025-11-25, sans état : un message JSON-RPC par requête, réponse en JSON, jamais de flux ni de session (`GET` et `DELETE` répondent 405). Versions acceptées : 2025-11-25, 2025-06-18, 2025-03-26. Un en-tête `Origin` d'un autre site est refusé (`CONNECTOR_ALLOWED_ORIGINS` pour en admettre). 600 appels par heure et par connexion.
+
+Outils livrés : `list_classes`, `list_skills`, `submit_draft`, `get_draft`, `update_draft`. Restent `request_assignment`, `get_assignment` (J3) et `get_results_summary` (J4).
+
+- Une erreur d'usage (classe inconnue, compétence inventée, brouillon clos) revient comme résultat d'outil en erreur, en anglais, pour que l'assistant se corrige. Une classe ou un brouillon d'un autre enseignant reçoit la même réponse qu'un identifiant inconnu.
+- Chaque exercice d'un brouillon porte `errors` (ce qui empêche de publier, par champ) et `warnings` (doublon, compétence devinée d'après l'énoncé, arabe absent). Atlas ne corrige rien : une réponse qu'il recalcule autrement est signalée avec la valeur calculée, et laissée telle quelle.
+- Le brouillon est un dépôt ordinaire (`doc_import`, méthode `connector`) : l'enseignant le relit, le corrige et le publie sur l'écran des dépôts, comme un fichier déposé.

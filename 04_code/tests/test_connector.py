@@ -223,7 +223,7 @@ def test_jeton_de_connecteur_ne_donne_rien_de_plus_qu_un_anonyme(world):
     _, t = connect(client, ids)
     seen = 0
     for path, ops in app.openapi()["paths"].items():
-        if "get" not in ops or "{" in path or path.startswith("/connector/"):
+        if "get" not in ops or "{" in path or path.startswith("/connector/") or path == "/mcp":   # routes du connecteur
             continue
         anon = client.get(path, follow_redirects=False)
         r = client.get(path, headers=bearer(t["access_token"]), follow_redirects=False)

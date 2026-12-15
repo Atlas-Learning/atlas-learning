@@ -92,6 +92,11 @@ export const CONNECTOR = {
   "cn.ask.off": { en: "Connected assistants are off for your account.", ar: "المساعدون المتصلون متوقفون لحسابك." },
   "cn.ask.on": { en: "Turn them on", ar: "تفعيلهم" },
   "cn.ask.leaving": { en: "Taking you back to your assistant…", ar: "نعيدك إلى مساعدك…" },
+  // — brouillon venu d'un assistant (J2) —
+  "cn.import.from": {
+    en: "Your assistant sent this draft. Atlas checked it but did not write or correct it: read each exercise and its answer before you publish.",
+    ar: "أرسل مساعدك هذه المسودة. تحقق أطلس منها لكنه لم يكتبها ولم يصححها: اقرأ كل تمرين وإجابته قبل النشر.",
+  },
   // — admin IT —
   "cn.it.title": { en: "Connected assistants", ar: "المساعدون المتصلون" },
   "cn.it.sub": {

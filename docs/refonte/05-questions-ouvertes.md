@@ -65,7 +65,7 @@ vraies réponses.
 | # | Question | Bloque | Proposition par défaut |
 | --- | --- | --- | --- |
 | Q33 | ~~Serveur d'autorisation OAuth~~ **Tranché le 2026-12-15** : dans l'API. Il s'appuie sur les comptes, les rôles et l'isolation entre écoles d'Atlas, et vérifie les deux accords à chaque requête ; Keycloak aurait demandé un second annuaire à tenir à jour | J1 | Revue sécurité humaine avant ouverture |
-| Q34 | SDK MCP officiel (Python ≥ 3.10, CI en 3.9) ou point d'entrée écrit à la main dans FastAPI ? | J2 | Écrit à la main : outils seuls, sans état, testable en 3.9 |
+| Q34 | ~~SDK MCP officiel ou point d'entrée écrit à la main~~ **Tranché le 2026-12-15** : écrit à la main dans FastAPI, outils seuls, sans état, testé en Python 3.9 | J2 | À réévaluer si la CI passe en 3.10 ou si un fournisseur exige un flux (J6) |
 | Q35 | ~~Enseignant en offre gratuite~~ **Tranché le 2026-12-14** : inscription libre d'un enseignant individuel, espace personnel, élèves à carte (phase K, `19-enseignant-individuel-ai-pass.md`). Sans admin IT, l'enseignant active seul le connecteur | — | — |
 | Q36 | Des agrégats tirés de réponses d'élèves partent vers l'assistant de l'enseignant, hébergé hors des Émirats : formulation de l'invariant 2, mention sur la page conformité, PDPL | J4 | Relecture juridique avant J4 ; l'admin IT voit la mention en activant le connecteur |
 | Q37 | Offres gratuites de ChatGPT et comptes scolaires de Gemini : connecteur personnalisé autorisé ? Licence exacte pour Copilot ? | J6 | Vérifier sur de vrais comptes ; le mode sans connecteur (J5) couvre le reste |

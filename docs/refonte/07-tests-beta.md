@@ -469,3 +469,10 @@ Détail et suites : `19-retours-test-5.md`. Reste à faire par une personne :
 - [ ] Rejouer les tests du connecteur sur Postgres (jetons en concurrence : deux renouvellements simultanés).
 - [ ] Relire les textes de l'écran d'accord avec l'avocat (ce que l'assistant peut et ne peut pas faire, phrase sur les conditions du fournisseur) et l'arabe avec la linguiste.
 - [ ] Écran d'accord après une connexion par lien magique ouvert dans un autre onglet : le retour à la demande ne se fait pas ; l'enseignant doit relancer depuis son assistant.
+
+## Connecteur d'assistants : outils (phase J, J2, 2026-12-15)
+
+- [ ] Avec un vrai assistant : « prépare cinq exercices sur … pour ma classe … » jusqu'au brouillon dans Atlas ; noter si l'assistant comprend les erreurs renvoyées et se corrige seul.
+- [ ] Vérifier que l'assistant ne demande pas à l'enseignant de coller une liste d'élèves (les instructions du serveur le lui interdisent, mais c'est lui qui les suit).
+- [ ] Relire le bandeau « Your assistant sent this draft… » en anglais et en arabe ; la pastille « Skill suggested by AI » désigne ici l'assistant de l'enseignant, pas Atlas : à confirmer.
+- [ ] Tester une matière à nombreuses compétences (plus de 200) : taille de la réponse de `list_skills` avec `all_grades`.

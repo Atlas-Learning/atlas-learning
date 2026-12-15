@@ -88,6 +88,38 @@ const settle = async (p) => { await p.waitForLoadState("networkidle"); await p.w
   const who = (t) => fetch(`${API}/connector/whoami`, { headers: { authorization: `Bearer ${t}` } });
   check("le jeton ouvre la route du connecteur", (await who(tokens.access_token)).status === 200);
   check("le jeton est refusé par une route ordinaire", (await fetch(`${API}/me`, { headers: { authorization: `Bearer ${tokens.access_token}` } })).status === 403);
+  // 3 bis. J2 : l'assistant parle MCP, dépose un brouillon, l'enseignant le retrouve dans ses dépôts
+  {
+    const mcp = async (method, params, id = 1) => {
+      const r = await fetch(`${API}/mcp`, { method: "POST", headers: { authorization: `Bearer ${tokens.access_token}`, "content-type": "application/json", accept: "application/json, text/event-stream", "mcp-protocol-version": "2025-11-25" },
+        body: JSON.stringify({ jsonrpc: "2.0", id, method, ...(params ? { params } : {}) }) });
+      return { status: r.status, body: await j(r) };
+    };
+    const tool = async (name, args) => (await mcp("tools/call", { name, arguments: args || {} })).body.result;
+    const init = await mcp("initialize", { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "demo", version: "1" } });
+    check("MCP : initialisation et cinq outils", init.status === 200 && init.body.result.serverInfo.name === "atlas-learning" && (await mcp("tools/list")).body.result.tools.length === 5);
+    const classes = (await tool("list_classes")).structuredContent.classes;
+    const math = classes.find((c) => c.subject === "MATH") || classes[0];
+    check("MCP : classes de l'enseignant, sans élève", classes.length > 0 && Object.keys(classes[0]).sort().join() === "class_id,grade,name,subject,subject_name");
+    const skills = (await tool("list_skills", { class_id: math.class_id })).structuredContent.skills;
+    check("MCP : compétences de la matière", skills.length > 0);
+    const draft = (await tool("submit_draft", { class_id: math.class_id, title: "Demo assistant draft", exercises: [
+      { question: "What is 12 + 9?", answer: "21", answer_format: "NUMERIC", competency_code: skills[0].code, question_ar: "ما ناتج 12 + 9؟" },
+      { question: "What is 6 + 7?", answer: "14", answer_format: "NUMERIC", competency_code: skills[0].code },
+      { question: "Which number is even?", answer: "9", answer_format: "MCQ", options: ["4", "7"], competency_code: skills[0].code }] })).structuredContent;
+    const errs = draft.exercises.map((e) => e.errors.map((x) => x.code).join());
+    check("MCP : brouillon créé, erreurs par exercice", draft.summary.total === 3 && errs[0] === "" && errs[1] === "answer_computed" && errs[2] === "mcq_answer_in_options", JSON.stringify(errs));
+    for (const lang of ["en", "ar"]) {
+      const { ctx, p } = await page(b, prof, lang);
+      await p.goto(draft.review_url); await settle(p);
+      const txt = await p.locator("main").innerText();
+      check(`${lang} relecture : le brouillon de l'assistant est là, avec l'avertissement`, txt.includes("Demo assistant draft") && /12\s\+\s9/.test(txt) && /Your assistant sent this draft|أرسل مساعدك هذه المسودة/.test(txt));
+      await p.screenshot({ path: `${out}/review-${lang}.png`, fullPage: true });
+      await p.goto(`${BASE}/teacher/imports`); await settle(p);
+      check(`${lang} dépôts : le brouillon est dans la liste`, (await p.locator("main").innerText()).includes("Demo assistant draft"));
+      await ctx.close();
+    }
+  }
   // 4. non connecté : on passe par la connexion puis on revient à la demande
   {
     const { ctx, p } = await page(b, null, "en", [420, 900]);

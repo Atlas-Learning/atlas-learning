@@ -135,6 +135,7 @@ function sideNav(me: Me, schoolName: (id: string) => string | undefined, pathnam
       { href: "/it/rosters", key: "nav.rosters" },
       { href: "/it/people", key: "nav.people" },
       { href: "/it/credits", key: "nav.credits" },
+      { href: "/it/assistants", key: "nav.assistants" },
       { href: "/it/notifications", key: "nav.notifications" },
       { href: "/it/data", key: "nav.data" },
     ] });
@@ -326,7 +327,7 @@ function useIdleSignOut(on: boolean) {
 const NAV_ICON: Partial<Record<DictKey, string>> = {
   "nav.week": "calendar", "nav.class": "class", "hw.title": "pencil", "nav.exercises": "copy", "super.open.class": "class",
   "nav.school": "home", "nav.classes": "class", "nav.report": "download", "nav.department": "calendar", "nav.group": "school",
-  "nav.setup": "settings", "nav.signin": "lock", "nav.rosters": "copy", "nav.people": "student", "nav.credits": "skill", "nav.notifications": "message",
+  "nav.setup": "settings", "nav.signin": "lock", "nav.rosters": "copy", "nav.people": "student", "nav.credits": "skill", "nav.assistants": "link", "nav.notifications": "message",
   "nav.data": "eye", "nav.review": "filter", "nav.banks": "skill", "nav.questions": "help", "nav.lessons": "report",
   "nav.curricula": "map", "nav.tenants": "school", "nav.linguist": "language", "nav.console": "search", "nav.super": "project",
   "nav.imports": "download", "nav.ai": "settings",
@@ -461,6 +462,12 @@ function AccountMenu({ me, confirmSignOut = false }: { me: Me; confirmSignOut?: 
           {me.individual && (
             <Link href="/account" role="menuitem" onClick={() => setOpen(false)} className={MENU_ITEM}>
               <Icon name="settings" size={20} /><span className="flex-1 font-medium">{t("acct.title")}</span>
+            </Link>
+          )}
+          {/* J1 : un enseignant relie ici l'assistant qu'il utilise déjà. */}
+          {me.roles.includes("teacher") && me.classrooms.length > 0 && (
+            <Link href="/teacher/connector" role="menuitem" onClick={() => setOpen(false)} className={MENU_ITEM}>
+              <Icon name="link" size={20} /><span className="flex-1 font-medium">{t("cn.title")}</span>
             </Link>
           )}
           <button type="button" role="menuitem" onClick={() => { setOpen(false); toggle(); }} className={MENU_ITEM}>

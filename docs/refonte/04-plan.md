@@ -209,11 +209,12 @@ Phase I terminée.
 
 Cadre complet : `18-connecteur-assistants.md`. L'enseignant crée ses exercices dans son propre assistant (Claude, ChatGPT, Gemini, Copilot…), qui appelle les outils d'Atlas par MCP ; Atlas ne paie aucun appel à un modèle. À faire, dans l'ordre.
 
-**J1 · Autorisation et réglages**
+**J1 · Autorisation et réglages** — **Livré** (2026-12-15)
 - Objectif : un client externe agit au nom d'un enseignant, avec son consentement, et seulement sur les outils du connecteur.
 - Fichiers : `src/rbac/` (nouveau module OAuth), `src/models/`, migration (`school.assistant_connector_enabled`, connexions et activation par enseignant), `src/api/routers/it.py`, écrans `/it/…` et « Assistants connectés » côté enseignant, `web/lib/i18n-screens/`.
 - Fait quand : sans l'accord de l'admin IT ET de l'enseignant, aucun jeton n'est émis ; l'enseignant et l'admin IT révoquent une connexion, effet immédiat ; un jeton de connecteur est refusé par toutes les routes hors connecteur.
 - Tests : accès croisé entre écoles, révocation, compte désactivé, jeton de connecteur sur une route ordinaire (403). `[À CLARIFIER]` Q33, Q35.
+- Livré : serveur d'autorisation dans l'API (`src/rbac/connector.py`, `src/api/routers/connector.py`, migration 0063) : découverte (RFC 9728 et 8414), enregistrement dynamique des clients, code d'autorisation avec PKCE S256, jetons opaques liés au serveur MCP, renouvellement tournant, révocation. Deux accords vérifiés à l'émission et à chaque usage ; un enseignant individuel décide seul. Écrans : `/connect/authorize` (accord), `/teacher/connector` (« Connected assistants »), `/it/assistants`. Route de contrôle `GET /connector/whoami` ; les outils arrivent en J2. Écarts : les droits sont découpés en `exercises` et `results` (le bilan de J4 demandera un accord distinct) ; les documents de métadonnées de client (recommandés par la spécification du 2025-11-25) ne sont pas pris en charge, l'enregistrement dynamique oui ; pas de CORS ouvert sur les routes OAuth (client purement navigateur non couvert). À revoir en J6 sur les vraies offres. Revue sécurité humaine à faire avant toute ouverture.
 
 **J2 · Point d'entrée MCP, préparation et relecture**
 - Objectif : `list_classes`, `list_skills`, `submit_draft`, `get_draft`, `update_draft` au-dessus de `doc_import_service`.

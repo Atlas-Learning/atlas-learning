@@ -36,6 +36,12 @@
 		Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
 	}
 
+	# J1 : documents de découverte OAuth du connecteur d'assistants. Les clients les cherchent à la
+	# racine du domaine (RFC 8414, RFC 9728), suivie du chemin du serveur : transmis tels quels.
+	handle /.well-known/oauth-* {
+		reverse_proxy backend:8000
+	}
+
 	# /api/* → backend (handle_path RETIRE le préfixe /api : le backend voit /auth/providers, etc.)
 	handle_path /api/* {
 		reverse_proxy backend:8000

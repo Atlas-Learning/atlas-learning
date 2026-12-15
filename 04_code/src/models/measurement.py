@@ -42,6 +42,8 @@ class School(Base):
     # Refonte G5 (Q24) : import assisté par IA des documents de l'école, désactivé par défaut ;
     # réglé par l'admin IT. Propositions seulement, toujours revues ; jamais de donnée d'élève.
     ai_import_enabled: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    # J1 : l'admin IT autorise le connecteur d'assistants (premier des deux accords). Désactivé par défaut.
+    assistant_connector_enabled: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
 
 
 class Student(Base):

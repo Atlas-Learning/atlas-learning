@@ -80,6 +80,8 @@ class AppUser(Base, TimestampMixin):
     lang: Mapped[Optional[str]] = mapped_column(String(2), default=None)
     # K11 : l'enseignant individuel a vu la proposition « votre école a rejoint Atlas » (« Later »).
     school_offer_seen_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), default=None)
+    # J1 : l'enseignant a activé le connecteur d'assistants pour lui-même (second des deux accords).
+    connector_enabled_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), default=None)
 
 
 class Membership(Base):

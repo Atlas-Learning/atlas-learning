@@ -460,3 +460,12 @@ Détail et suites : `19-retours-test-5.md`. Reste à faire par une personne :
 - [ ] Faire relire par l'avocat les quatre textes et la page `/data` avant publication : ce sont les textes du projet du 14 décembre, traduits sans juriste.
 - [ ] Relire `/data` et `/legal/…` sur un vrai téléphone : les tableaux défilent de côté.
 - [ ] Après publication, vérifier dans le navigateur (onglet réseau) qu'aucune requête ne part vers un tiers sur l'accueil, `/tour`, `/data` et `/legal/…`.
+
+## Connecteur d'assistants : autorisation (phase J, J1, 2026-12-15)
+
+- [ ] Revue sécurité humaine de `src/rbac/connector.py`, `src/api/routers/connector.py` et `deps.get_connector` avant toute ouverture : c'est du code d'autorisation écrit et relu par une seule main.
+- [ ] Ajouter le connecteur dans un vrai assistant (Claude d'abord) avec l'adresse de production : découverte, écran d'accord, retour. Rien n'a été essayé avec un vrai client ; le parcours navigateur (`e2e/connector_pass.js`) joue le rôle de l'assistant.
+- [ ] Vérifier en production que `https://<app>/.well-known/oauth-authorization-server/api` et `https://<app>/.well-known/oauth-protected-resource/api/mcp` répondent (règle Caddy ajoutée, non essayée).
+- [ ] Rejouer les tests du connecteur sur Postgres (jetons en concurrence : deux renouvellements simultanés).
+- [ ] Relire les textes de l'écran d'accord avec l'avocat (ce que l'assistant peut et ne peut pas faire, phrase sur les conditions du fournisseur) et l'arabe avec la linguiste.
+- [ ] Écran d'accord après une connexion par lien magique ouvert dans un autre onglet : le retour à la demande ne se fait pas ; l'enseignant doit relancer depuis son assistant.

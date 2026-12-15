@@ -1206,3 +1206,13 @@ export interface SchoolOffer {
   available: boolean; organization?: string; schools?: { id: string; name: string }[]; group?: string | null;
   students?: number; seen?: boolean;
 }
+
+// J1 · Connecteur d'assistants
+export interface ConnectorConnection { id: string; client: string; scope: string[]; created_at: string; last_used_at: string | null; teacher?: string }
+export interface ConnectorState {
+  teacher: boolean; individual: boolean; school_allowed: boolean; self_enabled: boolean; usable: boolean;
+  schools: { id: string; name: string; allowed: boolean }[]; server_url: string; scopes: string[];
+  connections: ConnectorConnection[];
+}
+export interface ConnectorRequest extends Omit<ConnectorState, "connections"> { client: string; host: string; local: boolean; scope: string[] }
+export interface SchoolConnector { enabled: boolean; server_url: string; connections: ConnectorConnection[] }

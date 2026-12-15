@@ -1,0 +1,154 @@
+// J1 · Connecteur d'assistants : parcours navigateur sur la démo (accord de l'admin IT, accord de
+// l'enseignant, écran d'accord, échange du code, déconnexions), en anglais et en arabe.
+// Démo lancée (voir e2e/README.md), puis : node e2e/connector_pass.js <dossier_captures>
+const { chromium } = require("playwright");
+const crypto = require("crypto");
+const out = process.argv[2];
+const BASE = "http://127.0.0.1:3000", API = BASE + "/api", CB = "https://assistant.example/callback";
+let ok = 0, ko = 0;
+const check = (n, c, x = "") => { c ? ok++ : ko++; console.log(`${c ? "ok  " : "FAIL"} ${n} ${c ? "" : x}`); };
+const j = async (r) => { const t = await r.text(); try { return JSON.parse(t); } catch { return t; } };
+async function login(email) { return (await j(await fetch(`${API}/dev/login`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email }) }))).token; }
+const H = (tok) => ({ authorization: `Bearer ${tok}`, "content-type": "application/json" });
+async function page(b, tok, lang, vp = [1280, 900]) {
+  const ctx = await b.newContext({ viewport: { width: vp[0], height: vp[1] } });
+  await ctx.addInitScript(([t, l]) => { if (t) localStorage.setItem("atlas.token", t); localStorage.setItem("atlas.lang", l); }, [tok, lang]);
+  // le site de l'assistant n'existe pas : on intercepte son adresse de retour
+  await ctx.route("https://assistant.example/**", (r) => r.fulfill({ contentType: "text/html", body: "<title>assistant</title>ok" }));
+  return { ctx, p: await ctx.newPage() };
+}
+const settle = async (p) => { await p.waitForLoadState("networkidle"); await p.waitForTimeout(900); };
+
+(async () => {
+  const b = await chromium.launch();
+  const it = await login("it@demo.atlas"), prof = await login("prof@demo.atlas");
+  const me = await j(await fetch(`${API}/me`, { headers: H(prof) }));
+  const school = me.classrooms[0].school_id;
+  // état de départ : tout coupé
+  await fetch(`${API}/me/connector`, { method: "PUT", headers: H(prof), body: JSON.stringify({ enabled: false }) });
+  await fetch(`${API}/schools/${school}/connector`, { method: "PUT", headers: H(it), body: JSON.stringify({ enabled: false }) });
+
+  // 1. enseignant, école non autorisée
+  for (const lang of ["en", "ar"]) {
+    const { ctx, p } = await page(b, prof, lang);
+    await p.goto(`${BASE}/teacher/connector`); await settle(p);
+    const txt = await p.locator("main").innerText();
+    check(`${lang} enseignant : école non autorisée, pas d'interrupteur ni d'adresse`, /has not allowed|لم تسمح/.test(txt) && (await p.locator('[role="switch"]').count()) === 0 && !txt.includes("/api/mcp"));
+    await p.screenshot({ path: `${out}/teacher-off-${lang}.png`, fullPage: true });
+    await ctx.close();
+  }
+  // 2. admin IT autorise
+  for (const lang of ["en", "ar"]) {
+    const { ctx, p } = await page(b, it, lang);
+    await p.goto(`${BASE}/it`); await settle(p);
+    await p.locator('a[href="/it/assistants"]').first().click(); await p.waitForURL(/\/it\/assistants/); await settle(p);
+    const sw = p.locator('[role="switch"]');
+    if (lang === "en") {
+      check("en admin IT : interrupteur coupé par défaut", (await sw.getAttribute("aria-checked")) === "false");
+      await sw.click(); await settle(p);
+    }
+    check(`${lang} admin IT : connecteur autorisé`, (await sw.getAttribute("aria-checked")) === "true");
+    await p.screenshot({ path: `${out}/it-on-${lang}.png`, fullPage: true });
+    await ctx.close();
+  }
+  // 3. demande d'un assistant alors que l'enseignant n'a pas activé : il active sur l'écran d'accord
+  const cid = (await j(await fetch(`${API}/oauth/register`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ client_name: "Demo Assistant", redirect_uris: [CB] }) }))).client_id;
+  const verifier = crypto.randomBytes(48).toString("base64url");
+  const challenge = crypto.createHash("sha256").update(verifier).digest("base64url");
+  const authUrl = `${API}/oauth/authorize?` + new URLSearchParams({ response_type: "code", client_id: cid, redirect_uri: CB, code_challenge: challenge, code_challenge_method: "S256", state: "s1", resource: `${API}/mcp` });
+  let tokens = null;
+  for (const lang of ["ar", "en"]) {
+    const { ctx, p } = await page(b, prof, lang, [420, 900]);
+    await p.goto(authUrl); await p.waitForURL(/\/connect\/authorize\?request=/); await settle(p);
+    const txt = await p.locator("main").innerText();
+    check(`${lang} accord : nom de l'assistant et site de retour affichés`, txt.includes("Demo Assistant") && txt.includes("assistant.example"));
+    if (lang === "ar") {
+      check("ar accord : désactivé pour le compte, pas de bouton « Allow »", /متوقفون/.test(txt) && (await p.getByRole("button", { name: "السماح", exact: true }).count()) === 0);
+      await p.screenshot({ path: `${out}/consent-off-ar.png`, fullPage: true });
+      await p.getByRole("button", { name: "تفعيلهم" }).click(); await settle(p);
+      check("ar accord : après activation, « Allow » et « Do not allow »", (await p.getByRole("button", { name: "السماح", exact: true }).count()) === 1);
+      await p.screenshot({ path: `${out}/consent-ar.png`, fullPage: true });
+      await p.getByRole("button", { name: "عدم السماح" }).click();
+      await p.waitForURL(/assistant\.example\/callback/);
+      const q = new URL(p.url()).searchParams;
+      check("ar refus : retour à l'assistant sans code", q.get("error") === "access_denied" && !q.get("code") && q.get("state") === "s1");
+    } else {
+      await p.screenshot({ path: `${out}/consent-en.png`, fullPage: true });
+      await p.getByRole("button", { name: "Allow", exact: true }).click();
+      await p.waitForURL(/assistant\.example\/callback/);
+      const q = new URL(p.url()).searchParams;
+      check("en accord : retour à l'assistant avec un code", !!q.get("code") && q.get("state") === "s1");
+      const r = await fetch(`${API}/oauth/token`, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ grant_type: "authorization_code", client_id: cid, code: q.get("code"), redirect_uri: CB, code_verifier: verifier, resource: `${API}/mcp` }) });
+      tokens = await j(r);
+      check("en échange du code : jeton d'accès du connecteur", r.status === 200 && String(tokens.access_token).startsWith("atc_"));
+    }
+    await ctx.close();
+  }
+  const who = (t) => fetch(`${API}/connector/whoami`, { headers: { authorization: `Bearer ${t}` } });
+  check("le jeton ouvre la route du connecteur", (await who(tokens.access_token)).status === 200);
+  check("le jeton est refusé par une route ordinaire", (await fetch(`${API}/me`, { headers: { authorization: `Bearer ${tokens.access_token}` } })).status === 403);
+  // 4. non connecté : on passe par la connexion puis on revient à la demande
+  {
+    const { ctx, p } = await page(b, null, "en", [420, 900]);
+    await p.goto(authUrl); await p.waitForURL(/\/connect\/authorize\?request=/); await settle(p);
+    check("non connecté : invité à se connecter", /Sign in to Atlas to continue/.test(await p.locator("main").innerText()));
+    await p.screenshot({ path: `${out}/consent-signin-en.png` });
+    await p.evaluate((t) => localStorage.setItem("atlas.token", t), prof);      // la connexion elle-même est testée ailleurs
+    await p.goto(`${BASE}/`); await p.waitForURL(/\/connect\/authorize\?request=/, { timeout: 60000 }); await settle(p);
+    check("après connexion : retour sur la demande de l'assistant", /Demo Assistant/.test(await p.locator("main").innerText()));
+    await ctx.close();
+  }
+  // 5. enseignant : adresse, connexion listée, déconnexion
+  for (const lang of ["en", "ar"]) {
+    const { ctx, p } = await page(b, prof, lang);
+    await p.goto(`${BASE}/teacher/connector`); await settle(p);
+    const txt = await p.locator("main").innerText();
+    check(`${lang} enseignant : adresse du connecteur et connexion listée`, txt.includes("/api/mcp") && txt.includes("Demo Assistant"));
+    const over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    check(`${lang} enseignant : pas de débordement`, over <= 0, String(over));
+    await p.screenshot({ path: `${out}/teacher-on-${lang}.png`, fullPage: true });
+    if (lang === "ar") {
+      await p.getByRole("button", { name: "فصل", exact: true }).click(); await p.waitForTimeout(500);
+      await p.screenshot({ path: `${out}/teacher-disconnect-ar.png` });
+      await p.getByRole("dialog").getByRole("button", { name: "فصل", exact: true }).click(); await settle(p);
+      check("ar enseignant : déconnexion, liste vide", /لا يوجد مساعد متصل/.test(await p.locator("main").innerText()));
+      check("jeton refusé aussitôt après la déconnexion", (await who(tokens.access_token)).status === 401);
+    }
+    await ctx.close();
+  }
+  // 6. menu du compte et téléphone
+  {
+    const { ctx, p } = await page(b, prof, "en", [390, 844]);
+    await p.goto(`${BASE}/teacher/connector`); await settle(p);
+    const over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    check("téléphone : pas de débordement", over <= 0, String(over));
+    await p.screenshot({ path: `${out}/teacher-mob-en.png`, fullPage: true });
+    await p.getByRole("button", { name: "Account" }).first().click().catch(() => {});
+    check("menu du compte : « Connected assistants »", (await p.locator('a[href="/teacher/connector"]').count()) >= 1);
+    await ctx.close();
+  }
+  // 7. l'admin IT coupe : effet immédiat
+  {
+    const code2 = async () => {
+      const { ctx, p } = await page(b, prof, "en", [420, 900]);
+      await p.goto(authUrl); await p.waitForURL(/\/connect\/authorize\?request=/); await settle(p);
+      await p.getByRole("button", { name: "Allow", exact: true }).click(); await p.waitForURL(/assistant\.example\/callback/);
+      const c = new URL(p.url()).searchParams.get("code"); await ctx.close(); return c;
+    };
+    const t2 = await j(await fetch(`${API}/oauth/token`, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ grant_type: "authorization_code", client_id: cid, code: await code2(), redirect_uri: CB, code_verifier: verifier }) }));
+    check("nouvelle connexion ouverte", (await who(t2.access_token)).status === 200);
+    const { ctx, p } = await page(b, it, "en");
+    await p.goto(`${BASE}/it/assistants`); await settle(p);
+    check("admin IT : voit la connexion de l'enseignant", /prof@demo\.atlas/.test(await p.locator("main").innerText()) && /Demo Assistant/.test(await p.locator("main").innerText()));
+    await p.screenshot({ path: `${out}/it-list-en.png`, fullPage: true });
+    await p.locator('[role="switch"]').click(); await p.waitForTimeout(500);
+    await p.getByRole("dialog").getByRole("button", { name: "Stop", exact: true }).click(); await settle(p);
+    check("admin IT : connecteur coupé, liste vide", (await p.locator('[role="switch"]').getAttribute("aria-checked")) === "false" && /No teacher has connected/.test(await p.locator("main").innerText()));
+    check("jeton refusé aussitôt après la coupure par l'admin IT", (await who(t2.access_token)).status === 401);
+    await ctx.close();
+  }
+  await b.close();
+  console.log(`\n${ok} contrôles passés, ${ko} en échec`); process.exit(ko ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });

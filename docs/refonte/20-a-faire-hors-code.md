@@ -90,3 +90,9 @@ Regroupées par ticket dans `07-tests-beta.md` : revue sécurité de la connexio
 - [ ] Autoriser l'affichage dans un cadre sur `atlaslearning.ae` si Calendly le demande, et relire son texte de confirmation.
 - [ ] Juridique : Calendly est déjà dans la liste des sous-traitants de la notice ; vérifier l'accord de traitement des données avec lui.
 - [ ] Juridique : les textes sont maintenant publics sur le site (`/legal/…`, `/data`) dès la fusion dans `main`. Relecture de l'avocat avant cette fusion ; retirer la « liste d'attente » de la notice (Q64).
+
+## Connecteur d'assistants (phase J)
+
+- [ ] Serveur : `CONNECTOR_PUBLIC_URL` seulement si l'API n'est pas servie sous `<app>/api` ; recharger Caddy (nouvelle règle `/.well-known/oauth-*`).
+- [ ] Revue sécurité du serveur d'autorisation (J1) par une personne extérieure au développement.
+- [ ] Juridique : mention à l'admin IT quand il autorise le connecteur, et page conformité (« l'assistant relève du contrat de l'école avec son fournisseur »).

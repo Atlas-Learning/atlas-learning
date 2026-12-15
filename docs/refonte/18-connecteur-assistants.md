@@ -1,6 +1,6 @@
 # 18 — Connecteur d'assistants (phase J) : créer dans le chat, exécuter dans Atlas
 
-Note de décision du 2026-12-14 (« Créer dans le chat, exécuter dans Atlas ») et décisions du fondateur du même jour. Tickets : `04-plan.md`, phase J. Rien n'est codé à cette date.
+Note de décision du 2026-12-14 (« Créer dans le chat, exécuter dans Atlas ») et décisions du fondateur du même jour. Tickets : `04-plan.md`, phase J. J1 (autorisation et réglages) est livré le 2026-12-15 ; les outils ne le sont pas encore.
 
 ## Principe
 
@@ -98,3 +98,23 @@ C'est le dépôt structuré existant avec un presse-papiers ; il couvre tous les
 | Distribution fiable | Même demande rejouée deux fois : une seule assignation, reçu avec auteur, version et date |
 
 Hors périmètre : tutorat IA natif, génération autonome de rapports.
+
+## Autorisation (J1, livré le 2026-12-15)
+
+Le serveur d'autorisation vit dans l'API (Q33). Il suit la spécification d'autorisation MCP du 2025-11-25 (OAuth 2.1).
+
+| Élément | Choix |
+|---|---|
+| Adresse du serveur MCP | `<app>/api/mcp` (`CONNECTOR_PUBLIC_URL` pour une autre adresse publique de l'API) |
+| Découverte | `/.well-known/oauth-protected-resource/…` et `/.well-known/oauth-authorization-server/…`, à la racine du domaine (Caddy les envoie à l'API) ; un refus 401 du connecteur porte l'adresse du premier |
+| Clients | enregistrement dynamique (RFC 7591), clients publics sans secret ; adresse de retour en `https`, ou `http` vers `localhost` seulement, comparée à l'identique |
+| Accord | écran `/connect/authorize` dans Atlas : nom déclaré par l'assistant, site de retour toujours affiché, droits demandés, « Allow » ou « Do not allow » |
+| Droits | `exercises` (classes, compétences, brouillons, demande de distribution) ; `results` (bilan agrégé, J4) : accord distinct |
+| Jetons | opaques, en empreinte seulement en base ; accès une heure ; renouvellement tournant sur 30 jours ; liés à l'adresse du serveur MCP |
+| Cloisonnement | un jeton du connecteur n'ouvre que les routes du connecteur ; toute autre route répond 403 |
+| Révocation | par l'enseignant (une connexion, ou tout en coupant son interrupteur), par l'admin IT ou la direction (une connexion, ou toute l'école), par l'assistant lui-même ; effet à la requête suivante |
+| Vol | un code présenté deux fois, ou un ancien jeton de renouvellement rejoué, coupe la connexion |
+
+Les deux accords (admin IT de l'école, enseignant) sont vérifiés à l'émission d'un jeton et à chaque requête. Un enseignant individuel (Atlas One) n'a pas d'admin IT : il décide seul. Un enseignant de plusieurs écoles n'utilise le connecteur que pour les classes des écoles qui l'ont autorisé.
+
+Non couvert, à revoir en J6 : documents de métadonnées de client (`client_id` en adresse `https`), client fonctionnant entièrement dans un navigateur (CORS).

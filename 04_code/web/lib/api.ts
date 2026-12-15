@@ -4,6 +4,7 @@ import { translate, type DictKey } from "@/lib/i18n";
 
 import type { AIPassCatalog, AIPassOrder, Account, SchoolOffer, SchoolCreditsOverview, SchoolPassCatalog, TeacherCredits, CardRoster, CardSheet, CardStudent, CreditHistory, Credits, Plan, StudentCardData } from "@/lib/types";
 import type { AssistantThread, DocImport, DocImportCaps, DocImportExercise, MySequence, SequenceDetail, SequenceQuestion, SequenceSummary, StudentSequenceRecord } from "@/lib/types";
+import type { ConnectorRequest, ConnectorState, SchoolConnector } from "@/lib/types";
 import type {
   ArCoverage,
   ArItem,
@@ -307,6 +308,18 @@ export const api = {
   schoolLink: (school_id: string) =>
     request<{ linked: boolean; school: string; classes: number; students: number }>("/me/school-link", { method: "POST", body: JSON.stringify({ school_id, confirm: true }) }),
   // K9 : crédits IA d'une école (admin IT et direction).
+  // J1 · connecteur d'assistants
+  connector: () => request<ConnectorState>("/me/connector"),
+  setConnector: (enabled: boolean) => request<ConnectorState>("/me/connector", { method: "PUT", body: JSON.stringify({ enabled }) }),
+  disconnectAssistant: (id: string) => request<ConnectorState>(`/me/connector/connections/${id}`, { method: "DELETE" }),
+  connectorRequest: (handle: string) => request<ConnectorRequest>(`/me/connector/requests/${encodeURIComponent(handle)}`),
+  decideConnectorRequest: (handle: string, approve: boolean) =>
+    request<{ redirect: string }>(`/me/connector/requests/${encodeURIComponent(handle)}`, { method: "POST", body: JSON.stringify({ approve }) }),
+  schoolConnector: (schoolId: string) => request<SchoolConnector>(`/schools/${schoolId}/connector`),
+  setSchoolConnector: (schoolId: string, enabled: boolean) =>
+    request<SchoolConnector>(`/schools/${schoolId}/connector`, { method: "PUT", body: JSON.stringify({ enabled }) }),
+  disconnectTeacherAssistant: (schoolId: string, id: string) =>
+    request<SchoolConnector>(`/schools/${schoolId}/connector/connections/${id}`, { method: "DELETE" }),
   schoolCredits: (schoolId: string) => request<SchoolCreditsOverview>(`/schools/${schoolId}/ai-credits`),
   schoolCreditsTeachers: (schoolId: string) => request<{ teachers: TeacherCredits[]; per_teacher: number }>(`/schools/${schoolId}/ai-credits/teachers`),
   schoolCreditsMove: (schoolId: string, body: { from_user: string; to_user: string; credits: number }) =>

@@ -6,6 +6,7 @@ import { ACCESS } from "./access";
 import { SCHOOL } from "./school";
 import { ATLAS } from "./atlas";
 import { INDIVIDUAL } from "./individual";
+import { CONNECTOR } from "./connector";
 
 export const SCREENS = {
   ...STUDENT,
@@ -15,4 +16,5 @@ export const SCREENS = {
   ...SCHOOL,
   ...ATLAS,
   ...INDIVIDUAL,
+  ...CONNECTOR,
 } as const;

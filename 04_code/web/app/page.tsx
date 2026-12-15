@@ -6,6 +6,9 @@ import { FullPageLoading } from "@/components/access/AuthFrame";
 import { api, ApiError, clearToken, getToken } from "@/lib/api";
 import type { Me } from "@/lib/types";
 
+/** Référence d'une demande d'assistant gardée le temps de la connexion (`/connect/authorize`). */
+const CONNECT_KEY = "atlas.connect";
+
 // Route d'accueil : redirige chaque rôle vers son écran principal.
 function landingFor(me: Me): string {
   const r = new Set(me.roles);
@@ -31,6 +34,15 @@ export default function Home() {
   useEffect(() => {
     if (!getToken()) {
       router.replace("/login");
+      return;
+    }
+    // J1 : venu de l'écran d'accord d'un assistant sans être connecté, on y retourne après la connexion.
+    let pendingRequest: string | null = null;
+    // La référence est retirée par l'écran d'accord lui-même, une fois affiché : pas ici, où
+    // l'effet peut tourner deux fois (mode strict) et perdrait le retour.
+    try { pendingRequest = window.sessionStorage.getItem(CONNECT_KEY); } catch { /* stockage indisponible */ }
+    if (pendingRequest && /^[A-Za-z0-9_-]{20,90}$/.test(pendingRequest)) {
+      router.replace(`/connect/authorize?request=${pendingRequest}`);
       return;
     }
     api

@@ -158,6 +158,8 @@ Décision du 2026-12-15 : tout au même endroit, sur Oracle. Le site est un expo
 
 > **État au 2026-12-15** : Zoho Mail Lite souscrit, boîte `nassim@atlaslearning.ae` créée. Restent : `yasmine@`, le groupe `contact@`, les alias `support@` et `dmarc@`, puis la bascule des MX (après création des boîtes, voir plus bas).
 
+> **Constat du 2026-12-15** : Email Delivery était déjà configuré dans le compartiment **racine** (pas `atlas-prod`) depuis juillet 2026 : domaine `mail.atlaslearning.ae` actif (SPF « Configured »), DKIM `atlas-202607` actif (`atlas-202607._domainkey.mail.atlaslearning.ae`), expéditeur approuvé `no-reply@mail.atlaslearning.ae`. Décision : on garde l'existant ; l'utilisateur technique `atlas-smtp` reçoit `use approved-senders in tenancy` (le domaine vit à la racine).
+
 **Ce que c'est** : les e-mails envoyés par l'app (lien de connexion, code, reçu AI Pass, plan de la semaine, message famille, invitation d'un collègue) et la boîte de contact.
 
 **Décisions du 2026-12-15 :**

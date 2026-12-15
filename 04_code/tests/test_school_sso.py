@@ -15,6 +15,8 @@ from src.rbac import oidc
 from tests.phase_d_fixtures import auth, build, teardown
 
 ISSUER = "http://kc.test/realms/schools"
+# la vraie fonction, gardée à l'import : tests/test_oidc.py la remplace pour toute la session
+_REAL_SIGNING_KEY = oidc._signing_key
 
 
 @pytest.fixture()
@@ -142,8 +144,8 @@ def test_signing_keys_are_reloaded_once_after_rotation(monkeypatch):
     monkeypatch.setattr(oidc, "_jwks_uri", lambda p: "http://kc.test/certs")
     oidc._jwk_clients.pop("http://kc.test/certs", None)
     p = oidc.Provider("schools", ISSUER, "c", "s")
-    assert oidc._signing_key(p, "tok") == "new-key" and len(calls) == 2
-    assert oidc._signing_key(p, "tok") == "new-key" and len(calls) == 2      # le nouveau jeu est gardé
+    assert _REAL_SIGNING_KEY(p, "tok") == "new-key" and len(calls) == 2
+    assert _REAL_SIGNING_KEY(p, "tok") == "new-key" and len(calls) == 2      # le nouveau jeu est gardé
     oidc._jwk_clients.pop("http://kc.test/certs", None)
 
 

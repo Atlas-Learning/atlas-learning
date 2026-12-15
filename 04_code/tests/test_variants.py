@@ -49,10 +49,13 @@ def test_variants_endpoint_builds_a_draft_and_respects_access():
         r = client.post(f"/school-items/{iid}/variants", json={"n": 4}, headers=auth(ids["t4a"]))
         assert r.status_code == 200, r.text
         imp = r.json()
-        assert imp["method"] == "variants" and imp["summary"]["total"] == 4 and imp["summary"]["ready"] == 4
+        # Atlas peut en faire moins que demandé (des nombres qui changeraient le type de problème) ;
+        # la graine dépend de l'exercice, donc le nombre varie d'une base à l'autre : jamais plus que demandé
+        n = imp["summary"]["total"]
+        assert imp["method"] == "variants" and 2 <= n <= 4 and imp["summary"]["ready"] == n
         assert all(e["competency_code"] == "M.G4.FAC" and e["mapping"] == "variants" for e in imp["exercises"])
         pub = client.post(f"/doc-imports/{imp['id']}/publish", json={"share_scope": "private"}, headers=auth(ids["t4a"]))
-        assert pub.status_code == 200 and len(pub.json()["created"]) == 4
+        assert pub.status_code == 200 and len(pub.json()["created"]) == n
         assert all(s.get(Item, uuid.UUID(x)).competency_id == ids["F4"] for x in pub.json()["created"])
         # collègue de l'école (exercice partagé au département) : peut en faire ; autres : non
         assert client.post(f"/school-items/{iid}/variants", json={}, headers=auth(ids["t4b"])).status_code == 200

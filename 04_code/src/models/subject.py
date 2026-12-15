@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from sqlalchemy import DateTime, String
+from sqlalchemy import Boolean, DateTime, String, false
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .base import Base, utcnow
@@ -27,6 +27,9 @@ class SubjectArea(Base):
     code: Mapped[str] = mapped_column(String(32), primary_key=True)
     name_en: Mapped[str] = mapped_column(String)
     name_ar: Mapped[str] = mapped_column(String)
+    # Décision du 2026-12-15 : matière masquée aux écoles (aucune classe, pas proposée aux enseignants
+    # individuels) ; l'équipe Atlas la voit toujours. Éducation islamique au lancement.
+    hidden: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
@@ -41,6 +44,11 @@ def subject_names(s, code: str):
     if code == DEFAULT_SUBJECT:
         return dict(DEFAULT_NAMES)
     return None
+
+
+def is_hidden(s, code: str) -> bool:
+    row = s.get(SubjectArea, (code or "").upper())
+    return bool(row is not None and row.hidden)
 
 
 def all_subjects(s):

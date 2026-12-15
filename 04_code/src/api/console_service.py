@@ -358,6 +358,9 @@ def set_classroom_subject(s: Session, cls: Classroom, code: str, *, actor: uuid.
     code = (code or "").strip().upper()
     if subject_names(s, code) is None:
         raise ConsoleError("matière inconnue")
+    from src.models.subject import is_hidden
+    if is_hidden(s, code):
+        raise ConsoleError("matière masquée aux écoles")
     old = cls.subject or DEFAULT_SUBJECT
     if old == code:
         return

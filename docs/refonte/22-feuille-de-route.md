@@ -47,7 +47,7 @@ Décisions du fondateur du 2026-12-15 : on avance pas à pas, sans dépense juri
 **Petits, liés au lancement**
 1. **Durées de conservation appliquées par le code** (Q59) : suppression d'un compte individuel après 24 mois d'inactivité avec e-mail d'avertissement, journal d'audit à 12 mois, élève qui quitte l'établissement. Tâches planifiées à écrire, à caler sur le texte validé par l'avocat.
 2. **Pays de résidence à l'achat d'un AI Pass** (Q60) : le demander, au lieu de déduire la résidence du pays de la classe.
-3. **Masquer l'éducation islamique** pour les écoles, les enseignants et les élèves (décision du 2026-12-15).
+3. **Masquer l'éducation islamique** pour les écoles, les enseignants et les élèves (décision du 2026-12-15) — **fait** : `subject.hidden` (migration 0067), aucune classe ne la prend, pas proposée aux enseignants individuels, le super admin la rend visible depuis « Subject banks ».
 4. **Configuration de production à jour** et script de lecture des secrets (P2 et P4 de `23-mise-en-production.md`).
 
 **Utiles pour un pilote**

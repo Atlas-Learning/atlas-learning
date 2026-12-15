@@ -76,7 +76,7 @@ function SuperView() {
           items={[...subjects].sort((a, b) => (a.code === "MATH" ? -1 : b.code === "MATH" ? 1
             : (lang === "ar" ? a.name_ar : a.name_en).localeCompare(lang === "ar" ? b.name_ar : b.name_en))).map((s) => ({
             key: s.code, lead: <SubjectBadge code={s.code} />,
-            label: <>{lang === "ar" ? s.name_ar : s.name_en}<span className="text-sm font-normal tabular-nums text-ink-muted">{fill(t("super.skills"), { n: s.n_skills })}</span></>,
+            label: <>{lang === "ar" ? s.name_ar : s.name_en}<span className="text-sm font-normal tabular-nums text-ink-muted">{fill(t("super.skills"), { n: s.n_skills })}{s.hidden ? ` · ${t("super.subject.hidden")}` : ""}</span></>,
           }))} />
         <p className="mt-3 text-sm text-ink-muted">{t("super.subject.note")}</p>
         <AddSubject onAdded={(s) => { setSubjects([...subjects, s]); go({ subject: s.code, school: null }); }} />

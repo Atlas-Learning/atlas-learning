@@ -31,7 +31,7 @@ from src.models.competency import Competency
 from src.models.identity import TermsAcceptance
 from src.models.measurement import School
 from src.models.org import AppUser, Classroom, Membership, Organization, TeacherClassroom
-from src.models.subject import all_subjects
+from src.models.subject import all_subjects, is_hidden
 
 # Version des textes juridiques en vigueur (`docs/juridique/`, `web/content/legal/`). La changer
 # oblige toute nouvelle inscription à accepter la nouvelle version.
@@ -122,7 +122,7 @@ def subject_options(s: Session, grade: int) -> List[dict]:
                                                           Competency.status == CompetencyStatus.ACTIVE)
                          .distinct()).scalars())
     return [{"code": code, "name_en": en, "name_ar": ar, "measurable": subject_is_measurable(s, code)}
-            for code, en, ar in all_subjects(s) if code in have]
+            for code, en, ar in all_subjects(s) if code in have and not is_hidden(s, code)]
 
 
 def setup(s: Session, user: AppUser, *, country: Optional[str], grade: int, subjects: List[str],

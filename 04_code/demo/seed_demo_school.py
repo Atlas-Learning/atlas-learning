@@ -610,7 +610,8 @@ def add_lycee(s: Session, school, rng: random.Random, *, n_students: int = 18, w
 # répartis de la maternelle à la 12e. Un seul enseignant (matieres@demo.atlas) les a toutes,
 # pour passer d'une matière à l'autre par le sélecteur de classe ; élèves `<code>01…`.
 SUBJECT_CLASSES = [
-    ("ART", 0, "KG2 Arts"), ("ENG", 2, "2A English"), ("ISL", 4, "4B Islamic Education"),
+    # Éducation islamique : masquée aux écoles au lancement (décision du 2026-12-15), donc pas de classe.
+    ("ART", 0, "KG2 Arts"), ("ENG", 2, "2A English"),
     ("PE", 5, "5A Physical Education"), ("ARA", 6, "6A Arabic"), ("SOC", 7, "7A Social Studies"),
     ("ICT", 8, "8A Computing and AI"), ("BIO", 9, "9A Biology"), ("BUS", 9, "9B Business"),
     ("CHE", 10, "10B Chemistry"), ("PHY", 11, "11A Physics"), ("HSC", 12, "12A Health Sciences"),

@@ -63,7 +63,9 @@ def seed_subject(s: Session, code: str, *, actor: str = "subject_bank", dry_run:
     sub = bank["subject"]
     rep = SeedReport(subject=sub["code"])
     if s.get(Subject, sub["code"]) is None:
-        s.add(Subject(code=sub["code"], name_en=sub["name_en"], name_ar=sub["name_ar"]))
+        # une banque qui attend une relecture experte arrive masquée aux écoles (décision du 2026-12-15)
+        s.add(Subject(code=sub["code"], name_en=sub["name_en"], name_ar=sub["name_ar"],
+                      hidden=bool(sub.get("expert_review"))))
         s.flush()
 
     by_code: Dict[str, Competency] = {c.code: c for c in s.execute(select(Competency).where(

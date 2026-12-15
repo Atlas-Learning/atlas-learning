@@ -2424,7 +2424,10 @@ p1.save(${JSON.stringify(pdfPath)}, format="PDF", save_all=True, append_images=[
     const row = "SUBJ";
     const tm = await token("matieres@demo.atlas");
     const classes = ((await api(tm, "/me")).body.classrooms || []);
-    record(row, "12 classes de matière pour matieres@demo.atlas", classes.length === 12, classes.map((c) => c.subject).join(","));
+    record(row, "11 classes de matière pour matieres@demo.atlas, aucune en éducation islamique", classes.length === 11 && !classes.some((c) => c.subject === "ISL"), classes.map((c) => c.subject).join(","));
+    // décision du 2026-12-15 : l'éducation islamique est masquée aux écoles, visible du super admin
+    const subs = (await api(T.ops, "/super/subjects")).body.subjects || [];
+    record(row, "ISL masquée dans le registre des matières", (subs.find((x) => x.code === "ISL") || {}).hidden === true);
     for (const c of classes) {
       const live = c.subject !== "ISL";
       const wk = await api(tm, `/classrooms/${c.id}/plan`);
@@ -2451,7 +2454,7 @@ p1.save(${JSON.stringify(pdfPath)}, format="PDF", save_all=True, append_images=[
       await api(tm, `/checkins/${ci.id}/close`, { method: "POST" });
     }
     const pick = (code) => classes.find((c) => c.subject === code);
-    for (const code of ["ART", "ARA", "PHY", "ISL"]) {
+    for (const code of ["ART", "ARA", "PHY"]) {
       const c = pick(code);
       if (!c) continue;
       await bothLangs(browser, tm, `/teacher/${c.id}/week`, row, `SUBJ-${code}-week`,
@@ -2506,11 +2509,6 @@ p1.save(${JSON.stringify(pdfPath)}, format="PDF", save_all=True, append_images=[
     record(row, "coordinateur : pas d'« Add to this week »", (await o.page.getByRole("button", { name: "Add to this week" }).count()) === 0);
     await shot(o.page, "T3-coord-class-en");
     await o.ctx.close();
-    // élève d'une matière sans mesure : pas de session de maths
-    const isl = await token("isl01@demo.atlas");
-    const islMe = (await api(isl, "/me")).body;
-    const r = await api(isl, "/sessions", { method: "POST", body: JSON.stringify({ student_id: islMe.own_student_id }) });
-    record(row, "éducation islamique : pas de session libre servie", r.status === 409, `HTTP ${r.status}`);
     // formule arabe : l'expression reste dans l'ordre (isolée de gauche à droite)
     o = await open(browser, T.prof, "ar", "/teacher/lessons/new");
     await o.page.locator("textarea").first().fill("What is 598 ÷ 23?").catch(() => undefined);

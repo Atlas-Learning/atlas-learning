@@ -61,8 +61,39 @@ def subjects_ep(ctx: UserContext = Depends(get_context), s: Session = Depends(ge
 def super_subjects_ep(ctx: UserContext = Depends(get_context), s: Session = Depends(get_db)):
     _super(ctx)
     counts = dict(s.execute(select(Competency.subject, func.count()).group_by(Competency.subject)).all())
-    return {"subjects": [{"code": c, "name_en": en, "name_ar": ar, "n_skills": counts.get(c, 0)}
+    from src.models.subject import is_hidden
+    return {"subjects": [{"code": c, "name_en": en, "name_ar": ar, "n_skills": counts.get(c, 0),
+                          "hidden": is_hidden(s, c)}
                          for c, en, ar in all_subjects(s)]}
+
+
+class VisibilityIn(BaseModel):
+    hidden: bool
+
+
+@router.post("/super/subjects/{code}/visibility")
+def super_subject_visibility_ep(code: str, body: VisibilityIn, ctx: UserContext = Depends(get_context),
+                                s: Session = Depends(get_db)):
+    """Décision du 2026-12-15 : le super admin masque une matière aux écoles, ou la rend visible
+    (éducation islamique, après la relecture d'une personne qualifiée). Journalisé."""
+    _super(ctx)
+    row = s.get(SubjectArea, code.upper())
+    if row is None:
+        raise HTTPException(status_code=404, detail="matière inconnue")
+    if row.code == DEFAULT_SUBJECT and body.hidden:
+        raise HTTPException(status_code=400, detail="les maths ne peuvent pas être masquées")
+    if body.hidden:
+        from src.models.org import Classroom
+        n = s.execute(select(func.count()).select_from(Classroom).where(Classroom.subject == row.code,
+                                                                       Classroom.deleted_at.is_(None))).scalar_one()
+        if n:
+            raise HTTPException(status_code=409, detail=f"{n} classe(s) suivent cette matière : changez d'abord leur matière")
+    row.hidden = body.hidden
+    from src.audit import log_action
+    log_action(s, action="subject.visibility", user_id=ctx.user_id, resource_type="subject",
+               details={"code": row.code, "hidden": body.hidden})
+    s.commit()
+    return {"code": row.code, "hidden": row.hidden}
 
 
 class SubjectIn(BaseModel):

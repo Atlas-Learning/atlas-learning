@@ -106,7 +106,13 @@ def bank_detail_ep(code: str, ctx: UserContext = Depends(get_context), s: Sessio
               for it in items if _verdict(it) == "fix" and it.status == ItemStatus.AI_GENERATED]
     return {"code": code, "subject": bank["subject"], "competencies": rows, "to_fix": to_fix,
             "summary": _summary(items), "ai_available": ai.available(s), "can_seed": is_super(ctx),
-            "expert_review": bool(bank["subject"].get("expert_review"))}
+            "expert_review": bool(bank["subject"].get("expert_review")),
+            "hidden": _is_hidden(s, code)}
+
+
+def _is_hidden(s: Session, code: str) -> bool:
+    from src.models.subject import is_hidden
+    return is_hidden(s, code)
 
 
 @router.post("/ops/banks/{code}/seed")

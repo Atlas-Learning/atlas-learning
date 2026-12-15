@@ -38,7 +38,7 @@ cd ~/atlas-learning && git pull && cd 04_code && make demo-up
 | Élèves | `eleve01…26` (4B, G3–G8), `lycee01…18` (10A, lycée), `art01…` (KG2, jeunes), `eng01…` (2A, jeunes), `isl01…`, `pe01…`, `ara01…`, `soc01…`, `ict01…`, `bio01…`, `bus01…`, `che01…`, `phy01…`, `hsc01…` | |
 | Parent | `parent1@demo.atlas` | Adam (4B), maths et sciences |
 
-Classes de `matieres@` : KG2 Arts · 2A English · 4B Islamic Education (**aucune question en mesure : écran sans check-in attendu**) · 5A Physical Education · 6A Arabic · 7A Social Studies · 8A Computing and AI · 9A Biology · 9B Business · 10B Chemistry · 11A Physics · 12A Health Sciences.
+Classes de `matieres@` (l'éducation islamique est masquée aux écoles depuis le 2026-12-15 : plus de classe 4B Islamic Education) : KG2 Arts · 2A English · 5A Physical Education · 6A Arabic · 7A Social Studies · 8A Computing and AI · 9A Biology · 9B Business · 10B Chemistry · 11A Physics · 12A Health Sciences.
 
 ---
 
@@ -145,7 +145,7 @@ Classes de `matieres@` : KG2 Arts · 2A English · 4B Islamic Education (**aucun
 - [ ] Légende de l'estimé (hachure) quand des groupes sont en partie estimés.
 - [ ] Section Homework (3 au plus, « Show all », « Set homework ») ; ligne « Monthly message to families: on · next one on … · N of M families have a parent account to read it ».
 - [ ] Après fermeture d'un check-in : bandeau qui dit si le plan est neuf ou inchangé.
-- [ ] **4B Islamic Education** (`matieres@`) : pas de check-in possible, explication, pas de « Set homework », pas de « 0 loops closed ».
+- [ ] **Éducation islamique** : masquée aux écoles (décision du 2026-12-15) ; aucune classe de `matieres@` ne la prend ; côté `ops@`, « Subject banks » > Islamic Education affiche « Hidden from schools » et « Show to schools ».
 
 ### 3.3 Check-in (onglet A enseignant, onglet B élève)
 - [ ] Écran : code en 4 grands chiffres, compteurs (Joined, In progress, Finished, Not started), une tuile anonyme par élève (aucun nom), légende.

@@ -104,6 +104,18 @@ function Banks() {
                 <li className="rounded-2xl border border-gold-200 bg-progress-tint p-4 sm:col-span-2">
                   <p className="font-display text-[17px] font-bold text-ink">{t("banks.expert.title")}</p>
                   <p className="mt-1.5 text-ink">{t("banks.expert.body")}</p>
+                  {/* Décision du 2026-12-15 : masquée aux écoles tant que la relecture qualifiée n'est pas faite */}
+                  {detail.hidden !== undefined && (
+                    <div className="mt-3 flex flex-wrap items-center gap-3">
+                      <StatusPill tone="neutral">{t(detail.hidden ? "banks.hidden" : "banks.visible")}</StatusPill>
+                      {detail.can_seed && (
+                        <Button variant="secondary" size="sm" disabled={!!busy} onClick={() => run("visibility", async () => {
+                          const r = await api.superSubjectVisibility(detail.code, !detail.hidden);
+                          return t(r.hidden ? "banks.hidden.done" : "banks.visible.done");
+                        })}>{t(detail.hidden ? "banks.show" : "banks.hide")}</Button>
+                      )}
+                    </div>
+                  )}
                 </li>
               ) : <>
                 <Step n={3} title={t("banks.step.approve")} body={fill(t("banks.step.approve.body"), { ok: sum?.ai_ok ?? 0, fix: sum?.ai_fix ?? 0 })}>

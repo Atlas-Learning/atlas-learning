@@ -841,6 +841,8 @@ export const api = {
 
   // — F2 · Espace super admin —
   superSubjects: () => request<{ subjects: SuperSubject[] }>("/super/subjects"),
+  superSubjectVisibility: (code: string, hidden: boolean) =>
+    request<{ code: string; hidden: boolean }>(`/super/subjects/${code}/visibility`, { method: "POST", body: JSON.stringify({ hidden }) }),
   superSchools: (subject = "MATH") => request<{ subject: string; schools: SuperSchool[] }>(`/super/schools?subject=${subject}`),
   superClassrooms: (schoolId: string, subject?: string) =>
     request<{ school: { id: string; name: string }; classrooms: SuperClassroom[] }>(`/super/schools/${schoolId}/classrooms${subject ? `?subject=${subject}` : ""}`),
@@ -892,7 +894,7 @@ export const api = {
 };
 
 // F2 · Espace super admin
-export interface SuperSubject { code: string; name_en: string; name_ar: string; n_skills: number }
+export interface SuperSubject { code: string; name_en: string; name_ar: string; n_skills: number; hidden?: boolean }
 export interface SuperSchool {
   id: string; name: string; country: string | null;
   organization: { id: string; name: string } | null;
@@ -1045,7 +1047,7 @@ export interface BankCompetency extends BankSummary {
 export interface BankDetail {
   code: string; subject: { code: string; name_en: string; name_ar: string }; competencies: BankCompetency[];
   to_fix: { id: string; key: string; status: string; stem_en: string; answer_en: string; stem_ar: string | null; issues: string[] }[];
-  summary: BankSummary; ai_available: boolean; can_seed: boolean; expert_review?: boolean;
+  summary: BankSummary; ai_available: boolean; can_seed: boolean; expert_review?: boolean; hidden?: boolean;
 }
 
 // Retours de test · lot E

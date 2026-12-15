@@ -8,8 +8,8 @@ export const C = {
 } as const;
 
 export const DEFAULT_LANG: "en" | "ar" = "en";
-export const SANS = "'IBM Plex Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif";
-export const DISPLAY = "'Rubik', 'IBM Plex Sans Arabic', 'IBM Plex Sans', system-ui, sans-serif";
+export const SANS = "var(--font-sans), var(--font-arabic), system-ui, sans-serif";
+export const DISPLAY = "var(--font-display), var(--font-arabic), var(--font-sans), system-ui, sans-serif";
 
 export const CONTACT = "contact@atlaslearning.ae";
 export const DEMO_MAILTO = `mailto:${CONTACT}?subject=Atlas%20Learning%20%E2%80%94%20School%20demo`;

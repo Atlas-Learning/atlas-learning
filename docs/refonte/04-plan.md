@@ -408,6 +408,7 @@ Les maquettes datent d'avant les décisions du 14 décembre : elles annoncent «
 - Demande une brique côté app : une séance de démonstration publique, sans compte, sur des données fictives, qui n'écrit rien dans la mesure. Q54 tranché le 2026-12-14 : visite en images au lancement, la vraie séance ensuite.
 - Livré : page `/tour` (« One week of Atlas, in six screens ») avec six captures de l'app et leur phrase, en anglais et en arabe ; bloc « See it before you talk to us » sur l'accueil (« Take the tour », « See a sample proof » vers `/tour#proof`). Le titre de la maquette (« Take a check-in as a student would ») n'est pas repris : on ne passe pas un check-in. Reste à faire plus tard : la séance de démonstration publique dans l'app.
 
-**L5 · Confidentialité, mentions et captures**
+**L5 · Confidentialité, mentions et captures** — **Livré** (2026-12-15)
 - Objectif : page publique de la liste des données collectées (« The list is public, on one page »), conditions d'utilisation et notice de confidentialité (textes du juridique, Q38), captures produit refaites depuis l'app (`make site-shots`) avec les nouveaux écrans, relues en EN et en AR.
 - Fait quand : aucune image de maquette sur le site ; données de démo signalées sous les images.
+- Livré : `/data` (liste publique des données, tirée mot pour mot de la notice), `/legal/terms|sales|privacy|notice` (copie contrôlée des textes de l'app, original français d'un clic), pied de page et section « Privacy » reliés, polices servies par le site (plus aucun appel à Google Fonts). Captures : faites en L1 (12, depuis l'app). Les textes restent un projet à faire relire par l'avocat (Q62) ; Q64 : la notice cite une « liste d'attente » qui n'existe pas.

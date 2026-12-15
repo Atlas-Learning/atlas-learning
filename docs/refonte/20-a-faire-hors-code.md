@@ -89,3 +89,4 @@ Regroupées par ticket dans `07-tests-beta.md` : revue sécurité de la connexio
 - [ ] Ajouter deux questions à l'événement : « School » et « Your role » (la page annonce qu'elles sont posées).
 - [ ] Autoriser l'affichage dans un cadre sur `atlaslearning.ae` si Calendly le demande, et relire son texte de confirmation.
 - [ ] Juridique : Calendly est déjà dans la liste des sous-traitants de la notice ; vérifier l'accord de traitement des données avec lui.
+- [ ] Juridique : les textes sont maintenant publics sur le site (`/legal/…`, `/data`) dès la fusion dans `main`. Relecture de l'avocat avant cette fusion ; retirer la « liste d'attente » de la notice (Q64).

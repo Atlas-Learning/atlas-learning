@@ -59,6 +59,21 @@ Calendly d'Atlas, affichés dans un cadre :
   et elle affiche « Booked. » dans la langue du visiteur ;
 - le contenu du cadre (langue, questions posées, fuseau) se règle dans Calendly, pas ici.
 
+## Textes juridiques (`/legal/…`) et données collectées (`/data`)
+
+- `/legal/terms`, `/legal/sales`, `/legal/privacy`, `/legal/notice` : les mêmes textes que l'app.
+  Le site n'importe rien de `web/` : il en garde une copie dans `src/content/legal/`, faite par
+  `npm run sync-legal` (`scripts/sync-legal.mjs`). `npm run check` refuse une copie qui a divergé, et
+  la CI du site se relance quand `web/content/legal/` change. Après toute modification des textes :
+  `cd site && npm run sync-legal`, dans la même PR.
+- Chaque texte s'affiche dans la langue de la page, dit qu'il s'agit d'une traduction et donne
+  l'original français d'un clic.
+- `/data` (« What Atlas collects ») : la liste publique, sur une page. Ce n'est pas un second texte :
+  la page reprend mot pour mot les sections 2, 4, 5, 7 et 9 de la notice (`sections()` dans
+  `src/components/Legal.tsx`). Si la notice est renumérotée, revoir cette liste.
+- Polices : téléchargées au build (`next/font/google`, `src/app/layout.tsx`) et servies par le site.
+  Chez le visiteur, aucune requête ne part vers un tiers avant qu'il ouvre le calendrier de démo.
+
 ## Visite en images (`/tour`)
 
 `src/app/tour/page.tsx` : six écrans de l'app (élève, enseignant, direction, famille), chacun avec
@@ -74,7 +89,7 @@ dernier choix gardé dans le navigateur).
 
 Une seule ligne (`src/components/Nav.tsx`, règles dans `globals.css`, bloc « en-tête ») :
 
-- ordinateur (1100 px et plus) : « For schools · How it works · For teachers · Privacy », « I am a student », langue,
+- ordinateur (1200 px et plus) : « For schools · How it works · For teachers · Privacy », « I am a student », langue,
   « Sign in », « Book a school demo » ;
 - en dessous : logo, « Book a school demo » et un bouton menu ; le panneau qu'il ouvre contient les
   sections, « I am a student », « Sign in » et la langue. Il se ferme au choix d'une section, avec Échap ou par le bouton.

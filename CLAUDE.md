@@ -80,6 +80,7 @@ make site-shots                     # régénère les 12 captures produit depuis
 Règles du site, en plus des invariants ci-dessus qui s'y appliquent (10 surtout) :
 
 - Tout texte existe en anglais et en arabe : `t("…", "…")` de `site/src/lib/i18n.tsx`. En arabe, la page entière passe en `dir="rtl"` : utiliser des propriétés logiques (`marginInlineStart`, `insetInlineEnd`…), jamais `left`/`right` pour la mise en page.
+- Textes juridiques : le site garde une copie de `web/content/legal/` (`site/src/content/legal/`). Après tout changement de ces textes : `cd site && npm run sync-legal`, dans la même PR (`npm run check` refuse une copie qui a divergé).
 - Chiffres occidentaux 0-9, aucune promesse d'efficacité chiffrée : `npm run check` (`site/scripts/check-copy.mjs`) les refuse, comme une image référencée absente de `public/`.
 - Les captures produit (`site/public/product/`) viennent de l'app, jamais d'une maquette : `make site-shots` (`scripts/site_shots.sh`, `e2e/site_shots.js`), données de démo signalées comme telles sous les images. Quand un écran montré change dans `web/`, refaire les captures dans la même PR et les relire à l'œil en EN et en AR.
 - CI : `.github/workflows/site.yml` ne tourne que si `site/` change (contrôles en PR, contrôles + publication sur `main`) ; la suite Python ignore les changements limités au site.

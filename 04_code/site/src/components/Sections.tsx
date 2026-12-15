@@ -1,6 +1,6 @@
 "use client";
 
-import { C, CONTACT, DEMO_URL, DISPLAY, TOUR_URL, APP_URL, appSignupUrl } from "@/lib/config";
+import { C, CONTACT, DEMO_URL, DISPLAY, TOUR_URL, appSignupUrl } from "@/lib/config";
 import { useLang } from "@/lib/i18n";
 import { Bullets, Dalil, Eyebrow, H2, Shot, Step } from "./ui";
 
@@ -249,7 +249,7 @@ export function Teachers() {
 export function Privacy() {
   const { ar, t } = useLang();
   const points = [
-    [t("Only what a check-in needs", "ما يحتاجه الفحص فقط"), t("First name, class and answers. No sensitive data is asked", "الاسم الأول والصف والإجابات. لا نطلب أي بيانات حساسة")],
+    [t("Only what a check-in needs", "ما يحتاجه الفحص فقط"), t("The list is public, on one page", "القائمة منشورة في صفحة واحدة")],
     [t("No student data goes to the AI", "لا تُرسل بيانات الطلاب إلى الذكاء الاصطناعي"), t("The assistant only reads what the teacher sends it", "المساعد يقرأ فقط ما يرسله المعلّم إليه")],
     [t("No ranking, no public scores", "بلا ترتيب، وبلا درجات معلنة"), t("For students, teachers and classes", "للطلاب والمعلّمين والصفوف")],
     [t("Your school is in control", "مدرستكم هي المتحكّمة"), t("Of the assistant, of exports, of erasure", "في المساعد والتصدير والحذف")],
@@ -273,6 +273,7 @@ export function Privacy() {
               </li>
             ))}
           </ul>
+          <a className="btn btn-secondary btn-block-sm" style={{ marginTop: 24 }} href="/data">{t("See what Atlas collects", "شاهد ما يجمعه أطلس")}</a>
         </div>
       </div>
     </section>
@@ -334,18 +335,20 @@ export function FinalCta() {
 }
 
 export function Footer() {
-  const { lang, t } = useLang();
+  const { t } = useLang();
   const legal = [
-    ["terms", t("Terms", "الشروط")],
-    ["privacy", t("Privacy notice", "إشعار الخصوصية")],
+    ["/data", t("What Atlas collects", "ما يجمعه أطلس")],
+    ["/legal/privacy", t("Privacy notice", "إشعار الخصوصية")],
+    ["/legal/terms", t("Terms", "الشروط")],
+    ["/legal/notice", t("Legal notice", "البيانات القانونية")],
   ];
   return (
     <footer style={{ background: C.night, borderTop: `1px solid ${C.action}`, color: C.nightMuted, fontSize: 15 }}>
       <div className="wrap" style={{ paddingBlock: 24, display: "flex", flexWrap: "wrap", gap: "8px 24px", alignItems: "center", justifyContent: "space-between" }}>
         <span style={{ fontFamily: DISPLAY, fontWeight: 600, color: C.nightText }}>{t("Atlas Learning", "أطلس للتعلّم")}</span>
         <span style={{ display: "flex", flexWrap: "wrap", gap: "4px 20px", alignItems: "center" }}>
-          {legal.map(([doc, label]) => (
-            <a key={doc} href={`${APP_URL}/legal/${doc}?lang=${lang}`} style={{ color: C.nightText, minHeight: 44, display: "inline-flex", alignItems: "center" }}>{label}</a>
+          {legal.map(([href, label]) => (
+            <a key={href} href={href} style={{ color: C.nightText, minHeight: 44, display: "inline-flex", alignItems: "center" }}>{label}</a>
           ))}
           <a href={`mailto:${CONTACT}`} dir="ltr" style={{ color: C.nightText, minHeight: 44, display: "inline-flex", alignItems: "center" }}>{CONTACT}</a>
         </span>

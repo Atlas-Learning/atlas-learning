@@ -454,3 +454,9 @@ Détail et suites : `19-retours-test-5.md`. Reste à faire par une personne :
 - [ ] Lire `/tour` sur un vrai téléphone : les captures d'écrans larges y sont petites, vérifier que « Tap the image to enlarge it » suffit.
 - [ ] Relire les six phrases de la visite avec l'équipe (ce que montre chaque écran) et l'arabe avec la linguiste.
 - [ ] Décider quand construire la vraie séance de démonstration sans compte (reportée).
+
+## Textes juridiques et données collectées sur le site (phase L, L5, 2026-12-15)
+
+- [ ] Faire relire par l'avocat les quatre textes et la page `/data` avant publication : ce sont les textes du projet du 14 décembre, traduits sans juriste.
+- [ ] Relire `/data` et `/legal/…` sur un vrai téléphone : les tableaux défilent de côté.
+- [ ] Après publication, vérifier dans le navigateur (onglet réseau) qu'aucune requête ne part vers un tiers sur l'accueil, `/tour`, `/data` et `/legal/…`.

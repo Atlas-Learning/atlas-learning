@@ -12,10 +12,12 @@ name: Site vitrine
 on:
   push:
     branches: [main]
-    paths: ["04_code/site/**", ".github/workflows/site.yml"]
+    # les textes juridiques de l'app sont recopiés dans le site : un changement là-bas relance le contrôle
+    paths: ["04_code/site/**", "04_code/web/content/legal/**", ".github/workflows/site.yml"]
   pull_request:
     branches: [main]
-    paths: ["04_code/site/**", ".github/workflows/site.yml"]
+    # les textes juridiques de l'app sont recopiés dans le site : un changement là-bas relance le contrôle
+    paths: ["04_code/site/**", "04_code/web/content/legal/**", ".github/workflows/site.yml"]
   workflow_dispatch:
 
 concurrency:

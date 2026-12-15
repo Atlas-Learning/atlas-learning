@@ -4,7 +4,7 @@ export type LegalDocKey = "notice" | "terms" | "sales" | "privacy";
 export type LegalDocs = Record<LegalDocKey, string>;
 export type LegalLang = "fr" | "en" | "ar";
 
-export const LEGAL_VERSION = "2026-12-14";      // même valeur que TERMS_VERSION côté serveur
+export const LEGAL_VERSION = "2026-12-15";      // même valeur que TERMS_VERSION côté serveur
 export const LEGAL_DOCS: LegalDocKey[] = ["terms", "sales", "privacy", "notice"];
 
 export async function loadLegal(lang: LegalLang): Promise<LegalDocs> {

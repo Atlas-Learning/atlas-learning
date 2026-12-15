@@ -157,7 +157,7 @@ Atlas étant établi en France, le Règlement général sur la protection des do
 ### 7. Durées de conservation
 | Données | Durée |
 | Suivi d'un élève d'un Établissement client | Tant que l'élève est inscrit et que le contrat court, pour suivre sa progression d'une année scolaire à l'autre |
-| Élève qui quitte l'Établissement | Compte désactivé par l'Établissement ; données supprimées à la fin de l'année scolaire suivante, sauf demande contraire de l'Établissement |
+| Élève qui quitte l'Établissement | Compte retiré par l'Établissement ; données supprimées 30 jours après le retrait, sauf conservation légale demandée par l'Établissement |
 | Fin du contrat d'un Établissement | Restitution sur demande, puis suppression sous 30 jours |
 | Élève d'un enseignant individuel | Carte de connexion valable jusqu'au 15 août qui clôt l'année scolaire. Données effacées dès que l'enseignant retire l'élève ou vide son groupe pour la nouvelle année, et au plus tard avec le compte de l'enseignant |
 | Compte d'enseignant individuel | Durée du compte ; suppression après 24 mois d'inactivité, précédée d'un e-mail d'avertissement |

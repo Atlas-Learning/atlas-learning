@@ -1,5 +1,5 @@
 // Atlas Learning legal texts — ENGLISH TRANSLATION of the French original (`fr.ts`), version of
-// 14 December 2026. Courtesy translation, to be reviewed by a lawyer with the original.
+// 15 December 2026. Courtesy translation, to be reviewed by a lawyer with the original.
 import type { LegalDocs } from "./index";
 
 export const EN: LegalDocs = {
@@ -150,7 +150,7 @@ As Atlas is established in France, the General Data Protection Regulation applie
 ## 7. Retention periods
 | Data | Period |
 | Follow-up of a student of a client Institution | As long as the student is enrolled and the contract runs, to follow their progress from one school year to the next |
-| Student who leaves the Institution | Account deactivated by the Institution; data deleted at the end of the following school year, unless the Institution asks otherwise |
+| Student who leaves the Institution | Account removed by the Institution; data deleted 30 days after removal, unless the Institution requests a legal hold |
 | End of an Institution's contract | Returned on request, then deleted within 30 days |
 | Student of an individual teacher | Sign-in card valid until 15 August, the end of the school year. Data erased as soon as the teacher removes the student or empties the group for the new year, and at the latest with the teacher's account |
 | Individual teacher's account | For the life of the account; deleted after 24 months of inactivity, after a warning e-mail |

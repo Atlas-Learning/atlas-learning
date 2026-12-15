@@ -35,7 +35,7 @@ from src.models.subject import all_subjects, is_hidden
 
 # Version des textes juridiques en vigueur (`docs/juridique/`, `web/content/legal/`). La changer
 # oblige toute nouvelle inscription à accepter la nouvelle version.
-TERMS_VERSION = "2026-12-14"
+TERMS_VERSION = "2026-12-15"
 DOCUMENTS = ("terms", "privacy", "teacher_attestation")
 LANGS = ("en", "ar")
 

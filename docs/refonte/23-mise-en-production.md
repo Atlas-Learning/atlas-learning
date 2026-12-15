@@ -33,6 +33,8 @@ Messagerie contact@ / support@ : Zoho Mail (seul service hors Oracle, Oracle n'e
 
 ## P1 · Compte, région, réseau, VM
 
+> **État au 2026-12-15** : compte Oracle Cloud ouvert par le fondateur, région d'origine Abou Dhabi (`me-abudhabi-1`). Reste à confirmer ce qui existe déjà (VCN, VM, IP publique réservée) avant P2 et P3.
+
 **Ce que c'est** : la machine qui fait tourner l'app, aux Émirats pour que les données d'élèves y restent.
 
 À faire :
@@ -149,6 +151,8 @@ Décision du 2026-12-15 : tout au même endroit, sur Oracle. Le site est un expo
 **Fini quand** : connexion réussie avec un compte Outlook personnel et un compte de tenant de test ; l'éditeur apparaît « vérifié » sur l'écran de consentement ; rappel de rotation du secret posé.
 
 ## P8 · E-mails
+
+> **État au 2026-12-15** : Zoho Mail Lite souscrit, boîte `nassim@atlaslearning.ae` créée. Restent : `yasmine@`, le groupe `contact@`, les alias `support@` et `dmarc@`, puis la bascule des MX (après création des boîtes, voir plus bas).
 
 **Ce que c'est** : les e-mails envoyés par l'app (lien de connexion, code, reçu AI Pass, plan de la semaine, message famille, invitation d'un collègue) et la boîte de contact.
 

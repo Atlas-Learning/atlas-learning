@@ -1,0 +1,17 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/copilot/plugin/v2.4/schema.json",
+  "schema_version": "v2.4",
+  "name_for_human": "Atlas Learning",
+  "namespace": "atlaslearning",
+  "description_for_human": "Prepare exercises, assign them to a class and read class totals in Atlas Learning.",
+  "description_for_model": "Tools of Atlas Learning for a teacher: list classes and skills, send and correct a draft of exercises, assign it to a class, cancel an assignment, and read class totals. No student name, list or answer is ever available.",
+  "functions": [],
+  "runtimes": [
+    {
+      "type": "RemoteMCPServer",
+      "auth": { "type": "OAuthPluginVault", "reference_id": "{{OAUTH_REFERENCE_ID}}" },
+      "spec": { "url": "https://{{APP_DOMAIN}}/api/mcp" },
+      "run_for_functions": ["*"]
+    }
+  ]
+}

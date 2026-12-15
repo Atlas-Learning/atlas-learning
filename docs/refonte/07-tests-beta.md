@@ -497,3 +497,9 @@ Détail et suites : `19-retours-test-5.md`. Reste à faire par une personne :
 - [ ] Coller le bilan d'une évaluation dans un assistant et vérifier qu'il ne prétend pas connaître les élèves.
 - [ ] « Copy the brief » et « Copy the summary » sur téléphone et sur Safari (le presse-papiers y est plus strict).
 - [ ] Relire la consigne (en anglais seulement : elle est lue par l'assistant) et les textes du bloc en arabe.
+
+## Fournisseurs (phase J, J6, préparé le 2026-12-15)
+
+- [ ] Dérouler `docs/refonte/21-essai-fournisseurs.md` sur Claude, puis ChatGPT, Gemini et Copilot, et remplir la grille.
+- [ ] Corriger la page d'aide `/help/assistants` d'après ce que montrent vraiment les menus de chaque assistant ; faire relire l'arabe.
+- [ ] Valider le paquet Copilot sur un tenant d'essai (`deploy/copilot-agent/README.md`, « À vérifier »).

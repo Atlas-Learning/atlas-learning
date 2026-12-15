@@ -244,9 +244,10 @@ Cadre complet : `18-connecteur-assistants.md`. L'enseignant crée ses exercices 
 - Fait quand : le parcours complet se joue avec un assistant sans outil, sans rien installer.
 - Livré : sur « Your imports », un bloc « With your own AI assistant » : « Copy the brief » (`GET /doc-imports/assistant-brief` : format attendu et compétences de la matière, niveaux de l'enseignant et leurs voisins), puis la réponse de l'assistant collée (`POST /doc-imports/paste` : tableau JSON, seul, dans un bloc de code ou entouré de phrases) qui donne un dépôt de méthode `pasted`, avec les mêmes contrôles et le même écran de relecture. Sur une évaluation, « Copy the summary for my assistant » (`GET /sequences/{id}/assistant-summary`) : le même bilan agrégé que l'outil du connecteur, en texte, seuil de 5, coupé si l'école a coupé le bilan. La distribution se fait dans Atlas, comme pour un fichier déposé. La sortie « utiliser son propre assistant » de l'écran « crédits épuisés » (K6) reste la copie de la demande. Tests : `tests/test_connector_paste.py`.
 
-**J6 · Fournisseurs**
+**J6 · Fournisseurs** — **Préparé** (2026-12-15), essai réel à faire
 - Objectif : parcours complet joué sur Claude, ChatGPT, Gemini et Copilot, sur données fictives ; agent empaqueté pour Microsoft 365 Copilot ; page d'aide par fournisseur, EN et AR.
 - Fait quand : les quatre critères de la note passent pour chaque fournisseur annoncé ; ce qu'un fournisseur ne permet pas est écrit sur la page d'aide. Résultats dans `07-tests-beta.md`.
+- Préparé sans accès aux fournisseurs : page d'aide publique `/help/assistants` (une marche à suivre par assistant, EN et AR, d'après leur documentation du 2026-12-15) ; paquet de l'agent Microsoft 365 Copilot (`deploy/copilot-agent/`, `scripts/build_copilot_agent.py`, `scripts/register_oauth_client.py`) ; scénario d'essai et grille de résultats (`docs/refonte/21-essai-fournisseurs.md`). Reste à faire, avec l'app sur une adresse publique et un compte par fournisseur : jouer le scénario, remplir la grille, corriger ce que l'essai révèle, et seulement alors annoncer un fournisseur.
 
 ## Phase K — Enseignant individuel et crédits IA (décisions du 2026-12-14)
 

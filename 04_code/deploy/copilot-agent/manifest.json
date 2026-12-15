@@ -1,0 +1,23 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.22/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.22",
+  "version": "1.0.0",
+  "id": "{{APP_ID}}",
+  "developer": {
+    "name": "Atlas Learning",
+    "websiteUrl": "https://atlaslearning.ae",
+    "privacyUrl": "https://atlaslearning.ae/legal/privacy",
+    "termsOfUseUrl": "https://atlaslearning.ae/legal/terms"
+  },
+  "icons": { "color": "color.png", "outline": "outline.png" },
+  "name": { "short": "Atlas Learning", "full": "Atlas Learning for teachers" },
+  "description": {
+    "short": "Write exercises and give them to your class in Atlas.",
+    "full": "Prepare exercises with Copilot, have Atlas Learning check them, assign them to one of your classes and read class totals. Atlas never shares a student's name or answers, and gives no figure for fewer than 5 students. You are responsible for what you assign."
+  },
+  "accentColor": "#1F3F77",
+  "copilotAgents": {
+    "declarativeAgents": [{ "id": "atlasLearning", "file": "declarativeAgent.json" }]
+  },
+  "validDomains": ["{{APP_DOMAIN}}"]
+}

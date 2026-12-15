@@ -106,7 +106,17 @@ Spécification d'origine de M5 (3 jours)
 - Mêmes garde-fous que les annuaires : aucune suppression de données d'élève sans la purge prévue, désactivations en masse retenues pour confirmation (comme `pending_deactivations`).
 - Fini quand : l'outil de validation SCIM d'Entra et celui d'Okta passent ; accès croisé entre écoles refusé.
 
-**M7 · Déconnexion globale** (1 jour)
+**M7 · Déconnexion globale** — **Livré le 2026-12-15.** Ce qui est en place :
+- `POST /oauth/{schools|generic}/backchannel-logout` (`src/api/routers/sso_logout.py`), déjà déclaré dans le royaume `schools` : jeton OIDC Back-Channel Logout 1.0 validé (signature par les clés du courtier, émetteur, audience, `iat` de moins de 10 minutes, `jti` à usage unique, événement de déconnexion, `sub` ou `sid`, jamais de `nonce`) ; réponse sans cache ;
+- la session Atlas garde le `sid` du courtier (`auth_session.idp_sid`, migration 0070) : un `sid` ferme cette session-là, un `sub` seul ferme toutes les sessions de cette identité ;
+- les jetons d'accès déjà émis pour ce compte sont refusés aussitôt (`app_user.tokens_not_before`), sans attendre leur heure de validité ; les autres appareils renouvellent simplement leur jeton ;
+- dans l'autre sens, « Sign out » et « Sign out everywhere » ferment aussi la session du courtier (API d'administration de Keycloak), au mieux : une panne du courtier n'empêche jamais la déconnexion d'Atlas ;
+- la déconnexion SAML (SLO) d'une école arrive par Keycloak, qui la relaie en back-channel : même chemin ;
+- vérifié avec un vrai Keycloak 26.8.2 (`e2e/kc_broker.js`, 14 contrôles, dont les deux sens) et `tests/test_backchannel_logout.py` (11 tests : rejeu, jeton déguisé, mauvaise audience, mauvais émetteur, jeton ancien, clé étrangère).
+- Le royaume `schools` attribue maintenant la portée `basic` (claims `sub`, `auth_time`) au client d'Atlas, comme Keycloak 26 le prévoit.
+- `[À CLARIFIER]` la session chez le fournisseur de l'école elle-même (ADFS, Entra…) reste ouverte quand on se déconnecte d'Atlas : la fermer demande une redirection du navigateur jusqu'à l'école, que beaucoup d'écoles ne souhaitent pas (elle déconnecte aussi leur messagerie et leur portail). Google et Microsoft en direct n'annoncent pas de déconnexion en back-channel : sans objet pour eux.
+
+Spécification d'origine de M7 (1 jour)
 - Déconnexion lancée par l'IdP (OIDC « back-channel logout », SAML « single logout » via Keycloak) : la session Atlas de l'utilisateur est fermée.
 - Déconnexion lancée dans Atlas : elle ferme aussi la session Keycloak de l'utilisateur.
 

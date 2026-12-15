@@ -499,7 +499,9 @@ def oauth_callback(provider_key: str, code: Optional[str] = None, state: Optiona
     # MFA porté par l'IdP côté SSO : on ouvre directement la session applicative.
     log_action(s, action="auth.sso_login", user_id=user.id,
                details={"provider": provider_key, "identity_bound": res.bound, "signup": created, "jit": jit})
-    opened = auth_sessions.open_session(s, user.id, f"oidc:{provider_key}")
+    # M7 : la session du fournisseur (claim `sid`) est gardée pour la déconnexion globale
+    opened = auth_sessions.open_session(s, user.id, f"oidc:{provider_key}",
+                                        idp_sid=claims.get("sid") if provider_key in ("schools", "generic") else None)
     s.commit()
     return _session_redirect(opened)
 
@@ -3101,6 +3103,7 @@ from src.api.routers import connector as _r_connector  # noqa: E402
 from src.api.routers import mcp as _r_mcp  # noqa: E402
 from src.api.routers import school_sso as _r_school_sso  # noqa: E402
 from src.api.routers import sign_in_policy as _r_sign_in_policy  # noqa: E402
+from src.api.routers import sso_logout as _r_sso_logout  # noqa: E402
 from src.api import credits_service as _credits_service  # noqa: E402
 
 app.include_router(_r_department.router)
@@ -3135,6 +3138,7 @@ app.include_router(_r_mcp.router)
 app.include_router(_r_domains.router)
 app.include_router(_r_school_sso.router)
 app.include_router(_r_sign_in_policy.router)
+app.include_router(_r_sso_logout.router)
 
 
 @app.exception_handler(_credits_service.Insufficient)

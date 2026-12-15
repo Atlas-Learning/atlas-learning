@@ -77,6 +77,9 @@ class AppUser(Base, TimestampMixin):
     # K2 : prénom donné par le fournisseur d'identité à l'inscription d'un enseignant individuel
     # (« Welcome, Rana »), et langue choisie (accueil, e-mails). Jamais envoyés à une IA.
     first_name: Mapped[Optional[str]] = mapped_column(String(80), default=None)
+    # Phase M (M7) : jetons d'accès émis avant cette date refusés (déconnexion par le fournisseur) ;
+    # les autres appareils renouvellent simplement leur jeton, leur session reste ouverte.
+    tokens_not_before: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), default=None)
     lang: Mapped[Optional[str]] = mapped_column(String(2), default=None)
     # K11 : l'enseignant individuel a vu la proposition « votre école a rejoint Atlas » (« Later »).
     school_offer_seen_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), default=None)

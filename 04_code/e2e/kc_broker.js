@@ -87,11 +87,18 @@ with SessionLocal(bind=make_engine()) as s:
         # passage précédent : connexions d'école oubliées (les royaumes de test sont recréés)
         for c in s.execute(select(OrganizationSSO).where(OrganizationSSO.organization_id == org.id)).scalars():
             s.delete(c)
+        from src.models.sign_in_policy import OrganizationSignInPolicy
+        pol = s.get(OrganizationSignInPolicy, org.id)
+        if pol is not None:
+            s.delete(pol)
         # les royaumes de test sont recréés à chaque passage (nouvel identifiant Keycloak) :
         # on oublie le rattachement précédent, sinon Atlas refuse à raison (« conflict », K1)
+        from src.models.identity import AuthSession
         for x in users:
             for ui in s.execute(select(UserIdentity).where(UserIdentity.user_id == x.id)).scalars():
                 s.delete(ui)
+            for se in s.execute(select(AuthSession).where(AuthSession.user_id == x.id)).scalars():
+                s.delete(se)
     s.commit()
     print(json.dumps(out))
 `));
@@ -196,7 +203,7 @@ with SessionLocal(bind=make_engine()) as s:
   }
 
   // 6) connexions réelles des enseignants
-  async function signIn(email, user, pass) {
+  async function signIn(email, user, pass, keep = false) {
     const ctx = await browser.newContext();
     const page = await ctx.newPage();
     // la vraie page de connexion d'Atlas : « Your school e-mail » puis « Continue »
@@ -209,6 +216,7 @@ with SessionLocal(bind=make_engine()) as s:
     await page.waitForURL((u) => u.toString().startsWith(APP) && !u.toString().includes("/login"), { timeout: 15000 }).catch(() => {});
     const url = page.url();
     await page.screenshot({ path: path.join(process.env.OUT || "/tmp", `kc-${user}.png`) });
+    if (keep) return { url, ctx, page };
     await ctx.close();
     return url;
   }
@@ -218,6 +226,50 @@ with SessionLocal(bind=make_engine()) as s:
     const ok = url.startsWith(APP) && !url.includes("sso_error") && !url.includes("/login");
     record(`${kind} : ${email} entre dans Atlas par le courtier`, ok, url.slice(0, 120));
   }
+  // 7) M7 : déconnexion globale, dans les deux sens
+  const sessionsOf = (email) => JSON.parse(py(`
+import json
+from src.db import SessionLocal, make_engine
+from src.models.identity import AuthSession
+from src.models.org import AppUser
+from sqlalchemy import select
+with SessionLocal(bind=make_engine()) as s:
+    u = s.execute(select(AppUser).where(AppUser.email == "${email}")).scalar_one()
+    rows = s.execute(select(AuthSession).where(AuthSession.user_id == u.id, AuthSession.method == "oidc:schools")).scalars()
+    print(json.dumps([[r.idp_sid, r.revoked_reason] for r in rows]))
+`));
+  const kcJson = async (p) => (await kc(tok, "GET", p)).json();
+  const kcUser = async (email) => (await kcJson(`/realms/schools/users?email=${encodeURIComponent(email)}&exact=true`))[0];
+  {
+    // le courtier ferme la session (déconnexion chez l'école, par l'IT, ou SLO relayé) → Atlas la ferme
+    const before = sessionsOf("teacher1@oidc-school.test");
+    const u = await kcUser("teacher1@oidc-school.test");
+    await kc(tok, "POST", `/realms/schools/users/${u.id}/logout`);
+    await new Promise((r) => setTimeout(r, 1500));
+    const after = sessionsOf("teacher1@oidc-school.test");
+    record("M7 : sessions Atlas ouvertes par le courtier gardent son sid", before.length > 0 && before.every((x) => x[0]), JSON.stringify(before).slice(0, 80));
+    record("M7 : déconnexion annoncée par le courtier → session Atlas close", after.length > 0 && after.every((x) => x[1] === "idp_logout"), JSON.stringify(after).slice(0, 120));
+  }
+  {
+    // l'utilisateur se déconnecte d'Atlas → sa session du courtier se ferme aussi
+    const { ctx, page } = await signIn("teacher2@saml-school.test", "teacher2", "pw-saml", true);
+    const u = await kcUser("teacher2@saml-school.test");
+    const live = sessionsOf("teacher2@saml-school.test").filter((x) => !x[1]).map((x) => x[0]);
+    const mine = live[live.length - 1];
+    const ids0 = (await kcJson(`/realms/schools/users/${u.id}/sessions`)).map((x) => x.id);
+    const st = await page.evaluate(async () => {
+      const sid = sessionStorage.getItem("atlas.sid") || localStorage.getItem("atlas.sid");
+      const r = await fetch("/api/auth/logout", { method: "POST", credentials: "include",
+                                                  headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sid }) });
+      return r.status;
+    });
+    await new Promise((r) => setTimeout(r, 800));
+    const ids1 = (await kcJson(`/realms/schools/users/${u.id}/sessions`)).map((x) => x.id);
+    record("M7 : déconnexion d'Atlas → session du courtier fermée", st === 200 && ids0.includes(mine) && !ids1.includes(mine),
+           `sid ${String(mine).slice(0, 8)} : avant ${ids0.length}, après ${ids1.length}`);
+    await ctx.close();
+  }
+
   // un domaine sans SSO d'école : message sur la page, aucun détour par Keycloak
   {
     const ctx = await browser.newContext(); const page = await ctx.newPage();

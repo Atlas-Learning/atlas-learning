@@ -197,5 +197,13 @@ class KeycloakAdmin:
         if r.status_code not in (204, 404):
             raise KeycloakError(f"suppression du fournisseur → {r.status_code}")
 
+    # ---------- sessions (M7) ----------
+
+    def delete_session(self, session_id: str) -> None:
+        """Ferme une session utilisateur du royaume (claim `sid` du jeton). Déjà close : sans effet."""
+        r = self._http.delete(self._url(f"/sessions/{session_id}"), headers=self._auth())
+        if r.status_code not in (204, 404):
+            raise KeycloakError(f"fermeture de session → {r.status_code}")
+
     def close(self) -> None:
         self._http.close()

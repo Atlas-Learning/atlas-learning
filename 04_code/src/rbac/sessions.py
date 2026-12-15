@@ -77,7 +77,7 @@ def _hash(token: str) -> str:
 
 
 def open_session(s: Session, user_id: uuid.UUID, method: str, *, max_age: Optional[int] = None,
-                 idle: Optional[int] = None) -> Opened:
+                 idle: Optional[int] = None, idp_sid: Optional[str] = None) -> Opened:
     """Ouvre une session pour un compte déjà authentifié. Ne commit pas."""
     refresh, now = secrets.token_urlsafe(48), utcnow()
     life = max_age or max_age_s()
@@ -86,7 +86,8 @@ def open_session(s: Session, user_id: uuid.UUID, method: str, *, max_age: Option
     s.execute(delete(AuthSession).where(AuthSession.user_id == user_id,
                                         or_(AuthSession.expires_at < old, AuthSession.revoked_at < old)))
     sess = AuthSession(user_id=user_id, token_hash=_hash(refresh), method=method[:24], created_at=now,
-                       last_used_at=now, expires_at=now + timedelta(seconds=life), idle_seconds=idle or idle_s())
+                       last_used_at=now, expires_at=now + timedelta(seconds=life), idle_seconds=idle or idle_s(),
+                       idp_sid=(idp_sid or None) and str(idp_sid)[:128])
     s.add(sess)
     s.flush()
     return Opened(make_token(str(user_id)), sess.id, refresh, life)

@@ -53,6 +53,12 @@ def get_context(authorization: str = Header(None), s: Session = Depends(get_db))
     user = s.get(AppUser, uuid.UUID(user_id))
     if user is None or user.deleted_at is not None or not user.is_active:
         raise HTTPException(status_code=401, detail="compte inactif ou supprimé")
+    # Phase M (M7) : déconnexion lancée par le fournisseur → jetons d'accès antérieurs refusés
+    if user.tokens_not_before is not None:
+        from src.models.base import ensure_utc as as_utc
+        from src.rbac.auth import session_token_issued_at
+        if session_token_issued_at(token) < int(as_utc(user.tokens_not_before).timestamp()):
+            raise HTTPException(status_code=401, detail="session close par le fournisseur d'identité")
     return build_user_context(s, user.id)
 
 

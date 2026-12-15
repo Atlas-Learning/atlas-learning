@@ -39,7 +39,7 @@
         "backchannel.logout.session.required": "true"
       },
       "defaultClientScopes": [
-        "openid",
+        "basic",
         "profile",
         "email",
         "organization"

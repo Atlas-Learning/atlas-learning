@@ -434,4 +434,6 @@ Cadre complet : `25-sso-ecoles.md`. Keycloak est gardé (décision du 2026-12-15
 
 **M5 · Réglages de connexion par organisation** (**Livré** le 2026-12-15 : annuaire rattaché Entra/Google, moyens de connexion autorisés, création de compte enseignant à la première connexion, lien de portail ; migration 0069, `src/onboarding/sign_in_policy.py`, carte « Sign-in rules for your school ». Détail et `[À CLARIFIER]` : `25-sso-ecoles.md`.)
 
-Restent, tous obligatoires, dans cet ordre : M7 (déconnexion globale), M8 (Clever, ClassLink), M9 (LDAP par Keycloak), M6 (SCIM). Détail : `25-sso-ecoles.md`.
+**M7 · Déconnexion globale** (**Livré** le 2026-12-15 : back-channel logout du courtier vers Atlas, fermeture de la session du courtier à la déconnexion d'Atlas, jetons d'accès antérieurs refusés ; migration 0070, `src/api/routers/sso_logout.py`. Détail : `25-sso-ecoles.md`.)
+
+Restent, tous obligatoires, dans cet ordre : M8 (Clever, ClassLink), M9 (LDAP par Keycloak), M6 (SCIM). Détail : `25-sso-ecoles.md`.

@@ -47,6 +47,9 @@ class AuthSession(Base):
     idle_seconds: Mapped[int] = mapped_column(Integer)           # inactivité tolérée avant la fin de la session
     revoked_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), default=None)
     revoked_reason: Mapped[Optional[str]] = mapped_column(String(24), default=None)
+    # Phase M (M7) : session du fournisseur (claim `sid`) qui a ouvert celle-ci, pour la
+    # déconnexion globale dans les deux sens (courtier → Atlas, Atlas → courtier)
+    idp_sid: Mapped[Optional[str]] = mapped_column(String(128), index=True, default=None)
 
 
 class TermsAcceptance(Base):

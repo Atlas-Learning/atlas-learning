@@ -277,6 +277,40 @@ def validate_id_token(provider: Provider, id_token: str, *,
     return claims
 
 
+BACKCHANNEL_EVENT = "http://schemas.openid.net/event/backchannel-logout"
+_LOGOUT_MAX_AGE_S = 600
+
+
+def validate_logout_token(provider: Provider, logout_token: str) -> dict:
+    """Phase M (M7) : jeton de déconnexion OIDC Back-Channel Logout 1.0 (§2.6). Lève `IdTokenError`.
+
+    Signature (JWKS de l'IdP), `iss`, `aud` = notre client, `iat` récent, `jti` présent (anti-rejeu
+    par l'appelant), `events` portant l'événement de déconnexion, `sub` ou `sid`, et JAMAIS de
+    `nonce` (un ID token ne peut pas se faire passer pour un jeton de déconnexion)."""
+    import time
+
+    import jwt
+
+    issuer = discovery(provider).get("issuer") or provider.issuer
+    try:
+        key = _signing_key(provider, logout_token)
+        claims = jwt.decode(logout_token, key, algorithms=_ID_TOKEN_ALGS, audience=provider.client_id,
+                            issuer=issuer, leeway=_CLOCK_LEEWAY_S,
+                            options={"require": ["iat", "aud", "iss", "jti"]})
+    except Exception as exc:
+        raise IdTokenError(f"jeton de déconnexion rejeté : {type(exc).__name__}")
+    if "nonce" in claims:
+        raise IdTokenError("nonce interdit dans un jeton de déconnexion")
+    events = claims.get("events")
+    if not isinstance(events, dict) or BACKCHANNEL_EVENT not in events:
+        raise IdTokenError("événement de déconnexion absent")
+    if not claims.get("sub") and not claims.get("sid"):
+        raise IdTokenError("ni sub ni sid")
+    if abs(time.time() - int(claims["iat"])) > _LOGOUT_MAX_AGE_S:
+        raise IdTokenError("jeton de déconnexion trop ancien")
+    return claims
+
+
 def resolve_identity(provider: Provider, tokens: dict, *,
                      nonce: Optional[str] = None) -> dict:
     """Renvoie les claims d'identité selon la source du provider. Lève `IdTokenError` sinon.

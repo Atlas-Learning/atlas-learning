@@ -42,7 +42,10 @@ def _sign(payload: bytes) -> str:
     return f"{body}.{sig}"
 
 
-def make_token(user_id: str, *, purpose: str = "session", ttl_s: int = 3600,
+SESSION_TTL_S = 3600
+
+
+def make_token(user_id: str, *, purpose: str = "session", ttl_s: int = SESSION_TTL_S,
                now: float = None) -> str:
     now = int(now if now is not None else time.time())
     return _sign(f"{user_id}:{purpose}:{now + ttl_s}".encode())
@@ -93,6 +96,14 @@ def parse_token(token: str, *, purpose: str = "session", now: float = None) -> s
     """
     user_id, _jti, _exp = _parse(token, purpose=purpose, now=now)
     return user_id
+
+
+def session_token_issued_at(token: str) -> int:
+    """Date d'émission (epoch) d'un jeton de session déjà validé : exp moins la durée par défaut.
+    Si un jeton avait une durée plus courte, la date calculée est plus ancienne : le contrôle de
+    `tokens_not_before` (M7) n'en est que plus strict."""
+    _user_id, _jti, exp = _parse(token, purpose="session")
+    return exp - SESSION_TTL_S
 
 
 def parse_single_use_token(token: str, *, purpose: str,

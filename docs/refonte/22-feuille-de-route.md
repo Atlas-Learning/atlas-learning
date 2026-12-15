@@ -2,6 +2,27 @@
 
 État de `main` après la fusion des phases J, K et L (PR #10 et #11). Sources : `04-plan.md`, `23-mise-en-production.md`, `24-plan-arabe.md`, `25-sso-ecoles.md`, `05-questions-ouvertes.md`, `07-tests-beta.md`, `20-a-faire-hors-code.md`, `21-essai-fournisseurs.md`. Ce document résume ; le détail reste dans ces fichiers.
 
+## Ordre de priorité (décision du 2026-12-15 : une mise en production fonctionnelle et propre d'abord)
+
+Chaque étape débloque la suivante. « Toi » = le fondateur ; « Claude » = développement et essais.
+
+1. **Décisions qui bloquent l'infrastructure** (toi, une heure) : région Oracle (Abou Dhabi recommandée), Zoho Mail Lite pour `contact@`.
+2. **Préparer le code pour la prod, en parallèle de l'étape 3** (Claude, 2 à 3 jours) : P4 (compose et variables à jour, en-têtes de sécurité, Keycloak 26.8.2 et son royaume), script de lecture des secrets du Vault, route `/api/health` qui teste aussi la base, PKCE sur le client Atlas du royaume des écoles, page de connexion Keycloak aux couleurs d'Atlas en EN/AR, durées de conservation en tâches planifiées (Q59), pays de résidence à l'achat d'un AI Pass (Q60).
+3. **Socle Oracle** (toi, puis Claude) : P1 compte, réseau, VM et **adresse de sortie fixe** (pour les annuaires LDAP des écoles) ; P2 secrets dans OCI Vault ; P3 domaine et DNS (`app.`, `auth.`, racine).
+4. **Premier déploiement** (Claude + toi) : P5, base vide, ton compte super admin, référentiels et banques, questions de fractions régénérées, `verify_deploy.sh`.
+5. **Connexions** : P6 Google, P7 Microsoft, Keycloak en ligne sur `auth.atlaslearning.ae`.
+6. **E-mails** : P8 (SPF, DKIM, DMARC, OCI Email Delivery, Zoho) ; deux semaines d'observation qui courent pendant la suite.
+7. **Exploitation** : P9 sauvegardes chiffrées, restauration essayée, surveillance avec alerte, tâches planifiées.
+8. **Site public sur Oracle** : P3b (il quitte Netlify), puis sa vérification EN/AR sur ordinateur et téléphone.
+9. **Paiement** : P10 Stripe ; ta confirmation de TVA d'abord, clé de test, trois essais, puis clé de production et un vrai achat remboursé.
+10. **Revue de sécurité et ouverture** : P11 Claude Security, corrections des points critiques et élevés, puis les vérifications humaines de lancement (inscription réelle Google, Microsoft et lien par e-mail ; paiement ; boucle de classe complète ; site sur téléphone) ; `ATLAS_SIGNUP_OPEN=1`.
+11. **Essais avec des services extérieurs, une fois en ligne** : connecteur sur Claude, ChatGPT, Gemini et Copilot (J6) ; validateurs SCIM d'Entra et d'Okta ; Clever et ClassLink avec de vrais comptes ; une vraie école en SAML, OIDC ou Active Directory.
+12. **Utiles pour un premier pilote** : créer une classe depuis l'école, correspondance Year ↔ Grade, relance d'un devoir aux parents.
+13. **Chantier arabe** (`24-plan-arabe.md`, A1 à A6) et relecture des 4 700 questions en arabe provisoire ; évaluateur IA sur les banques avec la vraie clé.
+14. **Plus tard** : éducation islamique après relecture qualifiée, K10, séance d'essai sans compte, Apple et UAE PASS, autres pays du GCC, graphe ouvert aux écoles ; après le pilote, recalibrage sur de vraies données.
+
+Tes décisions non bloquantes pour la prod (Q27, Q28, Q31, réglages du connecteur, prix du pilote, Q9, grille de sécurité) peuvent attendre l'étape 10.
+
 ## 0. Ce qui est fait
 
 | Phase | Contenu | État |

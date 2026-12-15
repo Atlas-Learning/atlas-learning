@@ -82,6 +82,8 @@ class AppUser(Base, TimestampMixin):
     tokens_not_before: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), default=None)
     # Phase M (M5) : « jit:<fournisseur> » quand le compte a été créé à sa première connexion
     created_via: Mapped[Optional[str]] = mapped_column(String(24), default=None)
+    # Q59 : avertissement envoyé avant la suppression d'un compte individuel inactif depuis 24 mois
+    retention_warned_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), default=None)
     lang: Mapped[Optional[str]] = mapped_column(String(2), default=None)
     # K11 : l'enseignant individuel a vu la proposition « votre école a rejoint Atlas » (« Later »).
     school_offer_seen_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), default=None)

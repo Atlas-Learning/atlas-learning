@@ -6,8 +6,8 @@
 
 Chaque étape débloque la suivante. « Toi » = le fondateur ; « Claude » = développement et essais.
 
-1. **Décisions qui bloquent l'infrastructure** (toi, une heure) : région Oracle (Abou Dhabi recommandée), Zoho Mail Lite pour `contact@`.
-2. **Préparer le code pour la prod, en parallèle de l'étape 3** (Claude, 2 à 3 jours) : P4 (compose et variables à jour, en-têtes de sécurité, Keycloak 26.8.2 et son royaume), script de lecture des secrets du Vault, route `/api/health` qui teste aussi la base, PKCE sur le client Atlas du royaume des écoles, page de connexion Keycloak aux couleurs d'Atlas en EN/AR, durées de conservation en tâches planifiées (Q59), pays de résidence à l'achat d'un AI Pass (Q60).
+1. **Décisions qui bloquent l'infrastructure** — **prises le 2026-12-15** : région Oracle Abou Dhabi (`me-abudhabi-1`), Zoho Mail Lite (boîtes `nassim@` et `yasmine@`, groupe `contact@`).
+2. **Préparer le code pour la prod, en parallèle de l'étape 3** — **fait le 2026-12-15** (détail : P2 et P4 de `23-mise-en-production.md`, Q59, Q60) : P4 (compose et variables à jour, en-têtes de sécurité, Keycloak 26.8.2 et son royaume), script de lecture des secrets du Vault, route `/api/health` qui teste aussi la base, PKCE sur le client Atlas du royaume des écoles, page de connexion Keycloak aux couleurs d'Atlas en EN/AR, durées de conservation en tâches planifiées (Q59), pays de résidence à l'achat d'un AI Pass (Q60).
 3. **Socle Oracle** (toi, puis Claude) : P1 compte, réseau, VM et **adresse de sortie fixe** (pour les annuaires LDAP des écoles) ; P2 secrets dans OCI Vault ; P3 domaine et DNS (`app.`, `auth.`, racine).
 4. **Premier déploiement** (Claude + toi) : P5, base vide, ton compte super admin, référentiels et banques, questions de fractions régénérées, `verify_deploy.sh`.
 5. **Connexions** : P6 Google, P7 Microsoft, Keycloak en ligne sur `auth.atlaslearning.ae`.

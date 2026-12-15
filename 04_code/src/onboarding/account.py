@@ -134,6 +134,12 @@ def delete(s: Session, user: AppUser, confirm: str) -> dict:
     school = _space(s, user.id)
     if (confirm or "").strip() != CONFIRM_WORD:
         raise AccountError("confirm")
+    return erase(s, user, school)
+
+
+def erase(s: Session, user: AppUser, school: School, *, reason: str = "self") -> dict:
+    """Efface le compte et son espace personnel (même chemin pour « supprimer mon compte » et pour
+    la suppression après 24 mois d'inactivité, `scripts/apply_retention.py`). Ne commit pas."""
     org = s.get(Organization, school.organization_id)
     n_students = _n_students(s, school)
     # comptes techniques des élèves : leurs rôles tiennent à l'école, pas à l'organisation
@@ -153,7 +159,7 @@ def delete(s: Session, user: AppUser, confirm: str) -> dict:
     s.flush()
     # ni e-mail ni identifiant de l'enseignant dans la trace : seulement ce qui a été effacé
     log_action(s, action="account.deleted", resource_type="organization", resource_id=org_id,
-               details={"students": n_students, "receipts_kept": receipts})
+               details={"students": n_students, "receipts_kept": receipts, "reason": reason})
     return {"deleted": True, "students": n_students, "receipts_kept": receipts, "school_id": str(school_id),
             "user_id": str(user_id)}
 

@@ -33,7 +33,8 @@ function Pass() {
   const [back, setBack] = useState("/teacher/assistant");
   useEffect(() => {
     setBack(passBack());
-    api.aiPass().then((c) => { setCat(c); setCountry(c.country && c.countries.includes(c.country) ? c.country : c.countries.length === 1 ? c.countries[0] : ""); })
+    // Q60 : le pays de résidence se DEMANDE à l'achat (CGV §2) ; il ne se déduit pas de celui de la classe
+    api.aiPass().then((c) => { setCat(c); setCountry(""); })
       .catch(() => setCat(null));
   }, []);
   if (!cat) return <Loading label={t("common.loading")} />;

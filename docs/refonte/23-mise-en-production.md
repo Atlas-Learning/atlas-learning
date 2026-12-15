@@ -185,7 +185,7 @@ Décision du 2026-12-15 : tout au même endroit, sur Oracle. Le site est un expo
 À faire :
 1. **Sauvegardes** : `backup.cron` chaque nuit vers OCI Object Storage (même région, compartiment chiffré par la clé du Vault, versionnement activé, conservation 30 jours). Objectif : au plus 24 heures de données perdues en cas de panne, remise en service en moins de 4 heures.
 2. **Essai de restauration** : une fois par mois, `restore.sh` sur une base vierge ; noter la date et la durée.
-3. **Tâches planifiées** : `retention.cron` (purge, `RETENTION_DAYS`), `quarantine.cron`, `refill_credits.py` le 1er du mois, `send_weekly_plan.py` et `send_family_update.py` toutes les heures, synchronisation d'annuaire si une école en a une.
+3. **Tâches planifiées** : `retention.cron` (purge, `RETENTION_DAYS`), `retention_policy.cron` (durées des conditions : comptes inactifs 24 mois, journal 12 mois), `quarantine.cron`, `refill_credits.py` le 1er du mois, `send_weekly_plan.py` et `send_family_update.py` toutes les heures, synchronisation d'annuaire si une école en a une.
 4. **Surveillance** : OCI Health Checks sur `/api/auth/providers` (pas de route de santé dédiée aujourd'hui ; en ajouter une `/api/health` qui teste aussi la base) toutes les minutes, alerte par e-mail après deux échecs ; alerte disque > 80 % et mémoire > 90 % (OCI Monitoring) ; certificat TLS surveillé (Caddy le renouvelle seul).
 5. **Journaux** : journaux Docker conservés 14 jours, sans donnée d'élève en clair.
 

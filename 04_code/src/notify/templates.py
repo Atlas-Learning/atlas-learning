@@ -407,3 +407,26 @@ def school_joined_email(school_name: str, group: str, link: str) -> Tuple[str, s
     text = (f"{school_name} now uses Atlas. You can link {group} to it: your history and exercises come with you. "
             f"Nothing changes until you choose. See what changes: {link}")
     return subject, html, text
+
+
+def inactivity_warning_email(delete_on: str, link: str) -> Tuple[str, str, str]:
+    """(subject, html, text) — Q59 : compte d'enseignant individuel inactif depuis près de 24 mois,
+    effacé à la date annoncée sauf nouvelle connexion (conditions, §7 « Durées de conservation »)."""
+    from html import escape
+    subject = "Atlas Learning — your account will be deleted / سيُحذف حسابك في أطلس"
+    html = _layout(
+        _block("Your Atlas account will be deleted",
+               f'<p style="margin:0">You have not signed in to Atlas Learning for almost two years. As our terms say, '
+               f'your account, your classes and your students’ data will be deleted on <b>{escape(delete_on)}</b>. '
+               f'To keep them, just sign in before then.</p>',
+               ("Sign in to keep my account", link),
+               "Nothing else to do. Your receipts are kept, as the law requires."),
+        _block("سيُحذف حسابك في أطلس",
+               f'<p style="margin:0">لم تسجّل الدخول إلى أطلس للتعلّم منذ قرابة سنتين. وكما تنصّ شروطنا، سيُحذف حسابك '
+               f'وصفوفك وبيانات طلابك في <b><span dir="ltr">{escape(delete_on)}</span></b>. للاحتفاظ بها، يكفي أن تسجّل الدخول قبل ذلك.</p>',
+               ("سجّل الدخول للاحتفاظ بحسابي", link),
+               "لا شيء آخر عليك فعله. تُحفظ إيصالاتك كما يقتضي القانون.", rtl=True),
+    )
+    text = (f"Your Atlas Learning account will be deleted on {delete_on}. Sign in before then to keep it: {link}\n"
+            f"سيُحذف حسابك في أطلس في {delete_on}. سجّل الدخول قبل ذلك للاحتفاظ به: {link}")
+    return subject, html, text

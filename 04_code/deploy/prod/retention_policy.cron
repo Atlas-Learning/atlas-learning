@@ -1,0 +1,6 @@
+# Atlas — durées de conservation des conditions (§7), chaque nuit à 03:40 UTC (Q59).
+# Comptes individuels inactifs depuis 24 mois (e-mail d'avertissement 30 jours avant, puis
+# effacement) et journal d'audit au-delà de 12 mois. Sans --execute : essai à blanc.
+# Installer sur la VM : crontab -e, puis coller la ligne (chemin absolu du bundle à adapter).
+
+40 3 * * * cd /opt/atlas/04_code/deploy/prod && /usr/bin/docker compose exec -T backend python scripts/apply_retention.py --execute >> ./retention_policy.log 2>&1

@@ -19,6 +19,9 @@ COPY src ./src
 COPY alembic ./alembic
 COPY alembic.ini ./alembic.ini
 COPY scripts ./scripts
+# Contenus rédigés hors runtime : référentiel, banques de matières, mini-leçons (seed_content.py,
+# chargement des banques depuis /ops/banks). Absent de l'image au premier déploiement (2026-12-15).
+COPY data ./data
 COPY deploy/prod/entrypoint-backend.sh /usr/local/bin/entrypoint-backend.sh
 RUN chmod +x /usr/local/bin/entrypoint-backend.sh
 

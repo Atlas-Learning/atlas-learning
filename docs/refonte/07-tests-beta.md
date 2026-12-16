@@ -534,3 +534,11 @@ Essai automatique : `node e2e/kc_broker.js` (Keycloak local ; l'école OIDC bran
 - [ ] Page de connexion de Keycloak (identité d'abord, puis redirection) : thème Atlas en anglais et en arabe `[À CLARIFIER]` (aujourd'hui le thème par défaut de Keycloak).
 - [ ] Un enseignant sans classe arrive sur « Your account is ready » (EN et AR), puis sur sa semaine après la synchronisation de l'annuaire.
 - [ ] « Your school e-mail » avec une adresse Gmail : explication sur la page, aucun détour.
+
+## Classes d'une école sans annuaire (2026-12-16)
+
+- [ ] En production : créer une école de test depuis `/console`, nommer son admin IT, puis dans `/it/classes` créer une classe, ajouter un enseignant (adresse Google réelle) et deux élèves ; l'enseignant se connecte avec « Continue with Google » et voit sa classe.
+- [ ] Import CSV réel (export d'un tableur, séparateur virgule puis point-virgule, accents et noms arabes) : vérification, import, relance sans doublon.
+- [ ] Un élève ajouté à la main se connecte par la connexion de l'école (Google, Microsoft ou SSO) et rejoint un check-in.
+- [ ] Écran relu en arabe par la linguiste (textes `cls.*`, `lib/i18n-screens/classes.ts`).
+

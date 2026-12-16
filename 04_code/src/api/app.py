@@ -3132,6 +3132,7 @@ from src.api.routers import school_sso as _r_school_sso  # noqa: E402
 from src.api.routers import sign_in_policy as _r_sign_in_policy  # noqa: E402
 from src.api.routers import sso_logout as _r_sso_logout  # noqa: E402
 from src.api.routers import scim as _r_scim  # noqa: E402
+from src.api.routers import school_classes as _r_school_classes  # noqa: E402
 from src.api import credits_service as _credits_service  # noqa: E402
 
 app.include_router(_r_department.router)
@@ -3168,6 +3169,7 @@ app.include_router(_r_school_sso.router)
 app.include_router(_r_sign_in_policy.router)
 app.include_router(_r_sso_logout.router)
 app.include_router(_r_scim.router)
+app.include_router(_r_school_classes.router)
 
 
 @app.exception_handler(_credits_service.Insufficient)

@@ -8,6 +8,7 @@ import { ATLAS } from "./atlas";
 import { INDIVIDUAL } from "./individual";
 import { CONNECTOR } from "./connector";
 import { ASSISTANTS_HELP } from "./assistants-help";
+import { CLASSES } from "./classes";
 
 export const SCREENS = {
   ...STUDENT,
@@ -19,4 +20,5 @@ export const SCREENS = {
   ...INDIVIDUAL,
   ...CONNECTOR,
   ...ASSISTANTS_HELP,
+  ...CLASSES,
 } as const;

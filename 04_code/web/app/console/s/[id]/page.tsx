@@ -9,6 +9,7 @@ import { useLang } from "@/components/LanguageProvider";
 import { Button, EmptyState, ErrorPanel, Loading, PageHeader, StatusPill } from "@/components/ui";
 import { Field as FormField, INPUT, INPUT_SM, Inline, LINK, Row, Rows } from "@/components/atlas/kit";
 import { BackLink } from "@/components/BackLink";
+import { SchoolClasses } from "@/components/SchoolClasses";
 import { Card, Field, GrantForm, HistoryList, MembershipList, ROW_LINK, ShortId } from "@/components/Console";
 import { api, ApiError, type ConsoleSchool } from "@/lib/api";
 import { fill } from "@/lib/i18n";
@@ -77,6 +78,12 @@ function SchoolView({ id }: { id: string }) {
           )}
           <p className="mt-2 text-sm text-ink-muted">{t("console.classes.note")}</p>
         </Card>
+        {/* Écoles sans annuaire : créer les classes, y rattacher enseignants et élèves (2026-12-16) */}
+        {sch.organization && !sch.organization.individual && (
+          <Card title={t("cls.manage")}>
+            <SchoolClasses fixedSchoolId={sch.id} organizationId={sch.organization.id} />
+          </Card>
+        )}
         <Card title={fill(t("console.teachers.n"), { n: sch.n_teachers })}>
           {sch.teachers.length === 0 ? <p className="text-ink-muted">{t("console.none")}</p> : (
             <Rows>

@@ -236,6 +236,18 @@ export async function fetchAssetUrl(assetId: string): Promise<string> {
   return fetchAssetUrlPath(`/assets/${assetId}`);
 }
 
+export interface SchoolClass {
+  id: string; school_id: string; name: string; grade: number | null; subject: string;
+  source: "manual" | "roster"; editable: boolean;
+  teachers: { user_id: string; email: string; first_name: string | null }[];
+  students: { student_id: string; first_name: string | null; email: string | null }[];
+}
+
+export interface ClassImportReport {
+  rows: number; classes_created: string[]; teachers: number; students: number;
+  errors: { line: number; error: string; detail: string }[]; dry_run: boolean; applied: boolean;
+}
+
 export interface Integration {
   organization: {
     id: string; name: string; domain: string | null;
@@ -831,6 +843,26 @@ export const api = {
   signInPolicySave: (base: string, body: SignInPolicyInput) => request<SignInPolicy>(base, { method: "PUT", body: JSON.stringify(body) }),
   // Phase M (M6) : SCIM
   scimState: (base: string) => request<ScimState>(base),
+  // Classes d'une école sans annuaire (écran IT et console)
+  classSchools: (organizationId?: string) =>
+    request<{ schools: { id: string; name: string }[]; subjects: { code: string; name_en: string; name_ar: string }[] }>(
+      `/admin/class-schools${organizationId ? `?organization_id=${organizationId}` : ""}`),
+  schoolClasses: (schoolId: string) => request<SchoolClass[]>(`/admin/schools/${schoolId}/classes`),
+  createSchoolClass: (schoolId: string, body: { name: string; grade: number; subject: string }) =>
+    request<SchoolClass>(`/admin/schools/${schoolId}/classes`, { method: "POST", body: JSON.stringify(body) }),
+  importSchoolClasses: (schoolId: string, csv: string, dryRun: boolean) =>
+    request<ClassImportReport>(`/admin/schools/${schoolId}/classes/import`, { method: "POST", body: JSON.stringify({ csv, dry_run: dryRun }) }),
+  updateSchoolClass: (id: string, body: { name?: string; grade?: number }) =>
+    request<SchoolClass>(`/admin/classes/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
+  archiveSchoolClass: (id: string) => request<{ ok: boolean }>(`/admin/classes/${id}`, { method: "DELETE" }),
+  addClassTeacher: (id: string, email: string) =>
+    request<SchoolClass>(`/admin/classes/${id}/teachers`, { method: "POST", body: JSON.stringify({ email }) }),
+  removeClassTeacher: (id: string, userId: string) =>
+    request<SchoolClass>(`/admin/classes/${id}/teachers/${userId}`, { method: "DELETE" }),
+  addClassStudents: (id: string, students: { email: string; first_name: string }[]) =>
+    request<SchoolClass>(`/admin/classes/${id}/students`, { method: "POST", body: JSON.stringify({ students }) }),
+  removeClassStudent: (id: string, studentId: string) =>
+    request<SchoolClass>(`/admin/classes/${id}/students/${studentId}`, { method: "DELETE" }),
   scimToken: (base: string, name: string) => request<ScimState & { new_token: string }>(`${base}/tokens`, { method: "POST", body: JSON.stringify({ name }) }),
   scimRevoke: (base: string, id: string) => request<ScimState>(`${base}/tokens/${id}`, { method: "DELETE" }),
   scimSettings: (base: string, body: { school_id: string | null; staff_groups: string[] }) =>
@@ -954,7 +986,7 @@ export interface ConsoleOrg {
 }
 export interface ConsoleSchool {
   id: string; short_id: string; name: string; country: string | null;
-  organization: { id: string; short_id: string; name: string } | null;
+  organization: { id: string; short_id: string; name: string; individual?: boolean } | null;
   n_students: number; n_teachers: number; classes: { id: string; name: string; grade: number | null; subject: string }[];
   subjects: { code: string; name_en: string; name_ar: string }[];
   staff: ConsoleMembership[]; teachers: ConsolePersonRef[];

@@ -23,6 +23,7 @@ from sqlalchemy import String, cast, func, or_, select
 from sqlalchemy.orm import Session
 
 from src.audit import log_action
+from src.licensing.plans import is_individual
 from src.licensing.service import seat_usage
 from src.models.audit import AuditLog
 from src.models.base import Role
@@ -189,7 +190,8 @@ def school_payload(s: Session, sch: School) -> dict:
             staff.append(_membership_ref(s, m, u))
     return {
         "id": str(sch.id), "short_id": short_id("S", sch.id), "name": sch.name, "country": sch.country,
-        "organization": {"id": str(org.id), "short_id": short_id("O", org.id), "name": org.name} if org else None,
+        "organization": {"id": str(org.id), "short_id": short_id("O", org.id), "name": org.name,
+                         "individual": is_individual(org)} if org else None,
         "n_students": s.execute(select(func.count()).select_from(Student).where(
             Student.school_id == sch.id, Student.deleted_at.is_(None))).scalar() or 0,
         "n_teachers": len(teacher_ids),

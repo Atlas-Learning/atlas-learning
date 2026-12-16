@@ -26,10 +26,38 @@ Google »). Une adresse Gmail convient, ou n'importe quelle adresse transformée
 | **EL1**, **EL2** | Élèves | Gmail n° 4 et 5 | Google, sur téléphone de préférence |
 | **PAR** | Parent | n'importe quelle boîte que tu lis | lien par e-mail |
 
+### Obtenir ces comptes : une « école de test » Google (recommandé)
+
+Des comptes Google grand public (Gmail, ou alias transformés en comptes Google) se heurtent vite à
+la vérification par téléphone, et ne ressemblent pas à une école : le jeton de Google ne porte pas le
+domaine (`hd`) et aucun administrateur ne gère les comptes. La bonne méthode : **Cloud Identity Free**,
+gratuit jusqu'à 50 comptes, sur un **domaine de test séparé** qui joue l'école cliente.
+
+1. Acheter un domaine de test chez IONOS (quelques euros par an), par exemple `atlas-demo-school.com`.
+   Rien ne change sur `atlaslearning.ae` ni sur la messagerie Zoho.
+2. S'inscrire à Cloud Identity Free (`workspace.google.com/gcpidentity/signup`, édition « Free ») avec
+   le compte administrateur `admin@atlas-demo-school.com`.
+3. Prouver le domaine à Google : un enregistrement **TXT** que Google affiche, à ajouter chez IONOS sur
+   `atlas-demo-school.com`. Aucun enregistrement MX n'est nécessaire (pas de messagerie sur ce domaine).
+4. Dans `admin.google.com` → Utilisateurs → Ajouter : `test-it@`, `test-dir@`, `test-prof@`, `test-el1@`,
+   `test-el2@` (domaine de test), avec un mot de passe provisoire. Aucun téléphone n'est demandé.
+   Facultatif : deux unités organisationnelles « Staff » et « Students », comme dans une vraie école.
+5. Le parent n'a pas besoin de compte Google : un alias Zoho `test-parent@atlaslearning.ae` suffit
+   (il reçoit un lien de connexion par e-mail).
+6. Côté Atlas (étape 1 de ce guide) : l'organisation de test prend le domaine `atlas-demo-school.com`,
+   prouvé par son TXT (Domains dans la console ou dans l'écran IT). Ce domaine prouvé permet ensuite de
+   tester les réglages de connexion d'une vraie école : Google lié au domaine (`hd`), création des comptes
+   du personnel à la première connexion, et plus tard le SSO SAML (application SAML personnalisée dans
+   `admin.google.com`, branchée dans IT > Sign-in).
+
+Les comptes du domaine de test n'ont pas de boîte de réception : ce n'est pas gênant, ils servent
+seulement à se connecter avec « Continue with Google ».
+
 ### Navigateurs
 
 Une session par navigateur : deux rôles dans le même navigateur se déconnectent l'un l'autre. Utilise
-**un profil Chrome par rôle** (ou Chrome + Safari + Firefox + fenêtres privées), et le téléphone pour un élève.
+**un profil Chrome par rôle** (icône de profil → Ajouter → Continuer sans compte), et le téléphone pour
+un élève. Les fenêtres privées de Chrome partagent toutes une même session : elles ne comptent que pour un rôle.
 
 ### Avant de commencer
 
